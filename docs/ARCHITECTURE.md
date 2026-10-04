@@ -1,0 +1,130 @@
+# Robotheca — Architecture
+
+## 1. Stack
+| Area | Choice | Why |
+|---|---|---|
+| Framework | Next.js (App Router), TypeScript, React Server Components | SEO for robot pages, one codebase |
+| Styling | Tailwind CSS with tokens from DESIGN.md | Fast, matches mockups |
+| Database | PostgreSQL + Prisma | Relational data (robots, parts, users) |
+| Auth | Auth.js, GitHub provider only | Creators live on GitHub; import needs it |
+| GitHub API | Octokit, server-side token + user token | Repo tree, license, raw files |
+| 3D | three.js, `urdf-loader`, STLLoader, OrbitControls | URDF assembly + STL parts |
+| YAML / schema | `yaml` + Ajv (JSON Schema 2020-12) | robot.yaml validation |
+| LLM (import pre-fill) | Provider-agnostic interface; env `LLM_PROVIDER` | Start with one provider, switchable |
+| i18n | next-intl (en default, fr, zh) | Interface translations |
+| Tests | Vitest (unit), Playwright (e2e) | |
+| Hosting | Vercel or an EU host; Postgres in an EU region | European, GDPR-friendly |
+
+Check the current versions and APIs of these libraries before using them.
+
+### Environment variables
+`DATABASE_URL`, `AUTH_SECRET`, `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET`,
+`GITHUB_TOKEN` (server token for public API calls), `LLM_PROVIDER`,
+`LLM_API_KEY`, `NEXT_PUBLIC_SITE_URL`.
+
+## 2. Data model (Prisma, first version)
+- **User**: id, githubId, login, name, avatarUrl, createdAt.
+- **Robot**: id, slug (unique), name, summary, category (enum), difficulty (enum),
+  estimatedCostEur, handsOnHours, printHours?, tools (string[]),
+  hardwareLicense, softwareLicense, commercialUse (YES | NO | UNKNOWN),
+  sourceRepo (URL), sourceRef (commit SHA), files (JSON: urdf, parts3d, cad,
+  electronics, bom, docs, simulation, images), software (JSON), aiModels (JSON),
+  specs (JSON), partLinks (JSON), testedOnHardware (bool), lastTestedAt?,
+  buildability (JSON: total + breakdown + hints), status (DRAFT | PUBLISHED),
+  robotYaml (text, the source of truth), ownerId, createdAt, updatedAt.
+- **BomItem**: id, robotId, position, name, category (MOTORS | ELECTRONICS |
+  MECHANICAL | SENSORS | OTHER), quantity, unit, unitPriceEur?, supplier?,
+  supplierUrl?, euSupplierUrl?, partFile?.
+- **BuildStep**: id, robotId, position, title, hours?, docPath?.
+- **Star**: userId + robotId (unique pair), createdAt.
+- **Build**: id, userId, robotId, completedStepIds (int[]), startedAt, updatedAt.
+- **ImportJob**: id, userId, repoUrl, commitSha, status, detectedFiles (JSON),
+  prefill (JSON), aiFields (string[]: which fields the AI guessed), errors (JSON).
+
+Rule: `robotYaml` is the source of truth. Other columns are derived from it on
+save (so the format stays the standard, not the database).
+
+## 3. GitHub import pipeline
+1. **Parse the URL**, accept `github.com/owner/repo` (+ optional branch/path).
+2. **Fetch metadata** with Octokit: default branch, latest commit SHA, detected
+   license (GitHub license API), README.
+3. **Fetch the file tree** (recursive) at that SHA. Enforce limits
+   (e.g. max files, max size); skip binaries we don't need.
+4. **Classify files** by extension and path:
+
+| Pattern | Meaning |
+|---|---|
+| `robot.yaml` at root | Our standard: parse and use as truth |
+| `*.urdf`, `*.xacro`, `*.mjcf`/MuJoCo `*.xml` | Robot description (3D assembly) |
+| `*.stl`, `*.3mf`, `*.obj` | 3D printable parts |
+| `*.step`, `*.stp`, `*.f3d`, `*.sldprt`, `*.FCStd` | CAD source |
+| `*.kicad_pcb`, `*.kicad_sch`, Gerber files | Electronics |
+| `package.xml`, `CMakeLists.txt`, `*.py`, `*.cpp`, LeRobot configs | Software |
+| `bom.csv`, `BOM*.csv/xlsx` | Parts list |
+| `*.md` in `docs/`, images | Documentation |
+| `LICENSE*` | Licenses |
+
+5. **If robot.yaml exists**: validate it, show errors, go to review.
+6. **Else LLM pre-fill**: send README (truncated), the classified file summary
+   and detected license. Ask for JSON matching `spec/robot.schema.json`.
+   - The README is **untrusted data**: the system prompt says so and the model
+     must only extract facts. Validate the output against the schema; drop
+     anything invalid.
+   - Record which fields were guessed (`aiFields`) and flag them in the UI.
+7. **Parse the BOM** (CSV/XLSX) into BomItems when present.
+8. **Review form** (mockups/import.html): user edits fields. Hardware license is
+   required to publish. Show the buildability score and what would raise it.
+9. **Publish**: store the robot pinned to the commit SHA, generate robot.yaml,
+   offer it as a download so the creator can add it to their repo.
+
+Never clone or execute repository code. Fetch raw files via
+`raw.githubusercontent.com/{owner}/{repo}/{sha}/{path}` only when needed.
+
+## 4. 3D viewer
+- Client component, lazy-loaded, only on the robot page.
+- **With URDF:** `urdf-loader` with a custom mesh-path resolver that maps
+  `package://...` and relative paths to raw GitHub URLs at the pinned SHA.
+  Joints can be moved (sliders in a later version).
+- **Without URDF:** gallery of STL parts, one viewer per selected part.
+- Tools: rotate, pan, zoom (OrbitControls), exploded view (move each link away
+  from the model's centre), hide part, full screen.
+- **Click a part:** raycast → link/mesh name → card with mesh file; if
+  `part_links` in robot.yaml maps it to a BOM line, show model, quantity,
+  price, supplier and "View part".
+- Handle errors (missing meshes, huge files): show a clear message, never crash
+  the page. Cap total download size.
+
+## 5. Buildability score v1 (0–100)
+| Component | Points | Rule |
+|---|---|---|
+| 3D and CAD files | 20 | printable parts present (10) + CAD source present (10) |
+| Robot description | 15 | URDF/MJCF present and parses |
+| Parts list | 20 | BOM present (5) + share of lines with quantity and price × 10 + share with supplier link × 5 |
+| Software | 15 | code present (5) + install instructions found (5) + framework declared (5) |
+| Documentation | 15 | README ≥ 1,500 chars (5) + ≥ 3 build steps (5) + images in docs (5) |
+| Simulation | 5 | simulation files present |
+| Licenses | 10 | hardware license (5) + software license (5) |
+
+Store total, breakdown and hints (e.g. "Add a wiring diagram"). Later (v2):
+parts availability by checking supplier links periodically.
+
+## 6. Licenses
+- Store SPDX identifiers. Classify commercial use:
+  - YES: MIT, Apache-2.0, BSD-*, GPL-*/LGPL-*/AGPL-*, MPL-2.0, CERN-OHL-P/W/S-2.0,
+    TAPR-OHL-1.0, CC-BY-4.0, CC-BY-SA-4.0, CC0-1.0
+  - NO: any CC-BY-NC* variant
+  - UNKNOWN: anything else or missing → show a warning
+- Never show buy/affiliate actions when commercial use is NO or UNKNOWN.
+- Always show attribution: creator, source link, license.
+
+## 7. Security and privacy
+- Sanitize all rendered Markdown (no raw HTML from repos).
+- Rate-limit import and API routes. Cache GitHub responses.
+- Minimal personal data (GitHub profile only). EU hosting. Privacy page.
+- Takedown/contact page for creators who want changes.
+
+## 8. Open decisions (ask before choosing)
+- License of the Robotheca platform code (AGPL-3.0 vs MIT) and of the robot.yaml
+  spec (suggested: spec text CC-BY-4.0, schema Apache-2.0, to encourage adoption).
+- Which LLM provider for import pre-fill.
+- Hosting provider and EU region.

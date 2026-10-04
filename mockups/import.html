@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Import a robot from GitHub</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0A1220}
+a{color:#6EA8FF}a:hover{color:#A9CBFF}
+</style>
+</head>
+<body>
+
+
+<div style="font-family: 'Plus Jakarta Sans', 'Helvetica Neue', Helvetica, sans-serif; color: #F1F5FA; background: #0A1220;">
+
+<header style="background: #0A1220; border-bottom: 1px solid #1E2C42;">
+<nav aria-label="Main" style="max-width: 1280px; margin: 0 auto; padding: 12px 32px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px;">
+<a href="home.html" style="display: inline-flex; align-items: center; gap: 10px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 22px; color: #F1F5FA; text-decoration: none;"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="2" y="5" width="28" height="22" rx="7" stroke="#1A6FE0" stroke-width="3"></rect><circle cx="11.5" cy="16" r="3" fill="#1A6FE0"></circle><circle cx="20.5" cy="16" r="3" fill="#1A6FE0"></circle></svg>Robotheca</a>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 24px; flex: 1 1 360px; font-size: 15px;">
+<a href="home.html" style="color: #9AA8BA; text-decoration: none; padding: 12px 0;">Explore robots</a>
+<a href="#guides" style="color: #9AA8BA; text-decoration: none; padding: 12px 0;">Build guides</a>
+<a href="import.html" aria-current="page" style="color: #F1F5FA; font-weight: 600; text-decoration: none; padding: 12px 0;">Import from GitHub</a>
+<a href="dashboard.html" style="color: #9AA8BA; text-decoration: none; padding: 12px 0;">Dashboard</a>
+</div>
+<div style="display: flex; align-items: center; gap: 10px;">
+<button type="button" aria-label="Switch to light theme" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid #2A3B55; border-radius: 6px; background: #0F1A2B; color: #F1F5FA; cursor: pointer;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button>
+<a href="dashboard.html" style="display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px 0 6px; border: 1px solid #2A3B55; border-radius: 999px; color: #F1F5FA; text-decoration: none; font-size: 15px; font-weight: 500;"><span aria-hidden="true" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: #13284A; color: #A9CBFF; font-weight: 600; font-size: 14px;">K</span>Klajdi</a>
+</div>
+</nav>
+</header>
+
+<main style="max-width: 1280px; margin: 0 auto; padding: 40px 32px 72px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px;">
+
+<div style="display: flex; flex-direction: column; gap: 12px; max-width: 760px;">
+<h1 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: clamp(36px, 4vw, 52px); line-height: 1.04;">Import a robot from GitHub</h1>
+<p style="margin: 0; font-size: 18px; line-height: 1.55; color: #9AA8BA;">Paste a repository link. We find the files, read the docs and fill in the robot page for you. Nothing is published until you have checked it.</p>
+</div>
+
+<ol aria-label="Import steps" style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 12px;">
+<li style="flex: 1 1 200px; display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 8px; background: #0F1A2B; border: 1px solid #1E2C42; font-size: 15px; color: #9AA8BA;"><span style="flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: #6EA8FF; color: #0A1220;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-label="Done" role="img"><path d="M5 12l5 5 9-10"></path></svg></span>Paste the link</li>
+<li aria-current="step" style="flex: 1 1 200px; display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 8px; background: #0F1A2B; border: 2px solid #1A6FE0; font-size: 15px; font-weight: 600; color: #F1F5FA;"><span style="flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: #1A6FE0; color: #FFFFFF; font-family: 'IBM Plex Mono', monospace; font-size: 14px;">2</span>Check the files</li>
+<li style="flex: 1 1 200px; display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 8px; background: #0F1A2B; border: 1px solid #1E2C42; font-size: 15px; color: #9AA8BA;"><span style="flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid #2A3B55; font-family: 'IBM Plex Mono', monospace; font-size: 14px;">3</span>Review the robot card</li>
+<li style="flex: 1 1 200px; display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 8px; background: #0F1A2B; border: 1px solid #1E2C42; font-size: 15px; color: #9AA8BA;"><span style="flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid #2A3B55; font-family: 'IBM Plex Mono', monospace; font-size: 14px;">4</span>Publish</li>
+</ol>
+
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 20px; background: #0F1A2B; border: 1px solid #1E2C42; border-radius: 12px;">
+<label for="repo-url" style="font-weight: 600; font-size: 15px;">GitHub repository</label>
+<div style="display: flex; flex-wrap: wrap; gap: 8px;">
+<input id="repo-url" type="url" value="https://github.com/example/desk-arm-01" style="flex: 1 1 360px; min-width: 0; height: 52px; padding: 0 16px; font-size: 16px; font-family: 'IBM Plex Mono', monospace; border: 1px solid #2A3B55; border-radius: 6px; background: #0A1220; color: #F1F5FA; box-sizing: border-box;">
+<button type="button" style="height: 52px; padding: 0 24px; border: 1px solid #2A3B55; border-radius: 6px; background: transparent; color: #F1F5FA; font-weight: 600; font-size: 15px; font-family: inherit; cursor: pointer;">Analyse again</button>
+</div>
+<p style="margin: 0; font-size: 14px; color: #9AA8BA;">Analysed just now. Public repositories only for now.</p>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start;">
+
+<section aria-labelledby="files-title" style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 14px;">
+<h2 id="files-title" style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 28px;">Files we found</h2>
+<ul style="list-style: none; margin: 0; padding: 0; background: #0F1A2B; border: 1px solid #1E2C42; border-radius: 12px; overflow: hidden;">
+<li style="display: flex; gap: 14px; padding: 16px 20px; border-bottom: 1px solid #1E2C42;"><span style="flex: none; color: #6EA8FF; padding-top: 2px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Found" role="img"><path d="M5 12l5 5 9-10"></path></svg></span><div style="flex: 1 1 auto; min-width: 0;"><p style="margin: 0; font-weight: 600; font-size: 16px;">Robot description</p><p style="margin: 2px 0 0; font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: #9AA8BA;">description/arm.urdf</p><p style="margin: 6px 0 0; font-size: 14px; color: #A9CBFF;">The full robot can be shown in 3D, with moving joints.</p></div></li>
+<li style="display: flex; gap: 14px; padding: 16px 20px; border-bottom: 1px solid #1E2C42;"><span style="flex: none; color: #6EA8FF; padding-top: 2px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Found" role="img"><path d="M5 12l5 5 9-10"></path></svg></span><div style="flex: 1 1 auto; min-width: 0;"><p style="margin: 0; font-weight: 600; font-size: 16px;">3D parts to print</p><p style="margin: 2px 0 0; font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: #9AA8BA;">stl/ (23 files)</p></div></li>
+<li style="display: flex; gap: 14px; padding: 16px 20px; border-bottom: 1px solid #1E2C42;"><span style="flex: none; color: #6EA8FF; padding-top: 2px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Found" role="img"><path d="M5 12l5 5 9-10"></path></svg></span><div style="flex: 1 1 auto; min-width: 0;"><p style="margin: 0; font-weight: 600; font-size: 16px;">CAD source files</p><p style="margin: 2px 0 0; font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: #9AA8BA;">cad/ (9 .step files)</p></div></li>
+<li style="display: flex; gap: 14px; padding: 16px 20px; border-bottom: 1px solid #1E2C42;"><span style="flex: none; color: #6EA8FF; padding-top: 2px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Found" role="img"><path d="M5 12l5 5 9-10"></path></svg></span><div style="flex: 1 1 auto; min-width: 0;"><p style="margin: 0; font-weight: 600; font-size: 16px;">Parts list</p><p style="margin: 2px 0 0; font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: #9AA8BA;">bom.csv (6 lines)</p></div></li>
+<li style="display: flex; gap: 14px; padding: 16px 20px; border-bottom: 1px solid #1E2C42;"><span style="flex: none; color: #6EA8FF; padding-top: 2px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Found" role="img"><path d="M5 12l5 5 9-10"></path></svg></span><div style="flex: 1 1 auto; min-width: 0;"><p style="margin: 0; font-weight: 600; font-size: 16px;">Software</p><p style="margin: 2px 0 0; font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: #9AA8BA;">configs/lerobot.yaml</p></div></li>
+<li style="display: flex; gap: 14px; padding: 16px 20px; border-bottom: 1px solid #1E2C42; background: #2A1D12;"><span style="flex: none; color: #FFB37A; padding-top: 2px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Missing" role="img"><path d="M12 3l10 18H2z"></path><path d="M12 10v5"></path><path d="M12 18v.5"></path></svg></span><div style="flex: 1 1 auto; min-width: 0;"><p style="margin: 0; font-weight: 600; font-size: 16px;">Electronics</p><p style="margin: 2px 0 0; font-size: 14px; color: #9AA8BA;">No wiring diagram or circuit files found.</p><p style="margin: 6px 0 0; font-size: 14px; color: #FFB37A;">Add a wiring diagram to raise the buildability score.</p></div></li>
+<li style="display: flex; gap: 14px; padding: 16px 20px; background: #2A1D12;"><span style="flex: none; color: #FFB37A; padding-top: 2px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Needs your choice" role="img"><path d="M12 3l10 18H2z"></path><path d="M12 10v5"></path><path d="M12 18v.5"></path></svg></span><div style="flex: 1 1 auto; min-width: 0;"><p style="margin: 0; font-weight: 600; font-size: 16px;">Licenses</p><p style="margin: 2px 0 0; font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: #9AA8BA;">LICENSE: Apache-2.0 (software)</p><p style="margin: 6px 0 0; font-size: 14px; color: #FFB37A;">No license found for the hardware designs. Choose one on the right.</p></div></li>
+</ul>
+</section>
+
+<section aria-labelledby="card-title" style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 14px;">
+<h2 id="card-title" style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 28px;">Robot card, filled in for you</h2>
+<div style="display: flex; flex-direction: column; gap: 18px; padding: 24px; box-sizing: border-box; background: #0F1A2B; border: 1px solid #1E2C42; border-radius: 12px;">
+<div style="display: flex; flex-direction: column; gap: 6px;">
+<label for="r-name" style="font-weight: 600; font-size: 15px;">Name</label>
+<input id="r-name" type="text" value="Desk Arm 01" style="height: 46px; padding: 0 14px; font-size: 16px; font-family: inherit; border: 1px solid #2A3B55; border-radius: 6px; background: #0A1220; color: #F1F5FA; box-sizing: border-box;">
+<p style="margin: 0; font-size: 13px; color: #9AA8BA;">From the README title</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px;">
+<div style="flex: 1 1 160px; display: flex; flex-direction: column; gap: 6px;">
+<label for="r-cost" style="font-weight: 600; font-size: 15px;">Estimated cost (€)</label>
+<input id="r-cost" type="number" value="150" style="height: 46px; padding: 0 14px; font-size: 16px; font-family: 'IBM Plex Mono', monospace; border: 1px solid #2A3B55; border-radius: 6px; background: #0A1220; color: #F1F5FA; box-sizing: border-box;">
+<p style="margin: 0; font-size: 13px; color: #9AA8BA;">Added up from bom.csv</p>
+</div>
+<div style="flex: 1 1 160px; display: flex; flex-direction: column; gap: 6px;">
+<label for="r-time" style="font-weight: 600; font-size: 15px;">Hands-on time (hours)</label>
+<input id="r-time" type="number" value="8" style="height: 46px; padding: 0 14px; font-size: 16px; font-family: 'IBM Plex Mono', monospace; border: 1px solid #6EA8FF; border-radius: 6px; background: #111C2E; color: #F1F5FA; box-sizing: border-box;">
+<p style="margin: 0; font-size: 13px; color: #A9CBFF;">Our estimate. Please check.</p>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px;">
+<label for="r-level" style="font-weight: 600; font-size: 15px;">Level</label>
+<select id="r-level" style="height: 46px; padding: 0 12px; font-size: 16px; font-family: inherit; border: 1px solid #6EA8FF; border-radius: 6px; background: #111C2E; color: #F1F5FA;"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
+<p style="margin: 0; font-size: 13px; color: #A9CBFF;">Our estimate, based on the tools and steps in your docs. Please check.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px;">
+<label for="r-hw-license" style="font-weight: 600; font-size: 15px;">Hardware license (required)</label>
+<select id="r-hw-license" style="height: 46px; padding: 0 12px; font-size: 16px; font-family: inherit; border: 2px solid #FFB37A; border-radius: 6px; background: #0A1220; color: #F1F5FA;"><option>Choose a license</option><option>CERN-OHL-P (permissive)</option><option>CERN-OHL-S (share-alike)</option><option>CC BY-NC-SA (non-commercial)</option></select>
+<p style="margin: 0; font-size: 13px; color: #FFB37A;">People need to know what they may do with your designs, including whether kits can be sold.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid #1E2C42;">
+<button type="button" style="min-height: 48px; padding: 0 20px; border-radius: 6px; border: 1px solid #2A3B55; background: transparent; color: #F1F5FA; font-family: inherit; font-weight: 500; font-size: 15px; cursor: pointer;">Back</button>
+<a href="robot.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 6px; background: #1A6FE0; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 15px;">Continue to review</a>
+</div>
+</div>
+</section>
+
+</div>
+</main>
+</div>
+
+
+</body>
+</html>

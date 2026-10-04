@@ -1,0 +1,87 @@
+# Robotheca — MVP plan
+
+## MVP scope
+**In the MVP**
+- Home page (hero, search, type chips, featured robots, categories, how it works,
+  import call-to-action). See `mockups/home.html`.
+- Explore page: catalogue with filters (type, budget, level, tools, license) and sort.
+- Robot page (`mockups/robot.html`): header, tags, both licenses, Star, Fork
+  (link to GitHub fork), Download (link to repo archive at pinned commit),
+  3D viewer, click-a-part card, specs, parts list (category filter, search, CSV
+  export), build guide with time per step, project info, buildability score,
+  quick links, community block (links to the repo's GitHub issues/discussions).
+- Import from GitHub (`mockups/import.html`).
+- Dashboard, light version (`mockups/dashboard.html`): my robots, drafts,
+  my builds with step progress, stars, quick actions. Stats only from real data.
+- GitHub login.
+- robot.yaml v0.1: spec, JSON schema, parser, validator, generator.
+- Buildability score v1.
+- i18n: en (default), fr, zh for the interface.
+- SEO basics, accessibility, deploy.
+
+**Not in the MVP** (do not build yet)
+Marketplace and checkout, Pro plans and payments, cloud simulation, AR view,
+our own discussion forum, re-hosting of files, STEP rendering if it slows the MVP
+(STL + URDF first), light theme toggle (the dark/light mix of the mockups is
+enough), automatic pull requests to creators' repos, imports from Gitee/OSHWHub.
+
+## Phases
+
+### Phase 0: Setup
+- Next.js + TypeScript + Tailwind + ESLint/Prettier, Prisma + Postgres,
+  Vitest, Playwright, GitHub Actions CI (lint, typecheck, tests).
+- Design tokens from `docs/DESIGN.md` in the Tailwind config. Fonts loaded.
+- Layout shell: top navigation, footer, dark and light sections.
+**Done when:** `npm run dev` shows the shell; CI is green; tokens match DESIGN.md.
+
+### Phase 1: robot.yaml standard
+- `spec/robot.schema.json` wired into a validator (Ajv). YAML parser.
+- License classifier (SPDX id → commercial use: yes / no / unknown).
+- Unit tests with the example file and broken files.
+**Done when:** the valid example passes; missing required fields and bad enums
+fail with readable messages; the license classifier is tested.
+
+### Phase 2: Data model and seed data
+- Prisma models from `docs/ARCHITECTURE.md`. Migrations.
+- Seed script that loads robots from `seed/*.robot.yaml`.
+- Write seed files for real robots from `docs/SEED_CANDIDATES.md`. **Verify each
+  repository's license and content first**; skip any robot whose license is unclear.
+**Done when:** `npm run seed` loads at least 5 real robots with correct licenses.
+
+### Phase 3: Public pages
+- Home, Explore (filters + sort), Robot page, following the mockups.
+- Empty states wherever data can be missing.
+- Server-rendered robot pages with OpenGraph tags and a sitemap.
+**Done when:** pages match the mockups at 1440px and work at 390px;
+Lighthouse accessibility ≥ 95.
+
+### Phase 4: 3D viewer
+- three.js viewer, lazy-loaded. URDF → assembled robot with joints.
+  Fallback: STL parts gallery when there is no URDF.
+- Tools: rotate, pan, zoom, exploded view, hide part, full screen.
+- Click a part → card with link name, mesh file, and BOM data if mapped
+  (`part_links` in robot.yaml).
+**Done when:** works on 3 seed robots with URDF and 2 without; no crash on bad files.
+
+### Phase 5: GitHub login and import
+- Auth.js with GitHub. Import flow (see ARCHITECTURE.md): analyse repo, classify
+  files, read robot.yaml if present, otherwise LLM pre-fill, review form,
+  hardware license required, publish, download the generated robot.yaml.
+**Done when:** import works end to end on 5 test repos; AI-guessed fields are
+flagged "please check"; nothing is published without user review.
+
+### Phase 6: Buildability score
+- Score v1 from ARCHITECTURE.md, stored per robot, recomputed on publish/update.
+- Shown on cards, robot page (with breakdown) and import page (what's missing).
+**Done when:** the score is deterministic and unit-tested; improvement hints shown.
+
+### Phase 7: Dashboard, stars, builds
+- Stars (bookmarks), "I'm building this" with step checklist and progress,
+  my robots and drafts, quick actions.
+**Done when:** a logged-in user can star, track a build, and edit a draft.
+
+### Phase 8: i18n, polish, launch
+- next-intl with en/fr/zh interface strings. Robot content stays in its language.
+- Error pages, legal pages (license notice, takedown contact, privacy/GDPR).
+- Deploy (see ARCHITECTURE.md) on robotheca.org.
+**Done when:** production deploy works, all three languages switch, legal pages exist.

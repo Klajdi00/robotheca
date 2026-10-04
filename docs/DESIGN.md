@@ -1,0 +1,97 @@
+# Robotheca — Design system
+
+The mockups in `/mockups` are the visual reference. Match their layout, spacing
+and colors closely. Copy in the mockups is close to final; numbers and robot
+names in them are **examples**, never ship them as real data.
+
+## Brand
+- Name: **Robotheca**. Logo: rounded rectangle outline with two round "eyes",
+  stroke in the accent color, followed by the word "Robotheca" (weight 800).
+- Tone: confident, friendly, plain words. Sentence case. No jargon on the home page.
+- Images: robots shown on neutral backgrounds. Never put our logo on a robot.
+
+## Colors
+### Dark surfaces (hero, robot page, dashboard, import)
+| Token | Hex | Use |
+|---|---|---|
+| bg | #0A1220 | page background |
+| panel | #0F1A2B | cards and panels |
+| panel-2 | #111C2E | inputs, tool rails |
+| chip | #1A2638 | tags, chips |
+| border | #1E2C42 | panel borders, dividers |
+| border-strong | #2A3B55 | outline buttons |
+| text | #F1F5FA | main text |
+| text-2 | #C9D3E0 | secondary text |
+| muted | #9AA8BA | labels |
+| link | #6EA8FF (hover #A9CBFF) | links on dark |
+| selected | #13284A | active nav item |
+| success | bg #12321F / text #9BE3B5 | "Public", "Tested", commercial OK |
+| warning | bg #2A1D12 / text #FFB37A | missing files, license needed |
+
+### Light surfaces (home page below the hero)
+| Token | Hex |
+|---|---|
+| bg-light | #F4F6FA |
+| card-light | #FFFFFF |
+| border-light | #E3E8EF |
+| text-dark | #0E1726 |
+| muted-dark | #5A6678 |
+| link-light | #1A5FD0 |
+| image-bg | #EEF1F5 |
+| band | #E9EDF3 |
+
+### Accent
+- **accent: #1A6FE0** (primary buttons, active tabs, progress). White text on it
+  passes WCAG AA.
+
+### Category pills (light background)
+Humanoid #E3EEFF/#1A4FB5 · Quadruped #DFF5E8/#1B6B3E · Robot arm #FFEBD6/#8A4A0C ·
+Wheeled #E3EEFF/#1A4FB5 · Drone #ECEFF3/#475263 · 3D printable #EEE6FF/#5B35B0
+(first value background, second text).
+
+## Typography
+- **Plus Jakarta Sans** 400/500/600/700/800 for everything.
+  H1 hero 72px/1.02 weight 800; H1 pages 42px; section titles 26px 800;
+  card titles 16px 700; body 15–17px; labels 13px.
+- **IBM Plex Mono** only for file names, versions, robot.yaml snippets.
+- **Caveat** only for the handwritten note in the home hero.
+
+## Shape and spacing
+- Radius: chips 6px, buttons and inputs 8px, cards 12px, panels 14px.
+- 4px spacing scale. Page max width 1360px; side padding 40px (28px in app pages).
+- Touch targets ≥ 44px. Visible focus ring (2px accent outline, 2px offset).
+
+## Components
+- **Buttons:** primary (accent bg, white, 700); outline (border-strong, text);
+  light button on dark (white bg, dark text).
+- **Robot card:** image area 128px high on image-bg with a category pill at
+  bottom left; name, two-line summary, then level (left) and price (right).
+  No stars or ratings until real reviews exist.
+- **Panels:** panel bg, 1px border, 14px radius, 20px padding, title 18–19px 800.
+- **Tabs:** text buttons with a 2px accent underline when selected.
+- **3D viewer:** dark radial background, vertical tool rail on the left
+  (Rotate, Pan, Zoom, Explode, Hide, Measure), part card on the right,
+  3D/AR toggle bottom left (AR disabled until built), full-screen top right.
+- **Score:** number + breakdown bars; weakest item highlighted with a hint.
+- **Empty states:** dashed border box, one sentence explaining, one action.
+
+## Pages (see mockups)
+- `home.html`: dark hero (nav, eyebrow, H1, subtitle, search, type chips,
+  "every robot includes" row, robot image with handwritten note and featured
+  card) → light body (featured robots grid, browse by category, how it works,
+  dark import call-to-action).
+- `robot.html`: top nav; left section menu (collapses into a horizontal scroll
+  on phones); header with tags, Star/Fork/Download, licenses; viewer; specs row;
+  parts list + build guide; right column with project info, quick links, community.
+- `import.html`: 4-step indicator, repo URL field, "files we found" list with
+  found/missing states, pre-filled robot card form with AI-guessed fields
+  highlighted and required hardware license.
+- `dashboard.html`: left sidebar app layout, search bar, stat tiles (real data
+  only), continue building with progress, build preview, recent projects,
+  contributions, quick actions, community activity.
+
+## Images in the mockups
+The robot images in `mockups/assets` are crops of AI-generated concept renders.
+They are **placeholders**: do not ship them. Real robots use their own photos or
+renders, so every layout must still look good with plain or imperfect images
+(use object-fit rules and neutral image backgrounds).
