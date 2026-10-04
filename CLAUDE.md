@@ -43,5 +43,5 @@ for tests.
 - Put open questions in `docs/OPEN_QUESTIONS.md` instead of guessing.
 
 ## Current phase
-Phases 0 and 1 done (2026-10-04, CI green). Phase 2 in progress: code done,
-seed table shown to the user; run `npm run seed` only after their go. (Update this line as phases are completed.)
+Phases 0, 1 and 2 done (2026-10-04, CI green; 7 seed robots loaded). Next:
+Phase 3 — public pages (plan to be approved first). (Update this line as phases are completed.)
