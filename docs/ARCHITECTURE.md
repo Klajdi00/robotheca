@@ -119,11 +119,18 @@ Store total, breakdown and hints (e.g. "Add a wiring diagram"). Later (v2):
 parts availability by checking supplier links periodically.
 
 ## 6. Licenses
-- Store SPDX identifiers. Classify commercial use:
-  - YES: MIT, Apache-2.0, BSD-*, GPL-*/LGPL-*/AGPL-*, MPL-2.0, CERN-OHL-P/W/S-2.0,
-    TAPR-OHL-1.0, CC-BY-4.0, CC-BY-SA-4.0, CC0-1.0
-  - NO: any CC-BY-NC* variant
-  - UNKNOWN: anything else or missing → show a warning
+- Store SPDX identifiers. Classify commercial use by rules (decided
+  2026-10-04), checked in this order:
+  - NO: any CC-BY-NC* variant.
+  - UNKNOWN with a warning: any CC-BY-ND* variant (no derivatives).
+  - YES: any license flagged OSI-approved or FSF free/libre in the SPDX
+    license list, plus CERN-OHL-*, TAPR-OHL-*, Solderpad (SHL-*), CC0-1.0,
+    CC-BY-* and CC-BY-SA-*. The result says why (`basis`: osi_approved,
+    fsf_free, open_hardware, creative_commons).
+  - UNKNOWN with a warning: anything else, or missing.
+- The SPDX data (ids, OSI/FSF flags, deprecated ids, exceptions) is a pinned
+  copy of the official list in `src/lib/licenses/spdx-data.json` (3.29.0).
+  Refresh it with `npm run spdx:update -- vX.Y.Z`, then run the tests.
 - Licenses are SPDX **expressions** (`src/lib/licenses`): ids and operators in
   any capitalisation, `+`, `WITH` exceptions, `LicenseRef-*`. Deprecated ids are
   modernised (GPL-3.0 → GPL-3.0-only). Combining: `AND` is NO if any part is NO;
@@ -143,10 +150,12 @@ form) and the CLI (`npm run robot:validate <file>`).
 - Every error has a stable `code`, a `path` (`build_steps[2].title`), `params`
   and, when known, a `line`. `message` is the English fallback; the interface
   translates by code.
-- Untrusted input limits (`limits.ts`): 64 KB, 32 levels of nesting, 50 alias
-  expansions, duplicate keys rejected, one YAML document, YAML 1.2 core tags
-  only, no `__proto__` keys. Beyond the schema: URLs must be http(s) and file
-  paths must stay inside the repository (no `..`, no leading `/`).
+- Untrusted input limits (`limits.ts`, also written in the spec): 64 KB, 32
+  levels of nesting, 50 alias expansions, duplicate keys rejected, one YAML
+  document, YAML 1.2 core tags only. The schema itself requires http(s) URLs,
+  paths inside the repository and no `__proto__` keys (`$defs` webUrl,
+  repoPath, freeKey); the validator maps those errors to unsafe_url,
+  unsafe_path and unsafe_key.
 
 ## 7. Security and privacy
 - Sanitize all rendered Markdown (no raw HTML from repos).

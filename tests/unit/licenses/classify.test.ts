@@ -1,12 +1,20 @@
-import licenseIds from "spdx-license-ids/index.json";
-import deprecatedIds from "spdx-license-ids/deprecated.json";
 import { describe, expect, it } from "vitest";
 import {
+  type AllowedBasis,
   classifyLicense,
   classifyRobotLicenses,
   type CommercialUse,
   type LicenseReason,
+  lookupLicense,
+  SPDX_LIST_VERSION,
 } from "@/lib/licenses";
+import spdx from "@/lib/licenses/spdx-data.json";
+
+const listed = Object.entries(spdx.licenses as Record<string, string>);
+const licenseIds = listed.filter(([, f]) => !f.includes("d")).map(([id]) => id);
+const deprecatedIds = listed
+  .filter(([, f]) => f.includes("d"))
+  .map(([id]) => id);
 
 type Case = [
   input: string,
@@ -22,33 +30,111 @@ function check([input, use, expression, reason]: Case) {
   expect(result.reason, "reason").toBe(reason);
 }
 
-describe("single licenses (docs/ARCHITECTURE.md §6)", () => {
+describe("SPDX data", () => {
+  it("is a pinned copy of the official list", () => {
+    expect(SPDX_LIST_VERSION).toMatch(/^\d+\.\d+/);
+    expect(spdx.source).toBe(
+      `https://raw.githubusercontent.com/spdx/license-list-data/v${SPDX_LIST_VERSION}`,
+    );
+    expect(licenseIds.length).toBeGreaterThan(700);
+  });
+
+  it("knows the OSI and FSF flags", () => {
+    expect(lookupLicense("mit")).toMatchObject({
+      osiApproved: true,
+      fsfLibre: true,
+    });
+    expect(lookupLicense("BSD-4-Clause")).toMatchObject({
+      osiApproved: false,
+      fsfLibre: true,
+    });
+    expect(lookupLicense("CERN-OHL-S-2.0")).toMatchObject({
+      osiApproved: true,
+    });
+  });
+});
+
+describe("commercial use rules (docs/ARCHITECTURE.md §6)", () => {
+  it.each<[string, AllowedBasis]>([
+    ["MIT", "osi_approved"],
+    ["Apache-2.0", "osi_approved"],
+    ["ISC", "osi_approved"],
+    ["GPL-3.0-only", "osi_approved"],
+    ["MPL-2.0", "osi_approved"],
+    ["CERN-OHL-S-2.0", "osi_approved"],
+    ["CERN-OHL-W-2.0", "osi_approved"],
+    ["BSD-4-Clause", "fsf_free"],
+    ["CC-BY-4.0", "fsf_free"],
+    ["CC0-1.0", "fsf_free"],
+    ["CERN-OHL-1.2", "open_hardware"],
+    ["TAPR-OHL-1.0", "open_hardware"],
+    ["SHL-0.51", "open_hardware"],
+    ["CC-BY-3.0", "creative_commons"],
+    ["CC-BY-SA-3.0", "creative_commons"],
+  ])("%s is allowed (%s)", (id, basis) => {
+    const result = classifyLicense(id);
+    expect(result).toMatchObject({
+      commercialUse: "YES",
+      reason: "allowed",
+      expression: id,
+    });
+    expect(result.terms[0].basis).toBe(basis);
+  });
+
   it.each<Case>([
-    ["MIT", "YES", "MIT", "allowed"],
-    ["Apache-2.0", "YES", "Apache-2.0", "allowed"],
-    ["BSD-2-Clause", "YES", "BSD-2-Clause", "allowed"],
-    ["BSD-3-Clause", "YES", "BSD-3-Clause", "allowed"],
-    ["GPL-3.0-only", "YES", "GPL-3.0-only", "allowed"],
-    ["LGPL-2.1-or-later", "YES", "LGPL-2.1-or-later", "allowed"],
-    ["AGPL-3.0-only", "YES", "AGPL-3.0-only", "allowed"],
-    ["MPL-2.0", "YES", "MPL-2.0", "allowed"],
-    ["CERN-OHL-P-2.0", "YES", "CERN-OHL-P-2.0", "allowed"],
-    ["CERN-OHL-W-2.0", "YES", "CERN-OHL-W-2.0", "allowed"],
-    ["CERN-OHL-S-2.0", "YES", "CERN-OHL-S-2.0", "allowed"],
-    ["TAPR-OHL-1.0", "YES", "TAPR-OHL-1.0", "allowed"],
-    ["CC-BY-4.0", "YES", "CC-BY-4.0", "allowed"],
-    ["CC-BY-SA-4.0", "YES", "CC-BY-SA-4.0", "allowed"],
-    ["CC0-1.0", "YES", "CC0-1.0", "allowed"],
     ["CC-BY-NC-4.0", "NO", "CC-BY-NC-4.0", "non_commercial"],
     ["CC-BY-NC-SA-4.0", "NO", "CC-BY-NC-SA-4.0", "non_commercial"],
     ["CC-BY-NC-ND-3.0", "NO", "CC-BY-NC-ND-3.0", "non_commercial"],
+    ["CC-BY-ND-4.0", "UNKNOWN", "CC-BY-ND-4.0", "no_derivatives"],
+    ["CC-BY-ND-3.0-DE", "UNKNOWN", "CC-BY-ND-3.0-DE", "no_derivatives"],
+    ["JSON", "UNKNOWN", "JSON", "not_classified"],
+    ["SSPL-1.0", "UNKNOWN", "SSPL-1.0", "not_classified"],
+    ["BUSL-1.1", "UNKNOWN", "BUSL-1.1", "not_classified"],
   ])("%s → %s", (...c) => check(c));
 
-  it("every CC-BY-NC* id in the SPDX list is non-commercial", () => {
+  it("every license flagged OSI-approved or FSF-free is allowed", () => {
+    const free = listed.filter(([, f]) => f.includes("o") || f.includes("f"));
+    expect(free.length).toBeGreaterThan(200);
+    for (const [id] of free) {
+      expect(classifyLicense(id).commercialUse, id).toBe("YES");
+    }
+  });
+
+  it("every CC-BY-NC* id is not allowed", () => {
     const nc = licenseIds.filter((id) => id.startsWith("CC-BY-NC"));
     expect(nc.length).toBeGreaterThan(15);
-    for (const id of nc)
+    for (const id of nc) {
       expect(classifyLicense(id).commercialUse, id).toBe("NO");
+    }
+  });
+
+  it("every CC-BY-ND* id is unknown, with a warning reason", () => {
+    const nd = licenseIds.filter((id) => id.startsWith("CC-BY-ND"));
+    expect(nd.length).toBeGreaterThan(4);
+    for (const id of nd) {
+      expect(classifyLicense(id)).toMatchObject({
+        commercialUse: "UNKNOWN",
+        reason: "no_derivatives",
+      });
+    }
+  });
+
+  it("every CERN-OHL, TAPR-OHL and Solderpad id is allowed", () => {
+    const hw = licenseIds.filter((id) =>
+      /^(CERN-OHL-|TAPR-OHL-|SHL-)/.test(id),
+    );
+    expect(hw.length).toBeGreaterThanOrEqual(8);
+    for (const id of hw)
+      expect(classifyLicense(id).commercialUse, id).toBe("YES");
+  });
+
+  it("every CC0, CC-BY and CC-BY-SA id is allowed", () => {
+    const cc = licenseIds.filter((id) =>
+      /^(CC0-1\.0$|CC-BY-(SA-)?\d)/.test(id),
+    );
+    expect(cc.length).toBeGreaterThan(20);
+    for (const id of cc)
+      expect(classifyLicense(id).commercialUse, id).toBe("YES");
   });
 
   it("every SPDX id is recognised, in any capitalisation", () => {
@@ -104,7 +190,7 @@ describe("deprecated ids", () => {
       "allowed",
     ],
     ["BSD-2-Clause-FreeBSD", "YES", "BSD-2-Clause-FreeBSD", "allowed"],
-    ["wxWindows", "UNKNOWN", "wxWindows", "not_classified"],
+    ["wxWindows", "YES", "wxWindows", "allowed"],
   ])("%s → %s", (...c) => check(c));
 
   it("flags them as deprecated", () => {
@@ -170,7 +256,21 @@ describe("SPDX expressions", () => {
       "custom_license",
     ],
     ["MIT AND Foo-1.0", "UNKNOWN", "MIT AND Foo-1.0", "unknown_license"],
-    ["MIT AND ISC", "UNKNOWN", "MIT AND ISC", "not_classified"],
+    ["MIT AND JSON", "UNKNOWN", "MIT AND JSON", "not_classified"],
+    ["MIT AND ISC", "YES", "MIT AND ISC", "allowed"],
+    [
+      "MIT AND CC-BY-ND-4.0",
+      "UNKNOWN",
+      "MIT AND CC-BY-ND-4.0",
+      "no_derivatives",
+    ],
+    ["MIT OR CC-BY-ND-4.0", "YES", "MIT OR CC-BY-ND-4.0", "allowed"],
+    [
+      "CC-BY-ND-4.0 AND CC-BY-NC-4.0",
+      "NO",
+      "CC-BY-ND-4.0 AND CC-BY-NC-4.0",
+      "non_commercial",
+    ],
     // WITH
     [
       "GPL-2.0-only WITH Classpath-exception-2.0",
@@ -262,8 +362,7 @@ describe("anything unreadable is UNKNOWN", () => {
 
   it.each<Case>([
     ["Foo-1.0", "UNKNOWN", "Foo-1.0", "unknown_license"],
-    ["ISC", "UNKNOWN", "ISC", "not_classified"],
-    ["CERN-OHL-1.2", "UNKNOWN", "CERN-OHL-1.2", "not_classified"],
+    ["JSON", "UNKNOWN", "JSON", "not_classified"],
     [
       "LicenseRef-Proprietary",
       "UNKNOWN",

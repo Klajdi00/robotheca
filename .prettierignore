@@ -11,3 +11,4 @@ src/generated/
 .next/
 playwright-report/
 test-results/
+src/lib/licenses/spdx-data.json
