@@ -70,6 +70,7 @@ export interface RobotRecord {
   specs: RobotYaml["specs"] | null;
   partLinks: RobotYaml["part_links"] | null;
   closedParts: RobotYaml["closed_parts"] | null;
+  externalLinks: RobotYaml["external_links"] | null;
   testedOnHardware: boolean;
   lastTestedAt: Date | null;
   robotYaml: string;
@@ -121,6 +122,7 @@ export function recordFromRobotYaml(
       specs: robot.specs ?? null,
       partLinks: robot.part_links ?? null,
       closedParts: robot.closed_parts ?? null,
+      externalLinks: robot.external_links ?? null,
       testedOnHardware: robot.tested?.on_hardware ?? false,
       lastTestedAt: robot.tested?.date
         ? new Date(`${robot.tested.date}T00:00:00Z`)

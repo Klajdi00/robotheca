@@ -30,6 +30,7 @@ describe("robot.yaml → database record", () => {
       estimatedCost: 150,
       estimatedCostCurrency: "EUR",
       closedParts: null,
+      externalLinks: null,
       handsOnHours: 8,
       printHours: 10,
       tools: ["3D printer", "screwdriver"],

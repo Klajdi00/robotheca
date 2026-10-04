@@ -35,9 +35,8 @@ describe("seed files (checked offline)", () => {
     const options = JSON.parse(readFileSync(path.join(seedDir, "seed-options.json"), "utf8"));
     for (const [file, option] of Object.entries<Record<string, unknown>>(options)) {
       expect(seedFiles).toContain(file);
-      expect(Object.keys(option).every((k) => ["bomTables", "commercialUse", "bomUrl"].includes(k))).toBe(true);
+      expect(Object.keys(option).every((k) => ["bomTables", "commercialUse"].includes(k))).toBe(true);
       const override = option.commercialUse as { value: string; note: string } | undefined;
-      if (option.bomUrl) expect(String(option.bomUrl)).toMatch(/^https:\/\//);
       if (override) {
         expect(["YES", "NO", "UNKNOWN"]).toContain(override.value);
         expect(override.note.length).toBeGreaterThan(10);
