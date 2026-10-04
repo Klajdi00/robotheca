@@ -21,8 +21,15 @@ test("the menu lists only pages that exist", async ({ page }) => {
   await expect(links).toHaveCount(mainNav.length);
 });
 
-for (const start of ["/", "/this-page-does-not-exist"]) {
+for (const start of [
+  "/",
+  "/explore",
+  "/robots/lekiwi",
+  "/this-page-does-not-exist",
+]) {
   test(`no link on ${start} leads to a 404`, async ({ page, request }) => {
+    // Requests every linked page in turn: slower than other tests.
+    test.setTimeout(120_000);
     await page.goto(start);
     const hrefs = await page.evaluate(() => [
       ...new Set(
@@ -40,37 +47,39 @@ for (const start of ["/", "/this-page-does-not-exist"]) {
   });
 }
 
-test("no fake numbers: the robot list shows an empty state", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await expect(page.getByText("No robots are published yet.")).toBeVisible();
-});
+for (const path of ["/", "/explore", "/robots/rebot-devarm-b601-dm"]) {
+  test(`no horizontal scroll on ${path}`, async ({ page }) => {
+    await page.goto(path);
+    const overflow = await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+}
 
-test("no horizontal scroll", async ({ page }) => {
-  await page.goto("/");
-  const overflow = await page.evaluate(
-    () =>
-      document.documentElement.scrollWidth -
-      document.documentElement.clientWidth,
-  );
-  expect(overflow).toBeLessThanOrEqual(0);
-});
-
-test("links and buttons are at least 44px tall", async ({ page }) => {
-  await page.goto("/");
-  const small = await page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>("a, button")]
-      .filter((el) => el.offsetParent !== null)
-      .filter((el) => {
-        const { width, height } = el.getBoundingClientRect();
-        // width <= 1: visually hidden until focused (skip link)
-        return width > 1 && height < 44;
-      })
-      .map((el) => el.textContent?.trim() || el.getAttribute("aria-label")),
-  );
-  expect(small).toEqual([]);
-});
+for (const path of ["/", "/explore", "/robots/lekiwi"]) {
+  test(`links and buttons on ${path} are at least 44px tall`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const small = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>("a, button")]
+        .filter((el) => el.offsetParent !== null)
+        // Exempt: links inside a sentence (WCAG 2.5.8 inline exception) and
+        // card links stretched over the whole card.
+        .filter((el) => !el.closest("p") && !el.hasAttribute("data-stretched"))
+        .filter((el) => {
+          const { width, height } = el.getBoundingClientRect();
+          // width <= 1: visually hidden until focused (skip link)
+          return width > 1 && height < 44;
+        })
+        .map((el) => el.textContent?.trim() || el.getAttribute("aria-label")),
+    );
+    expect(small).toEqual([]);
+  });
+}
 
 test("keyboard focus is visible", async ({ page }) => {
   await page.goto("/");

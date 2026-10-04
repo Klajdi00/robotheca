@@ -1,0 +1,53 @@
+// Lighthouse CI: the Phase 3 "done when" scores, checked on every push.
+// Mobile (Lighthouse's default, the stricter one) and desktop; the median of
+// 3 runs per page must reach the thresholds.
+// Usage: LHCI_PRESET=desktop npx @lhci/cli autorun --config=lighthouserc.cjs
+
+const desktop = process.env.LHCI_PRESET === "desktop";
+
+module.exports = {
+  ci: {
+    collect: {
+      startServerCommand: "npm run start",
+      startServerReadyPattern: "Ready in",
+      url: [
+        "http://localhost:3100/",
+        "http://localhost:3100/explore",
+        "http://localhost:3100/robots/lekiwi",
+        "http://localhost:3100/robots/rebot-devarm-b601-dm",
+        "http://localhost:3100/robots/open-duck-mini-v2",
+      ],
+      numberOfRuns: 3,
+      settings: {
+        ...(desktop && { preset: "desktop" }),
+        onlyCategories: [
+          "performance",
+          "accessibility",
+          "seo",
+          "best-practices",
+        ],
+        chromeFlags: "--headless=new --no-sandbox",
+      },
+    },
+    assert: {
+      assertions: {
+        "categories:performance": [
+          "error",
+          { minScore: 0.9, aggregationMethod: "median-run" },
+        ],
+        "categories:accessibility": [
+          "error",
+          { minScore: 0.95, aggregationMethod: "median-run" },
+        ],
+        "categories:seo": [
+          "error",
+          { minScore: 0.9, aggregationMethod: "median-run" },
+        ],
+      },
+    },
+    upload: {
+      target: "filesystem",
+      outputDir: `.lighthouseci/${desktop ? "desktop" : "mobile"}`,
+    },
+  },
+};

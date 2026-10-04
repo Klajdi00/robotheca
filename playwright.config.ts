@@ -29,6 +29,8 @@ export default defineConfig({
     command: ci ? "npm run start" : "npm run dev",
     url: `http://localhost:${port}`,
     reuseExistingServer: !ci,
+    // Pinned exchange rates so prices in tests do not depend on the ECB.
+    env: { EXCHANGE_RATES_FIXTURE: "tests/fixtures/ecb-eurofxref-daily.xml" },
     timeout: 120_000,
   },
 });

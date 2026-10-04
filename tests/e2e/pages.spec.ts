@@ -1,0 +1,207 @@
+import { expect, test } from "@playwright/test";
+
+// Runs against the seeded robots (npm run seed). Exchange rates come from the
+// ECB fixture when the test server sets EXCHANGE_RATES_FIXTURE.
+
+const APPROX_EUR = /≈ €\d[\d,]*/;
+const RATE_DATE = /ECB rate, \d{1,2} [A-Z][a-z]{2} \d{4}/;
+
+test.describe("home", () => {
+  test("shows real robots and no import section yet", async ({ page }) => {
+    await page.goto("/");
+    const cards = page.getByRole("article");
+    await expect(cards.first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "SO-101" })).toBeVisible();
+    await expect(page.getByText("Import from GitHub")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /star/i })).toHaveCount(0);
+  });
+
+  test("search goes to Explore", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("searchbox", { name: "Search robots" }).fill("kiwi");
+    await page.getByRole("button", { name: "Search" }).click();
+    await expect(page).toHaveURL(/\/explore\?q=kiwi/);
+    await expect(page.getByRole("link", { name: "LeKiwi" })).toBeVisible();
+  });
+});
+
+test.describe("explore", () => {
+  const names = (page: import("@playwright/test").Page) =>
+    page.getByRole("article").getByRole("heading").allTextContents();
+
+  test("filters by type", async ({ page }) => {
+    await page.goto("/explore?category=rover");
+    expect(await names(page)).toEqual(["LeKiwi"]);
+  });
+
+  test("budget in euros: other currencies are converted only to compare", async ({
+    page,
+  }) => {
+    await page.goto("/explore?max=300");
+    expect(await names(page)).toEqual(["SO-101"]);
+    await page.goto("/explore?max=900");
+    // Koriobots costs $972.06, about €866: inside a €900 budget.
+    expect(await names(page)).toContain("Koriobots");
+    await expect(
+      page.getByText(/compared using the ECB reference rate of/),
+    ).toBeVisible();
+  });
+
+  test("sorts by cost, unknown costs last", async ({ page }) => {
+    await page.goto("/explore?sort=cost-asc");
+    const order = await names(page);
+    expect(order[0]).toBe("SO-101");
+    expect(order.slice(-3)).toEqual([
+      "Open Duck Mini v2",
+      "PAROL6",
+      "reBot DevArm B601-DM",
+    ]);
+  });
+
+  test("non-euro prices show ≈ € with the rate date", async ({ page }) => {
+    await page.goto("/explore?q=koriobots");
+    const card = page.getByRole("article");
+    await expect(card).toContainText("$972.06");
+    await expect(card).toContainText(APPROX_EUR);
+    await expect(card).toContainText(RATE_DATE);
+  });
+
+  test("an empty result offers to clear the filters", async ({ page }) => {
+    await page.goto("/explore?q=no-such-robot");
+    await expect(
+      page.getByText("No robot matches these filters."),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "Clear filters" }).last().click();
+    await expect(page).toHaveURL(/\/explore$/);
+  });
+});
+
+test.describe("robot page", () => {
+  test("cost is the parts total, with a note when the README differs", async ({
+    page,
+  }) => {
+    await page.goto("/robots/lekiwi");
+    const info = page.getByRole("region", { name: "Project information" });
+    await expect(info).toContainText("€537.65");
+    await expect(info).toContainText("The README states €545.80");
+  });
+
+  test("licenses, commercial-use note and closed parts sit together in the header", async ({
+    page,
+  }) => {
+    await page.goto("/robots/rebot-devarm-b601-dm");
+    const header = page.locator("header#overview");
+    await expect(header).toContainText("Hardware license");
+    await expect(header).toContainText("CERN-OHL-W-2.0");
+    await expect(header).toContainText("Unknown");
+    await expect(header).toContainText(
+      "The README asks to contact the creator for commercial use.",
+    );
+
+    await page.goto("/robots/parol6");
+    const parol = page.locator("header#overview");
+    await expect(parol).toContainText("PAROL6 control board");
+    await expect(parol).toContainText("circuit board design is not");
+  });
+
+  test("every photo is credited under it", async ({ page }) => {
+    await page.goto("/robots/lekiwi");
+    const caption = page.locator("#photo figcaption");
+    await expect(caption).toContainText("@SIGRobotics-UIUC");
+    await expect(caption).toContainText("Apache-2.0");
+    await expect(
+      caption.getByRole("link", { name: /source file/ }),
+    ).toHaveAttribute(
+      "href",
+      /github\.com\/SIGRobotics-UIUC\/LeKiwi\/blob\/[0-9a-f]{40}\/media\/lekiwi_real\.jpg/,
+    );
+  });
+
+  test("a robot without a photo or parts file", async ({ page }) => {
+    await page.goto("/robots/open-duck-mini-v2");
+    await expect(
+      page.getByText("This repository has no photo of the robot yet."),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /Open the parts spreadsheet/ }),
+    ).toHaveAttribute("href", /^https:\/\/docs\.google\.com\/spreadsheets\//);
+  });
+
+  test("the parts list filters, searches and exports", async ({
+    page,
+    request,
+  }) => {
+    await page.goto("/robots/lekiwi");
+    const bom = page.locator("#bom");
+    const rows = bom.locator("tbody tr");
+    await expect(rows).toHaveCount(16);
+    await bom.getByRole("button", { name: /^Motors/ }).click();
+    await expect(rows).toHaveCount(2);
+    await bom.getByRole("button", { name: /^All/ }).click();
+    await bom
+      .getByRole("searchbox", { name: "Search parts" })
+      .fill("raspberry");
+    await expect(rows).toHaveCount(1);
+
+    const csv = await request.get("/robots/lekiwi/bom.csv");
+    expect(csv.headers()["content-type"]).toContain("text/csv");
+    const text = await csv.text();
+    expect(text.split("\r\n")[0]).toMatch(
+      /^Position,Component,Category,Quantity/,
+    );
+    expect(text.trim().split("\r\n")).toHaveLength(17);
+  });
+
+  test("non-euro parts show ≈ € and the rate date", async ({ page }) => {
+    await page.goto("/robots/koriobots");
+    await expect(
+      page.getByRole("region", { name: "Project information" }),
+    ).toContainText(RATE_DATE);
+    await expect(page.locator("#bom")).toContainText(/ECB reference rate of/);
+  });
+
+  test("links go to GitHub at the pinned commit; no Star button", async ({
+    page,
+  }) => {
+    await page.goto("/robots/so-101");
+    await expect(page.getByRole("link", { name: /Download/ })).toHaveAttribute(
+      "href",
+      /github\.com\/TheRobotStudio\/SO-ARM100\/archive\/[0-9a-f]{40}\.zip$/,
+    );
+    await expect(page.getByRole("button", { name: /star/i })).toHaveCount(0);
+    await expect(page.getByText(/created by/)).toContainText("@TheRobotStudio");
+  });
+
+  test("unknown robots get the 404 page", async ({ page }) => {
+    const response = await page.goto("/robots/not-a-robot");
+    expect(response?.status()).toBe(404);
+  });
+});
+
+test.describe("SEO", () => {
+  test("robot pages have a title, description, canonical and image", async ({
+    page,
+  }) => {
+    await page.goto("/robots/lekiwi");
+    await expect(page).toHaveTitle("LeKiwi · Robotheca");
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      "content",
+      /mobile manipulator/,
+    );
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      /\/robots\/lekiwi$/,
+    );
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      "content",
+      /raw\.githubusercontent\.com/,
+    );
+  });
+
+  test("sitemap lists every robot", async ({ request }) => {
+    const xml = await (await request.get("/sitemap.xml")).text();
+    for (const slug of ["so-101", "lekiwi", "parol6", "open-duck-mini-v2"]) {
+      expect(xml).toContain(`/robots/${slug}</loc>`);
+    }
+  });
+});

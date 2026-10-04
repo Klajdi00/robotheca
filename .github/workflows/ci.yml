@@ -56,6 +56,21 @@ jobs:
   e2e:
     name: End-to-end tests
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: robotheca
+          POSTGRES_PASSWORD: robotheca
+          POSTGRES_DB: robotheca
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U robotheca -d robotheca"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://robotheca:robotheca@localhost:5433/robotheca?schema=public
+      NEXT_PUBLIC_SITE_URL: http://localhost:3100
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -63,9 +78,32 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: npx prisma migrate deploy
+      # The pages show the real seed robots, read from GitHub at their pinned
+      # commits (read-only; the token only raises the API rate limit).
+      - run: npm run seed
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run test:e2e
+      # Phase 3 "done when": performance ≥ 90, accessibility ≥ 95, SEO ≥ 90
+      # (median of 3 runs per page), on the same seeded production build.
+      - name: Lighthouse (mobile)
+        run: npx --yes @lhci/cli@0.15.1 autorun --config=lighthouserc.cjs
+        env:
+          EXCHANGE_RATES_FIXTURE: tests/fixtures/ecb-eurofxref-daily.xml
+      - name: Lighthouse (desktop)
+        run: npx --yes @lhci/cli@0.15.1 autorun --config=lighthouserc.cjs
+        env:
+          LHCI_PRESET: desktop
+          EXCHANGE_RATES_FIXTURE: tests/fixtures/ecb-eurofxref-daily.xml
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/
+          retention-days: 14
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
