@@ -25,6 +25,7 @@ export interface CardInput {
   image: string;
   steps: string;
   specs: string;
+  framework: string;
 }
 
 export type CardErrors = Partial<Record<keyof CardInput, string>>;
@@ -49,6 +50,7 @@ export const cardFields: Array<keyof CardInput> = [
   "image",
   "steps",
   "specs",
+  "framework",
 ];
 
 export function cardInputFrom(form: FormData): CardInput {
@@ -83,6 +85,7 @@ export function cardInputOf(draft: Draft): CardInput {
     specs: Object.entries(draft.specs ?? {})
       .map(([k, v]) => `${k}: ${v}`)
       .join("\n"),
+    framework: draft.software?.framework ?? "",
   };
 }
 
@@ -251,6 +254,15 @@ export function applyCard(options: {
   }
   if (Object.keys(specs).length) draft.specs = specs;
   else delete draft.specs;
+
+  const framework = input.framework.trim().toLowerCase();
+  const software = { ...(draft.software ?? {}) };
+  if (!framework) delete software.framework;
+  else if (/^[a-z0-9][a-z0-9 ._+-]{0,29}$/.test(framework))
+    software.framework = framework;
+  else errors.framework = "A short name, like lerobot or ros2.";
+  if (Object.keys(software).length) draft.software = software;
+  else delete draft.software;
 
   // A field the user changed is theirs now: no longer "Please check".
   const same = (a: unknown, b: unknown) =>

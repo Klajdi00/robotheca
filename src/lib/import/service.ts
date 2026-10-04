@@ -314,11 +314,14 @@ export async function publishAsOwner(
   if (!cardComplete(job.draft)) return { ok: false, error: "card_incomplete" };
   if (job.aiFields.length > 0 && !confirmedAi)
     return { ok: false, error: "confirm_ai" };
-  return publishJob(deps, job, {
-    ownerId: actor.id,
-    addedVia: "OWNER",
-    suggestedById: null,
-  });
+  // An edit keeps how the robot arrived (and who suggested it).
+  return publishJob(
+    deps,
+    job,
+    job.robot
+      ? { ownerId: actor.id }
+      : { ownerId: actor.id, addedVia: "OWNER", suggestedById: null },
+  );
 }
 
 /** Anyone else sends the robot to the admin review list. */

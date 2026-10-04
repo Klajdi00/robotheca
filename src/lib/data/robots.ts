@@ -107,6 +107,7 @@ export const getRobotPage = cache(async (slug: string) => {
         buildSteps: { orderBy: { position: "asc" } },
         // Everything but the preview itself (served by preview.glb).
         model: { omit: { previewGlb: true } },
+        suggestedBy: { select: { login: true, name: true } },
       },
     }),
     getEurRates(),
@@ -130,6 +131,8 @@ export const getRobotPage = cache(async (slug: string) => {
     ).filter((l) => l.type !== "shop" || robot.commercialUse === "YES"),
     photo: photoOf(robot),
     model: viewerModel(robot),
+    /** GitHub login of the person who suggested it (addedVia SUGGESTION). */
+    suggestedBy: robot.suggestedBy?.login ?? robot.suggestedBy?.name ?? null,
     cost,
     costEur: cost ? toEur(cost.amount, cost.currency, rates) : null,
     rates,

@@ -26,8 +26,14 @@ Local Postgres 17 runs in Docker (`docker-compose.yml`, port 5433).
 ### Environment variables
 `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GITHUB_CLIENT_ID`,
 `GITHUB_CLIENT_SECRET` (GitHub OAuth app for login),
-`GITHUB_TOKEN` (server token for public API calls), `LLM_PROVIDER`,
-`LLM_API_KEY`, `NEXT_PUBLIC_SITE_URL`.
+`GITHUB_TOKEN` (server token for public API calls), `LLM_PROVIDER`
+(`mistral`), `LLM_API_KEY`, `LLM_MODEL` (pinned model ID, default
+`mistral-small-2603`), `ADMIN_GITHUB_IDS` (numeric GitHub IDs of the admins
+who review suggestions), `NEXT_PUBLIC_SITE_URL`. Optional:
+`IMPORT_ANALYSES_PER_HOUR` (10 per user), `IMPORT_AI_PER_USER_PER_DAY` (30),
+`IMPORT_AI_PER_DAY` (300 in total). Tests only: `ROBOTHECA_TEST_MODE=1`
+(GitHub and the LLM replaced by `tests/fixtures`, with a banner on every
+page) and `IMPORT_ANY_OWNER=1` (refused when NODE_ENV is production).
 
 ## 2. Data model (Prisma, `prisma/schema.prisma`)
 - **User**: Better Auth's `user` table (id, name, email, emailVerified, image,
@@ -59,8 +65,17 @@ Local Postgres 17 runs in Docker (`docker-compose.yml`, port 5433).
 - **Star**: userId + robotId (unique pair), createdAt.
 - **Build**: id, userId, robotId, completedSteps (int[]: BuildStep positions),
   startedAt, updatedAt.
-- **ImportJob**: id, userId, repoUrl, commitSha, status, detectedFiles (JSON),
-  prefill (JSON), aiFields (string[]: which fields the AI guessed), errors (JSON).
+- **ImportJob**: id, userId, repoUrl, repoOwner, repoName, ref?, commitSha,
+  kind (OWNER | SUGGESTION), status (ANALYSED | SUBMITTED | PUBLISHED |
+  REJECTED | FAILED), detectedFiles (JSON: the analysis), prefill (JSON: the
+  robot card, robot.yaml fields), aiFields (string[]: fields the AI filled and
+  the user has not changed), llmUsage (JSON: tokens, for cost tracking),
+  errors (JSON: notes on the fill-in and the last publish attempt),
+  reviewNote?, reviewedById?, reviewedAt?, robotId? (the robot it created or
+  edits).
+- **Robot** also keeps how it arrived: addedVia (SEED | OWNER | SUGGESTION),
+  suggestedById? ("Suggested by @user"), licenseSources (JSON: each license
+  from a license file, robot.yaml, or chosen by the creator on Robotheca).
 
 Rule: `robotYaml` is the source of truth. Other columns are derived from it on
 save (so the format stays the standard, not the database):
@@ -94,6 +109,15 @@ Better Auth tables with `npm run auth:schema` (it keeps the other models).
      must only extract facts. Validate the output against the schema; drop
      anything invalid.
    - Record which fields were guessed (`aiFields`) and flag them in the UI.
+   - Implemented in `src/lib/import/prefill.ts` (Mistral structured output,
+     strict JSON schema, `src/lib/llm`): HTML comments are removed from the
+     README first (GitHub hides them); every number must be written in the
+     README next to its unit or currency ("250 mm", "€120", "9 hours"), or it
+     is dropped and counted; licenses and files never come from the model.
+     Fields still unchanged need an explicit confirmation before publishing.
+   - Licenses come from the license files' text (exact phrases or an
+     `SPDX-License-Identifier` line, `src/lib/import/licenses.ts`), with
+     GitHub's detection for an unrecognised root license.
 7. **Parse the BOM** (CSV or Markdown tables, `src/lib/bom`) into BomItems
    when present. XLSX later.
 8. **Review form** (mockups/import.html): user edits fields. Hardware license is

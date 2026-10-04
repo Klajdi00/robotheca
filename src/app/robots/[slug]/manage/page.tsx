@@ -1,0 +1,131 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { GitHubSignIn } from "@/components/auth/github-sign-in";
+import {
+  ClaimForm,
+  EditForm,
+  RemoveForm,
+} from "@/components/import/manage-forms";
+import { Container } from "@/components/layout/section";
+import { db } from "@/lib/db";
+import { actorOf, importDeps } from "@/lib/import/deps";
+import { isCreator } from "@/lib/import/service";
+import { getUser } from "@/lib/session";
+
+export const metadata: Metadata = {
+  title: "Manage a robot",
+  robots: { index: false },
+};
+
+export default async function ManagePage({
+  params,
+}: PageProps<"/robots/[slug]/manage">) {
+  const { slug } = await params;
+  const robot = await db.robot.findUnique({
+    where: { slug },
+    select: { slug: true, name: true, sourceRepo: true, ownerId: true },
+  });
+  if (!robot) notFound();
+  const user = await getUser();
+  const repo = robot.sourceRepo.replace("https://", "");
+
+  if (!user) {
+    return (
+      <div className="flex-1 bg-bg text-text">
+        <Container className="flex flex-col items-start gap-5 py-10 sm:py-14">
+          <h1 className="text-[clamp(30px,3.4vw,42px)] leading-tight font-extrabold">
+            Manage {robot.name}
+          </h1>
+          <p className="max-w-[60ch] text-[17px] text-text-2">
+            The creator of {repo} can claim, edit or remove this robot. Sign in
+            with GitHub so Robotheca can check that the repository is yours.
+          </p>
+          <GitHubSignIn
+            next={`/robots/${slug}/manage`}
+            label="Sign in with GitHub"
+          />
+        </Container>
+      </div>
+    );
+  }
+
+  const actor = actorOf(user);
+  const owner = robot.ownerId === user.id;
+  const creator =
+    owner || (await isCreator(importDeps(), actor, robot.sourceRepo));
+  if (!creator && !actor.admin) {
+    return (
+      <div className="flex-1 bg-bg text-text">
+        <Container className="flex flex-col items-start gap-4 py-10 sm:py-14">
+          <h1 className="text-[clamp(30px,3.4vw,42px)] leading-tight font-extrabold">
+            Manage {robot.name}
+          </h1>
+          <p className="max-w-[62ch] text-[17px] leading-relaxed text-text-2">
+            Only the creator of {repo} can manage this robot: the owner of the
+            repository, or a public member of the organisation that owns it. You
+            are signed in as @{user.login ?? user.name}.
+          </p>
+          <p className="max-w-[62ch] text-[15px] text-muted">
+            If you belong to that organisation, make your membership public on
+            GitHub, then come back.
+          </p>
+          <Link
+            href={`/robots/${slug}`}
+            className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-link-hover"
+          >
+            Back to {robot.name}
+          </Link>
+        </Container>
+      </div>
+    );
+  }
+  if (!creator && actor.admin) {
+    // Admins may only remove (for example after a takedown request).
+    return (
+      <div className="flex-1 bg-bg text-text">
+        <Container className="flex flex-col items-start gap-5 py-10 sm:py-14">
+          <h1 className="text-[clamp(30px,3.4vw,42px)] leading-tight font-extrabold">
+            Manage {robot.name} (editor)
+          </h1>
+          <RemoveForm slug={slug} name={robot.name} />
+        </Container>
+      </div>
+    );
+  }
+  if (!owner && !creator) redirect(`/robots/${slug}`);
+
+  return (
+    <div className="flex-1 bg-bg text-text">
+      <Container className="flex flex-col gap-6 py-10 sm:py-14">
+        <h1 className="text-[clamp(30px,3.4vw,42px)] leading-tight font-extrabold">
+          Manage {robot.name}
+        </h1>
+        <p className="max-w-[62ch] text-[17px] leading-relaxed text-text-2">
+          You created {repo}.{" "}
+          {owner
+            ? "This robot is yours on Robotheca."
+            : "Someone else added this robot. Claim it to be shown as its owner and to edit it."}
+        </p>
+        {!owner && (
+          <section className="flex flex-col gap-2 rounded-card border border-border bg-panel p-5">
+            <h2 className="text-[19px] font-extrabold">Claim it</h2>
+            <ClaimForm slug={slug} />
+          </section>
+        )}
+        <section className="flex flex-col gap-2 rounded-card border border-border bg-panel p-5">
+          <h2 className="text-[19px] font-extrabold">Edit it</h2>
+          <p className="text-[15px] text-text-2">
+            Robotheca reads the repository again at its latest commit, and you
+            review the robot card before publishing the update.
+          </p>
+          <EditForm slug={slug} />
+        </section>
+        <section className="flex flex-col gap-2 rounded-card border border-border bg-panel p-5">
+          <h2 className="text-[19px] font-extrabold">Remove it</h2>
+          <RemoveForm slug={slug} name={robot.name} />
+        </section>
+      </Container>
+    </div>
+  );
+}

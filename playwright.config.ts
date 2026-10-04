@@ -3,6 +3,8 @@ import { defineConfig, devices } from "@playwright/test";
 // Port 3100: 3000 is often taken by other local tools.
 const port = 3100;
 const ci = !!process.env.CI;
+// The import tests publish robots: they run alone, after the others.
+const importTests = /import\.spec\.ts/;
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -17,13 +19,24 @@ export default defineConfig({
     launchOptions: { args: ["--enable-unsafe-swiftshader"] },
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+    {
+      name: "desktop",
+      testIgnore: importTests,
+      use: { ...devices["Desktop Chrome"] },
+    },
     {
       name: "phone",
+      testIgnore: importTests,
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 390, height: 844 },
       },
+    },
+    {
+      name: "import",
+      testMatch: importTests,
+      dependencies: ["desktop", "phone"],
+      use: { ...devices["Desktop Chrome"] },
     },
   ],
   webServer: {
@@ -31,8 +44,14 @@ export default defineConfig({
     command: ci ? "npm run start" : "npm run dev",
     url: `http://localhost:${port}`,
     reuseExistingServer: !ci,
-    // Pinned exchange rates so prices in tests do not depend on the ECB.
-    env: { EXCHANGE_RATES_FIXTURE: "tests/fixtures/ecb-eurofxref-daily.xml" },
+    env: {
+      // Pinned exchange rates so prices in tests do not depend on the ECB.
+      EXCHANGE_RATES_FIXTURE: "tests/fixtures/ecb-eurofxref-daily.xml",
+      // GitHub and the LLM replaced by tests/fixtures (never real calls).
+      ROBOTHECA_TEST_MODE: "1",
+      // The "admin" person of the GitHub fixtures.
+      ADMIN_GITHUB_IDS: "9999",
+    },
     timeout: 120_000,
   },
 });

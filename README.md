@@ -21,6 +21,14 @@ npm run db:up        # Postgres 17 on localhost:5433 (container robotheca-db)
 npm run dev          # http://localhost:3100
 ```
 
+Sign-in and the GitHub import need the values listed in `.env.example`: a
+GitHub OAuth App (callback `http://localhost:3100/api/auth/callback/github`),
+`BETTER_AUTH_SECRET`, a read-only `GITHUB_TOKEN`, and a Mistral key for the
+README pre-fill (without one, the robot card is filled in by hand).
+Browser tests never use them: they run in test mode (`ROBOTHECA_TEST_MODE=1`,
+set by `playwright.config.ts`), with fake repositories in
+`tests/fixtures/github` and a fake LLM answer in `tests/fixtures/llm`.
+
 | Command | What it does |
 |---|---|
 | `npm run dev:clean` | Delete the dev compiler cache (`.next/dev`), then start the dev server. Use it if pages or files that exist answer 404 in dev |

@@ -1,0 +1,150 @@
+import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
+import { CardForm } from "@/components/import/card-form";
+import { FilesFound } from "@/components/import/files-found";
+import { ImportSteps } from "@/components/import/steps";
+import { Container } from "@/components/layout/section";
+import { cardInputOf, fileChoices } from "@/lib/import/card";
+import { actorOf } from "@/lib/import/deps";
+import { suggestionBlockers } from "@/lib/import/draft";
+import { loadJob } from "@/lib/import/service";
+import { db } from "@/lib/db";
+import { CATEGORY_LABELS, LEVEL_LABELS } from "@/lib/robots/explore";
+import { getUser } from "@/lib/session";
+
+export const metadata: Metadata = {
+  title: "Import: check the files",
+  robots: { index: false },
+};
+
+export default async function ImportJobPage({
+  params,
+}: PageProps<"/import/[id]">) {
+  const { id } = await params;
+  const user = await getUser();
+  if (!user) redirect(`/login?next=/import/${id}`);
+  const job = await loadJob(db, actorOf(user), id);
+  if (!job || job.userId !== user.id) notFound();
+  if (job.status !== "ANALYSED") redirect(`/import/${id}/done`);
+
+  const { analysis, notes } = job;
+  const blockers =
+    job.kind === "SUGGESTION" ? suggestionBlockers(analysis) : [];
+
+  return (
+    <div className="flex-1 bg-bg text-text">
+      <Container className="flex flex-col gap-7 py-10 sm:py-14">
+        <div className="flex flex-col gap-2">
+          <h1 className="text-[clamp(30px,3.4vw,42px)] leading-tight font-extrabold">
+            {job.robot
+              ? `Edit ${job.robot.name}`
+              : "Import a robot from GitHub"}
+          </h1>
+          <p className="text-[16px] text-muted">
+            <span className="font-mono">
+              github.com/{job.repoOwner}/{job.repoName}
+            </span>{" "}
+            at commit{" "}
+            <span className="font-mono">{job.commitSha?.slice(0, 7)}</span>
+            {" · "}
+            {analysis.fileCount.toLocaleString("en")} files
+          </p>
+        </div>
+
+        <ImportSteps current={2} />
+
+        {job.kind === "SUGGESTION" && (
+          <div
+            role="note"
+            className="rounded-card border border-border-strong bg-panel px-5 py-4 text-[15px] leading-relaxed text-text-2"
+          >
+            <p className="font-semibold text-text">
+              You are suggesting this robot.
+            </p>
+            <p>
+              The repository belongs to @{job.repoOwner}. Its licenses come only
+              from the repository&apos;s license files, and an editor reviews it
+              before it is published. The page will say &ldquo;Suggested by @
+              {user.login ?? user.name}, created by @{job.repoOwner}&rdquo;.
+            </p>
+          </div>
+        )}
+        {blockers.length > 0 && (
+          <div
+            role="alert"
+            className="rounded-card bg-warning-bg px-5 py-4 text-[15px] text-warning"
+          >
+            <p className="font-semibold">This suggestion cannot be sent.</p>
+            <ul className="mt-1 list-disc pl-5">
+              {blockers.map((b) => (
+                <li key={b.code + ("role" in b ? b.role : "")}>
+                  {b.code === "license_unclear"
+                    ? "The license files do not say clearly how the hardware and the software are licensed."
+                    : `robot.yaml gives the ${b.role} license as ${b.yaml}, but the license files say ${b.files}.`}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-1">
+              Only the creator can publish it, after making the license clear.
+            </p>
+          </div>
+        )}
+        {notes.from === "llm" && (
+          <p
+            role="note"
+            className="rounded-card bg-selected px-5 py-3 text-[15px] text-text-2"
+          >
+            The repository has no robot.yaml, so the card below was filled in
+            automatically from the README. Check every field marked{" "}
+            <span className="font-semibold text-link-hover">Please check</span>.
+            {notes.dropped.length > 0 &&
+              ` ${notes.dropped.length} value${notes.dropped.length > 1 ? "s were" : " was"} left out because the README does not state ${notes.dropped.length > 1 ? "them" : "it"}.`}
+          </p>
+        )}
+        {notes.llmNote && (
+          <p
+            role="note"
+            className="rounded-card bg-panel px-5 py-3 text-[15px] text-text-2"
+          >
+            {notes.llmNote}
+          </p>
+        )}
+
+        <div className="flex flex-wrap items-start gap-6">
+          <section
+            aria-labelledby="files-title"
+            className="flex min-w-0 flex-[1_1_480px] flex-col gap-3.5"
+          >
+            <h2 id="files-title" className="text-[26px] font-extrabold">
+              Files we found
+            </h2>
+            <FilesFound analysis={analysis} />
+          </section>
+
+          <section
+            aria-labelledby="card-title"
+            className="flex min-w-0 flex-[1_1_420px] flex-col gap-3.5"
+          >
+            <h2 id="card-title" className="text-[26px] font-extrabold">
+              Robot card
+            </h2>
+            <CardForm
+              id={job.id}
+              initial={cardInputOf(job.draft)}
+              aiFields={job.aiFields}
+              kind={job.kind}
+              from={notes.from}
+              choices={fileChoices(analysis)}
+              categories={Object.entries(CATEGORY_LABELS)}
+              levels={Object.entries(LEVEL_LABELS)}
+              licenseFiles={{
+                hardware: analysis.licenses.hardware?.files.join(", ") ?? null,
+                software: analysis.licenses.software?.files.join(", ") ?? null,
+              }}
+            />
+          </section>
+        </div>
+      </Container>
+    </div>
+  );
+}

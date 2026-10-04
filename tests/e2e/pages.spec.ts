@@ -7,12 +7,16 @@ const APPROX_EUR = /≈ €\d[\d,]*/;
 const RATE_DATE = /ECB rate, \d{1,2} [A-Z][a-z]{2} \d{4}/;
 
 test.describe("home", () => {
-  test("shows real robots and no import section yet", async ({ page }) => {
+  test("shows real robots and the import section", async ({ page }) => {
     await page.goto("/");
     const cards = page.getByRole("article");
     await expect(cards.first()).toBeVisible();
     await expect(page.getByRole("link", { name: "SO-101" })).toBeVisible();
-    await expect(page.getByText("Import from GitHub")).toHaveCount(0);
+    await expect(
+      page
+        .getByRole("region", { name: "Your robot is already on GitHub?" })
+        .getByRole("link", { name: "Import from GitHub" }),
+    ).toHaveAttribute("href", "/import");
     await expect(page.getByRole("button", { name: /star/i })).toHaveCount(0);
   });
 

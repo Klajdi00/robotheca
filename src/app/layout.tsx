@@ -3,6 +3,7 @@ import { IBM_Plex_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { siteUrl } from "@/lib/site";
+import { testMode } from "@/lib/test-mode";
 import "./globals.css";
 
 // One variable font file for every weight (instead of one file per weight).
@@ -47,6 +48,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
+        {testMode() && (
+          <p
+            role="note"
+            className="bg-warning-bg px-4 py-2 text-center text-[14px] font-semibold text-warning"
+          >
+            Test mode: GitHub and the AI are replaced by test data.
+          </p>
+        )}
         <SiteHeader />
         <main id="main" className="flex flex-1 flex-col">
           {children}

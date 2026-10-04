@@ -339,6 +339,26 @@ export default async function HomePage() {
           </div>
         </Container>
       </section>
+
+      <section aria-labelledby="import-title" className="bg-bg text-text">
+        <Container className="flex flex-wrap items-center justify-between gap-x-12 gap-y-5 py-11">
+          <div className="min-w-0 flex-[1_1_480px]">
+            <h2 id="import-title" className="text-[30px] font-extrabold">
+              Your robot is already on GitHub?
+            </h2>
+            <p className="mt-2 text-[17px] leading-relaxed text-text-2">
+              Paste the link. We sort your files, read your docs and prepare the
+              robot page. You check it, then publish.
+            </p>
+          </div>
+          <Link
+            href="/import"
+            className="inline-flex min-h-[52px] items-center gap-2.5 rounded-button bg-accent px-6 text-[16px] font-bold text-white hover:brightness-110"
+          >
+            Import from GitHub
+          </Link>
+        </Container>
+      </section>
     </>
   );
 }

@@ -25,6 +25,8 @@ for (const start of [
   "/",
   "/explore",
   "/robots/lekiwi",
+  "/import",
+  "/login",
   "/this-page-does-not-exist",
 ]) {
   test(`no link on ${start} leads to a 404`, async ({ page, request }) => {
@@ -47,7 +49,13 @@ for (const start of [
   });
 }
 
-for (const path of ["/", "/explore", "/robots/rebot-devarm-b601-dm"]) {
+for (const path of [
+  "/",
+  "/explore",
+  "/robots/rebot-devarm-b601-dm",
+  "/import",
+  "/login",
+]) {
   test(`no horizontal scroll on ${path}`, async ({ page }) => {
     await page.goto(path);
     const overflow = await page.evaluate(

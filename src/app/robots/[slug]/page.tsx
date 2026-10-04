@@ -122,6 +122,14 @@ const inlineLink =
 
 function Licenses({ data }: { data: RobotPageData }) {
   const { robot, closedParts } = data;
+  // Licenses an owner chose on import, not found in a license file.
+  const sources = robot.licenseSources as Record<
+    "hardware" | "software",
+    { from?: string } | undefined
+  > | null;
+  const chosenHere = (["hardware", "software"] as const).filter(
+    (role) => sources?.[role]?.from === "creator",
+  );
   const classification = classifyRobotLicenses({
     hardware: robot.hardwareLicense,
     software: robot.softwareLicense,
@@ -178,6 +186,16 @@ function Licenses({ data }: { data: RobotPageData }) {
           {note}
         </p>
       )}
+      {chosenHere.length > 0 && (
+        <p
+          role="note"
+          className="rounded-card bg-panel-2 px-3 py-2 text-[13px] leading-snug text-text-2"
+        >
+          The creator chose the {chosenHere.join(" and ")} license
+          {chosenHere.length > 1 ? "s" : ""} on Robotheca; the repository has no
+          license file for {chosenHere.length > 1 ? "them" : "it"} yet.
+        </p>
+      )}
       {closedParts.length > 0 && (
         <div
           role="note"
@@ -223,6 +241,15 @@ export default async function RobotPage({
   } = data;
   const bomLinks = externalLinks.filter((l) => l.type === "bom");
   const repoLabel = robot.sourceRepo.replace("https://", "");
+  const suggester = data.suggestedBy;
+  const creator = robot.sourceOwner && (
+    <External
+      href={`https://github.com/${robot.sourceOwner}`}
+      className={`font-semibold ${inlineLink}`}
+    >
+      @{robot.sourceOwner}
+    </External>
+  );
   const specItems = formatSpecs(specs);
   const framework =
     software?.framework &&
@@ -378,19 +405,34 @@ export default async function RobotPage({
                 )}
               </ul>
               <p className="text-[14px] leading-relaxed text-muted">
-                Added from{" "}
-                <External href={robot.sourceRepo} className={inlineLink}>
-                  {repoLabel}
-                </External>
-                {robot.sourceOwner && (
+                {robot.addedVia === "SUGGESTION" && suggester ? (
                   <>
-                    , created by{" "}
+                    Suggested by{" "}
                     <External
-                      href={`https://github.com/${robot.sourceOwner}`}
+                      href={`https://github.com/${suggester}`}
                       className={`font-semibold ${inlineLink}`}
                     >
-                      @{robot.sourceOwner}
+                      @{suggester}
                     </External>
+                    {creator && <>, created by {creator}</>}, from{" "}
+                    <External href={robot.sourceRepo} className={inlineLink}>
+                      {repoLabel}
+                    </External>
+                  </>
+                ) : robot.addedVia === "OWNER" && creator ? (
+                  <>
+                    Published by its creator, {creator}, from{" "}
+                    <External href={robot.sourceRepo} className={inlineLink}>
+                      {repoLabel}
+                    </External>
+                  </>
+                ) : (
+                  <>
+                    Added from{" "}
+                    <External href={robot.sourceRepo} className={inlineLink}>
+                      {repoLabel}
+                    </External>
+                    {creator && <>, created by {creator}</>}
                   </>
                 )}
                 . Pinned to commit{" "}
@@ -877,6 +919,14 @@ export default async function RobotPage({
                     >
                       Pull requests on GitHub
                     </External>
+                  </li>
+                  <li>
+                    <Link
+                      href={`/robots/${robot.slug}/manage`}
+                      className={`flex min-h-11 items-center ${linkStyle}`}
+                    >
+                      Are you the creator? Manage this robot
+                    </Link>
                   </li>
                 </ul>
               </section>
