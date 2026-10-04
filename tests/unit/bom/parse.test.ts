@@ -57,6 +57,44 @@ describe("Markdown parts tables", () => {
     ]);
   });
 
+  it("prefers a column with a known currency, and leaves out unknown ones", () => {
+    const { lines } = read(
+      md(
+        "| Part | Qty | Price | Cost (RMB) |",
+        "|-|-|-|-|",
+        "| Servo | 2 | 13.5 | ¥90 |",
+        "| Board | 1 | 4 | |",
+      ),
+    );
+    expect(lines[0]).toMatchObject({ unitPrice: 90, currency: "CNY" });
+    // The RMB cell is empty and "Price" has no currency: no price at all.
+    expect(lines[1]).not.toHaveProperty("unitPrice");
+    expect(lines[1]).not.toHaveProperty("currency");
+  });
+
+  it("leaves out prices whose currency the file does not give", () => {
+    const { lines } = read(
+      md(
+        "| Part | Qty | Price |",
+        "|-|-|-|",
+        "| Servo | 2 | 13.5 |",
+        "| Board | 1 | ¥15 |",
+      ),
+    );
+    // A bare number, and "¥" alone (yuan or yen).
+    for (const line of lines) {
+      expect(line).not.toHaveProperty("unitPrice");
+      expect(line).not.toHaveProperty("currency");
+    }
+  });
+
+  it("every priced line has a currency", () => {
+    for (const line of read(regions).lines) {
+      expect(line.unitPrice).toBeDefined();
+      expect(line.currency).toBeDefined();
+    }
+  });
+
   it("uses USD when there is no EUR column, and keeps the currency", () => {
     const { lines } = read(
       md("| Item | Qty | Price (USD) |", "|-|-|-|", "| Battery | 1 | 32.99 |"),

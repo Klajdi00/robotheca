@@ -26,6 +26,7 @@ export interface BomLine {
   unit?: string;
   unitPrice?: number;
   totalPrice?: number;
+  /** ISO 4217. Set whenever a price is: a price never comes without it. */
   currency?: Currency;
   supplier?: string;
   supplierUrl?: string;
@@ -170,15 +171,18 @@ interface Columns {
   unit?: number;
 }
 
-const PREFERRED: Array<Currency | undefined> = ["EUR", "USD", undefined];
-
-/** Pick one column of a role, preferring EUR, then USD, then the first. */
+/**
+ * Pick one column of a role: EUR first, then USD, then any column whose
+ * currency is known, then the first one.
+ */
 function pick(indexes: number[], headers: string[]) {
-  for (const currency of PREFERRED) {
-    const found = indexes.find((i) => headerCurrency(headers[i]) === currency);
-    if (found !== undefined) return found;
-  }
-  return indexes[0];
+  const currency = (i: number) => headerCurrency(headers[i]);
+  return (
+    indexes.find((i) => currency(i) === "EUR") ??
+    indexes.find((i) => currency(i) === "USD") ??
+    indexes.find((i) => currency(i) !== undefined) ??
+    indexes[0]
+  );
 }
 
 function columnsOf(headers: string[]): Columns | undefined {
@@ -282,6 +286,13 @@ function linesOf(table: Table, columns: Columns): Omit<BomLine, "position">[] {
       line[key] = value;
       line.currency ??=
         headerCurrency(table.headers[index]) ?? valueCurrency(cell);
+    }
+    // Every price carries its currency. When the file does not say which
+    // (a bare number, or "¥" for yuan or yen), the price is left out.
+    if (!line.currency) {
+      delete line.unitPrice;
+      delete line.totalPrice;
+      delete line.currency;
     }
 
     const supplierCell = at(row, columns.supplier);
