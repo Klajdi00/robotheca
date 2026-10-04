@@ -42,4 +42,5 @@ next-intl for i18n (en default, fr, zh), Vitest + Playwright for tests.
 - Put open questions in `docs/OPEN_QUESTIONS.md` instead of guessing.
 
 ## Current phase
-Phase 0 — project setup. (Update this line as phases are completed.)
+Phase 0 done (2026-10-04, CI green). Next: Phase 1 — robot.yaml standard
+(plan to be approved first). (Update this line as phases are completed.)
