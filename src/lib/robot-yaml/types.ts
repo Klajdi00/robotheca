@@ -1,0 +1,97 @@
+// TypeScript shape of robot.yaml v0.1. spec/robot.schema.json is the source of
+// truth; tests/unit/robot-yaml/schema-sync.test.ts fails if the two drift.
+
+export const CATEGORIES = [
+  "arm",
+  "rover",
+  "humanoid",
+  "quadruped",
+  "drone",
+  "self_driving_scale",
+  "home",
+  "other",
+] as const;
+
+export const DIFFICULTIES = ["beginner", "intermediate", "advanced"] as const;
+
+export type RobotCategory = (typeof CATEGORIES)[number];
+export type RobotDifficulty = (typeof DIFFICULTIES)[number];
+
+export interface RobotYaml {
+  format_version: "0.1";
+  name: string;
+  summary: string;
+  category: RobotCategory;
+  difficulty: RobotDifficulty;
+  license: { hardware: string; software: string };
+  source: { repository: string; ref?: string };
+  estimated_cost_eur?: number;
+  build_time_hours?: number;
+  print_time_hours?: number;
+  tools?: string[];
+  files?: {
+    urdf?: string;
+    parts_3d?: string;
+    cad?: string;
+    electronics?: string;
+    bom?: string;
+    docs?: string;
+    simulation?: string;
+    images?: string[];
+  };
+  software?: { framework?: string; ros_version?: string };
+  ai_models?: Array<{ name: string; url: string }>;
+  specs?: Record<string, string | number | boolean>;
+  build_steps?: Array<{ title: string; hours?: number; doc?: string }>;
+  part_links?: Record<string, number>;
+  tested?: { on_hardware?: boolean; date?: string };
+  maintainers?: Array<{ name: string; github?: string }>;
+}
+
+/**
+ * Stable error codes. The interface translates them (next-intl, Phase 8);
+ * `message` is the English fallback and `params` holds the values to insert.
+ */
+export type RobotYamlErrorCode =
+  // Reading the file
+  | "too_large"
+  | "empty"
+  | "yaml_syntax"
+  | "duplicate_key"
+  | "too_many_aliases"
+  | "too_deep"
+  | "multiple_documents"
+  | "unsupported_tag"
+  | "not_a_mapping"
+  // Checking the content against the schema
+  | "missing_field"
+  | "unknown_field"
+  | "wrong_type"
+  | "invalid_value"
+  | "unsupported_version"
+  | "empty_value"
+  | "too_long"
+  | "below_minimum"
+  | "invalid_url"
+  | "invalid_date"
+  // Safety rules for untrusted files
+  | "unsafe_url"
+  | "unsafe_path"
+  | "unsafe_key"
+  | "invalid";
+
+export type ErrorParams = Record<string, string | number | string[]>;
+
+export interface RobotYamlError {
+  code: RobotYamlErrorCode;
+  /** Field path such as `license.hardware` or `build_steps[2].title`; "" for the whole file. */
+  path: string;
+  /** English message, for logs, the CLI and as a fallback. */
+  message: string;
+  params: ErrorParams;
+  /** 1-based line in the YAML source, when known. */
+  line?: number;
+}
+
+export type RobotYamlResult =
+  { ok: true; robot: RobotYaml } | { ok: false; errors: RobotYamlError[] };
