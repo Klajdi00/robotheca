@@ -43,5 +43,5 @@ for tests.
 - Put open questions in `docs/OPEN_QUESTIONS.md` instead of guessing.
 
 ## Current phase
-Phase 0 done (2026-10-04, CI green). Next: Phase 1 — robot.yaml standard
-(plan to be approved first). (Update this line as phases are completed.)
+Phases 0 and 1 done (2026-10-04, CI green). Next: Phase 2 — data model and
+seed data (plan to be approved first). (Update this line as phases are completed.)
