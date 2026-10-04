@@ -147,26 +147,79 @@ describe("schema errors have a code, a path, a line and a readable message", () 
 
   it("wrong type", () => {
     const e = expectError(
-      minimal + "estimated_cost_eur: cheap\n",
+      minimal + "build_time_hours: long\n",
       "wrong_type",
-      "estimated_cost_eur",
+      "build_time_hours",
     );
     expect(e.params.type).toEqual(["number"]);
-    expect(e.message).toBe("estimated_cost_eur must be a number.");
+    expect(e.message).toBe("build_time_hours must be a number.");
   });
 
   it("NaN and infinity are not numbers", () => {
-    expectError(minimal + "estimated_cost_eur: .nan\n", "wrong_type");
+    expectError(
+      minimal + "estimated_cost: { amount: .nan, currency: EUR }\n",
+      "wrong_type",
+      "estimated_cost.amount",
+    );
     expectError(minimal + "build_time_hours: .inf\n", "wrong_type");
   });
 
   it("negative cost", () => {
     const e = expectError(
-      minimal + "estimated_cost_eur: -5\n",
+      minimal + "estimated_cost: { amount: -5, currency: EUR }\n",
       "below_minimum",
-      "estimated_cost_eur",
+      "estimated_cost.amount",
     );
     expect(e.params.limit).toBe(0);
+  });
+
+  it("a cost needs its currency", () => {
+    expectError(
+      minimal + "estimated_cost: { amount: 150 }\n",
+      "missing_field",
+      "estimated_cost.currency",
+    );
+  });
+
+  it.each(["eur", "€", "EURO", "US"])(
+    "currency %s is not an ISO 4217 code",
+    (code) => {
+      const e = expectError(
+        minimal + `estimated_cost: { amount: 150, currency: "${code}" }\n`,
+        "invalid_currency",
+        "estimated_cost.currency",
+      );
+      expect(e.message).toBe(
+        "estimated_cost.currency must be a three-letter ISO 4217 currency code in capitals, like EUR or USD.",
+      );
+    },
+  );
+
+  it("the old estimated_cost_eur field is not part of 0.1 any more", () => {
+    expectError(
+      minimal + "estimated_cost_eur: 150\n",
+      "unknown_field",
+      "estimated_cost_eur",
+    );
+  });
+
+  it("closed parts need a name and a short note", () => {
+    const closed = (item: string) => minimal + `closed_parts:\n  - ${item}\n`;
+    expect(
+      parseRobotYaml(
+        closed("{ name: Control board, note: Sold only by the maker. }"),
+      ).ok,
+    ).toBe(true);
+    expectError(
+      closed("{ name: Control board }"),
+      "missing_field",
+      "closed_parts[0].note",
+    );
+    expectError(
+      closed(`{ name: Board, note: "${"x".repeat(201)}" }`),
+      "too_long",
+      "closed_parts[0].note",
+    );
   });
 
   it("part_links must be whole numbers from 1", () => {

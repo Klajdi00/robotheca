@@ -25,7 +25,8 @@ export interface RobotYaml {
   difficulty: RobotDifficulty;
   license: { hardware: string; software: string };
   source: { repository: string; ref?: string };
-  estimated_cost_eur?: number;
+  /** As the creator states it; never converted. currency: ISO 4217. */
+  estimated_cost?: { amount: number; currency: string };
   build_time_hours?: number;
   print_time_hours?: number;
   tools?: string[];
@@ -46,6 +47,8 @@ export interface RobotYaml {
   part_links?: Record<string, number>;
   tested?: { on_hardware?: boolean; date?: string };
   maintainers?: Array<{ name: string; github?: string }>;
+  /** Parts the robot needs whose design is not open. */
+  closed_parts?: Array<{ name: string; note: string }>;
 }
 
 /**
@@ -74,6 +77,7 @@ export type RobotYamlErrorCode =
   | "below_minimum"
   | "invalid_url"
   | "invalid_date"
+  | "invalid_currency"
   // Safety rules for untrusted files
   | "unsafe_url"
   | "unsafe_path"

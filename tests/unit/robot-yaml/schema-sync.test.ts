@@ -28,7 +28,7 @@ describe("types match spec/robot.schema.json", () => {
       difficulty: true,
       license: true,
       source: true,
-      estimated_cost_eur: true,
+      estimated_cost: true,
       build_time_hours: true,
       print_time_hours: true,
       tools: true,
@@ -40,6 +40,7 @@ describe("types match spec/robot.schema.json", () => {
       part_links: true,
       tested: true,
       maintainers: true,
+      closed_parts: true,
     } satisfies Record<keyof RobotYaml, true>;
     expect(Object.keys(fields).sort()).toEqual(
       Object.keys(robotSchema.properties).sort(),
@@ -77,6 +78,13 @@ describe("the safety rules live in the schema (spec v0.1)", () => {
     for (const field of Object.values(single)) expect(field).toEqual(path);
     expect(images.items).toEqual(path);
     expect(p.build_steps.items.properties.doc).toEqual(path);
+  });
+
+  it("currencies are ISO 4217 codes", () => {
+    expect(p.estimated_cost.properties.currency).toEqual({
+      $ref: "#/$defs/currencyCode",
+    });
+    expect(robotSchema.$defs.currencyCode.pattern).toBe("^[A-Z]{3}$");
   });
 
   it("free-form keys cannot be __proto__", () => {

@@ -32,7 +32,7 @@ const tricky: RobotYaml = {
     repository: "https://github.com/example/robo?tab=readme#top",
     ref: "007",
   },
-  estimated_cost_eur: 1280.5,
+  estimated_cost: { amount: 1280.5, currency: "EUR" },
   build_time_hours: 0,
   print_time_hours: 1e3,
   tools: ["3D printer", "yes", "no", "on", "off", "null", "~", "true", ""],
@@ -66,6 +66,12 @@ const tricky: RobotYaml = {
   part_links: { shoulder_link: 1, "link with spaces": 2 },
   tested: { on_hardware: false, date: "2026-02-28" },
   maintainers: [{ name: "Ada", github: "ada" }, { name: "Grace" }],
+  closed_parts: [
+    {
+      name: "Main board: v2",
+      note: 'Sold only by the maker; "no" schematics.',
+    },
+  ],
 };
 
 describe("robot.yaml generator", () => {

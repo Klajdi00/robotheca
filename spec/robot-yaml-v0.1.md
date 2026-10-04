@@ -9,7 +9,7 @@ Machine-readable schema: `robot.schema.json` (JSON Schema 2020-12).
 Example: `examples/desk-arm-01.robot.yaml`.
 
 ## Principles
-- **Small first.** Version 0.1 has about fifteen fields. A field nobody fills in
+- **Small first.** Version 0.1 has about twenty fields. A field nobody fills in
   is worse than no field.
 - **Paths, not copies.** Files stay in the repository; robot.yaml points to them.
 - **Stable vocabulary.** Enums (category, difficulty) use fixed English values
@@ -29,7 +29,7 @@ Example: `examples/desk-arm-01.robot.yaml`.
 | license.software | yes | SPDX expression | e.g. Apache-2.0, MIT OR Apache-2.0 |
 | source.repository | yes | web address | Repository home, http(s) only |
 | source.ref | no | string | Tag or commit the description refers to |
-| estimated_cost_eur | no | number | Total parts cost, shipping excluded |
+| estimated_cost | no | object | amount (number) + currency (ISO 4217 code, e.g. EUR, USD): total parts cost as the creator states it, shipping excluded. Never converted. |
 | build_time_hours | no | number | Hands-on time |
 | print_time_hours | no | number | 3D printer time |
 | tools | no | string[] | e.g. "3D printer", "soldering iron" |
@@ -41,6 +41,7 @@ Example: `examples/desk-arm-01.robot.yaml`.
 | part_links | no | object | 3D link or mesh name → BOM line number (1-based) |
 | tested | no | object | on_hardware (bool), date (YYYY-MM-DD) |
 | maintainers | no | object[] | name, github |
+| closed_parts | no | object[] | name + note (≤ 200 chars): parts the robot needs whose design is not open, e.g. a control board that is only sold |
 
 ## Web addresses and file paths
 robot.yaml files come from repositories that tools do not control, so every
@@ -59,7 +60,8 @@ tool must be able to show their links and paths safely.
   `__proto__`.
 
 These three rules are part of `robot.schema.json` (`$defs`: `webUrl`,
-`repoPath`, `freeKey`).
+`repoPath`, `freeKey`). Currency codes (`estimated_cost.currency`) are three
+capital letters from ISO 4217 (`$defs.currencyCode`).
 
 ## Reading a robot.yaml file
 A JSON schema cannot describe the file itself, so tools should also apply these

@@ -10,7 +10,7 @@ license:
 source:
   repository: https://github.com/example/desk-arm-01
   ref: v1.0
-estimated_cost_eur: 150
+estimated_cost: { amount: 150, currency: EUR }
 build_time_hours: 8
 print_time_hours: 10
 tools: ["3D printer", "screwdriver"]

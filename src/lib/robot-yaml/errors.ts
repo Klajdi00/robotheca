@@ -59,6 +59,8 @@ const messages: Record<RobotYamlErrorCode, (p: ErrorParams) => string> = {
     `${p.field} must be a full web address, like https://github.com/owner/repo.`,
   invalid_date: (p) =>
     `${p.field} must be a real date written YYYY-MM-DD, like 2026-09-01.`,
+  invalid_currency: (p) =>
+    `${p.field} must be a three-letter ISO 4217 currency code in capitals, like EUR or USD.`,
   unsafe_url: (p) => `${p.field} must start with https:// or http://.`,
   unsafe_path: (p) =>
     `${p.field} must be a path inside the repository, like docs/build.md (no "..", no leading "/").`,

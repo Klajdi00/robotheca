@@ -127,6 +127,8 @@ function fromAjv(e: ErrorObject, data: unknown): LocatedError | null {
         return located(makeError("unsafe_url", at));
       if (e.schemaPath.includes("/repoPath/"))
         return located(makeError("unsafe_path", at));
+      if (e.schemaPath.includes("/currencyCode/"))
+        return located(makeError("invalid_currency", at));
       break;
     case "propertyNames": {
       const key = String(params.propertyName);

@@ -31,7 +31,15 @@
         "ref": { "type": "string" }
       }
     },
-    "estimated_cost_eur": { "type": "number", "minimum": 0 },
+    "estimated_cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["amount", "currency"],
+      "properties": {
+        "amount": { "type": "number", "minimum": 0 },
+        "currency": { "$ref": "#/$defs/currencyCode" }
+      }
+    },
     "build_time_hours": { "type": "number", "minimum": 0 },
     "print_time_hours": { "type": "number", "minimum": 0 },
     "tools": { "type": "array", "items": { "type": "string" } },
@@ -111,6 +119,18 @@
           "github": { "type": "string" }
         }
       }
+    },
+    "closed_parts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "note"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "note": { "type": "string", "minLength": 1, "maxLength": 200 }
+        }
+      }
     }
   },
   "$defs": {
@@ -124,6 +144,11 @@
       "description": "A path relative to the repository root with / as separator, that stays inside the repository: no leading / or ~, no .. segment, no backslash, no scheme such as https: or C:, no control characters.",
       "type": "string",
       "pattern": "^(?![/~])(?![A-Za-z][A-Za-z0-9+.\\-]*:)(?!(?:.*/)?\\.\\.(?:/|$))[^\\\\\\x00-\\x1F]*$"
+    },
+    "currencyCode": {
+      "description": "An ISO 4217 currency code in capitals, such as EUR, USD or CNY.",
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
     },
     "freeKey": {
       "description": "Keys of free-form maps (specs, part_links). __proto__ is reserved.",
