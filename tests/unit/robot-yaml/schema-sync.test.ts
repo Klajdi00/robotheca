@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   CATEGORIES,
   DIFFICULTIES,
+  EXTERNAL_LINK_TYPES,
   robotSchema,
   type RobotYaml,
 } from "@/lib/robot-yaml";
@@ -12,6 +13,12 @@ import {
 describe("types match spec/robot.schema.json", () => {
   it("categories", () => {
     expect([...CATEGORIES]).toEqual(robotSchema.properties.category.enum);
+  });
+
+  it("external link types", () => {
+    expect([...EXTERNAL_LINK_TYPES]).toEqual(
+      robotSchema.properties.external_links.items.properties.type.enum,
+    );
   });
 
   it("difficulties", () => {
@@ -41,6 +48,7 @@ describe("types match spec/robot.schema.json", () => {
       tested: true,
       maintainers: true,
       closed_parts: true,
+      external_links: true,
     } satisfies Record<keyof RobotYaml, true>;
     expect(Object.keys(fields).sort()).toEqual(
       Object.keys(robotSchema.properties).sort(),
@@ -70,6 +78,7 @@ describe("the safety rules live in the schema (spec v0.1)", () => {
   it("web addresses are http(s) only", () => {
     expect(p.source.properties.repository).toEqual(url);
     expect(p.ai_models.items.properties.url).toEqual(url);
+    expect(p.external_links.items.properties.url).toEqual(url);
     expect(robotSchema.$defs.webUrl.pattern).toBe("^https?://");
   });
 

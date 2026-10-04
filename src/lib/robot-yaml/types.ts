@@ -14,6 +14,17 @@ export const CATEGORIES = [
 
 export const DIFFICULTIES = ["beginner", "intermediate", "advanced"] as const;
 
+export const EXTERNAL_LINK_TYPES = [
+  "bom",
+  "docs",
+  "video",
+  "forum",
+  "cad",
+  "shop",
+] as const;
+
+export type ExternalLinkType = (typeof EXTERNAL_LINK_TYPES)[number];
+
 export type RobotCategory = (typeof CATEGORIES)[number];
 export type RobotDifficulty = (typeof DIFFICULTIES)[number];
 
@@ -47,6 +58,12 @@ export interface RobotYaml {
   part_links?: Record<string, number>;
   tested?: { on_hardware?: boolean; date?: string };
   maintainers?: Array<{ name: string; github?: string }>;
+  /** Resources kept outside the repository (parts spreadsheet, video…). */
+  external_links?: Array<{
+    type: ExternalLinkType;
+    url: string;
+    label?: string;
+  }>;
   /** Parts the robot needs whose design is not open. */
   closed_parts?: Array<{ name: string; note: string }>;
 }

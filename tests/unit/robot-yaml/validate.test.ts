@@ -203,6 +203,50 @@ describe("schema errors have a code, a path, a line and a readable message", () 
     );
   });
 
+  it("external links: a known type and an http(s) address", () => {
+    const link = (item: string) => minimal + `external_links:\n  - ${item}\n`;
+    expect(
+      parseRobotYaml(
+        link(
+          '{ type: bom, url: "https://docs.google.com/spreadsheets/d/x", label: Parts spreadsheet }',
+        ),
+      ).ok,
+    ).toBe(true);
+    expect(
+      parseRobotYaml(link('{ type: video, url: "https://youtu.be/x" }')).ok,
+    ).toBe(true);
+    const e = expectError(
+      link('{ type: blog, url: "https://x.example" }'),
+      "invalid_value",
+      "external_links[0].type",
+    );
+    expect(e.params.allowed).toEqual([
+      "bom",
+      "docs",
+      "video",
+      "forum",
+      "cad",
+      "shop",
+    ]);
+    expectError(
+      link('{ type: docs, url: "javascript:alert(1)" }'),
+      "unsafe_url",
+      "external_links[0].url",
+    );
+    expectError(
+      link("{ type: docs }"),
+      "missing_field",
+      "external_links[0].url",
+    );
+    expectError(
+      link(
+        `{ type: docs, url: "https://x.example", label: "${"x".repeat(81)}" }`,
+      ),
+      "too_long",
+      "external_links[0].label",
+    );
+  });
+
   it("closed parts need a name and a short note", () => {
     const closed = (item: string) => minimal + `closed_parts:\n  - ${item}\n`;
     expect(

@@ -41,13 +41,15 @@ Example: `examples/desk-arm-01.robot.yaml`.
 | part_links | no | object | 3D link or mesh name → BOM line number (1-based) |
 | tested | no | object | on_hardware (bool), date (YYYY-MM-DD) |
 | maintainers | no | object[] | name, github |
+| external_links | no | object[] | type (bom, docs, video, forum, cad, shop) + url (http(s)) + optional label (≤ 80 chars): resources kept outside the repository, e.g. a parts spreadsheet or a build video |
 | closed_parts | no | object[] | name + note (≤ 200 chars): parts the robot needs whose design is not open, e.g. a control board that is only sold |
 
 ## Web addresses and file paths
 robot.yaml files come from repositories that tools do not control, so every
 tool must be able to show their links and paths safely.
 
-- **Web addresses** (`source.repository`, `ai_models[].url`) are absolute
+- **Web addresses** (`source.repository`, `ai_models[].url`,
+  `external_links[].url`) are absolute
   URLs that start with `http://` or `https://`. Other schemes
   (`javascript:`, `data:`, `file:`…) are invalid.
 - **File paths** (`files.*`, `files.images[]`, `build_steps[].doc`) are

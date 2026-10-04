@@ -120,6 +120,19 @@
         }
       }
     },
+    "external_links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "url"],
+        "properties": {
+          "type": { "enum": ["bom", "docs", "video", "forum", "cad", "shop"] },
+          "url": { "$ref": "#/$defs/webUrl" },
+          "label": { "type": "string", "minLength": 1, "maxLength": 80 }
+        }
+      }
+    },
     "closed_parts": {
       "type": "array",
       "items": {

@@ -9,6 +9,8 @@ export { parseRobotYaml } from "./parse";
 export {
   CATEGORIES,
   DIFFICULTIES,
+  EXTERNAL_LINK_TYPES,
+  type ExternalLinkType,
   type RobotCategory,
   type RobotDifficulty,
   type RobotYaml,

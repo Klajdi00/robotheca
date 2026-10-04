@@ -66,6 +66,14 @@ const tricky: RobotYaml = {
   part_links: { shoulder_link: 1, "link with spaces": 2 },
   tested: { on_hardware: false, date: "2026-02-28" },
   maintainers: [{ name: "Ada", github: "ada" }, { name: "Grace" }],
+  external_links: [
+    {
+      type: "bom",
+      url: "https://docs.google.com/spreadsheets/d/x/edit?usp=sharing",
+      label: "Parts spreadsheet",
+    },
+    { type: "video", url: "https://www.youtube.com/watch?v=abc" },
+  ],
   closed_parts: [
     {
       name: "Main board: v2",
