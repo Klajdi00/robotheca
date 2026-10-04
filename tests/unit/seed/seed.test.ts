@@ -35,11 +35,19 @@ describe("seed files (checked offline)", () => {
     const options = JSON.parse(readFileSync(path.join(seedDir, "seed-options.json"), "utf8"));
     for (const [file, option] of Object.entries<Record<string, unknown>>(options)) {
       expect(seedFiles).toContain(file);
-      expect(Object.keys(option).every((k) => ["bomTables", "commercialUse"].includes(k))).toBe(true);
+      expect(
+        Object.keys(option).every((k) => ["bomTables", "commercialUse", "partLinks"].includes(k)),
+      ).toBe(true);
       const override = option.commercialUse as { value: string; note: string } | undefined;
       if (override) {
         expect(["YES", "NO", "UNKNOWN"]).toContain(override.value);
         expect(override.note.length).toBeGreaterThan(10);
+      }
+      // Robotheca's part links always say why each match is certain.
+      const links = option.partLinks as { links: Record<string, number>; evidence: string } | undefined;
+      if (links) {
+        expect(Object.values(links.links).every((n) => Number.isInteger(n) && n > 0)).toBe(true);
+        expect(links.evidence.length).toBeGreaterThan(40);
       }
     }
   });

@@ -94,6 +94,17 @@ test.describe("3D viewer", () => {
       /^https:\/\/github\.com\/TheRobotStudio\/SO-ARM100\/blob\/[0-9a-f]{40}\/Simulation\/SO101\/assets\/upper_arm_so101_v1\.stl$/,
     );
 
+    // The servo mesh is linked to its parts-list line, by Robotheca.
+    await expect(card).toContainText(
+      "Parts list, line 1: STS3215 Servo 7.4V, 1/345 gear (C001)",
+    );
+    await expect(card).toContainText(
+      "Linked by Robotheca, not by the creator.",
+    );
+    await expect(
+      card.getByRole("link", { name: "See line 1 in the parts list" }),
+    ).toHaveAttribute("href", "#bom");
+
     await card.getByRole("button", { name: "Hide this part" }).click();
     await expect(card).toBeHidden();
     await expect(

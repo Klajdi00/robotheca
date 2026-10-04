@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
-  bomLineFor,
   formatBytes,
+  linkBom,
+  meshBom,
   ORIGINALS_VIEWER_LIMIT,
   viewerModel,
 } from "@/lib/model/viewer";
@@ -38,6 +39,7 @@ const robot = (overrides: Partial<RobotInput> = {}): RobotInput => ({
   hardwareLicense: "CERN-OHL-P-2.0",
   previewOptOut: false,
   partLinks: { shoulder: 2, "gripper.stl": 1 },
+  robothecaPartLinks: null,
   bomItems: [
     {
       position: 1,
@@ -110,19 +112,43 @@ describe("viewer model", () => {
   it("maps part_links to parts list lines, by link or mesh name", () => {
     const model = viewerModel(robot())!;
     expect(model.hasPartLinks).toBe(true);
-    expect(bomLineFor(model, "shoulder", [])).toMatchObject({
+    expect(linkBom(model, "shoulder")).toMatchObject({
       line: 2,
       name: "Servo STS3215",
       quantity: 2,
       supplier: "Feetech",
+      addedBy: "creator",
     });
-    expect(bomLineFor(model, "hand", ["meshes/gripper.stl"])).toMatchObject({
+    expect(meshBom(model, "meshes/gripper.stl")).toMatchObject({
       line: 1,
       name: "Gripper",
     });
-    expect(bomLineFor(model, "base", ["meshes/base.stl"])).toBeNull();
+    expect(linkBom(model, "base")).toBeNull();
+    expect(meshBom(model, "meshes/base.stl")).toBeNull();
     // A line number that is not in the parts list is ignored.
-    expect(viewerModel(robot({ partLinks: { base: 9 } }))!.partBom).toEqual({});
+    const wrong = viewerModel(robot({ partLinks: { base: 9 } }))!;
+    expect(wrong.partBom).toEqual({});
+    expect(wrong.hasPartLinks).toBe(false);
+  });
+
+  it("tells Robotheca's links from the creator's, and the creator's win", () => {
+    const model = viewerModel(
+      robot({
+        partLinks: { "gripper.stl": 1 },
+        robothecaPartLinks: {
+          links: { "base.stl": 2, "gripper.stl": 2 },
+          evidence: "The README says so.",
+        },
+      }),
+    )!;
+    expect(meshBom(model, "meshes/base.stl")).toMatchObject({
+      line: 2,
+      addedBy: "robotheca",
+    });
+    expect(meshBom(model, "meshes/gripper.stl")).toMatchObject({
+      line: 1,
+      addedBy: "creator",
+    });
   });
 
   it("formats sizes as the seed reports them", () => {

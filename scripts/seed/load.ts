@@ -11,6 +11,10 @@ import {
   type CommercialUse,
 } from "../../src/lib/licenses";
 import { parseRobotYaml, type RobotYaml } from "../../src/lib/robot-yaml";
+import {
+  partLinkProblems,
+  type RobothecaPartLinks,
+} from "../../src/lib/robots/part-links";
 import { type ModelRecord, modelData, planSeedModel, previewRefusal, type SeedModel } from "./model";
 import {
   type BuildStepRecord,
@@ -45,6 +49,11 @@ export interface SeedOptions {
    * robot.yaml), shown on the page with its note.
    */
   commercialUse?: { value: CommercialUse; note: string };
+  /**
+   * part_links added by Robotheca, not by the creator, with the evidence.
+   * Database only (never in robot.yaml); only matches that are certain.
+   */
+  partLinks?: RobothecaPartLinks;
 }
 
 export type BomOutcome =
@@ -63,6 +72,7 @@ export interface SeedCheck {
   image?: { path: string; sizeKb: number };
   bom: BomOutcome;
   override?: SeedOptions["commercialUse"];
+  partLinks?: RobothecaPartLinks;
   /** 3D model plan (or why the URDF could not be read). */
   model?: SeedModel;
 }
@@ -90,6 +100,7 @@ export async function checkSeed(
     hasUrdf: false,
     bom: { status: "none" },
     override: options.commercialUse,
+    partLinks: options.partLinks,
   };
 
   const parsed = parseRobotYaml(yamlText);
@@ -155,9 +166,45 @@ export async function checkSeed(
   // A 3D model that cannot be read never blocks a robot: no viewer instead.
   check.model = await planSeedModel(robot, github, sha, tree, source);
 
+  // part_links must point to a line of the parts list and to a link or mesh
+  // of the 3D model.
+  const bomLines = check.bom.status === "read" ? check.bom.lines.length : 0;
+  const names = modelNames(check.model);
+  if (robot.part_links) {
+    check.problems.push(
+      ...partLinkProblems("part_links", robot.part_links, bomLines, names),
+    );
+  }
+  if (options.partLinks) {
+    check.problems.push(
+      ...partLinkProblems(
+        "seed option partLinks",
+        options.partLinks.links,
+        bomLines,
+        names,
+      ),
+    );
+    if (!options.partLinks.evidence?.trim()) {
+      check.problems.push("seed option partLinks: say why each match is certain (evidence)");
+    }
+  }
+
   check.record = recordFromRobotYaml(robot, yamlText, sha);
   check.ok = check.problems.length === 0;
   return check;
+}
+
+/** Link names and mesh files (paths and file names) of the 3D model. */
+function modelNames(model: SeedModel | undefined): Set<string> {
+  const names = new Set<string>();
+  if (!model || "error" in model) return names;
+  for (const link of model.urdf?.links ?? []) names.add(link.name);
+  for (const file of model.plan.files) {
+    if (file.path === model.plan.urdfPath) continue;
+    names.add(file.path);
+    names.add(file.path.split("/").pop()!);
+  }
+  return names;
 }
 
 async function readBom(
@@ -209,7 +256,11 @@ export async function writeSeed(
   return prisma.$transaction(async (tx) => {
     const existing = await tx.robot.findUnique({
       where: { slug: robot.slug },
-      select: { commercialUseOverride: true, commercialUseNote: true },
+      select: {
+        commercialUseOverride: true,
+        commercialUseNote: true,
+        robothecaPartLinks: true,
+      },
     });
     const override =
       check.override ??
@@ -228,6 +279,11 @@ export async function writeSeed(
       aiModels: json(robot.aiModels),
       specs: json(robot.specs),
       partLinks: json(robot.partLinks),
+      // Like the override: the seed option, else what is in the database.
+      robothecaPartLinks: check.partLinks
+        ? (check.partLinks as unknown as Prisma.InputJsonValue)
+        : ((existing?.robothecaPartLinks as Prisma.InputJsonValue | null) ??
+          Prisma.DbNull),
       closedParts: json(robot.closedParts),
       externalLinks: json(robot.externalLinks),
     };
@@ -282,12 +338,25 @@ export function summaryRow(check: SeedCheck) {
       ? `${check.override.value} (override: ${check.override.note})`
       : (licenses?.commercialUse ?? ""),
     closedParts: (robot?.closed_parts ?? []).map((p) => p.name).join(", ") || "none",
+    partLinks: partLinksSummary(check),
     urdf: check.hasUrdf ? "yes" : "no",
     bom,
     image: check.image ? `yes (${check.image.sizeKb} KB)` : "no",
     model: modelSummary(check, licenses?.commercialUse),
     status: check.ok ? "ready" : `NOT LOADABLE: ${check.problems.join("; ")}`,
   };
+}
+
+function partLinksSummary(check: SeedCheck): string {
+  const creator = Object.keys(check.robot?.part_links ?? {}).length;
+  const robotheca = Object.keys(check.partLinks?.links ?? {}).length;
+  if (!creator && !robotheca) return "none";
+  return [
+    creator && `${creator} from robot.yaml`,
+    robotheca && `${robotheca} added by Robotheca`,
+  ]
+    .filter(Boolean)
+    .join(", ");
 }
 
 function modelSummary(check: SeedCheck, licenseUse?: CommercialUse): string {

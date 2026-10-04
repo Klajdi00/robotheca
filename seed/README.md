@@ -29,7 +29,12 @@ npm run seed                # check, then load the robots that pass
 automatic choice would be wrong (for example, two arms that share parts).
 `commercialUse` (`{ value, note }`) is an editorial override stored in the
 database only, for example when a README asks to contact the creator for
-commercial use.
+commercial use. `partLinks` (`{ links, evidence }`) links 3D meshes or links
+to parts-list lines on behalf of Robotheca, not the creator: database only,
+only where the repository makes the match certain (say how in `evidence`),
+shown on the page as "Linked by Robotheca, not by the creator". The seed
+refuses a link to a line or a mesh that does not exist. Each one is a
+possible contribution back to the creator (`docs/CONTRIBUTIONS_BACK.md`).
 
 3D models: while checking, the seed reads the URDF (or lists the printable
 parts in `files.parts_3d`) at the pinned commit and records the original files

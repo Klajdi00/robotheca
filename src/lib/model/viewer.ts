@@ -1,3 +1,8 @@
+import {
+  mergePartLinks,
+  type PartLinkSource,
+  type RobothecaPartLinks,
+} from "@/lib/robots/part-links";
 import type { ModelFile } from "./plan";
 
 // What the robot page hands to the 3D viewer. Pure data, safe in the browser:
@@ -19,6 +24,8 @@ export interface ViewerBomLine {
   currency: string | null;
   supplier: string | null;
   supplierUrl: string | null;
+  /** Who linked the 3D part to this line. */
+  addedBy: PartLinkSource;
 }
 
 export interface ViewerModel {
@@ -37,9 +44,9 @@ export interface ViewerModel {
   missing: string[];
   repo: { sourceRepo: string; sourceRef: string };
   license: string;
-  /** part_links: link or mesh name → parts list line. */
+  /** part_links (creator's and Robotheca's): link or mesh name → line. */
   partBom: Record<string, ViewerBomLine>;
-  /** Whether robot.yaml links any 3D part to the parts list. */
+  /** Whether any 3D part is linked to the parts list. */
   hasPartLinks: boolean;
 }
 
@@ -74,6 +81,7 @@ export function viewerModel(robot: {
   hardwareLicense: string;
   previewOptOut: boolean;
   partLinks: unknown;
+  robothecaPartLinks: unknown;
   bomItems: BomItemLike[];
   model: StoredModel | null;
 }): ViewerModel | null {
@@ -93,13 +101,17 @@ export function viewerModel(robot: {
       ? "originals"
       : "too-large";
 
-  const links = (robot.partLinks ?? {}) as Record<string, number>;
+  const links = mergePartLinks(
+    robot.partLinks as Record<string, number> | null,
+    robot.robothecaPartLinks as RobothecaPartLinks | null,
+  );
   const partBom: Record<string, ViewerBomLine> = {};
-  for (const [key, line] of Object.entries(links)) {
+  for (const [key, { line, addedBy }] of Object.entries(links)) {
     const item = robot.bomItems.find((i) => i.position === line);
     if (!item) continue;
     partBom[key] = {
       line,
+      addedBy,
       name: item.name,
       quantity: item.quantity,
       unit: item.unit,
@@ -126,7 +138,7 @@ export function viewerModel(robot: {
     repo: { sourceRepo: robot.sourceRepo, sourceRef: robot.sourceRef },
     license: robot.hardwareLicense,
     partBom,
-    hasPartLinks: Object.keys(links).length > 0,
+    hasPartLinks: Object.keys(partBom).length > 0,
   };
 }
 
@@ -136,17 +148,18 @@ export function formatBytes(bytes: number): string {
   return `${(bytes / 1e6).toFixed(1)} MB`;
 }
 
-/** The parts-list line of a 3D part: by link name, then mesh file name or path. */
-export function bomLineFor(
+/** The parts-list line a whole 3D link (or printable part) is linked to. */
+export function linkBom(
   model: Pick<ViewerModel, "partBom">,
   key: string,
-  meshes: string[],
 ): ViewerBomLine | null {
-  if (model.partBom[key]) return model.partBom[key];
-  for (const path of meshes) {
-    const name = path.split("/").pop()!;
-    const hit = model.partBom[path] ?? model.partBom[name];
-    if (hit) return hit;
-  }
-  return null;
+  return model.partBom[key] ?? null;
+}
+
+/** The parts-list line a mesh file is linked to, by path or file name. */
+export function meshBom(
+  model: Pick<ViewerModel, "partBom">,
+  path: string,
+): ViewerBomLine | null {
+  return model.partBom[path] ?? model.partBom[path.split("/").pop()!] ?? null;
 }

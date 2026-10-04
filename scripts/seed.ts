@@ -41,6 +41,7 @@ function printTable(checks: SeedCheck[]) {
     ["software", "Software license"],
     ["commercialUse", "Commercial use"],
     ["closedParts", "Closed parts"],
+    ["partLinks", "Part links"],
     ["urdf", "URDF"],
     ["bom", "BOM"],
     ["image", "Image"],

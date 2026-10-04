@@ -21,8 +21,9 @@ export { resolveMeshRef } from "./resolve";
 export { parseStl, StlError } from "./stl";
 export { parseUrdf, type Urdf, UrdfError } from "./urdf";
 export {
-  bomLineFor,
   formatBytes,
+  linkBom,
+  meshBom,
   ORIGINALS_VIEWER_LIMIT,
   type ViewerBomLine,
   type ViewerMode,

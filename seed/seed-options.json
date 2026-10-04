@@ -19,5 +19,14 @@
       "value": "UNKNOWN",
       "note": "The README asks to contact the creator for commercial use."
     }
+  },
+  "so-101.robot.yaml": {
+    "partLinks": {
+      "links": {
+        "sts3215_03a_v1.stl": 1,
+        "sts3215_03a_no_horn_v1.stl": 1
+      },
+      "evidence": "The URDF (Simulation/SO101/so101_new_calib.urdf) is the follower arm: it uses wrist_roll_follower_so101_v1.stl. The README at the pinned commit, table \"Parts for One Follower Arm\", lists 6 x STS3215 Servo 7.4V, 1/345 gear (C001), which is line 1 of the parts list; the other gear ratios (C044, C046) are only in the leader arm bundle. Both meshes are that servo (with and without horn). The printed parts and the Waveshare mounting plate are not in the parts list, so they are not linked."
+    }
   }
 }

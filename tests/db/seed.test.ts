@@ -1,7 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createPrismaClient } from "@/lib/prisma-client";
 import { parseGitHubRepo } from "@/lib/robots/from-yaml";
-import { checkSeed, type RepoSource, writeSeed } from "../../scripts/seed/load";
+import {
+  checkSeed,
+  type RepoSource,
+  type SeedOptions,
+  writeSeed,
+} from "../../scripts/seed/load";
 import { buildSeedModel, type SeedModel } from "../../scripts/seed/model";
 import { OPT_OUT_NOTE, setPreviewOptOut } from "../../scripts/seed/opt-out";
 import { cubeStl } from "../fixtures/stl";
@@ -213,9 +218,11 @@ describe("3D model and stored preview", () => {
         ["robot/arm.urdf", urdf.length],
         ["robot/meshes/base.stl", stl.byteLength],
         ["robot/meshes/arm.stl", stl.byteLength],
+        ["robot/BOM.md", bom.length],
       ]);
     },
     async file(_repo, _sha, path) {
+      if (path.endsWith(".md")) return new TextEncoder().encode(bom);
       return path.endsWith(".urdf") ? new TextEncoder().encode(urdf) : stl;
     },
   };
@@ -226,14 +233,15 @@ category: arm
 difficulty: beginner
 license: { hardware: ${hardware}, software: MIT }
 source: { repository: "https://github.com/test-owner/arm3d", ref: "${SHA}" }
-files: { urdf: robot/arm.urdf }
+files: { urdf: robot/arm.urdf, bom: robot/BOM.md }
 `;
 
-  async function seed(hardware: string) {
+  async function seed(hardware: string, options: SeedOptions = {}) {
     const check = await checkSeed(
       "arm3d.robot.yaml",
       armYaml(hardware),
       repo3d,
+      options,
     );
     expect(check.model && "plan" in check.model).toBe(true);
     const existing = await prisma.robot.findUnique({
@@ -316,5 +324,29 @@ files: { urdf: robot/arm.urdf }
       previewNote:
         "Commercial use is not confirmed for this robot, so no preview is stored.",
     });
+  });
+
+  it("stores part links added by Robotheca apart from the creator's", async () => {
+    const partLinks = {
+      links: { "base.stl": 2 },
+      evidence: "The README lists the base servo.",
+    };
+    let robot = await seed("CERN-OHL-P-2.0", { partLinks });
+    expect(robot.partLinks).toBeNull();
+    expect(robot.robothecaPartLinks).toEqual(partLinks);
+
+    // Kept when the seed runs again without the option.
+    robot = await seed("CERN-OHL-P-2.0");
+    expect(robot.robothecaPartLinks).toEqual(partLinks);
+
+    // A link to a line or a mesh that does not exist stops the seed.
+    const check = await checkSeed("arm3d.robot.yaml", armYaml("MIT"), repo3d, {
+      partLinks: { links: { "base.stl": 5, "wheel.stl": 1 }, evidence: "x" },
+    });
+    expect(check.ok).toBe(false);
+    expect(check.problems).toEqual([
+      "seed option partLinks: base.stl points to line 5, but the parts list has 2 lines",
+      "seed option partLinks: wheel.stl is not a link or mesh of the 3D model",
+    ]);
   });
 });

@@ -169,6 +169,9 @@ model Robot {
   aiModels              Json?
   specs                 Json?
   partLinks             Json?
+  /// part_links added by Robotheca, not by the creator: { links, evidence }.
+  /// Database only (never in robot.yaml); the creator's part_links win.
+  robothecaPartLinks    Json?
   /// robot.yaml external_links: resources outside the repository.
   externalLinks         Json?
   /// robot.yaml closed_parts: parts whose design is not open.

@@ -2,7 +2,13 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { formatMoney } from "@/lib/money/format";
-import { bomLineFor, formatBytes, type ViewerModel } from "@/lib/model/viewer";
+import {
+  formatBytes,
+  linkBom,
+  meshBom,
+  type ViewerBomLine,
+  type ViewerModel,
+} from "@/lib/model/viewer";
 import { fileUrl, treeUrl } from "@/lib/robots/links";
 import type { ViewerErrorCode } from "./download";
 import type { Tool, Viewer, ViewerPart } from "./engine";
@@ -295,7 +301,7 @@ export function ModelPanel({
   };
 
   const part = selected ? parts.find((p) => p.key === selected) : undefined;
-  const bom = part ? bomLineFor(model, part.key, part.meshes) : null;
+  const linkLine = part ? linkBom(model, part.key) : null;
   const active = state.status !== "idle";
   const ready = state.status === "ready";
 
@@ -493,83 +499,38 @@ export function ModelPanel({
                   </Icon>
                 </button>
               </div>
-              {bom ? (
-                <>
-                  <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2.5 gap-y-1 text-text-2">
-                    <dt className="text-muted">Model</dt>
-                    <dd>{bom.name}</dd>
-                    {bom.quantity !== null && (
-                      <>
-                        <dt className="text-muted">Quantity</dt>
-                        <dd>
-                          {bom.quantity}
-                          {bom.unit ? ` ${bom.unit}` : ""}
-                        </dd>
-                      </>
-                    )}
-                    {bom.currency &&
-                      (bom.unitPrice ?? bom.totalPrice) !== null && (
-                        <>
-                          <dt className="text-muted">Price</dt>
-                          <dd>
-                            {bom.unitPrice !== null
-                              ? `${formatMoney(bom.unitPrice, bom.currency)} each`
-                              : formatMoney(bom.totalPrice!, bom.currency)}
-                          </dd>
-                        </>
-                      )}
-                    {bom.supplier && (
-                      <>
-                        <dt className="text-muted">Supplier</dt>
-                        <dd>
-                          {bom.supplierUrl ? (
-                            <External
-                              href={bom.supplierUrl}
-                              className={inlineLink}
-                            >
-                              {bom.supplier}
-                            </External>
-                          ) : (
-                            bom.supplier
-                          )}
-                        </dd>
-                      </>
-                    )}
-                  </dl>
-                  <a
-                    href="#bom"
-                    className="mt-1 inline-flex min-h-11 items-center justify-center rounded-button bg-accent px-4 font-bold text-white hover:brightness-110"
-                  >
-                    Line {bom.line} of the parts list
-                  </a>
-                </>
-              ) : (
-                model.hasPartLinks && (
-                  <p className="text-[13px] text-muted">
-                    This part is not linked to the parts list.
-                  </p>
-                )
-              )}
+              {linkLine && <BomLine line={linkLine} />}
               {part.meshes.length > 0 && (
                 <>
                   <p className="text-[13px] text-muted">
                     {part.meshes.length === 1 ? "Mesh file" : "Mesh files"} on
                     GitHub
                   </p>
-                  <ul className="flex flex-col">
-                    {part.meshes.map((path) => (
-                      <li key={path}>
-                        <External
-                          href={fileUrl(model.repo, path)}
-                          className={`inline-flex min-h-11 items-center break-all ${inlineLink}`}
-                        >
-                          {path.split("/").pop()}
-                        </External>
-                      </li>
-                    ))}
+                  <ul className="flex flex-col gap-1">
+                    {part.meshes.map((path) => {
+                      const line = linkLine ? null : meshBom(model, path);
+                      return (
+                        <li key={path} className="flex flex-col">
+                          <External
+                            href={fileUrl(model.repo, path)}
+                            className={`inline-flex min-h-11 items-center break-all ${inlineLink}`}
+                          >
+                            {path.split("/").pop()}
+                          </External>
+                          {line && <BomLine line={line} />}
+                        </li>
+                      );
+                    })}
                   </ul>
                 </>
               )}
+              {model.hasPartLinks &&
+                !linkLine &&
+                !part.meshes.some((path) => meshBom(model, path)) && (
+                  <p className="text-[13px] text-muted">
+                    This part is not linked to the parts list.
+                  </p>
+                )}
               <button
                 type="button"
                 onClick={() => toggleHidden(part.key)}
@@ -698,6 +659,64 @@ export function ModelPanel({
       <p aria-live="polite" className="sr-only">
         {announcement}
       </p>
+    </div>
+  );
+}
+
+/** A parts-list line, in the part card. */
+function BomLine({ line }: { line: ViewerBomLine }) {
+  const price = line.unitPrice ?? line.totalPrice;
+  return (
+    <div className="flex flex-col gap-1 rounded-button bg-panel-2 px-3 pt-2.5 text-[13px] text-text-2">
+      <p>
+        <span className="text-muted">Parts list, line {line.line}: </span>
+        <span className="font-semibold text-text">{line.name}</span>
+      </p>
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2.5 gap-y-0.5">
+        {line.quantity !== null && (
+          <>
+            <dt className="text-muted">Quantity in the list</dt>
+            <dd>
+              {line.quantity}
+              {line.unit ? ` ${line.unit}` : ""}
+            </dd>
+          </>
+        )}
+        {line.currency && price !== null && (
+          <>
+            <dt className="text-muted">Price</dt>
+            <dd>
+              {formatMoney(price, line.currency)}
+              {line.unitPrice !== null ? " each" : ""}
+            </dd>
+          </>
+        )}
+        {line.supplier && (
+          <>
+            <dt className="text-muted">Supplier</dt>
+            <dd>
+              {line.supplierUrl ? (
+                <External href={line.supplierUrl} className={inlineLink}>
+                  {line.supplier}
+                </External>
+              ) : (
+                line.supplier
+              )}
+            </dd>
+          </>
+        )}
+      </dl>
+      {line.addedBy === "robotheca" && (
+        <p className="text-[12px] text-muted">
+          Linked by Robotheca, not by the creator.
+        </p>
+      )}
+      <a
+        href="#bom"
+        className={`inline-flex min-h-11 items-center ${inlineLink}`}
+      >
+        See line {line.line} in the parts list
+      </a>
     </div>
   );
 }
