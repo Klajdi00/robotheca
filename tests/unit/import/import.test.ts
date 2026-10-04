@@ -1,0 +1,204 @@
+import { describe, expect, it } from "vitest";
+import { classifyTree } from "@/lib/import/classify";
+import { assignLicenses, identifyLicenseText } from "@/lib/import/licenses";
+import { parseRepoInput } from "@/lib/import/url";
+
+describe("repository links", () => {
+  it.each([
+    ["owner/repo", { owner: "owner", repo: "repo", ref: null }],
+    [
+      "github.com/TheRobotStudio/SO-ARM100",
+      { owner: "TheRobotStudio", repo: "SO-ARM100", ref: null },
+    ],
+    [
+      "https://github.com/a-b/c.d_e.git",
+      { owner: "a-b", repo: "c.d_e", ref: null },
+    ],
+    ["https://www.github.com/x/y/", { owner: "x", repo: "y", ref: null }],
+    ["https://github.com/x/y/tree/dev", { owner: "x", repo: "y", ref: "dev" }],
+    [
+      "https://github.com/x/y/tree/feature/arm",
+      { owner: "x", repo: "y", ref: "feature/arm" },
+    ],
+  ])("reads %s", (input, expected) => {
+    expect(parseRepoInput(input)).toEqual(expected);
+  });
+
+  it.each([
+    "",
+    "repo",
+    "https://gitlab.com/x/y",
+    "https://github.com.evil.example/x/y",
+    "https://user:pass@github.com/x/y",
+    "https://github.com:8443/x/y",
+    "https://github.com/x",
+    "https://github.com/x/y/blob/main/README.md",
+    "https://github.com/x/y/tree/../../etc",
+    "https://github.com/-x/y",
+    "https://github.com/x/..",
+    "javascript:alert(1)",
+    "ftp://github.com/x/y",
+  ])("refuses %s", (input) => {
+    expect(parseRepoInput(input)).toBeNull();
+  });
+});
+
+describe("file classification", () => {
+  const tree = new Map<string, number>([
+    ["README.md", 5000],
+    ["LICENSE", 1000],
+    ["hardware/LICENSE-CERN-OHL-S", 9000],
+    ["robot.yaml", 800],
+    ["urdf/arm.urdf", 4000],
+    ["urdf/arm.xacro", 4000],
+    ["urdf/meshes/base.stl", 100_000],
+    ["hardware/stl/arm/upper.stl", 200_000],
+    ["hardware/stl/arm/lower.stl", 200_000],
+    ["hardware/stl/base.3mf", 300_000],
+    ["hardware/cad/arm.step", 1_000_000],
+    ["pcb/board.kicad_pcb", 50_000],
+    ["software/package.xml", 900],
+    ["hardware/bom.csv", 2000],
+    ["docs/assembly.md", 3000],
+    ["media/robot.jpg", 400_000],
+    ["media/logo.png", 30_000],
+    ["docs/tiny.png", 2_000],
+    ["node_modules/x/LICENSE", 1000],
+  ]);
+
+  it("finds each kind of file, and the parts folder apart from URDF meshes", () => {
+    const c = classifyTree(tree, ["urdf/meshes"]);
+    expect(c.robotYaml).toBe("robot.yaml");
+    expect(c.readme).toBe("README.md");
+    expect(c.urdfs).toEqual(["urdf/arm.urdf"]);
+    expect(c.xacros).toEqual(["urdf/arm.xacro"]);
+    expect(c.partsFolders[0]).toEqual({
+      path: "hardware/stl",
+      count: 3,
+      bytes: 700_000,
+    });
+    expect(c.cad).toMatchObject({ count: 1, path: "hardware/cad" });
+    expect(c.electronics).toMatchObject({ count: 1, path: "pcb" });
+    expect(c.software).toEqual(["software/package.xml"]);
+    expect(c.bomCandidates).toEqual(["hardware/bom.csv", "README.md"]);
+    expect(c.docs).toBe("docs");
+    expect(c.images).toEqual(["media/robot.jpg"]);
+    expect(c.licenseFiles).toEqual(["LICENSE", "hardware/LICENSE-CERN-OHL-S"]);
+  });
+});
+
+describe("license files", () => {
+  it.each([
+    [
+      "MIT License\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software... The above copyright notice and this permission notice shall be included in all copies",
+      "MIT",
+    ],
+    [
+      "Apache License\n                           Version 2.0, January 2004",
+      "Apache-2.0",
+    ],
+    [
+      "GNU GENERAL PUBLIC LICENSE\n                       Version 3, 29 June 2007",
+      "GPL-3.0-only",
+    ],
+    ["GNU LESSER GENERAL PUBLIC LICENSE\n Version 3", "LGPL-3.0-only"],
+    [
+      "CERN Open Hardware Licence Version 2 - Strongly Reciprocal\n\nPreamble",
+      "CERN-OHL-S-2.0",
+    ],
+    [
+      "CERN Open Hardware Licence Version 2 - Weakly Reciprocal",
+      "CERN-OHL-W-2.0",
+    ],
+    [
+      "Attribution-NonCommercial-ShareAlike 4.0 International",
+      "CC-BY-NC-SA-4.0",
+    ],
+    [
+      "Creative Commons Attribution-ShareAlike 4.0 International Public License",
+      "CC-BY-SA-4.0",
+    ],
+    [
+      "Redistribution and use in source and binary forms, with or without modification, are permitted ... Neither the name of",
+      "BSD-3-Clause",
+    ],
+    ["SPDX-License-Identifier: CERN-OHL-W-2.0", "CERN-OHL-W-2.0"],
+    ["All rights reserved.", null],
+  ])("identifies %#", (text, id) => {
+    expect(identifyLicenseText(text)).toBe(id);
+  });
+
+  it("one general license covers both", () => {
+    const found = assignLicenses([{ path: "LICENSE", id: "Apache-2.0" }]);
+    expect(found.hardware).toEqual({
+      expression: "Apache-2.0",
+      files: ["LICENSE"],
+    });
+    expect(found.software).toEqual({
+      expression: "Apache-2.0",
+      files: ["LICENSE"],
+    });
+    expect(found.problems).toEqual([]);
+  });
+
+  it("a hardware license file goes to the hardware", () => {
+    const found = assignLicenses([
+      { path: "LICENSE", id: "MIT" },
+      { path: "hardware/LICENSE", id: "CERN-OHL-S-2.0" },
+    ]);
+    expect(found.hardware?.expression).toBe("CERN-OHL-S-2.0");
+    expect(found.software?.expression).toBe("MIT");
+    // A CERN license at the root is still a hardware license.
+    expect(
+      assignLicenses([
+        { path: "LICENSE", id: "CERN-OHL-W-2.0" },
+        { path: "LICENSE-SOFTWARE", id: "GPL-3.0-only" },
+      ]),
+    ).toMatchObject({
+      hardware: { expression: "CERN-OHL-W-2.0" },
+      software: { expression: "GPL-3.0-only" },
+    });
+  });
+
+  it("is unclear without license files, with unknown texts or several candidates", () => {
+    expect(assignLicenses([]).problems).toEqual([{ code: "no_license_file" }]);
+    expect(assignLicenses([{ path: "LICENSE", id: null }]).problems).toEqual([
+      { code: "unrecognised", path: "LICENSE" },
+    ]);
+    // GitHub's detection fills in an unrecognised root license.
+    expect(
+      assignLicenses([{ path: "LICENSE", id: null }], "MIT").software
+        ?.expression,
+    ).toBe("MIT");
+    const two = assignLicenses([
+      { path: "LICENSE-MIT", id: "MIT" },
+      { path: "LICENSE-APACHE", id: "Apache-2.0" },
+    ]);
+    expect(two.software).toBeNull();
+    expect(two.problems).toContainEqual({
+      code: "several",
+      role: "software",
+      ids: ["MIT", "Apache-2.0"],
+    });
+  });
+});
+
+describe("IMPORT_ANY_OWNER", () => {
+  it("works in development and is refused in production", async () => {
+    const { importAnyOwner } = await import("@/lib/test-mode");
+    const env = process.env as Record<string, string | undefined>;
+    const saved = { flag: env.IMPORT_ANY_OWNER, node: env.NODE_ENV };
+    try {
+      env.IMPORT_ANY_OWNER = "1";
+      env.NODE_ENV = "development";
+      expect(importAnyOwner()).toBe(true);
+      env.NODE_ENV = "production";
+      expect(() => importAnyOwner()).toThrow(/refused in production/);
+      env.IMPORT_ANY_OWNER = undefined;
+      expect(importAnyOwner()).toBe(false);
+    } finally {
+      env.IMPORT_ANY_OWNER = saved.flag;
+      env.NODE_ENV = saved.node;
+    }
+  });
+});

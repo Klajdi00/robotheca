@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<robot name="fixture_arm">
+  <link name="base_link">
+    <visual><geometry><mesh filename="meshes/base.stl" scale="0.001 0.001 0.001"/></geometry></visual>
+  </link>
+  <link name="arm_link">
+    <visual><geometry><mesh filename="meshes/arm.stl" scale="0.001 0.001 0.001"/></geometry></visual>
+  </link>
+  <joint name="shoulder" type="revolute">
+    <parent link="base_link"/><child link="arm_link"/>
+    <origin xyz="0 0 0.03" rpy="0 0 0"/>
+  </joint>
+</robot>

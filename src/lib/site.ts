@@ -17,8 +17,8 @@ export function isLive(href: string) {
   return mainNav.some((item) => item.href === href);
 }
 
-// GitHub login (Better Auth) arrives in Phase 5.
-export const authLive = false;
+// GitHub login (Better Auth, Phase 5).
+export const authLive = true;
 
 /** Robot shown in the home page hero (an editorial choice). */
 export const featuredRobotSlug = "lekiwi";

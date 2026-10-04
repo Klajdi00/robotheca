@@ -1,0 +1,30 @@
+{
+  "name": "Readme Arm",
+  "summary": "A small 3-axis desk arm you print and assemble yourself.",
+  "category": "arm",
+  "difficulty": "beginner",
+  "build_time_hours": 8,
+  "print_time_hours": 9,
+  "tools": [
+    "3D printer",
+    "screwdriver"
+  ],
+  "estimated_cost": {
+    "amount": 120,
+    "currency": "EUR"
+  },
+  "specs": [
+    {
+      "name": "reach",
+      "value": 250,
+      "unit": "mm"
+    },
+    {
+      "name": "weight",
+      "value": 3,
+      "unit": "kg"
+    }
+  ],
+  "framework": null,
+  "build_steps": []
+}

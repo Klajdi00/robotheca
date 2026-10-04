@@ -1,5 +1,5 @@
 import type { GitHubRepo } from "../../src/lib/robots/from-yaml";
-import type { RepoSource } from "./load";
+import type { RepoSource } from "../../src/lib/ingest/check";
 
 // Read-only access to public repositories at a pinned commit.
 // GITHUB_TOKEN is optional (raises the API rate limit).

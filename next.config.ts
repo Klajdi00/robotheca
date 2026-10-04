@@ -9,7 +9,11 @@ const nextConfig: NextConfig = {
   images: {
     // Robot photos come from their repositories, at a pinned commit, and are
     // resized here (originals can be several MB).
-    remotePatterns: [new URL("https://raw.githubusercontent.com/**")],
+    remotePatterns: [
+      new URL("https://raw.githubusercontent.com/**"),
+      // GitHub profile pictures of signed-in users.
+      new URL("https://avatars.githubusercontent.com/**"),
+    ],
     formats: ["image/avif", "image/webp"],
     // A pinned commit never changes: cache optimized images for 30 days.
     minimumCacheTTL: 60 * 60 * 24 * 30,

@@ -1,0 +1,11 @@
+{
+  "owner": {
+    "login": "robot-org",
+    "id": 2001,
+    "type": "Organization"
+  },
+  "defaultBranch": "main",
+  "sha": "cccccccccccccccccccccccccccccccccccccccc",
+  "description": "Fixture: an organisation's rover",
+  "licenseSpdx": "MIT"
+}

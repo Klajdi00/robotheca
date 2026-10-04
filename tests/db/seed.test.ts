@@ -2,13 +2,13 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createPrismaClient } from "@/lib/prisma-client";
 import { parseGitHubRepo } from "@/lib/robots/from-yaml";
 import {
-  checkSeed,
+  checkRobot,
   type RepoSource,
-  type SeedOptions,
-  writeSeed,
-} from "../../scripts/seed/load";
-import { buildSeedModel, type SeedModel } from "../../scripts/seed/model";
-import { OPT_OUT_NOTE, setPreviewOptOut } from "../../scripts/seed/opt-out";
+  type EditorialOptions,
+  saveRobot,
+} from "@/lib/ingest/check";
+import { buildModel, type PlannedModel } from "@/lib/ingest/model";
+import { OPT_OUT_NOTE, setPreviewOptOut } from "@/lib/ingest/opt-out";
 import { cubeStl } from "../fixtures/stl";
 import { TEST_DATABASE_URL } from "./setup";
 
@@ -61,13 +61,13 @@ afterAll(async () => {
 
 describe("writing a seed to PostgreSQL", () => {
   it("creates the robot with its parts list and build steps", async () => {
-    const check = await checkSeed(
+    const check = await checkRobot(
       "rover.robot.yaml",
       yaml("A test rover."),
       repo,
     );
     expect(check.ok).toBe(true);
-    await writeSeed(prisma, check);
+    await saveRobot(prisma, check);
 
     const robot = await prisma.robot.findUniqueOrThrow({
       where: { slug: SLUG },
@@ -110,12 +110,12 @@ describe("writing a seed to PostgreSQL", () => {
   });
 
   it("running the seed again updates the robot instead of duplicating it", async () => {
-    const check = await checkSeed(
+    const check = await checkRobot(
       "rover.robot.yaml",
       yaml("An updated test rover."),
       repo,
     );
-    await writeSeed(prisma, check);
+    await saveRobot(prisma, check);
 
     const robots = await prisma.robot.findMany({
       where: { slug: SLUG },
@@ -158,9 +158,9 @@ closed_parts:
   afterAll(() => prisma.robot.deleteMany({ where: { slug: ARM } }));
 
   it("stores the cost with its currency and the closed parts", async () => {
-    await writeSeed(
+    await saveRobot(
       prisma,
-      await checkSeed("arm.robot.yaml", armYaml, noFiles),
+      await checkRobot("arm.robot.yaml", armYaml, noFiles),
     );
     const robot = await prisma.robot.findUniqueOrThrow({
       where: { slug: ARM },
@@ -175,10 +175,10 @@ closed_parts:
   });
 
   it("applies the override from the seed options", async () => {
-    const check = await checkSeed("arm.robot.yaml", armYaml, noFiles, {
+    const check = await checkRobot("arm.robot.yaml", armYaml, noFiles, {
       commercialUse: override,
     });
-    await writeSeed(prisma, check);
+    await saveRobot(prisma, check);
     const robot = await prisma.robot.findUniqueOrThrow({
       where: { slug: ARM },
     });
@@ -191,9 +191,9 @@ closed_parts:
   });
 
   it("keeps an override already in the database when the seed runs again", async () => {
-    await writeSeed(
+    await saveRobot(
       prisma,
-      await checkSeed("arm.robot.yaml", armYaml, noFiles),
+      await checkRobot("arm.robot.yaml", armYaml, noFiles),
     );
     const robot = await prisma.robot.findUniqueOrThrow({
       where: { slug: ARM },
@@ -236,8 +236,8 @@ source: { repository: "https://github.com/test-owner/arm3d", ref: "${SHA}" }
 files: { urdf: robot/arm.urdf, bom: robot/BOM.md }
 `;
 
-  async function seed(hardware: string, options: SeedOptions = {}) {
-    const check = await checkSeed(
+  async function seed(hardware: string, options: EditorialOptions = {}) {
+    const check = await checkRobot(
       "arm3d.robot.yaml",
       armYaml(hardware),
       repo3d,
@@ -248,8 +248,8 @@ files: { urdf: robot/arm.urdf, bom: robot/BOM.md }
       where: { slug: SLUG3D },
       select: { previewOptOut: true },
     });
-    const model = await buildSeedModel({
-      model: check.model as Extract<SeedModel, { plan: unknown }>,
+    const model = await buildModel({
+      model: check.model as Extract<PlannedModel, { plan: unknown }>,
       robot: check.robot!,
       github: parseGitHubRepo("https://github.com/test-owner/arm3d")!,
       sha: SHA,
@@ -257,7 +257,7 @@ files: { urdf: robot/arm.urdf, bom: robot/BOM.md }
       commercialUse: check.record!.robot.commercialUse,
       previewOptOut: existing?.previewOptOut ?? false,
     });
-    await writeSeed(prisma, check, model);
+    await saveRobot(prisma, check, model);
     return prisma.robot.findUniqueOrThrow({
       where: { slug: SLUG3D },
       include: { model: true },
@@ -340,7 +340,7 @@ files: { urdf: robot/arm.urdf, bom: robot/BOM.md }
     expect(robot.robothecaPartLinks).toEqual(partLinks);
 
     // A link to a line or a mesh that does not exist stops the seed.
-    const check = await checkSeed("arm3d.robot.yaml", armYaml("MIT"), repo3d, {
+    const check = await checkRobot("arm3d.robot.yaml", armYaml("MIT"), repo3d, {
       partLinks: { links: { "base.stl": 5, "wheel.stl": 1 }, evidence: "x" },
     });
     expect(check.ok).toBe(false);

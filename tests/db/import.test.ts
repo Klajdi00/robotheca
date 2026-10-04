@@ -1,0 +1,348 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { fixtureReader } from "@/lib/github/fixtures";
+import { cardInputOf } from "@/lib/import/card";
+import { importKindFor } from "@/lib/import/rights";
+import {
+  type Actor,
+  approveSuggestion,
+  claimRobot,
+  loadJob,
+  publishAsOwner,
+  rejectSuggestion,
+  removeRobot,
+  saveCard,
+  startEdit,
+  startImport,
+  submitSuggestion,
+} from "@/lib/import/service";
+import { fakeProvider } from "@/lib/llm/fake";
+import { createPrismaClient } from "@/lib/prisma-client";
+import { TEST_DATABASE_URL } from "./setup";
+
+// The GitHub import end to end, against fake repositories
+// (tests/fixtures/github) and a fake LLM (tests/fixtures/llm).
+
+const db = createPrismaClient(TEST_DATABASE_URL);
+const reader = fixtureReader();
+const deps = { db, reader, llm: fakeProvider() };
+
+const people = {
+  alice: { id: "test-alice", githubId: "1001", login: "alice" },
+  bob: { id: "test-bob", githubId: "1002", login: "bob" },
+  carol: { id: "test-carol", githubId: "1003", login: "carol" },
+  admin: { id: "test-admin", githubId: "9999", login: "admin" },
+};
+const actor = (p: keyof typeof people, admin = false): Actor => ({
+  id: people[p].id,
+  githubId: people[p].githubId,
+  admin,
+});
+const SLUGS = ["fixture-arm", "readme-arm", "org-rover"];
+
+async function clean() {
+  await db.robot.deleteMany({ where: { slug: { in: SLUGS } } });
+  await db.user.deleteMany({
+    where: { id: { in: Object.values(people).map((p) => p.id) } },
+  });
+}
+
+beforeAll(async () => {
+  await clean();
+  for (const p of Object.values(people)) {
+    await db.user.create({
+      data: {
+        id: p.id,
+        name: p.login,
+        email: `${p.login}@example.com`,
+        githubId: p.githubId,
+        login: p.login,
+      },
+    });
+  }
+});
+afterAll(async () => {
+  await clean();
+  await db.$disconnect();
+});
+
+describe("import rights", () => {
+  it("owners by GitHub ID, public members of the owning organisation, everyone else suggests", async () => {
+    const user = { login: "alice", id: 1001, type: "User" as const };
+    const org = { login: "robot-org", id: 2001, type: "Organization" as const };
+    expect(await importKindFor(reader, user, { githubId: "1001" })).toBe(
+      "OWNER",
+    );
+    expect(await importKindFor(reader, user, { githubId: "1002" })).toBe(
+      "SUGGESTION",
+    );
+    expect(await importKindFor(reader, org, { githubId: "1003" })).toBe(
+      "OWNER",
+    );
+    expect(await importKindFor(reader, org, { githubId: "1002" })).toBe(
+      "SUGGESTION",
+    );
+    expect(await importKindFor(reader, user, { githubId: null })).toBe(
+      "SUGGESTION",
+    );
+  });
+});
+
+describe("the owner imports a repository with a robot.yaml", () => {
+  let jobId = "";
+
+  it("analyses it and fills the card from robot.yaml, without AI", async () => {
+    const result = await startImport(
+      deps,
+      actor("alice"),
+      "https://github.com/alice/arm-with-yaml",
+    );
+    expect(result).toMatchObject({ ok: true, kind: "OWNER" });
+    jobId = (result as { jobId: string }).jobId;
+    const job = (await loadJob(db, actor("alice"), jobId))!;
+    expect(job.commitSha).toBe("a".repeat(40));
+    expect(job.notes.from).toBe("robot.yaml");
+    expect(job.aiFields).toEqual([]);
+    expect(job.llmUsage).toBeNull();
+    expect(job.draft).toMatchObject({
+      name: "Fixture Arm",
+      license: { hardware: "MIT", software: "MIT" },
+    });
+    expect(job.analysis.urdfs[0]).toMatchObject({
+      path: "urdf/arm.urdf",
+      meshes: 2,
+      missing: 0,
+    });
+    expect(job.analysis.bom).toMatchObject({ path: "bom.csv", lines: 2 });
+    // Nobody else can open it.
+    expect(await loadJob(db, actor("bob"), jobId)).toBeNull();
+  });
+
+  it("publishes it, owned by the creator, with its parts list and 3D preview", async () => {
+    expect(await publishAsOwner(deps, actor("bob"), jobId, true)).toMatchObject(
+      { ok: false, error: "not_found" },
+    );
+    expect(await publishAsOwner(deps, actor("alice"), jobId, false)).toEqual({
+      ok: true,
+      slug: "fixture-arm",
+    });
+    const robot = await db.robot.findUniqueOrThrow({
+      where: { slug: "fixture-arm" },
+      include: { bomItems: true, buildSteps: true, model: true },
+    });
+    expect(robot).toMatchObject({
+      status: "PUBLISHED",
+      ownerId: people.alice.id,
+      addedVia: "OWNER",
+      suggestedById: null,
+      sourceRef: "a".repeat(40),
+      hardwareLicense: "MIT",
+      commercialUse: "YES",
+      partLinks: { base_link: 1 },
+      licenseSources: {
+        hardware: { from: "file", path: "LICENSE" },
+        software: { from: "file", path: "LICENSE" },
+      },
+    });
+    expect(robot.bomItems).toHaveLength(2);
+    expect(robot.buildSteps.map((s) => s.title)).toEqual([
+      "Print the parts",
+      "Assemble",
+    ]);
+    expect(robot.model?.kind).toBe("URDF");
+    expect(robot.model?.previewGlb).not.toBeNull();
+    // A published job is final.
+    expect(
+      await publishAsOwner(deps, actor("alice"), jobId, true),
+    ).toMatchObject({ ok: false, error: "locked" });
+  });
+
+  it("refuses to import the same repository twice", async () => {
+    expect(
+      await startImport(deps, actor("bob"), "alice/arm-with-yaml"),
+    ).toMatchObject({
+      ok: false,
+      error: "already_on_robotheca",
+      robot: { slug: "fixture-arm" },
+    });
+  });
+});
+
+describe("the owner imports a repository with only a README", () => {
+  it("pre-fills the card with the LLM, drops numbers the README does not state, asks to check", async () => {
+    const result = await startImport(deps, actor("alice"), "alice/arm-readme");
+    const jobId = (result as { jobId: string }).jobId;
+    const job = (await loadJob(db, actor("alice"), jobId))!;
+    expect(job.notes).toMatchObject({
+      from: "llm",
+      dropped: ["build_time_hours", "specs.weight_kg"],
+    });
+    expect(job.llmUsage).toMatchObject({ provider: "fake" });
+    expect(job.draft).toMatchObject({
+      name: "Readme Arm",
+      print_time_hours: 9,
+      estimated_cost: { amount: 120, currency: "EUR" },
+      specs: { reach_mm: 250 },
+      license: { hardware: "Apache-2.0", software: "Apache-2.0" },
+      files: { parts_3d: "stl/", bom: "README.md", images: ["media/arm.jpg"] },
+    });
+    expect(job.draft.build_time_hours).toBeUndefined();
+    expect(job.aiFields).toContain("name");
+
+    // Unchanged AI fields need the confirmation; a changed field is the user's.
+    const input = { ...cardInputOf(job.draft), name: "Readme Desk Arm" };
+    expect(await saveCard(db, actor("alice"), jobId, input)).toEqual({
+      ok: true,
+    });
+    const saved = (await loadJob(db, actor("alice"), jobId))!;
+    expect(saved.aiFields).not.toContain("name");
+    expect(saved.aiFields).toContain("summary");
+    expect(await publishAsOwner(deps, actor("alice"), jobId, false)).toEqual({
+      ok: false,
+      error: "confirm_ai",
+    });
+    expect(await publishAsOwner(deps, actor("alice"), jobId, true)).toEqual({
+      ok: true,
+      slug: "readme-desk-arm",
+    });
+    SLUGS.push("readme-desk-arm");
+    const robot = await db.robot.findUniqueOrThrow({
+      where: { slug: "readme-desk-arm" },
+      include: { bomItems: true, model: true },
+    });
+    expect(robot.bomItems.map((b) => b.name)).toEqual(["Servo", "Board"]);
+    expect(robot.model?.kind).toBe("PARTS");
+  });
+
+  it("refuses a repository that does not exist", async () => {
+    const result = await startImport(
+      deps,
+      actor("alice"),
+      "alice/no-such-repo",
+    );
+    expect(result).toEqual({ ok: false, error: "not_found" });
+  });
+});
+
+describe("a suggestion from someone else", () => {
+  let jobId = "";
+
+  it("takes licenses from the license files only, then goes to review", async () => {
+    const result = await startImport(deps, actor("bob"), "robot-org/rover");
+    expect(result).toMatchObject({ ok: true, kind: "SUGGESTION" });
+    jobId = (result as { jobId: string }).jobId;
+    const job = (await loadJob(db, actor("bob"), jobId))!;
+    expect(job.draft.license).toEqual({
+      hardware: "CERN-OHL-S-2.0",
+      software: "MIT",
+    });
+
+    // A suggester cannot change the licenses, nor publish.
+    const input = {
+      ...cardInputOf(job.draft),
+      name: "Org Rover",
+      summary: "A four-wheel rover from an organisation.",
+      category: "rover",
+      difficulty: "intermediate",
+      hardware_license: "CC0-1.0",
+    };
+    expect(await saveCard(db, actor("bob"), jobId, input)).toEqual({
+      ok: true,
+    });
+    expect((await loadJob(db, actor("bob"), jobId))!.draft.license).toEqual({
+      hardware: "CERN-OHL-S-2.0",
+      software: "MIT",
+    });
+    expect(await publishAsOwner(deps, actor("bob"), jobId, true)).toMatchObject(
+      { error: "not_allowed" },
+    );
+    expect(await submitSuggestion(db, actor("bob"), jobId, true)).toEqual({
+      ok: true,
+    });
+    expect(
+      await startImport(deps, actor("alice"), "robot-org/rover"),
+    ).toMatchObject({
+      ok: false,
+      error: "already_suggested",
+    });
+  });
+
+  it("only an admin publishes it, as suggested by its author", async () => {
+    expect(await approveSuggestion(deps, actor("bob"), jobId)).toMatchObject({
+      error: "not_allowed",
+    });
+    expect(await approveSuggestion(deps, actor("admin", true), jobId)).toEqual({
+      ok: true,
+      slug: "org-rover",
+    });
+    const robot = await db.robot.findUniqueOrThrow({
+      where: { slug: "org-rover" },
+    });
+    expect(robot).toMatchObject({
+      addedVia: "SUGGESTION",
+      suggestedById: people.bob.id,
+      ownerId: null,
+      hardwareLicense: "CERN-OHL-S-2.0",
+      licenseSources: { hardware: { from: "file", path: "hardware/LICENSE" } },
+    });
+  });
+
+  it("the creator can claim, edit and remove it; others cannot", async () => {
+    expect(await claimRobot(deps, actor("bob"), "org-rover")).toEqual({
+      ok: false,
+      error: "not_creator",
+    });
+    expect(await removeRobot(deps, actor("bob"), "org-rover")).toEqual({
+      ok: false,
+      error: "not_creator",
+    });
+    expect(await claimRobot(deps, actor("carol"), "org-rover")).toEqual({
+      ok: true,
+    });
+    expect(
+      (await db.robot.findUniqueOrThrow({ where: { slug: "org-rover" } }))
+        .ownerId,
+    ).toBe(people.carol.id);
+    const edit = await startEdit(deps, actor("carol"), "org-rover");
+    expect(edit).toMatchObject({ ok: true });
+    const job = (await loadJob(
+      db,
+      actor("carol"),
+      (edit as { jobId: string }).jobId,
+    ))!;
+    expect(job.draft.name).toBe("Org Rover");
+    expect(job.robot?.slug).toBe("org-rover");
+    expect(await removeRobot(deps, actor("carol"), "org-rover")).toEqual({
+      ok: true,
+    });
+    expect(
+      await db.robot.findUnique({ where: { slug: "org-rover" } }),
+    ).toBeNull();
+  });
+
+  it("cannot be submitted when the license is unclear; an admin can reject", async () => {
+    const result = await startImport(deps, actor("bob"), "dave/no-license");
+    const id = (result as { jobId: string }).jobId;
+    const job = (await loadJob(db, actor("bob"), id))!;
+    await saveCard(db, actor("bob"), id, {
+      ...cardInputOf(job.draft),
+      name: "Unlicensed Walker",
+      summary: "Test data with no license.",
+      category: "other",
+      difficulty: "beginner",
+    });
+    expect(await submitSuggestion(db, actor("bob"), id, true)).toEqual({
+      ok: false,
+      error: "license_unclear",
+    });
+    expect(
+      await rejectSuggestion(db, actor("admin", true), id, "x"),
+    ).toMatchObject({ error: "locked" });
+  });
+
+  it("private repositories are refused", async () => {
+    expect(await startImport(deps, actor("bob"), "dave/secret")).toEqual({
+      ok: false,
+      error: "private",
+    });
+  });
+});

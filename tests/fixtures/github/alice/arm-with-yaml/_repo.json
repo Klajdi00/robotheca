@@ -1,0 +1,11 @@
+{
+  "owner": {
+    "login": "alice",
+    "id": 1001,
+    "type": "User"
+  },
+  "defaultBranch": "main",
+  "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "description": "Fixture: an arm with a robot.yaml",
+  "licenseSpdx": "MIT"
+}

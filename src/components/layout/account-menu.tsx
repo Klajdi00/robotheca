@@ -1,0 +1,68 @@
+import Image from "next/image";
+import Link from "next/link";
+import { signOut } from "@/app/login/actions";
+import { isLive } from "@/lib/site";
+import { isAdmin, type SessionUser } from "@/lib/session";
+
+const item =
+  "flex min-h-11 w-full items-center rounded-button px-3 text-left text-[15px] text-text-2 hover:bg-panel-2 hover:text-text";
+
+/** The signed-in user's menu: a disclosure, usable without JavaScript. */
+export function AccountMenu({ user }: { user: SessionUser }) {
+  const login = user.login ?? user.name;
+  return (
+    <details className="group relative">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-button px-2 text-[15px] font-semibold text-text hover:bg-panel [&::-webkit-details-marker]:hidden">
+        {user.image ? (
+          <Image
+            src={user.image}
+            alt=""
+            width={32}
+            height={32}
+            className="size-8 rounded-full"
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="inline-flex size-8 items-center justify-center rounded-full bg-chip text-[14px]"
+          >
+            {login.slice(0, 1).toUpperCase()}
+          </span>
+        )}
+        <span className="max-w-[16ch] truncate">
+          <span className="sr-only">Account menu for </span>@{login}
+        </span>
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          aria-hidden="true"
+          className="transition-transform group-open:rotate-180"
+        >
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </summary>
+      <div className="absolute right-0 z-20 mt-1 flex w-60 flex-col gap-0.5 rounded-card border border-border-strong bg-panel p-1.5 shadow-lg">
+        {isLive("/import") && (
+          <Link href="/import" className={item}>
+            Import a robot
+          </Link>
+        )}
+        {isAdmin(user) && (
+          <Link href="/admin/suggestions" className={item}>
+            Review suggestions
+          </Link>
+        )}
+        <form action={signOut}>
+          <button type="submit" className={item}>
+            Sign out
+          </button>
+        </form>
+      </div>
+    </details>
+  );
+}

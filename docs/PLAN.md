@@ -77,10 +77,22 @@ files; Lighthouse stays at or above the Phase 3 thresholds.
 
 ### Phase 5: GitHub login and import
 - Better Auth with GitHub and the Prisma adapter. Import flow (see ARCHITECTURE.md): analyse repo, classify
-  files, read robot.yaml if present, otherwise LLM pre-fill, review form,
-  hardware license required, publish, download the generated robot.yaml.
+  files, read robot.yaml if present, otherwise LLM pre-fill (Mistral), review
+  form, hardware license required, publish, download the generated robot.yaml.
+- Import rights (decided 2026-10-05): the repository's owner, or a public
+  member of the owning organisation, imports and publishes directly and may
+  choose the hardware license. Anyone else can **suggest** a public
+  repository: licenses then come only from the repository's license files, a
+  suggestion with an unclear license cannot be submitted, and suggestions go
+  to an admin review list before publishing. The page then says "Suggested by
+  @user, created by @owner". The creator can claim, edit or remove the robot.
+- `IMPORT_ANY_OWNER=1` treats everyone as an owner for local tests; refused
+  when NODE_ENV is production.
+- Test repository: github.com/Klajdi00/robotheca-import-test (test data, with
+  a robot.yaml).
 **Done when:** import works end to end on 5 test repos; AI-guessed fields are
-flagged "please check"; nothing is published without user review.
+flagged "please check"; nothing is published without user review; suggestions
+reach the admin review list; Lighthouse thresholds hold.
 
 ### Phase 6: Buildability score
 - Score v1 from ARCHITECTURE.md, stored per robot, recomputed on publish/update.
@@ -92,9 +104,11 @@ flagged "please check"; nothing is published without user review.
 - Stars (bookmarks), "I'm building this" with step checklist and progress,
   my robots and drafts, quick actions.
 - "This is my robot": a creator claims a seeded robot. The claim is accepted
-  when the logged-in GitHub user owns the repository (or is an admin of the
-  owning organisation); it then sets Robot.ownerId. Until then the page says
-  "Added from github.com/owner/repo, created by @owner".
+  when the logged-in GitHub user owns the repository (or is a public member of
+  the owning organisation, as for imports since Phase 5); it then sets
+  Robot.ownerId. Until then the page says "Added from github.com/owner/repo,
+  created by @owner". (Phase 5 already lets creators claim suggested robots
+  with the same check.)
 **Done when:** a logged-in user can star, track a build, and edit a draft.
 
 ### Phase 8: i18n, polish, launch

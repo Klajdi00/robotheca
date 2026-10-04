@@ -1,0 +1,11 @@
+{
+  "owner": {
+    "login": "alice",
+    "id": 1001,
+    "type": "User"
+  },
+  "defaultBranch": "main",
+  "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "description": "Fixture: an arm described only in its README",
+  "licenseSpdx": "Apache-2.0"
+}

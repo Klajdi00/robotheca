@@ -8,30 +8,30 @@ import path from "node:path";
 import "dotenv/config";
 import { parseGitHubRepo } from "../src/lib/robots/from-yaml";
 import { githubSource } from "./seed/github";
-import { buildSeedModel, type ModelRecord } from "./seed/model";
+import { buildModel, type ModelRecord } from "../src/lib/ingest/model";
 import {
-  checkSeed,
-  type SeedCheck,
-  type SeedOptions,
-  summaryRow,
-  writeSeed,
-} from "./seed/load";
+  checkRobot,
+  type EditorialOptions,
+  type RobotCheck,
+  saveRobot,
+} from "../src/lib/ingest/check";
+import { summaryRow } from "./seed/summary";
 
 const SEED_DIR = path.join(__dirname, "../seed");
 
-async function loadOptions(): Promise<Record<string, SeedOptions>> {
+async function loadOptions(): Promise<Record<string, EditorialOptions>> {
   try {
     const text = await readFile(
       path.join(SEED_DIR, "seed-options.json"),
       "utf8",
     );
-    return JSON.parse(text) as Record<string, SeedOptions>;
+    return JSON.parse(text) as Record<string, EditorialOptions>;
   } catch {
     return {};
   }
 }
 
-function printTable(checks: SeedCheck[]) {
+function printTable(checks: RobotCheck[]) {
   const rows = checks.map(summaryRow);
   const columns: Array<[keyof (typeof rows)[number], string]> = [
     ["robot", "Robot"],
@@ -60,7 +60,7 @@ function printTable(checks: SeedCheck[]) {
 /** Build the 3D model record for a checked seed (preview when allowed). */
 async function seedModel(
   prisma: import("../src/generated/prisma/client").PrismaClient,
-  check: SeedCheck,
+  check: RobotCheck,
 ): Promise<ModelRecord | null> {
   if (!check.model || "error" in check.model || !check.robot || !check.record)
     return null;
@@ -69,13 +69,13 @@ async function seedModel(
     select: { previewOptOut: true, commercialUseOverride: true },
   });
   const github = parseGitHubRepo(check.robot.source.repository)!;
-  return buildSeedModel({
+  return buildModel({
     model: check.model,
     robot: check.robot,
     github,
     sha: check.record.robot.sourceRef,
     source: githubSource,
-    // Same rule as writeSeed: the seed option, else an override already in
+    // Same rule as saveRobot: the seed option, else an override already in
     // the database, else the licenses.
     commercialUse:
       check.override?.value ??
@@ -96,10 +96,10 @@ async function main() {
     return 1;
   }
 
-  const checks: SeedCheck[] = [];
+  const checks: RobotCheck[] = [];
   for (const file of files) {
     const text = await readFile(path.join(SEED_DIR, file), "utf8");
-    checks.push(await checkSeed(file, text, githubSource, options[file]));
+    checks.push(await checkRobot(file, text, githubSource, options[file]));
   }
   printTable(checks);
 
@@ -114,7 +114,7 @@ async function main() {
   try {
     for (const check of ready) {
       const model = await seedModel(prisma, check);
-      const saved = await writeSeed(prisma, check, model);
+      const saved = await saveRobot(prisma, check, model);
       const preview = model?.preview
         ? `3D preview ${(model.preview.glb.byteLength / 1e6).toFixed(2)} MB`
         : model

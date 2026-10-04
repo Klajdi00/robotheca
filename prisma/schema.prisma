@@ -13,21 +13,22 @@ datasource db {
 }
 
 model User {
-  id            String      @id
-  name          String
-  email         String
-  emailVerified Boolean     @default(false)
-  image         String?
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
-  githubId      String?
-  login         String?
-  sessions      Session[]
-  accounts      Account[]
-  robots        Robot[]
-  stars         Star[]
-  builds        Build[]
-  importJobs    ImportJob[]
+  id              String      @id
+  name            String
+  email           String
+  emailVerified   Boolean     @default(false)
+  image           String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  githubId        String?
+  login           String?
+  sessions        Session[]
+  accounts        Account[]
+  robots          Robot[]     @relation("OwnedRobots")
+  suggestedRobots Robot[]     @relation("SuggestedRobots")
+  stars           Star[]
+  builds          Build[]
+  importJobs      ImportJob[]
 
   @@unique([email])
   @@map("user")
@@ -126,8 +127,26 @@ enum BomCategory {
 enum ImportStatus {
   PENDING
   ANALYSED
+  /// A suggestion sent to the admin review list.
+  SUBMITTED
   PUBLISHED
+  REJECTED
   FAILED
+}
+
+/// OWNER: the user created the repository (or is a public member of the
+/// owning organisation) and publishes directly. SUGGESTION: anyone else;
+/// licenses only from license files, published by an admin after review.
+enum ImportKind {
+  OWNER
+  SUGGESTION
+}
+
+/// How a robot arrived on Robotheca.
+enum RobotOrigin {
+  SEED
+  OWNER
+  SUGGESTION
 }
 
 model Robot {
@@ -182,7 +201,16 @@ model Robot {
   buildability          Json?
   /// Null until the creator claims the robot ("This is my robot", Phase 7).
   ownerId               String?
-  owner                 User?           @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  owner                 User?           @relation("OwnedRobots", fields: [ownerId], references: [id], onDelete: SetNull)
+  addedVia              RobotOrigin     @default(SEED)
+  /// The user who suggested it (addedVia SUGGESTION): "Suggested by @user".
+  suggestedById         String?
+  suggestedBy           User?           @relation("SuggestedRobots", fields: [suggestedById], references: [id], onDelete: SetNull)
+  /// Where each license comes from: { hardware, software }, each
+  /// { from: "file", path } | { from: "robot.yaml" } | { from: "creator" }.
+  /// Null for seeds (licenses checked by hand, seed/README.md).
+  licenseSources        Json?
+  importJobs            ImportJob[]
   /// The creator asked us not to store a 3D preview: the viewer uses the
   /// original files from GitHub. Database only.
   previewOptOut         Boolean         @default(false)
@@ -261,18 +289,37 @@ model ImportJob {
   id            String       @id @default(cuid())
   userId        String
   user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// https://github.com/owner/repo
   repoUrl       String
+  repoOwner     String
+  repoName      String
+  /// Branch or tag asked for; null means the default branch.
+  ref           String?
+  /// Commit the robot is pinned to (resolved when analysing).
   commitSha     String?
+  kind          ImportKind
   status        ImportStatus @default(PENDING)
+  /// What the analysis found: files, licenses, parts list, 3D plan.
   detectedFiles Json?
+  /// The robot card as filled in (robot.yaml fields), then as edited.
   prefill       Json?
   /// Fields the LLM guessed: shown as "please check" in the review form.
   aiFields      String[]
+  /// LLM token usage for this import, for cost tracking.
+  llmUsage      Json?
   errors        Json?
+  /// Admin review of a suggestion.
+  reviewNote    String?
+  reviewedById  String?
+  reviewedAt    DateTime?
+  /// The robot this import created, or the one it edits.
+  robotId       String?
+  robot         Robot?       @relation(fields: [robotId], references: [id], onDelete: SetNull)
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
 
-  @@index([userId])
+  @@index([userId, createdAt])
+  @@index([status])
 }
 
 enum ModelKind {

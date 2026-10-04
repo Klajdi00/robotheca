@@ -4,7 +4,7 @@
 //   npm run preview:opt-out -- <slug> --undo   allow a preview again (rebuilt by the next seed/import)
 
 import "dotenv/config";
-import { setPreviewOptOut } from "./seed/opt-out";
+import { setPreviewOptOut } from "../src/lib/ingest/opt-out";
 
 async function main() {
   const [slug, flag] = process.argv.slice(2);

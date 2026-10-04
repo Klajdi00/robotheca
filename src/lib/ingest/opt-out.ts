@@ -1,4 +1,4 @@
-import type { PrismaClient } from "../../src/generated/prisma/client";
+import type { PrismaClient } from "@/generated/prisma/client";
 
 // A creator asked us not to store a 3D preview of their robot (or allows it
 // again). Database only; the viewer then uses the original files on GitHub.

@@ -1,5 +1,5 @@
-import type { Prisma } from "../../src/generated/prisma/client";
-import type { CommercialUse } from "../../src/lib/licenses";
+import type { Prisma } from "@/generated/prisma/client";
+import type { CommercialUse } from "@/lib/licenses";
 import {
   buildPreviewGlb,
   CONVERTER_VERSION,
@@ -12,18 +12,18 @@ import {
   planUrdfModel,
   previewAllowed,
   type Urdf,
-} from "../../src/lib/model";
-import { MAX_URDF_BYTES } from "../../src/lib/model/urdf";
-import type { RobotYaml } from "../../src/lib/robot-yaml";
-import type { GitHubRepo } from "../../src/lib/robots/from-yaml";
-import type { RepoSource } from "./load";
+} from "@/lib/model";
+import { MAX_URDF_BYTES } from "@/lib/model/urdf";
+import type { RobotYaml } from "@/lib/robot-yaml";
+import type { GitHubRepo } from "@/lib/robots/from-yaml";
+import type { RepoSource } from "./check";
 import { OPT_OUT_NOTE } from "./opt-out";
 
 // 3D model of a seed robot: the plan (original files and sizes) is made while
 // checking; the preview is converted only when the license allows it and the
 // creator has not opted out (docs/ARCHITECTURE.md §4).
 
-export type SeedModel = { plan: ModelPlan; urdf?: Urdf } | { error: string };
+export type PlannedModel = { plan: ModelPlan; urdf?: Urdf } | { error: string };
 
 export interface ModelRecord {
   plan: ModelPlan;
@@ -32,16 +32,17 @@ export interface ModelRecord {
 }
 
 /** Read the URDF (or list the printable parts) at the pinned commit. */
-export async function planSeedModel(
+export async function planModel(
   robot: RobotYaml,
   github: GitHubRepo,
   sha: string,
   tree: Map<string, number>,
   source: RepoSource,
-): Promise<SeedModel | undefined> {
+): Promise<PlannedModel | undefined> {
   const urdfPath = robot.files?.urdf;
   if (urdfPath && tree.has(urdfPath)) {
-    if ((tree.get(urdfPath) ?? 0) > MAX_URDF_BYTES) return { error: "URDF file too large" };
+    if ((tree.get(urdfPath) ?? 0) > MAX_URDF_BYTES)
+      return { error: "URDF file too large" };
     try {
       const text = new TextDecoder().decode(
         await source.file(github, sha, urdfPath, MAX_URDF_BYTES),
@@ -60,7 +61,10 @@ export async function planSeedModel(
 }
 
 /** Why a robot gets no stored preview, or null when it may have one. */
-export function previewRefusal(commercialUse: CommercialUse, previewOptOut: boolean): string | null {
+export function previewRefusal(
+  commercialUse: CommercialUse,
+  previewOptOut: boolean,
+): string | null {
   if (previewOptOut) return OPT_OUT_NOTE;
   if (!previewAllowed({ commercialUse, previewOptOut })) {
     return "Commercial use is not confirmed for this robot, so no preview is stored.";
@@ -69,8 +73,8 @@ export function previewRefusal(commercialUse: CommercialUse, previewOptOut: bool
 }
 
 /** Convert the original meshes into the stored glTF preview, when allowed. */
-export async function buildSeedModel(options: {
-  model: Extract<SeedModel, { plan: ModelPlan }>;
+export async function buildModel(options: {
+  model: Extract<PlannedModel, { plan: ModelPlan }>;
   robot: RobotYaml;
   github: GitHubRepo;
   sha: string;
@@ -83,19 +87,29 @@ export async function buildSeedModel(options: {
   const refusal = previewRefusal(options.commercialUse, options.previewOptOut);
   if (refusal) return { plan, preview: null, previewNote: refusal };
   if (plan.originalBytes > MAX_CONVERT_BYTES) {
-    return { plan, preview: null, previewNote: "The original files are too large to convert." };
+    return {
+      plan,
+      preview: null,
+      previewNote: "The original files are too large to convert.",
+    };
   }
 
   try {
-    const meshes = new Map<string, { path: string; positions: Float32Array<ArrayBuffer> }>();
-    const parts: Array<{ path: string; positions: Float32Array<ArrayBuffer> }> = [];
+    const meshes = new Map<
+      string,
+      { path: string; positions: Float32Array<ArrayBuffer> }
+    >();
+    const parts: Array<{ path: string; positions: Float32Array<ArrayBuffer> }> =
+      [];
     for (const file of plan.files) {
       if (file.path === plan.urdfPath) continue;
-      if (file.size > MAX_FILE_BYTES) throw new Error(`${file.path} is too large`);
+      if (file.size > MAX_FILE_BYTES)
+        throw new Error(`${file.path} is too large`);
       const positions = parseStl(
         await source.file(github, sha, file.path, MAX_FILE_BYTES),
       );
-      if (plan.kind === "URDF" && file.ref) meshes.set(file.ref, { path: file.path, positions });
+      if (plan.kind === "URDF" && file.ref)
+        meshes.set(file.ref, { path: file.path, positions });
       else parts.push({ path: file.path, positions });
     }
     const input =
@@ -109,7 +123,11 @@ export async function buildSeedModel(options: {
     });
     return { plan, preview, previewNote: null };
   } catch (e) {
-    return { plan, preview: null, previewNote: `Conversion failed: ${(e as Error).message}` };
+    return {
+      plan,
+      preview: null,
+      previewNote: `Conversion failed: ${(e as Error).message}`,
+    };
   }
 }
 

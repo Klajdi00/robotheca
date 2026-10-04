@@ -1,0 +1,285 @@
+import {
+  bomFormatOf,
+  decodeBomBytes,
+  MAX_BOM_BYTES,
+  parseBom,
+} from "@/lib/bom";
+import { type GitHubReader, type RepoInfo } from "@/lib/github";
+import type { RepoSource } from "@/lib/ingest/check";
+import { parseUrdf, planUrdfModel } from "@/lib/model";
+import { MAX_URDF_BYTES } from "@/lib/model/urdf";
+import { parseRobotYaml, type RobotYaml } from "@/lib/robot-yaml";
+import { type Classified, classifyTree, type Folder } from "./classify";
+import {
+  assignLicenses,
+  type FoundLicenses,
+  identifyLicenseText,
+  type LicenseFile,
+} from "./licenses";
+import type { RepoRef } from "./url";
+
+// Step 2 of the import: what is in the repository, at a pinned commit.
+// Everything is read as data with size limits; nothing is executed.
+
+const MAX_LICENSE_BYTES = 128 * 1024;
+const MAX_LICENSE_FILES = 6;
+const MAX_ROBOT_YAML_BYTES = 64 * 1024;
+const MAX_README_BYTES = 512 * 1024;
+const MAX_URDFS = 6;
+const MAX_BOM_TRIES = 4;
+
+export interface UrdfOption {
+  path: string;
+  meshes: number;
+  missing: number;
+  bytes: number;
+  /** Why it cannot be shown, when it cannot. */
+  error?: string;
+}
+
+export interface Analysis {
+  repo: {
+    owner: string;
+    ownerId: number;
+    ownerType: RepoInfo["owner"]["type"];
+    name: string;
+    url: string;
+    description: string | null;
+    defaultBranch: string;
+    fork: boolean;
+    archived: boolean;
+  };
+  ref: string;
+  commitSha: string;
+  fileCount: number;
+  found: Omit<Classified, "urdfs" | "partsFolders"> & {
+    partsFolders: Folder[];
+  };
+  /** URDF files, the most complete first. */
+  urdfs: UrdfOption[];
+  licenses: FoundLicenses;
+  robotYaml:
+    { ok: true; robot: RobotYaml } | { ok: false; errors: string[] } | null;
+  bom: { path: string; lines: number; currencies: string[] } | null;
+  bomTried: Array<{ path: string; reason: string }>;
+  readme: { path: string; chars: number } | null;
+}
+
+/** RepoSource (used by the seed's checks) over the import's GitHub reader. */
+export function repoSourceFrom(reader: GitHubReader): RepoSource {
+  return {
+    tree: (repo, sha) => reader.tree(repo.owner, repo.repo, sha),
+    file: (repo, sha, path, maxBytes = 2 * 1024 * 1024) =>
+      reader.file(repo.owner, repo.repo, sha, path, maxBytes),
+  };
+}
+
+const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
+
+export async function analyseRepo(
+  reader: GitHubReader,
+  input: RepoRef,
+): Promise<{ analysis: Analysis; readmeText: string }> {
+  const repo = await reader.repo(input.owner, input.repo);
+  const { login: owner } = repo.owner;
+  const name = repo.name;
+  const ref = input.ref ?? repo.defaultBranch;
+  const sha = await reader.commit(owner, name, ref);
+  const tree = await reader.tree(owner, name, sha);
+  const get = (path: string, max: number) =>
+    reader.file(owner, name, sha, path, max);
+
+  // URDFs first: their mesh folders are not printable parts.
+  const urdfPaths = [...tree.keys()]
+    .filter((p) => /\.urdf$/i.test(p))
+    .slice(0, MAX_URDFS);
+  const urdfs: UrdfOption[] = [];
+  const meshFolders = new Set<string>();
+  for (const path of urdfPaths) {
+    const size = tree.get(path) ?? 0;
+    if (size > MAX_URDF_BYTES) {
+      urdfs.push({
+        path,
+        meshes: 0,
+        missing: 0,
+        bytes: size,
+        error: "too large",
+      });
+      continue;
+    }
+    try {
+      const plan = planUrdfModel(
+        path,
+        parseUrdf(text(await get(path, MAX_URDF_BYTES))),
+        tree,
+      );
+      const meshes = plan.files.filter((f) => f.path !== path);
+      for (const m of meshes)
+        meshFolders.add(m.path.split("/").slice(0, -1).join("/"));
+      urdfs.push({
+        path,
+        meshes: meshes.length,
+        missing: plan.missing.length,
+        bytes: plan.originalBytes,
+      });
+    } catch (e) {
+      urdfs.push({
+        path,
+        meshes: 0,
+        missing: 0,
+        bytes: size,
+        error: (e as Error).message,
+      });
+    }
+  }
+  urdfs.sort(
+    (a, b) =>
+      Number(!!a.error) - Number(!!b.error) ||
+      a.missing - b.missing ||
+      b.meshes - a.meshes,
+  );
+
+  const classified = classifyTree(tree, [...meshFolders]);
+
+  const licenseFiles: LicenseFile[] = [];
+  for (const path of classified.licenseFiles.slice(0, MAX_LICENSE_FILES)) {
+    try {
+      licenseFiles.push({
+        path,
+        id: identifyLicenseText(text(await get(path, MAX_LICENSE_BYTES))),
+      });
+    } catch {
+      licenseFiles.push({ path, id: null });
+    }
+  }
+  const licenses = assignLicenses(licenseFiles, repo.licenseSpdx);
+
+  let robotYaml: Analysis["robotYaml"] = null;
+  if (classified.robotYaml) {
+    try {
+      const parsed = parseRobotYaml(
+        text(await get(classified.robotYaml, MAX_ROBOT_YAML_BYTES)),
+      );
+      robotYaml = parsed.ok
+        ? { ok: true, robot: parsed.robot }
+        : {
+            ok: false,
+            errors: parsed.errors.map(
+              (e) => `${e.path || "file"}: ${e.message}`,
+            ),
+          };
+    } catch (e) {
+      robotYaml = { ok: false, errors: [(e as Error).message] };
+    }
+  }
+
+  // The parts list: robot.yaml's file first, then likely files, the README last.
+  const candidates = [
+    ...(robotYaml?.ok && robotYaml.robot.files?.bom
+      ? [robotYaml.robot.files.bom]
+      : []),
+    ...classified.bomCandidates,
+  ].filter((p, i, all) => all.indexOf(p) === i && tree.has(p));
+  let bom: Analysis["bom"] = null;
+  const bomTried: Analysis["bomTried"] = [];
+  for (const path of candidates.slice(0, MAX_BOM_TRIES)) {
+    const format = bomFormatOf(path);
+    if (!format) continue;
+    if ((tree.get(path) ?? 0) > MAX_BOM_BYTES) {
+      bomTried.push({ path, reason: "too large" });
+      continue;
+    }
+    try {
+      const result = parseBom(
+        decodeBomBytes(await get(path, MAX_BOM_BYTES)),
+        format,
+      );
+      if (result.ok && result.lines.length > 0) {
+        const currencies = [
+          ...new Set(
+            result.lines
+              .map((l): string | undefined => l.currency ?? undefined)
+              .filter((c): c is string => !!c),
+          ),
+        ];
+        bom = { path, lines: result.lines.length, currencies };
+        break;
+      }
+      bomTried.push({
+        path,
+        reason: result.ok ? "no parts table" : result.reason,
+      });
+    } catch (e) {
+      bomTried.push({ path, reason: (e as Error).message });
+    }
+  }
+
+  let readmeText = "";
+  if (classified.readme) {
+    try {
+      readmeText = text(await get(classified.readme, MAX_README_BYTES));
+    } catch {
+      readmeText = "";
+    }
+  }
+
+  const { urdfs: _urdfs, ...found } = classified;
+  return {
+    analysis: {
+      repo: {
+        owner,
+        ownerId: repo.owner.id,
+        ownerType: repo.owner.type,
+        name,
+        url: repo.url,
+        description: repo.description,
+        defaultBranch: repo.defaultBranch,
+        fork: repo.fork,
+        archived: repo.archived,
+      },
+      ref,
+      commitSha: sha,
+      fileCount: tree.size,
+      found,
+      urdfs,
+      licenses,
+      robotYaml,
+      bom,
+      bomTried,
+      readme: classified.readme
+        ? { path: classified.readme, chars: readmeText.length }
+        : null,
+    },
+    readmeText,
+  };
+}
+
+/** One line per kind of file, for the LLM prompt and the "Files we found" list. */
+export function fileSummary(analysis: Analysis): string[] {
+  const { found, urdfs, bom } = analysis;
+  const lines: string[] = [];
+  const urdf = urdfs.find((u) => !u.error);
+  if (urdf)
+    lines.push(`Robot description (URDF): ${urdf.path}, ${urdf.meshes} meshes`);
+  if (found.xacros.length)
+    lines.push(`Xacro files (not read): ${found.xacros.length}`);
+  const parts = found.partsFolders[0];
+  if (parts)
+    lines.push(
+      `3D printable parts: ${parts.path || "(root)"}/ (${parts.count} files)`,
+    );
+  if (found.cad.count)
+    lines.push(
+      `CAD files: ${found.cad.count} in ${found.cad.path || "(root)"}/`,
+    );
+  if (found.electronics.count) {
+    lines.push(
+      `Electronics files: ${found.electronics.count} in ${found.electronics.path || "(root)"}/`,
+    );
+  }
+  if (bom) lines.push(`Parts list: ${bom.path} (${bom.lines} lines)`);
+  if (found.software.length)
+    lines.push(`Software files: ${found.software.slice(0, 5).join(", ")}`);
+  if (found.docs) lines.push(`Documentation folder: ${found.docs}/`);
+  return lines;
+}

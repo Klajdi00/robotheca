@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
+import { getUser } from "@/lib/session";
 import { authLive, isLive, mainNav } from "@/lib/site";
+import { AccountMenu } from "./account-menu";
 import { NavLink } from "./nav-link";
 
-export function SiteHeader() {
+export async function SiteHeader() {
   const searchLive = isLive("/explore");
+  const user = authLive ? await getUser() : null;
 
   return (
     <header className="border-b border-border bg-bg text-text">
@@ -45,7 +48,8 @@ export function SiteHeader() {
                 </svg>
               </Link>
             )}
-            {authLive && (
+            {user && <AccountMenu user={user} />}
+            {authLive && !user && (
               <>
                 {/* GitHub is the only sign-in method, so both links lead to /login. */}
                 <Link

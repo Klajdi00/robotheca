@@ -101,6 +101,22 @@ Better Auth tables with `npm run auth:schema` (it keeps the other models).
 9. **Publish**: store the robot pinned to the commit SHA, generate robot.yaml,
    offer it as a download so the creator can add it to their repo.
 
+### 3b. Who may publish (decided 2026-10-05)
+- **Owner import:** the signed-in user owns the repository (GitHub user ID
+  matches) or is a public member of the owning organisation
+  (`GET /orgs/{org}/public_members/{login}`). They review and publish
+  directly, and may choose the hardware license. The robot's owner is set.
+- **Suggestion:** anyone else. Licenses come only from the repository's
+  license files (never from the AI or the form); if they are unclear the
+  suggestion cannot be submitted. A submitted suggestion waits in the admin
+  review list (`ADMIN_GITHUB_IDS`, numeric GitHub IDs) until an admin
+  publishes or rejects it. The page then says "Suggested by @user, created by
+  @owner".
+- **Creator rights:** the repository's creator (same check) can claim a robot
+  suggested by someone else, then edit or remove it.
+- `IMPORT_ANY_OWNER=1` makes everyone an owner for local tests; the app
+  refuses to run with it when NODE_ENV is production.
+
 Never clone or execute repository code. Fetch raw files via
 `raw.githubusercontent.com/{owner}/{repo}/{sha}/{path}` only when needed.
 

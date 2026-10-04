@@ -5,6 +5,9 @@ mockups/
 seed/
 *.md
 
+# Test fixtures are exact copies of what a repository or an API returns
+tests/fixtures/
+
 # Generated
 package-lock.json
 src/generated/

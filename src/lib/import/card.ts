@@ -1,0 +1,264 @@
+import { formatSpdx, parseSpdx } from "@/lib/licenses";
+import { CATEGORIES, DIFFICULTIES, type RobotYaml } from "@/lib/robot-yaml";
+import type { Analysis } from "./analyse";
+import type { Draft } from "./draft";
+import type { ImportKind } from "./rights";
+
+// The robot card form (step 3): read the submitted values into the draft,
+// with field errors. Values the user changes stop being "Please check".
+
+export interface CardInput {
+  name: string;
+  summary: string;
+  category: string;
+  difficulty: string;
+  hardware_license: string;
+  software_license: string;
+  build_time_hours: string;
+  print_time_hours: string;
+  tools: string;
+  cost_amount: string;
+  cost_currency: string;
+  urdf: string;
+  parts_3d: string;
+  bom: string;
+  image: string;
+  steps: string;
+  specs: string;
+}
+
+export type CardErrors = Partial<Record<keyof CardInput, string>>;
+
+const FREE_KEY = /^[a-z][a-z0-9_]{0,39}$/;
+
+export const cardFields: Array<keyof CardInput> = [
+  "name",
+  "summary",
+  "category",
+  "difficulty",
+  "hardware_license",
+  "software_license",
+  "build_time_hours",
+  "print_time_hours",
+  "tools",
+  "cost_amount",
+  "cost_currency",
+  "urdf",
+  "parts_3d",
+  "bom",
+  "image",
+  "steps",
+  "specs",
+];
+
+export function cardInputFrom(form: FormData): CardInput {
+  const entries = cardFields.map((f) => {
+    const value = form.get(f);
+    return [f, typeof value === "string" ? value.slice(0, 5000) : ""];
+  });
+  return Object.fromEntries(entries) as CardInput;
+}
+
+/** The form's starting values, from the draft. */
+export function cardInputOf(draft: Draft): CardInput {
+  return {
+    name: draft.name ?? "",
+    summary: draft.summary ?? "",
+    category: draft.category ?? "",
+    difficulty: draft.difficulty ?? "",
+    hardware_license: draft.license?.hardware ?? "",
+    software_license: draft.license?.software ?? "",
+    build_time_hours: draft.build_time_hours?.toString() ?? "",
+    print_time_hours: draft.print_time_hours?.toString() ?? "",
+    tools: (draft.tools ?? []).join(", "),
+    cost_amount: draft.estimated_cost?.amount.toString() ?? "",
+    cost_currency: draft.estimated_cost?.currency ?? "",
+    urdf: draft.files?.urdf ?? "",
+    parts_3d: draft.files?.parts_3d ?? "",
+    bom: draft.files?.bom ?? "",
+    image: draft.files?.images?.[0] ?? "",
+    steps: (draft.build_steps ?? [])
+      .map((s) => (s.hours !== undefined ? `${s.title} | ${s.hours}` : s.title))
+      .join("\n"),
+    specs: Object.entries(draft.specs ?? {})
+      .map(([k, v]) => `${k}: ${v}`)
+      .join("\n"),
+  };
+}
+
+/** Choices offered for each file field (from the analysis only). */
+export function fileChoices(analysis: Analysis) {
+  return {
+    urdf: analysis.urdfs.filter((u) => !u.error).map((u) => u.path),
+    parts_3d: analysis.found.partsFolders
+      .filter((f) => f.path)
+      .map((f) => `${f.path}/`),
+    bom: [
+      ...new Set([
+        ...(analysis.bom ? [analysis.bom.path] : []),
+        ...analysis.found.bomCandidates,
+      ]),
+    ],
+    image: analysis.found.images,
+  };
+}
+
+const number = (raw: string): number | null | "invalid" => {
+  const t = raw.trim().replace(",", ".");
+  if (!t) return null;
+  const n = Number(t);
+  return Number.isFinite(n) && n >= 0 && n < 1e7 ? n : "invalid";
+};
+
+const canonical = (expression: string): string | null => {
+  const node = expression.trim() ? parseSpdx(expression.trim()) : null;
+  return node ? formatSpdx(node) : null;
+};
+
+export function applyCard(options: {
+  draft: Draft;
+  input: CardInput;
+  kind: ImportKind;
+  analysis: Analysis;
+  aiFields: string[];
+}): { draft: Draft; errors: CardErrors; aiFields: string[] } {
+  const { input, kind, analysis } = options;
+  const before = options.draft;
+  const errors: CardErrors = {};
+  const draft: Draft = { ...before };
+
+  const name = input.name.replace(/\s+/g, " ").trim();
+  if (!name) errors.name = "Give the robot a name.";
+  else if (name.length > 80) errors.name = "At most 80 characters.";
+  draft.name = name;
+
+  const summary = input.summary.replace(/\s+/g, " ").trim();
+  if (!summary)
+    errors.summary = "Say in one sentence what the robot is and does.";
+  else if (summary.length > 200) errors.summary = "At most 200 characters.";
+  draft.summary = summary;
+
+  if (CATEGORIES.includes(input.category as RobotYaml["category"])) {
+    draft.category = input.category as RobotYaml["category"];
+  } else errors.category = "Choose a category.";
+  if (DIFFICULTIES.includes(input.difficulty as RobotYaml["difficulty"])) {
+    draft.difficulty = input.difficulty as RobotYaml["difficulty"];
+  } else errors.difficulty = "Choose a level.";
+
+  if (kind === "OWNER") {
+    const hardware = canonical(input.hardware_license);
+    const software = canonical(input.software_license);
+    if (!hardware) {
+      errors.hardware_license = input.hardware_license.trim()
+        ? "Not a valid SPDX license expression."
+        : "Choose the license of the hardware designs.";
+    }
+    if (!software) {
+      errors.software_license = input.software_license.trim()
+        ? "Not a valid SPDX license expression."
+        : "Choose the license of the software.";
+    }
+    draft.license = { hardware: hardware ?? "", software: software ?? "" };
+  } else {
+    // Suggestions: only what the license files say.
+    draft.license = {
+      hardware: analysis.licenses.hardware?.expression ?? "",
+      software: analysis.licenses.software?.expression ?? "",
+    };
+  }
+
+  for (const field of ["build_time_hours", "print_time_hours"] as const) {
+    const n = number(input[field]);
+    if (n === "invalid")
+      errors[field] = "A number of hours, or leave it empty.";
+    else if (n === null) delete draft[field];
+    else draft[field] = n;
+  }
+
+  const tools = input.tools
+    .split(/[,\n]/)
+    .map((t) => t.trim())
+    .filter(Boolean);
+  if (tools.length > 12 || tools.some((t) => t.length > 40)) {
+    errors.tools = "At most 12 tools of 40 characters each.";
+  }
+  if (tools.length) draft.tools = [...new Set(tools)];
+  else delete draft.tools;
+
+  const amount = number(input.cost_amount);
+  const currency = input.cost_currency.trim().toUpperCase();
+  if (amount === "invalid") errors.cost_amount = "A number, or leave it empty.";
+  else if (amount === null && !currency) delete draft.estimated_cost;
+  else if (amount === null)
+    errors.cost_amount = "Give the amount, or clear the currency.";
+  else if (!/^[A-Z]{3}$/.test(currency))
+    errors.cost_currency = "A three-letter currency code, like EUR or USD.";
+  else draft.estimated_cost = { amount, currency };
+
+  const choices = fileChoices(analysis);
+  const files = { ...(draft.files ?? {}) };
+  const pick = (field: "urdf" | "parts_3d" | "bom", options: string[]) => {
+    const value = input[field].trim();
+    if (!value) delete files[field];
+    else if (options.includes(value)) files[field] = value;
+    else errors[field] = "Choose one of the files found.";
+  };
+  pick("urdf", choices.urdf);
+  pick("parts_3d", choices.parts_3d);
+  pick("bom", choices.bom);
+  const image = input.image.trim();
+  if (!image) delete files.images;
+  else if (choices.image.includes(image)) files.images = [image];
+  else errors.image = "Choose one of the images found.";
+  draft.files = files;
+
+  const steps = input.steps
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const [title, hours] = line.split("|").map((p) => p.trim());
+      const h = hours ? number(hours) : null;
+      const old = before.build_steps?.find((s) => s.title === title);
+      return {
+        title,
+        ...(typeof h === "number" ? { hours: h } : {}),
+        ...(old?.doc ? { doc: old.doc } : {}),
+        invalid: h === "invalid" || title.length > 80,
+      };
+    });
+  if (steps.length > 30 || steps.some((s) => s.invalid)) {
+    errors.steps =
+      "One step per line, at most 30, written as: Title | hours (hours optional).";
+  }
+  if (steps.length) draft.build_steps = steps.map(({ invalid: _i, ...s }) => s);
+  else delete draft.build_steps;
+
+  const specs: Record<string, string | number | boolean> = {};
+  for (const line of input.specs
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean)) {
+    const at = line.indexOf(":");
+    const key = at > 0 ? line.slice(0, at).trim() : "";
+    const raw = at > 0 ? line.slice(at + 1).trim() : "";
+    if (!FREE_KEY.test(key) || !raw || raw.length > 80) {
+      errors.specs = "One per line, written as: reach_mm: 400 (lowercase key).";
+      continue;
+    }
+    const n = number(raw);
+    specs[key] = typeof n === "number" ? n : raw;
+  }
+  if (Object.keys(specs).length) draft.specs = specs;
+  else delete draft.specs;
+
+  // A field the user changed is theirs now: no longer "Please check".
+  const same = (a: unknown, b: unknown) =>
+    JSON.stringify(a) === JSON.stringify(b);
+  const aiFields = options.aiFields.filter((field) => {
+    const key = field as keyof Draft;
+    return same(before[key], draft[key]);
+  });
+
+  return { draft, errors, aiFields };
+}

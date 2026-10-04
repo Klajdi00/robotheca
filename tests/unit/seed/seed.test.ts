@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseRobotYaml } from "@/lib/robot-yaml";
 import { COMMIT_SHA, parseGitHubRepo } from "@/lib/robots/from-yaml";
-import { checkSeed, type RepoSource } from "../../../scripts/seed/load";
+import { checkRobot, type RepoSource } from "@/lib/ingest/check";
 import { root } from "../robot-yaml/helpers";
 
 const seedDir = path.join(root, "seed");
@@ -53,7 +53,7 @@ describe("seed files (checked offline)", () => {
   });
 });
 
-// A fake repository for checkSeed.
+// A fake repository for checkRobot.
 const SHA = "a".repeat(40);
 const yaml = (extra = "") => `format_version: "0.1"
 name: Test Arm
@@ -91,9 +91,9 @@ const complete = {
   "img/arm.jpg": 120_000,
 };
 
-describe("checkSeed", () => {
+describe("checkRobot", () => {
   it("accepts a complete robot and reads its BOM", async () => {
-    const check = await checkSeed("arm.robot.yaml", yaml(), fakeRepo(complete));
+    const check = await checkRobot("arm.robot.yaml", yaml(), fakeRepo(complete));
     expect(check.problems).toEqual([]);
     expect(check.ok).toBe(true);
     expect(check.hasUrdf).toBe(true);
@@ -105,32 +105,32 @@ describe("checkSeed", () => {
   it("rejects paths that are not in the repository", async () => {
     const withoutStl: Record<string, string | number> = { ...complete };
     delete withoutStl["stl/base.stl"];
-    const check = await checkSeed("arm.robot.yaml", yaml(), fakeRepo(withoutStl));
+    const check = await checkRobot("arm.robot.yaml", yaml(), fakeRepo(withoutStl));
     expect(check.ok).toBe(false);
     expect(check.problems).toEqual(["files.parts_3d: stl/ is not in the repository"]);
   });
 
   it("rejects images over 5 MB", async () => {
-    const check = await checkSeed("arm.robot.yaml", yaml(), fakeRepo({ ...complete, "img/arm.jpg": 6 * 1024 * 1024 }));
+    const check = await checkRobot("arm.robot.yaml", yaml(), fakeRepo({ ...complete, "img/arm.jpg": 6 * 1024 * 1024 }));
     expect(check.problems).toEqual(["img/arm.jpg is larger than 5 MB"]);
   });
 
   it("an unreadable BOM leaves the parts list empty but does not block the robot", async () => {
-    const check = await checkSeed("arm.robot.yaml", yaml(), fakeRepo({ ...complete, "bom.csv": "nothing useful here\n" }));
+    const check = await checkRobot("arm.robot.yaml", yaml(), fakeRepo({ ...complete, "bom.csv": "nothing useful here\n" }));
     expect(check.ok).toBe(true);
     expect(check.bom).toEqual({ status: "unreadable", reason: "no_parts_table" });
   });
 
   it("a robot without an image is loadable (the page has a no-photo state)", async () => {
     const withoutImage = yaml().replace('  images: ["img/arm.jpg"]\n', "");
-    const check = await checkSeed("arm.robot.yaml", withoutImage, fakeRepo(complete));
+    const check = await checkRobot("arm.robot.yaml", withoutImage, fakeRepo(complete));
     expect(check.ok).toBe(true);
     expect(check.image).toBeUndefined();
   });
 
   it("keeps the commercial-use override from the seed options", async () => {
     const override = { value: "UNKNOWN" as const, note: "Ask the creator." };
-    const check = await checkSeed("arm.robot.yaml", yaml(), fakeRepo(complete), {
+    const check = await checkRobot("arm.robot.yaml", yaml(), fakeRepo(complete), {
       commercialUse: override,
     });
     expect(check.override).toEqual(override);
@@ -140,7 +140,7 @@ describe("checkSeed", () => {
   });
 
   it("requires a commit SHA, not a branch", async () => {
-    const check = await checkSeed("arm.robot.yaml", yaml().replace(SHA, "main"), fakeRepo(complete));
+    const check = await checkRobot("arm.robot.yaml", yaml().replace(SHA, "main"), fakeRepo(complete));
     expect(check.ok).toBe(false);
     expect(check.problems).toContain("source.ref must be a full 40-character commit SHA");
   });

@@ -1,0 +1,16 @@
+format_version: "0.1"
+name: Fixture Arm
+summary: Test data, a two-link arm with a robot.yaml.
+category: arm
+difficulty: beginner
+license: { hardware: MIT, software: MIT }
+source: { repository: "https://github.com/alice/arm-with-yaml" }
+files:
+  urdf: urdf/arm.urdf
+  parts_3d: stl/
+  bom: bom.csv
+build_steps:
+  - { title: Print the parts, hours: 2 }
+  - { title: Assemble }
+part_links:
+  base_link: 1

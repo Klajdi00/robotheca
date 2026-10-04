@@ -71,12 +71,19 @@ jobs:
     env:
       DATABASE_URL: postgresql://robotheca:robotheca@localhost:5433/robotheca?schema=public
       NEXT_PUBLIC_SITE_URL: http://localhost:3100
+      BETTER_AUTH_URL: http://localhost:3100
+      # Sign-in is never used against GitHub in CI (browser tests make their
+      # sessions directly), but Better Auth needs the settings to start.
+      GITHUB_CLIENT_ID: ci-not-used
+      GITHUB_CLIENT_SECRET: ci-not-used
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
+      # A throwaway session secret for this run only (not a stored secret).
+      - run: echo "BETTER_AUTH_SECRET=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
       - run: npm ci
       - run: npx prisma migrate deploy
       # The pages show the real seed robots, read from GitHub at their pinned

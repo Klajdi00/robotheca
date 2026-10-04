@@ -4,18 +4,20 @@ import {
   decodeBomBytes,
   MAX_BOM_BYTES,
   parseBom,
-} from "../../src/lib/bom";
-import { Prisma, type PrismaClient } from "../../src/generated/prisma/client";
-import {
-  classifyRobotLicenses,
-  type CommercialUse,
-} from "../../src/lib/licenses";
-import { parseRobotYaml, type RobotYaml } from "../../src/lib/robot-yaml";
+} from "@/lib/bom";
+import { Prisma, type PrismaClient } from "@/generated/prisma/client";
+import type { CommercialUse } from "@/lib/licenses";
+import { parseRobotYaml, type RobotYaml } from "@/lib/robot-yaml";
 import {
   partLinkProblems,
   type RobothecaPartLinks,
-} from "../../src/lib/robots/part-links";
-import { type ModelRecord, modelData, planSeedModel, previewRefusal, type SeedModel } from "./model";
+} from "@/lib/robots/part-links";
+import {
+  type ModelRecord,
+  modelData,
+  planModel,
+  type PlannedModel,
+} from "./model";
 import {
   type BuildStepRecord,
   COMMIT_SHA,
@@ -23,11 +25,11 @@ import {
   parseGitHubRepo,
   recordFromRobotYaml,
   type RobotRecord,
-} from "../../src/lib/robots/from-yaml";
+} from "@/lib/robots/from-yaml";
 
-// Seed robots: check each seed/*.robot.yaml against its pinned commit on
-// GitHub, read its BOM, then (unless dry run) write it to the database.
-// Repository files are only read, never executed.
+// Check a robot.yaml against its repository at the pinned commit (paths,
+// parts list, 3D model, part links), then save it. Used by the seed and by
+// the GitHub import. Repository files are only read, never executed.
 
 export interface RepoSource {
   /** Every file at a commit, with its size in bytes. */
@@ -41,7 +43,7 @@ export interface RepoSource {
   ): Promise<Uint8Array>;
 }
 
-export interface SeedOptions {
+export interface EditorialOptions {
   /** Parts tables of the BOM file to read (see parseBom). */
   bomTables?: number[];
   /**
@@ -61,7 +63,7 @@ export type BomOutcome =
   | { status: "none" }
   | { status: "unreadable"; reason: string };
 
-export interface SeedCheck {
+export interface RobotCheck {
   file: string;
   /** False when the robot cannot be loaded; `problems` says why. */
   ok: boolean;
@@ -71,10 +73,10 @@ export interface SeedCheck {
   hasUrdf: boolean;
   image?: { path: string; sizeKb: number };
   bom: BomOutcome;
-  override?: SeedOptions["commercialUse"];
+  override?: EditorialOptions["commercialUse"];
   partLinks?: RobothecaPartLinks;
   /** 3D model plan (or why the URDF could not be read). */
-  model?: SeedModel;
+  model?: PlannedModel;
 }
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -87,13 +89,13 @@ function existsIn(tree: Map<string, number>, path: string) {
   return false;
 }
 
-export async function checkSeed(
+export async function checkRobot(
   file: string,
   yamlText: string,
   source: RepoSource,
-  options: SeedOptions = {},
-): Promise<SeedCheck> {
-  const check: SeedCheck = {
+  options: EditorialOptions = {},
+): Promise<RobotCheck> {
+  const check: RobotCheck = {
     file,
     ok: false,
     problems: [],
@@ -106,7 +108,9 @@ export async function checkSeed(
   const parsed = parseRobotYaml(yamlText);
   if (!parsed.ok) {
     check.problems.push(
-      ...parsed.errors.map((e) => `robot.yaml: ${e.path || "file"}: ${e.message}`),
+      ...parsed.errors.map(
+        (e) => `robot.yaml: ${e.path || "file"}: ${e.message}`,
+      ),
     );
     return check;
   }
@@ -115,7 +119,8 @@ export async function checkSeed(
 
   const github = parseGitHubRepo(robot.source.repository);
   const sha = robot.source.ref ?? "";
-  if (!github) check.problems.push("source.repository is not a GitHub repository");
+  if (!github)
+    check.problems.push("source.repository is not a GitHub repository");
   if (!COMMIT_SHA.test(sha)) {
     check.problems.push("source.ref must be a full 40-character commit SHA");
   }
@@ -134,14 +139,20 @@ export async function checkSeed(
   const paths: Array<[string, string]> = [
     ...Object.entries(files)
       .filter(([key]) => key !== "images")
-      .map(([key, value]) => [`files.${key}`, value as string] as [string, string]),
-    ...(files.images ?? []).map((p, i): [string, string] => [`files.images[${i}]`, p]),
+      .map(
+        ([key, value]) => [`files.${key}`, value as string] as [string, string],
+      ),
+    ...(files.images ?? []).map((p, i): [string, string] => [
+      `files.images[${i}]`,
+      p,
+    ]),
     ...(robot.build_steps ?? [])
       .filter((s) => s.doc)
       .map((s, i): [string, string] => [`build_steps[${i}].doc`, s.doc!]),
   ];
   for (const [field, path] of paths) {
-    if (!existsIn(tree, path)) check.problems.push(`${field}: ${path} is not in the repository`);
+    if (!existsIn(tree, path))
+      check.problems.push(`${field}: ${path} is not in the repository`);
   }
 
   check.hasUrdf = !!files.urdf && existsIn(tree, files.urdf);
@@ -161,10 +172,11 @@ export async function checkSeed(
   }
 
   // The parts list never blocks a robot: unreadable means an empty list.
-  if (files.bom) check.bom = await readBom(github, sha, files.bom, tree, source, options);
+  if (files.bom)
+    check.bom = await readBom(github, sha, files.bom, tree, source, options);
 
   // A 3D model that cannot be read never blocks a robot: no viewer instead.
-  check.model = await planSeedModel(robot, github, sha, tree, source);
+  check.model = await planModel(robot, github, sha, tree, source);
 
   // part_links must point to a line of the parts list and to a link or mesh
   // of the 3D model.
@@ -185,7 +197,9 @@ export async function checkSeed(
       ),
     );
     if (!options.partLinks.evidence?.trim()) {
-      check.problems.push("seed option partLinks: say why each match is certain (evidence)");
+      check.problems.push(
+        "seed option partLinks: say why each match is certain (evidence)",
+      );
     }
   }
 
@@ -195,7 +209,7 @@ export async function checkSeed(
 }
 
 /** Link names and mesh files (paths and file names) of the 3D model. */
-function modelNames(model: SeedModel | undefined): Set<string> {
+function modelNames(model: PlannedModel | undefined): Set<string> {
   const names = new Set<string>();
   if (!model || "error" in model) return names;
   for (const link of model.urdf?.links ?? []) names.add(link.name);
@@ -213,13 +227,16 @@ async function readBom(
   path: string,
   tree: Map<string, number>,
   source: RepoSource,
-  options: SeedOptions,
+  options: EditorialOptions,
 ): Promise<BomOutcome> {
   const format = bomFormatOf(path);
-  if (!format) return { status: "unreadable", reason: "not a CSV or Markdown file" };
+  if (!format)
+    return { status: "unreadable", reason: "not a CSV or Markdown file" };
   const size = tree.get(path);
-  if (size === undefined) return { status: "unreadable", reason: "file not found" };
-  if (size > MAX_BOM_BYTES) return { status: "unreadable", reason: "file too large" };
+  if (size === undefined)
+    return { status: "unreadable", reason: "file not found" };
+  if (size > MAX_BOM_BYTES)
+    return { status: "unreadable", reason: "file too large" };
 
   let text: string;
   try {
@@ -237,17 +254,29 @@ async function readBom(
   };
 }
 
+/** Who brought the robot in (imports); seeds leave it out. */
+export interface SaveMeta {
+  ownerId?: string | null;
+  addedVia?: "SEED" | "OWNER" | "SUGGESTION";
+  suggestedById?: string | null;
+  /** Where each license comes from (Robot.licenseSources). */
+  licenseSources?: Record<string, unknown> | null;
+}
+
 /**
  * Write one checked robot: create or update by slug, replace its BOM and
  * steps. A commercial-use override from the seed options is stored; without
- * one, an override already in the database is kept.
+ * one, an override already in the database is kept. A slug that belongs to
+ * another repository is never overwritten.
  */
-export async function writeSeed(
+export async function saveRobot(
   prisma: PrismaClient,
-  check: SeedCheck,
+  check: RobotCheck,
   model?: ModelRecord | null,
+  meta: SaveMeta = {},
 ) {
-  if (!check.ok || !check.record) throw new Error(`${check.file} is not loadable`);
+  if (!check.ok || !check.record)
+    throw new Error(`${check.file} is not loadable`);
   const { robot, buildSteps } = check.record;
   const lines = check.bom.status === "read" ? check.bom.lines : [];
   // Json columns: Prisma needs DbNull to clear a value on update.
@@ -257,15 +286,27 @@ export async function writeSeed(
     const existing = await tx.robot.findUnique({
       where: { slug: robot.slug },
       select: {
+        sourceRepo: true,
         commercialUseOverride: true,
         commercialUseNote: true,
         robothecaPartLinks: true,
       },
     });
+    if (
+      existing &&
+      existing.sourceRepo.toLowerCase() !== robot.sourceRepo.toLowerCase()
+    ) {
+      throw new Error(
+        `The slug ${robot.slug} already belongs to ${existing.sourceRepo}`,
+      );
+    }
     const override =
       check.override ??
       (existing?.commercialUseOverride
-        ? { value: existing.commercialUseOverride, note: existing.commercialUseNote ?? "" }
+        ? {
+            value: existing.commercialUseOverride,
+            note: existing.commercialUseNote ?? "",
+          }
         : undefined);
 
     const data = {
@@ -286,6 +327,17 @@ export async function writeSeed(
           Prisma.DbNull),
       closedParts: json(robot.closedParts),
       externalLinks: json(robot.externalLinks),
+      // Only what the caller sets: a reseed keeps a claimed robot's owner.
+      ...(meta.ownerId !== undefined && { ownerId: meta.ownerId }),
+      ...(meta.addedVia && { addedVia: meta.addedVia }),
+      ...(meta.suggestedById !== undefined && {
+        suggestedById: meta.suggestedById,
+      }),
+      ...(meta.licenseSources !== undefined && {
+        licenseSources: json(
+          meta.licenseSources as Prisma.InputJsonValue | null,
+        ),
+      }),
     };
     const saved = await tx.robot.upsert({
       where: { slug: robot.slug },
@@ -316,59 +368,4 @@ export async function writeSeed(
     }
     return saved;
   });
-}
-
-/** One row of the table shown before seeding. */
-export function summaryRow(check: SeedCheck) {
-  const robot = check.robot;
-  const licenses = robot ? classifyRobotLicenses(robot.license) : undefined;
-  const bom =
-    check.bom.status === "read"
-      ? `yes: ${check.bom.lines.length} parts (tables ${check.bom.tables.join(", ")} of ${check.bom.partsTables})`
-      : check.bom.status === "none"
-        ? "no file"
-        : `no: ${check.bom.reason}`;
-  return {
-    robot: robot?.name ?? check.file,
-    repository: robot?.source.repository.replace("https://github.com/", "") ?? "",
-    commit: (robot?.source.ref ?? "").slice(0, 7),
-    hardware: licenses?.hardware.expression ?? robot?.license.hardware ?? "",
-    software: licenses?.software.expression ?? robot?.license.software ?? "",
-    commercialUse: check.override
-      ? `${check.override.value} (override: ${check.override.note})`
-      : (licenses?.commercialUse ?? ""),
-    closedParts: (robot?.closed_parts ?? []).map((p) => p.name).join(", ") || "none",
-    partLinks: partLinksSummary(check),
-    urdf: check.hasUrdf ? "yes" : "no",
-    bom,
-    image: check.image ? `yes (${check.image.sizeKb} KB)` : "no",
-    model: modelSummary(check, licenses?.commercialUse),
-    status: check.ok ? "ready" : `NOT LOADABLE: ${check.problems.join("; ")}`,
-  };
-}
-
-function partLinksSummary(check: SeedCheck): string {
-  const creator = Object.keys(check.robot?.part_links ?? {}).length;
-  const robotheca = Object.keys(check.partLinks?.links ?? {}).length;
-  if (!creator && !robotheca) return "none";
-  return [
-    creator && `${creator} from robot.yaml`,
-    robotheca && `${robotheca} added by Robotheca`,
-  ]
-    .filter(Boolean)
-    .join(", ");
-}
-
-function modelSummary(check: SeedCheck, licenseUse?: CommercialUse): string {
-  const model = check.model;
-  if (!model) return "none";
-  if ("error" in model) return `none: ${model.error}`;
-  const { plan } = model;
-  const size = `${(plan.originalBytes / 1e6).toFixed(1)} MB`;
-  const what = plan.kind === "URDF" ? `URDF, ${plan.files.length - 1} meshes` : `${plan.files.length} parts`;
-  const missing = plan.missing.length ? `, ${plan.missing.length} missing` : "";
-  const use = check.override?.value ?? licenseUse ?? "UNKNOWN";
-  // Opt-outs live in the database: the real run checks them.
-  const refusal = previewRefusal(use, false);
-  return `${what} (${size}${missing}); ${refusal ? "original files" : "preview"}`;
 }
