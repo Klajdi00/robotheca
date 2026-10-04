@@ -177,6 +177,24 @@ form) and the CLI (`npm run robot:validate <file>`).
   repoPath, freeKey); the validator maps those errors to unsafe_url,
   unsafe_path and unsafe_key.
 
+## 6b2. Costs and currencies (decided 2026-10-04)
+- Prices are stored and shown in their own currency, never converted.
+- **Displayed cost** (`src/lib/robots/cost.ts`): when the parts list is
+  complete (every line priced, one currency), the cost is the parts total; if
+  it differs from robot.yaml `estimated_cost`, a note says "The README states
+  €545.80". Otherwise the robot.yaml figure, if any. (For imported robots the
+  note should name robot.yaml rather than the README: Phase 5.)
+- **Budget filter and cost sort only**: amounts are converted to euros with
+  the ECB daily reference rates (`src/lib/money`, fetched from
+  ecb.europa.eu, cached 6 h, last good rates kept if the ECB is down). Next to
+  any non-euro price the page shows "≈ €X (ECB rate, <date>)". Robots without
+  a known cost are hidden when a budget is set.
+- Explore filters and sorts in memory after one query: fine for the MVP
+  catalogue (tens of robots); move to SQL with stored euro amounts if it grows.
+- External parts lists: `Robot.bomUrl`, database only like the
+  commercial-use override (seed option `bomUrl`), shown instead of an empty
+  parts list (Open Duck Mini v2: a Google Sheet).
+
 ## 6c. BOM reader (`src/lib/bom`)
 Reads a parts list from a CSV file (comma, semicolon or tab; UTF-8 or UTF-16)
 or from the Markdown tables of a BOM.md or README.md. Most open robots keep

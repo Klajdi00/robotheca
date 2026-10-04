@@ -84,8 +84,17 @@ Wheeled #E3EEFF/#1A4FB5 · Drone #ECEFF3/#475263 · 3D printable #EEE6FF/#5B35B0
   card) → light body (featured robots grid, browse by category, how it works,
   dark import call-to-action).
 - `robot.html`: top nav; left section menu (collapses into a horizontal scroll
-  on phones); header with tags, Star/Fork/Download, licenses; viewer; specs row;
+  on phones); header with tags, Fork/Download (Star after login), licenses; viewer; specs row;
   parts list + build guide; right column with project info, quick links, community.
+  - The commercial-use note and the closed parts sit **right under the
+    licenses** in the header, as warning notes, never lower down the page.
+  - Every photo is credited under it: "Photo: @owner · <hardware license> ·
+    source file" (the file at the pinned commit). Images in a repository are
+    design documentation, so the hardware license applies.
+  - No photo: a neutral panel with a robot outline and "This repository has
+    no photo of the robot yet" (cards: "No photo yet").
+  - Links inside a sentence are underlined; standalone links may rely on
+    colour and position.
 - `import.html`: 4-step indicator, repo URL field, "files we found" list with
   found/missing states, pre-filled robot card form with AI-guessed fields
   highlighted and required hardware license.

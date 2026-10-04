@@ -57,7 +57,7 @@ fail with readable messages; the license classifier is tested.
   override is set.
 - Server-rendered robot pages with OpenGraph tags and a sitemap.
 **Done when:** pages match the mockups at 1440px and work at 390px;
-Lighthouse accessibility ≥ 95.
+Lighthouse accessibility ≥ 95, performance ≥ 90 and SEO ≥ 90.
 
 ### Phase 4: 3D viewer
 - three.js viewer, lazy-loaded. URDF → assembled robot with joints.
