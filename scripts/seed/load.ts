@@ -5,8 +5,11 @@ import {
   MAX_BOM_BYTES,
   parseBom,
 } from "../../src/lib/bom";
-import type { PrismaClient } from "../../src/generated/prisma/client";
-import { classifyRobotLicenses } from "../../src/lib/licenses";
+import { Prisma, type PrismaClient } from "../../src/generated/prisma/client";
+import {
+  classifyRobotLicenses,
+  type CommercialUse,
+} from "../../src/lib/licenses";
 import { parseRobotYaml, type RobotYaml } from "../../src/lib/robot-yaml";
 import {
   type BuildStepRecord,
@@ -31,6 +34,11 @@ export interface RepoSource {
 export interface SeedOptions {
   /** Parts tables of the BOM file to read (see parseBom). */
   bomTables?: number[];
+  /**
+   * Editorial commercial-use override, stored in the database only (never in
+   * robot.yaml), shown on the page with its note.
+   */
+  commercialUse?: { value: CommercialUse; note: string };
 }
 
 export type BomOutcome =
@@ -48,6 +56,7 @@ export interface SeedCheck {
   hasUrdf: boolean;
   image?: { path: string; sizeKb: number };
   bom: BomOutcome;
+  override?: SeedOptions["commercialUse"];
 }
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -72,6 +81,7 @@ export async function checkSeed(
     problems: [],
     hasUrdf: false,
     bom: { status: "none" },
+    override: options.commercialUse,
   };
 
   const parsed = parseRobotYaml(yamlText);
@@ -117,12 +127,14 @@ export async function checkSeed(
 
   check.hasUrdf = !!files.urdf && existsIn(tree, files.urdf);
 
+  // An image is optional (the page has a no-photo state), but a listed one
+  // must be a real image of reasonable size.
   const imagePath = files.images?.[0];
   const imageSize = imagePath ? tree.get(imagePath) : undefined;
-  if (!imagePath) check.problems.push("files.images: one image of the robot is required");
-  else if (!IMAGE_EXT.test(imagePath)) check.problems.push(`${imagePath} is not an image`);
-  else if (imageSize === undefined) {
-    // reported above as missing
+  if (!imagePath || imageSize === undefined) {
+    // none, or reported above as missing
+  } else if (!IMAGE_EXT.test(imagePath)) {
+    check.problems.push(`${imagePath} is not an image`);
   } else if (imageSize > MAX_IMAGE_BYTES) {
     check.problems.push(`${imagePath} is larger than 5 MB`);
   } else {
@@ -167,22 +179,42 @@ async function readBom(
   };
 }
 
-/** Write one checked robot: create or update by slug, replace its BOM and steps. */
+/**
+ * Write one checked robot: create or update by slug, replace its BOM and
+ * steps. A commercial-use override from the seed options is stored; without
+ * one, an override already in the database is kept.
+ */
 export async function writeSeed(prisma: PrismaClient, check: SeedCheck) {
   if (!check.ok || !check.record) throw new Error(`${check.file} is not loadable`);
   const { robot, buildSteps } = check.record;
   const lines = check.bom.status === "read" ? check.bom.lines : [];
-  const data = {
-    ...robot,
-    status: "PUBLISHED" as const,
-    files: robot.files ?? undefined,
-    software: robot.software ?? undefined,
-    aiModels: robot.aiModels ?? undefined,
-    specs: robot.specs ?? undefined,
-    partLinks: robot.partLinks ?? undefined,
-  };
+  // Json columns: Prisma needs DbNull to clear a value on update.
+  const json = <T>(value: T | null) => value ?? Prisma.DbNull;
 
   return prisma.$transaction(async (tx) => {
+    const existing = await tx.robot.findUnique({
+      where: { slug: robot.slug },
+      select: { commercialUseOverride: true, commercialUseNote: true },
+    });
+    const override =
+      check.override ??
+      (existing?.commercialUseOverride
+        ? { value: existing.commercialUseOverride, note: existing.commercialUseNote ?? "" }
+        : undefined);
+
+    const data = {
+      ...robot,
+      status: "PUBLISHED" as const,
+      commercialUse: override?.value ?? robot.commercialUse,
+      commercialUseOverride: override?.value ?? null,
+      commercialUseNote: override?.note ?? null,
+      files: json(robot.files),
+      software: json(robot.software),
+      aiModels: json(robot.aiModels),
+      specs: json(robot.specs),
+      partLinks: json(robot.partLinks),
+      closedParts: json(robot.closedParts),
+    };
     const saved = await tx.robot.upsert({
       where: { slug: robot.slug },
       create: data,
@@ -220,7 +252,10 @@ export function summaryRow(check: SeedCheck) {
     commit: (robot?.source.ref ?? "").slice(0, 7),
     hardware: licenses?.hardware.expression ?? robot?.license.hardware ?? "",
     software: licenses?.software.expression ?? robot?.license.software ?? "",
-    commercialUse: licenses?.commercialUse ?? "",
+    commercialUse: check.override
+      ? `${check.override.value} (override: ${check.override.note})`
+      : (licenses?.commercialUse ?? ""),
+    closedParts: (robot?.closed_parts ?? []).map((p) => p.name).join(", ") || "none",
     urdf: check.hasUrdf ? "yes" : "no",
     bom,
     image: check.image ? `yes (${check.image.sizeKb} KB)` : "no",

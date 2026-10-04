@@ -118,3 +118,78 @@ describe("writing a seed to PostgreSQL", () => {
     expect(robots[0].buildSteps).toHaveLength(2);
   });
 });
+
+describe("cost, closed parts and the commercial-use override", () => {
+  const ARM = "db-test-arm";
+  const armYaml = `format_version: "0.1"
+name: DB Test Arm
+summary: A test arm.
+category: arm
+difficulty: advanced
+license: { hardware: CERN-OHL-W-2.0, software: Apache-2.0 }
+source: { repository: "https://github.com/test-owner/arm", ref: "${SHA}" }
+estimated_cost: { amount: 972.06, currency: USD }
+closed_parts:
+  - { name: Control board, note: Sold only by the maker. }
+`;
+  const noFiles: RepoSource = {
+    async tree() {
+      return new Map();
+    },
+    async file() {
+      throw new Error("no files");
+    },
+  };
+  const override = {
+    value: "UNKNOWN" as const,
+    note: "The README asks to contact the creator for commercial use.",
+  };
+
+  beforeAll(() => prisma.robot.deleteMany({ where: { slug: ARM } }));
+  afterAll(() => prisma.robot.deleteMany({ where: { slug: ARM } }));
+
+  it("stores the cost with its currency and the closed parts", async () => {
+    await writeSeed(
+      prisma,
+      await checkSeed("arm.robot.yaml", armYaml, noFiles),
+    );
+    const robot = await prisma.robot.findUniqueOrThrow({
+      where: { slug: ARM },
+    });
+    expect(robot).toMatchObject({
+      estimatedCost: 972.06,
+      estimatedCostCurrency: "USD",
+      closedParts: [{ name: "Control board", note: "Sold only by the maker." }],
+      commercialUse: "YES",
+      commercialUseOverride: null,
+    });
+  });
+
+  it("applies the override from the seed options", async () => {
+    const check = await checkSeed("arm.robot.yaml", armYaml, noFiles, {
+      commercialUse: override,
+    });
+    await writeSeed(prisma, check);
+    const robot = await prisma.robot.findUniqueOrThrow({
+      where: { slug: ARM },
+    });
+    expect(robot).toMatchObject({
+      hardwareLicense: "CERN-OHL-W-2.0",
+      commercialUse: "UNKNOWN",
+      commercialUseOverride: "UNKNOWN",
+      commercialUseNote: override.note,
+    });
+  });
+
+  it("keeps an override already in the database when the seed runs again", async () => {
+    await writeSeed(
+      prisma,
+      await checkSeed("arm.robot.yaml", armYaml, noFiles),
+    );
+    const robot = await prisma.robot.findUniqueOrThrow({
+      where: { slug: ARM },
+    });
+    expect(robot.commercialUse).toBe("UNKNOWN");
+    expect(robot.commercialUseNote).toBe(override.note);
+  });
+});

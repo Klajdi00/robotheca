@@ -131,48 +131,59 @@ enum ImportStatus {
 }
 
 model Robot {
-  id               String          @id @default(cuid())
-  slug             String          @unique
-  status           RobotStatus     @default(DRAFT)
+  id                    String          @id @default(cuid())
+  slug                  String          @unique
+  status                RobotStatus     @default(DRAFT)
   /// The robot.yaml text: source of truth for every column below.
-  robotYaml        String
-  name             String
-  summary          String
-  category         RobotCategory
-  difficulty       RobotDifficulty
-  /// Estimates from robot.yaml, not accounting.
-  estimatedCostEur Float?
-  handsOnHours     Float?
-  printHours       Float?
-  tools            String[]
+  robotYaml             String
+  name                  String
+  summary               String
+  category              RobotCategory
+  difficulty            RobotDifficulty
+  /// Total parts cost as the creator states it (robot.yaml estimated_cost).
+  /// Never converted: always shown with its currency.
+  estimatedCost         Float?
+  /// ISO 4217
+  estimatedCostCurrency String?
+  handsOnHours          Float?
+  printHours            Float?
+  tools                 String[]
   /// SPDX expressions, canonical form.
-  hardwareLicense  String
-  softwareLicense  String
-  commercialUse    CommercialUse
+  hardwareLicense       String
+  softwareLicense       String
+  /// Effective commercial use: commercialUseOverride if set, otherwise
+  /// derived from the two licenses.
+  commercialUse         CommercialUse
+  /// Editorial override, database only (never in robot.yaml), e.g. when the
+  /// creator asks to be contacted for commercial use. Shown with the note.
+  commercialUseOverride CommercialUse?
+  commercialUseNote     String?
   /// https://github.com/owner/repo
-  sourceRepo       String
+  sourceRepo            String
   /// GitHub login of the repository owner ("created by @owner"), when on GitHub.
-  sourceOwner      String?
+  sourceOwner           String?
   /// Commit SHA the page is pinned to.
-  sourceRef        String
-  files            Json?
-  software         Json?
-  aiModels         Json?
-  specs            Json?
-  partLinks        Json?
-  testedOnHardware Boolean         @default(false)
-  lastTestedAt     DateTime?       @db.Date
+  sourceRef             String
+  files                 Json?
+  software              Json?
+  aiModels              Json?
+  specs                 Json?
+  partLinks             Json?
+  /// robot.yaml closed_parts: parts whose design is not open.
+  closedParts           Json?
+  testedOnHardware      Boolean         @default(false)
+  lastTestedAt          DateTime?       @db.Date
   /// Buildability score (Phase 6).
-  buildability     Json?
+  buildability          Json?
   /// Null until the creator claims the robot ("This is my robot", Phase 7).
-  ownerId          String?
-  owner            User?           @relation(fields: [ownerId], references: [id], onDelete: SetNull)
-  bomItems         BomItem[]
-  buildSteps       BuildStep[]
-  stars            Star[]
-  builds           Build[]
-  createdAt        DateTime        @default(now())
-  updatedAt        DateTime        @updatedAt
+  ownerId               String?
+  owner                 User?           @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  bomItems              BomItem[]
+  buildSteps            BuildStep[]
+  stars                 Star[]
+  builds                Build[]
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
 
   @@index([status, category])
   @@index([ownerId])

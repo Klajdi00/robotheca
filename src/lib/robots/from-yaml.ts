@@ -53,7 +53,8 @@ export interface RobotRecord {
   summary: string;
   category: RobotYaml["category"];
   difficulty: RobotYaml["difficulty"];
-  estimatedCostEur: number | null;
+  estimatedCost: number | null;
+  estimatedCostCurrency: string | null;
   handsOnHours: number | null;
   printHours: number | null;
   tools: string[];
@@ -68,6 +69,7 @@ export interface RobotRecord {
   aiModels: RobotYaml["ai_models"] | null;
   specs: RobotYaml["specs"] | null;
   partLinks: RobotYaml["part_links"] | null;
+  closedParts: RobotYaml["closed_parts"] | null;
   testedOnHardware: boolean;
   lastTestedAt: Date | null;
   robotYaml: string;
@@ -102,7 +104,8 @@ export function recordFromRobotYaml(
       summary: robot.summary,
       category: robot.category,
       difficulty: robot.difficulty,
-      estimatedCostEur: robot.estimated_cost_eur ?? null,
+      estimatedCost: robot.estimated_cost?.amount ?? null,
+      estimatedCostCurrency: robot.estimated_cost?.currency ?? null,
       handsOnHours: robot.build_time_hours ?? null,
       printHours: robot.print_time_hours ?? null,
       tools: robot.tools ?? [],
@@ -117,6 +120,7 @@ export function recordFromRobotYaml(
       aiModels: robot.ai_models ?? null,
       specs: robot.specs ?? null,
       partLinks: robot.part_links ?? null,
+      closedParts: robot.closed_parts ?? null,
       testedOnHardware: robot.tested?.on_hardware ?? false,
       lastTestedAt: robot.tested?.date
         ? new Date(`${robot.tested.date}T00:00:00Z`)

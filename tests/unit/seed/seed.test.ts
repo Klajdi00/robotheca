@@ -23,7 +23,6 @@ describe("seed files (checked offline)", () => {
     if (!result.ok) return;
     expect(parseGitHubRepo(result.robot.source.repository)).not.toBeNull();
     expect(result.robot.source.ref).toMatch(COMMIT_SHA);
-    expect(result.robot.files?.images?.length).toBeGreaterThanOrEqual(1);
   });
 
   it("at least 3 have a URDF and at least 2 do not (for the 3D viewer)", () => {
@@ -32,9 +31,17 @@ describe("seed files (checked offline)", () => {
     expect(robots.length - withUrdf.length).toBeGreaterThanOrEqual(2);
   });
 
-  it("seed-options.json only names existing seed files", () => {
+  it("seed-options.json only names existing seed files, with valid options", () => {
     const options = JSON.parse(readFileSync(path.join(seedDir, "seed-options.json"), "utf8"));
-    for (const file of Object.keys(options)) expect(seedFiles).toContain(file);
+    for (const [file, option] of Object.entries<Record<string, unknown>>(options)) {
+      expect(seedFiles).toContain(file);
+      expect(Object.keys(option).every((k) => ["bomTables", "commercialUse"].includes(k))).toBe(true);
+      const override = option.commercialUse as { value: string; note: string } | undefined;
+      if (override) {
+        expect(["YES", "NO", "UNKNOWN"]).toContain(override.value);
+        expect(override.note.length).toBeGreaterThan(10);
+      }
+    }
   });
 });
 
@@ -104,6 +111,24 @@ describe("checkSeed", () => {
     const check = await checkSeed("arm.robot.yaml", yaml(), fakeRepo({ ...complete, "bom.csv": "nothing useful here\n" }));
     expect(check.ok).toBe(true);
     expect(check.bom).toEqual({ status: "unreadable", reason: "no_parts_table" });
+  });
+
+  it("a robot without an image is loadable (the page has a no-photo state)", async () => {
+    const withoutImage = yaml().replace('  images: ["img/arm.jpg"]\n', "");
+    const check = await checkSeed("arm.robot.yaml", withoutImage, fakeRepo(complete));
+    expect(check.ok).toBe(true);
+    expect(check.image).toBeUndefined();
+  });
+
+  it("keeps the commercial-use override from the seed options", async () => {
+    const override = { value: "UNKNOWN" as const, note: "Ask the creator." };
+    const check = await checkSeed("arm.robot.yaml", yaml(), fakeRepo(complete), {
+      commercialUse: override,
+    });
+    expect(check.override).toEqual(override);
+    // The licenses alone would allow it: the override is not in robot.yaml.
+    expect(check.record?.robot.commercialUse).toBe("YES");
+    expect(check.robot).not.toHaveProperty("commercial_use");
   });
 
   it("requires a commit SHA, not a branch", async () => {
