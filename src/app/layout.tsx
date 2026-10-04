@@ -1,27 +1,28 @@
 import type { Metadata } from "next";
-import { Caveat, IBM_Plex_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { IBM_Plex_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
+// One variable font file for every weight (instead of one file per weight).
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  // No swap after first paint: a late font must not move the page (CLS).
+  // It is preloaded, so it is normally ready before the first paint.
+  display: "optional",
 });
 
+// Only for commit hashes and file names: not worth a preload.
 const plexMono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
   subsets: ["latin"],
-  weight: ["400", "500"],
+  display: "optional",
+  preload: false,
+  weight: ["400"],
 });
-
-const caveat = Caveat({
-  variable: "--font-caveat",
-  subsets: ["latin"],
-  weight: ["500"],
-});
+// Caveat (the handwritten note) is loaded by the home page only.
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -37,7 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${jakarta.variable} ${plexMono.variable} ${caveat.variable} h-full antialiased`}
+      className={`${jakarta.variable} ${plexMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <a

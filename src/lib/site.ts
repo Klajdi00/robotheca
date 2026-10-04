@@ -6,7 +6,7 @@ export const siteUrl =
 // Menu decision (2026-10-04): only link to pages that exist, never to the 404.
 // Set `live: true` in the same change that builds the page.
 const navItems = [
-  { href: "/explore", label: "Explore", live: false }, // Phase 3
+  { href: "/explore", label: "Explore", live: true },
   { href: "/import", label: "Import from GitHub", live: false }, // Phase 5
   { href: "/docs", label: "Docs", live: false },
 ];
@@ -19,3 +19,6 @@ export function isLive(href: string) {
 
 // GitHub login (Better Auth) arrives in Phase 5.
 export const authLive = false;
+
+/** Robot shown in the home page hero (an editorial choice). */
+export const featuredRobotSlug = "lekiwi";

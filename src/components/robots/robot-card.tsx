@@ -1,0 +1,72 @@
+import Link from "next/link";
+import type { RobotSummary } from "@/lib/robots/explore";
+import { LEVEL_LABELS } from "@/lib/robots/explore";
+import { CategoryPill } from "./category-pill";
+import { Price } from "./price";
+import { NoPhoto, RobotImage } from "./robot-photo";
+
+// Robot card (docs/DESIGN.md): image area on a neutral background with the
+// category pill, name, two-line summary, level and cost. No ratings.
+
+export function RobotCard({
+  robot,
+  rateDate,
+  headingLevel = 3,
+}: {
+  robot: RobotSummary;
+  rateDate: string | null;
+  headingLevel?: 2 | 3;
+}) {
+  const Heading = `h${headingLevel}` as const;
+  return (
+    <article className="relative flex flex-col overflow-hidden rounded-card border border-border-light bg-card-light text-text-dark transition-shadow hover:shadow-md has-[a:focus-visible]:[outline:2px_solid_var(--color-accent)] has-[a:focus-visible]:[outline-offset:2px]">
+      <div className="relative h-32 bg-image-bg">
+        {robot.image ? (
+          <RobotImage
+            src={robot.image.src}
+            alt=""
+            sizes="(max-width: 640px) 50vw, 240px"
+          />
+        ) : (
+          <NoPhoto className="absolute inset-0" />
+        )}
+        <CategoryPill
+          category={robot.category}
+          className="absolute bottom-2 left-2"
+        />
+      </div>
+      <div className="flex flex-1 flex-col gap-1.5 p-3">
+        <Heading className="text-[16px] font-bold">
+          {/* The whole card is clickable through this link. */}
+          <Link
+            data-stretched
+            href={`/robots/${robot.slug}`}
+            className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+          >
+            {robot.name}
+          </Link>
+        </Heading>
+        <p className="line-clamp-2 text-[13px] leading-snug text-muted-dark">
+          {robot.summary}
+        </p>
+        <div className="mt-auto flex flex-wrap items-baseline justify-between gap-x-2 pt-2 text-[13px]">
+          <span className="text-muted-dark">
+            {LEVEL_LABELS[robot.difficulty]}
+          </span>
+          {robot.cost ? (
+            <Price
+              amount={robot.cost.amount}
+              currency={robot.cost.currency}
+              eur={robot.costEur}
+              rateDate={rateDate}
+              tone="light"
+              className="justify-end text-right font-bold"
+            />
+          ) : (
+            <span className="text-muted-dark">Cost not stated</span>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}

@@ -1,0 +1,28 @@
+import { connection } from "next/server";
+import { db } from "@/lib/db";
+
+// The robot.yaml Robotheca holds for this robot (the source of truth of the
+// page), shown as plain text.
+export async function GET(
+  _request: Request,
+  ctx: RouteContext<"/robots/[slug]/robot.yaml">,
+) {
+  await connection();
+  const { slug } = await ctx.params;
+  const robot = await db.robot.findFirst({
+    where: { slug, status: "PUBLISHED" },
+    select: { robotYaml: true },
+  });
+  if (!robot) {
+    return new Response("Robot not found.\n", {
+      status: 404,
+      headers: { "Content-Type": "text/plain; charset=utf-8" },
+    });
+  }
+  return new Response(robot.robotYaml, {
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+}
