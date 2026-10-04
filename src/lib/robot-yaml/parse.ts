@@ -168,9 +168,7 @@ function parseUntrusted(source: string): RobotYamlResult {
     if (e.code === "DUPLICATE_KEY") {
       // The error points at the start of the repeated key: read up to the ":".
       const near = source.slice(e.pos[0], e.pos[0] + 200);
-      const key = (near.match(/^[^:\n]*/)?.[0] ?? "")
-        .trim()
-        .slice(0, 80);
+      const key = (near.match(/^[^:\n]*/)?.[0] ?? "").trim().slice(0, 80);
       syntaxErrors.push(
         withLine(makeError("duplicate_key", [], { key }), e.pos[0]),
       );
