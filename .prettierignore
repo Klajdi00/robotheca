@@ -1,0 +1,13 @@
+# Source documents and the robot.yaml standard keep their own formatting
+docs/
+spec/
+mockups/
+seed/
+*.md
+
+# Generated
+package-lock.json
+src/generated/
+.next/
+playwright-report/
+test-results/
