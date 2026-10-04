@@ -11,3 +11,246 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model User {
+  id            String      @id
+  name          String
+  email         String
+  emailVerified Boolean     @default(false)
+  image         String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  githubId      String?
+  login         String?
+  sessions      Session[]
+  accounts      Account[]
+  robots        Robot[]
+  stars         Star[]
+  builds        Build[]
+  importJobs    ImportJob[]
+
+  @@unique([email])
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ---------------------------------------------------------------------------
+// Robotheca (docs/ARCHITECTURE.md §2). Robot.robotYaml is the source of truth;
+// the other Robot columns are derived from it on save (src/lib/robots).
+
+enum RobotStatus {
+  DRAFT
+  PUBLISHED
+}
+
+// Same values as robot.yaml v0.1.
+
+enum RobotCategory {
+  arm
+  rover
+  humanoid
+  quadruped
+  drone
+  self_driving_scale
+  home
+  other
+}
+
+enum RobotDifficulty {
+  beginner
+  intermediate
+  advanced
+}
+
+enum CommercialUse {
+  YES
+  NO
+  UNKNOWN
+}
+
+enum BomCategory {
+  MOTORS
+  ELECTRONICS
+  MECHANICAL
+  SENSORS
+  OTHER
+}
+
+enum ImportStatus {
+  PENDING
+  ANALYSED
+  PUBLISHED
+  FAILED
+}
+
+model Robot {
+  id               String          @id @default(cuid())
+  slug             String          @unique
+  status           RobotStatus     @default(DRAFT)
+  /// The robot.yaml text: source of truth for every column below.
+  robotYaml        String
+  name             String
+  summary          String
+  category         RobotCategory
+  difficulty       RobotDifficulty
+  /// Estimates from robot.yaml, not accounting.
+  estimatedCostEur Float?
+  handsOnHours     Float?
+  printHours       Float?
+  tools            String[]
+  /// SPDX expressions, canonical form.
+  hardwareLicense  String
+  softwareLicense  String
+  commercialUse    CommercialUse
+  /// https://github.com/owner/repo
+  sourceRepo       String
+  /// GitHub login of the repository owner ("created by @owner"), when on GitHub.
+  sourceOwner      String?
+  /// Commit SHA the page is pinned to.
+  sourceRef        String
+  files            Json?
+  software         Json?
+  aiModels         Json?
+  specs            Json?
+  partLinks        Json?
+  testedOnHardware Boolean         @default(false)
+  lastTestedAt     DateTime?       @db.Date
+  /// Buildability score (Phase 6).
+  buildability     Json?
+  /// Null until the creator claims the robot ("This is my robot", Phase 7).
+  ownerId          String?
+  owner            User?           @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  bomItems         BomItem[]
+  buildSteps       BuildStep[]
+  stars            Star[]
+  builds           Build[]
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@index([status, category])
+  @@index([ownerId])
+}
+
+model BomItem {
+  id            String      @id @default(cuid())
+  robotId       String
+  robot         Robot       @relation(fields: [robotId], references: [id], onDelete: Cascade)
+  /// 1-based line in the parts list; robot.yaml part_links point to it.
+  position      Int
+  name          String
+  category      BomCategory @default(OTHER)
+  quantity      Float?
+  unit          String?
+  /// Prices as written in the BOM, in `currency` (ISO 4217). Never converted.
+  unitPrice     Float?
+  totalPrice    Float?
+  currency      String?
+  supplier      String?
+  supplierUrl   String?
+  euSupplierUrl String?
+  partFile      String?
+
+  @@unique([robotId, position])
+}
+
+model BuildStep {
+  id       String  @id @default(cuid())
+  robotId  String
+  robot    Robot   @relation(fields: [robotId], references: [id], onDelete: Cascade)
+  position Int
+  title    String
+  hours    Float?
+  docPath  String?
+
+  @@unique([robotId, position])
+}
+
+model Star {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  robotId   String
+  robot     Robot    @relation(fields: [robotId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, robotId])
+  @@index([robotId])
+}
+
+model Build {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  robotId        String
+  robot          Robot    @relation(fields: [robotId], references: [id], onDelete: Cascade)
+  /// Positions of the BuildSteps the user has ticked.
+  completedSteps Int[]
+  startedAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([userId, robotId])
+}
+
+model ImportJob {
+  id            String       @id @default(cuid())
+  userId        String
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  repoUrl       String
+  commitSha     String?
+  status        ImportStatus @default(PENDING)
+  detectedFiles Json?
+  prefill       Json?
+  /// Fields the LLM guessed: shown as "please check" in the review form.
+  aiFields      String[]
+  errors        Json?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([userId])
+}
