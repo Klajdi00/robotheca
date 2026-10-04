@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens from docs/DESIGN.md. Keep the two in sync:
+ * tests/unit/design-tokens.test.ts fails when a value drifts.
+ */
+@theme {
+  /* Dark surfaces (hero, robot page, dashboard, import) */
+  --color-bg: #0a1220;
+  --color-panel: #0f1a2b;
+  --color-panel-2: #111c2e;
+  --color-chip: #1a2638;
+  --color-border: #1e2c42;
+  --color-border-strong: #2a3b55;
+  --color-text: #f1f5fa;
+  --color-text-2: #c9d3e0;
+  --color-muted: #9aa8ba;
+  --color-link: #6ea8ff;
+  --color-link-hover: #a9cbff;
+  --color-selected: #13284a;
+  --color-success-bg: #12321f;
+  --color-success: #9be3b5;
+  --color-warning-bg: #2a1d12;
+  --color-warning: #ffb37a;
+
+  /* Light surfaces (home page below the hero) */
+  --color-bg-light: #f4f6fa;
+  --color-card-light: #ffffff;
+  --color-border-light: #e3e8ef;
+  --color-text-dark: #0e1726;
+  --color-muted-dark: #5a6678;
+  --color-link-light: #1a5fd0;
+  --color-image-bg: #eef1f5;
+  --color-band: #e9edf3;
+
+  /* Accent */
+  --color-accent: #1a6fe0;
+
+  /* Category pills (light background): -bg is the background, plain is the text */
+  --color-pill-humanoid-bg: #e3eeff;
+  --color-pill-humanoid: #1a4fb5;
+  --color-pill-quadruped-bg: #dff5e8;
+  --color-pill-quadruped: #1b6b3e;
+  --color-pill-arm-bg: #ffebd6;
+  --color-pill-arm: #8a4a0c;
+  --color-pill-wheeled-bg: #e3eeff;
+  --color-pill-wheeled: #1a4fb5;
+  --color-pill-drone-bg: #eceff3;
+  --color-pill-drone: #475263;
+  --color-pill-printable-bg: #eee6ff;
+  --color-pill-printable: #5b35b0;
+
+  /* Shape */
+  --radius-chip: 6px;
+  --radius-button: 8px;
+  --radius-input: 8px;
+  --radius-card: 12px;
+  --radius-panel: 14px;
+
+  /* Layout */
+  --container-page: 1360px;
+}
+
+/* Fonts come from next/font in src/app/layout.tsx */
+@theme inline {
+  --font-sans: var(--font-jakarta), "Helvetica Neue", Helvetica, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-hand: var(--font-caveat), cursive;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
