@@ -182,18 +182,23 @@ form) and the CLI (`npm run robot:validate <file>`).
 - **Displayed cost** (`src/lib/robots/cost.ts`): when the parts list is
   complete (every line priced, one currency), the cost is the parts total; if
   it differs from robot.yaml `estimated_cost`, a note says "The README states
-  €545.80". Otherwise the robot.yaml figure, if any. (For imported robots the
-  note should name robot.yaml rather than the README: Phase 5.)
+  €545.80". Otherwise the robot.yaml figure, if any; when some parts have no
+  price the note says "N parts have no listed price; the real cost may be
+  higher". (For imported robots the note should name robot.yaml rather than
+  the README: Phase 5.)
 - **Budget filter and cost sort only**: amounts are converted to euros with
   the ECB daily reference rates (`src/lib/money`, fetched from
   ecb.europa.eu, cached 6 h, last good rates kept if the ECB is down). Next to
   any non-euro price the page shows "≈ €X (ECB rate, <date>)". Robots without
-  a known cost are hidden when a budget is set.
+  a known cost are hidden when a budget is set, unless "Include robots
+  without a price" is ticked: they then come after the robots within budget.
 - Explore filters and sorts in memory after one query: fine for the MVP
   catalogue (tens of robots); move to SQL with stored euro amounts if it grows.
-- External parts lists: `Robot.bomUrl`, database only like the
-  commercial-use override (seed option `bomUrl`), shown instead of an empty
-  parts list (Open Duck Mini v2: a Google Sheet).
+- External resources: robot.yaml `external_links` (type bom, docs, video,
+  forum, cad, shop; url; label), stored in `Robot.externalLinks`. A `bom`
+  link stands in for a parts list kept outside the repository (Open Duck
+  Mini v2: a Google Sheet); all links are listed under "Elsewhere". `shop`
+  links are only shown when commercial use is allowed (§6).
 
 ## 6c. BOM reader (`src/lib/bom`)
 Reads a parts list from a CSV file (comma, semicolon or tab; UTF-8 or UTF-16)
