@@ -7,6 +7,7 @@ import { NoPhoto, RobotImage } from "@/components/robots/robot-photo";
 import { getRobotPage, type RobotPageData } from "@/lib/data/robots";
 import { formatMoney } from "@/lib/money/format";
 import { classifyRobotLicenses, type LicenseReason } from "@/lib/licenses";
+import type { ExternalLinkType } from "@/lib/robot-yaml";
 import {
   CATEGORY_LABELS,
   CATEGORY_PLURALS,
@@ -67,6 +68,15 @@ const REASON_NOTE: Partial<Record<LicenseReason, string>> = {
   invalid_expression:
     "The license text could not be read. Check the repository.",
   missing: "No license is stated for part of this robot.",
+};
+
+const LINK_TYPES: Record<ExternalLinkType, string> = {
+  bom: "Parts list",
+  docs: "Documentation",
+  video: "Video",
+  forum: "Forum",
+  cad: "CAD",
+  shop: "Shop",
 };
 
 const FRAMEWORKS: Record<string, string> = {
@@ -198,7 +208,18 @@ export default async function RobotPage({
   const data = await getRobotPage(slug);
   if (!data) notFound();
 
-  const { robot, files, software, specs, photo, cost, costEur, rates } = data;
+  const {
+    robot,
+    files,
+    software,
+    specs,
+    photo,
+    cost,
+    costEur,
+    rates,
+    externalLinks,
+  } = data;
+  const bomLinks = externalLinks.filter((l) => l.type === "bom");
   const repoLabel = robot.sourceRepo.replace("https://", "");
   const specItems = formatSpecs(specs);
   const framework =
@@ -548,18 +569,21 @@ export default async function RobotPage({
                         )}
                       </p>
                     </>
-                  ) : robot.bomUrl ? (
-                    <div className="flex flex-col items-start gap-3 rounded-card border border-dashed border-border-strong p-5 text-[15px] text-text-2">
-                      <p>
-                        The parts list for this robot is kept in an external
-                        spreadsheet, not in its repository.
+                  ) : bomLinks.length > 0 ? (
+                    <div className="flex flex-col items-start gap-1 rounded-card border border-dashed border-border-strong p-5 text-[15px] text-text-2">
+                      <p className="mb-2">
+                        The parts list for this robot is kept outside its
+                        repository.
                       </p>
-                      <External
-                        href={robot.bomUrl}
-                        className={`inline-flex min-h-11 items-center font-semibold ${linkStyle}`}
-                      >
-                        Open the parts spreadsheet
-                      </External>
+                      {bomLinks.map((link) => (
+                        <External
+                          key={link.url}
+                          href={link.url}
+                          className={`inline-flex min-h-11 items-center font-semibold ${linkStyle}`}
+                        >
+                          {link.label ?? "Open the parts list"}
+                        </External>
+                      ))}
                     </div>
                   ) : (
                     <p className="rounded-card border border-dashed border-border-strong p-5 text-[15px] text-text-2">
@@ -680,7 +704,7 @@ export default async function RobotPage({
                   <dd>
                     {rows.length > 0
                       ? rows.length
-                      : robot.bomUrl
+                      : bomLinks.length > 0
                         ? "External list"
                         : "–"}
                   </dd>
@@ -741,6 +765,31 @@ export default async function RobotPage({
                     </a>
                   </li>
                 </ul>
+                {externalLinks.length > 0 && (
+                  <>
+                    <h3 className="mt-4 text-[15px] font-bold">Elsewhere</h3>
+                    <p className="mb-1 text-[13px] text-muted">
+                      Listed in robot.yaml, outside the repository.
+                    </p>
+                    <ul className="flex flex-col">
+                      {externalLinks.map((link) => (
+                        <li key={link.url}>
+                          <External
+                            href={link.url}
+                            className={`flex min-h-11 items-center gap-2 ${linkStyle}`}
+                          >
+                            {link.label ?? LINK_TYPES[link.type]}
+                            {link.label && (
+                              <span className="text-[12px] text-muted">
+                                {LINK_TYPES[link.type]}
+                              </span>
+                            )}
+                          </External>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
               </section>
 
               <section

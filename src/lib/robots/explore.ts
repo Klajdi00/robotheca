@@ -41,6 +41,8 @@ export interface ExploreQuery {
   urdf: boolean;
   /** Maximum budget in euros. */
   maxEur: number | null;
+  /** With a budget: also show robots without a known cost, at the end. */
+  includeUnpriced: boolean;
   sort: Sort;
 }
 
@@ -67,6 +69,7 @@ export function parseExploreQuery(params: Params): ExploreQuery {
     urdf: first(params.urdf) === "1",
     maxEur:
       first(params.max) !== "" && Number.isFinite(max) && max > 0 ? max : null,
+    includeUnpriced: first(params.unpriced) === "1",
     sort: sort in SORTS ? (sort as Sort) : "name",
   };
 }
@@ -112,9 +115,12 @@ export function exploreRobots(
       (!query.printable || r.tools.some((t) => /3d printer/i.test(t))) &&
       (!query.commercial || r.commercialUse === "YES") &&
       (!query.urdf || r.hasUrdf) &&
-      // A budget hides robots whose cost is unknown or has no ECB rate.
+      // A budget hides robots whose cost is unknown or has no ECB rate,
+      // unless they are asked for (they then come last).
       (query.maxEur === null ||
-        (r.costEur !== null && r.costEur <= query.maxEur)),
+        (r.costEur !== null
+          ? r.costEur <= query.maxEur
+          : query.includeUnpriced)),
   );
   const sorted = [...matches];
   switch (query.sort) {
@@ -131,6 +137,13 @@ export function exploreRobots(
       break;
     default:
       sorted.sort(byName);
+  }
+  if (query.maxEur !== null && query.includeUnpriced) {
+    // Robots without a price after those within the budget.
+    return [
+      ...sorted.filter((r) => r.costEur !== null),
+      ...sorted.filter((r) => r.costEur === null),
+    ];
   }
   return sorted;
 }

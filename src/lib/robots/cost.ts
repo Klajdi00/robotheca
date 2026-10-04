@@ -2,7 +2,8 @@
 // - When the parts list is complete (every line priced, one currency), the
 //   cost is the parts total. If the README figure (robot.yaml estimated_cost)
 //   differs, a note says so: "The README states €545.80".
-// - Otherwise the README figure, if there is one.
+// - Otherwise the README figure, if there is one, with a note when parts
+//   have no price: "5 parts have no listed price; the real cost may be higher".
 // Amounts keep their own currency; nothing is converted here.
 
 import { formatMoney } from "@/lib/money/format";
@@ -21,7 +22,10 @@ export interface Money {
 
 export interface DisplayedCost extends Money {
   source: "parts" | "readme";
-  /** Set when the parts total differs from the README figure. */
+  /**
+   * Parts total: set when the README figure differs. README figure: set
+   * when some parts have no price (the real cost may be higher).
+   */
   note?: string;
 }
 
@@ -61,5 +65,19 @@ export function displayedCost(
       }),
     };
   }
-  return readme ? { ...readme, source: "readme" } : null;
+  if (!readme) return null;
+  // The README figure, but the parts list shows prices are missing.
+  const unpriced = lines.filter(
+    (l) => l.unitPrice === null && l.totalPrice === null,
+  ).length;
+  return {
+    ...readme,
+    source: "readme",
+    ...(unpriced > 0 && {
+      note:
+        unpriced === 1
+          ? "1 part has no listed price; the real cost may be higher"
+          : `${unpriced} parts have no listed price; the real cost may be higher`,
+    }),
+  };
 }

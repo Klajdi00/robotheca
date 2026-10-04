@@ -48,11 +48,24 @@ describe("displayed cost", () => {
     expect(cost).toEqual({ amount: 281.56, currency: "EUR", source: "parts" });
   });
 
-  it("uses the README figure when a line has no price", () => {
+  it("uses the README figure when a line has no price, and says so", () => {
     const partial = [...lekiwi, line(1, null)];
     expect(displayedCost({ amount: 673, currency: "EUR" }, partial)).toEqual({
       amount: 673,
       currency: "EUR",
+      source: "readme",
+      note: "1 part has no listed price; the real cost may be higher",
+    });
+    const koch = [...lekiwi, ...Array.from({ length: 5 }, () => line(1, null))];
+    expect(displayedCost({ amount: 673, currency: "EUR" }, koch)?.note).toBe(
+      "5 parts have no listed price; the real cost may be higher",
+    );
+  });
+
+  it("no note on a README figure when there is no parts list", () => {
+    expect(displayedCost({ amount: 400, currency: "USD" }, [])).toEqual({
+      amount: 400,
+      currency: "USD",
       source: "readme",
     });
   });
@@ -189,6 +202,21 @@ describe("explore", () => {
   it("budget in euros hides unknown costs", () => {
     expect(names({ max: "600" })).toEqual(["LeKiwi", "SO-101"]);
     expect(names({ max: "900" })).toEqual(["Koriobots", "LeKiwi", "SO-101"]);
+  });
+
+  it("budget: robots without a price can be included, at the end", () => {
+    expect(names({ max: "600", unpriced: "1" })).toEqual([
+      "LeKiwi",
+      "SO-101",
+      "reBot",
+    ]);
+    expect(names({ max: "600", unpriced: "1", sort: "cost-desc" })).toEqual([
+      "LeKiwi",
+      "SO-101",
+      "reBot",
+    ]);
+    // Without a budget the option changes nothing.
+    expect(names({ unpriced: "1" })).toEqual(names({}));
   });
 
   it("sorts by cost with unknown costs last", () => {

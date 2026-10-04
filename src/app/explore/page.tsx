@@ -194,8 +194,19 @@ export default async function ExplorePage({
                     {rates
                       ? `Costs in other currencies are compared using the ECB reference rate of ${formatRateDate(rates.date)}. `
                       : "Exchange rates are unavailable right now: only costs in euros can be compared. "}
-                    Robots without a known cost are hidden.
+                    Robots without a known cost are hidden unless you include
+                    them below.
                   </p>
+                  <label className={option}>
+                    <input
+                      type="checkbox"
+                      name="unpriced"
+                      value="1"
+                      defaultChecked={query.includeUnpriced}
+                      className={checkbox}
+                    />
+                    Include robots without a price
+                  </label>
                 </div>
 
                 <div>

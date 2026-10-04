@@ -120,6 +120,11 @@ export const getRobotPage = cache(async (slug: string) => {
     software: robot.software as RobotYaml["software"] | null,
     specs: robot.specs as RobotYaml["specs"] | null,
     closedParts: (robot.closedParts as RobotYaml["closed_parts"] | null) ?? [],
+    // Shop links only when commercial use is allowed (no buy actions
+    // otherwise, docs/ARCHITECTURE.md §6).
+    externalLinks: (
+      (robot.externalLinks as RobotYaml["external_links"] | null) ?? []
+    ).filter((l) => l.type !== "shop" || robot.commercialUse === "YES"),
     photo: photoOf(robot),
     cost,
     costEur: cost ? toEur(cost.amount, cost.currency, rates) : null,

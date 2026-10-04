@@ -47,6 +47,21 @@ test.describe("explore", () => {
     ).toBeVisible();
   });
 
+  test("budget can include robots without a price, listed last", async ({
+    page,
+  }) => {
+    await page.goto("/explore?max=300");
+    await page.getByLabel("Include robots without a price").check();
+    await page.getByRole("button", { name: "Show robots" }).click();
+    await expect(page).toHaveURL(/unpriced=1/);
+    expect(await names(page)).toEqual([
+      "SO-101",
+      "Open Duck Mini v2",
+      "PAROL6",
+      "reBot DevArm B601-DM",
+    ]);
+  });
+
   test("sorts by cost, unknown costs last", async ({ page }) => {
     await page.goto("/explore?sort=cost-asc");
     const order = await names(page);
@@ -122,9 +137,25 @@ test.describe("robot page", () => {
     await expect(
       page.getByText("This repository has no photo of the robot yet."),
     ).toBeVisible();
+    // The spreadsheet link comes from robot.yaml external_links (type bom).
+    const bom = page.locator("#bom");
     await expect(
-      page.getByRole("link", { name: /Open the parts spreadsheet/ }),
+      bom.getByRole("link", { name: /Parts spreadsheet \(Google Sheets\)/ }),
     ).toHaveAttribute("href", /^https:\/\/docs\.google\.com\/spreadsheets\//);
+    await expect(
+      page.locator("#files").getByRole("link", { name: /Parts spreadsheet/ }),
+    ).toBeVisible();
+  });
+
+  test("a README cost with unpriced parts says the real cost may be higher", async ({
+    page,
+  }) => {
+    await page.goto("/robots/koch-v1-1");
+    const info = page.getByRole("region", { name: "Project information" });
+    await expect(info).toContainText("€673");
+    await expect(info).toContainText(
+      "5 parts have no listed price; the real cost may be higher",
+    );
   });
 
   test("the parts list filters, searches and exports", async ({
