@@ -96,13 +96,15 @@ jobs:
       - name: Lighthouse (desktop)
         run: npx --yes @lhci/cli@0.15.1 autorun --config=lighthouserc.cjs
         env:
-          LHCI_PRESET: desktop
+          LIGHTHOUSE_FORM_FACTOR: desktop
           EXCHANGE_RATES_FIXTURE: tests/fixtures/ecb-eurofxref-daily.xml
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: lighthouse-reports
           path: .lighthouseci/
+          # The folder name starts with a dot: include it explicitly.
+          include-hidden-files: true
           retention-days: 14
       - uses: actions/upload-artifact@v7
         if: failure()

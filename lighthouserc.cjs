@@ -1,9 +1,11 @@
 // Lighthouse CI: the Phase 3 "done when" scores, checked on every push.
 // Mobile (Lighthouse's default, the stricter one) and desktop; the median of
 // 3 runs per page must reach the thresholds.
-// Usage: LHCI_PRESET=desktop npx @lhci/cli autorun --config=lighthouserc.cjs
+// Usage: LIGHTHOUSE_FORM_FACTOR=desktop npx @lhci/cli autorun --config=lighthouserc.cjs
+// (Not LHCI_*: Lighthouse CI reads every LHCI_ variable as an option of every
+// command.)
 
-const desktop = process.env.LHCI_PRESET === "desktop";
+const desktop = process.env.LIGHTHOUSE_FORM_FACTOR === "desktop";
 
 module.exports = {
   ci: {
