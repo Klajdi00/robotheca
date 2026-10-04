@@ -23,6 +23,7 @@ npm run dev          # http://localhost:3100
 
 | Command | What it does |
 |---|---|
+| `npm run dev:clean` | Delete the dev compiler cache (`.next/dev`), then start the dev server. Use it if pages or files that exist answer 404 in dev |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Route types + TypeScript |
 | `npm run format` / `format:check` | Prettier |
