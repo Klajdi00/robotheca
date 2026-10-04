@@ -29,6 +29,11 @@ npm run dev          # http://localhost:3100
 | `npm test` | Unit tests (Vitest) |
 | `npm run test:e2e` | Browser tests (Playwright, desktop and 390px phone) |
 | `npm run db:down` | Stop the database container (data is kept) |
+| `npm run db:migrate` | Create/apply a migration and regenerate the Prisma client |
+| `npm run auth:schema` | Regenerate the Better Auth tables after changing `src/lib/auth.ts` |
+| `npm run seed -- --dry-run` | Check the seed robots against GitHub and print the table |
+| `npm run seed` | Load the seed robots into the database |
+| `npm run test:db` | Database tests (uses the `robotheca_test` database) |
 | `npm run robot:validate <file>` | Check a robot.yaml file and classify its licenses |
 | `npm run spdx:update -- vX.Y.Z` | Refresh the pinned SPDX license list |
 

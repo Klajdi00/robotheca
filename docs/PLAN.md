@@ -78,6 +78,10 @@ flagged "please check"; nothing is published without user review.
 ### Phase 7: Dashboard, stars, builds
 - Stars (bookmarks), "I'm building this" with step checklist and progress,
   my robots and drafts, quick actions.
+- "This is my robot": a creator claims a seeded robot. The claim is accepted
+  when the logged-in GitHub user owns the repository (or is an admin of the
+  owning organisation); it then sets Robot.ownerId. Until then the page says
+  "Added from github.com/owner/repo, created by @owner".
 **Done when:** a logged-in user can star, track a build, and edit a draft.
 
 ### Phase 8: i18n, polish, launch

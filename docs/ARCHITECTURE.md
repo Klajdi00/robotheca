@@ -29,7 +29,7 @@ Local Postgres 17 runs in Docker (`docker-compose.yml`, port 5433).
 `GITHUB_TOKEN` (server token for public API calls), `LLM_PROVIDER`,
 `LLM_API_KEY`, `NEXT_PUBLIC_SITE_URL`.
 
-## 2. Data model (Prisma, first version)
+## 2. Data model (Prisma, `prisma/schema.prisma`)
 - **User**: Better Auth's `user` table (id, name, email, emailVerified, image,
   createdAt, updatedAt) plus our fields githubId and login. Better Auth also needs
   its `session`, `account` and `verification` tables: generate them with the
@@ -37,22 +37,29 @@ Local Postgres 17 runs in Docker (`docker-compose.yml`, port 5433).
 - **Robot**: id, slug (unique), name, summary, category (enum), difficulty (enum),
   estimatedCostEur, handsOnHours, printHours?, tools (string[]),
   hardwareLicense, softwareLicense, commercialUse (YES | NO | UNKNOWN),
-  sourceRepo (URL), sourceRef (commit SHA), files (JSON: urdf, parts3d, cad,
+  sourceRepo (URL), sourceOwner? (GitHub login of the repository owner, shown as
+  "created by @owner"), sourceRef (commit SHA), files (JSON: urdf, parts3d, cad,
   electronics, bom, docs, simulation, images), software (JSON), aiModels (JSON),
   specs (JSON), partLinks (JSON), testedOnHardware (bool), lastTestedAt?,
   buildability (JSON: total + breakdown + hints), status (DRAFT | PUBLISHED),
-  robotYaml (text, the source of truth), ownerId, createdAt, updatedAt.
+  robotYaml (text, the source of truth), ownerId? (null until the creator
+  claims the robot), createdAt, updatedAt.
 - **BomItem**: id, robotId, position, name, category (MOTORS | ELECTRONICS |
-  MECHANICAL | SENSORS | OTHER), quantity, unit, unitPriceEur?, supplier?,
-  supplierUrl?, euSupplierUrl?, partFile?.
+  MECHANICAL | SENSORS | OTHER, guessed from the part name), quantity?, unit?,
+  unitPrice?, totalPrice?, currency? (ISO 4217), supplier?, supplierUrl?,
+  euSupplierUrl?, partFile?. Prices are stored as the BOM writes them, in their
+  own currency: never converted, so we never show a computed euro price.
 - **BuildStep**: id, robotId, position, title, hours?, docPath?.
 - **Star**: userId + robotId (unique pair), createdAt.
-- **Build**: id, userId, robotId, completedStepIds (int[]), startedAt, updatedAt.
+- **Build**: id, userId, robotId, completedSteps (int[]: BuildStep positions),
+  startedAt, updatedAt.
 - **ImportJob**: id, userId, repoUrl, commitSha, status, detectedFiles (JSON),
   prefill (JSON), aiFields (string[]: which fields the AI guessed), errors (JSON).
 
 Rule: `robotYaml` is the source of truth. Other columns are derived from it on
-save (so the format stays the standard, not the database).
+save (so the format stays the standard, not the database):
+`src/lib/robots/from-yaml.ts`. After changing `src/lib/auth.ts`, regenerate the
+Better Auth tables with `npm run auth:schema` (it keeps the other models).
 
 ## 3. GitHub import pipeline
 1. **Parse the URL**, accept `github.com/owner/repo` (+ optional branch/path).
@@ -81,7 +88,8 @@ save (so the format stays the standard, not the database).
      must only extract facts. Validate the output against the schema; drop
      anything invalid.
    - Record which fields were guessed (`aiFields`) and flag them in the UI.
-7. **Parse the BOM** (CSV/XLSX) into BomItems when present.
+7. **Parse the BOM** (CSV or Markdown tables, `src/lib/bom`) into BomItems
+   when present. XLSX later.
 8. **Review form** (mockups/import.html): user edits fields. Hardware license is
    required to publish. Show the buildability score and what would raise it.
 9. **Publish**: store the robot pinned to the commit SHA, generate robot.yaml,
@@ -156,6 +164,18 @@ form) and the CLI (`npm run robot:validate <file>`).
   paths inside the repository and no `__proto__` keys (`$defs` webUrl,
   repoPath, freeKey); the validator maps those errors to unsafe_url,
   unsafe_path and unsafe_key.
+
+## 6c. BOM reader (`src/lib/bom`)
+Reads a parts list from a CSV file (comma, semicolon or tab; UTF-8 or UTF-16)
+or from the Markdown tables of a BOM.md or README.md. Most open robots keep
+their BOM as Markdown tables, often with one price and buy link per region.
+- A parts table needs a part-name column and a quantity column.
+- Several parts tables are read as sections of one list. A later table that
+  mostly repeats earlier parts is treated as an alternative kit and skipped;
+  the caller can name the tables instead (`tables`, used by seed options).
+- Prices: the EUR column and EU buy link are preferred, then USD, then the
+  first one; the currency is kept, ranges ("57-61€") and "n/a" stay empty.
+- Untrusted input: 512 KB, 1000 lines, http(s) links only, no HTML kept.
 
 ## 7. Security and privacy
 - Sanitize all rendered Markdown (no raw HTML from repos).
