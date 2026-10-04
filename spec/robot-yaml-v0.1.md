@@ -25,8 +25,8 @@ Example: `examples/desk-arm-01.robot.yaml`.
 | summary | yes | string ≤ 200 chars | One or two sentences |
 | category | yes | enum | arm, rover, humanoid, quadruped, drone, self_driving_scale, home, other |
 | difficulty | yes | enum | beginner, intermediate, advanced |
-| license.hardware | yes | SPDX id | e.g. CERN-OHL-S-2.0, CC-BY-NC-SA-4.0 |
-| license.software | yes | SPDX id | e.g. Apache-2.0, MIT |
+| license.hardware | yes | SPDX expression | e.g. CERN-OHL-S-2.0, CC-BY-NC-SA-4.0 |
+| license.software | yes | SPDX expression | e.g. Apache-2.0, MIT OR Apache-2.0 |
 | source.repository | yes | web address | Repository home, http(s) only |
 | source.ref | no | string | Tag or commit the description refers to |
 | estimated_cost_eur | no | number | Total parts cost, shipping excluded |
@@ -76,6 +76,7 @@ limits before validating. Robotheca applies all of them.
   Robotheca allows 50 expansions.
 
 ## Licenses
-Use SPDX identifiers. Hardware and software are separate because they are
-usually under different licenses. Non-commercial licenses (CC-BY-NC*) mean kits
-and parts cannot be sold.
+Use SPDX identifiers or SPDX expressions (`MIT OR Apache-2.0`,
+`GPL-2.0-only WITH Classpath-exception-2.0`). Hardware and software are
+separate because they are usually under different licenses. Non-commercial
+licenses (CC-BY-NC*) mean kits and parts cannot be sold.
