@@ -72,6 +72,27 @@ describe("Markdown parts tables", () => {
     expect(lines[1]).not.toHaveProperty("currency");
   });
 
+  it("reads 'Reference Price' columns, currency codes and links in other cells", () => {
+    const { lines } = read(
+      md(
+        "| Name | Specification / Model | Quantity | Reference Price | Notes |",
+        "|-|-|-|-|-|",
+        "| Brushless motor | DM4310 | 4 | 120 $/unit | [SeeedStudio](https://seeed.example/m) |",
+        "| Hex Nut | M3 | 2 | 2.10 CNY | |",
+      ),
+    );
+    expect(lines[0]).toMatchObject({
+      name: "Brushless motor",
+      quantity: 4,
+      unitPrice: 120,
+      currency: "USD",
+      supplier: "SeeedStudio",
+      supplierUrl: "https://seeed.example/m",
+    });
+    expect(lines[1]).toMatchObject({ unitPrice: 2.1, currency: "CNY" });
+    expect(lines[1]).not.toHaveProperty("supplierUrl");
+  });
+
   it("leaves out prices whose currency the file does not give", () => {
     const { lines } = read(
       md(

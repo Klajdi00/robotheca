@@ -45,6 +45,8 @@ export function headerCurrency(header: string): Currency | undefined {
 
 /** Currency shown in a value. "¥" is left out: it can mean yuan or yen. */
 export function valueCurrency(value: string): Currency | undefined {
+  const code = value.toUpperCase().match(/\b(EUR|USD|GBP|CNY|RMB|JPY)\b/)?.[1];
+  if (code) return code === "RMB" ? "CNY" : (code as Currency);
   if (value.includes("€")) return "EUR";
   if (value.includes("£")) return "GBP";
   if (value.includes("$")) return "USD";

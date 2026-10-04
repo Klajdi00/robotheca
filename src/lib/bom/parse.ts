@@ -128,7 +128,7 @@ function roleOf(header: string): Role | undefined {
   if (/^(line )?total( cost| price)?$|^subtotal$|^extended/.test(h))
     return "totalPrice";
   if (
-    /^unit (cost|price)|^(cost|price)( each| per unit| usd| eur)?$|^(cost|price) [a-z]{2,3}$/.test(
+    /^unit (cost|price)|^((reference|ref|estimated|est|approx|approximate|typical) )?(cost|price)( each| per unit| usd| eur)?$|^(cost|price) [a-z]{2,3}$/.test(
       h,
     )
   ) {
@@ -137,7 +137,7 @@ function roleOf(header: string): Role | undefined {
   if (/^(qty|quantity|amount|count|pcs|number|no|#|units needed)$/.test(h))
     return "quantity";
   if (
-    /^(buy|link|links|url|purchase|where to buy|reference|shop|store|product link|buy link|purchase link)\b/.test(
+    /^(buy|link|links|url|purchase|where to buy|reference|shop|store|product link|buy link|purchase link)( [a-z]{2})?$/.test(
       h,
     )
   ) {
@@ -296,7 +296,12 @@ function linesOf(table: Table, columns: Columns): Omit<BomLine, "position">[] {
     }
 
     const supplierCell = at(row, columns.supplier);
-    const linkCell = at(row, columns.supplierLink);
+    // No link column: use the first link elsewhere in the row (e.g. "Notes").
+    const linkCell =
+      columns.supplierLink === undefined && columns.euLink === undefined
+        ? (row.find((cell, i) => !columns.name.includes(i) && cellLink(cell)) ??
+          "")
+        : at(row, columns.supplierLink);
     const supplierUrl = cellLink(linkCell) ?? cellLink(supplierCell);
     if (supplierUrl) line.supplierUrl = supplierUrl;
     const euSupplierUrl = cellLink(at(row, columns.euLink));

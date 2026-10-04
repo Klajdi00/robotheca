@@ -39,6 +39,11 @@ export interface SeedOptions {
    * robot.yaml), shown on the page with its note.
    */
   commercialUse?: { value: CommercialUse; note: string };
+  /**
+   * External parts list (e.g. a spreadsheet) when the BOM is not in the
+   * repository. Database only; http(s) links only.
+   */
+  bomUrl?: string;
 }
 
 export type BomOutcome =
@@ -57,6 +62,7 @@ export interface SeedCheck {
   image?: { path: string; sizeKb: number };
   bom: BomOutcome;
   override?: SeedOptions["commercialUse"];
+  bomUrl?: string;
 }
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -82,7 +88,11 @@ export async function checkSeed(
     hasUrdf: false,
     bom: { status: "none" },
     override: options.commercialUse,
+    bomUrl: options.bomUrl,
   };
+  if (options.bomUrl && !/^https?:\/\//.test(options.bomUrl)) {
+    check.problems.push("seed option bomUrl must be an http(s) link");
+  }
 
   const parsed = parseRobotYaml(yamlText);
   if (!parsed.ok) {
@@ -194,7 +204,11 @@ export async function writeSeed(prisma: PrismaClient, check: SeedCheck) {
   return prisma.$transaction(async (tx) => {
     const existing = await tx.robot.findUnique({
       where: { slug: robot.slug },
-      select: { commercialUseOverride: true, commercialUseNote: true },
+      select: {
+        commercialUseOverride: true,
+        commercialUseNote: true,
+        bomUrl: true,
+      },
     });
     const override =
       check.override ??
@@ -208,6 +222,7 @@ export async function writeSeed(prisma: PrismaClient, check: SeedCheck) {
       commercialUse: override?.value ?? robot.commercialUse,
       commercialUseOverride: override?.value ?? null,
       commercialUseNote: override?.note ?? null,
+      bomUrl: check.bomUrl ?? existing?.bomUrl ?? null,
       files: json(robot.files),
       software: json(robot.software),
       aiModels: json(robot.aiModels),

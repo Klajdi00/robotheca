@@ -169,6 +169,9 @@ model Robot {
   aiModels              Json?
   specs                 Json?
   partLinks             Json?
+  /// External parts list (e.g. a spreadsheet) when the BOM is not in the
+  /// repository. Database only, like the commercial-use override.
+  bomUrl                String?
   /// robot.yaml closed_parts: parts whose design is not open.
   closedParts           Json?
   testedOnHardware      Boolean         @default(false)

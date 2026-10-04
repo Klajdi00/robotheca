@@ -1,10 +1,26 @@
 {
-  "koch-v1-1.robot.yaml": { "bomTables": [1, 2] },
-  "lekiwi.robot.yaml": { "bomTables": [1, 2, 3, 4, 5] },
+  "koch-v1-1.robot.yaml": {
+    "bomTables": [
+      1,
+      2
+    ]
+  },
+  "lekiwi.robot.yaml": {
+    "bomTables": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
   "rebot-devarm.robot.yaml": {
     "commercialUse": {
       "value": "UNKNOWN",
       "note": "The README asks to contact the creator for commercial use."
     }
+  },
+  "open-duck-mini-v2.robot.yaml": {
+    "bomUrl": "https://docs.google.com/spreadsheets/d/1gq4iWWHEJVgAA_eemkTEsshXqrYlFxXAPwO515KpCJc/edit?usp=sharing"
   }
 }
