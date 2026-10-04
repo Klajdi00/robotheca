@@ -12,7 +12,10 @@ Rules for every seed file:
 - `source.ref` is the full commit SHA the page is pinned to.
 - Only facts the repository states are recorded (cost, times, specs). A
   comment above a value says where it comes from when that is not obvious.
-- `files.images[0]` is an image of the robot from its own repository.
+- `files.images[0]`, when present, is an image of the robot from its own
+  repository. A robot without one is allowed (the page shows a no-photo state).
+- `estimated_cost` is copied from the repository with its currency, never
+  converted.
 
 Commands:
 
@@ -24,3 +27,6 @@ npm run seed                # check, then load the robots that pass
 `seed-options.json` holds per-seed options that are not part of robot.yaml:
 `bomTables` picks which parts tables of the BOM file to read when the
 automatic choice would be wrong (for example, two arms that share parts).
+`commercialUse` (`{ value, note }`) is an editorial override stored in the
+database only, for example when a README asks to contact the creator for
+commercial use.

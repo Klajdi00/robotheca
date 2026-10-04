@@ -35,8 +35,11 @@ Local Postgres 17 runs in Docker (`docker-compose.yml`, port 5433).
   its `session`, `account` and `verification` tables: generate them with the
   Better Auth CLI so they match the installed version, never by hand.
 - **Robot**: id, slug (unique), name, summary, category (enum), difficulty (enum),
-  estimatedCostEur, handsOnHours, printHours?, tools (string[]),
-  hardwareLicense, softwareLicense, commercialUse (YES | NO | UNKNOWN),
+  estimatedCost? + estimatedCostCurrency? (ISO 4217, as the creator states it,
+  never converted), handsOnHours, printHours?, tools (string[]),
+  hardwareLicense, softwareLicense, commercialUse (YES | NO | UNKNOWN: the
+  effective value), commercialUseOverride? + commercialUseNote? (editorial,
+  database only, see §6), closedParts (JSON, robot.yaml closed_parts),
   sourceRepo (URL), sourceOwner? (GitHub login of the repository owner, shown as
   "created by @owner"), sourceRef (commit SHA), files (JSON: urdf, parts3d, cad,
   electronics, bom, docs, simulation, images), software (JSON), aiModels (JSON),
@@ -123,7 +126,10 @@ Never clone or execute repository code. Fetch raw files via
 | Simulation | 5 | simulation files present |
 | Licenses | 10 | hardware license (5) + software license (5) |
 
-Store total, breakdown and hints (e.g. "Add a wiring diagram"). Later (v2):
+| Closed parts | −10 each, at most −20 | parts listed in robot.yaml `closed_parts` (design not open) |
+
+The total never goes below 0. Store total, breakdown and hints (e.g. "Add a
+wiring diagram", "Publish the design of the control board"). Later (v2):
 parts availability by checking supplier links periodically.
 
 ## 6. Licenses
@@ -146,6 +152,12 @@ parts availability by checking supplier links periodically.
   unknown ids or exceptions and unreadable expressions are UNKNOWN. A robot
   allows commercial use only if both its hardware and software licenses do.
   Each result carries a reason code for translated explanations.
+- **Overrides (database only).** An editor can set `commercialUseOverride`
+  with a `commercialUseNote` shown on the page, e.g. reBot DevArm: UNKNOWN,
+  "The README asks to contact the creator for commercial use." robot.yaml
+  never carries it. The effective `commercialUse` is the override when set,
+  otherwise the license result; reseeding keeps an existing override. Seeds
+  set it in `seed/seed-options.json`.
 - Never show buy/affiliate actions when commercial use is NO or UNKNOWN.
 - Always show attribution: creator, source link, license.
 

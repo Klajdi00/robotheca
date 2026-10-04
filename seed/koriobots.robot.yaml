@@ -12,6 +12,9 @@ license:
 source:
   repository: https://github.com/madelinegannon/koriobots
   ref: 3cb1d7ebbd38546eddf231056d3d88b01f0b1c3b
+# hardware/BOM.md: total $972.06, "Prices are based in USD for purchases made
+# in 2023"; one motor plus items shared by several koriobots.
+estimated_cost: { amount: 972.06, currency: USD }
 tools: ["3D printer"]
 files:
   parts_3d: hardware/cad_files/

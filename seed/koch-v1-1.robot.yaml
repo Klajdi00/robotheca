@@ -3,7 +3,7 @@
 # license in the repository and applies to all of it.
 format_version: "0.1"
 name: Koch v1.1
-summary: An improved version of Alexander Koch's low-cost robot arm, a leader and follower pair with Dynamixel servos, for LeRobot teleoperation and imitation learning.
+summary: An improved version of Alexander Koch's low-cost robot arm, a leader and follower pair with Dynamixel servos for LeRobot. The price includes both arms.
 category: arm
 difficulty: beginner
 license:
@@ -13,7 +13,7 @@ source:
   repository: https://github.com/jess-moss/koch-v1-1
   ref: 1a553e1fa7d5404b51bbd83b99b0f7eba54888e0
 # README totals: leader arm 305€ + follower arm 368€
-estimated_cost_eur: 673
+estimated_cost: { amount: 673, currency: EUR }
 tools: ["3D printer"]
 files:
   parts_3d: hardware/

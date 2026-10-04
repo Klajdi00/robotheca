@@ -1,4 +1,10 @@
 {
   "koch-v1-1.robot.yaml": { "bomTables": [1, 2] },
-  "lekiwi.robot.yaml": { "bomTables": [1, 2, 3, 4, 5] }
+  "lekiwi.robot.yaml": { "bomTables": [1, 2, 3, 4, 5] },
+  "rebot-devarm.robot.yaml": {
+    "commercialUse": {
+      "value": "UNKNOWN",
+      "note": "The README asks to contact the creator for commercial use."
+    }
+  }
 }

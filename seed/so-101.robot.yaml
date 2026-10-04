@@ -11,7 +11,7 @@ source:
   repository: https://github.com/TheRobotStudio/SO-ARM100
   ref: 5f6d2b876a53a4872e405b991dd925556c9e38a4
 # README, "Parts For Two Arms": total €226.3 (3D printing not included)
-estimated_cost_eur: 226.3
+estimated_cost: { amount: 226.3, currency: EUR }
 tools: ["3D printer"]
 files:
   urdf: Simulation/SO101/so101_new_calib.urdf

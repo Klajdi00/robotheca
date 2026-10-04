@@ -11,7 +11,7 @@ source:
   repository: https://github.com/SIGRobotics-UIUC/LeKiwi
   ref: efa608d7ee5a495a4803b1d28cd0c955b4f1e033
 # BOM.md, 12V version with the SO-101 arm pair: €545.8 (3D printing not included)
-estimated_cost_eur: 545.8
+estimated_cost: { amount: 545.8, currency: EUR }
 # README: assembly "2 hours", printing "~34 hours"
 build_time_hours: 2
 print_time_hours: 34

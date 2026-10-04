@@ -1,7 +1,6 @@
 # Seeded by Robotheca from the repository at the pinned commit (2026-10-04).
 # README: "Project is under GPLv3 Licence"; no "or later" statement, so
-# recorded as GPL-3.0-only. The control board is sold separately and its PCB
-# design is not in the repository.
+# recorded as GPL-3.0-only.
 format_version: "0.1"
 name: PAROL6
 summary: A 6-axis 3D-printed desktop robot arm with stepper motors, gearboxes and belts, modelled on industrial arms, with its own control firmware.
@@ -20,3 +19,8 @@ files:
   bom: BOM/BOM.md
   docs: Building instructions/
   images: ["Images/img3.png"]
+# BOM/BOM.md lists the control board as bought from source-robotics.com; the
+# repository has its firmware but no PCB design files.
+closed_parts:
+  - name: PAROL6 control board
+    note: Sold by Source Robotics. Its firmware is in the repository, but its circuit board design is not.

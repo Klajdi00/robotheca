@@ -50,7 +50,11 @@ fail with readable messages; the license classifier is tested.
 
 ### Phase 3: Public pages
 - Home, Explore (filters + sort), Robot page, following the mockups.
-- Empty states wherever data can be missing.
+- Empty states wherever data can be missing, including a robot without a
+  photo (Open Duck Mini v2 is the first).
+- Robot page: show the cost with its currency, the closed parts
+  ("Parts whose design is not open") and the commercial-use note when an
+  override is set.
 - Server-rendered robot pages with OpenGraph tags and a sitemap.
 **Done when:** pages match the mockups at 1440px and work at 390px;
 Lighthouse accessibility ≥ 95.
@@ -72,6 +76,7 @@ flagged "please check"; nothing is published without user review.
 
 ### Phase 6: Buildability score
 - Score v1 from ARCHITECTURE.md, stored per robot, recomputed on publish/update.
+  Closed parts lower the score (−10 each, at most −20).
 - Shown on cards, robot page (with breakdown) and import page (what's missing).
 **Done when:** the score is deterministic and unit-tested; improvement hints shown.
 
