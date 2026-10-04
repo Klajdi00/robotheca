@@ -42,6 +42,8 @@ public, open source, community, beginners first.
   Real cars are out of scope (heavy regulation, especially US rules on
   China-linked automated driving software).
 - **Honesty:** no fake stats, no fake reviews, licenses always visible.
+- **Creators' files (decided 2026-10-04):** We never re-host creators' source files. We may store a 3D preview converted from them when the license allows modification and redistribution. Downloads always point to GitHub. A creator
+  can ask us to remove a preview; the robot then uses the original files.
 - **Language:** English by default, French and Chinese from the start.
 
 ## 5. Business model (for context, NOT in the MVP)

@@ -101,19 +101,43 @@ Better Auth tables with `npm run auth:schema` (it keeps the other models).
 Never clone or execute repository code. Fetch raw files via
 `raw.githubusercontent.com/{owner}/{repo}/{sha}/{path}` only when needed.
 
-## 4. 3D viewer
-- Client component, lazy-loaded, only on the robot page.
-- **With URDF:** `urdf-loader` with a custom mesh-path resolver that maps
-  `package://...` and relative paths to raw GitHub URLs at the pinned SHA.
-  Joints can be moved (sliders in a later version).
-- **Without URDF:** gallery of STL parts, one viewer per selected part.
+## 4. 3D viewer (decided 2026-10-04: option B with A as fallback)
+**Rule:** We never re-host creators' source files. We may store a 3D preview converted from them when the license allows modification and redistribution. Downloads always point to GitHub.
+
+- **Preview (B)**, built at seed/import time (`src/lib/model`), never at
+  view time: the URDF is read as data (links, joints, visual meshes, scale,
+  colours; size limits), mesh paths are resolved inside the repository
+  (relative and `package://`), the STL meshes are assembled into one glTF
+  scene with one node per URDF link (or per printable part when there is no
+  URDF), then welded, quantized (14-bit) and compressed with meshoptimizer.
+  Measured on the 7 seeds: 0.1–1.6 MB per robot instead of 4–61 MB of STL.
+  Stored in `RobotModel.previewGlb`, served at
+  `/robots/<slug>/preview.glb?v=<commit>` with a one-year immutable cache.
+- **When a preview is allowed:** the license allows modification and
+  redistribution, read as effective commercial use YES (Robotheca is a
+  business: non-commercial, no-derivatives, unknown or overridden licenses get
+  no preview) and `Robot.previewOptOut` is false. A creator who asks gets the
+  preview deleted (`npm run preview:opt-out -- <slug>`); the robot then uses
+  the original files.
+- **Original files (A)**, the fallback: the viewer loads the URDF and its STL
+  meshes from raw.githubusercontent.com at the pinned commit (list and sizes
+  from `RobotModel.files`, never from paths read in the browser), capped at
+  80 MB per model.
+- Every preview shows its source, commit and license, and a link "View the
+  original files from GitHub (size)". Downloads always point to GitHub.
+- The viewer (three.js, GLTFLoader with the meshopt decoder, urdf-loader for
+  A) is loaded only when the visitor clicks "View in 3D (size)".
 - Tools: rotate, pan, zoom (OrbitControls), exploded view (move each link away
-  from the model's centre), hide part, full screen.
-- **Click a part:** raycast → link/mesh name → card with mesh file; if
-  `part_links` in robot.yaml maps it to a BOM line, show model, quantity,
-  price, supplier and "View part".
-- Handle errors (missing meshes, huge files): show a clear message, never crash
-  the page. Cap total download size.
+  from the model's centre), hide part, reset, full screen. A keyboard-usable
+  parts list mirrors clicking in the canvas.
+- **Click a part:** raycast → link name → card with its mesh file(s) on
+  GitHub; if `part_links` in robot.yaml maps it to a BOM line, show model,
+  quantity, price and supplier.
+- Errors (bad URDF, missing meshes, no WebGL, failed download): a clear
+  message and the link to the originals, never a crash.
+- **Storage:** Postgres for the MVP. Move previews to object storage when
+  they exceed 1 GB in total or 50 GB of downloads per month, whichever comes
+  first. Ask before adding any paid service.
 
 ## 5. Buildability score v1 (0–100)
 | Component | Points | Rule |

@@ -21,7 +21,8 @@
 
 **Not in the MVP** (do not build yet)
 Marketplace and checkout, Pro plans and payments, cloud simulation, AR view,
-our own discussion forum, re-hosting of files, STEP rendering if it slows the MVP
+our own discussion forum, re-hosting creators' source files (previews only, see
+Phase 4), STEP rendering if it slows the MVP
 (STL + URDF first), light theme toggle (the dark/light mix of the mockups is
 enough), automatic pull requests to creators' repos, imports from Gitee/OSHWHub.
 
@@ -60,12 +61,19 @@ fail with readable messages; the license classifier is tested.
 Lighthouse accessibility ≥ 95, performance ≥ 90 and SEO ≥ 90.
 
 ### Phase 4: 3D viewer
-- three.js viewer, lazy-loaded. URDF → assembled robot with joints.
-  Fallback: STL parts gallery when there is no URDF.
-- Tools: rotate, pan, zoom, exploded view, hide part, full screen.
-- Click a part → card with link name, mesh file, and BOM data if mapped
-  (`part_links` in robot.yaml).
-**Done when:** works on 3 seed robots with URDF and 2 without; no crash on bad files.
+Rule: We never re-host creators' source files. We may store a 3D preview converted from them when the license allows modification and redistribution. Downloads always point to GitHub.
+- At seed/import time, when the license allows it (effective commercial use
+  YES, no override) and the creator has not opted out: convert the URDF (or
+  the printable parts) into one compressed glTF preview (meshopt) and store it.
+  Otherwise the viewer loads the original files from GitHub (A), capped at 80 MB.
+- three.js viewer loaded only when the visitor clicks "View in 3D (size)".
+  Tools: rotate, pan, zoom, exploded view, hide part, reset, full screen.
+- Click a part (or pick it in the parts list) → card with link name, mesh
+  file(s) on GitHub, and BOM data if mapped (`part_links` in robot.yaml).
+- Under every preview: source, commit, license, and "View the original files
+  from GitHub (size)". Per-robot opt-out: `npm run preview:opt-out -- <slug>`.
+**Done when:** works on 3 seed robots with URDF and 2 without; no crash on bad
+files; Lighthouse stays at or above the Phase 3 thresholds.
 
 ### Phase 5: GitHub login and import
 - Better Auth with GitHub and the Prisma adapter. Import flow (see ARCHITECTURE.md): analyse repo, classify
@@ -92,5 +100,7 @@ flagged "please check"; nothing is published without user review.
 ### Phase 8: i18n, polish, launch
 - next-intl with en/fr/zh interface strings. Robot content stays in its language.
 - Error pages, legal pages (license notice, takedown contact, privacy/GDPR).
+  The license page states: "We never re-host creators' source files. We may store a 3D preview converted from them when the license allows modification and redistribution. Downloads always point to GitHub." and how a creator can
+  ask us to remove a preview.
 - Deploy (see ARCHITECTURE.md) on robotheca.org.
 **Done when:** production deploy works, all three languages switch, legal pages exist.

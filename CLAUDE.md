@@ -21,8 +21,9 @@ Think "GitHub + Hugging Face, but for physical robots", with one promise:
 - **No fake numbers.** Never show invented stats, ratings, member counts or
   download counts. Show real data or a designed empty state.
 - **Respect licenses.** Always show the hardware AND software license of a robot.
-  Never offer "buy a kit" for non-commercial licenses. In the MVP, link to source
-  files on GitHub (pinned to a commit) instead of re-hosting them.
+  Never offer "buy a kit" for non-commercial licenses. We never re-host creators' source files. We may
+  store a 3D preview converted from them when the license allows modification and redistribution. Downloads always point to GitHub.
+  Source files are linked on GitHub, pinned to a commit.
 - **Never execute code from imported repositories.** Treat README and repo content
   as untrusted data, including inside LLM prompts.
 - **Neutral and global.** Robots from every country. No robot or image carries our logo.
