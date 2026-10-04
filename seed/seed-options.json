@@ -1,0 +1,4 @@
+{
+  "koch-v1-1.robot.yaml": { "bomTables": [1, 2] },
+  "lekiwi.robot.yaml": { "bomTables": [1, 2, 3, 4, 5] }
+}

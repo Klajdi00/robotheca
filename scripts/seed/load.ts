@@ -1,0 +1,229 @@
+import {
+  bomFormatOf,
+  type BomLine,
+  decodeBomBytes,
+  MAX_BOM_BYTES,
+  parseBom,
+} from "../../src/lib/bom";
+import type { PrismaClient } from "../../src/generated/prisma/client";
+import { classifyRobotLicenses } from "../../src/lib/licenses";
+import { parseRobotYaml, type RobotYaml } from "../../src/lib/robot-yaml";
+import {
+  type BuildStepRecord,
+  COMMIT_SHA,
+  type GitHubRepo,
+  parseGitHubRepo,
+  recordFromRobotYaml,
+  type RobotRecord,
+} from "../../src/lib/robots/from-yaml";
+
+// Seed robots: check each seed/*.robot.yaml against its pinned commit on
+// GitHub, read its BOM, then (unless dry run) write it to the database.
+// Repository files are only read, never executed.
+
+export interface RepoSource {
+  /** Every file at a commit, with its size in bytes. */
+  tree(repo: GitHubRepo, sha: string): Promise<Map<string, number>>;
+  /** Raw bytes of one file at a commit. */
+  file(repo: GitHubRepo, sha: string, path: string): Promise<Uint8Array>;
+}
+
+export interface SeedOptions {
+  /** Parts tables of the BOM file to read (see parseBom). */
+  bomTables?: number[];
+}
+
+export type BomOutcome =
+  | { status: "read"; lines: BomLine[]; tables: number[]; partsTables: number }
+  | { status: "none" }
+  | { status: "unreadable"; reason: string };
+
+export interface SeedCheck {
+  file: string;
+  /** False when the robot cannot be loaded; `problems` says why. */
+  ok: boolean;
+  problems: string[];
+  robot?: RobotYaml;
+  record?: { robot: RobotRecord; buildSteps: BuildStepRecord[] };
+  hasUrdf: boolean;
+  image?: { path: string; sizeKb: number };
+  bom: BomOutcome;
+}
+
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const IMAGE_EXT = /\.(jpe?g|png|webp|gif)$/i;
+
+function existsIn(tree: Map<string, number>, path: string) {
+  const clean = path.replace(/^\.\//, "").replace(/\/$/, "");
+  if (tree.has(clean)) return true;
+  for (const key of tree.keys()) if (key.startsWith(`${clean}/`)) return true;
+  return false;
+}
+
+export async function checkSeed(
+  file: string,
+  yamlText: string,
+  source: RepoSource,
+  options: SeedOptions = {},
+): Promise<SeedCheck> {
+  const check: SeedCheck = {
+    file,
+    ok: false,
+    problems: [],
+    hasUrdf: false,
+    bom: { status: "none" },
+  };
+
+  const parsed = parseRobotYaml(yamlText);
+  if (!parsed.ok) {
+    check.problems.push(
+      ...parsed.errors.map((e) => `robot.yaml: ${e.path || "file"}: ${e.message}`),
+    );
+    return check;
+  }
+  const robot = parsed.robot;
+  check.robot = robot;
+
+  const github = parseGitHubRepo(robot.source.repository);
+  const sha = robot.source.ref ?? "";
+  if (!github) check.problems.push("source.repository is not a GitHub repository");
+  if (!COMMIT_SHA.test(sha)) {
+    check.problems.push("source.ref must be a full 40-character commit SHA");
+  }
+  if (!github || !COMMIT_SHA.test(sha)) return check;
+
+  let tree: Map<string, number>;
+  try {
+    tree = await source.tree(github, sha);
+  } catch (e) {
+    check.problems.push(`cannot read the repository at ${sha}: ${String(e)}`);
+    return check;
+  }
+
+  // Every path robot.yaml points to must exist at the pinned commit.
+  const files = robot.files ?? {};
+  const paths: Array<[string, string]> = [
+    ...Object.entries(files)
+      .filter(([key]) => key !== "images")
+      .map(([key, value]) => [`files.${key}`, value as string] as [string, string]),
+    ...(files.images ?? []).map((p, i): [string, string] => [`files.images[${i}]`, p]),
+    ...(robot.build_steps ?? [])
+      .filter((s) => s.doc)
+      .map((s, i): [string, string] => [`build_steps[${i}].doc`, s.doc!]),
+  ];
+  for (const [field, path] of paths) {
+    if (!existsIn(tree, path)) check.problems.push(`${field}: ${path} is not in the repository`);
+  }
+
+  check.hasUrdf = !!files.urdf && existsIn(tree, files.urdf);
+
+  const imagePath = files.images?.[0];
+  const imageSize = imagePath ? tree.get(imagePath) : undefined;
+  if (!imagePath) check.problems.push("files.images: one image of the robot is required");
+  else if (!IMAGE_EXT.test(imagePath)) check.problems.push(`${imagePath} is not an image`);
+  else if (imageSize === undefined) {
+    // reported above as missing
+  } else if (imageSize > MAX_IMAGE_BYTES) {
+    check.problems.push(`${imagePath} is larger than 5 MB`);
+  } else {
+    check.image = { path: imagePath, sizeKb: Math.round(imageSize / 1024) };
+  }
+
+  // The parts list never blocks a robot: unreadable means an empty list.
+  if (files.bom) check.bom = await readBom(github, sha, files.bom, tree, source, options);
+
+  check.record = recordFromRobotYaml(robot, yamlText, sha);
+  check.ok = check.problems.length === 0;
+  return check;
+}
+
+async function readBom(
+  github: GitHubRepo,
+  sha: string,
+  path: string,
+  tree: Map<string, number>,
+  source: RepoSource,
+  options: SeedOptions,
+): Promise<BomOutcome> {
+  const format = bomFormatOf(path);
+  if (!format) return { status: "unreadable", reason: "not a CSV or Markdown file" };
+  const size = tree.get(path);
+  if (size === undefined) return { status: "unreadable", reason: "file not found" };
+  if (size > MAX_BOM_BYTES) return { status: "unreadable", reason: "file too large" };
+
+  let text: string;
+  try {
+    text = decodeBomBytes(await source.file(github, sha, path));
+  } catch (e) {
+    return { status: "unreadable", reason: `download failed: ${String(e)}` };
+  }
+  const result = parseBom(text, format, { tables: options.bomTables });
+  if (!result.ok) return { status: "unreadable", reason: result.reason };
+  return {
+    status: "read",
+    lines: result.lines,
+    tables: result.tablesUsed,
+    partsTables: result.partsTables,
+  };
+}
+
+/** Write one checked robot: create or update by slug, replace its BOM and steps. */
+export async function writeSeed(prisma: PrismaClient, check: SeedCheck) {
+  if (!check.ok || !check.record) throw new Error(`${check.file} is not loadable`);
+  const { robot, buildSteps } = check.record;
+  const lines = check.bom.status === "read" ? check.bom.lines : [];
+  const data = {
+    ...robot,
+    status: "PUBLISHED" as const,
+    files: robot.files ?? undefined,
+    software: robot.software ?? undefined,
+    aiModels: robot.aiModels ?? undefined,
+    specs: robot.specs ?? undefined,
+    partLinks: robot.partLinks ?? undefined,
+  };
+
+  return prisma.$transaction(async (tx) => {
+    const saved = await tx.robot.upsert({
+      where: { slug: robot.slug },
+      create: data,
+      update: data,
+    });
+    await tx.bomItem.deleteMany({ where: { robotId: saved.id } });
+    await tx.buildStep.deleteMany({ where: { robotId: saved.id } });
+    if (lines.length > 0) {
+      await tx.bomItem.createMany({
+        data: lines.map((line) => ({ robotId: saved.id, ...line })),
+      });
+    }
+    if (buildSteps.length > 0) {
+      await tx.buildStep.createMany({
+        data: buildSteps.map((step) => ({ robotId: saved.id, ...step })),
+      });
+    }
+    return saved;
+  });
+}
+
+/** One row of the table shown before seeding. */
+export function summaryRow(check: SeedCheck) {
+  const robot = check.robot;
+  const licenses = robot ? classifyRobotLicenses(robot.license) : undefined;
+  const bom =
+    check.bom.status === "read"
+      ? `yes: ${check.bom.lines.length} parts (tables ${check.bom.tables.join(", ")} of ${check.bom.partsTables})`
+      : check.bom.status === "none"
+        ? "no file"
+        : `no: ${check.bom.reason}`;
+  return {
+    robot: robot?.name ?? check.file,
+    repository: robot?.source.repository.replace("https://github.com/", "") ?? "",
+    commit: (robot?.source.ref ?? "").slice(0, 7),
+    hardware: licenses?.hardware.expression ?? robot?.license.hardware ?? "",
+    software: licenses?.software.expression ?? robot?.license.software ?? "",
+    commercialUse: licenses?.commercialUse ?? "",
+    urdf: check.hasUrdf ? "yes" : "no",
+    bom,
+    image: check.image ? `yes (${check.image.sizeKb} KB)` : "no",
+    status: check.ok ? "ready" : `NOT LOADABLE: ${check.problems.join("; ")}`,
+  };
+}

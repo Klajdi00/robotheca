@@ -28,6 +28,31 @@ jobs:
       - run: npm run format:check
       - run: npm test
 
+  database:
+    name: Database tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: robotheca
+          POSTGRES_PASSWORD: robotheca
+          POSTGRES_DB: robotheca_test
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U robotheca -d robotheca_test"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Applies the migrations, then runs tests/db against the test database.
+      - run: npm run test:db
+
   e2e:
     name: End-to-end tests
     runs-on: ubuntu-latest

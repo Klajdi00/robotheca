@@ -1,1 +1,26 @@
-Seed robot.yaml files go here (one per real robot). See docs/SEED_CANDIDATES.md.
+# Seed robots
+
+Real open-source robots that Robotheca starts with, one `*.robot.yaml` per
+robot (see `docs/SEED_CANDIDATES.md` for how they were chosen and
+`SKIPPED.md` for the candidates left out and why).
+
+Rules for every seed file:
+
+- The license of each repository was read from its LICENSE file(s) and README
+  at the pinned commit. Hardware and software licenses are recorded separately.
+  If the license is missing or unclear, the robot is skipped.
+- `source.ref` is the full commit SHA the page is pinned to.
+- Only facts the repository states are recorded (cost, times, specs). A
+  comment above a value says where it comes from when that is not obvious.
+- `files.images[0]` is an image of the robot from its own repository.
+
+Commands:
+
+```bash
+npm run seed -- --dry-run   # check every seed against GitHub, print the table, write nothing
+npm run seed                # check, then load the robots that pass
+```
+
+`seed-options.json` holds per-seed options that are not part of robot.yaml:
+`bomTables` picks which parts tables of the BOM file to read when the
+automatic choice would be wrong (for example, two arms that share parts).
