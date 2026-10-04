@@ -9,3 +9,26 @@ robot by importing it from GitHub.
 - The robot.yaml standard: `spec/`
 
 Status: early development.
+
+## Local development
+
+Needs Node 24 and Docker.
+
+```bash
+cp .env.example .env
+npm install          # also runs `prisma generate`
+npm run db:up        # Postgres 17 on localhost:5433 (container robotheca-db)
+npm run dev          # http://localhost:3100
+```
+
+| Command | What it does |
+|---|---|
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Route types + TypeScript |
+| `npm run format` / `format:check` | Prettier |
+| `npm test` | Unit tests (Vitest) |
+| `npm run test:e2e` | Browser tests (Playwright, desktop and 390px phone) |
+| `npm run db:down` | Stop the database container (data is kept) |
+
+Ports 3100 and 5433 are used instead of the defaults so the app does not clash
+with other local projects.

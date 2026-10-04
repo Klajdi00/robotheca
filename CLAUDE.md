@@ -14,6 +14,8 @@ Think "GitHub + Hugging Face, but for physical robots", with one promise:
 4. `docs/DESIGN.md` — design tokens, components, page specs
 5. `spec/robot-yaml-v0.1.md` + `spec/robot.schema.json` — the robot.yaml standard
 6. `mockups/` — static HTML mockups of the 4 key pages. Match them closely.
+7. @AGENTS.md — Next.js 16 changed APIs: read the bundled docs in
+   `node_modules/next/dist/docs/` before writing Next.js code.
 
 ## Non-negotiable rules
 - **No fake numbers.** Never show invented stats, ratings, member counts or

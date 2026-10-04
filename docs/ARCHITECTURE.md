@@ -17,6 +17,12 @@
 
 Check the current versions and APIs of these libraries before using them.
 
+Versions set up in Phase 0 (2026-10-04): Next.js 16.3, React 19.2, Tailwind 4.3
+(tokens live in `src/app/globals.css` under `@theme`, there is no
+`tailwind.config`), Prisma 7.10 with the `@prisma/adapter-pg` driver adapter
+(Prisma 8 was only a release candidate), Vitest 5, Playwright 1.63, Node 24.
+Local Postgres 17 runs in Docker (`docker-compose.yml`, port 5433).
+
 ### Environment variables
 `DATABASE_URL`, `AUTH_SECRET`, `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET`,
 `GITHUB_TOKEN` (server token for public API calls), `LLM_PROVIDER`,
