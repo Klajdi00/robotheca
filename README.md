@@ -29,6 +29,7 @@ npm run dev          # http://localhost:3100
 | `npm test` | Unit tests (Vitest) |
 | `npm run test:e2e` | Browser tests (Playwright, desktop and 390px phone) |
 | `npm run db:down` | Stop the database container (data is kept) |
+| `npm run robot:validate <file>` | Check a robot.yaml file and classify its licenses |
 
 Ports 3100 and 5433 are used instead of the defaults so the app does not clash
 with other local projects.

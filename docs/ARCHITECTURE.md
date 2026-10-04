@@ -124,8 +124,29 @@ parts availability by checking supplier links periodically.
     TAPR-OHL-1.0, CC-BY-4.0, CC-BY-SA-4.0, CC0-1.0
   - NO: any CC-BY-NC* variant
   - UNKNOWN: anything else or missing → show a warning
+- Licenses are SPDX **expressions** (`src/lib/licenses`): ids and operators in
+  any capitalisation, `+`, `WITH` exceptions, `LicenseRef-*`. Deprecated ids are
+  modernised (GPL-3.0 → GPL-3.0-only). Combining: `AND` is NO if any part is NO;
+  `OR` is YES if any part is YES; otherwise UNKNOWN. Custom `LicenseRef-*`,
+  unknown ids or exceptions and unreadable expressions are UNKNOWN. A robot
+  allows commercial use only if both its hardware and software licenses do.
+  Each result carries a reason code for translated explanations.
 - Never show buy/affiliate actions when commercial use is NO or UNKNOWN.
 - Always show attribution: creator, source link, license.
+
+## 6b. robot.yaml module (`src/lib/robot-yaml`)
+One module, no Node.js APIs: used by the server, the browser (import review
+form) and the CLI (`npm run robot:validate <file>`).
+- `parseRobotYaml(text)` → robot or errors; `validateRobot(data)` for data from
+  forms, JSON or the LLM; `generateRobotYaml(robot)` writes the file (spec field
+  order, values quoted so YAML 1.1 readers agree; refuses invalid robots).
+- Every error has a stable `code`, a `path` (`build_steps[2].title`), `params`
+  and, when known, a `line`. `message` is the English fallback; the interface
+  translates by code.
+- Untrusted input limits (`limits.ts`): 64 KB, 32 levels of nesting, 50 alias
+  expansions, duplicate keys rejected, one YAML document, YAML 1.2 core tags
+  only, no `__proto__` keys. Beyond the schema: URLs must be http(s) and file
+  paths must stay inside the repository (no `..`, no leading `/`).
 
 ## 7. Security and privacy
 - Sanitize all rendered Markdown (no raw HTML from repos).
