@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { type BomRow, BomTable } from "@/components/robots/bom-table";
 import { Price } from "@/components/robots/price";
+import { ModelPanel } from "@/components/robots/model-viewer/panel";
 import { NoPhoto, RobotImage } from "@/components/robots/robot-photo";
 import { getRobotPage, type RobotPageData } from "@/lib/data/robots";
 import { formatMoney } from "@/lib/money/format";
@@ -214,6 +215,7 @@ export default async function RobotPage({
     software,
     specs,
     photo,
+    model,
     cost,
     costEur,
     rates,
@@ -269,7 +271,7 @@ export default async function RobotPage({
 
   const sections = [
     { id: "overview", label: "Overview" },
-    { id: "photo", label: "Photo" },
+    { id: "photo", label: model ? "Photo and 3D" : "Photo" },
     { id: "bom", label: "Bill of materials" },
     { id: "guide", label: "Build guide" },
     { id: "files", label: "Files" },
@@ -460,51 +462,103 @@ export default async function RobotPage({
                 className="scroll-mt-4 overflow-hidden rounded-panel border border-border bg-panel"
               >
                 <h2 id="photo-title" className="sr-only">
-                  Photo
+                  {model ? "Photo and 3D model" : "Photo"}
                 </h2>
-                <figure>
-                  <div className="relative h-[clamp(260px,42vw,440px)] bg-[radial-gradient(ellipse_at_50%_40%,#16263D_0%,#0B1424_70%)]">
-                    {photo ? (
-                      <RobotImage
-                        src={photo.src}
-                        alt={photo.alt}
-                        sizes="(max-width: 1024px) 100vw, 800px"
-                        fit="contain"
-                        eager
-                      />
-                    ) : (
-                      <NoPhoto
-                        tone="dark"
-                        message="This repository has no photo of the robot yet."
-                        className="absolute inset-0"
-                      />
-                    )}
-                  </div>
-                  {photo && (
-                    <figcaption className="flex min-h-11 flex-wrap items-center gap-x-1.5 border-t border-border px-4 text-[13px] text-muted">
-                      Photo:
-                      {photo.credit.owner ? (
+                {model ? (
+                  <ModelPanel
+                    model={model}
+                    robotName={robot.name}
+                    hasPhoto={photo !== null}
+                  >
+                    <figure>
+                      <div className="relative h-[clamp(260px,42vw,440px)] bg-[radial-gradient(ellipse_at_50%_40%,#16263D_0%,#0B1424_70%)]">
+                        {photo ? (
+                          <RobotImage
+                            src={photo.src}
+                            alt={photo.alt}
+                            sizes="(max-width: 1024px) 100vw, 800px"
+                            fit="contain"
+                            eager
+                          />
+                        ) : (
+                          <NoPhoto
+                            tone="dark"
+                            message="This repository has no photo of the robot yet."
+                            className="absolute inset-0"
+                          />
+                        )}
+                      </div>
+                      {photo && (
+                        <figcaption className="flex min-h-11 flex-wrap items-center gap-x-1.5 border-t border-border px-4 text-[13px] text-muted">
+                          Photo:
+                          {photo.credit.owner ? (
+                            <External
+                              href={`https://github.com/${photo.credit.owner}`}
+                              className={`inline-flex min-h-11 items-center ${inlineLink}`}
+                            >
+                              @{photo.credit.owner}
+                            </External>
+                          ) : (
+                            repoLabel
+                          )}
+                          <span aria-hidden="true">·</span>
+                          <span>{photo.credit.license}</span>
+                          <span aria-hidden="true">·</span>
+                          <External
+                            href={photo.credit.fileUrl}
+                            className={`inline-flex min-h-11 items-center ${inlineLink}`}
+                          >
+                            source file
+                          </External>
+                        </figcaption>
+                      )}
+                    </figure>
+                  </ModelPanel>
+                ) : (
+                  <figure>
+                    <div className="relative h-[clamp(260px,42vw,440px)] bg-[radial-gradient(ellipse_at_50%_40%,#16263D_0%,#0B1424_70%)]">
+                      {photo ? (
+                        <RobotImage
+                          src={photo.src}
+                          alt={photo.alt}
+                          sizes="(max-width: 1024px) 100vw, 800px"
+                          fit="contain"
+                          eager
+                        />
+                      ) : (
+                        <NoPhoto
+                          tone="dark"
+                          message="This repository has no photo of the robot yet."
+                          className="absolute inset-0"
+                        />
+                      )}
+                    </div>
+                    {photo && (
+                      <figcaption className="flex min-h-11 flex-wrap items-center gap-x-1.5 border-t border-border px-4 text-[13px] text-muted">
+                        Photo:
+                        {photo.credit.owner ? (
+                          <External
+                            href={`https://github.com/${photo.credit.owner}`}
+                            className={`inline-flex min-h-11 items-center ${inlineLink}`}
+                          >
+                            @{photo.credit.owner}
+                          </External>
+                        ) : (
+                          repoLabel
+                        )}
+                        <span aria-hidden="true">·</span>
+                        <span>{photo.credit.license}</span>
+                        <span aria-hidden="true">·</span>
                         <External
-                          href={`https://github.com/${photo.credit.owner}`}
+                          href={photo.credit.fileUrl}
                           className={`inline-flex min-h-11 items-center ${inlineLink}`}
                         >
-                          @{photo.credit.owner}
+                          source file
                         </External>
-                      ) : (
-                        repoLabel
-                      )}
-                      <span aria-hidden="true">·</span>
-                      <span>{photo.credit.license}</span>
-                      <span aria-hidden="true">·</span>
-                      <External
-                        href={photo.credit.fileUrl}
-                        className={`inline-flex min-h-11 items-center ${inlineLink}`}
-                      >
-                        source file
-                      </External>
-                    </figcaption>
-                  )}
-                </figure>
+                      </figcaption>
+                    )}
+                  </figure>
+                )}
               </section>
 
               {specItems.length > 0 && (

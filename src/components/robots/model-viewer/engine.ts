@@ -1,0 +1,534 @@
+import {
+  Box3,
+  Color,
+  DirectionalLight,
+  GridHelper,
+  HemisphereLight,
+  Matrix3,
+  type Material,
+  type Mesh,
+  MeshStandardMaterial,
+  MOUSE,
+  type Object3D,
+  PerspectiveCamera,
+  Raycaster,
+  Scene,
+  Sphere,
+  Spherical,
+  TOUCH,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+} from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import type { ViewerModel } from "@/lib/model/viewer";
+import { download, ViewerError } from "./download";
+
+// The 3D viewer: loaded only after the visitor asks for it. Shows the stored
+// preview (option B) or the original files from GitHub (option A).
+
+export type Tool = "rotate" | "pan" | "zoom";
+
+export interface ViewerPart {
+  /** URDF link name, or the file path of a printable part. */
+  key: string;
+  label: string;
+  /** Repository paths of the part's mesh files. */
+  meshes: string[];
+}
+
+export interface Viewer {
+  setTool(tool: Tool): void;
+  /** 0 = assembled, 1 = fully exploded. */
+  setExplode(amount: number): void;
+  setHidden(key: string, hidden: boolean): void;
+  select(key: string | null): void;
+  reset(): void;
+  dispose(): void;
+}
+
+export interface ViewerCallbacks {
+  onProgress(loaded: number, total: number): void;
+  onSelect(key: string | null): void;
+}
+
+const MAX_PREVIEW_BYTES = 64 * 1024 * 1024;
+const DEFAULT_COLOR = new Color(0.79, 0.83, 0.88);
+const HIGHLIGHT = new Color(0x4d94ff);
+const NO_GLOW = new Color(0);
+const EXPLODE_SPREAD = 0.9;
+
+interface Part extends ViewerPart {
+  node: Object3D;
+  own: Mesh[];
+}
+
+const isMesh = (o: Object3D): o is Mesh => (o as Mesh).isMesh === true;
+
+/** The link (or printable part) a scene object belongs to. */
+function ownerKey(object: Object3D | null): string | null {
+  for (let o = object; o; o = o.parent) {
+    const { link, part } = o.userData as { link?: unknown; part?: unknown };
+    if (typeof link === "string") return link;
+    if (typeof part === "string") return part;
+  }
+  return null;
+}
+
+function ownerNode(object: Object3D): Object3D | null {
+  for (let o: Object3D | null = object; o; o = o.parent) {
+    const { link, part } = o.userData as { link?: unknown; part?: unknown };
+    if (typeof link === "string" || typeof part === "string") return o;
+  }
+  return null;
+}
+
+export async function createViewer(
+  host: HTMLElement,
+  model: ViewerModel,
+  callbacks: ViewerCallbacks,
+  signal: AbortSignal,
+): Promise<{ viewer: Viewer; parts: ViewerPart[]; failed: string[] }> {
+  let renderer: WebGLRenderer;
+  try {
+    renderer = new WebGLRenderer({ antialias: true, alpha: true });
+  } catch {
+    throw new ViewerError("webgl", "WebGL is not available");
+  }
+
+  try {
+    return await build(host, renderer, model, callbacks, signal);
+  } catch (e) {
+    renderer.dispose();
+    renderer.forceContextLoss();
+    throw e;
+  }
+}
+
+async function build(
+  host: HTMLElement,
+  renderer: WebGLRenderer,
+  model: ViewerModel,
+  callbacks: ViewerCallbacks,
+  signal: AbortSignal,
+) {
+  // 1. Download and read the model.
+  let loaded = 0;
+  const total =
+    model.mode === "preview" ? (model.previewBytes ?? 0) : model.originalBytes;
+  const onBytes = (n: number) => {
+    loaded += n;
+    callbacks.onProgress(Math.min(loaded, total), total);
+  };
+
+  let root: Object3D;
+  let failed: string[] = [];
+  if (model.mode === "preview" && model.previewUrl) {
+    const bytes = await download(model.previewUrl, {
+      signal,
+      maxBytes: MAX_PREVIEW_BYTES,
+      onBytes,
+    });
+    try {
+      const gltf = await new GLTFLoader()
+        .setMeshoptDecoder(MeshoptDecoder)
+        .parseAsync(bytes.buffer, "");
+      root = gltf.scene;
+    } catch {
+      throw new ViewerError("file", "The 3D preview could not be read");
+    }
+  } else if (model.mode === "originals") {
+    const { loadOriginals } = await import("./originals");
+    ({ root, failed } = await loadOriginals(model, signal, onBytes));
+  } else {
+    throw new ViewerError("too-large", "The original files are too large");
+  }
+  if (signal.aborted) throw new DOMException("Aborted", "AbortError");
+
+  // 2. One material per mesh (so one part can be highlighted), flat shaded:
+  // the meshes carry no normals.
+  const parts = new Map<string, Part>();
+  root.updateMatrixWorld(true);
+  root.traverse((o) => {
+    if (!isMesh(o)) return;
+    const old = o.material as Material & { color?: Color; opacity?: number };
+    const opacity = old.opacity ?? 1;
+    const color = old.color?.clone() ?? DEFAULT_COLOR.clone();
+    o.userData.color = color.clone();
+    o.material = new MeshStandardMaterial({
+      color,
+      roughness: 0.7,
+      metalness: 0,
+      flatShading: true,
+      transparent: opacity < 1,
+      opacity,
+    });
+    old.dispose();
+
+    const key = ownerKey(o);
+    const node = ownerNode(o);
+    if (!key || !node) return;
+    let part = parts.get(key);
+    // Printable parts are named by their file (three.js strips dots from
+    // node names, so read the path).
+    const file = node.userData.part as unknown;
+    if (!part) {
+      part = {
+        key,
+        label: typeof file === "string" ? file.split("/").pop()! : key,
+        meshes: [],
+        node,
+        own: [],
+      };
+      parts.set(key, part);
+    }
+    part.own.push(o);
+    const path = o.userData.mesh ?? file;
+    if (typeof path === "string" && !part.meshes.includes(path)) {
+      part.meshes.push(path);
+    }
+  });
+  if (parts.size === 0) {
+    throw new ViewerError("file", "The model has no parts");
+  }
+
+  // 3. Printable parts (no URDF) are laid out side by side on the ground.
+  if (model.kind === "PARTS") layOut([...parts.values()]);
+  root.updateMatrixWorld(true);
+
+  // 4. Scene, camera, lights, controls.
+  const scene = new Scene();
+  scene.add(root);
+  const box = new Box3().setFromObject(root);
+  const sphere = box.getBoundingSphere(new Sphere());
+  const radius = sphere.radius || 1;
+  const camera = new PerspectiveCamera(40, 1, radius / 100, radius * 100);
+  scene.add(camera);
+  scene.add(new HemisphereLight(0xdfe8f5, 0x1a2638, 2.2));
+  const headlight = new DirectionalLight(0xffffff, 2.2);
+  headlight.position.set(0.4, 1, 0.6);
+  camera.add(headlight);
+  camera.add(headlight.target);
+  headlight.target.position.set(0, 0, -1);
+
+  const grid = new GridHelper(radius * 6, 24, 0x2a3b55, 0x1e2c42);
+  const centre = box.getCenter(new Vector3());
+  grid.position.set(centre.x, box.min.y, centre.z);
+  scene.add(grid);
+
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const canvas = renderer.domElement;
+  canvas.style.display = "block";
+  canvas.style.width = "100%";
+  canvas.style.height = "100%";
+  canvas.setAttribute("aria-hidden", "true");
+  host.appendChild(canvas);
+
+  const controls = new OrbitControls(camera, canvas);
+  controls.minDistance = radius * 0.05;
+  controls.maxDistance = radius * 20;
+
+  // Fit the bounding sphere in the narrower of the two fields of view.
+  const home = () => {
+    const vertical = (camera.fov * Math.PI) / 180;
+    const horizontal = 2 * Math.atan(Math.tan(vertical / 2) * camera.aspect);
+    const dist = (radius / Math.sin(Math.min(vertical, horizontal) / 2)) * 0.9;
+    camera.position
+      .copy(sphere.center)
+      .add(new Vector3(1, 0.65, 1.25).normalize().multiplyScalar(dist));
+    controls.target.copy(sphere.center);
+    controls.update();
+  };
+
+  let frame = 0;
+  const render = () => {
+    frame = 0;
+    renderer.render(scene, camera);
+  };
+  const requestRender = () => {
+    if (!frame) frame = requestAnimationFrame(render);
+  };
+  controls.addEventListener("change", requestRender);
+
+  const resize = () => {
+    const { clientWidth: w, clientHeight: h } = host;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    requestRender();
+  };
+  const observer = new ResizeObserver(resize);
+  observer.observe(host);
+  resize();
+  home();
+
+  // 5. Exploded view: each link moves away from the model's centre, along
+  // the line from the centre to its own meshes; children follow their parent.
+  const explodeLinks =
+    model.kind === "URDF"
+      ? explodePlan([...parts.values()], sphere.center)
+      : [];
+  let explode = 0;
+  let animation = 0;
+  const applyExplode = (amount: number) => {
+    explode = amount;
+    for (const link of explodeLinks) link.apply(amount);
+    requestRender();
+  };
+
+  // 6. Selection, hiding.
+  let selected: string | null = null;
+  const highlight = (key: string | null, on: boolean) => {
+    if (!key) return;
+    for (const mesh of parts.get(key)?.own ?? []) {
+      const material = mesh.material as MeshStandardMaterial;
+      const base = mesh.userData.color as Color;
+      material.color.copy(base);
+      if (on) material.color.lerp(HIGHLIGHT, 0.7);
+      material.emissive.copy(on ? HIGHLIGHT : NO_GLOW);
+      material.emissiveIntensity = on ? 0.25 : 0;
+    }
+  };
+  const select = (key: string | null, notify = true) => {
+    const next = key && parts.has(key) ? key : null;
+    highlight(selected, false);
+    selected = next;
+    highlight(selected, true);
+    requestRender();
+    if (notify) callbacks.onSelect(selected);
+  };
+
+  const raycaster = new Raycaster();
+  const down = new Vector2();
+  const visible = (o: Object3D) => {
+    for (let p: Object3D | null = o; p; p = p.parent)
+      if (!p.visible) return false;
+    return true;
+  };
+  const onPointerDown = (e: PointerEvent) => down.set(e.clientX, e.clientY);
+  const onPointerUp = (e: PointerEvent) => {
+    if (
+      e.button !== 0 ||
+      down.distanceTo(new Vector2(e.clientX, e.clientY)) > 5
+    )
+      return;
+    const rect = canvas.getBoundingClientRect();
+    raycaster.setFromCamera(
+      new Vector2(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        -((e.clientY - rect.top) / rect.height) * 2 + 1,
+      ),
+      camera,
+    );
+    const hit = raycaster
+      .intersectObject(root, true)
+      .find((h) => isMesh(h.object) && visible(h.object));
+    select(hit ? ownerKey(hit.object) : null);
+  };
+  canvas.addEventListener("pointerdown", onPointerDown);
+  canvas.addEventListener("pointerup", onPointerUp);
+
+  // 7. Keyboard on the focusable view: arrows rotate, Shift + arrows pan,
+  // + and − zoom, Escape clears the selection.
+  const onKeyDown = (e: KeyboardEvent) => {
+    const offset = camera.position.clone().sub(controls.target);
+    const step = 0.12;
+    if (e.key === "Escape") {
+      select(null);
+      return;
+    }
+    if (e.key === "+" || e.key === "=" || e.key === "-" || e.key === "_") {
+      const factor = e.key === "+" || e.key === "=" ? 0.85 : 1 / 0.85;
+      const length = Math.min(
+        controls.maxDistance,
+        Math.max(controls.minDistance, offset.length() * factor),
+      );
+      offset.setLength(length);
+    } else if (e.key.startsWith("Arrow") && e.shiftKey) {
+      const right = new Vector3().setFromMatrixColumn(camera.matrix, 0);
+      const up = new Vector3().setFromMatrixColumn(camera.matrix, 1);
+      const amount = offset.length() * 0.06;
+      const move = new Vector3();
+      if (e.key === "ArrowLeft") move.addScaledVector(right, -amount);
+      if (e.key === "ArrowRight") move.addScaledVector(right, amount);
+      if (e.key === "ArrowUp") move.addScaledVector(up, amount);
+      if (e.key === "ArrowDown") move.addScaledVector(up, -amount);
+      controls.target.add(move);
+      camera.position.add(move);
+    } else if (e.key.startsWith("Arrow")) {
+      const s = new Spherical().setFromVector3(offset);
+      if (e.key === "ArrowLeft") s.theta -= step;
+      if (e.key === "ArrowRight") s.theta += step;
+      if (e.key === "ArrowUp") s.phi = Math.max(0.05, s.phi - step);
+      if (e.key === "ArrowDown") s.phi = Math.min(Math.PI - 0.05, s.phi + step);
+      offset.setFromSpherical(s);
+    } else {
+      return;
+    }
+    e.preventDefault();
+    camera.position.copy(controls.target).add(offset);
+    controls.update();
+  };
+  host.addEventListener("keydown", onKeyDown);
+
+  const reduceMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+
+  const viewer: Viewer = {
+    setTool(tool) {
+      controls.mouseButtons.LEFT =
+        tool === "pan"
+          ? MOUSE.PAN
+          : tool === "zoom"
+            ? MOUSE.DOLLY
+            : MOUSE.ROTATE;
+      controls.touches.ONE = tool === "pan" ? TOUCH.PAN : TOUCH.ROTATE;
+    },
+    setExplode(amount) {
+      cancelAnimationFrame(animation);
+      const from = explode;
+      if (reduceMotion || from === amount) {
+        applyExplode(amount);
+        return;
+      }
+      const start = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / 300);
+        applyExplode(from + (amount - from) * (1 - (1 - t) ** 3));
+        if (t < 1) animation = requestAnimationFrame(tick);
+      };
+      animation = requestAnimationFrame(tick);
+    },
+    setHidden(key, hidden) {
+      for (const mesh of parts.get(key)?.own ?? []) mesh.visible = !hidden;
+      if (hidden && selected === key) select(null);
+      requestRender();
+    },
+    select(key) {
+      select(key);
+    },
+    reset() {
+      cancelAnimationFrame(animation);
+      applyExplode(0);
+      for (const part of parts.values())
+        for (const mesh of part.own) mesh.visible = true;
+      select(null, false);
+      viewer.setTool("rotate");
+      home();
+    },
+    dispose() {
+      cancelAnimationFrame(frame);
+      cancelAnimationFrame(animation);
+      observer.disconnect();
+      controls.dispose();
+      canvas.removeEventListener("pointerdown", onPointerDown);
+      canvas.removeEventListener("pointerup", onPointerUp);
+      host.removeEventListener("keydown", onKeyDown);
+      scene.traverse((o) => {
+        if (isMesh(o)) {
+          o.geometry.dispose();
+          (o.material as Material).dispose();
+        }
+      });
+      grid.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+      canvas.remove();
+    },
+  };
+
+  return {
+    viewer,
+    parts: [...parts.values()].map(({ key, label, meshes }) => ({
+      key,
+      label,
+      meshes,
+    })),
+    failed,
+  };
+}
+
+/** Place printable parts side by side on the ground, in rows, in file order. */
+function layOut(parts: Part[]) {
+  const boxes = parts.map((p) => {
+    p.node.updateWorldMatrix(true, true);
+    return new Box3().setFromObject(p.node);
+  });
+  const sizes = boxes.map((b) => b.getSize(new Vector3()));
+  const gap =
+    (sizes.reduce((sum, s) => sum + Math.max(s.x, s.z), 0) / sizes.length) *
+      0.3 || 1;
+  const area = sizes.reduce((sum, s) => sum + (s.x + gap) * (s.z + gap), 0);
+  const rowWidth = Math.max(Math.sqrt(area) * 1.3, ...sizes.map((s) => s.x));
+  let x = 0;
+  let z = 0;
+  let rowDepth = 0;
+  parts.forEach((part, i) => {
+    const size = sizes[i];
+    if (x > 0 && x + size.x > rowWidth) {
+      x = 0;
+      z += rowDepth + gap;
+      rowDepth = 0;
+    }
+    const target = new Vector3(x + size.x / 2, size.y / 2, z + size.z / 2);
+    x += size.x + gap;
+    rowDepth = Math.max(rowDepth, size.z);
+
+    const node = part.node;
+    const centre = boxes[i].getCenter(new Vector3());
+    const world = node.getWorldPosition(new Vector3()).add(target.sub(centre));
+    node.position.copy(node.parent ? node.parent.worldToLocal(world) : world);
+    node.updateWorldMatrix(false, true);
+  });
+}
+
+/** For each link: how to move it for an explode amount (0 to 1). */
+function explodePlan(parts: Part[], centre: Vector3) {
+  const byNode = new Map(parts.map((p) => [p.node, p]));
+  const direction = new Map<Object3D, Vector3>();
+  const plan: Array<{ apply(distance: number): void }> = [];
+
+  // Parents before children.
+  const depth = (o: Object3D) => {
+    let n = 0;
+    for (let p = o.parent; p; p = p.parent) n++;
+    return n;
+  };
+  const ordered = parts.slice().sort((a, b) => depth(a.node) - depth(b.node));
+  for (const part of ordered) {
+    let parentPart: Part | undefined;
+    for (let o = part.node.parent; o; o = o.parent) {
+      parentPart = byNode.get(o);
+      if (parentPart) break;
+    }
+    const own = new Box3();
+    for (const mesh of part.own) own.expandByObject(mesh);
+    const parentDir = parentPart
+      ? (direction.get(parentPart.node) ?? new Vector3())
+      : new Vector3();
+    const dir = own.isEmpty()
+      ? parentDir.clone()
+      : own.getCenter(new Vector3()).sub(centre).multiplyScalar(EXPLODE_SPREAD);
+    direction.set(part.node, dir);
+
+    const node = part.node;
+    if (!node.parent) continue;
+    const rest = node.position.clone();
+    const toLocal = new Matrix3()
+      .setFromMatrix4(node.parent.matrixWorld)
+      .invert();
+    const relative = dir.clone().sub(parentDir);
+    plan.push({
+      apply(amount: number) {
+        node.position
+          .copy(rest)
+          .add(relative.clone().multiplyScalar(amount).applyMatrix3(toLocal));
+      },
+    });
+  }
+  return plan;
+}

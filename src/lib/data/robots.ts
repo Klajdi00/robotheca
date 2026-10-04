@@ -9,6 +9,7 @@ import type { RobotYaml } from "@/lib/robot-yaml";
 import { displayedCost, type DisplayedCost } from "@/lib/robots/cost";
 import type { RobotSummary } from "@/lib/robots/explore";
 import { fileUrl, rawUrl } from "@/lib/robots/links";
+import { viewerModel } from "@/lib/model/viewer";
 
 // Read-only queries for the public pages. Rendered per request (connection())
 // so builds never need a database.
@@ -104,6 +105,8 @@ export const getRobotPage = cache(async (slug: string) => {
       include: {
         bomItems: { orderBy: { position: "asc" } },
         buildSteps: { orderBy: { position: "asc" } },
+        // Everything but the preview itself (served by preview.glb).
+        model: { omit: { previewGlb: true } },
       },
     }),
     getEurRates(),
@@ -126,6 +129,7 @@ export const getRobotPage = cache(async (slug: string) => {
       (robot.externalLinks as RobotYaml["external_links"] | null) ?? []
     ).filter((l) => l.type !== "shop" || robot.commercialUse === "YES"),
     photo: photoOf(robot),
+    model: viewerModel(robot),
     cost,
     costEur: cost ? toEur(cost.amount, cost.currency, rates) : null,
     rates,
