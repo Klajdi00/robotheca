@@ -1,0 +1,164 @@
+import {
+  CATEGORIES,
+  DIFFICULTIES,
+  type RobotCategory,
+  type RobotDifficulty,
+} from "@/lib/robot-yaml";
+import type { DisplayedCost } from "./cost";
+
+// Explore: filters come from the URL (a plain GET form, works without JS).
+
+export interface RobotSummary {
+  slug: string;
+  name: string;
+  summary: string;
+  category: RobotCategory;
+  difficulty: RobotDifficulty;
+  tools: string[];
+  hasUrdf: boolean;
+  commercialUse: "YES" | "NO" | "UNKNOWN";
+  cost: DisplayedCost | null;
+  /** The cost in euros, for filtering and sorting only (ECB rate). */
+  costEur: number | null;
+  image: { src: string; alt: string } | null;
+  createdAt: Date;
+}
+
+export const SORTS = {
+  name: "Name",
+  newest: "Newest",
+  "cost-asc": "Cost: low to high",
+  "cost-desc": "Cost: high to low",
+} as const;
+export type Sort = keyof typeof SORTS;
+
+export interface ExploreQuery {
+  q: string;
+  categories: RobotCategory[];
+  levels: RobotDifficulty[];
+  printable: boolean;
+  commercial: boolean;
+  urdf: boolean;
+  /** Maximum budget in euros. */
+  maxEur: number | null;
+  sort: Sort;
+}
+
+type Params = Record<string, string | string[] | undefined>;
+
+const list = (value: string | string[] | undefined) =>
+  value === undefined ? [] : Array.isArray(value) ? value : [value];
+
+const first = (value: string | string[] | undefined) => list(value)[0] ?? "";
+
+export function parseExploreQuery(params: Params): ExploreQuery {
+  const max = Number(first(params.max));
+  const sort = first(params.sort);
+  return {
+    q: first(params.q).trim().slice(0, 100),
+    categories: list(params.category).filter((c): c is RobotCategory =>
+      (CATEGORIES as readonly string[]).includes(c),
+    ),
+    levels: list(params.level).filter((l): l is RobotDifficulty =>
+      (DIFFICULTIES as readonly string[]).includes(l),
+    ),
+    printable: first(params.printable) === "1",
+    commercial: first(params.commercial) === "1",
+    urdf: first(params.urdf) === "1",
+    maxEur:
+      first(params.max) !== "" && Number.isFinite(max) && max > 0 ? max : null,
+    sort: sort in SORTS ? (sort as Sort) : "name",
+  };
+}
+
+export function isFiltered(query: ExploreQuery): boolean {
+  return (
+    query.q !== "" ||
+    query.categories.length > 0 ||
+    query.levels.length > 0 ||
+    query.printable ||
+    query.commercial ||
+    query.urdf ||
+    query.maxEur !== null
+  );
+}
+
+const byName = (a: RobotSummary, b: RobotSummary) =>
+  a.name.localeCompare(b.name, "en");
+
+/** Robots without a known cost always come last when sorting by cost. */
+function byCost(direction: 1 | -1) {
+  return (a: RobotSummary, b: RobotSummary) => {
+    if (a.costEur === null && b.costEur === null) return byName(a, b);
+    if (a.costEur === null) return 1;
+    if (b.costEur === null) return -1;
+    return (a.costEur - b.costEur) * direction || byName(a, b);
+  };
+}
+
+export function exploreRobots(
+  robots: RobotSummary[],
+  query: ExploreQuery,
+): RobotSummary[] {
+  const q = query.q.toLowerCase();
+  const matches = robots.filter(
+    (r) =>
+      (!q ||
+        r.name.toLowerCase().includes(q) ||
+        r.summary.toLowerCase().includes(q)) &&
+      (query.categories.length === 0 ||
+        query.categories.includes(r.category)) &&
+      (query.levels.length === 0 || query.levels.includes(r.difficulty)) &&
+      (!query.printable || r.tools.some((t) => /3d printer/i.test(t))) &&
+      (!query.commercial || r.commercialUse === "YES") &&
+      (!query.urdf || r.hasUrdf) &&
+      // A budget hides robots whose cost is unknown or has no ECB rate.
+      (query.maxEur === null ||
+        (r.costEur !== null && r.costEur <= query.maxEur)),
+  );
+  const sorted = [...matches];
+  switch (query.sort) {
+    case "newest":
+      sorted.sort(
+        (a, b) => b.createdAt.getTime() - a.createdAt.getTime() || byName(a, b),
+      );
+      break;
+    case "cost-asc":
+      sorted.sort(byCost(1));
+      break;
+    case "cost-desc":
+      sorted.sort(byCost(-1));
+      break;
+    default:
+      sorted.sort(byName);
+  }
+  return sorted;
+}
+
+export const CATEGORY_LABELS: Record<RobotCategory, string> = {
+  arm: "Robot arm",
+  rover: "Wheeled",
+  humanoid: "Humanoid",
+  quadruped: "Quadruped",
+  drone: "Drone",
+  self_driving_scale: "Self-driving 1:10",
+  home: "Home",
+  other: "Other",
+};
+
+export const CATEGORY_PLURALS: Record<RobotCategory, string> = {
+  arm: "Robot arms",
+  rover: "Wheeled",
+  humanoid: "Humanoids",
+  quadruped: "Quadrupeds",
+  drone: "Drones",
+  self_driving_scale: "Self-driving 1:10",
+  home: "Home robots",
+  other: "Other robots",
+};
+
+export const LEVEL_LABELS: Record<RobotDifficulty, string> = {
+  beginner: "Beginner",
+  intermediate: "Intermediate",
+  advanced: "Advanced",
+};
