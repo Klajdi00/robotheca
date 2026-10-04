@@ -27,7 +27,7 @@
       "additionalProperties": false,
       "required": ["repository"],
       "properties": {
-        "repository": { "type": "string", "format": "uri" },
+        "repository": { "$ref": "#/$defs/webUrl" },
         "ref": { "type": "string" }
       }
     },
@@ -39,14 +39,14 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "urdf": { "type": "string" },
-        "parts_3d": { "type": "string" },
-        "cad": { "type": "string" },
-        "electronics": { "type": "string" },
-        "bom": { "type": "string" },
-        "docs": { "type": "string" },
-        "simulation": { "type": "string" },
-        "images": { "type": "array", "items": { "type": "string" } }
+        "urdf": { "$ref": "#/$defs/repoPath" },
+        "parts_3d": { "$ref": "#/$defs/repoPath" },
+        "cad": { "$ref": "#/$defs/repoPath" },
+        "electronics": { "$ref": "#/$defs/repoPath" },
+        "bom": { "$ref": "#/$defs/repoPath" },
+        "docs": { "$ref": "#/$defs/repoPath" },
+        "simulation": { "$ref": "#/$defs/repoPath" },
+        "images": { "type": "array", "items": { "$ref": "#/$defs/repoPath" } }
       }
     },
     "software": {
@@ -65,12 +65,13 @@
         "required": ["name", "url"],
         "properties": {
           "name": { "type": "string" },
-          "url": { "type": "string", "format": "uri" }
+          "url": { "$ref": "#/$defs/webUrl" }
         }
       }
     },
     "specs": {
       "type": "object",
+      "propertyNames": { "$ref": "#/$defs/freeKey" },
       "additionalProperties": { "type": ["string", "number", "boolean"] }
     },
     "build_steps": {
@@ -82,12 +83,13 @@
         "properties": {
           "title": { "type": "string" },
           "hours": { "type": "number", "minimum": 0 },
-          "doc": { "type": "string" }
+          "doc": { "$ref": "#/$defs/repoPath" }
         }
       }
     },
     "part_links": {
       "type": "object",
+      "propertyNames": { "$ref": "#/$defs/freeKey" },
       "additionalProperties": { "type": "integer", "minimum": 1 }
     },
     "tested": {
@@ -109,6 +111,23 @@
           "github": { "type": "string" }
         }
       }
+    }
+  },
+  "$defs": {
+    "webUrl": {
+      "description": "A web address. Only http:// and https:// links are allowed.",
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://"
+    },
+    "repoPath": {
+      "description": "A path relative to the repository root with / as separator, that stays inside the repository: no leading / or ~, no .. segment, no backslash, no scheme such as https: or C:, no control characters.",
+      "type": "string",
+      "pattern": "^(?![/~])(?![A-Za-z][A-Za-z0-9+.\\-]*:)(?!(?:.*/)?\\.\\.(?:/|$))[^\\\\\\x00-\\x1F]*$"
+    },
+    "freeKey": {
+      "description": "Keys of free-form maps (specs, part_links). __proto__ is reserved.",
+      "not": { "const": "__proto__" }
     }
   }
 }

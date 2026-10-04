@@ -59,3 +59,28 @@ describe("types match spec/robot.schema.json", () => {
     expect(robotSchema.required).toEqual(required);
   });
 });
+
+describe("the safety rules live in the schema (spec v0.1)", () => {
+  const p = robotSchema.properties;
+  const url = { $ref: "#/$defs/webUrl" };
+  const path = { $ref: "#/$defs/repoPath" };
+  const freeKey = { $ref: "#/$defs/freeKey" };
+
+  it("web addresses are http(s) only", () => {
+    expect(p.source.properties.repository).toEqual(url);
+    expect(p.ai_models.items.properties.url).toEqual(url);
+    expect(robotSchema.$defs.webUrl.pattern).toBe("^https?://");
+  });
+
+  it("every file path stays inside the repository", () => {
+    const { images, ...single } = p.files.properties;
+    for (const field of Object.values(single)) expect(field).toEqual(path);
+    expect(images.items).toEqual(path);
+    expect(p.build_steps.items.properties.doc).toEqual(path);
+  });
+
+  it("free-form keys cannot be __proto__", () => {
+    expect(p.specs.propertyNames).toEqual(freeKey);
+    expect(p.part_links.propertyNames).toEqual(freeKey);
+  });
+});

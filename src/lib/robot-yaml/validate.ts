@@ -51,7 +51,7 @@ function valueAt(data: unknown, segments: PathSegment[]): unknown {
   return value;
 }
 
-function fromAjv(e: ErrorObject, data: unknown): LocatedError {
+function fromAjv(e: ErrorObject, data: unknown): LocatedError | null {
   const at = pointerToSegments(e.instancePath);
   const params = e.params as Record<string, unknown>;
   const located = (
@@ -121,135 +121,63 @@ function fromAjv(e: ErrorObject, data: unknown): LocatedError {
       if (params.format === "date")
         return located(makeError("invalid_date", at));
       break;
+    // Safety rules from spec/robot.schema.json ($defs webUrl, repoPath, freeKey)
+    case "pattern":
+      if (e.schemaPath.includes("/webUrl/"))
+        return located(makeError("unsafe_url", at));
+      if (e.schemaPath.includes("/repoPath/"))
+        return located(makeError("unsafe_path", at));
+      break;
+    case "propertyNames": {
+      const key = String(params.propertyName);
+      const segments = [...at, key];
+      return located(
+        makeError("unsafe_key", segments, { key }),
+        segments,
+        "key",
+      );
+    }
+    case "not":
+      // The propertyNames error above already explains a reserved key.
+      if (e.schemaPath.includes("/freeKey/")) return null;
+      break;
   }
   return located(makeError("invalid", at, { detail: e.message ?? e.keyword }));
 }
 
-// ---------------------------------------------------------------------------
-// Safety rules: robot.yaml comes from repositories we do not control.
+const repoPathPattern = new RegExp(schema.$defs.repoPath.pattern, "u");
 
-const URL_FIELDS = (
-  robot: Record<string, unknown>,
-): Array<[PathSegment[], unknown]> => [
-  [["source", "repository"], valueAt(robot, ["source", "repository"])],
-  ...asArray(robot.ai_models).map((_, i): [PathSegment[], unknown] => [
-    ["ai_models", i, "url"],
-    valueAt(robot, ["ai_models", i, "url"]),
-  ]),
-];
-
-const FILE_KEYS = [
-  "urdf",
-  "parts_3d",
-  "cad",
-  "electronics",
-  "bom",
-  "docs",
-  "simulation",
-];
-
-const PATH_FIELDS = (
-  robot: Record<string, unknown>,
-): Array<[PathSegment[], unknown]> => [
-  ...FILE_KEYS.map((key): [PathSegment[], unknown] => [
-    ["files", key],
-    valueAt(robot, ["files", key]),
-  ]),
-  ...asArray(valueAt(robot, ["files", "images"])).map(
-    (value, i): [PathSegment[], unknown] => [["files", "images", i], value],
-  ),
-  ...asArray(robot.build_steps).map((_, i): [PathSegment[], unknown] => [
-    ["build_steps", i, "doc"],
-    valueAt(robot, ["build_steps", i, "doc"]),
-  ]),
-];
-
-function asArray(value: unknown): unknown[] {
-  return Array.isArray(value) ? value : [];
-}
-
-/** http(s) only: no javascript:, data:, file: links on our pages. */
-function isSafeUrl(value: string) {
-  try {
-    const { protocol } = new URL(value);
-    return protocol === "https:" || protocol === "http:";
-  } catch {
-    return true; // not a URL at all: the schema's "uri" format reports it
-  }
-}
-
-/** A relative path that stays inside the repository. */
+/** A relative path that stays inside the repository (spec rule repoPath). */
 export function isSafeRepoPath(value: string) {
-  if (value === "") return true;
-  if (/[\u0000-\u001f\\]/.test(value)) return false; // control characters, backslashes
-  if (value.startsWith("/") || value.startsWith("~")) return false;
-  if (/^[A-Za-z][A-Za-z0-9+.-]*:/.test(value)) return false; // https:, C:, data:
-  return !value.split("/").includes("..");
-}
-
-function safetyErrors(data: unknown): LocatedError[] {
-  const errors: LocatedError[] = [];
-
-  // `__proto__` would survive as data and could change an object's prototype
-  // later (Object.assign, spread). Walk without recursion: depth is untrusted.
-  const stack: Array<[unknown, PathSegment[]]> = [[data, []]];
-  while (stack.length > 0) {
-    const [value, segments] = stack.pop()!;
-    if (value === null || typeof value !== "object") continue;
-    for (const key of Object.keys(value)) {
-      const child = [...segments, Array.isArray(value) ? Number(key) : key];
-      if (key === "__proto__") {
-        errors.push({
-          error: makeError("unsafe_key", child, { key }),
-          segments: child,
-          at: "key",
-        });
-      } else {
-        stack.push([(value as Record<string, unknown>)[key], child]);
-      }
-    }
-  }
-
-  if (data === null || typeof data !== "object" || Array.isArray(data))
-    return errors;
-  const robot = data as Record<string, unknown>;
-
-  for (const [segments, value] of URL_FIELDS(robot)) {
-    if (typeof value === "string" && !isSafeUrl(value)) {
-      errors.push({
-        error: makeError("unsafe_url", segments),
-        segments,
-        at: "value",
-      });
-    }
-  }
-  for (const [segments, value] of PATH_FIELDS(robot)) {
-    if (typeof value === "string" && !isSafeRepoPath(value)) {
-      errors.push({
-        error: makeError("unsafe_path", segments),
-        segments,
-        at: "value",
-      });
-    }
-  }
-  return errors;
+  return repoPathPattern.test(value);
 }
 
 /** Validate already-parsed data, with the raw paths of each error. */
 export function validateLocated(data: unknown): LocatedError[] {
   const validate = validator();
-  const schemaErrors = validate(data)
-    ? []
-    : (validate.errors ?? []).map((e) => fromAjv(e, data));
-  // One error per field: a malformed URL is not also reported as unsafe.
-  const flagged = new Set(schemaErrors.map((e) => e.error.path));
-  const safety = safetyErrors(data).filter((e) => !flagged.has(e.error.path));
-  return [...schemaErrors, ...safety];
+  if (validate(data)) return [];
+
+  const errors = (validate.errors ?? [])
+    .map((e) => fromAjv(e, data))
+    .filter((e) => e !== null);
+
+  // One error per value. "github.com/x" fails both the "uri" format and the
+  // http(s) rule: "must be a full web address" is the useful message, so the
+  // safety code is only kept when the value is otherwise well formed.
+  const formatFailed = new Set(
+    errors
+      .filter((e) => e.at === "value" && !e.error.code.startsWith("unsafe_"))
+      .map((e) => e.error.path),
+  );
+  return errors.filter(
+    (e) =>
+      !(e.error.code.startsWith("unsafe_") && formatFailed.has(e.error.path)),
+  );
 }
 
 /**
  * Validate data that is already parsed (from YAML, JSON or a form) against
- * robot.yaml v0.1 and the safety rules.
+ * robot.yaml v0.1, including its safety rules.
  */
 export function validateRobot(data: unknown): RobotYamlResult {
   const errors = validateLocated(data);

@@ -27,20 +27,53 @@ Example: `examples/desk-arm-01.robot.yaml`.
 | difficulty | yes | enum | beginner, intermediate, advanced |
 | license.hardware | yes | SPDX id | e.g. CERN-OHL-S-2.0, CC-BY-NC-SA-4.0 |
 | license.software | yes | SPDX id | e.g. Apache-2.0, MIT |
-| source.repository | yes | URL | Repository home |
+| source.repository | yes | web address | Repository home, http(s) only |
 | source.ref | no | string | Tag or commit the description refers to |
 | estimated_cost_eur | no | number | Total parts cost, shipping excluded |
 | build_time_hours | no | number | Hands-on time |
 | print_time_hours | no | number | 3D printer time |
 | tools | no | string[] | e.g. "3D printer", "soldering iron" |
-| files | no | object | urdf, parts_3d, cad, electronics, bom, docs, simulation, images[] |
+| files | no | object | urdf, parts_3d, cad, electronics, bom, docs, simulation, images[]: repository paths |
 | software | no | object | framework (e.g. lerobot, ros2), ros_version |
-| ai_models | no | object[] | name + url (e.g. Hugging Face) |
+| ai_models | no | object[] | name + url, http(s) only (e.g. Hugging Face) |
 | specs | no | object | free key/values: height_cm, weight_kg, dof, power… |
-| build_steps | no | object[] | title, hours, doc (path) |
+| build_steps | no | object[] | title, hours, doc (repository path) |
 | part_links | no | object | 3D link or mesh name → BOM line number (1-based) |
 | tested | no | object | on_hardware (bool), date (YYYY-MM-DD) |
 | maintainers | no | object[] | name, github |
+
+## Web addresses and file paths
+robot.yaml files come from repositories that tools do not control, so every
+tool must be able to show their links and paths safely.
+
+- **Web addresses** (`source.repository`, `ai_models[].url`) are absolute
+  URLs that start with `http://` or `https://`. Other schemes
+  (`javascript:`, `data:`, `file:`…) are invalid.
+- **File paths** (`files.*`, `files.images[]`, `build_steps[].doc`) are
+  relative to the repository root, use `/` as separator and stay inside the
+  repository: no leading `/` or `~`, no `..` segment, no backslash, no scheme
+  or drive prefix (`https:`, `C:`), no control characters. A trailing `/`
+  marks a folder (`stl/`). Paths point to files in the repository, never to
+  copies hosted elsewhere.
+- **Free-form keys** (`specs`, `part_links`) can be any text except
+  `__proto__`.
+
+These three rules are part of `robot.schema.json` (`$defs`: `webUrl`,
+`repoPath`, `freeKey`).
+
+## Reading a robot.yaml file
+A JSON schema cannot describe the file itself, so tools should also apply these
+limits before validating. Robotheca applies all of them.
+
+- UTF-8 text, at most **64 KB**.
+- One YAML 1.2 document whose top level is a mapping.
+- No duplicate keys at any level.
+- Only the plain YAML types: text, numbers, booleans, null, lists and
+  mappings. No custom tags (`!!binary`, `!!python/…`, `!thing`). Merge keys
+  (`<<`) are not applied.
+- At most **32 levels** of nested lists and mappings.
+- Aliases (`*name`) are allowed, but tools may limit how far they expand;
+  Robotheca allows 50 expansions.
 
 ## Licenses
 Use SPDX identifiers. Hardware and software are separate because they are
