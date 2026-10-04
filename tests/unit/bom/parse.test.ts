@@ -1,0 +1,274 @@
+import { describe, expect, it } from "vitest";
+import {
+  bomFormatOf,
+  cellNumber,
+  decodeBomBytes,
+  MAX_BOM_BYTES,
+  parseBom,
+} from "@/lib/bom";
+
+const md = (...lines: string[]) => lines.join("\n");
+
+function read(
+  text: string,
+  format: "csv" | "markdown" = "markdown",
+  tables?: number[],
+) {
+  const result = parseBom(text, format, { tables });
+  if (!result.ok) throw new Error(`expected a BOM, got ${result.reason}`);
+  return result;
+}
+
+describe("Markdown parts tables", () => {
+  const regions = md(
+    "## Parts",
+    "| Part | Amount | Unit Cost (US) | Buy US | Unit Cost (EU) | Buy EU |",
+    "| --- | --- | --- | --- | --- | --- |",
+    "| STS3215 Servo **<sup>[2](#note)</sup>** | 6 | $13.89 | [Alibaba](https://alibaba.com/a) | €12.2 | [Alibaba](https://alibaba.com/eu) |",
+    "| Motor Control Board | 1 | $10.6 | [Amazon](https://amazon.com/b) | €11,40 | [Amazon](https://amazon.fr/b) |",
+    "| **Total** | | **$93.94** | | **€84.6** | |",
+  );
+
+  it("reads names, quantities, EUR prices and both supplier links", () => {
+    const { lines } = read(regions);
+    expect(lines).toEqual([
+      {
+        position: 1,
+        name: "STS3215 Servo",
+        category: "MOTORS",
+        quantity: 6,
+        unitPrice: 12.2,
+        currency: "EUR",
+        supplier: "Alibaba",
+        supplierUrl: "https://alibaba.com/a",
+        euSupplierUrl: "https://alibaba.com/eu",
+      },
+      {
+        position: 2,
+        name: "Motor Control Board",
+        category: "ELECTRONICS",
+        quantity: 1,
+        unitPrice: 11.4,
+        currency: "EUR",
+        supplier: "Amazon",
+        supplierUrl: "https://amazon.com/b",
+        euSupplierUrl: "https://amazon.fr/b",
+      },
+    ]);
+  });
+
+  it("uses USD when there is no EUR column, and keeps the currency", () => {
+    const { lines } = read(
+      md("| Item | Qty | Price (USD) |", "|-|-|-|", "| Battery | 1 | 32.99 |"),
+    );
+    expect(lines[0]).toMatchObject({ unitPrice: 32.99, currency: "USD" });
+  });
+
+  it("never converts or invents prices: ranges and n/a stay empty", () => {
+    const { lines } = read(
+      md(
+        "| Part | Amount | Unit Cost (EU) |",
+        "|---|---|---|",
+        "| Servo | 2 | 57-61€ |",
+        "| Clamp | 1 | n/a |",
+        "| Cage | 1 | $xx |",
+      ),
+    );
+    for (const line of lines) {
+      expect(line.unitPrice).toBeUndefined();
+      expect(line.currency).toBeUndefined();
+    }
+  });
+
+  it("accepts one-dash separator rows", () => {
+    const { lines } = read(
+      md("| Part | Amount |", "| - | - |", "| Wheel | 3 |"),
+    );
+    expect(lines[0]).toMatchObject({ name: "Wheel", quantity: 3 });
+  });
+
+  it("reads several tables as sections of one list", () => {
+    const result = read(
+      md(
+        "## Screws",
+        "| Diameter / Type | Length | Quantity | Description |",
+        "| :--- | :--- | :--- | :--- |",
+        "| M3 | 8 mm | 10 | DIN 912 |",
+        "| M3 nut | — | 10 | hex |",
+        "",
+        "## Motors",
+        "| Name | Type | Quantity | Description | Link |",
+        "|---|---|---|---|---|",
+        "| Stepper 17HS | NEMA17 | 6 | motor | https://shop.example/m |",
+      ),
+    );
+    expect(result.tablesUsed).toEqual([1, 2]);
+    expect(result.lines.map((l) => [l.position, l.name, l.category])).toEqual([
+      [1, "M3 8 mm DIN 912", "MECHANICAL"],
+      [2, "M3 nut hex", "MECHANICAL"],
+      [3, "Stepper 17HS", "MOTORS"],
+    ]);
+    expect(result.lines[2].supplierUrl).toBe("https://shop.example/m");
+  });
+
+  const twoKits = md(
+    "### Two arms",
+    "| Part | Qty |",
+    "|---|---|",
+    "| Servo | 12 |",
+    "| Board | 2 |",
+    "### One arm",
+    "| Part | Qty |",
+    "|---|---|",
+    "| Servo | 6 |",
+    "| Board | 1 |",
+  );
+
+  it("skips a later table that repeats the parts (an alternative kit)", () => {
+    const result = read(twoKits);
+    expect(result.partsTables).toBe(2);
+    expect(result.tablesUsed).toEqual([1]);
+    expect(result.lines.map((l) => l.quantity)).toEqual([12, 2]);
+  });
+
+  it("reads exactly the tables asked for", () => {
+    expect(read(twoKits, "markdown", [2]).lines.map((l) => l.quantity)).toEqual(
+      [6, 1],
+    );
+    expect(read(twoKits, "markdown", [1, 2]).lines).toHaveLength(4);
+  });
+
+  it("ignores tables that are not parts lists", () => {
+    const result = parseBom(
+      md(
+        "| Price | US | EU |",
+        "|---|---|---|",
+        "| 12V | $482 | €545 |",
+        "| Date | Version | File Name |",
+        "|---|---|---|",
+        "| 2026-03-31 | v1.0 | arm.step |",
+      ),
+      "markdown",
+    );
+    expect(result).toEqual({ ok: false, reason: "no_parts_table" });
+  });
+
+  it("keeps only http(s) links", () => {
+    const { lines } = read(
+      md(
+        "| Part | Qty | Link |",
+        "|-|-|-|",
+        "| Servo | 1 | [buy](javascript:alert(1)) |",
+      ),
+    );
+    expect(lines[0].supplierUrl).toBeUndefined();
+  });
+
+  it("removes images and HTML from cells", () => {
+    const { lines } = read(
+      md(
+        "| Part Description | Image | File Name | Qty |",
+        "|-|-|-|-|",
+        '| Base Plate | <img src="./a.png" width="80"> | 01_BASE.step | 1 |',
+      ),
+    );
+    expect(lines[0]).toMatchObject({
+      name: "Base Plate",
+      partFile: "01_BASE.step",
+      quantity: 1,
+    });
+  });
+});
+
+describe("CSV", () => {
+  it("reads comma-separated files with quotes", () => {
+    const { lines, format } = read(
+      'name,qty,unit price,supplier,link\n"Servo, 7.4V",6,$13.89,Feetech,https://feetech.example/s\nTotal,,83.34,,\n',
+      "csv",
+    );
+    expect(format).toBe("csv");
+    expect(lines).toEqual([
+      {
+        position: 1,
+        name: "Servo, 7.4V",
+        category: "MOTORS",
+        quantity: 6,
+        unitPrice: 13.89,
+        currency: "USD",
+        supplier: "Feetech",
+        supplierUrl: "https://feetech.example/s",
+      },
+    ]);
+  });
+
+  it("detects semicolons and tabs", () => {
+    expect(
+      read("Part;Quantity;Price €\nWheel;3;24,50\n", "csv").lines[0],
+    ).toMatchObject({
+      quantity: 3,
+      unitPrice: 24.5,
+      currency: "EUR",
+    });
+    expect(
+      read("Name\tQuantity\nCapacitor\t2\n", "csv").lines[0],
+    ).toMatchObject({
+      name: "Capacitor",
+      quantity: 2,
+    });
+  });
+
+  it("decodes UTF-16 files (EasyEDA exports) and UTF-8 with a byte order mark", () => {
+    const utf16 = new Uint8Array([
+      0xff,
+      0xfe,
+      ...new Uint8Array(
+        new Uint16Array(
+          [..."Name\tQuantity\nLED\t4\n"].map((c) => c.charCodeAt(0)),
+        ).buffer,
+      ),
+    ]);
+    expect(read(decodeBomBytes(utf16), "csv").lines[0]).toMatchObject({
+      name: "LED",
+      quantity: 4,
+    });
+    const utf8 = new Uint8Array([
+      0xef,
+      0xbb,
+      0xbf,
+      ...new TextEncoder().encode("Part,Qty\nNut,8\n"),
+    ]);
+    expect(read(decodeBomBytes(utf8), "csv").lines[0]).toMatchObject({
+      name: "Nut",
+      quantity: 8,
+    });
+  });
+});
+
+describe("limits and formats", () => {
+  it("refuses oversized files", () => {
+    expect(parseBom("x".repeat(MAX_BOM_BYTES + 1), "csv")).toEqual({
+      ok: false,
+      reason: "too_large",
+    });
+  });
+
+  it("knows which files it can read", () => {
+    expect(bomFormatOf("bom.csv")).toBe("csv");
+    expect(bomFormatOf("BOM/BOM.md")).toBe("markdown");
+    expect(bomFormatOf("bom.xlsx")).toBeUndefined();
+  });
+
+  it.each([
+    ["$13.89", 13.89],
+    ["40€", 40],
+    ["12,50 €", 12.5],
+    ["1,234.5", 1234.5],
+    ["1.234,5", 1234.5],
+    ["1,234", 1234],
+    ["~7", 7],
+    ["57-61€", undefined],
+    ["TBD", undefined],
+  ])("number %s → %s", (cell, value) => {
+    expect(cellNumber(cell)).toBe(value);
+  });
+});

@@ -1,0 +1,377 @@
+import Papa from "papaparse";
+import {
+  cellLink,
+  cellNumber,
+  cellText,
+  cellUnit,
+  type Currency,
+  headerCurrency,
+  valueCurrency,
+} from "./cells";
+
+// Reads a bill of materials from a CSV file or from Markdown tables (BOM.md,
+// README.md). Input is untrusted: sizes are capped and nothing is executed.
+// Prices are kept in the currency they are written in, never converted.
+
+export type BomCategory =
+  "MOTORS" | "ELECTRONICS" | "MECHANICAL" | "SENSORS" | "OTHER";
+
+export interface BomLine {
+  /** 1-based, in reading order; robot.yaml part_links point to it. */
+  position: number;
+  name: string;
+  /** Guessed from the part name; a filter, not a fact. */
+  category: BomCategory;
+  quantity?: number;
+  unit?: string;
+  unitPrice?: number;
+  totalPrice?: number;
+  currency?: Currency;
+  supplier?: string;
+  supplierUrl?: string;
+  euSupplierUrl?: string;
+  partFile?: string;
+}
+
+export type BomFormat = "csv" | "markdown";
+
+export type BomFailure = "unsupported_format" | "too_large" | "no_parts_table";
+
+export type BomResult =
+  | {
+      ok: true;
+      format: BomFormat;
+      lines: BomLine[];
+      /** Parts tables found, and which of them (1-based) were read. */
+      partsTables: number;
+      tablesUsed: number[];
+    }
+  | { ok: false; reason: BomFailure };
+
+export const MAX_BOM_BYTES = 512 * 1024;
+export const MAX_BOM_LINES = 1000;
+const MAX_CELL = 1000;
+
+export function bomFormatOf(path: string): BomFormat | undefined {
+  if (/\.(csv|tsv)$/i.test(path)) return "csv";
+  if (/\.(md|markdown)$/i.test(path)) return "markdown";
+  return undefined;
+}
+
+type Table = { headers: string[]; rows: string[][] };
+
+// --- Finding tables ---------------------------------------------------------
+
+// GitHub accepts a single dash per cell: "| - | :-: |".
+const SEPARATOR =
+  /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)+\|?\s*$|^\s*\|\s*:?-+:?\s*\|\s*$/;
+
+function splitRow(line: string): string[] {
+  const cells = line
+    .trim()
+    .replace(/^\|/, "")
+    .replace(/\|$/, "")
+    .split(/(?<!\\)\|/);
+  return cells.map((c) => c.replace(/\\\|/g, "|").trim().slice(0, MAX_CELL));
+}
+
+function markdownTables(text: string): Table[] {
+  const lines = text.split(/\r?\n/);
+  const tables: Table[] = [];
+  for (let i = 0; i + 1 < lines.length; i++) {
+    if (!lines[i].includes("|") || !SEPARATOR.test(lines[i + 1])) continue;
+    const headers = splitRow(lines[i]);
+    const rows: string[][] = [];
+    let j = i + 2;
+    for (; j < lines.length && lines[j].includes("|"); j++) {
+      if (!SEPARATOR.test(lines[j])) rows.push(splitRow(lines[j]));
+    }
+    tables.push({ headers, rows });
+    i = j - 1;
+  }
+  return tables;
+}
+
+function csvTable(text: string): Table[] {
+  const parsed = Papa.parse<string[]>(text.replace(/^﻿/, ""), {
+    skipEmptyLines: "greedy",
+    preview: MAX_BOM_LINES + 1,
+  });
+  const [headers, ...rows] = parsed.data;
+  if (!headers) return [];
+  const cut = (cells: string[]) =>
+    cells.map((c) => String(c).slice(0, MAX_CELL));
+  return [{ headers: cut(headers), rows: rows.map(cut) }];
+}
+
+// --- Understanding columns --------------------------------------------------
+
+type Role =
+  | "name"
+  | "description"
+  | "quantity"
+  | "unitPrice"
+  | "totalPrice"
+  | "link"
+  | "supplier"
+  | "file"
+  | "unit";
+
+function roleOf(header: string): Role | undefined {
+  const h = cellText(header)
+    .toLowerCase()
+    .replace(/\(.*?\)/g, "")
+    .replace(/[^a-z#/ ]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (/^(line )?total( cost| price)?$|^subtotal$|^extended/.test(h))
+    return "totalPrice";
+  if (
+    /^unit (cost|price)|^(cost|price)( each| per unit| usd| eur)?$|^(cost|price) [a-z]{2,3}$/.test(
+      h,
+    )
+  ) {
+    return "unitPrice";
+  }
+  if (/^(qty|quantity|amount|count|pcs|number|no|#|units needed)$/.test(h))
+    return "quantity";
+  if (
+    /^(buy|link|links|url|purchase|where to buy|reference|shop|store|product link|buy link|purchase link)\b/.test(
+      h,
+    )
+  ) {
+    return "link";
+  }
+  if (/^(supplier|vendor|seller|distributor)$/.test(h)) return "supplier";
+  if (
+    /^(part|part name|parts|name|item|items|component|components|article|product|part description)$/.test(
+      h,
+    )
+  ) {
+    return "name";
+  }
+  if (/^desc(ription)?$/.test(h)) return "description";
+  if (/^(file|file name|filename|stl|stl file|model file|step file)$/.test(h))
+    return "file";
+  if (/^units?$/.test(h)) return "unit";
+  return undefined;
+}
+
+interface Columns {
+  /** Columns joined to form the part name. */
+  name: number[];
+  quantity: number;
+  unitPrice?: number;
+  totalPrice?: number;
+  supplier?: number;
+  supplierLink?: number;
+  euLink?: number;
+  file?: number;
+  unit?: number;
+}
+
+const PREFERRED: Array<Currency | undefined> = ["EUR", "USD", undefined];
+
+/** Pick one column of a role, preferring EUR, then USD, then the first. */
+function pick(indexes: number[], headers: string[]) {
+  for (const currency of PREFERRED) {
+    const found = indexes.find((i) => headerCurrency(headers[i]) === currency);
+    if (found !== undefined) return found;
+  }
+  return indexes[0];
+}
+
+function columnsOf(headers: string[]): Columns | undefined {
+  const byRole = new Map<Role, number[]>();
+  headers.forEach((header, i) => {
+    const role = roleOf(header);
+    if (role) byRole.set(role, [...(byRole.get(role) ?? []), i]);
+  });
+  const quantity = byRole.get("quantity")?.[0];
+  const nameColumn = byRole.get("name")?.[0];
+  const description = byRole.get("description")?.[0];
+  // A parts table needs a part name and a quantity. Without a name column,
+  // the unlabelled columns before the quantity plus the description make the
+  // name: "M3 | 8 mm | 10 | DIN 912" → "M3 8 mm DIN 912".
+  let name: number[] = [];
+  if (nameColumn !== undefined) name = [nameColumn];
+  else if (description !== undefined && quantity !== undefined) {
+    const labelled = new Set([...byRole.values()].flat());
+    name = [
+      ...headers
+        .map((_, i) => i)
+        .filter((i) => i < quantity && !labelled.has(i)),
+      description,
+    ];
+  }
+  if (name.length === 0 || quantity === undefined) return undefined;
+
+  const links = byRole.get("link") ?? [];
+  const euLink = links.find((i) => headerCurrency(headers[i]) === "EUR");
+  const otherLinks = links.filter((i) => i !== euLink);
+  return {
+    name,
+    quantity,
+    unitPrice: pick(byRole.get("unitPrice") ?? [], headers),
+    totalPrice: pick(byRole.get("totalPrice") ?? [], headers),
+    supplier: byRole.get("supplier")?.[0],
+    supplierLink: pick(otherLinks, headers),
+    euLink,
+    file: byRole.get("file")?.[0],
+    unit: byRole.get("unit")?.[0],
+  };
+}
+
+// --- Rows -------------------------------------------------------------------
+
+const CATEGORY_RULES: Array<[BomCategory, RegExp]> = [
+  [
+    "ELECTRONICS",
+    /\b(board|pcb|driver|controller|cable|wire|wires|connector|power supply|psu|battery|charger|raspberry|jetson|arduino|esp32|esp8266|stm32|usb|switch|regulator|converter|adapter|fuse|relay|resistor|capacitor|led)\b/i,
+  ],
+  [
+    "MOTORS",
+    /\b(servo|servos|motor|motors|stepper|actuator|gearmotor|dynamixel|esc)\b/i,
+  ],
+  [
+    "SENSORS",
+    /\b(sensor|camera|lidar|imu|encoder|depth|ultrasonic|tof|microphone|gyro)\b/i,
+  ],
+  [
+    "MECHANICAL",
+    /\b(screw|screws|bolt|nut|nuts|bearing|washer|spacer|standoff|profile|extrusion|shaft|belt|pulley|gear|gearbox|clamp|spring|filament|printed|plate|bracket|wheel|magnet|tube|rod|insert|m\d+)\b/i,
+  ],
+];
+
+function categoryOf(name: string): BomCategory {
+  return CATEGORY_RULES.find(([, re]) => re.test(name))?.[0] ?? "OTHER";
+}
+
+const TOTAL_ROW = /^(grand )?(total|sum|subtotal)\b/i;
+
+function linesOf(table: Table, columns: Columns): Omit<BomLine, "position">[] {
+  const at = (row: string[], i?: number) =>
+    i === undefined ? "" : (row[i] ?? "");
+  const out: Omit<BomLine, "position">[] = [];
+
+  for (const row of table.rows) {
+    const name = columns.name
+      .map((i) => cellText(at(row, i)))
+      .filter((part) => part && part !== "—" && part !== "-")
+      .join(" ");
+    if (!name || TOTAL_ROW.test(name)) continue;
+
+    const line: Omit<BomLine, "position"> = {
+      name,
+      category: categoryOf(name),
+    };
+    const quantityCell = at(row, columns.quantity);
+    const quantity = cellNumber(quantityCell);
+    if (quantity !== undefined) line.quantity = quantity;
+    const unit =
+      cellUnit(quantityCell) ?? (cellText(at(row, columns.unit)) || undefined);
+    if (unit) line.unit = unit;
+
+    for (const [key, index] of [
+      ["unitPrice", columns.unitPrice],
+      ["totalPrice", columns.totalPrice],
+    ] as const) {
+      const cell = at(row, index);
+      const value = cellNumber(cell);
+      if (value === undefined || index === undefined) continue;
+      line[key] = value;
+      line.currency ??=
+        headerCurrency(table.headers[index]) ?? valueCurrency(cell);
+    }
+
+    const supplierCell = at(row, columns.supplier);
+    const linkCell = at(row, columns.supplierLink);
+    const supplierUrl = cellLink(linkCell) ?? cellLink(supplierCell);
+    if (supplierUrl) line.supplierUrl = supplierUrl;
+    const euSupplierUrl = cellLink(at(row, columns.euLink));
+    if (euSupplierUrl) line.euSupplierUrl = euSupplierUrl;
+    const supplier = cellText(supplierCell) || cellText(linkCell);
+    if (supplier && supplier.length <= 60 && !/^https?:/i.test(supplier)) {
+      line.supplier = supplier;
+    }
+    const file = cellText(at(row, columns.file));
+    if (file) line.partFile = file;
+
+    out.push(line);
+  }
+  return out;
+}
+
+export interface BomOptions {
+  /**
+   * Parts tables to read, 1-based among the tables that look like parts
+   * lists. Default: all of them, except alternatives (see parseBom).
+   */
+  tables?: number[];
+}
+
+/**
+ * Read a BOM. Several parts tables in one file are read as sections of one
+ * list, except a table whose parts mostly repeat the earlier ones: that is
+ * usually an alternative kit ("one arm" after "two arms", a 5V version after
+ * a 12V one) and is skipped. When that guess is wrong (two different arms
+ * sharing parts), pass `tables` explicitly.
+ */
+export function parseBom(
+  text: string,
+  format: BomFormat,
+  options: BomOptions = {},
+): BomResult {
+  if (text.length > MAX_BOM_BYTES) return { ok: false, reason: "too_large" };
+
+  const tables = format === "csv" ? csvTable(text) : markdownTables(text);
+  const lines: Omit<BomLine, "position">[] = [];
+  const seen = new Set<string>();
+  const used: number[] = [];
+  let partsTables = 0;
+
+  for (const table of tables) {
+    const columns = columnsOf(table.headers);
+    if (!columns) continue;
+    const tableLines = linesOf(table, columns);
+    if (tableLines.length === 0) continue;
+    const index = ++partsTables;
+
+    if (options.tables) {
+      if (!options.tables.includes(index)) continue;
+    } else {
+      const repeated = tableLines.filter((l) => seen.has(l.name.toLowerCase()));
+      if (lines.length > 0 && repeated.length * 2 >= tableLines.length)
+        continue;
+    }
+
+    used.push(index);
+    for (const line of tableLines) {
+      seen.add(line.name.toLowerCase());
+      lines.push(line);
+    }
+  }
+
+  if (lines.length === 0) return { ok: false, reason: "no_parts_table" };
+  return {
+    ok: true,
+    format,
+    partsTables,
+    tablesUsed: used,
+    lines: lines
+      .slice(0, MAX_BOM_LINES)
+      .map((l, i) => ({ position: i + 1, ...l })),
+  };
+}
+
+/** Text from raw bytes: UTF-8 by default, UTF-16 when the file says so. */
+export function decodeBomBytes(bytes: Uint8Array): string {
+  const [a, b] = bytes;
+  const encoding =
+    a === 0xff && b === 0xfe
+      ? "utf-16le"
+      : a === 0xfe && b === 0xff
+        ? "utf-16be"
+        : "utf-8";
+  return new TextDecoder(encoding).decode(bytes).replace(/^﻿/, "");
+}
