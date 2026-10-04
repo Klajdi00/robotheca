@@ -32,8 +32,9 @@ Think "GitHub + Hugging Face, but for physical robots", with one promise:
 
 ## Stack (see ARCHITECTURE.md for details)
 Next.js (App Router) + TypeScript + Tailwind CSS, PostgreSQL + Prisma,
-Auth.js with GitHub login, three.js + urdf-loader for 3D, Octokit for GitHub,
-next-intl for i18n (en default, fr, zh), Vitest + Playwright for tests.
+Better Auth with GitHub login (Prisma adapter), three.js + urdf-loader for 3D,
+Octokit for GitHub, next-intl for i18n (en default, fr, zh), Vitest + Playwright
+for tests.
 
 ## Working style
 - Work phase by phase from `docs/PLAN.md`. At the start of a phase, write a short

@@ -6,7 +6,7 @@
 | Framework | Next.js (App Router), TypeScript, React Server Components | SEO for robot pages, one codebase |
 | Styling | Tailwind CSS with tokens from DESIGN.md | Fast, matches mockups |
 | Database | PostgreSQL + Prisma | Relational data (robots, parts, users) |
-| Auth | Auth.js, GitHub provider only | Creators live on GitHub; import needs it |
+| Auth | Better Auth, GitHub provider only, Prisma adapter (`@better-auth/prisma-adapter`) | Creators live on GitHub; import needs it. Chosen over Auth.js on 2026-10-04: Auth.js is in security-only maintenance and v5 is still a beta |
 | GitHub API | Octokit, server-side token + user token | Repo tree, license, raw files |
 | 3D | three.js, `urdf-loader`, STLLoader, OrbitControls | URDF assembly + STL parts |
 | YAML / schema | `yaml` + Ajv (JSON Schema 2020-12) | robot.yaml validation |
@@ -24,12 +24,16 @@ Versions set up in Phase 0 (2026-10-04): Next.js 16.3, React 19.2, Tailwind 4.3
 Local Postgres 17 runs in Docker (`docker-compose.yml`, port 5433).
 
 ### Environment variables
-`DATABASE_URL`, `AUTH_SECRET`, `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET`,
+`DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GITHUB_CLIENT_ID`,
+`GITHUB_CLIENT_SECRET` (GitHub OAuth app for login),
 `GITHUB_TOKEN` (server token for public API calls), `LLM_PROVIDER`,
 `LLM_API_KEY`, `NEXT_PUBLIC_SITE_URL`.
 
 ## 2. Data model (Prisma, first version)
-- **User**: id, githubId, login, name, avatarUrl, createdAt.
+- **User**: Better Auth's `user` table (id, name, email, emailVerified, image,
+  createdAt, updatedAt) plus our fields githubId and login. Better Auth also needs
+  its `session`, `account` and `verification` tables: generate them with the
+  Better Auth CLI so they match the installed version, never by hand.
 - **Robot**: id, slug (unique), name, summary, category (enum), difficulty (enum),
   estimatedCostEur, handsOnHours, printHours?, tools (string[]),
   hardwareLicense, softwareLicense, commercialUse (YES | NO | UNKNOWN),
@@ -126,7 +130,8 @@ parts availability by checking supplier links periodically.
 ## 7. Security and privacy
 - Sanitize all rendered Markdown (no raw HTML from repos).
 - Rate-limit import and API routes. Cache GitHub responses.
-- Minimal personal data (GitHub profile only). EU hosting. Privacy page.
+- Minimal personal data (GitHub profile only). Better Auth's user table
+  requires an email: the privacy page must say we store it. EU hosting.
 - Takedown/contact page for creators who want changes.
 
 ## 8. Open decisions (ask before choosing)

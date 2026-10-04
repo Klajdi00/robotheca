@@ -64,7 +64,7 @@ Lighthouse accessibility ≥ 95.
 **Done when:** works on 3 seed robots with URDF and 2 without; no crash on bad files.
 
 ### Phase 5: GitHub login and import
-- Auth.js with GitHub. Import flow (see ARCHITECTURE.md): analyse repo, classify
+- Better Auth with GitHub and the Prisma adapter. Import flow (see ARCHITECTURE.md): analyse repo, classify
   files, read robot.yaml if present, otherwise LLM pre-fill, review form,
   hardware license required, publish, download the generated robot.yaml.
 **Done when:** import works end to end on 5 test repos; AI-guessed fields are

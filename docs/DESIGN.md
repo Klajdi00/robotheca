@@ -76,6 +76,9 @@ Wheeled #E3EEFF/#1A4FB5 · Drone #ECEFF3/#475263 · 3D printable #EEE6FF/#5B35B0
 - **Empty states:** dashed border box, one sentence explaining, one action.
 
 ## Pages (see mockups)
+- **Navigation:** the menu only links to pages that exist (Explore, Import from
+  GitHub, Docs, each added when its page is built). Never link to a 404.
+  Components, AI models and Community from the home mockup wait for their pages.
 - `home.html`: dark hero (nav, eyebrow, H1, subtitle, search, type chips,
   "every robot includes" row, robot image with handwritten note and featured
   card) → light body (featured robots grid, browse by category, how it works,
