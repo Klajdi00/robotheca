@@ -10,7 +10,7 @@
 | GitHub API | Octokit, server-side token + user token | Repo tree, license, raw files |
 | 3D | three.js, `urdf-loader`, STLLoader, OrbitControls | URDF assembly + STL parts |
 | YAML / schema | `yaml` + Ajv (JSON Schema 2020-12) | robot.yaml validation |
-| LLM (import pre-fill) | Provider-agnostic interface; env `LLM_PROVIDER` | Start with one provider, switchable |
+| LLM (import pre-fill) | Provider-agnostic interface; Mistral first (decided 2026-10-04), env `LLM_PROVIDER=mistral` | One provider to start, switchable without touching the import code |
 | i18n | next-intl (en default, fr, zh) | Interface translations |
 | Tests | Vitest (unit), Playwright (e2e) | |
 | Hosting | Vercel or an EU host; Postgres in an EU region | European, GDPR-friendly |
@@ -43,7 +43,10 @@ Local Postgres 17 runs in Docker (`docker-compose.yml`, port 5433).
   sourceRepo (URL), sourceOwner? (GitHub login of the repository owner, shown as
   "created by @owner"), sourceRef (commit SHA), files (JSON: urdf, parts3d, cad,
   electronics, bom, docs, simulation, images), software (JSON), aiModels (JSON),
-  specs (JSON), partLinks (JSON), testedOnHardware (bool), lastTestedAt?,
+  specs (JSON), partLinks (JSON, robot.yaml part_links), robothecaPartLinks?
+  (JSON { links, evidence }: links added by Robotheca, not by the creator,
+  only where the match is certain; database only; the creator's win),
+  testedOnHardware (bool), lastTestedAt?,
   buildability (JSON: total + breakdown + hints), status (DRAFT | PUBLISHED),
   robotYaml (text, the source of truth), ownerId? (null until the creator
   claims the robot), createdAt, updatedAt.
@@ -137,8 +140,9 @@ Never clone or execute repository code. Fetch raw files via
   from the model's centre), hide part, reset, full screen. A keyboard-usable
   parts list mirrors clicking in the canvas.
 - **Click a part:** raycast → link name → card with its mesh file(s) on
-  GitHub; if `part_links` in robot.yaml maps it to a BOM line, show model,
-  quantity, price and supplier.
+  GitHub; if a part_link maps the link or one of its meshes to a BOM line,
+  show that line (name, quantity in the list, price, supplier). Links added
+  by Robotheca say so: "Linked by Robotheca, not by the creator."
 - Errors (bad URDF, missing meshes, no WebGL, failed download): a clear
   message and the link to the originals, never a crash.
 - **Storage:** Postgres for the MVP. Move previews to object storage when
@@ -252,5 +256,4 @@ their BOM as Markdown tables, often with one price and buy link per region.
 ## 8. Open decisions (ask before choosing)
 - License of the Robotheca platform code (AGPL-3.0 vs MIT) and of the robot.yaml
   spec (suggested: spec text CC-BY-4.0, schema Apache-2.0, to encourage adoption).
-- Which LLM provider for import pre-fill.
 - Hosting provider and EU region.

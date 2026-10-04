@@ -44,6 +44,5 @@ for tests.
 - Put open questions in `docs/OPEN_QUESTIONS.md` instead of guessing.
 
 ## Current phase
-Phases 0–3 done (2026-10-04, CI green; Lighthouse ≥ targets on mobile and
-desktop). Phase 4 — 3D viewer (option B, stored previews, with A as the
-fallback): built 2026-10-04, awaiting review. (Update this line as phases are completed.)
+Phases 0–4 done (2026-10-04, CI green; Lighthouse ≥ targets on mobile and
+desktop). Next: Phase 5 — GitHub login and import (plan to be approved first). (Update this line as phases are completed.)
