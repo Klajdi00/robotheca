@@ -5,6 +5,7 @@ import type { RepoSource } from "./load";
 // GITHUB_TOKEN is optional (raises the API rate limit).
 
 const TIMEOUT_MS = 30_000;
+/** Default download limit (BOM files, URDFs); meshes pass a larger one. */
 const MAX_DOWNLOAD = 2 * 1024 * 1024;
 
 function headers(): HeadersInit {
@@ -36,7 +37,7 @@ export const githubSource: RepoSource = {
     );
   },
 
-  async file(repo: GitHubRepo, sha: string, path: string) {
+  async file(repo: GitHubRepo, sha: string, path: string, maxBytes = MAX_DOWNLOAD) {
     const url = `https://raw.githubusercontent.com/${repo.owner}/${repo.repo}/${sha}/${encodePath(path)}`;
     const response = await fetch(url, {
       headers: { "User-Agent": "robotheca-seed" },
@@ -44,7 +45,7 @@ export const githubSource: RepoSource = {
     });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const bytes = new Uint8Array(await response.arrayBuffer());
-    if (bytes.byteLength > MAX_DOWNLOAD) throw new Error("file too large");
+    if (bytes.byteLength > maxBytes) throw new Error("file too large");
     return bytes;
   },
 };

@@ -180,6 +180,10 @@ model Robot {
   /// Null until the creator claims the robot ("This is my robot", Phase 7).
   ownerId               String?
   owner                 User?           @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  /// The creator asked us not to store a 3D preview: the viewer uses the
+  /// original files from GitHub. Database only.
+  previewOptOut         Boolean         @default(false)
+  model                 RobotModel?
   bomItems              BomItem[]
   buildSteps            BuildStep[]
   stars                 Star[]
@@ -266,4 +270,33 @@ model ImportJob {
   updatedAt     DateTime     @updatedAt
 
   @@index([userId])
+}
+
+enum ModelKind {
+  URDF
+  PARTS
+}
+
+/// What the 3D viewer shows (docs/ARCHITECTURE.md §4). Rebuilt at seed/import.
+model RobotModel {
+  robotId          String    @id
+  robot            Robot     @relation(fields: [robotId], references: [id], onDelete: Cascade)
+  kind             ModelKind
+  urdfPath         String?
+  /// Original files the viewer uses (URDF first, then meshes): [{ path, size, ref? }]
+  files            Json
+  originalBytes    Int
+  /// Folder linked as "View the original files from GitHub".
+  originalsPath    String
+  /// URDF mesh references not found in the repository.
+  missing          String[]
+  /// Converted preview (glTF binary, meshopt). Never the creator's source files.
+  previewGlb       Bytes?
+  previewBytes     Int?
+  previewTriangles Int?
+  converterVersion String?
+  convertedAt      DateTime?
+  /// Why there is no preview: license, opt-out, too large, conversion error.
+  previewNote      String?
+  updatedAt        DateTime  @updatedAt
 }

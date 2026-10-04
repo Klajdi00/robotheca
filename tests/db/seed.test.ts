@@ -1,6 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createPrismaClient } from "@/lib/prisma-client";
+import { parseGitHubRepo } from "@/lib/robots/from-yaml";
 import { checkSeed, type RepoSource, writeSeed } from "../../scripts/seed/load";
+import { buildSeedModel, type SeedModel } from "../../scripts/seed/model";
+import { OPT_OUT_NOTE, setPreviewOptOut } from "../../scripts/seed/opt-out";
+import { cubeStl } from "../fixtures/stl";
 import { TEST_DATABASE_URL } from "./setup";
 
 const prisma = createPrismaClient(TEST_DATABASE_URL);
@@ -191,5 +195,126 @@ closed_parts:
     });
     expect(robot.commercialUse).toBe("UNKNOWN");
     expect(robot.commercialUseNote).toBe(override.note);
+  });
+});
+
+describe("3D model and stored preview", () => {
+  const SLUG3D = "db-test-arm-3d";
+  const urdf = `<?xml version="1.0"?>
+<robot name="arm">
+  <link name="base"><visual><geometry><mesh filename="meshes/base.stl"/></geometry></visual></link>
+  <link name="arm"><visual><geometry><mesh filename="meshes/arm.stl"/></geometry></visual></link>
+  <joint name="j" type="revolute"><parent link="base"/><child link="arm"/><origin xyz="0 0 0.1"/></joint>
+</robot>`;
+  const stl = cubeStl(0.05);
+  const repo3d: RepoSource = {
+    async tree() {
+      return new Map([
+        ["robot/arm.urdf", urdf.length],
+        ["robot/meshes/base.stl", stl.byteLength],
+        ["robot/meshes/arm.stl", stl.byteLength],
+      ]);
+    },
+    async file(_repo, _sha, path) {
+      return path.endsWith(".urdf") ? new TextEncoder().encode(urdf) : stl;
+    },
+  };
+  const armYaml = (hardware: string) => `format_version: "0.1"
+name: DB Test Arm 3D
+summary: A test arm with a URDF.
+category: arm
+difficulty: beginner
+license: { hardware: ${hardware}, software: MIT }
+source: { repository: "https://github.com/test-owner/arm3d", ref: "${SHA}" }
+files: { urdf: robot/arm.urdf }
+`;
+
+  async function seed(hardware: string) {
+    const check = await checkSeed(
+      "arm3d.robot.yaml",
+      armYaml(hardware),
+      repo3d,
+    );
+    expect(check.model && "plan" in check.model).toBe(true);
+    const existing = await prisma.robot.findUnique({
+      where: { slug: SLUG3D },
+      select: { previewOptOut: true },
+    });
+    const model = await buildSeedModel({
+      model: check.model as Extract<SeedModel, { plan: unknown }>,
+      robot: check.robot!,
+      github: parseGitHubRepo("https://github.com/test-owner/arm3d")!,
+      sha: SHA,
+      source: repo3d,
+      commercialUse: check.record!.robot.commercialUse,
+      previewOptOut: existing?.previewOptOut ?? false,
+    });
+    await writeSeed(prisma, check, model);
+    return prisma.robot.findUniqueOrThrow({
+      where: { slug: SLUG3D },
+      include: { model: true },
+    });
+  }
+
+  beforeAll(() => prisma.robot.deleteMany({ where: { slug: SLUG3D } }));
+  afterAll(() => prisma.robot.deleteMany({ where: { slug: SLUG3D } }));
+
+  it("stores the original file list and the converted preview", async () => {
+    const robot = await seed("CERN-OHL-P-2.0");
+    expect(robot.model).toMatchObject({
+      kind: "URDF",
+      urdfPath: "robot/arm.urdf",
+      originalsPath: "robot",
+      missing: [],
+      converterVersion: "1",
+      previewNote: null,
+    });
+    expect(
+      (robot.model!.files as Array<{ path: string }>).map((f) => f.path),
+    ).toEqual([
+      "robot/arm.urdf",
+      "robot/meshes/base.stl",
+      "robot/meshes/arm.stl",
+    ]);
+    expect(robot.model!.previewGlb!.byteLength).toBe(robot.model!.previewBytes);
+    // Two files of 12 triangles each.
+    expect(robot.model!.previewTriangles).toBe(24);
+  });
+
+  it("an opt-out deletes the preview and survives the next seed", async () => {
+    expect(await setPreviewOptOut(prisma, SLUG3D, true)).toEqual({
+      name: "DB Test Arm 3D",
+    });
+    let robot = await prisma.robot.findUniqueOrThrow({
+      where: { slug: SLUG3D },
+      include: { model: true },
+    });
+    expect(robot.previewOptOut).toBe(true);
+    expect(robot.model).toMatchObject({
+      previewGlb: null,
+      previewBytes: null,
+      previewNote: OPT_OUT_NOTE,
+    });
+    // The original file list stays: the viewer uses it.
+    expect(robot.model!.originalBytes).toBeGreaterThan(0);
+
+    robot = await seed("CERN-OHL-P-2.0");
+    expect(robot.previewOptOut).toBe(true);
+    expect(robot.model?.previewGlb).toBeNull();
+
+    await setPreviewOptOut(prisma, SLUG3D, false);
+    robot = await seed("CERN-OHL-P-2.0");
+    expect(robot.model?.previewGlb).not.toBeNull();
+    expect(await setPreviewOptOut(prisma, "no-such-robot", true)).toBeNull();
+  });
+
+  it("stores no preview when commercial use is not allowed", async () => {
+    const robot = await seed("CC-BY-NC-SA-4.0");
+    expect(robot.commercialUse).toBe("NO");
+    expect(robot.model).toMatchObject({
+      previewGlb: null,
+      previewNote:
+        "Commercial use is not confirmed for this robot, so no preview is stored.",
+    });
   });
 });

@@ -6,7 +6,9 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import "dotenv/config";
+import { parseGitHubRepo } from "../src/lib/robots/from-yaml";
 import { githubSource } from "./seed/github";
+import { buildSeedModel, type ModelRecord } from "./seed/model";
 import {
   checkSeed,
   type SeedCheck,
@@ -42,6 +44,7 @@ function printTable(checks: SeedCheck[]) {
     ["urdf", "URDF"],
     ["bom", "BOM"],
     ["image", "Image"],
+    ["model", "3D"],
     ["status", "Status"],
   ];
   console.log(`| ${columns.map(([, title]) => title).join(" | ")} |`);
@@ -51,6 +54,34 @@ function printTable(checks: SeedCheck[]) {
       `| ${columns.map(([key]) => row[key].replace(/\|/g, "\\|")).join(" | ")} |`,
     );
   }
+}
+
+/** Build the 3D model record for a checked seed (preview when allowed). */
+async function seedModel(
+  prisma: import("../src/generated/prisma/client").PrismaClient,
+  check: SeedCheck,
+): Promise<ModelRecord | null> {
+  if (!check.model || "error" in check.model || !check.robot || !check.record)
+    return null;
+  const existing = await prisma.robot.findUnique({
+    where: { slug: check.record.robot.slug },
+    select: { previewOptOut: true, commercialUseOverride: true },
+  });
+  const github = parseGitHubRepo(check.robot.source.repository)!;
+  return buildSeedModel({
+    model: check.model,
+    robot: check.robot,
+    github,
+    sha: check.record.robot.sourceRef,
+    source: githubSource,
+    // Same rule as writeSeed: the seed option, else an override already in
+    // the database, else the licenses.
+    commercialUse:
+      check.override?.value ??
+      existing?.commercialUseOverride ??
+      check.record.robot.commercialUse,
+    previewOptOut: existing?.previewOptOut ?? false,
+  });
 }
 
 async function main() {
@@ -81,8 +112,14 @@ async function main() {
   const { prisma } = await import("../src/lib/prisma-client");
   try {
     for (const check of ready) {
-      const saved = await writeSeed(prisma, check);
-      console.log(`Loaded ${saved.slug}`);
+      const model = await seedModel(prisma, check);
+      const saved = await writeSeed(prisma, check, model);
+      const preview = model?.preview
+        ? `3D preview ${(model.preview.glb.byteLength / 1e6).toFixed(2)} MB`
+        : model
+          ? `3D from original files (${model.previewNote})`
+          : "no 3D model";
+      console.log(`Loaded ${saved.slug}: ${preview}`);
     }
   } finally {
     await prisma.$disconnect();

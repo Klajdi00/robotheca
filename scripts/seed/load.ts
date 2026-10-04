@@ -11,6 +11,7 @@ import {
   type CommercialUse,
 } from "../../src/lib/licenses";
 import { parseRobotYaml, type RobotYaml } from "../../src/lib/robot-yaml";
+import { type ModelRecord, modelData, planSeedModel, previewRefusal, type SeedModel } from "./model";
 import {
   type BuildStepRecord,
   COMMIT_SHA,
@@ -28,7 +29,12 @@ export interface RepoSource {
   /** Every file at a commit, with its size in bytes. */
   tree(repo: GitHubRepo, sha: string): Promise<Map<string, number>>;
   /** Raw bytes of one file at a commit. */
-  file(repo: GitHubRepo, sha: string, path: string): Promise<Uint8Array>;
+  file(
+    repo: GitHubRepo,
+    sha: string,
+    path: string,
+    maxBytes?: number,
+  ): Promise<Uint8Array>;
 }
 
 export interface SeedOptions {
@@ -57,6 +63,8 @@ export interface SeedCheck {
   image?: { path: string; sizeKb: number };
   bom: BomOutcome;
   override?: SeedOptions["commercialUse"];
+  /** 3D model plan (or why the URDF could not be read). */
+  model?: SeedModel;
 }
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -144,6 +152,9 @@ export async function checkSeed(
   // The parts list never blocks a robot: unreadable means an empty list.
   if (files.bom) check.bom = await readBom(github, sha, files.bom, tree, source, options);
 
+  // A 3D model that cannot be read never blocks a robot: no viewer instead.
+  check.model = await planSeedModel(robot, github, sha, tree, source);
+
   check.record = recordFromRobotYaml(robot, yamlText, sha);
   check.ok = check.problems.length === 0;
   return check;
@@ -184,7 +195,11 @@ async function readBom(
  * steps. A commercial-use override from the seed options is stored; without
  * one, an override already in the database is kept.
  */
-export async function writeSeed(prisma: PrismaClient, check: SeedCheck) {
+export async function writeSeed(
+  prisma: PrismaClient,
+  check: SeedCheck,
+  model?: ModelRecord | null,
+) {
   if (!check.ok || !check.record) throw new Error(`${check.file} is not loadable`);
   const { robot, buildSteps } = check.record;
   const lines = check.bom.status === "read" ? check.bom.lines : [];
@@ -233,6 +248,16 @@ export async function writeSeed(prisma: PrismaClient, check: SeedCheck) {
         data: buildSteps.map((step) => ({ robotId: saved.id, ...step })),
       });
     }
+    if (model) {
+      const data = modelData(model);
+      await tx.robotModel.upsert({
+        where: { robotId: saved.id },
+        create: { robotId: saved.id, ...data },
+        update: data,
+      });
+    } else if (model === null) {
+      await tx.robotModel.deleteMany({ where: { robotId: saved.id } });
+    }
     return saved;
   });
 }
@@ -260,6 +285,21 @@ export function summaryRow(check: SeedCheck) {
     urdf: check.hasUrdf ? "yes" : "no",
     bom,
     image: check.image ? `yes (${check.image.sizeKb} KB)` : "no",
+    model: modelSummary(check, licenses?.commercialUse),
     status: check.ok ? "ready" : `NOT LOADABLE: ${check.problems.join("; ")}`,
   };
+}
+
+function modelSummary(check: SeedCheck, licenseUse?: CommercialUse): string {
+  const model = check.model;
+  if (!model) return "none";
+  if ("error" in model) return `none: ${model.error}`;
+  const { plan } = model;
+  const size = `${(plan.originalBytes / 1e6).toFixed(1)} MB`;
+  const what = plan.kind === "URDF" ? `URDF, ${plan.files.length - 1} meshes` : `${plan.files.length} parts`;
+  const missing = plan.missing.length ? `, ${plan.missing.length} missing` : "";
+  const use = check.override?.value ?? licenseUse ?? "UNKNOWN";
+  // Opt-outs live in the database: the real run checks them.
+  const refusal = previewRefusal(use, false);
+  return `${what} (${size}${missing}); ${refusal ? "original files" : "preview"}`;
 }

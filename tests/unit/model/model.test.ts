@@ -1,0 +1,289 @@
+import { type Node, NodeIO } from "@gltf-transform/core";
+import {
+  EXTMeshoptCompression,
+  KHRMeshQuantization,
+} from "@gltf-transform/extensions";
+import { MeshoptDecoder } from "meshoptimizer";
+import { describe, expect, it } from "vitest";
+import {
+  buildPreviewGlb,
+  parseStl,
+  parseUrdf,
+  planPartsModel,
+  planUrdfModel,
+  previewAllowed,
+  resolveMeshRef,
+  rpyToQuaternion,
+  StlError,
+  UrdfError,
+} from "@/lib/model";
+import { cubeStl } from "../../fixtures/stl";
+
+const URDF = `<?xml version="1.0"?>
+<robot name="test_arm">
+  <material name="blue"><color rgba="0 0 1 1"/></material>
+  <link name="base">
+    <visual>
+      <origin xyz="0 0 0.1" rpy="0 0 0"/>
+      <geometry><mesh filename="meshes/base.stl" scale="0.001 0.001 0.001"/></geometry>
+      <material name="blue"/>
+    </visual>
+    <collision><geometry><mesh filename="meshes/base_collision.stl"/></geometry></collision>
+  </link>
+  <link name="arm">
+    <visual>
+      <geometry><mesh filename="package://test_arm/meshes/arm.stl"/></geometry>
+    </visual>
+    <visual><geometry><box size="1 1 1"/></geometry></visual>
+  </link>
+  <joint name="shoulder" type="revolute">
+    <parent link="base"/><child link="arm"/>
+    <origin xyz="0 0 0.2" rpy="0 0 1.5707963"/>
+  </joint>
+</robot>`;
+
+const tree = new Map([
+  ["description/test.urdf", URDF.length],
+  ["description/meshes/base.stl", 684],
+  ["description/meshes/arm.stl", 684],
+  ["description/meshes/base_collision.stl", 684],
+  ["stl/a.stl", 1000],
+  ["stl/sub/b.STL", 2000],
+  ["stl/readme.md", 10],
+]);
+
+describe("URDF", () => {
+  it("reads links, visual meshes, colours and joints", () => {
+    const urdf = parseUrdf(URDF);
+    expect(urdf.name).toBe("test_arm");
+    expect(urdf.root).toBe("base");
+    expect(
+      urdf.links.map((l) => [l.name, l.visuals.map((v) => v.meshRef)]),
+    ).toEqual([
+      ["base", ["meshes/base.stl"]],
+      ["arm", ["package://test_arm/meshes/arm.stl"]],
+    ]);
+    expect(urdf.links[0].visuals[0]).toMatchObject({
+      scale: [0.001, 0.001, 0.001],
+      origin: { xyz: [0, 0, 0.1], rpy: [0, 0, 0] },
+      color: [0, 0, 1, 1],
+    });
+    expect(urdf.joints[0]).toMatchObject({
+      name: "shoulder",
+      parent: "base",
+      child: "arm",
+    });
+  });
+
+  it.each([
+    ["not XML", "<robot><link"],
+    ["no robot", "<model/>"],
+    ["no links", "<robot name='x'/>"],
+    ["two roots", "<robot><link name='a'/><link name='b'/></robot>"],
+    [
+      "joint to a missing link",
+      "<robot><link name='a'/><joint name='j'><parent link='a'/><child link='zz'/></joint></robot>",
+    ],
+  ])("rejects %s", (_, xml) => {
+    expect(() => parseUrdf(xml)).toThrow(UrdfError);
+  });
+
+  it("does not expand XML entities", () => {
+    const xml = `<?xml version="1.0"?><!DOCTYPE r [<!ENTITY big "AAAAAAAAAA">]><robot name="&big;"><link name="a"/></robot>`;
+    let name = "";
+    try {
+      name = parseUrdf(xml).name;
+    } catch (e) {
+      expect(e).toBeInstanceOf(UrdfError);
+    }
+    expect(name).not.toContain("AAAAAAAAAA");
+  });
+});
+
+describe("mesh paths", () => {
+  const files = [...tree.keys()];
+  it("resolves relative and package:// references inside the repository", () => {
+    expect(
+      resolveMeshRef("meshes/base.stl", "description/test.urdf", files),
+    ).toBe("description/meshes/base.stl");
+    expect(
+      resolveMeshRef(
+        "package://test_arm/meshes/arm.stl",
+        "description/test.urdf",
+        files,
+      ),
+    ).toBe("description/meshes/arm.stl");
+  });
+
+  it.each([
+    "../../etc/passwd",
+    "https://evil.example/arm.stl",
+    "file:///etc/passwd",
+    "/description/meshes/base.stl",
+    "meshes/nope.stl",
+    "package://x/../../secret.stl",
+  ])("refuses %s", (ref) => {
+    expect(resolveMeshRef(ref, "description/test.urdf", files)).toBeNull();
+  });
+
+  it("picks the package:// match closest to the URDF", () => {
+    const two = [
+      "a/robot/urdf/r.urdf",
+      "a/robot/meshes/x.stl",
+      "b/other/meshes/x.stl",
+    ];
+    expect(
+      resolveMeshRef("package://p/meshes/x.stl", "a/robot/urdf/r.urdf", two),
+    ).toBe("a/robot/meshes/x.stl");
+  });
+});
+
+describe("STL", () => {
+  it("reads binary and ASCII files", () => {
+    expect(parseStl(cubeStl()).length).toBe(12 * 9);
+    const ascii = new TextEncoder().encode(
+      "solid t\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 0 1 0\nendloop\nendfacet\nendsolid t\n",
+    );
+    expect([...parseStl(ascii)]).toEqual([0, 0, 0, 1, 0, 0, 0, 1, 0]);
+  });
+
+  it("rejects anything else", () => {
+    expect(() => parseStl(new TextEncoder().encode("hello"))).toThrow(StlError);
+    expect(() =>
+      parseStl(new TextEncoder().encode("solid x\nvertex 1 2\n")),
+    ).toThrow(StlError);
+  });
+});
+
+describe("plans and eligibility", () => {
+  it("lists the URDF and its visual meshes, not collision meshes", () => {
+    const plan = planUrdfModel("description/test.urdf", parseUrdf(URDF), tree);
+    expect(plan.files.map((f) => f.path)).toEqual([
+      "description/test.urdf",
+      "description/meshes/base.stl",
+      "description/meshes/arm.stl",
+    ]);
+    expect(plan.originalBytes).toBe(URDF.length + 684 * 2);
+    expect(plan.originalsPath).toBe("description");
+    expect(plan.missing).toEqual([]);
+  });
+
+  it("reports meshes that are not in the repository", () => {
+    const small = new Map([...tree].filter(([p]) => !p.endsWith("arm.stl")));
+    expect(
+      planUrdfModel("description/test.urdf", parseUrdf(URDF), small).missing,
+    ).toEqual(["package://test_arm/meshes/arm.stl"]);
+  });
+
+  it("lists printable parts for robots without URDF", () => {
+    expect(planPartsModel("stl/", tree)?.files.map((f) => f.path)).toEqual([
+      "stl/a.stl",
+      "stl/sub/b.STL",
+    ]);
+    expect(planPartsModel("cad/", tree)).toBeNull();
+  });
+
+  it("a preview needs commercial use allowed and no opt-out", () => {
+    expect(previewAllowed({ commercialUse: "YES", previewOptOut: false })).toBe(
+      true,
+    );
+    expect(previewAllowed({ commercialUse: "YES", previewOptOut: true })).toBe(
+      false,
+    );
+    expect(
+      previewAllowed({ commercialUse: "UNKNOWN", previewOptOut: false }),
+    ).toBe(false);
+    expect(previewAllowed({ commercialUse: "NO", previewOptOut: false })).toBe(
+      false,
+    );
+  });
+});
+
+describe("preview", () => {
+  it("rpy follows URDF conventions (yaw 90° about Z)", () => {
+    const q = rpyToQuaternion([0, 0, Math.PI / 2]);
+    expect(q.map((n) => +n.toFixed(4))).toEqual([0, 0, 0.7071, 0.7071]);
+  });
+
+  it("builds a compressed glTF with one node per link and the license notice", async () => {
+    const urdf = parseUrdf(URDF);
+    const meshes = new Map([
+      [
+        "meshes/base.stl",
+        {
+          path: "description/meshes/base.stl",
+          positions: parseStl(cubeStl(100)),
+        },
+      ],
+      [
+        "package://test_arm/meshes/arm.stl",
+        {
+          path: "description/meshes/arm.stl",
+          positions: parseStl(cubeStl(0.05)),
+        },
+      ],
+    ]);
+    const { glb, triangles } = await buildPreviewGlb(
+      { kind: "urdf", urdf, meshes },
+      {
+        repository: "https://github.com/test/arm",
+        commit: "a".repeat(40),
+        license: "Apache-2.0",
+      },
+    );
+    expect(triangles).toBe(24);
+    expect(glb.byteLength).toBeLessThan(10_000);
+
+    await MeshoptDecoder.ready;
+    const io = new NodeIO()
+      .registerExtensions([EXTMeshoptCompression, KHRMeshQuantization])
+      .registerDependencies({ "meshopt.decoder": MeshoptDecoder });
+    const doc = await io.readBinary(glb);
+    expect(doc.getRoot().getAsset().copyright).toContain("Apache-2.0");
+    expect(doc.getRoot().getAsset().copyright).toContain(
+      "https://github.com/test/arm",
+    );
+
+    const links = doc
+      .getRoot()
+      .listNodes()
+      .filter((n: Node) => n.getExtras().link)
+      .map((n: Node) => n.getExtras().link);
+    expect(links.sort()).toEqual(["arm", "base"]);
+    // The arm hangs under the base link, placed by the joint origin.
+    const arm = doc
+      .getRoot()
+      .listNodes()
+      .find((n: Node) => n.getExtras().link === "arm")!;
+    expect(arm.getParentNode()?.getExtras().link).toBe("base");
+    expect(arm.getTranslation().map((n) => +n.toFixed(3))).toEqual([0, 0, 0.2]);
+  });
+
+  it("builds a parts preview with one node per file", async () => {
+    const { glb } = await buildPreviewGlb(
+      {
+        kind: "parts",
+        parts: [
+          { path: "stl/a.stl", positions: parseStl(cubeStl()) },
+          { path: "stl/b.stl", positions: parseStl(cubeStl(2)) },
+        ],
+      },
+      {
+        repository: "https://github.com/test/parts",
+        commit: "b".repeat(40),
+        license: "MIT",
+      },
+    );
+    await MeshoptDecoder.ready;
+    const io = new NodeIO()
+      .registerExtensions([EXTMeshoptCompression, KHRMeshQuantization])
+      .registerDependencies({ "meshopt.decoder": MeshoptDecoder });
+    const doc = await io.readBinary(glb);
+    const parts = doc
+      .getRoot()
+      .listNodes()
+      .map((n: Node) => n.getExtras().part)
+      .filter(Boolean);
+    expect(parts).toEqual(["stl/a.stl", "stl/b.stl"]);
+  });
+});
