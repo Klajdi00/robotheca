@@ -63,7 +63,7 @@ Lighthouse accessibility ≥ 95, performance ≥ 90 and SEO ≥ 90.
 ### Phase 4: 3D viewer
 Rule: We never re-host creators' source files. We may store a 3D preview converted from them when the license allows modification and redistribution. Downloads always point to GitHub.
 - At seed/import time, when the license allows it (effective commercial use
-  YES, no override) and the creator has not opted out: convert the URDF (or
+  YES; an editor override counts) and the creator has not opted out: convert the URDF (or
   the printable parts) into one compressed glTF preview (meshopt) and store it.
   Otherwise the viewer loads the original files from GitHub (A), capped at 80 MB.
 - three.js viewer loaded only when the visitor clicks "View in 3D (size)".

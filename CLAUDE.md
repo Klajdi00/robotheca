@@ -45,4 +45,5 @@ for tests.
 
 ## Current phase
 Phases 0–3 done (2026-10-04, CI green; Lighthouse ≥ targets on mobile and
-desktop). Next: Phase 4 — 3D viewer (plan to be approved first). (Update this line as phases are completed.)
+desktop). Phase 4 — 3D viewer (option B, stored previews, with A as the
+fallback): built 2026-10-04, awaiting review. (Update this line as phases are completed.)

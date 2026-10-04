@@ -112,21 +112,27 @@ Never clone or execute repository code. Fetch raw files via
   URDF), then welded, quantized (14-bit) and compressed with meshoptimizer.
   Measured on the 7 seeds: 0.1–1.6 MB per robot instead of 4–61 MB of STL.
   Stored in `RobotModel.previewGlb`, served at
-  `/robots/<slug>/preview.glb?v=<commit>` with a one-year immutable cache.
+  `/robots/<slug>/preview.glb?v=<commit>-<converter version>` with a
+  one-year immutable cache.
 - **When a preview is allowed:** the license allows modification and
   redistribution, read as effective commercial use YES (Robotheca is a
-  business: non-commercial, no-derivatives, unknown or overridden licenses get
-  no preview) and `Robot.previewOptOut` is false. A creator who asks gets the
+  business: non-commercial, no-derivatives and unknown licenses get no
+  preview, and an editor override to unknown, like reBot's, counts) and `Robot.previewOptOut` is false. A creator who asks gets the
   preview deleted (`npm run preview:opt-out -- <slug>`); the robot then uses
   the original files.
 - **Original files (A)**, the fallback: the viewer loads the URDF and its STL
   meshes from raw.githubusercontent.com at the pinned commit (list and sizes
   from `RobotModel.files`, never from paths read in the browser), capped at
-  80 MB per model.
+  80 MB per model. urdf-loader reads the URDF, but each mesh name is looked
+  up in that list; anything else it would fetch (textures) is blocked, and a
+  URDF declaring XML entities is refused.
 - Every preview shows its source, commit and license, and a link "View the
   original files from GitHub (size)". Downloads always point to GitHub.
 - The viewer (three.js, GLTFLoader with the meshopt decoder, urdf-loader for
-  A) is loaded only when the visitor clicks "View in 3D (size)".
+  A) is loaded only when the visitor clicks "View in 3D (size)". Code:
+  `src/components/robots/model-viewer/` (`panel.tsx` the page part,
+  `engine.ts` the three.js scene, `originals.ts` option A); the page data
+  comes from `src/lib/model/viewer.ts`.
 - Tools: rotate, pan, zoom (OrbitControls), exploded view (move each link away
   from the model's centre), hide part, reset, full screen. A keyboard-usable
   parts list mirrors clicking in the canvas.

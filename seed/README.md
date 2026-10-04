@@ -30,3 +30,11 @@ automatic choice would be wrong (for example, two arms that share parts).
 `commercialUse` (`{ value, note }`) is an editorial override stored in the
 database only, for example when a README asks to contact the creator for
 commercial use.
+
+3D models: while checking, the seed reads the URDF (or lists the printable
+parts in `files.parts_3d`) at the pinned commit and records the original files
+with their sizes. When loading, it converts them into a compressed glTF
+preview stored in the database, only when commercial use is allowed (an
+override counts) and the creator has not opted out
+(`npm run preview:opt-out -- <slug>`). Otherwise the viewer downloads the
+original files from GitHub. The creators' source files are never stored.
