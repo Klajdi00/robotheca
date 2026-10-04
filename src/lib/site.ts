@@ -3,10 +3,19 @@ export const siteName = "Robotheca";
 export const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3100";
 
-// Only pages that are part of the MVP (docs/PLAN.md). Components, AI models and
-// Community from the home mockup are not built yet, see docs/OPEN_QUESTIONS.md.
-export const mainNav = [
-  { href: "/explore", label: "Explore" },
-  { href: "/import", label: "Import from GitHub" },
-  { href: "/docs", label: "Docs" },
-] as const;
+// Menu decision (2026-10-04): only link to pages that exist, never to the 404.
+// Set `live: true` in the same change that builds the page.
+const navItems = [
+  { href: "/explore", label: "Explore", live: false }, // Phase 3
+  { href: "/import", label: "Import from GitHub", live: false }, // Phase 5
+  { href: "/docs", label: "Docs", live: false },
+];
+
+export const mainNav = navItems.filter((item) => item.live);
+
+export function isLive(href: string) {
+  return mainNav.some((item) => item.href === href);
+}
+
+// GitHub login (Better Auth) arrives in Phase 5.
+export const authLive = false;

@@ -1,5 +1,6 @@
 import { Section } from "@/components/layout/section";
 import { EmptyState } from "@/components/ui/empty-state";
+import { isLive } from "@/lib/site";
 
 // Phase 0 shell. The full home page (search, chips, featured robots,
 // categories) is built in Phase 3 from mockups/home.html.
@@ -25,10 +26,11 @@ export default function HomePage() {
           <EmptyState
             tone="light"
             message="No robots are published yet. The first real, buildable robots are on their way."
-            action={{
-              href: "/import",
-              label: "Publish your robot from GitHub",
-            }}
+            action={
+              isLive("/import")
+                ? { href: "/import", label: "Publish your robot from GitHub" }
+                : undefined
+            }
           />
         </div>
       </Section>

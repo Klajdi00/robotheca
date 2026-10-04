@@ -1,58 +1,70 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
-import { mainNav } from "@/lib/site";
+import { authLive, isLive, mainNav } from "@/lib/site";
 import { NavLink } from "./nav-link";
 
 export function SiteHeader() {
+  const searchLive = isLive("/explore");
+
   return (
     <header className="border-b border-border bg-bg text-text">
       <div className="mx-auto flex w-full max-w-page flex-wrap items-center gap-x-8 gap-y-1 px-4 py-3 sm:px-10">
         <Logo />
 
-        <nav
-          aria-label="Main"
-          className="order-3 flex w-full flex-wrap gap-x-7 gap-y-1 lg:order-2 lg:w-auto lg:flex-1"
-        >
-          {mainNav.map((item) => (
-            <NavLink key={item.href} href={item.href} label={item.label} />
-          ))}
-        </nav>
+        {mainNav.length > 0 && (
+          <nav
+            aria-label="Main"
+            className="order-3 flex w-full flex-wrap gap-x-7 gap-y-1 lg:order-2 lg:w-auto lg:flex-1"
+          >
+            {mainNav.map((item) => (
+              <NavLink key={item.href} href={item.href} label={item.label} />
+            ))}
+          </nav>
+        )}
 
-        <div className="order-2 ml-auto flex items-center gap-2 lg:order-3">
-          <Link
-            href="/explore"
-            aria-label="Search robots"
-            className="inline-flex size-11 items-center justify-center rounded-button text-text hover:bg-panel"
-          >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <circle cx="11" cy="11" r="7" />
-              <path d="M21 21l-5-5" />
-            </svg>
-          </Link>
-          {/* GitHub is the only sign-in method, so both links lead to /login. */}
-          <Link
-            href="/login"
-            className="hidden h-11 items-center px-3.5 text-[15px] font-semibold text-text hover:text-link-hover sm:inline-flex"
-          >
-            Log in
-          </Link>
-          <Link
-            href="/login"
-            className="inline-flex h-11 items-center rounded-button bg-accent px-5 text-[15px] font-bold text-white hover:brightness-110"
-          >
-            <span className="sm:hidden">Log in</span>
-            <span className="hidden sm:inline">Sign up</span>
-          </Link>
-        </div>
+        {(searchLive || authLive) && (
+          <div className="order-2 ml-auto flex items-center gap-2 lg:order-3">
+            {searchLive && (
+              <Link
+                href="/explore"
+                aria-label="Search robots"
+                className="inline-flex size-11 items-center justify-center rounded-button text-text hover:bg-panel"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M21 21l-5-5" />
+                </svg>
+              </Link>
+            )}
+            {authLive && (
+              <>
+                {/* GitHub is the only sign-in method, so both links lead to /login. */}
+                <Link
+                  href="/login"
+                  className="hidden h-11 items-center px-3.5 text-[15px] font-semibold text-text hover:text-link-hover sm:inline-flex"
+                >
+                  Log in
+                </Link>
+                <Link
+                  href="/login"
+                  className="inline-flex h-11 items-center rounded-button bg-accent px-5 text-[15px] font-bold text-white hover:brightness-110"
+                >
+                  <span className="sm:hidden">Log in</span>
+                  <span className="hidden sm:inline">Sign up</span>
+                </Link>
+              </>
+            )}
+          </div>
+        )}
       </div>
     </header>
   );

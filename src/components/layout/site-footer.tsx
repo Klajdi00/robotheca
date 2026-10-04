@@ -16,20 +16,22 @@ export function SiteFooter() {
           </p>
         </div>
 
-        <nav aria-label="Footer">
-          <ul className="flex flex-wrap gap-x-7">
-            {mainNav.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="inline-flex min-h-11 items-center text-[15px] hover:text-text"
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        {mainNav.length > 0 && (
+          <nav aria-label="Footer">
+            <ul className="flex flex-wrap gap-x-7">
+              {mainNav.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className="inline-flex min-h-11 items-center text-[15px] hover:text-text"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
 
         <p className="w-full border-t border-border pt-6 text-[13px] text-muted">
           Robot designs, code and files belong to their creators and stay under

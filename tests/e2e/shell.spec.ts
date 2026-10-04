@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { mainNav } from "../../src/lib/site";
 
 test("home page shows the layout shell", async ({ page }) => {
   await page.goto("/");
@@ -6,15 +7,38 @@ test("home page shows the layout shell", async ({ page }) => {
   await expect(
     page.getByRole("link", { name: "Robotheca" }).first(),
   ).toBeVisible();
-  const nav = page.getByRole("navigation", { name: "Main" });
-  for (const label of ["Explore", "Import from GitHub", "Docs"]) {
-    await expect(nav.getByRole("link", { name: label })).toBeVisible();
-  }
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Discover. Build. Improve. Real robots.",
   );
   await expect(page.getByRole("contentinfo")).toBeVisible();
 });
+
+test("the menu lists only pages that exist", async ({ page }) => {
+  await page.goto("/");
+  const links = page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link");
+  await expect(links).toHaveCount(mainNav.length);
+});
+
+for (const start of ["/", "/this-page-does-not-exist"]) {
+  test(`no link on ${start} leads to a 404`, async ({ page, request }) => {
+    await page.goto(start);
+    const hrefs = await page.evaluate(() => [
+      ...new Set(
+        [...document.querySelectorAll<HTMLAnchorElement>("a[href]")]
+          .filter((a) => a.origin === location.origin)
+          .filter((a) => !a.getAttribute("href")?.startsWith("#"))
+          .map((a) => a.pathname),
+      ),
+    ]);
+    expect(hrefs.length).toBeGreaterThan(0);
+    for (const href of hrefs) {
+      const response = await request.get(href);
+      expect(response.status(), href).toBeLessThan(400);
+    }
+  });
+}
 
 test("no fake numbers: the robot list shows an empty state", async ({
   page,
