@@ -23,3 +23,10 @@ files:
   images: ["pictures/Follower_And_Leader_Arm.jpg"]
 software:
   framework: lerobot
+# Build guide: the README (parts, printing), its assembly video, and
+# LeRobot's Koch v1.1 page (the README's own LeRobot link is dead today).
+build_steps:
+  - { title: Get the parts for both arms, doc: README.md }
+  - { title: Print the parts, doc: README.md }
+  - { title: Assemble the two arms (video), url: "https://www.youtube.com/watch?v=8nQIg9BwwTk" }
+  - { title: Set up the motors and calibrate with LeRobot, url: "https://huggingface.co/docs/lerobot/koch" }

@@ -23,6 +23,7 @@ external_links:
     url: "https://docs.google.com/spreadsheets/d/1gq4iWWHEJVgAA_eemkTEsshXqrYlFxXAPwO515KpCJc/edit?usp=sharing"
     label: Parts spreadsheet (Google Sheets)
 build_steps:
+  - { title: Get the parts, url: "https://docs.google.com/spreadsheets/d/1gq4iWWHEJVgAA_eemkTEsshXqrYlFxXAPwO515KpCJc/edit?usp=sharing" }
   - { title: Print the parts, doc: docs/print_guide.md }
   - { title: Assemble the robot, doc: docs/assembly_guide.md }
   - { title: Train and run a walking policy, doc: docs/sim2real.md }

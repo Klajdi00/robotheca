@@ -1,5 +1,10 @@
 import { formatSpdx, parseSpdx } from "@/lib/licenses";
-import { CATEGORIES, DIFFICULTIES, type RobotYaml } from "@/lib/robot-yaml";
+import {
+  CATEGORIES,
+  DIFFICULTIES,
+  isSafeRepoPath,
+  type RobotYaml,
+} from "@/lib/robot-yaml";
 import type { Analysis } from "./analyse";
 import type { Draft } from "./draft";
 import type { ImportKind } from "./rights";
@@ -80,7 +85,15 @@ export function cardInputOf(draft: Draft): CardInput {
     bom: draft.files?.bom ?? "",
     image: draft.files?.images?.[0] ?? "",
     steps: (draft.build_steps ?? [])
-      .map((s) => (s.hours !== undefined ? `${s.title} | ${s.hours}` : s.title))
+      .map((s) => {
+        const link = s.doc ?? s.url ?? "";
+        const hours = s.hours !== undefined ? String(s.hours) : "";
+        // "Title | link" when there are no hours, unless the link starts
+        // with a digit (it would read as hours).
+        const parts =
+          hours || /^\d/.test(link) ? [s.title, hours, link] : [s.title, link];
+        return parts.join(" | ").replace(/( \| )+$/, "");
+      })
       .join("\n"),
     specs: Object.entries(draft.specs ?? {})
       .map(([k, v]) => `${k}: ${v}`)
@@ -220,19 +233,38 @@ export function applyCard(options: {
     .map((line) => line.trim())
     .filter(Boolean)
     .map((line) => {
-      const [title, hours] = line.split("|").map((p) => p.trim());
-      const h = hours ? number(hours) : null;
-      const old = before.build_steps?.find((s) => s.title === title);
+      // Title | hours | link, where hours and link are optional and the link
+      // is a file in the repository or a web page (docs site, video).
+      const parts = line.split("|").map((p) => p.trim());
+      const title = parts[0];
+      let hoursText = parts[1] ?? "";
+      let link = parts[2] ?? "";
+      if (!link && /^(https?:\/\/|[^\d\s])/i.test(hoursText)) {
+        link = hoursText;
+        hoursText = "";
+      }
+      const h = hoursText ? number(hoursText) : null;
+      const isUrl = /^https?:\/\//i.test(link);
+      const badLink = link
+        ? isUrl
+          ? !URL.canParse(link)
+          : !isSafeRepoPath(link)
+        : false;
       return {
         title,
         ...(typeof h === "number" ? { hours: h } : {}),
-        ...(old?.doc ? { doc: old.doc } : {}),
-        invalid: h === "invalid" || title.length > 80,
+        ...(link && !badLink ? (isUrl ? { url: link } : { doc: link }) : {}),
+        invalid:
+          !title ||
+          h === "invalid" ||
+          title.length > 80 ||
+          badLink ||
+          parts.length > 3,
       };
     });
   if (steps.length > 30 || steps.some((s) => s.invalid)) {
     errors.steps =
-      "One step per line, at most 30, written as: Title | hours (hours optional).";
+      "One step per line, at most 30, written as: Title | hours | link. Hours and link are optional; the link is a file in the repository (docs/assembly.md) or a web page (https://…).";
   }
   if (steps.length) draft.build_steps = steps.map(({ invalid: _i, ...s }) => s);
   else delete draft.build_steps;

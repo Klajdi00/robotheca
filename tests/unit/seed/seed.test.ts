@@ -31,6 +31,17 @@ describe("seed files (checked offline)", () => {
     expect(robots.length - withUrdf.length).toBeGreaterThanOrEqual(2);
   });
 
+  it("every seed has a build guide whose steps open the creator's instructions", () => {
+    for (const { file, result } of robots) {
+      if (!result.ok) continue;
+      const steps = result.robot.build_steps ?? [];
+      expect(steps.length, file).toBeGreaterThan(0);
+      for (const step of steps) {
+        expect(step.doc ?? step.url, `${file}: ${step.title}`).toBeTruthy();
+      }
+    }
+  });
+
   it("seed-options.json only names existing seed files, with valid options", () => {
     const options = JSON.parse(readFileSync(path.join(seedDir, "seed-options.json"), "utf8"));
     for (const [file, option] of Object.entries<Record<string, unknown>>(options)) {

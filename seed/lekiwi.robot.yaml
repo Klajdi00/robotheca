@@ -28,5 +28,6 @@ build_steps:
   - { title: Get the parts, doc: BOM.md }
   - { title: Print the parts, doc: 3DPrinting.md }
   - { title: Assemble the robot, hours: 2, doc: Assembly.md }
+  - { title: Set up the software and calibrate with LeRobot, url: "https://huggingface.co/docs/lerobot/lekiwi" }
 tested:
   on_hardware: true

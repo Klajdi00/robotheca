@@ -255,7 +255,10 @@ model BuildStep {
   position Int
   title    String
   hours    Float?
+  /// robot.yaml build_steps[].doc: instructions in the repository.
   docPath  String?
+  /// robot.yaml build_steps[].url: instructions outside it (docs site, video).
+  url      String?
 
   @@unique([robotId, position])
 }

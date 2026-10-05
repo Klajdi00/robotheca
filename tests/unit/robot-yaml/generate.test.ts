@@ -62,6 +62,7 @@ const tricky: RobotYaml = {
   build_steps: [
     { title: "Print", hours: 10, doc: "docs/01.md" },
     { title: "Assemble: carefully" },
+    { title: "Calibrate", url: "https://example.com/docs/calibrate#step-2" },
   ],
   part_links: { shoulder_link: 1, "link with spaces": 2 },
   tested: { on_hardware: false, date: "2026-02-28" },

@@ -414,6 +414,28 @@ describe("safety rules for untrusted files", () => {
     );
   });
 
+  it("a step links to its instructions in the repository or on the web, not both", () => {
+    const ok = parseRobotYaml(
+      minimal +
+        "build_steps:\n  - title: Print\n    doc: docs/print.md\n  - title: Assemble\n    url: https://example.com/assembly\n",
+    );
+    expect(ok.ok && ok.robot.build_steps?.[1].url).toBe(
+      "https://example.com/assembly",
+    );
+    expectError(
+      minimal +
+        "build_steps:\n  - title: Watch\n    url: javascript:alert(1)\n",
+      "unsafe_url",
+      "build_steps[0].url",
+    );
+    expectError(
+      minimal +
+        "build_steps:\n  - title: Both\n    doc: docs/a.md\n    url: https://example.com/a\n",
+      "conflicting_fields",
+      "build_steps[0]",
+    );
+  });
+
   it.each([
     "stl/",
     "./docs/01-print.md",

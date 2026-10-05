@@ -91,7 +91,18 @@
         "properties": {
           "title": { "type": "string" },
           "hours": { "type": "number", "minimum": 0 },
-          "doc": { "$ref": "#/$defs/repoPath" }
+          "doc": {
+            "description": "The step's instructions: a file in the repository.",
+            "$ref": "#/$defs/repoPath"
+          },
+          "url": {
+            "description": "The step's instructions when they are outside the repository (a docs site, a video). Give doc or url, not both.",
+            "$ref": "#/$defs/webUrl"
+          }
+        },
+        "not": {
+          "properties": { "doc": true, "url": true },
+          "required": ["doc", "url"]
         }
       }
     },

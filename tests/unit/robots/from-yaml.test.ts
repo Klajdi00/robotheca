@@ -50,6 +50,7 @@ describe("robot.yaml → database record", () => {
       title: "Print the parts",
       hours: 10,
       docPath: "docs/01-print.md",
+      url: null,
     });
   });
 

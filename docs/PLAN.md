@@ -94,6 +94,11 @@ files; Lighthouse stays at or above the Phase 3 thresholds.
 flagged "please check"; nothing is published without user review; suggestions
 reach the admin review list; Lighthouse thresholds hold.
 
+Build guides (decided 2026-10-05): a robot's build guide is its ordered steps,
+each opening the creator's own instructions (repository file or, since
+robot.yaml `build_steps[].url`, a page outside the repository). Recommended
+for imports, not required; every seed has one.
+
 ### Phase 6: Buildability score
 - Score v1 from ARCHITECTURE.md, stored per robot, recomputed on publish/update.
   Closed parts lower the score (−10 each, at most −20).

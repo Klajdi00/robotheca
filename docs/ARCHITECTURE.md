@@ -61,7 +61,12 @@ page) and `IMPORT_ANY_OWNER=1` (refused when NODE_ENV is production).
   unitPrice?, totalPrice?, currency? (ISO 4217), supplier?, supplierUrl?,
   euSupplierUrl?, partFile?. Prices are stored as the BOM writes them, in their
   own currency: never converted, so we never show a computed euro price.
-- **BuildStep**: id, robotId, position, title, hours?, docPath?.
+- **BuildStep**: id, robotId, position, title, hours? (only when the creator
+  states it), docPath? (robot.yaml `doc`: a file at the pinned commit) or url?
+  (robot.yaml `url`: the creator's instructions outside the repository, such as
+  a docs site or a video). A build guide is these steps; each opens the
+  creator's own instructions (decided 2026-10-05). Recommended, not required,
+  to publish; every seed robot has one.
 - **Star**: userId + robotId (unique pair), createdAt.
 - **Build**: id, userId, robotId, completedSteps (int[]: BuildStep positions),
   startedAt, updatedAt.

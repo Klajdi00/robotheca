@@ -91,6 +91,15 @@ function hours(n: number) {
   return `${n.toLocaleString("en")} ${n === 1 ? "hour" : "hours"}`;
 }
 
+/** "huggingface.co" for a step's external instructions. */
+function siteOf(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return null;
+  }
+}
+
 function External({
   href,
   children,
@@ -700,34 +709,55 @@ export default async function RobotPage({
                     Build guide
                   </h2>
                   {robot.buildSteps.length > 0 ? (
-                    <ol className="flex flex-col gap-3">
-                      {robot.buildSteps.map((step) => (
-                        <li key={step.position} className="flex gap-3">
-                          <span className="inline-flex size-7 flex-none items-center justify-center rounded-full bg-accent text-[13px] font-bold text-white">
-                            {step.position}
-                          </span>
-                          <span className="min-w-0">
-                            {step.docPath ? (
-                              <External
-                                href={fileUrl(robot, step.docPath)}
-                                className={`inline-flex min-h-11 items-center font-semibold ${linkStyle}`}
-                              >
-                                {step.title}
-                              </External>
-                            ) : (
-                              <span className="font-semibold">
-                                {step.title}
+                    <>
+                      <p className="mb-3 text-[13px] text-muted">
+                        Each step opens the creator&apos;s own instructions.
+                      </p>
+                      <ol className="flex flex-col gap-3">
+                        {robot.buildSteps.map((step) => {
+                          const href = step.docPath
+                            ? fileUrl(robot, step.docPath)
+                            : step.url;
+                          const where = step.docPath
+                            ? `GitHub · ${step.docPath.replace(/\/$/, "").split("/").pop()}`
+                            : step.url
+                              ? siteOf(step.url)
+                              : null;
+                          return (
+                            <li key={step.position} className="flex gap-3">
+                              <span className="inline-flex size-7 flex-none items-center justify-center rounded-full bg-accent text-[13px] font-bold text-white">
+                                {step.position}
                               </span>
-                            )}
-                            {step.hours !== null && (
-                              <span className="block text-[13px] text-muted">
-                                About {hours(step.hours)}
+                              <span className="min-w-0">
+                                {href ? (
+                                  <External
+                                    href={href}
+                                    className={`inline-flex min-h-11 items-center font-semibold ${linkStyle}`}
+                                  >
+                                    {step.title}
+                                  </External>
+                                ) : (
+                                  <span className="inline-flex min-h-11 items-center font-semibold">
+                                    {step.title}
+                                  </span>
+                                )}
+                                {(where || step.hours !== null) && (
+                                  <span className="block text-[13px] break-words text-muted">
+                                    {[
+                                      where,
+                                      step.hours !== null &&
+                                        `About ${hours(step.hours)}`,
+                                    ]
+                                      .filter(Boolean)
+                                      .join(" · ")}
+                                  </span>
+                                )}
                               </span>
-                            )}
-                          </span>
-                        </li>
-                      ))}
-                    </ol>
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    </>
                   ) : (
                     <div className="flex flex-col items-start gap-2 text-[14px] text-text-2">
                       <p>This robot.yaml has no step-by-step guide yet.</p>

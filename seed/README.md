@@ -16,6 +16,10 @@ Rules for every seed file:
   repository. A robot without one is allowed (the page shows a no-photo state).
 - `estimated_cost` is copied from the repository with its currency, never
   converted.
+- Every seed has a build guide: `build_steps` that open the creator's own
+  instructions, a file at the pinned commit (`doc`) or the docs site or video
+  the README points to (`url`). Hours only when the creator states them. A
+  comment above the steps says where they come from.
 
 Commands:
 

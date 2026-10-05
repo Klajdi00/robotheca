@@ -54,7 +54,13 @@ export interface RobotYaml {
   software?: { framework?: string; ros_version?: string };
   ai_models?: Array<{ name: string; url: string }>;
   specs?: Record<string, string | number | boolean>;
-  build_steps?: Array<{ title: string; hours?: number; doc?: string }>;
+  /** doc: instructions in the repository; url: outside it (not both). */
+  build_steps?: Array<{
+    title: string;
+    hours?: number;
+    doc?: string;
+    url?: string;
+  }>;
   part_links?: Record<string, number>;
   tested?: { on_hardware?: boolean; date?: string };
   maintainers?: Array<{ name: string; github?: string }>;
@@ -95,6 +101,7 @@ export type RobotYamlErrorCode =
   | "invalid_url"
   | "invalid_date"
   | "invalid_currency"
+  | "conflicting_fields"
   // Safety rules for untrusted files
   | "unsafe_url"
   | "unsafe_path"

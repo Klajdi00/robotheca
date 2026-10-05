@@ -28,5 +28,12 @@ specs:
   cable_length: over 6 m
   payload_1d_g: 340
   payload_2d_g: 680
+# Build guide: hardware/README.md "Getting Started". Its link to an assembly
+# tutorial is empty at this commit, so the assembly step opens the
+# component notes in the same README.
+build_steps:
+  - { title: Order the parts, doc: hardware/BOM.md }
+  - { title: Print the 3D models, doc: hardware/cad_files/ }
+  - { title: "Assemble the drum, motor controller, cable and mounts", doc: hardware/README.md }
 tested:
   on_hardware: true

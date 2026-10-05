@@ -21,6 +21,12 @@ files:
   images: ["Images/img3.png"]
 # BOM/BOM.md lists the control board as bought from source-robotics.com; the
 # repository has its firmware but no PCB design files.
+# Build guide: the README's "How to build" (BOM, building instructions, docs).
+build_steps:
+  - { title: Get the parts, doc: BOM/BOM.md }
+  - { title: Print the parts in PETG, doc: "Building instructions/PETG_printing.md" }
+  - { title: Assemble the robot, doc: "Building instructions/Parol building instructions.pdf" }
+  - { title: Set up the software and run the robot, url: "https://source-robotics.github.io/PAROL-docs/" }
 closed_parts:
   - name: PAROL6 control board
     note: Sold by Source Robotics. Its firmware is in the repository, but its circuit board design is not.

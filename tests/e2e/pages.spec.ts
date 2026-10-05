@@ -96,6 +96,27 @@ test.describe("explore", () => {
 });
 
 test.describe("robot page", () => {
+  test("the build guide opens the creator's instructions, in the repository or outside it", async ({
+    page,
+  }) => {
+    await page.goto("/robots/so-101");
+    const guide = page.getByRole("region", { name: "Build guide" });
+    await expect(guide.getByRole("listitem")).toHaveCount(6);
+    await expect(
+      guide.getByRole("link", { name: /^Print the parts/ }),
+    ).toHaveAttribute(
+      "href",
+      /^https:\/\/github\.com\/TheRobotStudio\/SO-ARM100\/blob\/[0-9a-f]{40}\/README\.md$/,
+    );
+    await expect(
+      guide.getByRole("link", { name: /^Assemble the arms joint by joint/ }),
+    ).toHaveAttribute(
+      "href",
+      "https://huggingface.co/docs/lerobot/so101#step-by-step-assembly-instructions",
+    );
+    await expect(guide).toContainText("huggingface.co");
+  });
+
   test("cost is the parts total, with a note when the README differs", async ({
     page,
   }) => {

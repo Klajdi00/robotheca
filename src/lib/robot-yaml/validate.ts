@@ -142,6 +142,11 @@ function fromAjv(e: ErrorObject, data: unknown): LocatedError | null {
     case "not":
       // The propertyNames error above already explains a reserved key.
       if (e.schemaPath.includes("/freeKey/")) return null;
+      if (e.schemaPath.includes("/build_steps/")) {
+        return located(
+          makeError("conflicting_fields", at, { fields: ["doc", "url"] }),
+        );
+      }
       break;
   }
   return located(makeError("invalid", at, { detail: e.message ?? e.keyword }));

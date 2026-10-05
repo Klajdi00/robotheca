@@ -81,6 +81,8 @@ export interface BuildStepRecord {
   title: string;
   hours: number | null;
   docPath: string | null;
+  /** Instructions outside the repository (docs site, video). */
+  url: string | null;
 }
 
 /**
@@ -134,6 +136,7 @@ export function recordFromRobotYaml(
       title: step.title,
       hours: step.hours ?? null,
       docPath: step.doc ?? null,
+      url: step.url ?? null,
     })),
   };
 }

@@ -361,7 +361,7 @@ export function CardForm(props: CardFormProps) {
         "steps",
         "Build steps",
         5,
-        "One step per line. Add hours after a bar: Print the parts | 10",
+        "One step per line: Title | hours | link to the creator's instructions (a file such as docs/assembly.md, or a web page). Hours and link are optional.",
       )}
       {area(
         "specs",

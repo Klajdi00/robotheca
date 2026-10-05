@@ -37,7 +37,7 @@ Example: `examples/desk-arm-01.robot.yaml`.
 | software | no | object | framework (e.g. lerobot, ros2), ros_version |
 | ai_models | no | object[] | name + url, http(s) only (e.g. Hugging Face) |
 | specs | no | object | free key/values: height_cm, weight_kg, dof, power… |
-| build_steps | no | object[] | title, hours, doc (repository path) |
+| build_steps | no | object[] | title, hours, and where the step's instructions are: doc (repository path) or url (http(s), for instructions outside the repository such as a docs site or a video), not both |
 | part_links | no | object | 3D link or mesh name → BOM line number (1-based) |
 | tested | no | object | on_hardware (bool), date (YYYY-MM-DD) |
 | maintainers | no | object[] | name, github |
@@ -49,7 +49,7 @@ robot.yaml files come from repositories that tools do not control, so every
 tool must be able to show their links and paths safely.
 
 - **Web addresses** (`source.repository`, `ai_models[].url`,
-  `external_links[].url`) are absolute
+  `external_links[].url`, `build_steps[].url`) are absolute
   URLs that start with `http://` or `https://`. Other schemes
   (`javascript:`, `data:`, `file:`…) are invalid.
 - **File paths** (`files.*`, `files.images[]`, `build_steps[].doc`) are

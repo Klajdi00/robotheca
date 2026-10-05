@@ -79,6 +79,7 @@ describe("the safety rules live in the schema (spec v0.1)", () => {
     expect(p.source.properties.repository).toEqual(url);
     expect(p.ai_models.items.properties.url).toEqual(url);
     expect(p.external_links.items.properties.url).toEqual(url);
+    expect(p.build_steps.items.properties.url.$ref).toBe(url.$ref);
     expect(robotSchema.$defs.webUrl.pattern).toBe("^https?://");
   });
 
@@ -86,7 +87,7 @@ describe("the safety rules live in the schema (spec v0.1)", () => {
     const { images, ...single } = p.files.properties;
     for (const field of Object.values(single)) expect(field).toEqual(path);
     expect(images.items).toEqual(path);
-    expect(p.build_steps.items.properties.doc).toEqual(path);
+    expect(p.build_steps.items.properties.doc.$ref).toBe(path.$ref);
   });
 
   it("currencies are ISO 4217 codes", () => {

@@ -28,5 +28,13 @@ specs:
   payload_kg: 1.5
   reach_mm: 767
   weight_kg: 4.5
+# Build guide: the parts list in the repository, then Seeed's getting-started
+# guide linked from the README (step 1 assembly, step 2 motor IDs, step 3
+# calibration and first run). Times are not stated.
+build_steps:
+  - { title: Get the parts, doc: hardware/reBot_B601_DM/readme.md }
+  - { title: Assemble the arm, url: "https://wiki.seeedstudio.com/rebot_b601_dm_getting_started/" }
+  - { title: Reset the motor IDs, url: "https://wiki.seeedstudio.com/rebot_b601_dm_getting_started/" }
+  - { title: Calibrate and do the first run, url: "https://wiki.seeedstudio.com/rebot_b601_dm_getting_started/" }
 tested:
   on_hardware: true
