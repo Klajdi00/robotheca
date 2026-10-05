@@ -10,8 +10,11 @@ few files. Projects that also have a GitHub copy are read from GitHub; this
 question is for the others (65 projects in the survey).
 
 **Where to send it:** Gitee's official support or feedback channel (the
-address was not verified during the survey: check it on gitee.com). Fill in
-the placeholders before sending.
+address was not verified during the survey: check it on gitee.com).
+
+**Before sending:** fill in your name, make sure contact@robotheca.org
+receives mail, and put a page describing the bot online at
+https://robotheca.org/bot (the address the letter gives).
 
 ---
 
@@ -19,7 +22,7 @@ the placeholders before sending.
 
 Hello,
 
-I am [your name], the founder of Robotheca (launching soon),
+I am [your name], the founder of Robotheca (robotheca.org, launching soon),
 an open-source library of physical robots that links every robot to its
 creator's own repository.
 
@@ -34,7 +37,7 @@ token to read public repositories, under these conditions?
 
 - 65 public repositories, each re-checked at most once a week.
 - At most one request per second, and an honest user agent such as
-  `RobothecaBot/1.0 ([contact email])`.
+  `RobothecaBot/1.0 (+https://robotheca.org/bot)`.
 - Read only: no cloning of whole repositories, and files are never re-hosted.
   Downloads always go to Gitee.
 - Each repository's license is respected; the creator and Gitee are always
@@ -44,7 +47,7 @@ If you prefer another method, please tell us which one.
 
 Thank you,
 [your name]
-Robotheca, [contact email]
+Robotheca, contact@robotheca.org
 
 ---
 
@@ -52,14 +55,14 @@ Robotheca, [contact email]
 
 您好，
 
-我是 [您的姓名]，Robotheca（即将上线）的创始人。Robotheca 是一个开源实体机器人资料库，每个机器人都链接到创作者本人的仓库。
+我是 [您的姓名]，Robotheca（robotheca.org，即将上线）的创始人。Robotheca 是一个开源实体机器人资料库，每个机器人都链接到创作者本人的仓库。
 
 许多中国开源硬件机器人项目托管在 Gitee 上，我们希望展示这些项目，提供英文页面，并清楚地链接回 Gitee。为了核对一个机器人项目，我们需要在某个固定提交（commit）下读取它的文件列表和少量小文件（许可协议、零件清单、机器人描述文件）。由于贵站的 robots.txt 禁止访问 `/api/v*`，我们在采取任何行动之前先向您咨询。
 
 请问我们能否在以下条件下，使用个人访问令牌通过 Open API v5 读取公开仓库？
 
 - 65 个公开仓库，每个仓库最多每周复查一次。
-- 最多每秒一次请求，并使用如实标明身份的 User-Agent，例如 `RobothecaBot/1.0 ([联系邮箱])`。
+- 最多每秒一次请求，并使用如实标明身份的 User-Agent，例如 `RobothecaBot/1.0 (+https://robotheca.org/bot)`。
 - 只读：不克隆整个仓库，也绝不转存文件。所有下载都指向 Gitee。
 - 遵守每个仓库的许可协议；始终注明创作者和 Gitee；如果创作者或 Gitee 提出要求，我们会尽快删除相关项目。
 
@@ -67,4 +70,4 @@ Robotheca, [contact email]
 
 谢谢！
 [您的姓名]
-Robotheca，[联系邮箱]
+Robotheca，contact@robotheca.org

@@ -5,18 +5,20 @@ Add questions here instead of guessing. Remove them once answered.
 - [ ] License of the Robotheca platform code: AGPL-3.0 or MIT?
 - [ ] License of the robot.yaml spec (suggested: text CC-BY-4.0, schema Apache-2.0).
 - [ ] Hosting provider and EU region for the database.
-- [ ] Domains: buy robotheca.org (and .ai if possible; robotheca.com is taken)
-      and the separate domain for user files (recommended:
-      robotheca-files.org; see docs/SECURITY.md §5). Both were unregistered on
-      2026-10-05. Waiting on this:
-      - email magic links (Phase 6; Brevo approved in principle, needs SPF,
-        DKIM and DMARC on the domain). Google sign-in comes first.
-      - Google sign-in leaving Google's Testing mode (Phase 6): Google
-        asks for a homepage and a privacy page on our own domain before
-        the OAuth app can be published; until then only the test users
-        listed in Google Cloud can sign in with Google.
-      - the real files domain (Phase 8, uploads). Until then a separate local origin
-        (another port) stands in for it.
+- [x] Main domain: **robotheca.org bought at OVHcloud (2026-10-05)**, with
+      DNSSEC on and the included Zimbra email; the public contact address is
+      contact@robotheca.org.
+      Unblocked: email magic links (Phase 6, with Brevo: DNS records in
+      docs/EMAIL_DNS.md; the Brevo account is created only after the owner
+      agrees) and the outreach letters' addresses.
+- [ ] Domain for user files: not bought yet (recommended: robotheca-files.org;
+      see docs/SECURITY.md §5). Until then a separate local origin (another
+      port) stands in for it (Phase 8, uploads).
+- [ ] Google sign-in leaving Google's Testing mode: Google asks for a
+      homepage and a privacy page on our own domain before the OAuth app can
+      be published, so robotheca.org must serve the site first (hosting is
+      open, above). Until then only the test users listed in Google Cloud can
+      sign in with Google.
 - [ ] Final logo (the mockup logo is a placeholder).
 - [ ] Public projects from China (robots, drones, scale self-driving cars),
       translated into English and imported in bulk (asked 2026-10-05).
