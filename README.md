@@ -18,8 +18,13 @@ Needs Node 24 and Docker.
 cp .env.example .env
 npm install          # also runs `prisma generate`
 npm run db:up        # Postgres 17 on localhost:5433 (container robotheca-db)
-npm run dev          # http://localhost:3100
+npm run dev          # http://localhost:3100, and the worker
 ```
+
+`npm run dev` starts the website and the worker together. The worker reads
+and publishes imports: repository files are parsed and converted there, in
+child processes with time and memory limits, never in the web server
+(docs/SECURITY.md §1.3).
 
 Sign-in and the GitHub import need the values listed in `.env.example`: a
 GitHub OAuth App (callback `http://localhost:3100/api/auth/callback/github`),
@@ -28,9 +33,13 @@ README pre-fill (without one, the robot card is filled in by hand).
 Browser tests never use them: they run in test mode (`ROBOTHECA_TEST_MODE=1`,
 set by `playwright.config.ts`), with fake repositories in
 `tests/fixtures/github` and a fake LLM answer in `tests/fixtures/llm`.
+Stop `npm run dev` before `npm run test:e2e`: Playwright starts its own
+website and worker in test mode, and would otherwise reuse yours.
 
 | Command | What it does |
 |---|---|
+| `npm run dev:web` | The website alone (imports then wait until a worker runs) |
+| `npm run worker` | The worker alone (`WORKER_CONCURRENCY` jobs at a time, default 2; health check on `http://127.0.0.1:3199/health`) |
 | `npm run dev:clean` | Delete the dev compiler cache (`.next/dev`), then start the dev server. Use it if pages or files that exist answer 404 in dev |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Route types + TypeScript |

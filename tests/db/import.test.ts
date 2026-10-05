@@ -15,16 +15,41 @@ import {
   startImport,
   submitSuggestion,
 } from "@/lib/import/service";
+import type { WorkerDeps } from "@/lib/import/jobs";
+import { claimNext, enqueue, recoverStale } from "@/lib/jobs/queue";
 import { fakeProvider } from "@/lib/llm/fake";
 import { createPrismaClient } from "@/lib/prisma-client";
+import { drainQueue, recover } from "@/worker/loop";
+import type { Runner } from "@/worker/runner";
+import { SandboxError } from "@/worker/sandbox";
+import { childRunner } from "@/worker/runner";
 import { TEST_DATABASE_URL } from "./setup";
 
 // The GitHub import end to end, against fake repositories
-// (tests/fixtures/github) and a fake LLM (tests/fixtures/llm).
+// (tests/fixtures/github) and a fake LLM (tests/fixtures/llm). The web side
+// queues jobs; drainQueue runs them as the worker does, with the real
+// sandboxed child processes.
 
 const db = createPrismaClient(TEST_DATABASE_URL);
 const reader = fixtureReader();
-const deps = { db, reader, llm: fakeProvider() };
+const deps: WorkerDeps = { db, reader, llm: fakeProvider(), run: childRunner };
+
+/** The worker's turn: run every queued job. */
+const work = () => drainQueue(deps);
+/** A child that always runs out of time. */
+const tooSlow: Runner = async () => {
+  throw new SandboxError("timeout", "took longer than 300 s");
+};
+
+/** Start an import and let the worker read the repository. */
+async function imported(who: keyof typeof people, input: string) {
+  const result = await startImport(deps, actor(who), input);
+  expect(result).toMatchObject({ ok: true });
+  const jobId = (result as { jobId: string }).jobId;
+  expect((await loadJob(db, actor(who), jobId))!.status).toBe("PENDING");
+  await work();
+  return (await loadJob(db, actor(who), jobId))!;
+}
 
 const people = {
   alice: { id: "test-alice", githubId: "1001", login: "alice" },
@@ -48,6 +73,7 @@ async function clean() {
 
 beforeAll(async () => {
   await clean();
+  await db.processingJob.deleteMany({});
   for (const p of Object.values(people)) {
     await db.user.create({
       data: {
@@ -91,14 +117,12 @@ describe("the owner imports a repository with a robot.yaml", () => {
   let jobId = "";
 
   it("analyses it and fills the card from robot.yaml, without AI", async () => {
-    const result = await startImport(
-      deps,
-      actor("alice"),
+    const job = await imported(
+      "alice",
       "https://github.com/alice/arm-with-yaml",
     );
-    expect(result).toMatchObject({ ok: true, kind: "OWNER" });
-    jobId = (result as { jobId: string }).jobId;
-    const job = (await loadJob(db, actor("alice"), jobId))!;
+    jobId = job.id;
+    expect(job).toMatchObject({ status: "ANALYSED", kind: "OWNER" });
     expect(job.commitSha).toBe("a".repeat(40));
     expect(job.notes.from).toBe("robot.yaml");
     expect(job.aiFields).toEqual([]);
@@ -121,10 +145,34 @@ describe("the owner imports a repository with a robot.yaml", () => {
     expect(await publishAsOwner(deps, actor("bob"), jobId, true)).toMatchObject(
       { ok: false, error: "not_found" },
     );
+    // A child stopped by its time limit: back to the review, with the reason.
     expect(await publishAsOwner(deps, actor("alice"), jobId, false)).toEqual({
       ok: true,
-      slug: "fixture-arm",
     });
+    await drainQueue({ ...deps, run: tooSlow });
+    const stopped = (await loadJob(db, actor("alice"), jobId))!;
+    expect(stopped.status).toBe("ANALYSED");
+    expect(stopped.notes.problems).toEqual([
+      "Checking the files and converting the 3D model took too long.",
+    ]);
+    expect(
+      await db.robot.findUnique({ where: { slug: "fixture-arm" } }),
+    ).toBeNull();
+
+    expect(await publishAsOwner(deps, actor("alice"), jobId, false)).toEqual({
+      ok: true,
+    });
+    // Queued for the worker: a second click does nothing.
+    expect((await loadJob(db, actor("alice"), jobId))!.status).toBe(
+      "PUBLISHING",
+    );
+    expect(
+      await publishAsOwner(deps, actor("alice"), jobId, false),
+    ).toMatchObject({ ok: false, error: "locked" });
+    await work();
+    const published = (await loadJob(db, actor("alice"), jobId))!;
+    expect(published.status).toBe("PUBLISHED");
+    expect(published.robot?.slug).toBe("fixture-arm");
     const robot = await db.robot.findUniqueOrThrow({
       where: { slug: "fixture-arm" },
       include: { bomItems: true, buildSteps: true, model: true },
@@ -176,9 +224,8 @@ describe("the owner imports a repository with a robot.yaml", () => {
 
 describe("the owner imports a repository with only a README", () => {
   it("pre-fills the card with the LLM, drops numbers the README does not state, asks to check", async () => {
-    const result = await startImport(deps, actor("alice"), "alice/arm-readme");
-    const jobId = (result as { jobId: string }).jobId;
-    const job = (await loadJob(db, actor("alice"), jobId))!;
+    const job = await imported("alice", "alice/arm-readme");
+    const jobId = job.id;
     expect(job.notes).toMatchObject({
       from: "llm",
       dropped: ["build_time_hours", "specs.weight_kg"],
@@ -209,9 +256,12 @@ describe("the owner imports a repository with only a README", () => {
     });
     expect(await publishAsOwner(deps, actor("alice"), jobId, true)).toEqual({
       ok: true,
-      slug: "readme-desk-arm",
     });
     SLUGS.push("readme-desk-arm");
+    await work();
+    expect((await loadJob(db, actor("alice"), jobId))!.robot?.slug).toBe(
+      "readme-desk-arm",
+    );
     const robot = await db.robot.findUniqueOrThrow({
       where: { slug: "readme-desk-arm" },
       include: { bomItems: true, model: true },
@@ -221,12 +271,9 @@ describe("the owner imports a repository with only a README", () => {
   });
 
   it("refuses a repository that does not exist", async () => {
-    const result = await startImport(
-      deps,
-      actor("alice"),
-      "alice/no-such-repo",
-    );
-    expect(result).toEqual({ ok: false, error: "not_found" });
+    const job = await imported("alice", "alice/no-such-repo");
+    expect(job.status).toBe("FAILED");
+    expect(job.failure).toEqual({ error: "not_found" });
   });
 });
 
@@ -234,10 +281,9 @@ describe("a suggestion from someone else", () => {
   let jobId = "";
 
   it("takes licenses from the license files only, then goes to review", async () => {
-    const result = await startImport(deps, actor("bob"), "robot-org/rover");
-    expect(result).toMatchObject({ ok: true, kind: "SUGGESTION" });
-    jobId = (result as { jobId: string }).jobId;
-    const job = (await loadJob(db, actor("bob"), jobId))!;
+    const job = await imported("bob", "robot-org/rover");
+    jobId = job.id;
+    expect(job.kind).toBe("SUGGESTION");
     expect(job.draft.license).toEqual({
       hardware: "CERN-OHL-S-2.0",
       software: "MIT",
@@ -265,10 +311,7 @@ describe("a suggestion from someone else", () => {
     expect(await submitSuggestion(db, actor("bob"), jobId, true)).toEqual({
       ok: true,
     });
-    expect(
-      await startImport(deps, actor("alice"), "robot-org/rover"),
-    ).toMatchObject({
-      ok: false,
+    expect((await imported("alice", "robot-org/rover")).failure).toEqual({
       error: "already_suggested",
     });
   });
@@ -279,7 +322,13 @@ describe("a suggestion from someone else", () => {
     });
     expect(await approveSuggestion(deps, actor("admin", true), jobId)).toEqual({
       ok: true,
-      slug: "org-rover",
+    });
+    await work();
+    expect(
+      await db.importJob.findUniqueOrThrow({ where: { id: jobId } }),
+    ).toMatchObject({
+      status: "PUBLISHED",
+      reviewedById: people.admin.id,
     });
     const robot = await db.robot.findUniqueOrThrow({
       where: { slug: "org-rover" },
@@ -311,11 +360,13 @@ describe("a suggestion from someone else", () => {
     ).toBe(people.carol.id);
     const edit = await startEdit(deps, actor("carol"), "org-rover");
     expect(edit).toMatchObject({ ok: true });
+    await work();
     const job = (await loadJob(
       db,
       actor("carol"),
       (edit as { jobId: string }).jobId,
     ))!;
+    expect(job).toMatchObject({ status: "ANALYSED", kind: "OWNER" });
     expect(job.draft.name).toBe("Org Rover");
     expect(job.robot?.slug).toBe("org-rover");
     expect(await removeRobot(deps, actor("carol"), "org-rover")).toEqual({
@@ -327,9 +378,8 @@ describe("a suggestion from someone else", () => {
   });
 
   it("cannot be submitted when the license is unclear; an admin can reject", async () => {
-    const result = await startImport(deps, actor("bob"), "dave/no-license");
-    const id = (result as { jobId: string }).jobId;
-    const job = (await loadJob(db, actor("bob"), id))!;
+    const job = await imported("bob", "dave/no-license");
+    const id = job.id;
     await saveCard(db, actor("bob"), id, {
       ...cardInputOf(job.draft),
       name: "Unlicensed Walker",
@@ -347,9 +397,79 @@ describe("a suggestion from someone else", () => {
   });
 
   it("private repositories are refused", async () => {
-    expect(await startImport(deps, actor("bob"), "dave/secret")).toEqual({
-      ok: false,
+    expect((await imported("bob", "dave/secret")).failure).toEqual({
       error: "private",
+    });
+  });
+});
+
+describe("the worker", () => {
+  it("reports a repository whose reading takes too long", async () => {
+    const result = await startImport(deps, actor("bob"), "dave/no-license");
+    const id = (result as { jobId: string }).jobId;
+    await drainQueue({ ...deps, run: tooSlow });
+    expect((await loadJob(db, actor("bob"), id))!).toMatchObject({
+      status: "FAILED",
+      failure: { error: "worker_timeout" },
+    });
+  });
+
+  it("gives each job to one worker only, oldest first", async () => {
+    await db.processingJob.deleteMany({});
+    const a = await enqueue(db, "import.analyse", { importJobId: "none-a" });
+    const b = await enqueue(db, "import.analyse", { importJobId: "none-b" });
+    const claims = await Promise.all([
+      claimNext(db),
+      claimNext(db),
+      claimNext(db),
+    ]);
+    expect(claims.filter((c) => c === null)).toHaveLength(1);
+    expect(
+      claims
+        .map((c) => c?.id)
+        .filter(Boolean)
+        .sort(),
+    ).toEqual([a.id, b.id].sort());
+    expect(claims.find((c) => c?.id === a.id)).toMatchObject({
+      kind: "import.analyse",
+      input: { importJobId: "none-a" },
+      attempts: 1,
+    });
+    await db.processingJob.deleteMany({});
+  });
+
+  it("queues a lost job again once, then gives up and tells the person waiting", async () => {
+    const job = await db.importJob.create({
+      data: {
+        userId: people.alice.id,
+        repoUrl: "https://github.com/alice/lost",
+        repoOwner: "alice",
+        repoName: "lost",
+        status: "PENDING",
+      },
+    });
+    const queued = await enqueue(db, "import.analyse", { importJobId: job.id });
+    const lose = async () => {
+      expect((await claimNext(db))?.id).toBe(queued.id);
+      await db.processingJob.update({
+        where: { id: queued.id },
+        data: { startedAt: new Date(Date.now() - 60 * 60 * 1000) },
+      });
+    };
+    await lose();
+    expect(await recoverStale(db)).toEqual([]);
+    expect(
+      (await db.processingJob.findUniqueOrThrow({ where: { id: queued.id } }))
+        .status,
+    ).toBe("QUEUED");
+    await lose();
+    await recover(deps);
+    expect(
+      await db.processingJob.findUniqueOrThrow({ where: { id: queued.id } }),
+    ).toMatchObject({ status: "FAILED", attempts: 2 });
+    expect((await loadJob(db, actor("alice"), job.id))!).toMatchObject({
+      status: "FAILED",
+      failure: { error: "worker_failed" },
     });
   });
 });

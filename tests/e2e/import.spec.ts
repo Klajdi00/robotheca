@@ -32,11 +32,15 @@ test.afterAll(async () => {
   await pool.end();
 });
 
+/** Start an import, then wait while the worker reads the repository. */
 async function analyse(page: Page, repository: string) {
   await page.goto("/import");
   await page.getByLabel("GitHub repository").fill(repository);
   await page.getByRole("button", { name: "Analyse" }).click();
   await expect(page).toHaveURL(/\/import\/[a-z0-9]+$/, { timeout: 30_000 });
+  await expect(
+    page.getByRole("heading", { name: "Reading the repository…" }),
+  ).toHaveCount(0, { timeout: 60_000 });
 }
 
 test("signed out, the import page asks to sign in with GitHub", async ({
@@ -122,6 +126,23 @@ test("the same repository cannot be imported twice", async ({
   ).toHaveAttribute("href", "/robots/fixture-arm");
 });
 
+test("a repository that cannot be read is explained", async ({
+  page,
+  context,
+}) => {
+  await signInAs(context, "bob");
+  await analyse(page, "dave/secret");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "This repository could not be imported",
+  );
+  await expect(
+    page.getByRole("alert").filter({ hasText: "This repository is private." }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Import another repository" }),
+  ).toBeVisible();
+});
+
 test("fields filled in by the AI are flagged and must be confirmed", async ({
   page,
   context,
@@ -200,7 +221,12 @@ test("a suggestion goes to the admin review list, then is published as suggested
   await review.getByRole("link", { name: "Org Rover" }).click();
   await expect(review.getByText("Suggested by @bob")).toBeVisible();
   await review.getByRole("button", { name: "Publish this robot" }).click();
-  await expect(review).toHaveURL(/\/robots\/org-rover$/, { timeout: 60_000 });
+  // The worker publishes it; the suggestion page follows the progress.
+  await review
+    .getByRole("status")
+    .getByRole("link", { name: "See the robot page" })
+    .click({ timeout: 60_000 });
+  await expect(review).toHaveURL(/\/robots\/org-rover$/);
   await expect(
     review.getByText(
       /Suggested by @bob.*, created by @robot-org.*, from github\.com\/robot-org\/rover/,

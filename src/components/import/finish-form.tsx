@@ -11,12 +11,15 @@ export function FinishForm({
   kind,
   aiLabels,
   blocked,
+  lastProblems,
 }: {
   id: string;
   kind: "OWNER" | "SUGGESTION";
   /** Fields still filled in automatically and not changed by the user. */
   aiLabels: string[];
   blocked: boolean;
+  /** Why the last attempt to publish failed (the worker found problems). */
+  lastProblems?: string[];
 }) {
   const [state, action, pending] = useActionState<FinishState, FormData>(
     finishAction.bind(null, id),
@@ -50,6 +53,19 @@ export function FinishForm({
         </div>
       )}
 
+      {!state.error && lastProblems && lastProblems.length > 0 && (
+        <div
+          role="alert"
+          className="rounded-card bg-warning-bg px-4 py-3 text-[15px] text-warning"
+        >
+          <p>The last attempt to publish did not work:</p>
+          <ul className="mt-1 list-disc pl-5">
+            {lastProblems.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       {state.error && (
         <div
           role="alert"
@@ -80,7 +96,7 @@ export function FinishForm({
         >
           {pending
             ? kind === "OWNER"
-              ? "Publishing… (reading the 3D files)"
+              ? "Publishing…"
               : "Sending…"
             : kind === "OWNER"
               ? "Publish"

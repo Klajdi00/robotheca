@@ -76,26 +76,49 @@ DTD, billion laughs, entity in an attribute: all refused, with no network
 access.
 
 ### 1.3 Conversion and parsing in an isolated worker
-*Today*: publishing an import downloads the meshes, parses STL, builds the
-glTF preview and reads the parts list inside the web server process.
+*Before*: publishing an import downloaded the meshes, parsed STL, built the
+glTF preview and read the parts list inside the web server process.
 
-*Change*:
-- A job queue in Postgres (`ProcessingJob`: kind, input, status, result,
-  error, attempts, timestamps; taken with `FOR UPDATE SKIP LOCKED`).
-- A separate worker process (`npm run worker`; its own service in
-  production). The web server only enqueues and shows progress ("Reading the
-  3D files…"); it never parses repository files again.
-- The worker downloads the files (GitHub only, size limits as today), then
-  runs each task in a child process: no shell, an empty environment (no
-  database URL or secrets), input passed in, result passed back.
-  - Memory: `--max-old-space-size=512` plus a watchdog that kills the child
-    above 768 MB resident memory.
-  - Time: 30 s per file, 180 s per robot; killed when exceeded.
-  - Failure: the job fails with a readable reason; the import shows it.
+*In place (2026-10-05)*:
+- A job queue in Postgres (`ProcessingJob`: kind, input, status, attempts,
+  error, timestamps; claimed with `FOR UPDATE SKIP LOCKED`, so several
+  workers can share it).
+- A separate worker process (`npm run worker`; `npm run dev` starts it with
+  the website; its own service in production). The web server only checks
+  who is asking, queues the job and shows progress ("Reading the
+  repository…", "Publishing…", refreshed every 2 s); it never parses
+  repository files.
+- The worker runs each task that touches repository files in a new child
+  process (`src/worker/child.ts`): no shell, an empty environment (no
+  database URL, no secrets, checked by a test), input passed in, result
+  passed back. The child has no network or database of its own: it asks the
+  worker for each file, and the worker checks every request (GitHub reads
+  only, arguments validated, its own size cap of 80 MB per file, 2 MB unless
+  asked; downloads time out after 20–30 s).
+  - Per task (reading a repository; checking a robot and converting its 3D
+    model): 180 s, 512 MB of heap, 768 MB of resident memory. Measured on
+    the seven seed robots: the largest conversion (Open Duck Mini v2) peaks
+    at 242 MB and the slowest (LeKiwi) takes 21 s. No separate per-file
+    parsing limit: the downloads themselves time out after 20–30 s.
+  - Heap: `--max-old-space-size`. Resident memory (buffers outside the
+    heap): a watchdog reads `/proc` every 250 ms and kills the child above
+    the limit; on Linux only (production), the heap limit applies everywhere.
+  - Failure: the import shows a readable reason ("Reading this repository
+    took too long", "Checking the files and converting the 3D model needed
+    too much memory"), and the creator can try again.
 - Covers: URDF reading, STL parsing, glTF conversion, parts-list parsing
-  (CSV, Markdown). The seed uses the same path.
-- Tests: a task over its time limit and a task over its memory limit are
-  killed and reported, and the web server keeps answering meanwhile.
+  (CSV, Markdown), license files, robot.yaml, the README. The seed uses the
+  same child task. The LLM call, the rights check and saving stay in the
+  worker (no repository parsing there).
+- A job lost by a stopped worker (still running after 15 minutes) is queued
+  again once; after that the import says it failed. Stopping the worker
+  (Ctrl+C) puts its running jobs back in the queue.
+- Tests: a task over its time limit, over its heap limit and (Linux) over
+  its resident memory are stopped and reported; a crash, an unknown task and
+  refused requests too; the child sees no secret; the worker's request
+  checks; the queue gives a job to one worker only; lost jobs; a timeout
+  while publishing sends the robot back to the review with the reason. The
+  import's database and browser tests run through the real worker.
 
 ### 1.4 SVG never served as is
 *In place*: repository images must be JPEG, PNG, WebP or GIF; 3D models are
@@ -289,8 +312,8 @@ something outside the code (a purchase or an account).
 3. Executable files: detection, storage, warning on the robot page, seeds
    re-run (Koriobots and Open Duck Mini show it), the Software section note
    on every robot, unit and browser tests (1.1).
-4. Worker: job queue, worker process, child processes with limits; publishing
-   and the seed go through it; limit tests (1.3).
+4. ✅ Worker: job queue, worker process, child processes with limits;
+   publishing and the seed go through it; limit tests (1.3).
 5. The manual run on 5 real repositories (list already proposed), then the
    Phase 5 acceptance check.
 

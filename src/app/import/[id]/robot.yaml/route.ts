@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { db } from "@/lib/db";
 import { actorOf } from "@/lib/import/deps";
-import { robotYamlForRepository } from "@/lib/import/publish";
+import { robotYamlForRepository } from "@/lib/import/robot-yaml";
 import { loadJob } from "@/lib/import/service";
 import { getUser } from "@/lib/session";
 

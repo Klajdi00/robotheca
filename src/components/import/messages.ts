@@ -1,8 +1,12 @@
+import type { AnalyseError } from "@/lib/import/jobs";
 import type { FinishError, StartError } from "@/lib/import/service";
 
 // What each import error means for the person importing.
 
-export const START_ERRORS: Record<StartError | "signed_out", string> = {
+export const START_ERRORS: Record<
+  StartError | AnalyseError | "signed_out",
+  string
+> = {
   signed_out: "Please sign in with GitHub first.",
   invalid_link: "Paste a GitHub repository link, like github.com/owner/repo.",
   too_many:
@@ -19,6 +23,11 @@ export const START_ERRORS: Record<StartError | "signed_out", string> = {
   already_on_robotheca: "This robot is already on Robotheca.",
   already_suggested:
     "Someone has already suggested this robot. It is waiting for review.",
+  worker_timeout:
+    "Reading this repository took too long. Please try again later.",
+  worker_memory: "The files in this repository are too large to read.",
+  worker_failed:
+    "Something went wrong while reading the repository. Please try again.",
 };
 
 export const FINISH_ERRORS: Record<FinishError | "signed_out", string> = {

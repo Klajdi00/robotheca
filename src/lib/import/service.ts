@@ -1,16 +1,19 @@
-import { Prisma, type PrismaClient } from "@/generated/prisma/client";
-import { GitHubError, type GitHubReader } from "@/lib/github";
+import type { Prisma, PrismaClient } from "@/generated/prisma/client";
+import type { GitHubReader } from "@/lib/github";
+import { enqueue } from "@/lib/jobs/queue";
 import type { LlmProvider } from "@/lib/llm";
 import { parseRobotYaml } from "@/lib/robot-yaml";
-import { type Analysis, analyseRepo } from "./analyse";
+import type { Analysis } from "./analyse";
 import { applyCard, type CardErrors, type CardInput } from "./card";
-import { buildDraft, type Draft, suggestionBlockers } from "./draft";
-import { publishDraft } from "./publish";
-import { type ImportKind, importKindFor } from "./rights";
+import { type Draft, suggestionBlockers } from "./draft";
+import type { AnalyseJobInput, ImportFailure, PublishJobInput } from "./jobs";
+import { importKindFor } from "./rights";
 import { parseRepoInput, repoUrl } from "./url";
 
 // Everything the import pages do, with the checks each step needs. Every
 // function checks who is asking: Server Actions can be called directly.
+// Reading a repository and publishing are jobs for the worker process
+// (jobs.ts): the web server never parses repository files.
 
 export interface ImportDeps {
   db: PrismaClient;
@@ -51,7 +54,7 @@ export type StartError =
   | "already_suggested";
 
 export type StartResult =
-  | { ok: true; jobId: string; kind: ImportKind }
+  | { ok: true; jobId: string }
   | { ok: false; error: StartError; robot?: { slug: string; name: string } };
 
 const HOUR = 60 * 60 * 1000;
@@ -64,7 +67,7 @@ export interface JobNotes {
   problems?: string[];
 }
 
-async function sameRepoRobot(db: PrismaClient, url: string) {
+export async function sameRepoRobot(db: PrismaClient, url: string) {
   return db.robot.findFirst({
     where: { sourceRepo: { equals: url, mode: "insensitive" } },
     select: { id: true, slug: true, name: true, robotYaml: true },
@@ -78,7 +81,7 @@ export async function startImport(
 ): Promise<StartResult> {
   const ref = parseRepoInput(input);
   if (!ref) return { ok: false, error: "invalid_link" };
-  const { db, reader } = deps;
+  const { db } = deps;
   const limits = importLimits();
 
   const recent = await db.importJob.count({
@@ -95,95 +98,25 @@ export async function startImport(
     return { ok: false, error: "already_on_robotheca", robot: existing };
   }
 
-  let result: Awaited<ReturnType<typeof analyseRepo>>;
-  try {
-    result = await analyseRepo(reader, ref);
-  } catch (e) {
-    if (e instanceof GitHubError) {
-      return {
-        ok: false,
-        error: e.code === "too_large" ? "unavailable" : e.code,
-      };
-    }
-    throw e;
-  }
-  const { analysis, readmeText } = result;
-  const canonicalUrl = `https://github.com/${analysis.repo.owner}/${analysis.repo.name}`;
-  if (canonicalUrl.toLowerCase() !== url.toLowerCase()) {
-    // The link was a redirect (renamed repository): check again.
-    const renamed = await sameRepoRobot(db, canonicalUrl);
-    if (renamed)
-      return { ok: false, error: "already_on_robotheca", robot: renamed };
-  }
-  const waiting = await db.importJob.findFirst({
-    where: {
-      status: "SUBMITTED",
-      repoUrl: { equals: canonicalUrl, mode: "insensitive" },
-    },
-    select: { id: true },
-  });
-
-  const kind = await importKindFor(
-    reader,
-    {
-      login: analysis.repo.owner,
-      id: analysis.repo.ownerId,
-      type: analysis.repo.ownerType,
-    },
-    actor,
-  );
-  if (waiting && kind === "SUGGESTION")
-    return { ok: false, error: "already_suggested" };
-
-  const day = new Date(Date.now() - 24 * HOUR);
-  const [mine, all] = await Promise.all([
-    db.importJob.count({
-      where: {
+  // The worker reads the repository; the page waits for it.
+  const job = await db.$transaction(async (tx) => {
+    const job = await tx.importJob.create({
+      data: {
         userId: actor.id,
-        createdAt: { gte: day },
-        llmUsage: { not: Prisma.AnyNull },
+        repoUrl: url,
+        repoOwner: ref.owner,
+        repoName: ref.repo,
+        ref: ref.ref,
+        status: "PENDING",
+        aiFields: [],
       },
-    }),
-    db.importJob.count({
-      where: {
-        createdAt: { gte: day },
-        llmUsage: { not: Prisma.AnyNull },
-      },
-    }),
-  ]);
-  const filled = await buildDraft({
-    analysis,
-    readmeText,
-    kind,
-    llm: deps.llm,
-    llmAllowed: mine < limits.aiPerUserPerDay && all < limits.aiPerDay,
+    });
+    await enqueue(tx, "import.analyse", {
+      importJobId: job.id,
+    } satisfies AnalyseJobInput);
+    return job;
   });
-
-  const notes: JobNotes = {
-    from: filled.from,
-    dropped: filled.dropped,
-    llmNote: filled.llmNote,
-  };
-  const job = await db.importJob.create({
-    data: {
-      userId: actor.id,
-      repoUrl: canonicalUrl,
-      repoOwner: analysis.repo.owner,
-      repoName: analysis.repo.name,
-      ref: ref.ref,
-      commitSha: analysis.commitSha,
-      kind,
-      status: "ANALYSED",
-      detectedFiles: analysis as unknown as Prisma.InputJsonValue,
-      prefill: filled.draft as unknown as Prisma.InputJsonValue,
-      aiFields: filled.aiFields,
-      ...(filled.usage && {
-        llmUsage: filled.usage as unknown as Prisma.InputJsonValue,
-      }),
-      errors: notes as unknown as Prisma.InputJsonValue,
-    },
-  });
-  return { ok: true, jobId: job.id, kind };
+  return { ok: true, jobId: job.id };
 }
 
 export type LoadedJob = NonNullable<Awaited<ReturnType<typeof loadJob>>>;
@@ -207,6 +140,11 @@ export async function loadJob(db: PrismaClient, actor: Actor, id: string) {
       dropped: [],
       llmNote: null,
     }) as unknown as JobNotes,
+    /** Why reading the repository failed (status FAILED). */
+    failure:
+      job.status === "FAILED"
+        ? (job.errors as unknown as ImportFailure | null)
+        : null,
   };
 }
 
@@ -226,7 +164,7 @@ export async function saveCard(
   const applied = applyCard({
     draft: job.draft,
     input,
-    kind: job.kind,
+    kind: job.kind ?? "SUGGESTION",
     analysis: job.analysis,
     aiFields: job.aiFields,
   });
@@ -252,8 +190,7 @@ export type FinishError =
   | "problems";
 
 export type FinishResult =
-  | { ok: true; slug?: string }
-  | { ok: false; error: FinishError; problems?: string[] };
+  { ok: true } | { ok: false; error: FinishError; problems?: string[] };
 
 function cardComplete(draft: Draft): boolean {
   return !!(
@@ -266,38 +203,28 @@ function cardComplete(draft: Draft): boolean {
   );
 }
 
-async function publishJob(
-  deps: ImportDeps,
+/**
+ * Hand the robot to the worker (checks, 3D conversion, saving). The status
+ * changes only if it is still the one we checked: a second click does nothing.
+ */
+async function queuePublish(
+  db: PrismaClient,
   job: LoadedJob,
-  meta: Parameters<typeof publishDraft>[0]["meta"],
+  input: Omit<PublishJobInput, "importJobId">,
 ): Promise<FinishResult> {
-  const result = await publishDraft({
-    prisma: deps.db,
-    reader: deps.reader,
-    repoUrl: job.repoUrl,
-    commitSha: job.commitSha!,
-    draft: job.draft,
-    analysis: job.analysis,
-    meta,
-    existingSlug: job.robot?.slug ?? null,
-  });
-  if (!result.ok) {
-    await deps.db.importJob.update({
-      where: { id: job.id },
-      data: {
-        errors: {
-          ...job.notes,
-          problems: result.problems,
-        } as unknown as Prisma.InputJsonValue,
-      },
+  const queued = await db.$transaction(async (tx) => {
+    const { count } = await tx.importJob.updateMany({
+      where: { id: job.id, status: job.status },
+      data: { status: "PUBLISHING" },
     });
-    return { ok: false, error: "problems", problems: result.problems };
-  }
-  await deps.db.importJob.update({
-    where: { id: job.id },
-    data: { status: "PUBLISHED", robotId: result.robotId },
+    if (count === 0) return false;
+    await enqueue(tx, "import.publish", {
+      importJobId: job.id,
+      ...input,
+    } satisfies PublishJobInput as unknown as Prisma.InputJsonValue);
+    return true;
   });
-  return { ok: true, slug: result.slug };
+  return queued ? { ok: true } : { ok: false, error: "locked" };
 }
 
 /** The creator publishes (step 4). Fields still "Please check" need a confirmation. */
@@ -315,13 +242,11 @@ export async function publishAsOwner(
   if (job.aiFields.length > 0 && !confirmedAi)
     return { ok: false, error: "confirm_ai" };
   // An edit keeps how the robot arrived (and who suggested it).
-  return publishJob(
-    deps,
-    job,
-    job.robot
+  return queuePublish(deps.db, job, {
+    meta: job.robot
       ? { ownerId: actor.id }
       : { ownerId: actor.id, addedVia: "OWNER", suggestedById: null },
-  );
+  });
 }
 
 /** Anyone else sends the robot to the admin review list. */
@@ -356,17 +281,10 @@ export async function approveSuggestion(
   if (job.status !== "SUBMITTED") return { ok: false, error: "locked" };
   if (suggestionBlockers(job.analysis).length > 0)
     return { ok: false, error: "license_unclear" };
-  const result = await publishJob(deps, job, {
-    addedVia: "SUGGESTION",
-    suggestedById: job.userId,
+  return queuePublish(deps.db, job, {
+    meta: { addedVia: "SUGGESTION", suggestedById: job.userId },
+    reviewerId: actor.id,
   });
-  if (result.ok) {
-    await deps.db.importJob.update({
-      where: { id },
-      data: { reviewedById: actor.id, reviewedAt: new Date() },
-    });
-  }
-  return result;
 }
 
 export async function rejectSuggestion(
@@ -442,40 +360,33 @@ export async function startEdit(
   }
   const ref = parseRepoInput(robot.sourceRepo);
   if (!ref) return { ok: false, error: "invalid_link" };
-  let analysis: Analysis;
-  try {
-    analysis = (await analyseRepo(deps.reader, ref)).analysis;
-  } catch (e) {
-    if (e instanceof GitHubError) {
-      return {
-        ok: false,
-        error: e.code === "too_large" ? "unavailable" : e.code,
-      };
-    }
-    throw e;
-  }
   const parsed = parseRobotYaml(robot.robotYaml);
   const current: Draft = parsed.ok
     ? (({ format_version: _v, source: _s, ...rest }) => rest)(parsed.robot)
     : {};
   const notes: JobNotes = { from: "robot", dropped: [], llmNote: null };
-  const job = await deps.db.importJob.create({
-    data: {
-      userId: actor.id,
-      repoUrl: robot.sourceRepo,
-      repoOwner: analysis.repo.owner,
-      repoName: analysis.repo.name,
-      commitSha: analysis.commitSha,
-      kind: "OWNER",
-      status: "ANALYSED",
-      detectedFiles: analysis as unknown as Prisma.InputJsonValue,
-      prefill: current as unknown as Prisma.InputJsonValue,
-      aiFields: [],
-      errors: notes as unknown as Prisma.InputJsonValue,
-      robotId: robot.id,
-    },
+  // The worker reads the latest commit; the card starts from the page.
+  const job = await deps.db.$transaction(async (tx) => {
+    const job = await tx.importJob.create({
+      data: {
+        userId: actor.id,
+        repoUrl: robot.sourceRepo,
+        repoOwner: ref.owner,
+        repoName: ref.repo,
+        kind: "OWNER",
+        status: "PENDING",
+        prefill: current as unknown as Prisma.InputJsonValue,
+        aiFields: [],
+        errors: notes as unknown as Prisma.InputJsonValue,
+        robotId: robot.id,
+      },
+    });
+    await enqueue(tx, "import.analyse", {
+      importJobId: job.id,
+    } satisfies AnalyseJobInput);
+    await tx.robot.update({ where: { slug }, data: { ownerId: actor.id } });
+    return job;
   });
-  await deps.db.robot.update({ where: { slug }, data: { ownerId: actor.id } });
   return { ok: true, jobId: job.id };
 }
 

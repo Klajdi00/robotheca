@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AutoRefresh } from "@/components/import/auto-refresh";
 import { FilesFound } from "@/components/import/files-found";
 import { ReviewForms } from "@/components/import/review-forms";
 import { Container } from "@/components/layout/section";
 import { db } from "@/lib/db";
 import { actorOf } from "@/lib/import/deps";
-import { robotYamlOf } from "@/lib/import/publish";
+import { robotYamlOf } from "@/lib/import/robot-yaml";
 import { loadJob } from "@/lib/import/service";
 import { generateRobotYaml } from "@/lib/robot-yaml";
 import { getUser, isAdmin } from "@/lib/session";
@@ -59,7 +60,44 @@ export default async function SuggestionPage({
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
         </p>
-        {job.status !== "SUBMITTED" && (
+        {job.status === "PUBLISHING" && (
+          <p
+            role="status"
+            className="rounded-card bg-selected px-4 py-3 text-[15px] text-text-2"
+          >
+            <AutoRefresh />
+            Publishing: checking the files and building the 3D preview. This
+            page updates by itself.
+          </p>
+        )}
+        {job.status === "PUBLISHED" && job.robot && (
+          <p
+            role="status"
+            className="rounded-card bg-panel px-4 py-3 text-[15px] text-text-2"
+          >
+            Published.{" "}
+            <Link
+              href={`/robots/${job.robot.slug}`}
+              className="font-semibold text-link underline underline-offset-4 hover:text-link-hover"
+            >
+              See the robot page
+            </Link>
+          </p>
+        )}
+        {job.status === "SUBMITTED" && job.notes.problems?.length ? (
+          <div
+            role="alert"
+            className="rounded-card bg-warning-bg px-4 py-3 text-[15px] text-warning"
+          >
+            <p>The last attempt to publish did not work:</p>
+            <ul className="mt-1 list-disc pl-5">
+              {job.notes.problems.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        {!["SUBMITTED", "PUBLISHING", "PUBLISHED"].includes(job.status) && (
           <p
             role="note"
             className="rounded-card bg-panel px-4 py-3 text-[15px] text-text-2"

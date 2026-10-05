@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { CardForm } from "@/components/import/card-form";
 import { FilesFound } from "@/components/import/files-found";
+import { START_ERRORS } from "@/components/import/messages";
 import { ImportSteps } from "@/components/import/steps";
+import { Waiting } from "@/components/import/waiting";
 import { Container } from "@/components/layout/section";
 import { cardInputOf, fileChoices } from "@/lib/import/card";
 import { actorOf } from "@/lib/import/deps";
@@ -25,6 +28,59 @@ export default async function ImportJobPage({
   if (!user) redirect(`/login?next=/import/${id}`);
   const job = await loadJob(db, actorOf(user), id);
   if (!job || job.userId !== user.id) notFound();
+  const repository = `github.com/${job.repoOwner}/${job.repoName}`;
+
+  if (job.status === "PENDING") {
+    return (
+      <div className="flex-1 bg-bg text-text">
+        <Container className="flex flex-col gap-7 py-10 sm:py-14">
+          <ImportSteps current={2} />
+          <Waiting title="Reading the repository…" href={`/import/${id}`}>
+            Robotheca is reading the files of{" "}
+            <span className="font-mono">{repository}</span>
+            {job.robot ? "" : " and filling in the robot card"}. This usually
+            takes less than a minute.
+          </Waiting>
+        </Container>
+      </div>
+    );
+  }
+  if (job.status === "FAILED") {
+    const failure = job.failure;
+    return (
+      <div className="flex-1 bg-bg text-text">
+        <Container className="flex flex-col gap-7 py-10 sm:py-14">
+          <ImportSteps current={2} />
+          <section className="flex max-w-[70ch] flex-col items-start gap-4">
+            <h1 className="text-[clamp(30px,3.4vw,42px)] leading-tight font-extrabold">
+              This repository could not be imported
+            </h1>
+            <p
+              role="alert"
+              className="rounded-card bg-warning-bg px-5 py-4 text-[16px] text-warning"
+            >
+              {START_ERRORS[failure?.error ?? "worker_failed"]}{" "}
+              <span className="font-mono">({repository})</span>
+            </p>
+            {failure?.robot && (
+              <Link
+                href={`/robots/${failure.robot.slug}`}
+                className="inline-flex min-h-11 items-center font-semibold text-link underline underline-offset-4 hover:text-link-hover"
+              >
+                See {failure.robot.name} on Robotheca
+              </Link>
+            )}
+            <Link
+              href="/import"
+              className="inline-flex h-11 items-center rounded-button border border-border-strong px-5 font-semibold hover:bg-panel"
+            >
+              Import another repository
+            </Link>
+          </section>
+        </Container>
+      </div>
+    );
+  }
   if (job.status !== "ANALYSED") redirect(`/import/${id}/done`);
 
   const { analysis, notes } = job;
@@ -132,7 +188,7 @@ export default async function ImportJobPage({
               id={job.id}
               initial={cardInputOf(job.draft)}
               aiFields={job.aiFields}
-              kind={job.kind}
+              kind={job.kind ?? "SUGGESTION"}
               from={notes.from}
               choices={fileChoices(analysis)}
               categories={Object.entries(CATEGORY_LABELS)}

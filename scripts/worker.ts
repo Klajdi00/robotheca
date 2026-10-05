@@ -1,0 +1,93 @@
+// Usage: npm run worker
+// The worker process (docs/SECURITY.md §1.3): runs the jobs the web server
+// queues (reading repositories, publishing robots). Repository files are
+// parsed and converted in child processes with time and memory limits.
+//
+// WORKER_CONCURRENCY  jobs at a time (default 2)
+// WORKER_PORT         health check on 127.0.0.1 (default 3199): GET /health
+
+import { createServer } from "node:http";
+import "dotenv/config";
+import { githubReader } from "../src/lib/github";
+import type { WorkerDeps } from "../src/lib/import/jobs";
+import { claimNext, requeueJob } from "../src/lib/jobs/queue";
+import { llmProvider } from "../src/lib/llm";
+import { importAnyOwner, testMode } from "../src/lib/test-mode";
+import { recover, runJob } from "../src/worker/loop";
+import { childRunner } from "../src/worker/runner";
+
+const POLL_MS = 1000;
+const RECOVER_EVERY_MS = 60_000;
+
+const positive = (value: string | undefined, fallback: number) => {
+  const n = Number(value);
+  return Number.isInteger(n) && n > 0 ? n : fallback;
+};
+
+async function main() {
+  const concurrency = positive(process.env.WORKER_CONCURRENCY, 2);
+  const port = positive(process.env.WORKER_PORT, 3199);
+  importAnyOwner(); // Refused in production: fail now, not on the first job.
+
+  const { prisma } = await import("../src/lib/prisma-client");
+  const deps: WorkerDeps = {
+    db: prisma,
+    reader: githubReader(),
+    llm: llmProvider(),
+    run: childRunner,
+  };
+  const running = new Set<string>();
+  let stopping = false;
+
+  const health = createServer((req, res) => {
+    const ok = req.url === "/health" && !stopping;
+    res.writeHead(ok ? 200 : 503, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ ok, running: running.size }));
+  });
+  health.listen(port, "127.0.0.1");
+
+  const stop = async () => {
+    if (stopping) return;
+    stopping = true;
+    // Unfinished jobs go back to the queue; their children stop with us.
+    await Promise.all([...running].map((id) => requeueJob(prisma, id)));
+    health.close();
+    await prisma.$disconnect();
+    process.exit(0);
+  };
+  process.on("SIGINT", stop);
+  process.on("SIGTERM", stop);
+
+  console.log(
+    `Worker ready: ${concurrency} job(s) at a time, health on http://127.0.0.1:${port}/health` +
+      (testMode() ? " (test mode: GitHub and the LLM are fixtures)" : ""),
+  );
+  await recover(deps);
+  let recovered = Date.now();
+
+  while (!stopping) {
+    try {
+      if (Date.now() - recovered > RECOVER_EVERY_MS) {
+        await recover(deps);
+        recovered = Date.now();
+      }
+      while (running.size < concurrency && !stopping) {
+        const job = await claimNext(prisma);
+        if (!job) break;
+        running.add(job.id);
+        void runJob(deps, job)
+          .catch((e) => console.error(`Job ${job.id}:`, e))
+          .finally(() => running.delete(job.id));
+      }
+    } catch (e) {
+      // The database may be restarting: log and try again.
+      console.error("Worker loop:", e);
+    }
+    await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+  }
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

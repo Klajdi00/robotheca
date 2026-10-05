@@ -31,7 +31,8 @@ Local Postgres 17 runs in Docker (`docker-compose.yml`, port 5433).
 `mistral-small-2603`), `ADMIN_GITHUB_IDS` (numeric GitHub IDs of the admins
 who review suggestions), `NEXT_PUBLIC_SITE_URL`. Optional:
 `IMPORT_ANALYSES_PER_HOUR` (10 per user), `IMPORT_AI_PER_USER_PER_DAY` (30),
-`IMPORT_AI_PER_DAY` (300 in total). Tests only: `ROBOTHECA_TEST_MODE=1`
+`IMPORT_AI_PER_DAY` (300 in total), `WORKER_CONCURRENCY` (2 jobs at a time),
+`WORKER_PORT` (3199, the worker's health check). Tests only: `ROBOTHECA_TEST_MODE=1`
 (GitHub and the LLM replaced by `tests/fixtures`, with a banner on every
 page) and `IMPORT_ANY_OWNER=1` (refused when NODE_ENV is production).
 
@@ -129,6 +130,20 @@ Better Auth tables with `npm run auth:schema` (it keeps the other models).
    required to publish. Show the buildability score and what would raise it.
 9. **Publish**: store the robot pinned to the commit SHA, generate robot.yaml,
    offer it as a download so the creator can add it to their repo.
+
+**Where it runs (2026-10-05, docs/SECURITY.md §1.3).** The web server only
+checks who is asking and queues a job (`ProcessingJob`, in Postgres, claimed
+with `FOR UPDATE SKIP LOCKED`); the import pages show "Reading the
+repository…" or "Publishing…" and refresh until the job is done. The worker
+(`scripts/worker.ts`, `src/lib/import/jobs.ts`) runs steps 2–7 and 9: each
+step that reads repository files (`import.analyse`, `robot.check` with the
+3D conversion) runs in a new child process (`src/worker/child.ts`) with no
+environment, a time limit and a memory limit. The child has no network and
+no database: it asks the worker for each file, and the worker checks the
+request and applies its own size cap (`src/worker/handlers.ts`). The LLM
+call, the rights check and saving stay in the worker. The seed uses the same
+child task. A job lost by a stopped worker is queued again once, then the
+import shows that it failed.
 
 ### 3b. Who may publish (decided 2026-10-05)
 - **Owner import:** the signed-in user owns the repository (GitHub user ID

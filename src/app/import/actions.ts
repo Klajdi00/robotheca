@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { cardInputFrom, type CardErrors } from "@/lib/import/card";
 import { actorOf, importDeps } from "@/lib/import/deps";
@@ -84,6 +83,5 @@ export async function finishAction(
       ? await publishAsOwner(deps, actor, id, confirmed)
       : await submitSuggestion(deps.db, actor, id, confirmed);
   if (!result.ok) return { error: result.error, problems: result.problems };
-  if (result.slug) revalidatePath(`/robots/${result.slug}`);
   redirect(`/import/${id}/done`);
 }

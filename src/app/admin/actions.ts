@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { actorOf, importDeps } from "@/lib/import/deps";
 import {
@@ -25,8 +24,8 @@ export async function approveAction(
   if (!user) return { error: "signed_out" };
   const result = await approveSuggestion(importDeps(), actorOf(user), id);
   if (!result.ok) return { error: result.error, problems: result.problems };
-  if (result.slug) revalidatePath(`/robots/${result.slug}`);
-  redirect(`/robots/${result.slug}`);
+  // The worker publishes it; the suggestion page shows the progress.
+  redirect(`/admin/suggestions/${id}`);
 }
 
 export async function rejectAction(

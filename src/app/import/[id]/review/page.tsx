@@ -7,7 +7,7 @@ import { Container } from "@/components/layout/section";
 import { db } from "@/lib/db";
 import { actorOf } from "@/lib/import/deps";
 import { suggestionBlockers } from "@/lib/import/draft";
-import { robotYamlOf } from "@/lib/import/publish";
+import { robotYamlOf } from "@/lib/import/robot-yaml";
 import { loadJob } from "@/lib/import/service";
 import { classifyRobotLicenses } from "@/lib/licenses";
 import { generateRobotYaml, RobotYamlInvalidError } from "@/lib/robot-yaml";
@@ -42,6 +42,9 @@ export default async function ReviewPage({
   if (!user) redirect(`/login?next=/import/${id}/review`);
   const job = await loadJob(db, actorOf(user), id);
   if (!job || job.userId !== user.id) notFound();
+  if (job.status === "PENDING" || job.status === "FAILED") {
+    redirect(`/import/${id}`);
+  }
   if (job.status !== "ANALYSED") redirect(`/import/${id}/done`);
 
   let yaml: string | null = null;
@@ -125,9 +128,10 @@ export default async function ReviewPage({
             )}
             <FinishForm
               id={job.id}
-              kind={job.kind}
+              kind={job.kind ?? "SUGGESTION"}
               aiLabels={job.aiFields.map((f) => AI_LABELS[f] ?? f)}
               blocked={blocked}
+              lastProblems={job.notes.problems}
             />
           </section>
 

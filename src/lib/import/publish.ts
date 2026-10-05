@@ -1,39 +1,19 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { GitHubReader } from "@/lib/github";
-import { checkRobot, type SaveMeta, saveRobot } from "@/lib/ingest/check";
-import { buildModel } from "@/lib/ingest/model";
-import {
-  generateRobotYaml,
-  type RobotYaml,
-  RobotYamlInvalidError,
-} from "@/lib/robot-yaml";
-import { parseGitHubRepo } from "@/lib/robots/from-yaml";
+import { type SaveMeta, saveRobot } from "@/lib/ingest/save";
+import { generateRobotYaml, RobotYamlInvalidError } from "@/lib/robot-yaml";
+import type { CheckOutput } from "@/worker/child";
+import { sourceHandler } from "@/worker/handlers";
+import type { Runner } from "@/worker/runner";
+import { SandboxError } from "@/worker/sandbox";
 import { type Analysis, repoSourceFrom } from "./analyse";
 import { type Draft, licenseSource } from "./draft";
+import { robotYamlOf } from "./robot-yaml";
 
-// Step 4: publish. The card becomes a robot.yaml, which goes through the
-// same checks as every seed robot (paths at the pinned commit, parts list,
-// 3D model, part links) before it is saved.
-
-export function robotYamlOf(
-  draft: Draft,
-  repository: string,
-  ref?: string,
-): RobotYaml {
-  return {
-    format_version: "0.1",
-    ...draft,
-    source: { repository, ...(ref && { ref }) },
-  } as RobotYaml;
-}
-
-/**
- * The robot.yaml for the creator's own repository: no pinned commit (adding
- * the file makes a new one).
- */
-export function robotYamlForRepository(draft: Draft, repository: string) {
-  return generateRobotYaml(robotYamlOf(draft, repository));
-}
+// Step 4: publish (in the worker). The card becomes a robot.yaml, which goes
+// through the same checks as every seed robot (paths at the pinned commit,
+// parts list, 3D model, part links) in a sandboxed child process, then is
+// saved here.
 
 /** The slug, or slug-2, slug-3… when another repository has it. */
 async function freeSlug(
@@ -58,9 +38,18 @@ export type PublishResult =
   | { ok: true; slug: string; robotId: string }
   | { ok: false; problems: string[] };
 
+const SANDBOX_PROBLEMS: Record<SandboxError["code"], string> = {
+  timeout: "Checking the files and converting the 3D model took too long.",
+  memory:
+    "Checking the files and converting the 3D model needed too much memory.",
+  crashed: "Checking the files stopped unexpectedly.",
+  failed: "Checking the files failed.",
+};
+
 export async function publishDraft(options: {
   prisma: PrismaClient;
   reader: GitHubReader;
+  run: Runner;
   repoUrl: string;
   commitSha: string;
   draft: Draft;
@@ -85,36 +74,43 @@ export async function publishDraft(options: {
     throw e;
   }
 
-  const source = repoSourceFrom(reader);
-  const check = await checkRobot("robot.yaml", text, source);
+  // The slug is known once the child has read robot.yaml: it asks us for
+  // what the database says about that robot before converting the model.
+  let slug: string | null = null;
+  const finalSlug = async (base: string) =>
+    (slug ??= options.existingSlug ?? (await freeSlug(prisma, base, repoUrl)));
+  const handle = sourceHandler(repoSourceFrom(reader), async (base) => {
+    const existing = await prisma.robot.findUnique({
+      where: { slug: await finalSlug(base) },
+      select: { previewOptOut: true, commercialUseOverride: true },
+    });
+    return {
+      commercialUseOverride: existing?.commercialUseOverride ?? null,
+      previewOptOut: existing?.previewOptOut ?? false,
+    };
+  });
+
+  let output: CheckOutput;
+  try {
+    output = await options.run<CheckOutput>(
+      "robot.check",
+      { file: "robot.yaml", yamlText: text, buildModel: true },
+      handle,
+    );
+  } catch (e) {
+    if (e instanceof SandboxError) {
+      return { ok: false, problems: [SANDBOX_PROBLEMS[e.code]] };
+    }
+    throw e;
+  }
+  const { check, model } = output;
   if (!check.ok || !check.record || !check.robot) {
     return { ok: false, problems: check.problems };
   }
-  check.record.robot.slug =
-    options.existingSlug ??
-    (await freeSlug(prisma, check.record.robot.slug, repoUrl));
-
-  const existing = await prisma.robot.findUnique({
-    where: { slug: check.record.robot.slug },
-    select: { previewOptOut: true, commercialUseOverride: true },
-  });
-  const github = parseGitHubRepo(repoUrl);
-  const model =
-    check.model && "plan" in check.model && github
-      ? await buildModel({
-          model: check.model,
-          robot: check.robot,
-          github,
-          sha: commitSha,
-          source,
-          commercialUse:
-            existing?.commercialUseOverride ?? check.record.robot.commercialUse,
-          previewOptOut: existing?.previewOptOut ?? false,
-        })
-      : null;
+  check.record.robot.slug = await finalSlug(check.record.robot.slug);
 
   const license = check.robot.license;
-  const saved = await saveRobot(prisma, check, model, {
+  const saved = await saveRobot(prisma, check, model ?? null, {
     ...options.meta,
     licenseSources: {
       hardware: licenseSource("hardware", license.hardware, analysis),

@@ -1,0 +1,125 @@
+import { Prisma, type PrismaClient } from "@/generated/prisma/client";
+import type { RobotCheck } from "./check";
+import { type ModelRecord, modelData } from "./model";
+
+// Save a checked robot. Kept apart from the checks: those run in the
+// worker's sandboxed child processes, which never load the database client.
+
+/** Who brought the robot in (imports); seeds leave it out. */
+export interface SaveMeta {
+  ownerId?: string | null;
+  addedVia?: "SEED" | "OWNER" | "SUGGESTION";
+  suggestedById?: string | null;
+  /** Where each license comes from (Robot.licenseSources). */
+  licenseSources?: Record<string, unknown> | null;
+}
+
+/**
+ * Write one checked robot: create or update by slug, replace its BOM and
+ * steps. A commercial-use override from the seed options is stored; without
+ * one, an override already in the database is kept. A slug that belongs to
+ * another repository is never overwritten.
+ */
+export async function saveRobot(
+  prisma: PrismaClient,
+  check: RobotCheck,
+  model?: ModelRecord | null,
+  meta: SaveMeta = {},
+) {
+  if (!check.ok || !check.record)
+    throw new Error(`${check.file} is not loadable`);
+  const { robot, buildSteps } = check.record;
+  const lines = check.bom.status === "read" ? check.bom.lines : [];
+  // Json columns: Prisma needs DbNull to clear a value on update.
+  const json = <T>(value: T | null) => value ?? Prisma.DbNull;
+
+  return prisma.$transaction(async (tx) => {
+    const existing = await tx.robot.findUnique({
+      where: { slug: robot.slug },
+      select: {
+        sourceRepo: true,
+        commercialUseOverride: true,
+        commercialUseNote: true,
+        robothecaPartLinks: true,
+      },
+    });
+    if (
+      existing &&
+      existing.sourceRepo.toLowerCase() !== robot.sourceRepo.toLowerCase()
+    ) {
+      throw new Error(
+        `The slug ${robot.slug} already belongs to ${existing.sourceRepo}`,
+      );
+    }
+    const override =
+      check.override ??
+      (existing?.commercialUseOverride
+        ? {
+            value: existing.commercialUseOverride,
+            note: existing.commercialUseNote ?? "",
+          }
+        : undefined);
+
+    const data = {
+      ...robot,
+      status: "PUBLISHED" as const,
+      commercialUse: override?.value ?? robot.commercialUse,
+      commercialUseOverride: override?.value ?? null,
+      commercialUseNote: override?.note ?? null,
+      files: json(robot.files),
+      software: json(robot.software),
+      aiModels: json(robot.aiModels),
+      specs: json(robot.specs),
+      partLinks: json(robot.partLinks),
+      // Like the override: the seed option, else what is in the database.
+      robothecaPartLinks: check.partLinks
+        ? (check.partLinks as unknown as Prisma.InputJsonValue)
+        : ((existing?.robothecaPartLinks as Prisma.InputJsonValue | null) ??
+          Prisma.DbNull),
+      closedParts: json(robot.closedParts),
+      executables: json(
+        (check.executables ?? null) as Prisma.InputJsonValue | null,
+      ),
+      externalLinks: json(robot.externalLinks),
+      // Only what the caller sets: a reseed keeps a claimed robot's owner.
+      ...(meta.ownerId !== undefined && { ownerId: meta.ownerId }),
+      ...(meta.addedVia && { addedVia: meta.addedVia }),
+      ...(meta.suggestedById !== undefined && {
+        suggestedById: meta.suggestedById,
+      }),
+      ...(meta.licenseSources !== undefined && {
+        licenseSources: json(
+          meta.licenseSources as Prisma.InputJsonValue | null,
+        ),
+      }),
+    };
+    const saved = await tx.robot.upsert({
+      where: { slug: robot.slug },
+      create: data,
+      update: data,
+    });
+    await tx.bomItem.deleteMany({ where: { robotId: saved.id } });
+    await tx.buildStep.deleteMany({ where: { robotId: saved.id } });
+    if (lines.length > 0) {
+      await tx.bomItem.createMany({
+        data: lines.map((line) => ({ robotId: saved.id, ...line })),
+      });
+    }
+    if (buildSteps.length > 0) {
+      await tx.buildStep.createMany({
+        data: buildSteps.map((step) => ({ robotId: saved.id, ...step })),
+      });
+    }
+    if (model) {
+      const data = modelData(model);
+      await tx.robotModel.upsert({
+        where: { robotId: saved.id },
+        create: { robotId: saved.id, ...data },
+        update: data,
+      });
+    } else if (model === null) {
+      await tx.robotModel.deleteMany({ where: { robotId: saved.id } });
+    }
+    return saved;
+  });
+}

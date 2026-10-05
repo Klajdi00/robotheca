@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ImportSteps } from "@/components/import/steps";
+import { Waiting } from "@/components/import/waiting";
 import { Container } from "@/components/layout/section";
 import { db } from "@/lib/db";
 import { actorOf } from "@/lib/import/deps";
@@ -23,12 +24,32 @@ export default async function DonePage({
   if (!user) redirect(`/login?next=/import/${id}/done`);
   const job = await loadJob(db, actorOf(user), id);
   if (!job || job.userId !== user.id) notFound();
-  if (job.status === "ANALYSED") redirect(`/import/${id}`);
+  // Publishing found problems: back to the review, which lists them.
+  if (job.status === "ANALYSED" && job.notes.problems?.length) {
+    redirect(`/import/${id}/review`);
+  }
+  if (
+    job.status === "ANALYSED" ||
+    job.status === "PENDING" ||
+    job.status === "FAILED"
+  ) {
+    redirect(`/import/${id}`);
+  }
 
   return (
     <div className="flex-1 bg-bg text-text">
       <Container className="flex flex-col gap-7 py-10 sm:py-14">
         <ImportSteps current={4} />
+        {job.status === "PUBLISHING" && (
+          <Waiting
+            title={`Publishing ${job.draft.name ?? "the robot"}…`}
+            href={`/import/${id}/done`}
+          >
+            Robotheca is checking every file at commit{" "}
+            <span className="font-mono">{job.commitSha?.slice(0, 7)}</span> and
+            building the 3D preview. Large robots can take a few minutes.
+          </Waiting>
+        )}
         {job.status === "PUBLISHED" && job.robot && (
           <section className="flex max-w-[70ch] flex-col items-start gap-4">
             <h1 className="text-[clamp(30px,3.4vw,42px)] leading-tight font-extrabold">
@@ -94,11 +115,6 @@ export default async function DonePage({
               </p>
             )}
           </section>
-        )}
-        {job.status === "FAILED" && (
-          <h1 className="text-[32px] font-extrabold">
-            This import did not complete
-          </h1>
         )}
       </Container>
     </div>

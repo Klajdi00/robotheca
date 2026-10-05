@@ -1,0 +1,60 @@
+import {
+  abandonImportJob,
+  type AnalyseJobInput,
+  type PublishJobInput,
+  runAnalyseJob,
+  runPublishJob,
+  type WorkerDeps,
+} from "@/lib/import/jobs";
+import {
+  type ClaimedJob,
+  claimNext,
+  failJob,
+  finishJob,
+  recoverStale,
+} from "@/lib/jobs/queue";
+
+// The worker's main loop: claim a job, run it, record the outcome.
+// A job that throws is failed (not retried) and its import updated, so
+// nobody waits forever.
+
+export async function runJob(deps: WorkerDeps, job: ClaimedJob) {
+  try {
+    switch (job.kind) {
+      case "import.analyse":
+        await runAnalyseJob(deps, job.input as AnalyseJobInput);
+        break;
+      case "import.publish":
+        await runPublishJob(deps, job.input as PublishJobInput);
+        break;
+      default:
+        throw new Error(`Unknown job kind ${job.kind}`);
+    }
+    await finishJob(deps.db, job.id);
+  } catch (e) {
+    console.error(`Job ${job.id} (${job.kind}) failed:`, e);
+    await failJob(deps.db, job.id, (e as Error).message ?? String(e));
+    await abandonImportJob(deps, job.kind, job.input);
+  }
+}
+
+/** Jobs lost by a stopped worker: queued again, or given up on. */
+export async function recover(deps: WorkerDeps) {
+  for (const job of await recoverStale(deps.db)) {
+    await abandonImportJob(deps, job.kind, job.input);
+  }
+}
+
+/** Run queued jobs until none is left (tests and one-off runs). */
+export async function drainQueue(deps: WorkerDeps): Promise<number> {
+  let count = 0;
+  for (
+    let job = await claimNext(deps.db);
+    job;
+    job = await claimNext(deps.db)
+  ) {
+    await runJob(deps, job);
+    count++;
+  }
+  return count;
+}

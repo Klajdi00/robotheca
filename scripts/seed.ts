@@ -6,15 +6,14 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import "dotenv/config";
-import { parseGitHubRepo } from "../src/lib/robots/from-yaml";
+import type { PrismaClient } from "../src/generated/prisma/client";
+import type { EditorialOptions, RobotCheck } from "../src/lib/ingest/check";
+import { saveRobot } from "../src/lib/ingest/save";
+import type { CheckOutput } from "../src/worker/child";
+import { type PreviewPolicy, sourceHandler } from "../src/worker/handlers";
+import { childRunner } from "../src/worker/runner";
+import { SandboxError } from "../src/worker/sandbox";
 import { githubSource } from "./seed/github";
-import { buildModel, type ModelRecord } from "../src/lib/ingest/model";
-import {
-  checkRobot,
-  type EditorialOptions,
-  type RobotCheck,
-  saveRobot,
-} from "../src/lib/ingest/check";
 import { summaryRow } from "./seed/summary";
 
 const SEED_DIR = path.join(__dirname, "../seed");
@@ -57,32 +56,50 @@ function printTable(checks: RobotCheck[]) {
   }
 }
 
-/** Build the 3D model record for a checked seed (preview when allowed). */
-async function seedModel(
-  prisma: import("../src/generated/prisma/client").PrismaClient,
-  check: RobotCheck,
-): Promise<ModelRecord | null> {
-  if (!check.model || "error" in check.model || !check.robot || !check.record)
-    return null;
-  const existing = await prisma.robot.findUnique({
-    where: { slug: check.record.robot.slug },
-    select: { previewOptOut: true, commercialUseOverride: true },
-  });
-  const github = parseGitHubRepo(check.robot.source.repository)!;
-  return buildModel({
-    model: check.model,
-    robot: check.robot,
-    github,
-    sha: check.record.robot.sourceRef,
-    source: githubSource,
-    // Same rule as saveRobot: the seed option, else an override already in
-    // the database, else the licenses.
-    commercialUse:
-      check.override?.value ??
-      existing?.commercialUseOverride ??
-      check.record.robot.commercialUse,
-    previewOptOut: existing?.previewOptOut ?? false,
-  });
+/** What the database says about a robot (opt-out, override), if anything. */
+function previewPolicy(prisma: PrismaClient | null) {
+  return async (slug: string): Promise<PreviewPolicy> => {
+    const existing = await prisma?.robot.findUnique({
+      where: { slug },
+      select: { previewOptOut: true, commercialUseOverride: true },
+    });
+    return {
+      commercialUseOverride: existing?.commercialUseOverride ?? null,
+      previewOptOut: existing?.previewOptOut ?? false,
+    };
+  };
+}
+
+/**
+ * Check one seed (and build its 3D model unless dry run) in a sandboxed
+ * child process, like an import: repository files are never parsed here.
+ */
+async function checkSeed(
+  file: string,
+  yamlText: string,
+  options: EditorialOptions | undefined,
+  prisma: PrismaClient | null,
+): Promise<CheckOutput> {
+  try {
+    return await childRunner<CheckOutput>(
+      "robot.check",
+      { file, yamlText, options, buildModel: !!prisma },
+      sourceHandler(githubSource, previewPolicy(prisma)),
+    );
+  } catch (e) {
+    if (!(e instanceof SandboxError)) throw e;
+    return {
+      check: {
+        file,
+        ok: false,
+        problems: [
+          `the check ${e.code === "failed" ? "failed" : "stopped"}: ${e.message}`,
+        ],
+        hasUrdf: false,
+        bom: { status: "none" },
+      },
+    };
+  }
 }
 
 async function main() {
@@ -96,25 +113,26 @@ async function main() {
     return 1;
   }
 
-  const checks: RobotCheck[] = [];
-  for (const file of files) {
-    const text = await readFile(path.join(SEED_DIR, file), "utf8");
-    checks.push(await checkRobot(file, text, githubSource, options[file]));
-  }
-  printTable(checks);
-
-  const ready = checks.filter((c) => c.ok);
-  console.log(`\n${ready.length} of ${checks.length} seeds ready.`);
-  if (dryRun) {
-    console.log("Dry run: nothing written.");
-    return ready.length === checks.length ? 0 : 1;
-  }
-
-  const { prisma } = await import("../src/lib/prisma-client");
+  const prisma = dryRun
+    ? null
+    : (await import("../src/lib/prisma-client")).prisma;
   try {
-    for (const check of ready) {
-      const model = await seedModel(prisma, check);
-      const saved = await saveRobot(prisma, check, model);
+    const results: CheckOutput[] = [];
+    for (const file of files) {
+      const text = await readFile(path.join(SEED_DIR, file), "utf8");
+      results.push(await checkSeed(file, text, options[file], prisma));
+    }
+    printTable(results.map((r) => r.check));
+
+    const ready = results.filter((r) => r.check.ok);
+    console.log(`
+${ready.length} of ${results.length} seeds ready.`);
+    if (!prisma) {
+      console.log("Dry run: nothing written.");
+      return ready.length === results.length ? 0 : 1;
+    }
+    for (const { check, model } of ready) {
+      const saved = await saveRobot(prisma, check, model ?? null);
       const preview = model?.preview
         ? `3D preview ${(model.preview.glb.byteLength / 1e6).toFixed(2)} MB`
         : model
@@ -122,10 +140,10 @@ async function main() {
           : "no 3D model";
       console.log(`Loaded ${saved.slug}: ${preview}`);
     }
+    return ready.length === results.length ? 0 : 1;
   } finally {
-    await prisma.$disconnect();
+    await prisma?.$disconnect();
   }
-  return ready.length === checks.length ? 0 : 1;
 }
 
 main().then((code) => process.exit(code));

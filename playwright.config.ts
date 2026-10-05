@@ -5,6 +5,15 @@ const port = 3100;
 const ci = !!process.env.CI;
 // The import tests publish robots: they run alone, after the others.
 const importTests = /import\.spec\.ts/;
+// The website and the worker run with the same settings.
+const testEnv = {
+  // Pinned exchange rates so prices in tests do not depend on the ECB.
+  EXCHANGE_RATES_FIXTURE: "tests/fixtures/ecb-eurofxref-daily.xml",
+  // GitHub and the LLM replaced by tests/fixtures (never real calls).
+  ROBOTHECA_TEST_MODE: "1",
+  // The "admin" person of the GitHub fixtures.
+  ADMIN_GITHUB_IDS: "9999",
+};
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -39,19 +48,22 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
     },
   ],
-  webServer: {
-    // CI runs `npm run build` first and tests the production server.
-    command: ci ? "npm run start" : "npm run dev",
-    url: `http://localhost:${port}`,
-    reuseExistingServer: !ci,
-    env: {
-      // Pinned exchange rates so prices in tests do not depend on the ECB.
-      EXCHANGE_RATES_FIXTURE: "tests/fixtures/ecb-eurofxref-daily.xml",
-      // GitHub and the LLM replaced by tests/fixtures (never real calls).
-      ROBOTHECA_TEST_MODE: "1",
-      // The "admin" person of the GitHub fixtures.
-      ADMIN_GITHUB_IDS: "9999",
+  webServer: [
+    {
+      // CI runs `npm run build` first and tests the production server.
+      command: ci ? "npm run start" : "npm run dev:web",
+      url: `http://localhost:${port}`,
+      reuseExistingServer: !ci,
+      env: testEnv,
+      timeout: 120_000,
     },
-    timeout: 120_000,
-  },
+    {
+      // The worker reads and publishes imports (docs/SECURITY.md §1.3).
+      command: "npm run worker",
+      url: "http://127.0.0.1:3199/health",
+      reuseExistingServer: !ci,
+      env: testEnv,
+      timeout: 60_000,
+    },
+  ],
 });

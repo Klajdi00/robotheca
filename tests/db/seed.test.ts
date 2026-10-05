@@ -5,8 +5,8 @@ import {
   checkRobot,
   type RepoSource,
   type EditorialOptions,
-  saveRobot,
 } from "@/lib/ingest/check";
+import { saveRobot } from "@/lib/ingest/save";
 import { buildModel, type PlannedModel } from "@/lib/ingest/model";
 import { OPT_OUT_NOTE, setPreviewOptOut } from "@/lib/ingest/opt-out";
 import { cubeStl } from "../fixtures/stl";

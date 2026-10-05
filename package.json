@@ -6,8 +6,10 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "next dev -p 3100",
-    "dev:clean": "node -e \"require('fs').rmSync('.next/dev',{recursive:true,force:true})\" && next dev -p 3100",
+    "dev": "node scripts/dev.mjs",
+    "dev:web": "next dev -p 3100",
+    "dev:clean": "node -e \"require('fs').rmSync('.next/dev',{recursive:true,force:true})\" && node scripts/dev.mjs",
+    "worker": "tsx scripts/worker.ts",
     "build": "next build",
     "start": "next start -p 3100",
     "lint": "eslint",
