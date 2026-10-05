@@ -9,6 +9,7 @@ import type { RobotYaml } from "@/lib/robot-yaml";
 import { displayedCost, type DisplayedCost } from "@/lib/robots/cost";
 import type { RobotSummary } from "@/lib/robots/explore";
 import { fileUrl, rawUrl } from "@/lib/robots/links";
+import { isPhotoPath } from "@/lib/robots/photos";
 import { viewerModel } from "@/lib/model/viewer";
 
 // Read-only queries for the public pages. Rendered per request (connection())
@@ -46,7 +47,8 @@ function photoOf(robot: {
   hardwareLicense: string;
 }): Photo | null {
   const path = (robot.files as RobotYaml["files"] | null)?.images?.[0];
-  if (!path) return null;
+  // Never an SVG, even if one got into the database (docs/SECURITY.md §1.4).
+  if (!path || !isPhotoPath(path)) return null;
   const src = rawUrl(robot, path);
   if (!src) return null;
   return {

@@ -13,6 +13,7 @@ import type { ModelFile } from "@/lib/model/plan";
 import { parseStl } from "@/lib/model/stl";
 import { ORIGINALS_VIEWER_LIMIT, type ViewerModel } from "@/lib/model/viewer";
 import { rawUrl } from "@/lib/robots/links";
+import { assertNoDtd } from "@/lib/xml/no-dtd";
 import { download, limiter, ViewerError } from "./download";
 
 // Option A: the creator's original files, downloaded from GitHub at the pinned
@@ -106,9 +107,12 @@ export async function loadOriginals(
       external: true,
     }),
   );
-  // The browser's XML parser expands entities: refuse documents declaring any.
-  if (/<!(DOCTYPE|ENTITY)/i.test(text)) {
-    throw new ViewerError("file", "The URDF declares XML entities");
+  // The browser's XML parser expands entities: refuse any DTD (same rule as
+  // the server, src/lib/xml/no-dtd.ts).
+  try {
+    assertNoDtd(text);
+  } catch {
+    throw new ViewerError("file", "The URDF declares a DTD or entities");
   }
 
   const byRef = new Map<string, ModelFile>();

@@ -24,6 +24,12 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     // A pinned commit never changes: cache optimized images for 30 days.
     minimumCacheTTL: 60 * 60 * 24 * 30,
+    // Never serve SVG from a repository (docs/SECURITY.md §1.4): the
+    // optimizer checks the real type, so a renamed SVG is refused too.
+    // Opened directly, an optimized image downloads and runs nothing.
+    dangerouslyAllowSVG: false,
+    contentDispositionType: "attachment",
+    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },
 };
 

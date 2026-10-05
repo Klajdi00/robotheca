@@ -1,4 +1,5 @@
 import { XMLParser } from "fast-xml-parser";
+import { assertNoDtd } from "@/lib/xml/no-dtd";
 
 // Read a URDF as data: links, joints, visual meshes, colours. The file comes
 // from a repository we do not control: entities are not expanded and sizes
@@ -94,6 +95,11 @@ function colorOf(material: unknown, named: Map<string, UrdfVisual["color"]>) {
 
 export function parseUrdf(xml: string): Urdf {
   if (xml.length > MAX_URDF_BYTES) throw new UrdfError("URDF file too large");
+  try {
+    assertNoDtd(xml);
+  } catch (e) {
+    throw new UrdfError((e as Error).message);
+  }
   let doc: Xml;
   try {
     doc = parser.parse(xml) as Xml;

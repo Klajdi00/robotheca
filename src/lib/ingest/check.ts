@@ -8,6 +8,7 @@ import {
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import type { CommercialUse } from "@/lib/licenses";
 import { parseRobotYaml, type RobotYaml } from "@/lib/robot-yaml";
+import { isPhotoPath } from "@/lib/robots/photos";
 import {
   partLinkProblems,
   type RobothecaPartLinks,
@@ -80,7 +81,6 @@ export interface RobotCheck {
 }
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-const IMAGE_EXT = /\.(jpe?g|png|webp|gif)$/i;
 
 function existsIn(tree: Map<string, number>, path: string) {
   const clean = path.replace(/^\.\//, "").replace(/\/$/, "");
@@ -163,7 +163,7 @@ export async function checkRobot(
   const imageSize = imagePath ? tree.get(imagePath) : undefined;
   if (!imagePath || imageSize === undefined) {
     // none, or reported above as missing
-  } else if (!IMAGE_EXT.test(imagePath)) {
+  } else if (!isPhotoPath(imagePath)) {
     check.problems.push(`${imagePath} is not an image`);
   } else if (imageSize > MAX_IMAGE_BYTES) {
     check.problems.push(`${imagePath} is larger than 5 MB`);

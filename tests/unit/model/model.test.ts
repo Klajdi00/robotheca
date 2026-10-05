@@ -4,7 +4,7 @@ import {
   KHRMeshQuantization,
 } from "@gltf-transform/extensions";
 import { MeshoptDecoder } from "meshoptimizer";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   buildPreviewGlb,
   parseStl,
@@ -88,15 +88,39 @@ describe("URDF", () => {
     expect(() => parseUrdf(xml)).toThrow(UrdfError);
   });
 
-  it("does not expand XML entities", () => {
-    const xml = `<?xml version="1.0"?><!DOCTYPE r [<!ENTITY big "AAAAAAAAAA">]><robot name="&big;"><link name="a"/></robot>`;
-    let name = "";
-    try {
-      name = parseUrdf(xml).name;
-    } catch (e) {
-      expect(e).toBeInstanceOf(UrdfError);
-    }
-    expect(name).not.toContain("AAAAAAAAAA");
+  // docs/SECURITY.md §1.2: no DTD, no entity declaration, whatever they do.
+  it.each([
+    [
+      "an external entity",
+      `<?xml version="1.0"?><!DOCTYPE robot [<!ENTITY x SYSTEM "file:///etc/passwd">]><robot name="&x;"><link name="a"/></robot>`,
+    ],
+    [
+      "an external DTD",
+      `<?xml version="1.0"?><!DOCTYPE robot SYSTEM "http://example.com/robot.dtd"><robot name="r"><link name="a"/></robot>`,
+    ],
+    [
+      "billion laughs",
+      `<?xml version="1.0"?><!DOCTYPE r [<!ENTITY a "aaaaaaaaaa"><!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;"><!ENTITY c "&b;&b;&b;&b;&b;&b;&b;&b;&b;&b;">]><robot name="&c;"><link name="a"/></robot>`,
+    ],
+    [
+      "an entity used in an attribute",
+      `<!DOCTYPE robot [<!ENTITY m "../../../secret.stl">]><robot name="r"><link name="a"><visual><geometry><mesh filename="&m;"/></geometry></visual></link></robot>`,
+    ],
+    [
+      "a lowercase and spaced declaration",
+      `<?xml version="1.0"?>\n<! doctype robot>\n<robot name="r"><link name="a"/></robot>`,
+    ],
+  ])("refuses %s", (_, xml) => {
+    expect(() => parseUrdf(xml)).toThrow(UrdfError);
+    expect(() => parseUrdf(xml)).toThrow(/DTDs and entity declarations/);
+  });
+
+  it("never reaches the network while reading a URDF", () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    const xml = `<?xml version="1.0"?><!DOCTYPE robot SYSTEM "http://example.com/robot.dtd"><robot name="r"><link name="a"/></robot>`;
+    expect(() => parseUrdf(xml)).toThrow(UrdfError);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
   });
 });
 

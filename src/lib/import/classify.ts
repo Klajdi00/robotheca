@@ -1,3 +1,5 @@
+import { isPhotoPath } from "@/lib/robots/photos";
+
 // Sort a repository's files by what they are for (docs/ARCHITECTURE.md §3),
 // from paths and sizes only: nothing is downloaded here.
 
@@ -33,7 +35,6 @@ const SOFTWARE =
   /(^|\/)(package\.xml|CMakeLists\.txt|setup\.py|pyproject\.toml|platformio\.ini|requirements\.txt)$|\.(ino)$/i;
 const BOM_NAME =
   /(^|[/_ -])(bom|bill[_ -]?of[_ -]?materials|parts[_ -]?list|parts|components)([_ -][^/]*)?\.(csv|tsv|md)$/i;
-const IMAGE = /\.(jpe?g|png|webp|gif)$/i;
 const NOT_A_PHOTO =
   /(logo|icon|badge|banner|favicon|screenshot|diagram|schematic|wiring|qr)/i;
 const PHOTO_DIR = /(^|\/)(media|images?|img|photos?|pictures?|docs?|assets)\//i;
@@ -112,7 +113,8 @@ export function classifyTree(
   const root = (re: RegExp) =>
     files.find(([p]) => !p.includes("/") && re.test(p))?.[0] ?? null;
 
-  const images = find(IMAGE)
+  const images = files
+    .filter(([p]) => isPhotoPath(p))
     .filter(
       ([p, size]) =>
         size >= MIN_IMAGE_BYTES &&
