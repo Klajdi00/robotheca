@@ -19,6 +19,8 @@ module.exports = {
         "http://localhost:3100/robots/rebot-devarm-b601-dm",
         "http://localhost:3100/robots/open-duck-mini-v2",
         "http://localhost:3100/import",
+        "http://localhost:3100/login",
+        "http://localhost:3100/privacy",
       ],
       numberOfRuns: 3,
       settings: {

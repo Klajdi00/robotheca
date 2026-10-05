@@ -1,0 +1,62 @@
+import type { BetterAuthOptions } from "better-auth";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+// The sign-in rules of docs/SECURITY.md §2, as configured. Better Auth links
+// an account automatically only when the provider says the email address is
+// verified and the existing account's address is verified too, unless the
+// provider is "trusted": none may be.
+
+vi.mock("@/lib/prisma-client", () => ({ prisma: {} }));
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.resetModules();
+});
+
+async function options(): Promise<BetterAuthOptions> {
+  return (await import("@/lib/auth")).auth.options;
+}
+
+/** Google's settings (an object here, never a function). */
+async function google() {
+  return (await options()).socialProviders?.google as
+    { enabled?: boolean; mapProfileToUser?: (p: never) => unknown } | undefined;
+}
+
+// Loading Better Auth takes a few seconds while other test files run.
+describe("auth options", { timeout: 30_000 }, () => {
+  it("links accounts only on verified email addresses", async () => {
+    const linking = (await options()).account?.accountLinking;
+    expect(linking?.enabled).toBe(true);
+    expect(linking?.trustedProviders).toBeUndefined();
+    expect(linking?.requireLocalEmailVerified).not.toBe(false);
+    expect(linking?.disableImplicitLinking).not.toBe(true);
+    // Linking GitHub sets githubId and login.
+    expect(linking?.updateUserInfoOnLink).toBe(true);
+  });
+
+  it("has no passwords, and lets people delete their account", async () => {
+    const o = await options();
+    expect(o.emailAndPassword?.enabled).not.toBe(true);
+    expect(o.user?.deleteUser?.enabled).toBe(true);
+    // No email verification step: a fresh session is required instead.
+    expect(o.user?.deleteUser?.sendDeleteAccountVerification).toBeUndefined();
+    expect(o.account?.encryptOAuthTokens).toBe(true);
+  });
+
+  it("offers Google only when it is configured", async () => {
+    vi.stubEnv("GOOGLE_CLIENT_ID", "");
+    expect((await google())?.enabled).toBe(false);
+    vi.resetModules();
+    vi.stubEnv("GOOGLE_CLIENT_ID", "id");
+    vi.stubEnv("GOOGLE_CLIENT_SECRET", "secret");
+    const settings = await google();
+    expect(settings?.enabled).toBe(true);
+    // The Google photo is not kept.
+    expect(
+      settings?.mapProfileToUser?.({
+        picture: "https://lh3.googleusercontent.com/a/x",
+      } as never),
+    ).toEqual({ image: undefined });
+  });
+});

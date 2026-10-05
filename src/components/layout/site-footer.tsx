@@ -33,10 +33,18 @@ export function SiteFooter() {
           </nav>
         )}
 
-        <p className="w-full border-t border-border pt-6 text-[13px] text-muted">
-          Robot designs, code and files belong to their creators and stay under
-          their own licenses.
-        </p>
+        <div className="flex w-full flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border pt-6 text-[13px] text-muted">
+          <p>
+            Robot designs, code and files belong to their creators and stay
+            under their own licenses.
+          </p>
+          <Link
+            href="/privacy"
+            className="inline-flex min-h-11 items-center hover:text-text"
+          >
+            Privacy
+          </Link>
+        </div>
       </div>
     </footer>
   );

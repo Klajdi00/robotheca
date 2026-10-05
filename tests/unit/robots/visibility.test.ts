@@ -25,6 +25,12 @@ describe("publicRobots", () => {
     });
   });
 
+  it("leaves them out in test mode too (browser tests)", () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("ROBOTHECA_TEST_MODE", "1");
+    expect(publicRobots()).toMatchObject({ localOnly: false });
+  });
+
   it("cannot be widened by the caller", () => {
     vi.stubEnv("NODE_ENV", "production");
     expect(

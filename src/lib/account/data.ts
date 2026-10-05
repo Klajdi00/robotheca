@@ -1,0 +1,98 @@
+import type { PrismaClient } from "@/generated/prisma/client";
+
+// "Download my data" (GDPR access and portability): everything Robotheca
+// stores about a person, as JSON. OAuth tokens are left out: Robotheca never
+// uses them, and they are secrets, not information about the person.
+
+export async function accountData(db: PrismaClient, userId: string) {
+  const user = await db.user.findUnique({
+    where: { id: userId },
+    include: {
+      accounts: {
+        select: { providerId: true, accountId: true, createdAt: true },
+        orderBy: { createdAt: "asc" },
+      },
+      sessions: {
+        select: {
+          createdAt: true,
+          updatedAt: true,
+          expiresAt: true,
+          ipAddress: true,
+          userAgent: true,
+        },
+        orderBy: { createdAt: "asc" },
+      },
+      robots: { select: { slug: true, name: true, sourceRepo: true } },
+      suggestedRobots: {
+        select: { slug: true, name: true, sourceRepo: true },
+      },
+      stars: { select: { robot: { select: { slug: true } }, createdAt: true } },
+      builds: {
+        select: {
+          robot: { select: { slug: true } },
+          completedSteps: true,
+          startedAt: true,
+        },
+      },
+      importJobs: {
+        select: {
+          id: true,
+          repoUrl: true,
+          ref: true,
+          commitSha: true,
+          kind: true,
+          status: true,
+          prefill: true,
+          aiFields: true,
+          createdAt: true,
+          updatedAt: true,
+          robot: { select: { slug: true } },
+        },
+        orderBy: { createdAt: "asc" },
+      },
+    },
+  });
+  if (!user) return null;
+  const reviewed = await db.importJob.findMany({
+    where: { reviewedById: userId },
+    select: { id: true, repoUrl: true, status: true, reviewedAt: true },
+    orderBy: { reviewedAt: "asc" },
+  });
+
+  return {
+    about:
+      "Everything Robotheca stores about you, as of exportedAt. Sign-in tokens from GitHub or Google are not included: Robotheca never uses them. See /privacy.",
+    exportedAt: new Date().toISOString(),
+    profile: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      emailVerified: user.emailVerified,
+      githubId: user.githubId,
+      githubLogin: user.login,
+      picture: user.image,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+    },
+    signInMethods: user.accounts.map((a) => ({
+      provider: a.providerId,
+      accountId: a.accountId,
+      linkedAt: a.createdAt,
+    })),
+    sessions: user.sessions,
+    imports: user.importJobs.map(({ prefill, robot, ...job }) => ({
+      ...job,
+      robotCard: prefill,
+      robot: robot?.slug ?? null,
+    })),
+    robotsYouManage: user.robots,
+    robotsYouSuggested: user.suggestedRobots,
+    suggestionsYouReviewed: reviewed,
+    stars: user.stars.map((s) => ({ robot: s.robot.slug, at: s.createdAt })),
+    builds: user.builds.map((b) => ({
+      robot: b.robot.slug,
+      completedSteps: b.completedSteps,
+      startedAt: b.startedAt,
+    })),
+  };
+}

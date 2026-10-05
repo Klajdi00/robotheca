@@ -3,8 +3,9 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { prisma } from "./prisma-client";
 
-// GitHub login (Better Auth + Prisma), routes under /api/auth. After changing
-// this file, regenerate the tables with `npm run auth:schema`.
+// Sign-in with GitHub or Google (Better Auth + Prisma), routes under
+// /api/auth, no passwords. After changing this file, regenerate the tables
+// with `npm run auth:schema`.
 // Server code only: no "server-only" import because the Better Auth CLI
 // loads this file outside Next.js.
 // The secret comes from BETTER_AUTH_SECRET and the base URL from
@@ -24,17 +25,51 @@ export const auth = betterAuth({
         login: profile.login,
       }),
     },
+    google: {
+      // Only when configured (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET).
+      enabled: !!process.env.GOOGLE_CLIENT_ID,
+      clientId: process.env.GOOGLE_CLIENT_ID ?? "",
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
+      // Default scopes only (openid, email, profile). The Google photo is
+      // not stored: pictures come from GitHub only (next.config.ts).
+      mapProfileToUser: () => ({ image: undefined }),
+    },
   },
   account: {
-    // GitHub tokens are stored encrypted (they are not used by Robotheca:
-    // public data is read with the server token).
+    // OAuth tokens are stored encrypted (Robotheca does not use them: public
+    // data is read with the server token).
     encryptOAuthTokens: true,
+    accountLinking: {
+      // Signing in with the other provider links the accounts only when
+      // both say the email address is verified (docs/SECURITY.md §2): no
+      // trusted providers, and requireLocalEmailVerified stays on.
+      enabled: true,
+      // A signed-in person linking a second account (/account) proves they
+      // control both, so the two addresses may differ.
+      allowDifferentEmails: true,
+      // Linking GitHub sets githubId and login (ownership, admin rights).
+      updateUserInfoOnLink: true,
+    },
   },
   session: {
     // A signed cookie spares a database query on every page view.
     cookieCache: { enabled: true, maxAge: 5 * 60 },
   },
   user: {
+    // "Delete my account" (/account): sessions, linked accounts and the
+    // user's imports go; published robots stay, under their source creator
+    // (Robot.ownerId and suggestedById are set to null by the database).
+    // Without a password, Better Auth asks for a fresh session (signed in
+    // within the last day).
+    deleteUser: {
+      enabled: true,
+      beforeDelete: async (user) => {
+        await prisma.importJob.updateMany({
+          where: { reviewedById: user.id },
+          data: { reviewedById: null },
+        });
+      },
+    },
     additionalFields: {
       // Filled from the GitHub profile, never from user input.
       githubId: { type: "string", required: false, input: false },

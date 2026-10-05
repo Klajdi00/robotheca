@@ -13,6 +13,10 @@ const testEnv = {
   ROBOTHECA_TEST_MODE: "1",
   // The "admin" person of the GitHub fixtures.
   ADMIN_GITHUB_IDS: "9999",
+  // Google sign-in is offered (tests sign in with test sessions: Google is
+  // never contacted).
+  GOOGLE_CLIENT_ID: "test-not-used",
+  GOOGLE_CLIENT_SECRET: "test-not-used",
 };
 
 export default defineConfig({

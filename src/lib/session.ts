@@ -29,6 +29,11 @@ export function isAdmin(user: { githubId?: string | null } | null): boolean {
   return ids.includes(user.githubId);
 }
 
+/** Google sign-in is offered only when it is configured. */
+export function googleEnabled(): boolean {
+  return !!process.env.GOOGLE_CLIENT_ID;
+}
+
 /** A same-site path to return to after signing in, or "/". */
 export function safeNext(next: unknown): string {
   return typeof next === "string" &&

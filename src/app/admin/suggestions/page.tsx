@@ -47,7 +47,8 @@ export default async function SuggestionsPage() {
                   github.com/{job.repoOwner}/{job.repoName}
                 </span>
                 <span className="text-[13px] text-muted">
-                  Suggested by @{job.user.login ?? job.user.name}
+                  Suggested by{" "}
+                  {job.user.login ? `@${job.user.login}` : job.user.name}
                 </span>
               </li>
             ))}

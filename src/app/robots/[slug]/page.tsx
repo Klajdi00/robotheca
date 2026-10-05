@@ -422,12 +422,16 @@ export default async function RobotPage({
                 {robot.addedVia === "SUGGESTION" && suggester ? (
                   <>
                     Suggested by{" "}
-                    <External
-                      href={`https://github.com/${suggester}`}
-                      className={`font-semibold ${inlineLink}`}
-                    >
-                      @{suggester}
-                    </External>
+                    {suggester.login ? (
+                      <External
+                        href={`https://github.com/${suggester.login}`}
+                        className={`font-semibold ${inlineLink}`}
+                      >
+                        @{suggester.login}
+                      </External>
+                    ) : (
+                      <span className="font-semibold">{suggester.name}</span>
+                    )}
                     {creator && <>, created by {creator}</>}, from{" "}
                     <External href={robot.sourceRepo} className={inlineLink}>
                       {repoLabel}

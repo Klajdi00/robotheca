@@ -48,7 +48,7 @@ export default async function SuggestionPage({
           {job.draft.name ?? `${job.repoOwner}/${job.repoName}`}
         </h1>
         <p className="text-[16px] text-text-2">
-          Suggested by @{job.user.login ?? job.user.name} ·{" "}
+          Suggested by {job.user.login ? `@${job.user.login}` : job.user.name} ·{" "}
           <a
             href={`${job.repoUrl}/tree/${job.commitSha}`}
             rel="noopener noreferrer"

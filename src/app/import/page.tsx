@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { GitHubSignIn } from "@/components/auth/github-sign-in";
+import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { ImportSteps } from "@/components/import/steps";
 import { StartForm } from "@/components/import/start-form";
 import { Container } from "@/components/layout/section";
 import { db } from "@/lib/db";
-import { getUser } from "@/lib/session";
+import { getUser, googleEnabled } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "Import a robot from GitHub",
@@ -59,16 +60,37 @@ export default async function ImportPage() {
 
           <ImportSteps current={1} />
 
+          {user && !user.githubId && (
+            <p
+              role="note"
+              className="max-w-[760px] rounded-card bg-panel px-5 py-3 text-[15px] leading-relaxed text-text-2"
+            >
+              You are signed in without GitHub: you can suggest any public
+              repository. To publish your own,{" "}
+              <Link
+                href="/account"
+                className="text-link underline underline-offset-4 hover:text-link-hover"
+              >
+                link your GitHub account
+              </Link>{" "}
+              first, so Robotheca can check that the repository is yours.
+            </p>
+          )}
           {user ? (
             <StartForm />
           ) : (
             <div className="flex flex-col items-start gap-4 rounded-card border border-border bg-panel p-6">
               <p className="max-w-[60ch] text-[16px] leading-relaxed text-text-2">
-                Sign in with GitHub to import a robot. If the repository is
-                yours (or your organisation&apos;s), you publish it yourself;
-                otherwise you can suggest it, and an editor reviews it first.
+                Sign in to import a robot. With GitHub, if the repository is
+                yours (or your organisation&apos;s), you publish it yourself.
+                Otherwise you can suggest it, and an editor reviews it first.
               </p>
-              <GitHubSignIn next="/import" label="Sign in with GitHub" />
+              <div className="flex flex-wrap gap-3">
+                <GitHubSignIn next="/import" label="Sign in with GitHub" />
+                {googleEnabled() && (
+                  <GoogleSignIn next="/import" label="Sign in with Google" />
+                )}
+              </div>
             </div>
           )}
 

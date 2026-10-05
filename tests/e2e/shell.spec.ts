@@ -27,6 +27,7 @@ for (const start of [
   "/robots/lekiwi",
   "/import",
   "/login",
+  "/privacy",
   "/this-page-does-not-exist",
 ]) {
   test(`no link on ${start} leads to a 404`, async ({ page, request }) => {
@@ -55,6 +56,7 @@ for (const path of [
   "/robots/rebot-devarm-b601-dm",
   "/import",
   "/login",
+  "/privacy",
 ]) {
   test(`no horizontal scroll on ${path}`, async ({ page }) => {
     await page.goto(path);

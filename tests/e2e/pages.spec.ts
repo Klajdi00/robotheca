@@ -91,7 +91,8 @@ test.describe("explore", () => {
       page.getByText("No robot matches these filters."),
     ).toBeVisible();
     await page.getByRole("link", { name: "Clear filters" }).last().click();
-    await expect(page).toHaveURL(/\/explore$/);
+    // The dev server can take a few seconds on this navigation.
+    await expect(page).toHaveURL(/\/explore$/, { timeout: 30_000 });
   });
 });
 

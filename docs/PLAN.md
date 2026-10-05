@@ -113,8 +113,13 @@ for imports, not required; every seed has one.
   the GitHub ID).
 - Email magic links (Brevo, approved in principle) wait until the domain is
   bought: see OPEN_QUESTIONS.md.
+- GDPR (added 2026-10-05): "Download my data" (a JSON export) and "Delete my
+  account" (removes the user, sessions and linked accounts; published robots
+  stay under their source creator), both on the account page and explained
+  on the privacy page.
 **Done when:** Google sign-in works end to end, accounts link by verified
-email, and browser tests cover it.
+email, people can download their data and delete their account, and browser
+tests cover it.
 
 ### Phase 7: Open projects from China, in English (decided 2026-10-05)
 - Source list: `docs/surveys/china-2026-10-05.json` (291 projects, survey of

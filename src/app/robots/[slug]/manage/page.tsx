@@ -65,7 +65,10 @@ export default async function ManagePage({
           <p className="max-w-[62ch] text-[17px] leading-relaxed text-text-2">
             Only the creator of {repo} can manage this robot: the owner of the
             repository, or a public member of the organisation that owns it. You
-            are signed in as @{user.login ?? user.name}.
+            are signed in as {user.login ? `@${user.login}` : user.name}
+            {!user.login &&
+              " (no GitHub account linked: link it on your account page)"}
+            .
           </p>
           <p className="max-w-[62ch] text-[15px] text-muted">
             If you belong to that organisation, make your membership public on

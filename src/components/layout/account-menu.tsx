@@ -10,13 +10,18 @@ const item =
 
 /** The signed-in user's menu: a disclosure, usable without JavaScript. */
 export function AccountMenu({ user }: { user: SessionUser }) {
-  const login = user.login ?? user.name;
+  // GitHub login, or the name of someone signed in with Google only.
+  const shown = user.login ? `@${user.login}` : user.name;
   return (
     <details className="group relative">
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-button px-2 text-[15px] font-semibold text-text hover:bg-panel [&::-webkit-details-marker]:hidden">
-        <Avatar src={githubAvatarUrl(user)} initial={initialOf(login)} />
+        <Avatar
+          src={githubAvatarUrl(user)}
+          initial={initialOf(user.login ?? user.name)}
+        />
         <span className="max-w-[16ch] truncate">
-          <span className="sr-only">Account menu for </span>@{login}
+          <span className="sr-only">Account menu for </span>
+          {shown}
         </span>
         <svg
           width="14"
@@ -38,6 +43,9 @@ export function AccountMenu({ user }: { user: SessionUser }) {
             Import a robot
           </Link>
         )}
+        <Link href="/account" className={item}>
+          Your account
+        </Link>
         {isAdmin(user) && (
           <Link href="/admin/suggestions" className={item}>
             Review suggestions

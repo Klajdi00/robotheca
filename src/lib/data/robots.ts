@@ -134,8 +134,13 @@ export const getRobotPage = cache(async (slug: string) => {
     ).filter((l) => l.type !== "shop" || robot.commercialUse === "YES"),
     photo: photoOf(robot),
     model: viewerModel(robot),
-    /** GitHub login of the person who suggested it (addedVia SUGGESTION). */
-    suggestedBy: robot.suggestedBy?.login ?? robot.suggestedBy?.name ?? null,
+    /**
+     * Who suggested it (addedVia SUGGESTION): their GitHub login, or only
+     * their name when they signed in with Google and have no GitHub linked.
+     */
+    suggestedBy: robot.suggestedBy
+      ? { login: robot.suggestedBy.login, name: robot.suggestedBy.name }
+      : null,
     cost,
     costEur: cost ? toEur(cost.amount, cost.currency, rates) : null,
     rates,

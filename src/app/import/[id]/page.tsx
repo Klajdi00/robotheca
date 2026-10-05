@@ -120,8 +120,9 @@ export default async function ImportJobPage({
             <p>
               The repository belongs to @{job.repoOwner}. Its licenses come only
               from the repository&apos;s license files, and an editor reviews it
-              before it is published. The page will say &ldquo;Suggested by @
-              {user.login ?? user.name}, created by @{job.repoOwner}&rdquo;.
+              before it is published. The page will say &ldquo;Suggested by{" "}
+              {user.login ? `@${user.login}` : user.name}, created by @
+              {job.repoOwner}&rdquo;.
             </p>
           </div>
         )}

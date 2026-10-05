@@ -8,6 +8,7 @@
 
 import { createServer } from "node:http";
 import "dotenv/config";
+import { deleteExpired } from "../src/lib/account/expired";
 import { githubReader } from "../src/lib/github";
 import type { WorkerDeps } from "../src/lib/import/jobs";
 import { claimNext, requeueJob } from "../src/lib/jobs/queue";
@@ -18,6 +19,8 @@ import { childRunner } from "../src/worker/runner";
 
 const POLL_MS = 1000;
 const RECOVER_EVERY_MS = 60_000;
+/** Expired sessions and sign-in states (privacy page). */
+const CLEAN_EVERY_MS = 60 * 60_000;
 
 const positive = (value: string | undefined, fallback: number) => {
   const n = Number(value);
@@ -64,12 +67,17 @@ async function main() {
   );
   await recover(deps);
   let recovered = Date.now();
+  let cleaned = 0;
 
   while (!stopping) {
     try {
       if (Date.now() - recovered > RECOVER_EVERY_MS) {
         await recover(deps);
         recovered = Date.now();
+      }
+      if (Date.now() - cleaned > CLEAN_EVERY_MS) {
+        await deleteExpired(prisma);
+        cleaned = Date.now();
       }
       while (running.size < concurrency && !stopping) {
         const job = await claimNext(prisma);

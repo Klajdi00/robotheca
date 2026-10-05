@@ -177,6 +177,28 @@ parts-list supplier links, `ai_models` URLs.
 - **You set up:** a Google Cloud OAuth client and a Brevo account (exact
   settings given at that phase), and the privacy page is updated.
 
+*In place (Phase 6, 2026-10-05; magic links still wait for the domain):*
+- Google sign-in, shown only when `GOOGLE_CLIENT_ID` is set. The Google photo
+  is not stored.
+- Automatic linking (signing in with the other provider) needs both
+  addresses verified: no trusted providers, `requireLocalEmailVerified` on
+  (Better Auth 1.7.7, checked in its source). A signed-in person may link a
+  second account with a different address from the account page
+  (`allowDifferentEmails`, explicit links only): they prove they control
+  both. Linking GitHub sets the GitHub ID and login.
+- "Download my data" (`/account/data`): profile, sign-ins, sessions, imports,
+  robots managed or suggested, reviews; never the OAuth tokens.
+- "Delete my account": the user, sessions, linked accounts and imports;
+  robots stay, credited to their source creator. Without passwords, Better
+  Auth requires a session created within the last day ("Sign in again"
+  otherwise).
+- Sessions keep their IP address and browser name (Better Auth's rate
+  limiting and session security; turning it off weakens abuse protection).
+  The privacy page says so, and the worker deletes expired sessions every
+  hour.
+- Unit, database and browser tests cover the settings, the export, deletion
+  and the fresh-session rule.
+
 ## 3. New phase after that: uploading a robot without GitHub
 
 The flow: upload → private quarantine storage → checks and conversion in a
