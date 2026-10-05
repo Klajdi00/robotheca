@@ -14,6 +14,19 @@ Add questions here instead of guessing. Remove them once answered.
       - the real files domain (Phase 7). Until then a separate local origin
         (another port) stands in for it.
 - [ ] Final logo (the mockup logo is a placeholder).
+- [ ] Public projects from China (robots, drones, scale self-driving cars),
+      translated into English and imported in bulk (asked 2026-10-05).
+      Decided: unfinished projects are welcome with their own label ("Work
+      in progress"); projects under non-commercial licenses are listed like
+      any other (link to the source, no kit, no stored preview), so people
+      can ask the creator for permission. Open:
+      - which content Robotheca may publish translated (our English card for
+        every project; the full README translation only where the license
+        allows adaptations, or once the creator gives permission?);
+      - projects with no license at all;
+      - when (proposed: its own phase after Phase 6), and the translation
+        budget (measured on 10 projects first);
+      - sources: GitHub, Gitee, OSHWHub, through their APIs only.
 
 Answered on 2026-10-04 (kept here for the record):
 
