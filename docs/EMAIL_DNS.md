@@ -3,15 +3,16 @@
 Phase 6: sign-in links ("magic links") are sent by Brevo, while the OVHcloud
 Zimbra mailbox (contact@robotheca.org) keeps receiving and sending normal
 mail on the same domain. This is the plan for the DNS zone at OVHcloud.
-**Nothing here is applied yet; the Brevo account is created only after the
-owner agrees.**
+**Status (2026-10-05):** Brevo account created, sender
+no-reply@robotheca.org verified, tracking turned off. The records below are
+to be added in the OVHcloud zone; then Brevo authenticates the domain.
 
 ## What the zone has today (checked 2026-10-05, public DNS)
 
 | Record | Value |
 |---|---|
 | MX | `mx1.mail.ovh.net` (1), `mx2.mail.ovh.net` (5), `mx3.mail.ovh.net` (100) |
-| TXT (SPF) | `v=spf1 include:mx.ovh.com -all` |
+| TXT (SPF) | `v=spf1 include:mx.ovh.com -all` (`~all` since the afternoon) |
 | TXT | `1\|www.robotheca.org` (OVHcloud's own) |
 | DMARC (`_dmarc`) | none |
 | DKIM for Zimbra | none yet |
@@ -27,6 +28,20 @@ owner agrees.**
   DMARC passes through DKIM: Brevo signs with `d=robotheca.org`. Adding Brevo
   to our SPF record is therefore not needed (it would matter only on a
   dedicated Brevo IP), and the SPF record stays as it is.
+
+## Brevo's values for robotheca.org (2026-10-05)
+
+| Type | Name in the OVHcloud zone | Value |
+|---|---|---|
+| TXT | (empty: the domain itself) | `brevo-code:fe20a2dc24862904b8f869fe96938dc7` |
+| CNAME | `brevo1._domainkey` | `b1.robotheca-org.dkim.brevo.com.` |
+| CNAME | `brevo2._domainkey` | `b2.robotheca-org.dkim.brevo.com.` |
+| TXT | `_dmarc` | `v=DMARC1; p=none; rua=mailto:rua@dmarc.brevo.com` |
+
+They match the plan below. The final dot of the CNAME targets marks a name
+outside robotheca.org; if OVHcloud's form adds it or refuses it, follow the
+form, then check with the commands at the end: the answer must be
+`b1.robotheca-org.dkim.brevo.com`, not `….robotheca.org`.
 
 ## Records to add (in this order)
 

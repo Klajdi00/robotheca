@@ -185,7 +185,13 @@ parts-list supplier links, `ai_models` URLs.
   (Better Auth 1.7.7, checked in its source). A signed-in person may link a
   second account with a different address from the account page
   (`allowDifferentEmails`, explicit links only): they prove they control
-  both. Linking GitHub sets the GitHub ID and login.
+  both. Linking renames nobody.
+- The GitHub ID and login (ownership, admin rights) are set from the GitHub
+  sign-in by account hooks, at sign-up, linking and every GitHub sign-in:
+  Better Auth 1.7.7 never copies `input: false` fields from a profile, and
+  they must stay `input: false` so nobody can set them through the API.
+  Found 2026-10-05 (real accounts had no GitHub ID since Phase 5); a
+  database test now runs a real GitHub sign-in with GitHub's answers faked.
 - "Download my data" (`/account/data`): profile, sign-ins, sessions, imports,
   robots managed or suggested, reviews; never the OAuth tokens.
 - "Delete my account": the user, sessions, linked accounts and imports;

@@ -2,6 +2,8 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { magicLink } from "better-auth/plugins";
+import { githubReader } from "./github";
+import { syncGitHubIdentity } from "./github-identity";
 import { mailer } from "./mail";
 import {
   LINK_MINUTES,
@@ -27,12 +29,10 @@ export const auth = betterAuth({
       clientId: process.env.GITHUB_CLIENT_ID ?? "",
       clientSecret: process.env.GITHUB_CLIENT_SECRET ?? "",
       // Default scopes only (read:user, user:email): no repository access.
-      // Keep name, avatar and login in step with GitHub at each sign-in.
+      // Keep name and avatar in step with GitHub at each sign-in. The GitHub
+      // ID and login are set by the account hooks below, not from the
+      // profile (src/lib/github-identity.ts says why).
       overrideUserInfoOnSignIn: true,
-      mapProfileToUser: (profile) => ({
-        githubId: String(profile.id),
-        login: profile.login,
-      }),
     },
     google: {
       // Only when configured (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET).
@@ -56,13 +56,32 @@ export const auth = betterAuth({
       // A signed-in person linking a second account (/account) proves they
       // control both, so the two addresses may differ.
       allowDifferentEmails: true,
-      // Linking GitHub sets githubId and login (ownership, admin rights).
-      updateUserInfoOnLink: true,
+      // Linking does not rename anyone: the name stays as it was. (Linking
+      // GitHub sets githubId and login through the account hooks.)
+      updateUserInfoOnLink: false,
     },
   },
   session: {
     // A signed cookie spares a database query on every page view.
     cookieCache: { enabled: true, maxAge: 5 * 60 },
+  },
+  // The GitHub ID and login, from the GitHub sign-in itself: at sign-up, at
+  // linking, and at every GitHub sign-in (which updates the account).
+  databaseHooks: {
+    account: {
+      create: {
+        after: (account) =>
+          syncGitHubIdentity(prisma, account, (id) =>
+            githubReader().loginOf(id),
+          ),
+      },
+      update: {
+        after: (account) =>
+          syncGitHubIdentity(prisma, account, (id) =>
+            githubReader().loginOf(id),
+          ),
+      },
+    },
   },
   user: {
     // "Delete my account" (/account): sessions, linked accounts and the

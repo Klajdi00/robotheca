@@ -31,8 +31,12 @@ describe("auth options", { timeout: 30_000 }, () => {
     expect(linking?.trustedProviders).toBeUndefined();
     expect(linking?.requireLocalEmailVerified).not.toBe(false);
     expect(linking?.disableImplicitLinking).not.toBe(true);
-    // Linking GitHub sets githubId and login.
-    expect(linking?.updateUserInfoOnLink).toBe(true);
+    // Linking renames nobody; the GitHub ID and login come from the
+    // account hooks (tests/db/github-sign-in.test.ts runs a real sign-in).
+    expect(linking?.updateUserInfoOnLink).toBe(false);
+    const hooks = (await options()).databaseHooks?.account;
+    expect(hooks?.create?.after).toBeTypeOf("function");
+    expect(hooks?.update?.after).toBeTypeOf("function");
   });
 
   it("has no passwords, and lets people delete their account", async () => {

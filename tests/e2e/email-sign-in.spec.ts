@@ -91,11 +91,9 @@ test("a link sent by email signs in once, within 10 minutes", async ({
   await page.context().clearCookies();
   await page.goto(link);
   await expect(
-    page
-      .getByRole("alert")
-      .filter({
-        hasText: "This sign-in link has expired or was already used.",
-      }),
+    page.getByRole("alert").filter({
+      hasText: "This sign-in link has expired or was already used.",
+    }),
   ).toBeVisible({ timeout: 30_000 });
 });
 
