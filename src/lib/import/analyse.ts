@@ -9,7 +9,10 @@ import type { RepoSource } from "@/lib/ingest/check";
 import { parseUrdf, planUrdfModel } from "@/lib/model";
 import { MAX_URDF_BYTES } from "@/lib/model/urdf";
 import { parseRobotYaml, type RobotYaml } from "@/lib/robot-yaml";
-import { type ExecutableFiles, findExecutables } from "@/lib/robots/executables";
+import {
+  type ExecutableFiles,
+  findExecutables,
+} from "@/lib/robots/executables";
 import { type Classified, classifyTree, type Folder } from "./classify";
 import {
   assignLicenses,
