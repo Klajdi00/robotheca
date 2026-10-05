@@ -150,6 +150,13 @@ describe("the owner imports a repository with a robot.yaml", () => {
     ]);
     expect(robot.model?.kind).toBe("URDF");
     expect(robot.model?.previewGlb).not.toBeNull();
+    // A script, and a file without an extension marked executable; the mesh
+    // git marks executable is not counted (docs/SECURITY.md §1.1).
+    expect(robot.executables).toEqual({
+      count: 2,
+      byKind: { marked: 1, script: 1 },
+      paths: ["scripts/run", "tools/flash.sh"],
+    });
     // A published job is final.
     expect(
       await publishAsOwner(deps, actor("alice"), jobId, true),

@@ -195,6 +195,9 @@ model Robot {
   externalLinks         Json?
   /// robot.yaml closed_parts: parts whose design is not open.
   closedParts           Json?
+  /// Programs, scripts and firmware in the repository at the pinned commit:
+  /// { count, byKind, paths } (docs/SECURITY.md §1.1). Null when none.
+  executables           Json?
   testedOnHardware      Boolean         @default(false)
   lastTestedAt          DateTime?       @db.Date
   /// Buildability score (Phase 8).

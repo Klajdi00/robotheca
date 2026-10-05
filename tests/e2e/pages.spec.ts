@@ -96,6 +96,42 @@ test.describe("explore", () => {
 });
 
 test.describe("robot page", () => {
+  test("a repository with an installer gets the executable-files warning", async ({
+    page,
+  }) => {
+    await page.goto("/robots/koriobots");
+    const note = page.getByRole("note", { name: "Executable files" });
+    await expect(note).toContainText(
+      "This repository contains executable files that Robotheca doesn't check. Only run them if you trust the creator.",
+    );
+    await note.getByText(/^Which files/).click();
+    await expect(
+      note.getByRole("link", { name: /koriobot_server_installer\.exe/ }),
+    ).toHaveAttribute(
+      "href",
+      /^https:\/\/github\.com\/madelinegannon\/koriobots\/blob\/[0-9a-f]{40}\/software\/koriobot_server\/koriobot_server_installer\.exe$/,
+    );
+
+    // SO-101 ships none (its meshes marked executable by git do not count).
+    await page.goto("/robots/so-101");
+    await expect(
+      page.getByRole("note", { name: "Executable files" }),
+    ).toHaveCount(0);
+  });
+
+  test("every robot's Software section says Robotheca doesn't review code", async ({
+    page,
+  }) => {
+    for (const slug of ["so-101", "parol6"]) {
+      await page.goto(`/robots/${slug}`);
+      await expect(
+        page.getByRole("region", { name: "Software" }),
+      ).toContainText(
+        "Robotheca doesn't review code. Read it before running it.",
+      );
+    }
+  });
+
   test("the build guide opens the creator's instructions, in the repository or outside it", async ({
     page,
   }) => {

@@ -1,4 +1,5 @@
 import { Octokit } from "@octokit/rest";
+import { repoTree } from "@/lib/robots/executables";
 import { GitHubError, type GitHubReader, type RepoInfo } from "./types";
 
 // The real reader: GitHub's REST API with the server token (GITHUB_TOKEN,
@@ -105,10 +106,10 @@ export function octokitReader(token = process.env.GITHUB_TOKEN): GitHubReader {
             "The repository has too many files",
           );
         }
-        return new Map(
+        return repoTree(
           data.tree
             .filter((e) => e.type === "blob" && e.path)
-            .map((e) => [e.path!, e.size ?? 0]),
+            .map((e) => ({ path: e.path!, size: e.size ?? 0, mode: e.mode })),
         );
       } catch (e) {
         if (e instanceof GitHubError) throw e;

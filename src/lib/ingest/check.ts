@@ -8,6 +8,11 @@ import {
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import type { CommercialUse } from "@/lib/licenses";
 import { parseRobotYaml, type RobotYaml } from "@/lib/robot-yaml";
+import {
+  type ExecutableFiles,
+  findExecutables,
+  type RepoTree,
+} from "@/lib/robots/executables";
 import { isPhotoPath } from "@/lib/robots/photos";
 import {
   partLinkProblems,
@@ -34,7 +39,7 @@ import {
 
 export interface RepoSource {
   /** Every file at a commit, with its size in bytes. */
-  tree(repo: GitHubRepo, sha: string): Promise<Map<string, number>>;
+  tree(repo: GitHubRepo, sha: string): Promise<RepoTree>;
   /** Raw bytes of one file at a commit. */
   file(
     repo: GitHubRepo,
@@ -78,6 +83,8 @@ export interface RobotCheck {
   partLinks?: RobothecaPartLinks;
   /** 3D model plan (or why the URDF could not be read). */
   model?: PlannedModel;
+  /** Programs, scripts and firmware in the repository (warning on the page). */
+  executables?: ExecutableFiles | null;
 }
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -126,7 +133,7 @@ export async function checkRobot(
   }
   if (!github || !COMMIT_SHA.test(sha)) return check;
 
-  let tree: Map<string, number>;
+  let tree: RepoTree;
   try {
     tree = await source.tree(github, sha);
   } catch (e) {
@@ -177,6 +184,7 @@ export async function checkRobot(
 
   // A 3D model that cannot be read never blocks a robot: no viewer instead.
   check.model = await planModel(robot, github, sha, tree, source);
+  check.executables = findExecutables(tree);
 
   // part_links must point to a line of the parts list and to a link or mesh
   // of the 3D model.
@@ -326,6 +334,9 @@ export async function saveRobot(
         : ((existing?.robothecaPartLinks as Prisma.InputJsonValue | null) ??
           Prisma.DbNull),
       closedParts: json(robot.closedParts),
+      executables: json(
+        (check.executables ?? null) as Prisma.InputJsonValue | null,
+      ),
       externalLinks: json(robot.externalLinks),
       // Only what the caller sets: a reseed keeps a claimed robot's owner.
       ...(meta.ownerId !== undefined && { ownerId: meta.ownerId }),

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { type BomRow, BomTable } from "@/components/robots/bom-table";
+import { ExecutablesNote } from "@/components/robots/executables-note";
 import { Price } from "@/components/robots/price";
 import { ModelPanel } from "@/components/robots/model-viewer/panel";
 import { NoPhoto, RobotImage } from "@/components/robots/robot-photo";
@@ -23,6 +24,7 @@ import {
   spdxUrl,
   treeUrl,
 } from "@/lib/robots/links";
+import type { ExecutableFiles } from "@/lib/robots/executables";
 import { formatSpecs } from "@/lib/robots/specs";
 
 export async function generateMetadata({
@@ -131,6 +133,7 @@ const inlineLink =
 
 function Licenses({ data }: { data: RobotPageData }) {
   const { robot, closedParts } = data;
+  const executables = robot.executables as ExecutableFiles | null;
   // Licenses an owner chose on import, not found in a license file.
   const sources = robot.licenseSources as Record<
     "hardware" | "software",
@@ -225,6 +228,7 @@ function Licenses({ data }: { data: RobotPageData }) {
           </ul>
         </div>
       )}
+      {executables && <ExecutablesNote files={executables} repo={robot} />}
     </div>
   );
 }
@@ -310,6 +314,7 @@ export default async function RobotPage({
     { id: "photo", label: model ? "Photo and 3D" : "Photo" },
     { id: "bom", label: "Bill of materials" },
     { id: "guide", label: "Build guide" },
+    { id: "software", label: "Software" },
     { id: "files", label: "Files" },
     { id: "community", label: "Community" },
   ];
@@ -834,12 +839,6 @@ export default async function RobotPage({
                         ? "External list"
                         : "–"}
                   </dd>
-                  {framework && (
-                    <>
-                      <dt className="text-muted">Software</dt>
-                      <dd>{framework}</dd>
-                    </>
-                  )}
                   {robot.tools.length > 0 && (
                     <>
                       <dt className="text-muted">Tools</dt>
@@ -847,6 +846,37 @@ export default async function RobotPage({
                     </>
                   )}
                 </dl>
+              </section>
+
+              <section
+                id="software"
+                aria-labelledby="software-title"
+                className={`scroll-mt-4 ${panel}`}
+              >
+                <h2
+                  id="software-title"
+                  className="mb-3 text-[19px] font-extrabold"
+                >
+                  Software
+                </h2>
+                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[14px]">
+                  <dt className="text-muted">Framework</dt>
+                  <dd>{framework ?? "Not stated"}</dd>
+                  {software?.ros_version && (
+                    <>
+                      <dt className="text-muted">ROS version</dt>
+                      <dd>{software.ros_version}</dd>
+                    </>
+                  )}
+                  <dt className="text-muted">License</dt>
+                  <dd className="font-mono">{robot.softwareLicense}</dd>
+                </dl>
+                <p
+                  role="note"
+                  className="mt-3 rounded-card bg-panel-2 px-3 py-2 text-[13px] leading-snug text-text-2"
+                >
+                  Robotheca doesn&apos;t review code. Read it before running it.
+                </p>
               </section>
 
               <section

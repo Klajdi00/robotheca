@@ -1,5 +1,6 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
+import { repoTree } from "@/lib/robots/executables";
 import { GitHubError, type GitHubReader, type RepoInfo } from "./types";
 
 // Test mode only (ROBOTHECA_TEST_MODE=1): fake repositories read from
@@ -14,6 +15,8 @@ interface FixtureRepo extends Partial<RepoInfo> {
   owner: RepoInfo["owner"];
   sha?: string;
   private?: boolean;
+  /** Paths git would mark executable (mode 100755). */
+  executable?: string[];
 }
 
 async function json<T>(file: string, fallback: T): Promise<T> {
@@ -72,8 +75,16 @@ export function fixtureReader(): GitHubReader {
       return repo.sha ?? "f".repeat(40);
     },
     async tree(owner, name) {
-      const { dir } = await meta(owner, name);
-      return new Map(await walk(dir));
+      const { dir, repo } = await meta(owner, name);
+      // Windows has no executable bit: _repo.json lists the marked files.
+      const marked = new Set(repo.executable ?? []);
+      return repoTree(
+        (await walk(dir)).map(([path, size]) => ({
+          path,
+          size,
+          mode: marked.has(path) ? "100755" : "100644",
+        })),
+      );
     },
     async file(owner, name, _sha, file, maxBytes) {
       const { dir } = await meta(owner, name);

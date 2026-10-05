@@ -7,5 +7,6 @@
   "defaultBranch": "main",
   "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "description": "Fixture: an arm with a robot.yaml",
-  "licenseSpdx": "MIT"
+  "licenseSpdx": "MIT",
+  "executable": ["scripts/run", "urdf/meshes/base.stl"]
 }

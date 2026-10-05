@@ -9,6 +9,7 @@ import type { RepoSource } from "@/lib/ingest/check";
 import { parseUrdf, planUrdfModel } from "@/lib/model";
 import { MAX_URDF_BYTES } from "@/lib/model/urdf";
 import { parseRobotYaml, type RobotYaml } from "@/lib/robot-yaml";
+import { type ExecutableFiles, findExecutables } from "@/lib/robots/executables";
 import { type Classified, classifyTree, type Folder } from "./classify";
 import {
   assignLicenses,
@@ -63,6 +64,8 @@ export interface Analysis {
   bom: { path: string; lines: number; currencies: string[] } | null;
   bomTried: Array<{ path: string; reason: string }>;
   readme: { path: string; chars: number } | null;
+  /** Programs, scripts and firmware (docs/SECURITY.md §1.1). */
+  executables: ExecutableFiles | null;
 }
 
 /** RepoSource (used by the seed's checks) over the import's GitHub reader. */
@@ -249,6 +252,7 @@ export async function analyseRepo(
       readme: classified.readme
         ? { path: classified.readme, chars: readmeText.length }
         : null,
+      executables: findExecutables(tree),
     },
     readmeText,
   };

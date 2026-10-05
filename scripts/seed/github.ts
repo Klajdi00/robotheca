@@ -1,5 +1,6 @@
 import type { GitHubRepo } from "../../src/lib/robots/from-yaml";
 import type { RepoSource } from "../../src/lib/ingest/check";
+import { repoTree } from "../../src/lib/robots/executables";
 
 // Read-only access to public repositories at a pinned commit.
 // GITHUB_TOKEN is optional (raises the API rate limit).
@@ -29,11 +30,13 @@ export const githubSource: RepoSource = {
     if (!response.ok) throw new Error(`GitHub API ${response.status}`);
     const body = (await response.json()) as {
       truncated: boolean;
-      tree: Array<{ path: string; type: string; size?: number }>;
+      tree: Array<{ path: string; type: string; size?: number; mode?: string }>;
     };
     if (body.truncated) throw new Error("repository tree too large (truncated)");
-    return new Map(
-      body.tree.filter((e) => e.type === "blob").map((e) => [e.path, e.size ?? 0]),
+    return repoTree(
+      body.tree
+        .filter((e) => e.type === "blob")
+        .map((e) => ({ path: e.path, size: e.size ?? 0, mode: e.mode })),
     );
   },
 

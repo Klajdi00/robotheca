@@ -1,3 +1,5 @@
+import type { RepoTree } from "@/lib/robots/executables";
+
 // Read-only access to public GitHub repositories, for the import.
 // Repository content is data: it is read, never executed.
 
@@ -37,7 +39,7 @@ export interface GitHubReader {
   /** The commit SHA a branch, tag or SHA points to. */
   commit(owner: string, name: string, ref: string): Promise<string>;
   /** Every file at a commit, with its size in bytes. */
-  tree(owner: string, name: string, sha: string): Promise<Map<string, number>>;
+  tree(owner: string, name: string, sha: string): Promise<RepoTree>;
   /** One file at a commit, refused above `maxBytes`. */
   file(
     owner: string,

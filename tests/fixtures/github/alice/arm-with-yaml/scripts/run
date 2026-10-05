@@ -1,0 +1,3 @@
+#!/bin/sh
+# Test fixture: a file without an extension that git marks executable.
+echo "run"

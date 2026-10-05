@@ -1,6 +1,10 @@
 import type { Analysis } from "@/lib/import/analyse";
 import type { LicenseProblem } from "@/lib/import/licenses";
 import { formatBytes } from "@/lib/model/viewer";
+import {
+  EXECUTABLES_WARNING,
+  kindsSummary,
+} from "@/components/robots/executables-note";
 
 // Step 2: "Files we found" (mockups/import.html).
 
@@ -115,6 +119,14 @@ export function FilesFound({ analysis }: { analysis: Analysis }) {
       title: "Software",
       detail: found.software.slice(0, 3).join(", "),
       status: "found",
+    });
+  }
+  if (analysis.executables) {
+    items.push({
+      title: "Executable files",
+      detail: analysis.executables.paths.slice(0, 3).join(", "),
+      note: `${kindsSummary(analysis.executables)}. The robot page will say: "${EXECUTABLES_WARNING}"`,
+      status: "choice",
     });
   }
   const licenseLines = [

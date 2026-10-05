@@ -97,6 +97,12 @@ test("the creator imports a repository with a robot.yaml and publishes it", asyn
     ),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: /^View in 3D/ })).toBeVisible();
+  // The repository has a script: the warning sits with the licenses.
+  await expect(
+    page.getByRole("note", { name: "Executable files" }),
+  ).toContainText(
+    "This repository contains executable files that Robotheca doesn't check.",
+  );
 });
 
 test("the same repository cannot be imported twice", async ({
