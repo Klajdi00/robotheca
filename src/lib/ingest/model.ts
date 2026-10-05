@@ -48,7 +48,14 @@ export async function planModel(
         await source.file(github, sha, urdfPath, MAX_URDF_BYTES),
       );
       const urdf = parseUrdf(text);
-      return { plan: planUrdfModel(urdfPath, urdf, tree), urdf };
+      const plan = planUrdfModel(urdfPath, urdf, tree);
+      if (plan.files.length > 1) return { plan, urdf };
+      // Not one mesh found: the printable parts, if any, say more.
+      const parts =
+        robot.files?.parts_3d && planPartsModel(robot.files.parts_3d, tree);
+      return parts
+        ? { plan: parts }
+        : { error: "none of the URDF's meshes are in the repository" };
     } catch (e) {
       return { error: `URDF could not be read: ${(e as Error).message}` };
     }

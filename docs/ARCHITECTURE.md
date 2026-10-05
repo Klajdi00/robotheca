@@ -108,6 +108,14 @@ Better Auth tables with `npm run auth:schema` (it keeps the other models).
 | `*.md` in `docs/`, images | Documentation |
 | `LICENSE*` | Licenses |
 
+   Checked on 5 real repositories (2026-10-05): meshes in simulator and
+   robot-description folders (`sim/`, `simulation/`, `mujoco/`, `gazebo/`,
+   `*_description/`…) are not printable parts; a folder is proposed only if
+   it holds the files (never the whole repository: Thor splits its parts
+   between `stl/` and `mods/stl/`); a `package://` mesh that matches nothing
+   is looked for next to the URDF (onshape-to-robot exports, HOPEJr); a URDF
+   none of whose meshes are found is never the 3D model.
+
 5. **If robot.yaml exists**: validate it, show errors, go to review.
 6. **Else LLM pre-fill**: send README (truncated), the classified file summary
    and detected license. Ask for JSON matching `spec/robot.schema.json`.

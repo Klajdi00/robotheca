@@ -85,6 +85,48 @@ describe("file classification", () => {
     expect(c.images).toEqual(["media/robot.jpg"]);
     expect(c.licenseFiles).toEqual(["LICENSE", "hardware/LICENSE-CERN-OHL-S"]);
   });
+
+  // Thor: 49 parts in stl/ and 23 in mods/stl/; no folder holds 80 %.
+  it("points to the folder with the most parts, never to the whole repository", () => {
+    const split = new Map<string, number>([
+      ...Array.from({ length: 49 }, (_, i) => [`stl/p${i}.stl`, 1000] as const),
+      ...Array.from(
+        { length: 23 },
+        (_, i) => [`mods/stl/m${i}.stl`, 1000] as const,
+      ),
+      ...Array.from({ length: 6 }, (_, i) => [`step/s${i}.step`, 1] as const),
+      ...Array.from(
+        { length: 7 },
+        (_, i) => [`freecad-src/f${i}.FCStd`, 1] as const,
+      ),
+    ]);
+    const c = classifyTree(split);
+    expect(c.partsFolders[0]).toMatchObject({ path: "stl", count: 49 });
+    // The whole repository is only the last option.
+    expect(c.partsFolders.map((f) => f.path)).toEqual([
+      "stl",
+      "mods/stl",
+      "mods",
+      "",
+    ]);
+    expect(c.cad).toMatchObject({ path: "freecad-src", count: 13 });
+  });
+
+  // XLeRobot, ToddlerBot: simulator meshes are not the parts to print.
+  it("does not count simulation and description meshes as printable parts", () => {
+    const c = classifyTree(
+      new Map<string, number>([
+        ["simulation/mujoco/assets/a.stl", 1],
+        ["simulation/mujoco/assets/b.stl", 1],
+        ["simulation/mujoco/assets/c.stl", 1],
+        ["toddlerbot/descriptions/arm/meshes/d.stl", 1],
+        ["ros/my_robot_description/meshes/e.stl", 1],
+        ["hardware/wheel.stl", 1],
+        ["hardware/mount.3mf", 1],
+      ]),
+    );
+    expect(c.partsFolders.map((f) => f.path)).toEqual(["hardware", ""]);
+  });
 });
 
 describe("license files", () => {

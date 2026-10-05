@@ -127,6 +127,8 @@ export async function analyseRepo(
         meshes: meshes.length,
         missing: plan.missing.length,
         bytes: plan.originalBytes,
+        // A URDF without one mesh found would show an empty model.
+        ...(meshes.length === 0 && { error: "none of its meshes were found" }),
       });
     } catch (e) {
       urdfs.push({

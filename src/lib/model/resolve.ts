@@ -19,7 +19,10 @@ function normalize(path: string): string | null {
  * `relative/path.stl` is relative to the URDF's folder.
  * `package://pkg/meshes/x.stl` is matched by its path after the package name:
  * the one file in the repository ending with it (closest to the URDF if
- * several do). Returns null when the file cannot be found unambiguously.
+ * several do). When no file does, a file of the same name next to the URDF
+ * (exporters such as onshape-to-robot put the meshes there while naming
+ * another package folder). Returns null when the file cannot be found
+ * unambiguously.
  */
 export function resolveMeshRef(
   ref: string,
@@ -35,7 +38,12 @@ export function resolveMeshRef(
     const matches = [...files].filter(
       (p) => p === rest || p.endsWith(`/${rest}`),
     );
-    if (matches.length <= 1) return matches[0] ?? null;
+    if (matches.length === 0) {
+      const name = rest.split("/").pop()!;
+      const sibling = urdfDir ? `${urdfDir}/${name}` : name;
+      return files.has(sibling) ? sibling : null;
+    }
+    if (matches.length === 1) return matches[0];
     // Several candidates: the one sharing the longest folder prefix with the URDF.
     const shared = (p: string) => {
       const a = p.split("/");

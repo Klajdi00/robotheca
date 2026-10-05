@@ -42,6 +42,12 @@ const LICENSE =
   /(^|\/)(LICEN[CS]E|COPYING)([-_.][A-Za-z0-9._-]*)?(\.(md|txt|rst))?$/i;
 const SKIP =
   /(^|\/)(node_modules|\.git|\.github|vendor|third[_-]?party|external)\//i;
+/**
+ * Meshes for simulators and robot descriptions (ROS *_description
+ * packages): what a simulator loads, not the parts to print.
+ */
+const SIMULATION =
+  /(^|\/)(sim|sims|simulation|simulations|mujoco|mjcf|gazebo|isaac[\w-]*|maniskill|[\w-]*descriptions?)\//i;
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const MIN_IMAGE_BYTES = 20 * 1024;
@@ -69,12 +75,26 @@ function folders(files: Array<[string, number]>): Folder[] {
   return [...byFolder.values()];
 }
 
-/** The most specific folder that still holds most of the files. */
+/**
+ * Folders, best first: the most specific folder that still holds most (80 %)
+ * of the files, then the others by how many they hold. The repository root
+ * comes last: "the whole repository" is not a folder to point to.
+ */
+function rankFolders(files: Array<[string, number]>): Folder[] {
+  const most = (f: Folder) => (f.count >= files.length * 0.8 ? 1 : 0);
+  return folders(files).sort(
+    (a, b) =>
+      Number(a.path === "") - Number(b.path === "") ||
+      most(b) - most(a) ||
+      (most(a) ? 0 : b.count - a.count) ||
+      depth(b.path) - depth(a.path),
+  );
+}
+
+/** The best folder, or null when the files sit at the root only. */
 function bestFolder(files: Array<[string, number]>): Folder | null {
-  if (files.length === 0) return null;
-  const all = folders(files);
-  const enough = all.filter((f) => f.count >= Math.ceil(files.length * 0.8));
-  return enough.sort((a, b) => depth(b.path) - depth(a.path))[0] ?? null;
+  const best = rankFolders(files)[0];
+  return best && best.path !== "" ? best : null;
 }
 
 function group(files: Array<[string, number]>): Folder & { folders: string[] } {
@@ -97,18 +117,10 @@ export function classifyTree(
   const inMeshFolder = (p: string) =>
     meshFolders.some((f) => f !== "" && (p === f || p.startsWith(`${f}/`)));
 
-  const printable = find(PRINTABLE).filter(([p]) => !inMeshFolder(p));
-  const partsFolders = folders(printable)
-    .filter((f) => f.count >= 1)
-    .sort((a, b) => {
-      // Folders with most of the parts first; the most specific among them.
-      const share = (f: Folder) => (f.count >= printable.length * 0.8 ? 1 : 0);
-      return (
-        share(b) - share(a) ||
-        (share(a) ? depth(b.path) - depth(a.path) : b.count - a.count)
-      );
-    })
-    .slice(0, 8);
+  const printable = find(PRINTABLE).filter(
+    ([p]) => !inMeshFolder(p) && !SIMULATION.test(p),
+  );
+  const partsFolders = rankFolders(printable).slice(0, 8);
 
   const root = (re: RegExp) =>
     files.find(([p]) => !p.includes("/") && re.test(p))?.[0] ?? null;

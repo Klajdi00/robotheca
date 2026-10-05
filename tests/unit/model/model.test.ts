@@ -17,6 +17,7 @@ import {
   StlError,
   UrdfError,
 } from "@/lib/model";
+import { planModel } from "@/lib/ingest/model";
 import { cubeStl } from "../../fixtures/stl";
 
 const URDF = `<?xml version="1.0"?>
@@ -159,6 +160,31 @@ describe("mesh paths", () => {
     expect(
       resolveMeshRef("package://p/meshes/x.stl", "a/robot/urdf/r.urdf", two),
     ).toBe("a/robot/meshes/x.stl");
+  });
+
+  // HOPEJr (onshape-to-robot): package://hope_jr_description/hope_right_leg/
+  // x.stl, with the meshes next to robot.urdf.
+  it("finds a package:// mesh of the same name next to the URDF when nothing else matches", () => {
+    const flat = [
+      "Humanoid/URDF/Right_Leg/robot.urdf",
+      "Humanoid/URDF/Right_Leg/4x7x2.5_10.stl",
+      "Humanoid/URDF/Left_Leg/hip.stl",
+    ];
+    const urdf = "Humanoid/URDF/Right_Leg/robot.urdf";
+    expect(
+      resolveMeshRef(
+        "package://hope/hope_right_leg/4x7x2.5_10.stl",
+        urdf,
+        flat,
+      ),
+    ).toBe("Humanoid/URDF/Right_Leg/4x7x2.5_10.stl");
+    // Only next to the URDF: not a file of that name elsewhere.
+    expect(
+      resolveMeshRef("package://hope/hope_right_leg/hip.stl", urdf, flat),
+    ).toBeNull();
+    expect(
+      resolveMeshRef("package://hope/x/../../robot.urdf", urdf, flat),
+    ).toBeNull();
   });
 });
 
@@ -309,5 +335,43 @@ describe("preview", () => {
       .map((n: Node) => n.getExtras().part)
       .filter(Boolean);
     expect(parts).toEqual(["stl/a.stl", "stl/b.stl"]);
+  });
+});
+
+describe("planModel (seed and import)", () => {
+  const github = { owner: "o", repo: "r", url: "https://github.com/o/r" };
+  const source = {
+    tree: async () => new Map(),
+    file: async () => new TextEncoder().encode(URDF),
+  };
+  const robot = (files: Record<string, string>) =>
+    ({ files }) as unknown as Parameters<typeof planModel>[0];
+
+  // HOPEJr before the sibling rule: an empty model is worse than none.
+  it("never uses a URDF none of whose meshes are in the repository", async () => {
+    const noMeshes = new Map([
+      ["urdf/test.urdf", 2000],
+      ["parts/a.stl", 100],
+    ]);
+    expect(
+      await planModel(
+        robot({ urdf: "urdf/test.urdf", parts_3d: "parts/" }),
+        github,
+        "sha",
+        noMeshes,
+        source,
+      ),
+    ).toMatchObject({
+      plan: { kind: "PARTS", files: [{ path: "parts/a.stl" }] },
+    });
+    expect(
+      await planModel(
+        robot({ urdf: "urdf/test.urdf" }),
+        github,
+        "sha",
+        noMeshes,
+        source,
+      ),
+    ).toEqual({ error: "none of the URDF's meshes are in the repository" });
   });
 });
