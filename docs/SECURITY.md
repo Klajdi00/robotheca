@@ -1,0 +1,334 @@
+# Robotheca — security design
+
+Status: **proposal for approval** (2026-10-05). Sections 1–3 describe what
+will be built; nothing in them exists yet unless marked *in place*. Section 4
+is the build plan. Section 5 lists the decisions and paid services that need
+an explicit yes before they are added.
+
+## 0. What we protect, from what
+
+Untrusted inputs: everything from repositories (files, README, robot.yaml),
+everything users upload or type, every link, and LLM output.
+
+| Who | Risk |
+|---|---|
+| Visitors | Malware or phishing reached through Robotheca (files, links), script injection in pages |
+| Robotheca's servers | Code execution or crashes through file parsers, resource exhaustion (huge or crafted files), server-side requests to places we did not choose |
+| Creators | Someone else publishing or changing their robot |
+| Robotheca | Illegal content left online, obligations under the EU Digital Services Act |
+
+*In place* today: repository code is never executed; robot.yaml has size,
+depth, alias and duplicate-key limits; file paths are checked to stay inside
+the repository; GitHub is only reached through URLs we build (api.github.com,
+raw.githubusercontent.com) with size limits and timeouts; READMEs are never
+rendered as HTML and are untrusted data for the LLM (HTML comments removed,
+numbers checked against the text); repository images must be JPEG, PNG, WebP
+or GIF; the 3D preview route serves only the glTF we generate, with `nosniff`;
+external links open with `rel="noopener noreferrer"`; GitHub tokens are stored
+encrypted; admins are listed by numeric GitHub ID; test mode is visible on
+every page and `IMPORT_ANY_OWNER` is refused in production.
+
+## 1. Phase 5 additions (GitHub imports)
+
+### 1.1 Warning for executable files
+Detected from the repository's file tree at the pinned commit (paths and git
+modes, nothing downloaded), at seed and import time:
+
+| Kind | Counted |
+|---|---|
+| Programs and installers | `.exe .msi .msix .appx .dll .scr .com .dmg .pkg .deb .rpm .apk .appimage .jar` |
+| Scripts | `.bat .cmd .ps1 .psm1 .vbs .vbe .wsf .hta .sh .bash .command` |
+| Firmware images | `.bin .hex .uf2 .elf .img .dfu` |
+| Files without an extension | only when git marks them executable (mode 100755) |
+
+Not counted: source code (`.py .js .c .cpp .ino …`), which people read and
+compile rather than run as is, and data files that git happens to mark
+executable. Checked on the seeds (2026-10-05): PAROL6 has 478 `.js` files,
+all generated documentation pages of a bundled library; SO-101 and reBot have
+44 STL meshes with the executable bit. Counting them would put the warning on
+robots that ship no executable.
+
+Stored per robot (count per kind and up to 20 paths). The robot page shows,
+next to the licenses:
+
+> This repository contains executable files that Robotheca doesn't check.
+> Only run them if you trust the creator.
+
+with the list of files (links to GitHub). Today this applies to **Koriobots**
+(`software/koriobot_server/koriobot_server_installer.exe`) and **Open Duck
+Mini v2** (one shell script, `experiments/RL/new/get_last_from_coach.sh`).
+
+### 1.2 XML without DTDs or external entities
+*Today*: the URDF parser (fast-xml-parser) never fetches anything, refuses
+external entities and does not expand internal ones, but it still accepts a
+`<!DOCTYPE …>` (checked 2026-10-05: an external DTD reference and a
+"billion laughs" declaration both parse). The browser-side loader already
+refuses DOCTYPE and ENTITY.
+
+*Change*: any `<!DOCTYPE` or `<!ENTITY` makes the document invalid, before
+parsing, everywhere we read XML (URDF now; the 3MF model and KiCad files with
+uploads). Tests: external entity (`SYSTEM "file:///etc/passwd"`), external
+DTD, billion laughs, entity in an attribute: all refused, with no network
+access.
+
+### 1.3 Conversion and parsing in an isolated worker
+*Today*: publishing an import downloads the meshes, parses STL, builds the
+glTF preview and reads the parts list inside the web server process.
+
+*Change*:
+- A job queue in Postgres (`ProcessingJob`: kind, input, status, result,
+  error, attempts, timestamps; taken with `FOR UPDATE SKIP LOCKED`).
+- A separate worker process (`npm run worker`; its own service in
+  production). The web server only enqueues and shows progress ("Reading the
+  3D files…"); it never parses repository files again.
+- The worker downloads the files (GitHub only, size limits as today), then
+  runs each task in a child process: no shell, an empty environment (no
+  database URL or secrets), input passed in, result passed back.
+  - Memory: `--max-old-space-size=512` plus a watchdog that kills the child
+    above 768 MB resident memory.
+  - Time: 30 s per file, 180 s per robot; killed when exceeded.
+  - Failure: the job fails with a readable reason; the import shows it.
+- Covers: URDF reading, STL parsing, glTF conversion, parts-list parsing
+  (CSV, Markdown). The seed uses the same path.
+- Tests: a task over its time limit and a task over its memory limit are
+  killed and reported, and the web server keeps answering meanwhile.
+
+### 1.4 SVG never served as is
+*In place*: repository images must be JPEG, PNG, WebP or GIF; 3D models are
+only shown as our own glTF.
+
+*Change*:
+- An explicit rule and test: `.svg` is never a photo, a part or a preview.
+- `next.config.ts` sets `dangerouslyAllowSVG: false`,
+  `contentDispositionType: "attachment"` and a strict CSP for the image
+  optimizer, with a test that reads the config. Next's optimizer detects the
+  real type of a fetched image, so an SVG renamed `.png` is refused too.
+
+### 1.5 Link checking (needs your approval before the service is added)
+Links Robotheca shows: robot.yaml `external_links`, build step `url`s,
+parts-list supplier links, `ai_models` URLs.
+
+- **Service.** Google's Safe Browsing API is for non-commercial use only;
+  commercial users must use Google Cloud **Web Risk**
+  ([Safe Browsing](https://developers.google.com/safe-browsing)). Web Risk
+  Lookup API: free up to 100,000 calls a month, then $0.50 per 1,000
+  ([Web Risk pricing](https://cloud.google.com/web-risk/pricing)). It needs a
+  Google Cloud project with billing enabled, even within the free tier.
+- **When.** Before publishing (a flagged link is not published, and the
+  creator sees which one), then every week for every published link.
+  Results are cached per URL.
+- **Shown.** A link flagged later is hidden with a note ("This link was
+  removed: it was reported as unsafe"), and admins are told.
+- **Volume.** About 30 links per robot, so 100,000 checks a month covers
+  roughly 3,000 robots checked weekly.
+- **Until then.** Links stay as they are, with the site name shown next to
+  external build steps.
+
+## 2. New phase after Phase 5: more ways to sign in
+
+- **Methods.** Better Auth with Google and email magic links, with no
+  passwords (email and password stays disabled). Browsing never needs an
+  account.
+- **Linking accounts.** One person, several sign-in methods: accounts are
+  linked when the email address is verified by both providers (Better Auth
+  account linking, trusted providers GitHub and Google).
+- **Publishing your own repository** still needs GitHub. Ownership is proven
+  by the GitHub ID, so someone signed in with Google or email links GitHub
+  first. Suggesting a robot works with any account.
+- **Magic links.** Valid 10 minutes, single use, rate-limited per address and
+  per IP. The answer is the same whether or not the address has an account
+  ("If this address can sign in, we sent a link").
+- **Email service (needs your approval).** Proposed: **Brevo**, a French
+  company hosting data in the EU, with 300 free emails a day and SMTP/API
+  access ([Brevo free SMTP](https://www.brevo.com/free-smtp-server/)).
+  Alternatives: Scaleway Transactional Email (France), Mailjet. Sending needs
+  our own domain with SPF, DKIM and DMARC, so the domain decision
+  (OPEN_QUESTIONS) comes first.
+- **Tests.** In test mode a fake mailer keeps the links, and a browser test
+  signs in by magic link. Google sign-in uses test sessions, as GitHub does
+  now.
+- **You set up:** a Google Cloud OAuth client and a Brevo account (exact
+  settings given at that phase), and the privacy page is updated.
+
+## 3. New phase after that: uploading a robot without GitHub
+
+The flow: upload → private quarantine storage → checks and conversion in a
+sandbox → admin review → published, with the files served from a separate
+domain. Seven layers, in that order:
+
+### Layer 1 — Allowed types, recognised by content
+The extension must match the content; the content decides.
+
+| Format | Recognised by | Extensions |
+|---|---|---|
+| STL | binary header + exact length, or `solid … endsolid` text | `.stl` |
+| 3MF | ZIP with `[Content_Types].xml` and `3D/*.model`; only XML, images and thumbnails inside | `.3mf` |
+| STEP | `ISO-10303-21;` header | `.step .stp` |
+| URDF | XML, root `<robot>`, no DTD | `.urdf` |
+| CSV / TSV | valid UTF-8 text, no NUL bytes | `.csv .tsv` |
+| PNG / JPEG | magic bytes, then fully decoded | `.png .jpg .jpeg` |
+| PDF | `%PDF-` header; refused if it contains JavaScript, launch actions or embedded files | `.pdf` |
+| KiCad | `(kicad_pcb` / `(kicad_sch` s-expression; `.kicad_pro` as JSON | `.kicad_pcb .kicad_sch .kicad_pro` |
+| Text | valid UTF-8, no control characters | `.txt .md` |
+
+Refused: everything else, including:
+- executables of any kind (Windows `MZ`, Linux ELF, macOS Mach-O, scripts
+  starting with `#!`);
+- Office files (OLE and OOXML, with or without macros);
+- archives other than 3MF.
+
+SVG is accepted only by converting it to PNG in the sandbox (`resvg`, which
+runs no scripts and fetches nothing); the SVG itself is never kept.
+**Firmware** cannot be uploaded: it comes only through a GitHub link with its
+source code, and always with the warning of 1.1.
+
+### Layer 2 — Size and time limits
+Proposed numbers:
+- **Size:** 100 MB per file, 500 MB and 200 files per robot.
+- **3MF (ZIP):** at most 1,000 entries, 1 GB uncompressed in total and 100:1
+  compression per entry; no nested archives; refused entry names (`..`,
+  absolute paths).
+- **Images:** 40 megapixels at most once decoded (pixel bombs).
+- **Time:** 60 s of processing per file, 10 minutes per robot.
+
+### Layer 3 — Antivirus
+Every file is scanned by:
+- **ClamAV** (`clamd`, signatures updated several times a day by
+  `freshclam`);
+- **YARA rules** (YARA-X): our own rules (scripts in PDFs, macros, executables
+  hidden inside other formats, files that are valid as two formats at once)
+  plus a maintained public set.
+
+Any hit rejects the upload and keeps it for admin review. Both are open
+source and run in our own containers: no paid service.
+
+### Layer 4 — Isolation
+Each processing job runs in a short-lived container:
+- `--network none`, read-only root, `/tmp` in memory, a non-root user;
+- 1 GB memory, 1 CPU, at most 128 processes;
+- `no-new-privileges`, all Linux capabilities dropped, the default seccomp
+  profile;
+- inputs mounted read-only, outputs written to their own volume;
+- killed when its time is up.
+
+An orchestrator, which parses nothing itself, moves files between storage and
+the sandbox. gVisor can add a second kernel boundary where the host supports
+it. This needs a host that runs containers (a VPS or managed containers), not
+serverless functions; that feeds the hosting decision in OPEN_QUESTIONS.
+
+### Layer 5 — Rebuild, don't trust
+- **Images:** decoded and written again (libvips via `sharp`) as PNG, JPEG
+  or WebP. All metadata is removed: EXIF including GPS position, XMP,
+  comments.
+- **3D:** shown only as our own glTF conversion (STL, 3MF, URDF; STEP through
+  OpenCascade compiled to WebAssembly, `occt-import-js`).
+- **Original files** (STL, STEP, KiCad…) are what builders need to print and
+  make the robot. They are downloadable only as attachments from the separate
+  domain (layer 6), after every check has passed. *Proposal; see section 5.*
+- **Text** (names, summaries, steps) stays plain text. Markdown, if added, is
+  rendered with a strict allowlist and no raw HTML. Parts lists are stored as
+  data, and the CSV download is regenerated (as `bom.csv` is today).
+- **PDFs** are offered only as attachments, never shown in the page.
+
+### Layer 6 — A separate domain for user files
+User files are served from their own registrable domain (for example
+`robotheca-files.eu`), not a subdomain, so no cookie or same-site rule of the
+main site applies to them. Every response carries:
+- `X-Content-Type-Options: nosniff`
+- `Content-Disposition: attachment; filename*=…`
+- `Content-Security-Policy: default-src 'none'; sandbox`
+- `Cross-Origin-Resource-Policy: cross-origin` (images for robot pages only)
+- no cookies
+
+Files still in quarantine are reachable only through signed URLs that expire
+quickly, for admins.
+
+### Layer 7 — Quarantine, reports and takedown
+- **States:** uploaded → quarantined → checked (rejected if any layer fails)
+  → waiting for review → published. Nothing is public before an admin
+  approves it.
+- **"Report" button** on every robot page, for anyone. It is the DSA notice
+  form (Art. 16): reason, explanation, exact location (filled in), name and
+  email (optional where the law allows), and a good-faith statement. Each
+  notice gets an acknowledgement and a decision.
+- **Periodic re-scans:** every week, and again after signature updates for
+  files from the last 30 days.
+- **Admin review queue** for uploads, reports and scan hits.
+- **Takedown:** content is disabled quickly when clearly illegal. The person
+  who uploaded it gets a statement of reasons (Art. 17) and can complain. A
+  contact point for authorities and users (Art. 11, 12) is in the footer.
+  Online-platform duties (Art. 20 onward) do not apply to micro and small
+  enterprises (Art. 19); we still offer a simple appeal. Legal review before
+  launch.
+
+### Storage (needs your approval: paid service)
+Two buckets: quarantine (private) and published (served through the files
+domain). Previews move there too (the 1 GB rule in ARCHITECTURE §4).
+
+| Provider | Where | Price |
+|---|---|---|
+| **Scaleway Object Storage** (proposed) | Paris, Amsterdam, Warsaw | Standard One Zone €0.00803/GB/month, Multi-AZ €0.01606; 75 GB of egress free each month, then €0.01/GB ([pricing](https://www.scaleway.com/en/pricing/storage/)) |
+| Hetzner Object Storage | Falkenstein and Nuremberg (Germany), Helsinki | A base price including 1 TB of storage and 1 TB of egress, reported as €6.49/month since April 2026 ([heise](https://www.heise.de/en/news/Alternative-to-Amazon-S3-Hetzner-offers-object-storage-10189226.html)); confirm on order |
+
+Scaleway is cheapest while Robotheca is small (a few GB costs cents).
+Hetzner's flat price becomes cheaper above roughly 400 GB stored (compared
+with Scaleway Multi-AZ) or 800 GB (One Zone), or with heavy downloads.
+
+## 4. Build plan
+
+Each step ships with its tests and keeps CI green. Steps marked ✋ wait for
+a decision in section 5.
+
+**Phase 5, finishing GitHub imports**
+1. XML: refuse DOCTYPE/ENTITY everywhere we parse XML, with the tests of 1.2.
+2. SVG: explicit rule, `next.config.ts` image settings, tests (1.4).
+3. Executable files: detection, storage, warning on the robot page, seeds
+   re-run (Koriobots and Open Duck Mini show it), unit and browser tests
+   (1.1).
+4. Worker: job queue, worker process, child processes with limits; publishing
+   and the seed go through it; limit tests (1.3).
+5. ✋ Link checking with Web Risk (1.5), only after your yes.
+6. The manual run on 5 real repositories (list already proposed), then the
+   Phase 5 acceptance check.
+
+**Phase 6, more ways to sign in** (old phases 6–8 become 8–10)
+
+7. ✋ Email service (Brevo proposed), and the domain for sending.
+8. Google sign-in, account linking, the privacy page.
+9. Magic links (fake mailer in test mode), rate limits, browser tests.
+
+**Phase 7, uploads without GitHub**
+
+10. ✋ Storage provider and the files domain; quarantine and published
+    buckets; signed URLs.
+11. Layer 1 (type detection by content) and layer 2 (limits, ZIP and pixel
+    bombs), fully unit-tested with crafted files.
+12. Layer 4: the sandbox container and its orchestrator; the worker from
+    step 4 moves into it.
+13. Layer 3: ClamAV and YARA in the pipeline, tested with the EICAR test file
+    and our own rule fixtures.
+14. Layer 5: image re-encoding with metadata removed, glTF conversion
+    (including STEP), PDF checks, SVG to PNG.
+15. Layer 6: the files domain's headers, tested on every response.
+16. Layer 7: states, the upload form, the admin queue, the Report button and
+    DSA notices, weekly re-scans, takedown and appeal.
+17. Phase 7 acceptance: upload test robots, a set of malicious files (EICAR,
+    a ZIP bomb, a macro document, an SVG with script, an executable renamed
+    `.stl`) all refused, Lighthouse unchanged.
+
+## 5. Decisions and approvals needed
+
+1. Approve this document (then PLAN.md gets the two new phases and the
+   renumbering).
+2. Executable warning scope: programs, scripts and firmware, not source code
+   (1.1).
+3. Web Risk for link checking: free up to 100,000 lookups a month, but it
+   needs a Google Cloud billing account. Paid service: yes or no.
+4. Email: Brevo (or another), plus the sending domain. Paid service beyond
+   the free tier.
+5. Storage: Scaleway (or Hetzner). Paid service.
+6. Uploaded original files (STL, STEP…): downloadable as attachments from the
+   files domain after all checks, so people can print them (my proposal), or
+   view-only.
+7. The files domain: a separate domain to buy (with the main domain, see
+   OPEN_QUESTIONS).
