@@ -32,10 +32,12 @@ Add questions here instead of guessing. Remove them once answered.
         original; for the others an "Ask the creator" button and a link to
         read the original, and a creator's recorded permission unlocks the
         full translation;
-      - a read-only survey of candidates started 2026-10-05.
+      - survey done 2026-10-05: 291 projects, docs/surveys/china-2026-10-05.md.
       Open: when (proposed: its own phase after Phase 6); the translation
-      budget (measured on 10 projects first); sources and access (GitHub,
-      Gitee, OSHWHub, through their APIs only), from the survey.
+      budget (measured on 10 projects first); access (GitHub first; Gitee
+      forbids its API in robots.txt; OSHWHub needs written permission from
+      JLC/LCSC); RoboMaster and combat-sport robots (launchers for plastic
+      balls): include or not.
 - [ ] License files in sub-folders (asked 2026-10-05, XLeRobot): should the
       root LICENSE apply to the robot, with a sub-folder license shown only
       as a note for that folder? Today two different license files make the
