@@ -111,8 +111,10 @@ for imports, not required; every seed has one.
   verified email (docs/SECURITY.md §2). Browsing never needs an account.
 - Publishing your own repository still needs GitHub (ownership is proven by
   the GitHub ID).
-- Email magic links (Brevo, approved in principle) wait until the domain is
-  bought: see OPEN_QUESTIONS.md.
+- Email magic links (Brevo, approved in principle), added at the end of the
+  phase once robotheca.org was bought: DNS records in docs/EMAIL_DNS.md;
+  real sending starts when the Brevo account exists (created only after the
+  owner agrees).
 - GDPR (added 2026-10-05): "Download my data" (a JSON export) and "Delete my
   account" (removes the user, sessions and linked accounts; published robots
   stay under their source creator), both on the account page and explained

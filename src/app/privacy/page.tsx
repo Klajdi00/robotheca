@@ -40,7 +40,8 @@ export default function PrivacyPage() {
 
           <h2 className={h2}>When you sign in</h2>
           <p>
-            You sign in with GitHub or Google; there are no passwords. We store:
+            You sign in with GitHub, Google or a link sent to your email
+            address; there are no passwords. We store:
           </p>
           <ul className="flex list-disc flex-col gap-2 pl-6">
             <li>
@@ -77,6 +78,11 @@ export default function PrivacyPage() {
               <strong className="text-text">GitHub and Google</strong>, when you
               sign in with them. Robotheca also reads public repositories on
               GitHub.
+            </li>
+            <li>
+              <strong className="text-text">Brevo</strong> (France) sends the
+              sign-in emails: it receives your email address and the link. Our
+              emails carry no tracking (no open or click tracking).
             </li>
             <li>
               <strong className="text-text">Mistral AI</strong> (France): when

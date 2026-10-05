@@ -27,6 +27,8 @@ Local Postgres 17 runs in Docker (`docker-compose.yml`, port 5433).
 `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GITHUB_CLIENT_ID`,
 `GITHUB_CLIENT_SECRET` (GitHub OAuth app for login), `GOOGLE_CLIENT_ID`,
 `GOOGLE_CLIENT_SECRET` (Google sign-in, optional: hidden when unset),
+`BREVO_API_KEY`, `MAIL_FROM`, `MAIL_REPLY_TO` (email sign-in links,
+docs/EMAIL_DNS.md),
 `GITHUB_TOKEN` (server token for public API calls), `LLM_PROVIDER`
 (`mistral`), `LLM_API_KEY`, `LLM_MODEL` (pinned model ID, default
 `mistral-small-2603`), `ADMIN_GITHUB_IDS` (numeric GitHub IDs of the admins

@@ -8,6 +8,7 @@ import { Container } from "@/components/layout/section";
 import { linkAccountAction } from "@/app/account/actions";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { emailSignInEnabled } from "@/lib/mail";
 import { googleEnabled } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -91,6 +92,12 @@ export default async function AccountPage({
                   </form>
                 )}
               </li>
+              {emailSignInEnabled() && (
+                <li>
+                  <span className="font-semibold">Email link</span>: sign-in
+                  links go to {user.email}
+                </li>
+              )}
               {(googleEnabled() || has("google")) && (
                 <li className="flex flex-wrap items-center justify-between gap-3">
                   <span>

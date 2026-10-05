@@ -1,10 +1,19 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
+import { magicLink } from "better-auth/plugins";
+import { mailer } from "./mail";
+import {
+  LINK_MINUTES,
+  MAX_LINKS_PER_ADDRESS,
+  pendingLinks,
+  signInEmail,
+} from "./mail/sign-in-link";
 import { prisma } from "./prisma-client";
+import { testMode } from "./test-mode";
 
-// Sign-in with GitHub or Google (Better Auth + Prisma), routes under
-// /api/auth, no passwords. After changing this file, regenerate the tables
+// Sign-in with GitHub, Google or an email link (Better Auth + Prisma),
+// routes under /api/auth, no passwords. After changing this file, regenerate the tables
 // with `npm run auth:schema`.
 // Server code only: no "server-only" import because the Better Auth CLI
 // loads this file outside Next.js.
@@ -76,6 +85,25 @@ export const auth = betterAuth({
       login: { type: "string", required: false, input: false },
     },
   },
-  // Lets Server Actions set and clear the session cookies.
-  plugins: [nextCookies()],
+  plugins: [
+    // Email sign-in links (docs/SECURITY.md §2): single use (the plugin
+    // consumes a token on first use), valid 10 minutes, stored hashed,
+    // rate-limited per IP by Better Auth (in production) and per address
+    // here. The answer is the same whatever the address.
+    magicLink({
+      expiresIn: LINK_MINUTES * 60,
+      storeToken: "hashed",
+      // Browser tests send several links from one address in a minute.
+      rateLimit: { window: 60, max: testMode() ? 100 : 5 },
+      sendMagicLink: async ({ email, url }) => {
+        const mail = mailer();
+        if (!mail) throw new Error("Email sign-in is not configured");
+        // Over the limit: nothing is sent, and the page says the same.
+        if ((await pendingLinks(prisma, email)) > MAX_LINKS_PER_ADDRESS) return;
+        await mail.send(signInEmail(email, url));
+      },
+    }),
+    // Lets Server Actions set and clear the session cookies (keep last).
+    nextCookies(),
+  ],
 });

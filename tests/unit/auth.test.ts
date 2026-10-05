@@ -44,6 +44,16 @@ describe("auth options", { timeout: 30_000 }, () => {
     expect(o.account?.encryptOAuthTokens).toBe(true);
   });
 
+  it("sends single-use email links, valid 10 minutes, stored hashed", async () => {
+    const plugin = (await options()).plugins?.find(
+      (p) => p.id === "magic-link",
+    ) as { options?: { expiresIn?: number; storeToken?: unknown } } | undefined;
+    expect(plugin?.options).toMatchObject({
+      expiresIn: 600,
+      storeToken: "hashed",
+    });
+  });
+
   it("offers Google only when it is configured", async () => {
     vi.stubEnv("GOOGLE_CLIENT_ID", "");
     expect((await google())?.enabled).toBe(false);

@@ -46,6 +46,8 @@ next-env.d.ts
 # playwright
 /playwright-report/
 /test-results/
+# Test mode: emails are written to files, not sent (src/lib/mail).
+/.test-outbox/
 /blob-report/
 /playwright/.cache/
 /.lighthouseci/

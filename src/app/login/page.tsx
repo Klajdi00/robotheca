@@ -2,13 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { GitHubSignIn } from "@/components/auth/github-sign-in";
+import { EmailSignIn } from "@/components/auth/email-sign-in";
 import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { Container } from "@/components/layout/section";
+import { emailSignInEnabled } from "@/lib/mail";
 import { getUser, googleEnabled, safeNext } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "Sign in",
-  description: "Sign in to Robotheca with GitHub or Google. No passwords.",
+  description:
+    "Sign in to Robotheca with GitHub, Google or an email link. No passwords.",
   robots: { index: false },
 };
 
@@ -19,6 +22,12 @@ function errorMessage(code: string): string {
   }
   if (code === "account_already_linked_to_different_user") {
     return "This account is already linked to another Robotheca account.";
+  }
+  if (code === "INVALID_TOKEN") {
+    return "This sign-in link has expired or was already used. Ask for a new one below.";
+  }
+  if (code === "invalid_email") {
+    return "Please enter a valid email address.";
   }
   if (code === "email_not_verified") {
     return "Your email address is not verified with this provider. Verify it there, then try again.";
@@ -32,6 +41,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   if (await getUser()) redirect(next);
   const error = [params.error].flat().find((e) => typeof e === "string");
   const google = googleEnabled();
+  const email = emailSignInEnabled();
 
   return (
     <div className="flex-1 bg-bg text-text">
@@ -43,8 +53,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <p className="text-[17px] leading-relaxed text-text-2">
             There are no passwords. Sign in with GitHub to import robots from
             your own repositories
-            {google
-              ? ", or with Google to suggest robots (you can link GitHub later)."
+            {google || email
+              ? `, or with ${[google && "Google", email && "a link sent by email"].filter(Boolean).join(" or ")} to suggest robots (you can link GitHub later).`
               : "."}
           </p>
           {error !== undefined && (
@@ -59,6 +69,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             <GitHubSignIn next={next} />
             {google && <GoogleSignIn next={next} />}
           </div>
+          {email && <EmailSignIn next={next} />}
           <div className="flex flex-col gap-2 text-[14px] leading-relaxed text-muted">
             <p>
               Robotheca asks for your public profile (name, and your login and

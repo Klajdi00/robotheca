@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { accountData } from "@/lib/account/data";
 import { deleteExpired } from "@/lib/account/expired";
+import { pendingLinks } from "@/lib/mail/sign-in-link";
 import { createPrismaClient } from "@/lib/prisma-client";
 import { TEST_DATABASE_URL } from "./setup";
 
@@ -170,5 +171,33 @@ describe("Expired sessions", () => {
         (s) => s.id,
       ),
     ).toEqual([`${ADMIN}-live`]);
+  });
+});
+
+describe("Sign-in links per address", () => {
+  it("counts the unexpired links of one address only", async () => {
+    const link = (id: string, email: string, minutes: number) => ({
+      id,
+      identifier: `magic-link-${id}`,
+      value: JSON.stringify({ type: "magic-link", email, name: "x" }),
+      expiresAt: new Date(Date.now() + minutes * 60_000),
+    });
+    await db.verification.deleteMany({
+      where: { id: { startsWith: "test-link-" } },
+    });
+    await db.verification.createMany({
+      data: [
+        link("test-link-1", "ana@example.com", 10),
+        link("test-link-2", "ana@example.com", 5),
+        link("test-link-3", "ana@example.com", -1), // expired
+        link("test-link-4", "anna@example.com", 10),
+      ],
+    });
+    expect(await pendingLinks(db, "ana@example.com")).toBe(2);
+    expect(await pendingLinks(db, "anna@example.com")).toBe(1);
+    expect(await pendingLinks(db, "bob@example.com")).toBe(0);
+    await db.verification.deleteMany({
+      where: { id: { startsWith: "test-link-" } },
+    });
   });
 });

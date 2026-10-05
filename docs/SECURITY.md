@@ -177,7 +177,7 @@ parts-list supplier links, `ai_models` URLs.
 - **You set up:** a Google Cloud OAuth client and a Brevo account (exact
   settings given at that phase), and the privacy page is updated.
 
-*In place (Phase 6, 2026-10-05; magic links still wait for the domain):*
+*In place (Phase 6, 2026-10-05):*
 - Google sign-in, shown only when `GOOGLE_CLIENT_ID` is set. The Google photo
   is not stored.
 - Automatic linking (signing in with the other provider) needs both
@@ -196,8 +196,16 @@ parts-list supplier links, `ai_models` URLs.
   limiting and session security; turning it off weakens abuse protection).
   The privacy page says so, and the worker deletes expired sessions every
   hour.
-- Unit, database and browser tests cover the settings, the export, deletion
-  and the fresh-session rule.
+- Email sign-in links (Better Auth magic links): valid 10 minutes, single
+  use (consumed on first use), stored hashed, at most 3 unexpired links per
+  address (more are silently not sent), 5 requests a minute per IP in
+  production, and the same "If this address can sign in, we sent it a link"
+  page whatever happened. Sent by Brevo (DNS in docs/EMAIL_DNS.md, sender
+  no-reply@robotheca.org, no tracking); in test mode written to files, in
+  development printed in the server log; hidden in production without Brevo.
+- Unit, database and browser tests cover the settings, the export, deletion,
+  the fresh-session rule and the email links (one use, the per-address
+  limit).
 
 ## 3. New phase after that: uploading a robot without GitHub
 
@@ -344,8 +352,9 @@ when the projects from China became Phase 7)
 
 6. Google sign-in, account linking by verified email, the privacy page,
    browser tests.
-7. ✋ Magic links with Brevo, once the domain is bought (SPF, DKIM, DMARC):
-   fake mailer in test mode, rate limits, browser tests.
+7. Magic links with Brevo (robotheca.org bought 2026-10-05): built, with a
+   file mailer in test mode, rate limits and browser tests. ✋ Real sending
+   waits for the Brevo account and the DNS records of docs/EMAIL_DNS.md.
 
 **Phase 8, uploads without GitHub**
 
