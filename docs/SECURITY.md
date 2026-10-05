@@ -131,7 +131,7 @@ only shown as our own glTF.
   optimizer, with a test that reads the config. Next's optimizer detects the
   real type of a fetched image, so an SVG renamed `.png` is refused too.
 
-### 1.5 Link checking (approved; built in Phase 7)
+### 1.5 Link checking (approved; built in Phase 8)
 Links Robotheca shows: robot.yaml `external_links`, build step `url`s,
 parts-list supplier links, `ai_models` URLs.
 
@@ -317,14 +317,15 @@ something outside the code (a purchase or an account).
 5. The manual run on 5 real repositories (list already proposed), then the
    Phase 5 acceptance check.
 
-**Phase 6, more ways to sign in** (old phases 6–8 became 8–10)
+**Phase 6, more ways to sign in** (old phases 6–8 became 8–10, then 9–11
+when the projects from China became Phase 7)
 
 6. Google sign-in, account linking by verified email, the privacy page,
    browser tests.
 7. ✋ Magic links with Brevo, once the domain is bought (SPF, DKIM, DMARC):
    fake mailer in test mode, rate limits, browser tests.
 
-**Phase 7, uploads without GitHub**
+**Phase 8, uploads without GitHub**
 
 8. ✋ Storage provider (Scaleway or Hetzner, decided then). Until the domains
    are bought, user files are served from a **separate local origin** (the
@@ -344,7 +345,7 @@ something outside the code (a purchase or an account).
 14. Layer 6: the files domain's headers, tested on every response.
 15. Layer 7: states, the upload form, the admin queue, the Report button and
     DSA notices, weekly re-scans, takedown and appeal.
-16. Phase 7 acceptance: upload test robots, a set of malicious files (EICAR,
+16. Phase 8 acceptance: upload test robots, a set of malicious files (EICAR,
     a ZIP bomb, a macro document, an SVG with script, an executable renamed
     `.stl`) all refused, Lighthouse unchanged.
 
@@ -355,11 +356,11 @@ something outside the code (a purchase or an account).
 2. The executable warning covers programs, scripts and firmware, not source
    code. Every robot's Software section also says: "Robotheca doesn't review
    code. Read it before running it."
-3. Web Risk is approved, for Phase 7. Before enabling it, a €1 budget alert
+3. Web Risk is approved, for Phase 8 (uploads). Before enabling it, a €1 budget alert
    is set on the Google Cloud billing account.
 4. Brevo is approved in principle. Magic links wait until the domain is
    bought (OPEN_QUESTIONS); Phase 6 builds Google sign-in first.
-5. Storage provider: decided when Phase 7 starts (paid service: ask first).
+5. Storage provider: decided when Phase 8 (uploads) starts (paid service: ask first).
 6. Uploaded originals can be downloaded after every check: allowed types
    only, from the files domain, as attachments, and only if the uploader
    confirms they have the right to share them under the license they choose.

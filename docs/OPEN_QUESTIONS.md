@@ -11,7 +11,7 @@ Add questions here instead of guessing. Remove them once answered.
       2026-10-05. Waiting on this:
       - email magic links (Phase 6; Brevo approved in principle, needs SPF,
         DKIM and DMARC on the domain). Google sign-in comes first.
-      - the real files domain (Phase 7). Until then a separate local origin
+      - the real files domain (Phase 8, uploads). Until then a separate local origin
         (another port) stands in for it.
 - [ ] Final logo (the mockup logo is a placeholder).
 - [ ] Public projects from China (robots, drones, scale self-driving cars),
@@ -32,12 +32,17 @@ Add questions here instead of guessing. Remove them once answered.
         original; for the others an "Ask the creator" button and a link to
         read the original, and a creator's recorded permission unlocks the
         full translation;
-      - survey done 2026-10-05: 291 projects, docs/surveys/china-2026-10-05.md.
-      Open: when (proposed: its own phase after Phase 6); the translation
-      budget (measured on 10 projects first); access (GitHub first; Gitee
-      forbids its API in robots.txt; OSHWHub needs written permission from
-      JLC/LCSC); RoboMaster and combat-sport robots (launchers for plastic
-      balls): include or not.
+      - survey done 2026-10-05: 291 projects, docs/surveys/china-2026-10-05.md;
+      - it is Phase 7, right after Phase 6 (docs/PLAN.md), starting with a
+        10-project trial to measure the translation cost;
+      - access: GitHub first; Gitee through the authors' GitHub copies, the
+        rest only if Gitee agrees to API use; OSHWHub only with written
+        permission from JLC/LCSC (drafts in docs/outreach/, sent by the
+        owner of Robotheca);
+      - RoboMaster and combat-sport robots are included, labelled
+        "Competition robot".
+      Open: the answers of Gitee and JLC/LCSC; the translation budget, once
+      the trial has measured it.
 - [ ] License files in sub-folders (asked 2026-10-05, XLeRobot): should the
       root LICENSE apply to the robot, with a sub-folder license shown only
       as a note for that folder? Today two different license files make the

@@ -46,5 +46,5 @@ for tests.
 ## Current phase
 Phases 0–5 done (Phase 5 approved 2026-10-05: GitHub login and import, the
 isolated worker, SECURITY.md steps 1–5; CI green, Lighthouse ≥ targets).
-Next: Phase 6 — Google sign-in (plan to be approved first). In progress: a
-read-only survey of public projects from China (docs/OPEN_QUESTIONS.md). (Update this line as phases are completed.)
+Next: Phase 6 — Google sign-in (plan to be approved first), then Phase 7 —
+open projects from China in English (survey done: docs/surveys/). (Update this line as phases are completed.)

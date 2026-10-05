@@ -99,7 +99,7 @@ robot pages whose repository contains programs, scripts or firmware; a note
 in every robot's Software section ("Robotheca doesn't review code. Read it
 before running it."); no DTDs or external entities in any XML; parsing and 3D
 conversion in a separate worker with time and memory limits, never in the web
-server; SVG never served. Link checking (Web Risk) moves to Phase 7.
+server; SVG never served. Link checking (Web Risk) moves to Phase 8.
 
 Build guides (decided 2026-10-05): a robot's build guide is its ordered steps,
 each opening the creator's own instructions (repository file or, since
@@ -116,7 +116,39 @@ for imports, not required; every seed has one.
 **Done when:** Google sign-in works end to end, accounts link by verified
 email, and browser tests cover it.
 
-### Phase 7: Uploading a robot without GitHub
+### Phase 7: Open projects from China, in English (decided 2026-10-05)
+- Source list: `docs/surveys/china-2026-10-05.json` (291 projects, survey of
+  2026-10-05). GitHub first (185 projects), through the import pipeline
+  (worker, pinned commit, license files, executable warning, 3D model).
+  Gitee: the author's GitHub copy where one exists; the rest only if Gitee
+  agrees to API use (its robots.txt forbids its API). OSHWHub only with
+  written permission from JLC/LCSC. AtomGit: the GitHub copies (OpenLoong).
+  Permission requests: `docs/outreach/`.
+- Robotheca brings them in as suggestions, through a bulk review list for the
+  admin. Every page says who created the robot; creators can claim, edit or
+  remove it.
+- English for every project: a page written by Robotheca (summary, specs,
+  part names, build step titles: facts in our words). The full README
+  translation is shown where the license allows adaptations, labelled
+  "Machine translation" with a link to the original; otherwise an "Ask the
+  creator" button and a link to read the original. A creator's recorded
+  permission unlocks the full translation.
+- Listed whatever the license: non-commercial and unlicensed projects link to
+  their source, with no kit and no stored preview ("No license: all rights
+  reserved by the creator").
+- Labels: "Work in progress" for unfinished projects; "Competition robot" for
+  RoboMaster and combat-sport robots (their launchers fire the sport's
+  plastic balls). Nothing else that is weaponised.
+- Translation with Mistral (the approved provider): measured on 10 projects
+  first; the full run within a budget the owner of Robotheca sets.
+- Changes to robot.yaml, if any (labels, translations), are proposed at the
+  start of the phase.
+**Done when:** the 10-project trial is reviewed and its cost known; the
+GitHub projects of the survey are imported through the review list with
+English pages, translations where allowed, labels and "Ask the creator";
+Lighthouse thresholds hold.
+
+### Phase 8: Uploading a robot without GitHub
 - The seven layers of docs/SECURITY.md §3: types checked by content, size and
   time limits, ClamAV and YARA, sandboxed processing with no network, rebuilt
   images and 3D, a separate origin for user files (another local port until
@@ -131,13 +163,13 @@ email, and browser tests cover it.
 (EICAR, ZIP bomb, macro document, SVG with script, executable renamed .stl)
 is refused; Lighthouse thresholds hold.
 
-### Phase 8: Buildability score
+### Phase 9: Buildability score
 - Score v1 from ARCHITECTURE.md, stored per robot, recomputed on publish/update.
   Closed parts lower the score (−10 each, at most −20).
 - Shown on cards, robot page (with breakdown) and import page (what's missing).
 **Done when:** the score is deterministic and unit-tested; improvement hints shown.
 
-### Phase 9: Dashboard, stars, builds
+### Phase 10: Dashboard, stars, builds
 - Stars (bookmarks), "I'm building this" with step checklist and progress,
   my robots and drafts, quick actions.
 - "This is my robot": a creator claims a seeded robot. The claim is accepted
@@ -148,7 +180,7 @@ is refused; Lighthouse thresholds hold.
   with the same check.)
 **Done when:** a logged-in user can star, track a build, and edit a draft.
 
-### Phase 10: i18n, polish, launch
+### Phase 11: i18n, polish, launch
 - next-intl with en/fr/zh interface strings. Robot content stays in its
   language, except projects imported with an English translation
   (docs/OPEN_QUESTIONS.md, projects from China).
