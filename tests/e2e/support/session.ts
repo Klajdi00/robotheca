@@ -37,11 +37,18 @@ export async function signInAs(
   who: keyof typeof PEOPLE,
 ) {
   const p = PEOPLE[who];
+  // Like a real GitHub sign-in, the user has a GitHub profile picture.
   await pool.query(
-    `INSERT INTO "user" (id, name, email, "emailVerified", "githubId", login, "createdAt", "updatedAt")
-     VALUES ($1, $2, $3, true, $4, $2, now(), now())
-     ON CONFLICT (id) DO NOTHING`,
-    [p.id, p.login, `${p.login}@example.com`, p.githubId],
+    `INSERT INTO "user" (id, name, email, "emailVerified", "githubId", login, image, "createdAt", "updatedAt")
+     VALUES ($1, $2, $3, true, $4, $2, $5, now(), now())
+     ON CONFLICT (id) DO UPDATE SET image = EXCLUDED.image`,
+    [
+      p.id,
+      p.login,
+      `${p.login}@example.com`,
+      p.githubId,
+      `https://avatars.githubusercontent.com/u/${p.githubId}?v=4`,
+    ],
   );
   const ctx = await testAuth.$context;
   const cookies = await ctx.test.getCookies({

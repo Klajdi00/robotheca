@@ -1,6 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { signOut } from "@/app/login/actions";
+import { githubAvatarUrl, initialOf } from "@/lib/avatar";
+import { Avatar } from "./avatar";
 import { isLive } from "@/lib/site";
 import { isAdmin, type SessionUser } from "@/lib/session";
 
@@ -13,22 +14,7 @@ export function AccountMenu({ user }: { user: SessionUser }) {
   return (
     <details className="group relative">
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-button px-2 text-[15px] font-semibold text-text hover:bg-panel [&::-webkit-details-marker]:hidden">
-        {user.image ? (
-          <Image
-            src={user.image}
-            alt=""
-            width={32}
-            height={32}
-            className="size-8 rounded-full"
-          />
-        ) : (
-          <span
-            aria-hidden="true"
-            className="inline-flex size-8 items-center justify-center rounded-full bg-chip text-[14px]"
-          >
-            {login.slice(0, 1).toUpperCase()}
-          </span>
-        )}
+        <Avatar src={githubAvatarUrl(user)} initial={initialOf(login)} />
         <span className="max-w-[16ch] truncate">
           <span className="sr-only">Account menu for </span>@{login}
         </span>
