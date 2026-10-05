@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { db } from "@/lib/db";
+import { publicRobots } from "@/lib/robots/visibility";
 
 // The robot.yaml Robotheca holds for this robot (the source of truth of the
 // page), shown as plain text.
@@ -10,7 +11,7 @@ export async function GET(
   await connection();
   const { slug } = await ctx.params;
   const robot = await db.robot.findFirst({
-    where: { slug, status: "PUBLISHED" },
+    where: publicRobots({ slug }),
     select: { robotYaml: true },
   });
   if (!robot) {

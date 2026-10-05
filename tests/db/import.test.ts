@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { fixtureReader } from "@/lib/github/fixtures";
 import { cardInputOf } from "@/lib/import/card";
 import { importKindFor } from "@/lib/import/rights";
@@ -19,6 +19,7 @@ import type { WorkerDeps } from "@/lib/import/jobs";
 import { claimNext, enqueue, recoverStale } from "@/lib/jobs/queue";
 import { fakeProvider } from "@/lib/llm/fake";
 import { createPrismaClient } from "@/lib/prisma-client";
+import { publicRobots } from "@/lib/robots/visibility";
 import { drainQueue, recover } from "@/worker/loop";
 import type { Runner } from "@/worker/runner";
 import { SandboxError } from "@/worker/sandbox";
@@ -400,6 +401,63 @@ describe("a suggestion from someone else", () => {
     expect((await imported("bob", "dave/secret")).failure).toEqual({
       error: "private",
     });
+  });
+});
+
+describe("local tests with a stand-in owner (IMPORT_ANY_OWNER)", () => {
+  it("publish local-only robots, hidden in production, and they stay local-only", async () => {
+    // Bob does not own robot-org/rover: with IMPORT_ANY_OWNER he "does".
+    vi.stubEnv("IMPORT_ANY_OWNER", "1");
+    let job;
+    try {
+      job = await imported("bob", "robot-org/rover");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    expect(job).toMatchObject({ kind: "OWNER", localOnly: true });
+    await saveCard(db, actor("bob"), job.id, {
+      ...cardInputOf(job.draft),
+      name: "Org Rover",
+      summary: "A four-wheel rover from an organisation.",
+      category: "rover",
+      difficulty: "intermediate",
+    });
+    expect(await publishAsOwner(deps, actor("bob"), job.id, true)).toEqual({
+      ok: true,
+    });
+    await work();
+    const where = publicRobots({ slug: "org-rover" });
+    expect(await db.robot.findFirst({ where })).toMatchObject({
+      localOnly: true,
+    });
+    vi.stubEnv("NODE_ENV", "production");
+    try {
+      expect(
+        await db.robot.findFirst({
+          where: publicRobots({ slug: "org-rover" }),
+        }),
+      ).toBeNull();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    // A later publish by the real creator does not clear it.
+    const edit = await startEdit(deps, actor("carol"), "org-rover");
+    await work();
+    const editJob = (await loadJob(
+      db,
+      actor("carol"),
+      (edit as { jobId: string }).jobId,
+    ))!;
+    expect(editJob.localOnly).toBe(false);
+    expect(
+      await publishAsOwner(deps, actor("carol"), editJob.id, true),
+    ).toEqual({
+      ok: true,
+    });
+    await work();
+    expect(
+      await db.robot.findUniqueOrThrow({ where: { slug: "org-rover" } }),
+    ).toMatchObject({ ownerId: people.carol.id, localOnly: true });
   });
 });
 

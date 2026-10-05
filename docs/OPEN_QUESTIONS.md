@@ -16,17 +16,30 @@ Add questions here instead of guessing. Remove them once answered.
 - [ ] Final logo (the mockup logo is a placeholder).
 - [ ] Public projects from China (robots, drones, scale self-driving cars),
       translated into English and imported in bulk (asked 2026-10-05).
-      Decided: unfinished projects are welcome with their own label ("Work
-      in progress"); projects under non-commercial licenses are listed like
-      any other (link to the source, no kit, no stored preview), so people
-      can ask the creator for permission. Open:
-      - which content Robotheca may publish translated (our English card for
-        every project; the full README translation only where the license
-        allows adaptations, or once the creator gives permission?);
-      - projects with no license at all;
-      - when (proposed: its own phase after Phase 6), and the translation
-        budget (measured on 10 projects first);
-      - sources: GitHub, Gitee, OSHWHub, through their APIs only.
+      Decided (2026-10-05):
+      - unfinished projects are welcome, with their own label ("Work in
+        progress");
+      - projects under non-commercial licenses are listed like any other
+        (link to the source, no kit, no stored preview), so people can ask
+        the creator for permission;
+      - projects with no license are listed too, labelled "No license: all
+        rights reserved by the creator";
+      - translation split: every project gets an English page written by
+        Robotheca (summary, specs, parts list, build step titles: facts in
+        our words); the full README translation is shown where the license
+        allows adaptations (MIT, Apache, GPL, BSD, CC-BY, CC-BY-SA,
+        CERN-OHL…), labelled "Machine translation" with a link to the
+        original; for the others an "Ask the creator" button and a link to
+        read the original, and a creator's recorded permission unlocks the
+        full translation;
+      - a read-only survey of candidates started 2026-10-05.
+      Open: when (proposed: its own phase after Phase 6); the translation
+      budget (measured on 10 projects first); sources and access (GitHub,
+      Gitee, OSHWHub, through their APIs only), from the survey.
+- [ ] License files in sub-folders (asked 2026-10-05, XLeRobot): should the
+      root LICENSE apply to the robot, with a sub-folder license shown only
+      as a note for that folder? Today two different license files make the
+      license unclear (the owner chooses; a suggestion cannot be sent).
 
 Answered on 2026-10-04 (kept here for the record):
 

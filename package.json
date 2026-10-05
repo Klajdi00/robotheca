@@ -28,7 +28,8 @@
     "db:migrate": "prisma migrate dev && prisma generate",
     "seed": "tsx scripts/seed.ts",
     "test:db": "vitest run --config vitest.db.config.mts",
-    "preview:opt-out": "tsx scripts/preview-opt-out.ts"
+    "preview:opt-out": "tsx scripts/preview-opt-out.ts",
+    "data:check": "tsx scripts/data-check.ts"
   },
   "dependencies": {
     "@gltf-transform/core": "4.5.1",

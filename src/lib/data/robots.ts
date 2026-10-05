@@ -10,6 +10,7 @@ import { displayedCost, type DisplayedCost } from "@/lib/robots/cost";
 import type { RobotSummary } from "@/lib/robots/explore";
 import { fileUrl, rawUrl } from "@/lib/robots/links";
 import { isPhotoPath } from "@/lib/robots/photos";
+import { publicRobots } from "@/lib/robots/visibility";
 import { viewerModel } from "@/lib/model/viewer";
 
 // Read-only queries for the public pages. Rendered per request (connection())
@@ -70,7 +71,7 @@ export async function getRobotSummaries(): Promise<{
   await connection();
   const [rows, rates] = await Promise.all([
     db.robot.findMany({
-      where: { status: "PUBLISHED" },
+      where: publicRobots(),
       include: { bomItems: { select: costLine } },
       orderBy: { name: "asc" },
     }),
@@ -103,7 +104,7 @@ export const getRobotPage = cache(async (slug: string) => {
   await connection();
   const [robot, rates] = await Promise.all([
     db.robot.findFirst({
-      where: { slug, status: "PUBLISHED" },
+      where: publicRobots({ slug }),
       include: {
         bomItems: { orderBy: { position: "asc" } },
         buildSteps: { orderBy: { position: "asc" } },
@@ -149,7 +150,7 @@ export type RobotPageData = NonNullable<
 export async function getRobotSlugs() {
   await connection();
   return db.robot.findMany({
-    where: { status: "PUBLISHED" },
+    where: publicRobots(),
     select: { slug: true, updatedAt: true },
   });
 }

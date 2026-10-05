@@ -7,6 +7,8 @@ import type { Analysis } from "./analyse";
 import { applyCard, type CardErrors, type CardInput } from "./card";
 import { type Draft, suggestionBlockers } from "./draft";
 import type { AnalyseJobInput, ImportFailure, PublishJobInput } from "./jobs";
+import { importAnyOwner } from "@/lib/test-mode";
+import { publicRobots } from "@/lib/robots/visibility";
 import { importKindFor } from "./rights";
 import { parseRepoInput, repoUrl } from "./url";
 
@@ -333,12 +335,18 @@ export async function claimRobot(
   actor: Actor,
   slug: string,
 ): Promise<{ ok: true } | { ok: false; error: ManageError }> {
-  const robot = await deps.db.robot.findUnique({ where: { slug } });
+  const robot = await deps.db.robot.findFirst({
+    where: publicRobots({ slug }),
+  });
   if (!robot) return { ok: false, error: "not_found" };
   if (robot.ownerId === actor.id) return { ok: true };
   if (!(await isCreator(deps, actor, robot.sourceRepo)))
     return { ok: false, error: "not_creator" };
-  await deps.db.robot.update({ where: { slug }, data: { ownerId: actor.id } });
+  await deps.db.robot.update({
+    where: { slug },
+    // With IMPORT_ANY_OWNER anyone "is" the creator: a local test.
+    data: { ownerId: actor.id, ...(importAnyOwner() && { localOnly: true }) },
+  });
   return { ok: true };
 }
 
@@ -350,7 +358,9 @@ export async function startEdit(
 ): Promise<
   { ok: true; jobId: string } | { ok: false; error: ManageError | StartError }
 > {
-  const robot = await deps.db.robot.findUnique({ where: { slug } });
+  const robot = await deps.db.robot.findFirst({
+    where: publicRobots({ slug }),
+  });
   if (!robot) return { ok: false, error: "not_found" };
   if (
     robot.ownerId !== actor.id &&
@@ -384,7 +394,10 @@ export async function startEdit(
     await enqueue(tx, "import.analyse", {
       importJobId: job.id,
     } satisfies AnalyseJobInput);
-    await tx.robot.update({ where: { slug }, data: { ownerId: actor.id } });
+    await tx.robot.update({
+      where: { slug },
+      data: { ownerId: actor.id, ...(importAnyOwner() && { localOnly: true }) },
+    });
     return job;
   });
   return { ok: true, jobId: job.id };

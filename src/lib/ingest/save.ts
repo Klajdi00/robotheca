@@ -12,6 +12,8 @@ export interface SaveMeta {
   suggestedById?: string | null;
   /** Where each license comes from (Robot.licenseSources). */
   licenseSources?: Record<string, unknown> | null;
+  /** Published in a local test with a stand-in owner (Robot.localOnly). */
+  localOnly?: boolean;
 }
 
 /**
@@ -92,6 +94,8 @@ export async function saveRobot(
           meta.licenseSources as Prisma.InputJsonValue | null,
         ),
       }),
+      // Once local-only, always: a later publish never clears it.
+      ...(meta.localOnly && { localOnly: true }),
     };
     const saved = await tx.robot.upsert({
       where: { slug: robot.slug },

@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { bomToCsv } from "@/lib/bom/csv";
 import { db } from "@/lib/db";
+import { publicRobots } from "@/lib/robots/visibility";
 
 // The robot's parts list as a CSV download.
 export async function GET(
@@ -10,7 +11,7 @@ export async function GET(
   await connection();
   const { slug } = await ctx.params;
   const robot = await db.robot.findFirst({
-    where: { slug, status: "PUBLISHED" },
+    where: publicRobots({ slug }),
     select: { slug: true, bomItems: { orderBy: { position: "asc" } } },
   });
   if (!robot || robot.bomItems.length === 0) {

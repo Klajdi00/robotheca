@@ -9,6 +9,7 @@ import {
 } from "@/components/import/manage-forms";
 import { Container } from "@/components/layout/section";
 import { db } from "@/lib/db";
+import { publicRobots } from "@/lib/robots/visibility";
 import { actorOf, importDeps } from "@/lib/import/deps";
 import { isCreator } from "@/lib/import/service";
 import { getUser } from "@/lib/session";
@@ -22,8 +23,8 @@ export default async function ManagePage({
   params,
 }: PageProps<"/robots/[slug]/manage">) {
   const { slug } = await params;
-  const robot = await db.robot.findUnique({
-    where: { slug },
+  const robot = await db.robot.findFirst({
+    where: publicRobots({ slug }),
     select: { slug: true, name: true, sourceRepo: true, ownerId: true },
   });
   if (!robot) notFound();

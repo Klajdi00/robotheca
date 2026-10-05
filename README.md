@@ -54,6 +54,7 @@ website and worker in test mode, and would otherwise reuse yours.
 | `npm run test:db` | Database tests (uses the `robotheca_test` database) |
 | `npm run robot:validate <file>` | Check a robot.yaml file and classify its licenses |
 | `npm run spdx:update -- vX.Y.Z` | Refresh the pinned SPDX license list |
+| `npm run data:check` | Fails if the database holds robots from local tests (published with a stand-in owner or admin, e.g. `IMPORT_ANY_OWNER=1`). Run it against production before the first deploy and after any restore; in development it fails on purpose when such robots exist |
 | `npm run preview:opt-out -- <slug> [--undo]` | A creator asked us not to store a 3D preview: delete it (the viewer then uses the original files on GitHub). `--undo` allows it again at the next seed |
 
 Ports 3100 and 5433 are used instead of the defaults so the app does not clash

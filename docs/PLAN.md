@@ -149,9 +149,14 @@ is refused; Lighthouse thresholds hold.
 **Done when:** a logged-in user can star, track a build, and edit a draft.
 
 ### Phase 10: i18n, polish, launch
-- next-intl with en/fr/zh interface strings. Robot content stays in its language.
+- next-intl with en/fr/zh interface strings. Robot content stays in its
+  language, except projects imported with an English translation
+  (docs/OPEN_QUESTIONS.md, projects from China).
 - Error pages, legal pages (license notice, takedown contact, privacy/GDPR).
   The license page states: "We never re-host creators' source files. We may store a 3D preview converted from them when the license allows modification and redistribution. Downloads always point to GitHub." and how a creator can
   ask us to remove a preview.
-- Deploy (see ARCHITECTURE.md) on robotheca.org.
+- Deploy (see ARCHITECTURE.md) on robotheca.org. Before the first deploy and
+  after any database restore, `npm run data:check` against the production
+  database: robots from local tests (stand-in owner or admin) must not be
+  there. The site hides them in production anyway.
 **Done when:** production deploy works, all three languages switch, legal pages exist.

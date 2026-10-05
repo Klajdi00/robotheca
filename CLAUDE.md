@@ -44,5 +44,7 @@ for tests.
 - Put open questions in `docs/OPEN_QUESTIONS.md` instead of guessing.
 
 ## Current phase
-Phases 0–4 done (2026-10-04, CI green; Lighthouse ≥ targets on mobile and
-desktop). Next: Phase 5 — GitHub login and import (plan to be approved first). (Update this line as phases are completed.)
+Phases 0–5 done (Phase 5 approved 2026-10-05: GitHub login and import, the
+isolated worker, SECURITY.md steps 1–5; CI green, Lighthouse ≥ targets).
+Next: Phase 6 — Google sign-in (plan to be approved first). In progress: a
+read-only survey of public projects from China (docs/OPEN_QUESTIONS.md). (Update this line as phases are completed.)

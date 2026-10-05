@@ -238,6 +238,10 @@ model Robot {
   /// The user who suggested it (addedVia SUGGESTION): "Suggested by @user".
   suggestedById         String?
   suggestedBy           User?           @relation("SuggestedRobots", fields: [suggestedById], references: [id], onDelete: SetNull)
+  /// Published in a local test where someone stood in for the owner or the
+  /// admin (IMPORT_ANY_OWNER, local test accounts): never shown in
+  /// production, and `npm run data:check` reports it. Never set back to false.
+  localOnly             Boolean         @default(false)
   /// Where each license comes from: { hardware, software }, each
   /// { from: "file", path } | { from: "robot.yaml" } | { from: "creator" }.
   /// Null for seeds (licenses checked by hand, seed/README.md).
@@ -348,6 +352,9 @@ model ImportJob {
   reviewNote    String?
   reviewedById  String?
   reviewedAt    DateTime?
+  /// Analysed with IMPORT_ANY_OWNER (or by a local test account): the robot
+  /// it publishes is local-only (Robot.localOnly).
+  localOnly     Boolean      @default(false)
   /// The robot this import created, or the one it edits.
   robotId       String?
   robot         Robot?       @relation(fields: [robotId], references: [id], onDelete: SetNull)

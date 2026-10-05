@@ -8,6 +8,9 @@ import { PEOPLE, pool, signInAs } from "./support/session";
 
 test.describe.configure({ mode: "serial" });
 
+// The dev server compiles a page on its first visit: give navigations time.
+const NAVIGATION = { timeout: 30_000 };
+
 const FIXTURE_REPOS = [
   "https://github.com/alice/arm-with-yaml",
   "https://github.com/alice/arm-readme",
@@ -74,7 +77,7 @@ test("the creator imports a repository with a robot.yaml and publishes it", asyn
   await expect(page.getByText("Please check")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Continue to review" }).click();
-  await expect(page).toHaveURL(/\/review$/);
+  await expect(page).toHaveURL(/\/review$/, NAVIGATION);
   await expect(
     page.getByRole("region", { name: "The robot.yaml that will be published" }),
   ).toContainText("name: Fixture Arm");
@@ -93,7 +96,7 @@ test("the creator imports a repository with a robot.yaml and publishes it", asyn
   expect(yaml).not.toContain("ref:");
 
   await page.getByRole("link", { name: "See the robot page" }).click();
-  await expect(page).toHaveURL(/\/robots\/fixture-arm$/);
+  await expect(page).toHaveURL(/\/robots\/fixture-arm$/, NAVIGATION);
   await expect(
     page.getByText(
       // Links carry a hidden "(opens in a new tab)".
@@ -167,7 +170,7 @@ test("fields filled in by the AI are flagged and must be confirmed", async ({
   await page.getByLabel(/^Name/).fill("Readme Desk Arm");
   await page.getByLabel("Photo").selectOption("");
   await page.getByRole("button", { name: "Continue to review" }).click();
-  await expect(page).toHaveURL(/\/review$/);
+  await expect(page).toHaveURL(/\/review$/, NAVIGATION);
 
   const confirm = page.getByLabel(
     "I have checked these fields against the repository, and they are correct.",
@@ -203,7 +206,7 @@ test("a suggestion goes to the admin review list, then is published as suggested
   await page.getByLabel("Category").selectOption("rover");
   await page.getByLabel("Level").selectOption("intermediate");
   await page.getByRole("button", { name: "Continue to review" }).click();
-  await expect(page).toHaveURL(/\/review$/);
+  await expect(page).toHaveURL(/\/review$/, NAVIGATION);
   const confirm = page.getByLabel(/I have checked these fields/);
   if (await confirm.count()) await confirm.check();
   await page.getByRole("button", { name: "Send for review" }).click();
@@ -226,7 +229,7 @@ test("a suggestion goes to the admin review list, then is published as suggested
     .getByRole("status")
     .getByRole("link", { name: "See the robot page" })
     .click({ timeout: 60_000 });
-  await expect(review).toHaveURL(/\/robots\/org-rover$/);
+  await expect(review).toHaveURL(/\/robots\/org-rover$/, NAVIGATION);
   await expect(
     review.getByText(
       /Suggested by @bob.*, created by @robot-org.*, from github\.com\/robot-org\/rover/,
@@ -271,7 +274,7 @@ test("only the creator manages a robot; the creator can remove it", async ({
   ).toBeVisible();
   await page.getByLabel(/Remove Fixture Arm from Robotheca/).check();
   await page.getByRole("button", { name: "Remove from Robotheca" }).click();
-  await expect(page).toHaveURL(/\/explore$/);
+  await expect(page).toHaveURL(/\/explore$/, NAVIGATION);
   expect((await page.request.get("/robots/fixture-arm")).status()).toBe(404);
   await alice.close();
 });

@@ -1,5 +1,6 @@
 import { Prisma } from "@/generated/prisma/client";
 import { GitHubError } from "@/lib/github";
+import { importAnyOwner } from "@/lib/test-mode";
 import type { SaveMeta } from "@/lib/ingest/save";
 import { readerHandler } from "@/worker/handlers";
 import type { Runner } from "@/worker/runner";
@@ -118,6 +119,8 @@ export async function runAnalyseJob(
     repoName: analysis.repo.name,
     commitSha: analysis.commitSha,
     detectedFiles: analysis as unknown as Prisma.InputJsonValue,
+    // Everyone counts as the owner here: what it publishes stays local.
+    ...(importAnyOwner() && { localOnly: true }),
   };
 
   // An edit (step "Edit" on the robot's page): keep the card as it is.
@@ -227,7 +230,7 @@ export async function runPublishJob(
     commitSha: job.commitSha,
     draft: (job.prefill ?? {}) as Draft,
     analysis: job.detectedFiles as unknown as Analysis,
-    meta: input.meta,
+    meta: { ...input.meta, ...(job.localOnly && { localOnly: true }) },
     existingSlug: job.robot?.slug ?? null,
   });
   if (!result.ok) {

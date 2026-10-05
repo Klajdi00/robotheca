@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { db } from "@/lib/db";
+import { publicRobots } from "@/lib/robots/visibility";
 
 // The stored 3D preview (converted, compressed glTF). Never the creator's
 // source files: those are always downloaded from GitHub.
@@ -10,7 +11,7 @@ export async function GET(
   await connection();
   const { slug } = await ctx.params;
   const robot = await db.robot.findFirst({
-    where: { slug, status: "PUBLISHED", previewOptOut: false },
+    where: publicRobots({ slug, previewOptOut: false }),
     select: {
       sourceRef: true,
       model: { select: { previewGlb: true, converterVersion: true } },
