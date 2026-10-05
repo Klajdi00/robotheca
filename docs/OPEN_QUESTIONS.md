@@ -11,6 +11,10 @@ Add questions here instead of guessing. Remove them once answered.
       2026-10-05. Waiting on this:
       - email magic links (Phase 6; Brevo approved in principle, needs SPF,
         DKIM and DMARC on the domain). Google sign-in comes first.
+      - Google sign-in leaving Google's Testing mode (Phase 6): Google
+        asks for a homepage and a privacy page on our own domain before
+        the OAuth app can be published; until then only the test users
+        listed in Google Cloud can sign in with Google.
       - the real files domain (Phase 8, uploads). Until then a separate local origin
         (another port) stands in for it.
 - [ ] Final logo (the mockup logo is a placeholder).

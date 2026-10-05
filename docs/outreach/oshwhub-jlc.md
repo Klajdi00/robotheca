@@ -17,7 +17,7 @@ site). Fill in the placeholders before sending.
 
 Hello,
 
-I am [your name], the founder of Robotheca (robotheca.org, launching soon),
+I am [your name], the founder of Robotheca (launching soon),
 an open-source library of physical robots: anyone can discover a robot, see
 its parts and licenses, and follow the creator's own build instructions.
 
@@ -34,7 +34,7 @@ What we would like to do:
 - Read only the public project page (name, creator, description, license,
   file list, last update), automatically, at a low rate (one request every
   10 seconds at most), with an honest user agent such as
-  `RobothecaBot/1.0 (+https://robotheca.org/bot)`, and re-check a project at
+  `RobothecaBot/1.0 ([contact email])`, and re-check a project at
   most once a week.
 - Never copy or re-host project files: downloads always go to OSHWHub.
 - Respect each project's license. The English description is a machine
@@ -58,14 +58,14 @@ Robotheca, [contact email]
 
 您好，
 
-我是 [您的姓名]，Robotheca（robotheca.org，即将上线）的创始人。Robotheca 是一个开源实体机器人资料库：任何人都可以在这里发现机器人，查看它的零件和许可协议，并按照创作者本人的教程进行制作。
+我是 [您的姓名]，Robotheca（即将上线）的创始人。Robotheca 是一个开源实体机器人资料库：任何人都可以在这里发现机器人，查看它的零件和许可协议，并按照创作者本人的教程进行制作。
 
 立创开源硬件平台上有许多优秀的机器人、无人机和智能车项目，我们希望让英语用户也能找到它们。由于贵平台的 robots.txt 和服务条款要求事先获得许可，我们在采取任何行动之前，先向您申请书面许可。
 
 我们希望做的是：
 
 - 在 Robotheca 上展示立创开源硬件平台上公开的机器人类项目（机器人、无人机、智能车），每个项目有一个简短的英文页面，所有下载都清楚地链接回立创开源硬件平台的项目页面。
-- 只读取公开的项目页面（名称、作者、简介、许可协议、文件列表、更新时间），以较低频率自动访问（最多每 10 秒一次请求），使用如实标明身份的 User-Agent，例如 `RobothecaBot/1.0 (+https://robotheca.org/bot)`，每个项目最多每周复查一次。
+- 只读取公开的项目页面（名称、作者、简介、许可协议、文件列表、更新时间），以较低频率自动访问（最多每 10 秒一次请求），使用如实标明身份的 User-Agent，例如 `RobothecaBot/1.0 ([联系邮箱])`，每个项目最多每周复查一次。
 - 绝不复制或转存项目文件：所有下载都指向立创开源硬件平台。
 - 遵守每个项目的许可协议。只有在许可协议允许改编时，英文介绍才会使用机器翻译（由 AI 模型完成，并明确标注）；否则我们只展示简短的事实性摘要，并链接到原文。非商业许可的项目绝不会被用于销售。
 - 始终注明创作者和立创开源硬件平台；如果创作者或贵平台提出要求，我们会尽快删除相关项目。
