@@ -197,9 +197,9 @@ model Robot {
   closedParts           Json?
   testedOnHardware      Boolean         @default(false)
   lastTestedAt          DateTime?       @db.Date
-  /// Buildability score (Phase 6).
+  /// Buildability score (Phase 8).
   buildability          Json?
-  /// Null until the creator claims the robot ("This is my robot", Phase 7).
+  /// Null until the creator claims the robot ("This is my robot").
   ownerId               String?
   owner                 User?           @relation("OwnedRobots", fields: [ownerId], references: [id], onDelete: SetNull)
   addedVia              RobotOrigin     @default(SEED)

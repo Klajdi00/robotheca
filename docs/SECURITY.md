@@ -1,9 +1,8 @@
 # Robotheca — security design
 
-Status: **proposal for approval** (2026-10-05). Sections 1–3 describe what
-will be built; nothing in them exists yet unless marked *in place*. Section 4
-is the build plan. Section 5 lists the decisions and paid services that need
-an explicit yes before they are added.
+Status: **approved 2026-10-05**, with the decisions in section 5. Sections
+1–3 describe what is being built; nothing in them exists yet unless marked
+*in place*. Section 4 is the build order.
 
 ## 0. What we protect, from what
 
@@ -58,6 +57,11 @@ with the list of files (links to GitHub). Today this applies to **Koriobots**
 (`software/koriobot_server/koriobot_server_installer.exe`) and **Open Duck
 Mini v2** (one shell script, `experiments/RL/new/get_last_from_coach.sh`).
 
+Every robot page also has a Software section with this note, whatever the
+repository contains:
+
+> Robotheca doesn't review code. Read it before running it.
+
 ### 1.2 XML without DTDs or external entities
 *Today*: the URDF parser (fast-xml-parser) never fetches anything, refuses
 external entities and does not expand internal ones, but it still accepts a
@@ -104,7 +108,7 @@ only shown as our own glTF.
   optimizer, with a test that reads the config. Next's optimizer detects the
   real type of a fetched image, so an SVG renamed `.png` is refused too.
 
-### 1.5 Link checking (needs your approval before the service is added)
+### 1.5 Link checking (approved; built in Phase 7)
 Links Robotheca shows: robot.yaml `external_links`, build step `url`s,
 parts-list supplier links, `ai_models` URLs.
 
@@ -277,58 +281,71 @@ with Scaleway Multi-AZ) or 800 GB (One Zone), or with heavy downloads.
 ## 4. Build plan
 
 Each step ships with its tests and keeps CI green. Steps marked ✋ wait for
-a decision in section 5.
+something outside the code (a purchase or an account).
 
 **Phase 5, finishing GitHub imports**
 1. XML: refuse DOCTYPE/ENTITY everywhere we parse XML, with the tests of 1.2.
 2. SVG: explicit rule, `next.config.ts` image settings, tests (1.4).
 3. Executable files: detection, storage, warning on the robot page, seeds
-   re-run (Koriobots and Open Duck Mini show it), unit and browser tests
-   (1.1).
+   re-run (Koriobots and Open Duck Mini show it), the Software section note
+   on every robot, unit and browser tests (1.1).
 4. Worker: job queue, worker process, child processes with limits; publishing
    and the seed go through it; limit tests (1.3).
-5. ✋ Link checking with Web Risk (1.5), only after your yes.
-6. The manual run on 5 real repositories (list already proposed), then the
+5. The manual run on 5 real repositories (list already proposed), then the
    Phase 5 acceptance check.
 
-**Phase 6, more ways to sign in** (old phases 6–8 become 8–10)
+**Phase 6, more ways to sign in** (old phases 6–8 became 8–10)
 
-7. ✋ Email service (Brevo proposed), and the domain for sending.
-8. Google sign-in, account linking, the privacy page.
-9. Magic links (fake mailer in test mode), rate limits, browser tests.
+6. Google sign-in, account linking by verified email, the privacy page,
+   browser tests.
+7. ✋ Magic links with Brevo, once the domain is bought (SPF, DKIM, DMARC):
+   fake mailer in test mode, rate limits, browser tests.
 
 **Phase 7, uploads without GitHub**
 
-10. ✋ Storage provider and the files domain; quarantine and published
-    buckets; signed URLs.
-11. Layer 1 (type detection by content) and layer 2 (limits, ZIP and pixel
+8. ✋ Storage provider (Scaleway or Hetzner, decided then). Until the domains
+   are bought, user files are served from a **separate local origin** (the
+   main site on port 3100, files on another port, e.g. 3101), so the
+   isolation of layer 6 is built and tested now. Quarantine and published
+   buckets; signed URLs.
+9. ✋ Link checking with Web Risk (1.5). Before enabling it: set a **€1
+   budget alert** on the Google Cloud billing account.
+10. Layer 1 (type detection by content) and layer 2 (limits, ZIP and pixel
     bombs), fully unit-tested with crafted files.
-12. Layer 4: the sandbox container and its orchestrator; the worker from
+11. Layer 4: the sandbox container and its orchestrator; the worker from
     step 4 moves into it.
-13. Layer 3: ClamAV and YARA in the pipeline, tested with the EICAR test file
+12. Layer 3: ClamAV and YARA in the pipeline, tested with the EICAR test file
     and our own rule fixtures.
-14. Layer 5: image re-encoding with metadata removed, glTF conversion
+13. Layer 5: image re-encoding with metadata removed, glTF conversion
     (including STEP), PDF checks, SVG to PNG.
-15. Layer 6: the files domain's headers, tested on every response.
-16. Layer 7: states, the upload form, the admin queue, the Report button and
+14. Layer 6: the files domain's headers, tested on every response.
+15. Layer 7: states, the upload form, the admin queue, the Report button and
     DSA notices, weekly re-scans, takedown and appeal.
-17. Phase 7 acceptance: upload test robots, a set of malicious files (EICAR,
+16. Phase 7 acceptance: upload test robots, a set of malicious files (EICAR,
     a ZIP bomb, a macro document, an SVG with script, an executable renamed
     `.stl`) all refused, Lighthouse unchanged.
 
-## 5. Decisions and approvals needed
+## 5. Decisions (2026-10-05)
 
-1. Approve this document (then PLAN.md gets the two new phases and the
-   renumbering).
-2. Executable warning scope: programs, scripts and firmware, not source code
-   (1.1).
-3. Web Risk for link checking: free up to 100,000 lookups a month, but it
-   needs a Google Cloud billing account. Paid service: yes or no.
-4. Email: Brevo (or another), plus the sending domain. Paid service beyond
-   the free tier.
-5. Storage: Scaleway (or Hetzner). Paid service.
-6. Uploaded original files (STL, STEP…): downloadable as attachments from the
-   files domain after all checks, so people can print them (my proposal), or
-   view-only.
-7. The files domain: a separate domain to buy (with the main domain, see
-   OPEN_QUESTIONS).
+1. This document is approved; PLAN.md has the two new phases (6 and 7) and
+   the old phases 6–8 became 8–10.
+2. The executable warning covers programs, scripts and firmware, not source
+   code. Every robot's Software section also says: "Robotheca doesn't review
+   code. Read it before running it."
+3. Web Risk is approved, for Phase 7. Before enabling it, a €1 budget alert
+   is set on the Google Cloud billing account.
+4. Brevo is approved in principle. Magic links wait until the domain is
+   bought (OPEN_QUESTIONS); Phase 6 builds Google sign-in first.
+5. Storage provider: decided when Phase 7 starts (paid service: ask first).
+6. Uploaded originals can be downloaded after every check: allowed types
+   only, from the files domain, as attachments, and only if the uploader
+   confirms they have the right to share them under the license they choose.
+7. A separate domain for user files, bought with robotheca.org. Until then,
+   a separate local origin (another port) stands in for it, so the isolation
+   is built and tested from the start.
+
+Recommended name for the files domain: **robotheca-files.org**. It says what
+it is in every download prompt ("from robotheca-files.org"), it cannot be
+mistaken for a second copy of the site (as robotheca.net could), and it is
+shorter than the robothecausercontent.org pattern GitHub uses. All three and
+robotheca.org were unregistered on 2026-10-05 (RDAP lookup).

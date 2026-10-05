@@ -94,18 +94,50 @@ files; Lighthouse stays at or above the Phase 3 thresholds.
 flagged "please check"; nothing is published without user review; suggestions
 reach the admin review list; Lighthouse thresholds hold.
 
+Security additions (docs/SECURITY.md, approved 2026-10-05): a warning on
+robot pages whose repository contains programs, scripts or firmware; a note
+in every robot's Software section ("Robotheca doesn't review code. Read it
+before running it."); no DTDs or external entities in any XML; parsing and 3D
+conversion in a separate worker with time and memory limits, never in the web
+server; SVG never served. Link checking (Web Risk) moves to Phase 7.
+
 Build guides (decided 2026-10-05): a robot's build guide is its ordered steps,
 each opening the creator's own instructions (repository file or, since
 robot.yaml `build_steps[].url`, a page outside the repository). Recommended
 for imports, not required; every seed has one.
 
-### Phase 6: Buildability score
+### Phase 6: More ways to sign in
+- Google sign-in with Better Auth, no passwords; accounts linked through a
+  verified email (docs/SECURITY.md §2). Browsing never needs an account.
+- Publishing your own repository still needs GitHub (ownership is proven by
+  the GitHub ID).
+- Email magic links (Brevo, approved in principle) wait until the domain is
+  bought: see OPEN_QUESTIONS.md.
+**Done when:** Google sign-in works end to end, accounts link by verified
+email, and browser tests cover it.
+
+### Phase 7: Uploading a robot without GitHub
+- The seven layers of docs/SECURITY.md §3: types checked by content, size and
+  time limits, ClamAV and YARA, sandboxed processing with no network, rebuilt
+  images and 3D, a separate origin for user files (another local port until
+  the domains are bought), quarantine, reports and DSA takedown.
+- Original files downloadable after every check, from the files origin, as
+  attachments, only for allowed types, and only if the uploader confirms they
+  may share them under the license they chose.
+- Link checking with Google Cloud Web Risk (approved). Before enabling it:
+  set a €1 budget alert on the Google Cloud billing account.
+- Storage: Scaleway or Hetzner, decided when this phase starts (paid service).
+**Done when:** test robots upload end to end, and a set of malicious files
+(EICAR, ZIP bomb, macro document, SVG with script, executable renamed .stl)
+is refused; Lighthouse thresholds hold.
+
+### Phase 8: Buildability score
 - Score v1 from ARCHITECTURE.md, stored per robot, recomputed on publish/update.
   Closed parts lower the score (−10 each, at most −20).
 - Shown on cards, robot page (with breakdown) and import page (what's missing).
 **Done when:** the score is deterministic and unit-tested; improvement hints shown.
 
-### Phase 7: Dashboard, stars, builds
+### Phase 9: Dashboard, stars, builds
 - Stars (bookmarks), "I'm building this" with step checklist and progress,
   my robots and drafts, quick actions.
 - "This is my robot": a creator claims a seeded robot. The claim is accepted
@@ -116,7 +148,7 @@ for imports, not required; every seed has one.
   with the same check.)
 **Done when:** a logged-in user can star, track a build, and edit a draft.
 
-### Phase 8: i18n, polish, launch
+### Phase 10: i18n, polish, launch
 - next-intl with en/fr/zh interface strings. Robot content stays in its language.
 - Error pages, legal pages (license notice, takedown contact, privacy/GDPR).
   The license page states: "We never re-host creators' source files. We may store a 3D preview converted from them when the license allows modification and redistribution. Downloads always point to GitHub." and how a creator can
