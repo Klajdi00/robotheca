@@ -12,9 +12,19 @@ import {
   type RobotCheck,
 } from "@/lib/ingest/check";
 import { buildModel, type ModelRecord } from "@/lib/ingest/model";
-import { parseGitHubRepo } from "@/lib/robots/from-yaml";
+import {
+  decodeRepoText,
+  guideLanguage,
+  MAX_GUIDE_DOCS,
+  MAX_GUIDE_FILE_BYTES,
+  type SourceLanguage,
+  splitMarkdown,
+  visibleMarkdown,
+} from "@/lib/robots/guide";
+import { type GitHubRepo, parseGitHubRepo } from "@/lib/robots/from-yaml";
 import { repoTree } from "@/lib/robots/executables";
 import { request, serve } from "./child-runtime";
+import { codeOf } from "./protocol";
 import type { PreviewPolicy, TreeEntries } from "./handlers";
 
 /** A GitHub reader whose every call goes to the parent. */
@@ -61,6 +71,23 @@ export interface CheckOutput {
   model?: ModelRecord | null;
 }
 
+export interface TextsInput {
+  repo: GitHubRepo;
+  sha: string;
+  /** The README first, then the guide documents (src/lib/robots/guide.ts). */
+  paths: string[];
+}
+
+export interface RepoText {
+  path: string;
+  /** As GitHub shows it: HTML comments left out. */
+  text: string;
+  /** Null when written in English. */
+  language: SourceLanguage | null;
+  /** Pieces to translate (empty for English). */
+  pieces: string[];
+}
+
 export const tasks = {
   async "import.analyse"(input: { ref: RepoRef }) {
     return analyseRepo(parentReader(), input.ref);
@@ -101,6 +128,34 @@ export const tasks = {
       previewOptOut: policy.previewOptOut,
     });
     return { check, model };
+  },
+
+  async "robot.texts"(input: TextsInput): Promise<RepoText[]> {
+    const source = parentSource();
+    const texts: RepoText[] = [];
+    for (const path of input.paths.slice(0, MAX_GUIDE_DOCS + 2)) {
+      let bytes: Uint8Array;
+      try {
+        bytes = await source.file(
+          input.repo,
+          input.sha,
+          path,
+          MAX_GUIDE_FILE_BYTES,
+        );
+      } catch (e) {
+        if (codeOf(e) === "not_found" || codeOf(e) === "too_large") continue;
+        throw e;
+      }
+      const text = visibleMarkdown(decodeRepoText(bytes));
+      const language = guideLanguage(text);
+      texts.push({
+        path,
+        text,
+        language,
+        pieces: language ? splitMarkdown(text) : [],
+      });
+    }
+    return texts;
   },
 };
 

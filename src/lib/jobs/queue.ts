@@ -4,7 +4,7 @@ import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 // server only adds jobs; the worker process claims and runs them. Several
 // workers can share the queue: a claim skips rows another worker holds.
 
-export type JobKind = "import.analyse" | "import.publish";
+export type JobKind = "import.analyse" | "import.publish" | "robot.describe";
 
 export interface ClaimedJob {
   id: string;

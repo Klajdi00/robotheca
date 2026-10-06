@@ -1,0 +1,239 @@
+import type { TreeEntry } from "./repo-files";
+
+// The build guide in English (Phase 7): which Markdown files of a repository
+// make its guide, which language they are written in, and how a translation
+// is cut into pieces and checked. The files are untrusted data.
+
+/** A guide file larger than this is left out (it is not a guide). */
+export const MAX_GUIDE_FILE_BYTES = 200 * 1024;
+/** Guide files besides the README. */
+export const MAX_GUIDE_DOCS = 6;
+/** Characters of original text translated per robot, at most. */
+export const MAX_TRANSLATED_CHARS = 60_000;
+/** One request to the model: about 4,000 tokens of Chinese. */
+export const MAX_CHUNK_CHARS = 5_000;
+
+const MARKDOWN = /\.(md|markdown)$/i;
+const README = /^readme([._-][a-z]{2}([._-][a-z]{2,4})?)?\.(md|markdown)$/i;
+const ENGLISH_README =
+  /^readme[._-](en|eng|english)([._-][a-z]{2})?\.(md|markdown)$/i;
+const GUIDE_NAME =
+  /assembl|build|guide|tutorial|instruction|getting[-_ ]?started|wiring|install|manual|组装|装配|教程|说明|安装|接线|使用|手册|入门|指南|制作/i;
+const NOT_A_GUIDE =
+  /(^|\/)(node_modules|vendor|third[-_]?party|lib|libs|libraries|\.github)\//i;
+
+export interface GuideFiles {
+  /** The root README, as GitHub shows it on the repository's page. */
+  readme: string | null;
+  /** An English README beside it ("README_EN.md"), when there is one. */
+  englishReadme: string | null;
+  /** Build, assembly and wiring documents, shortest paths first. */
+  docs: string[];
+}
+
+/** The Markdown files that make the build guide. */
+export function guideFiles(tree: TreeEntry[]): GuideFiles {
+  const markdown = tree.filter(
+    ([path, size]) =>
+      MARKDOWN.test(path) && size > 0 && size <= MAX_GUIDE_FILE_BYTES,
+  );
+  const root = markdown
+    .map(([path]) => path)
+    .filter((path) => !path.includes("/") && README.test(path));
+  // GitHub's choice: README.md first, then the other spellings.
+  const readme =
+    root.find((p) => /^readme\.md$/i.test(p)) ??
+    root.find((p) => /^readme\.markdown$/i.test(p)) ??
+    root.find((p) => !ENGLISH_README.test(p)) ??
+    null;
+  const englishReadme = root.find((p) => ENGLISH_README.test(p)) ?? null;
+
+  const docs = markdown
+    .map(([path]) => path)
+    .filter(
+      (path) =>
+        path.includes("/") && !NOT_A_GUIDE.test(path) && GUIDE_NAME.test(path),
+    )
+    .sort(
+      (a, b) =>
+        a.split("/").length - b.split("/").length || a.localeCompare(b, "en"),
+    )
+    .slice(0, MAX_GUIDE_DOCS);
+  return { readme, englishReadme, docs };
+}
+
+export type SourceLanguage = "zh" | "ja" | "ko";
+
+export const LANGUAGE_NAMES: Record<SourceLanguage, string> = {
+  zh: "Chinese",
+  ja: "Japanese",
+  ko: "Korean",
+};
+
+/** Text that is not written in English: its language; null for English. */
+export function guideLanguage(text: string): SourceLanguage | null {
+  const prose = text
+    .replace(/```[\s\S]*?(```|$)/g, " ")
+    .replace(/`[^`\n]*`/g, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\]\([^)]*\)/g, "]")
+    .replace(/https?:\/\/\S+/g, " ");
+  const han = prose.match(/\p{Script=Han}/gu)?.length ?? 0;
+  const kana =
+    prose.match(/[\p{Script=Hiragana}\p{Script=Katakana}]/gu)?.length ?? 0;
+  const hangul = prose.match(/\p{Script=Hangul}/gu)?.length ?? 0;
+  // A Latin word is worth about as much as one CJK character.
+  const latinWords = prose.match(/\p{Script=Latin}{2,}/gu)?.length ?? 0;
+  const cjk = han + kana + hangul;
+  if (cjk < 20 || cjk < latinWords * 0.25) return null;
+  if (hangul > (han + kana) / 2) return "ko";
+  if (kana > cjk * 0.05) return "ja";
+  return "zh";
+}
+
+/** What GitHub shows of a Markdown file: HTML comments are hidden there. */
+export const visibleMarkdown = (text: string) =>
+  text.replace(/<!--[\s\S]*?(-->|$)/g, "");
+
+/**
+ * The text cut into pieces of at most `max` characters, at headings first,
+ * then at blank lines, never inside a code block (unless one block alone is
+ * too long: then between its lines). Joined with "\n", the pieces give the
+ * text back, except where a single line was longer than `max`.
+ */
+export function splitMarkdown(text: string, max = MAX_CHUNK_CHARS): string[] {
+  // Blocks: runs of lines, a fenced code block being one block.
+  const lines = text.replace(/\r\n?/g, "\n").split("\n");
+  const blocks: Array<{ text: string; heading: boolean }> = [];
+  let fence: string | null = null;
+  let current: string[] = [];
+  const flush = () => {
+    if (current.length) {
+      blocks.push({
+        text: current.join("\n"),
+        heading: /^#{1,6}\s/.test(current[0]),
+      });
+    }
+    current = [];
+  };
+  for (const line of lines) {
+    const marker = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
+    if (fence) {
+      current.push(line);
+      if (marker && marker[0] === fence[0] && marker.length >= fence.length) {
+        fence = null;
+      }
+      continue;
+    }
+    if (marker) {
+      fence = marker;
+      current.push(line);
+      continue;
+    }
+    if (/^#{1,6}\s/.test(line)) {
+      flush();
+      current.push(line);
+    } else if (line.trim() === "") {
+      current.push(line);
+      flush();
+    } else {
+      current.push(line);
+    }
+  }
+  flush();
+
+  const pieces: string[] = [];
+  let piece: string | null = null;
+  for (const block of blocks.flatMap((b) => cutBlock(b, max))) {
+    if (piece === null) {
+      piece = block.text;
+      continue;
+    }
+    const joined: string = `${piece}\n${block.text}`;
+    // A heading starts a new piece once the current one is half full.
+    if (joined.length > max || (block.heading && piece.length > max / 2)) {
+      pieces.push(piece);
+      piece = block.text;
+    } else {
+      piece = joined;
+    }
+  }
+  pieces.push(piece ?? "");
+  return pieces;
+}
+
+/** A block longer than `max`, cut between lines (a longer line, anywhere). */
+function cutBlock(
+  block: { text: string; heading: boolean },
+  max: number,
+): Array<{ text: string; heading: boolean }> {
+  if (block.text.length <= max) return [block];
+  const parts: string[] = [];
+  let part: string | null = null;
+  for (const line of block.text.split("\n")) {
+    for (let i = 0; i < Math.max(line.length, 1); i += max) {
+      const bit = line.slice(i, i + max);
+      if (part !== null && part.length + 1 + bit.length <= max) {
+        part = `${part}\n${bit}`;
+      } else {
+        if (part !== null) parts.push(part);
+        part = bit;
+      }
+    }
+  }
+  if (part !== null) parts.push(part);
+  return parts.map((text, i) => ({ text, heading: i === 0 && block.heading }));
+}
+
+/** Every link, image and HTML src/href target in a Markdown text. */
+export function linkTargets(markdown: string): Set<string> {
+  const targets = new Set<string>();
+  for (const m of markdown.matchAll(
+    /\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g,
+  ))
+    targets.add(m[1]);
+  for (const m of markdown.matchAll(/^\s*\[[^\]]+\]:\s*<?(\S+?)>?(\s|$)/gm))
+    targets.add(m[1]);
+  for (const m of markdown.matchAll(/\b(?:src|href)\s*=\s*["']([^"']+)["']/gi))
+    targets.add(m[1]);
+  for (const m of markdown.matchAll(/<(https?:\/\/[^>\s]+)>/g))
+    targets.add(m[1]);
+  for (const m of markdown.matchAll(/(?<![("'<=])\bhttps?:\/\/[^\s)<>"'\]]+/g))
+    targets.add(m[0]);
+  return targets;
+}
+
+export type TranslationProblem = "empty" | "too_long" | "new_links";
+
+/**
+ * Whether a translated piece can be shown: not empty, not much longer than
+ * the original, and pointing nowhere the original does not (a translation
+ * never adds links: the text is untrusted, and so is the model's answer).
+ */
+export function checkTranslation(
+  original: string,
+  translated: string,
+): TranslationProblem | null {
+  if (!translated.trim()) return original.trim() ? "empty" : null;
+  if (translated.length > original.length * 4 + 200) return "too_long";
+  const allowed = linkTargets(original);
+  for (const target of linkTargets(translated)) {
+    if (!allowed.has(target)) return "new_links";
+  }
+  return null;
+}
+
+/** A text file's bytes as text: UTF-8, else GB18030 (common in China). */
+export function decodeRepoText(bytes: Uint8Array): string {
+  let text: string;
+  try {
+    text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    try {
+      text = new TextDecoder("gb18030", { fatal: true }).decode(bytes);
+    } catch {
+      text = new TextDecoder("utf-8").decode(bytes);
+    }
+  }
+  return text.replace(/^﻿/, "");
+}

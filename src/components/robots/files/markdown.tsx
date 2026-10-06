@@ -24,13 +24,23 @@ export interface MarkdownContext {
 const encodePath = (p: string) =>
   p.split("/").map(encodeURIComponent).join("/");
 
+type Level = 1 | 2 | 3 | 4 | 5 | 6;
+
 export function RepoMarkdown({
   text,
   context,
+  headingOffset = 0,
 }: {
   text: string;
   context: MarkdownContext;
+  /** Levels added to the document's headings, to sit under the page's own. */
+  headingOffset?: number;
 }) {
+  const h = (level: Level, children: React.ReactNode) => (
+    <MdHeading level={level} offset={headingOffset}>
+      {children}
+    </MdHeading>
+  );
   return (
     <div className="markdown">
       <ReactMarkdown
@@ -38,6 +48,12 @@ export function RepoMarkdown({
         skipHtml
         urlTransform={defaultUrlTransform}
         components={{
+          h1: ({ children }) => h(1, children),
+          h2: ({ children }) => h(2, children),
+          h3: ({ children }) => h(3, children),
+          h4: ({ children }) => h(4, children),
+          h5: ({ children }) => h(5, children),
+          h6: ({ children }) => h(6, children),
           a({ href = "", children }) {
             if (href.startsWith("#")) return <a href={href}>{children}</a>;
             const inside = resolveRepoPath(context.path, href);
@@ -92,6 +108,20 @@ export function RepoMarkdown({
       </ReactMarkdown>
     </div>
   );
+}
+
+/** A heading of the document, moved under the page's own headings. */
+function MdHeading({
+  level,
+  offset,
+  children,
+}: {
+  level: Level;
+  offset: number;
+  children: React.ReactNode;
+}) {
+  const Tag = `h${Math.min(level + offset, 6)}` as "h1";
+  return <Tag className={`md-h${level}`}>{children}</Tag>;
 }
 
 /**

@@ -10,7 +10,16 @@ import { displayedCost, type DisplayedCost } from "@/lib/robots/cost";
 import type { RobotSummary } from "@/lib/robots/explore";
 import { fileUrl, rawUrl } from "@/lib/robots/links";
 import { isPhotoPath } from "@/lib/robots/photos";
+import type { StoredAbout } from "@/lib/describe/job";
+import { guideFiles } from "@/lib/robots/guide";
+import { guideReuseAllowed } from "@/lib/robots/guide-rights";
 import type { TreeEntry } from "@/lib/robots/repo-files";
+import {
+  codeFolders,
+  codeLanguages,
+  electronicsFiles,
+  isCablePart,
+} from "@/lib/robots/software";
 import { publicRobots } from "@/lib/robots/visibility";
 import { viewerModel } from "@/lib/model/viewer";
 
@@ -103,22 +112,37 @@ export async function getRobotSummaries(): Promise<{
 /** Cached per request: the page and its metadata share one query. */
 export const getRobotPage = cache(async (slug: string) => {
   await connection();
-  const [robot, rates] = await Promise.all([
+  const [found, rates] = await Promise.all([
     db.robot.findFirst({
       where: publicRobots({ slug }),
-      // The file list is for the project files browser (getRobotFiles).
-      omit: { repoTree: true },
       include: {
         bomItems: { orderBy: { position: "asc" } },
         buildSteps: { orderBy: { position: "asc" } },
         // Everything but the preview itself (served by preview.glb).
         model: { omit: { previewGlb: true } },
         suggestedBy: { select: { login: true, name: true } },
+        translations: {
+          select: {
+            path: true,
+            commitSha: true,
+            fromLanguage: true,
+            text: true,
+            untranslated: true,
+          },
+        },
       },
     }),
     getEurRates(),
   ]);
-  if (!robot) return null;
+  if (!found) return null;
+  // The file list is read here, not shown: the project files browser has it.
+  const { repoTree, translations, ...robot } = found;
+  const tree = (repoTree as TreeEntry[] | null) ?? [];
+  const guideAllowed = guideReuseAllowed(robot);
+  const guide = guideFiles(tree);
+  const guidePaths = new Set(
+    [guide.readme, guide.englishReadme, ...guide.docs].filter(Boolean),
+  );
 
   const cost: DisplayedCost | null = displayedCost(
     readmeCost(robot),
@@ -147,6 +171,24 @@ export const getRobotPage = cache(async (slug: string) => {
     cost,
     costEur: cost ? toEur(cost.amount, cost.currency, rates) : null,
     rates,
+    hasTree: repoTree !== null,
+    /** Robotheca's facts (src/lib/describe), null until described. */
+    about: (robot.about as StoredAbout | null) ?? null,
+    guide,
+    /** Whether the full guide, translated, may be shown (license or permission). */
+    guideAllowed,
+    /** English guides for the pinned commit, where allowed. */
+    translations: guideAllowed
+      ? translations.filter((t) => t.commitSha === robot.sourceRef)
+      : [],
+    /** Sizes of the guide files (the guide is shown with its file). */
+    guideSizes: Object.fromEntries(
+      tree.filter(([path]) => guidePaths.has(path)),
+    ) as Record<string, number>,
+    languages: codeLanguages(tree),
+    codeFolders: codeFolders(tree),
+    electronics: electronicsFiles(tree),
+    cables: robot.bomItems.filter((i) => isCablePart(i.name)),
   };
 });
 
@@ -169,6 +211,7 @@ export const getRobotFiles = cache(async (slug: string) => {
   const robot = await db.robot.findFirst({
     where: publicRobots({ slug }),
     select: {
+      id: true,
       slug: true,
       name: true,
       sourceRepo: true,
@@ -176,6 +219,7 @@ export const getRobotFiles = cache(async (slug: string) => {
       sourceOwner: true,
       hardwareLicense: true,
       softwareLicense: true,
+      guidePermission: true,
       repoTree: true,
       executables: true,
     },
@@ -183,9 +227,28 @@ export const getRobotFiles = cache(async (slug: string) => {
   if (!robot) return null;
   return {
     ...robot,
+    guideAllowed: guideReuseAllowed(robot),
     tree: (robot.repoTree as TreeEntry[] | null) ?? null,
     executablePaths: new Set(
       (robot.executables as { paths?: string[] } | null)?.paths ?? [],
     ),
   };
 });
+
+/** A guide file in English (Phase 7), where the robot's license allows it. */
+export async function getTranslation(
+  robot: { id: string; sourceRef: string; guideAllowed: boolean },
+  path: string,
+) {
+  if (!robot.guideAllowed) return null;
+  const translation = await db.translation.findUnique({
+    where: { robotId_path: { robotId: robot.id, path } },
+    select: {
+      commitSha: true,
+      fromLanguage: true,
+      text: true,
+      untranslated: true,
+    },
+  });
+  return translation?.commitSha === robot.sourceRef ? translation : null;
+}

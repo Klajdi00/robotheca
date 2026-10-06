@@ -1,5 +1,6 @@
 import { Prisma } from "@/generated/prisma/client";
 import { GitHubError } from "@/lib/github";
+import { enqueue } from "@/lib/jobs/queue";
 import { importAnyOwner } from "@/lib/test-mode";
 import type { SaveMeta } from "@/lib/ingest/save";
 import { readerHandler } from "@/worker/handlers";
@@ -282,11 +283,14 @@ export async function runPublishJob(
         reviewedAt: new Date(),
       }),
     },
-  }); // A survey candidate behind this import is now on Robotheca.
+  });
+  // A survey candidate behind this import is now on Robotheca.
   await db.candidate.updateMany({
     where: { importJobId: job.id },
     data: { status: "IMPORTED" },
   });
+  // Robotheca's facts and the guide in English, for the pinned commit.
+  await enqueue(db, "robot.describe", { robotId: result.robotId });
 }
 
 /** A job the worker gave up on: the person waiting must not wait forever. */

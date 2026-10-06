@@ -1,3 +1,4 @@
+import { type DescribeJobInput, runDescribeJob } from "@/lib/describe/job";
 import {
   abandonImportJob,
   type AnalyseJobInput,
@@ -27,6 +28,12 @@ export async function runJob(deps: WorkerDeps, job: ClaimedJob) {
       case "import.publish":
         await runPublishJob(deps, job.input as PublishJobInput);
         break;
+      case "robot.describe": {
+        const input = job.input as DescribeJobInput;
+        const outcome = await runDescribeJob(deps, input);
+        console.log(`Robot ${input.robotId}: ${outcome}`);
+        break;
+      }
       default:
         throw new Error(`Unknown job kind ${job.kind}`);
     }

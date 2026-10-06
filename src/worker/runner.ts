@@ -1,10 +1,10 @@
 import { type RequestHandler, runInChild } from "./sandbox";
 
 // The tasks a sandboxed child can run (src/worker/child.ts): reading a
-// repository, and checking a robot with its 3D conversion. Both run with the
-// default limits.
+// repository, checking a robot with its 3D conversion, and reading a
+// robot's guide files. All run with the default limits.
 
-export type TaskName = "import.analyse" | "robot.check";
+export type TaskName = "import.analyse" | "robot.check" | "robot.texts";
 
 /** Runs a task somewhere safe; tests swap it for a failing one. */
 export type Runner = <T>(

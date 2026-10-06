@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FileView } from "@/components/robots/files/file-view";
 import { Container } from "@/components/layout/section";
-import { getRobotFiles } from "@/lib/data/robots";
+import { getRobotFiles, getTranslation } from "@/lib/data/robots";
 import { formatBytes } from "@/lib/model/viewer";
 import { rawUrl } from "@/lib/robots/links";
 import {
@@ -130,6 +130,10 @@ export default async function FilesPage({ params }: Props) {
 
   if (current && isFile(tree, current)) {
     const size = fileSize(tree, current) ?? 0;
+    const translation =
+      fileKind(current) === "markdown"
+        ? await getTranslation(robot, current)
+        : null;
     return (
       <div className="flex-1 bg-bg text-text">
         <Container className="flex flex-col gap-6 py-10 sm:py-14">
@@ -152,6 +156,8 @@ export default async function FilesPage({ params }: Props) {
             filesBase={filesBase}
             repo={repo}
             license={robot.hardwareLicense}
+            translation={translation}
+            headingOffset={1}
           />
           {credits}
         </Container>
@@ -162,6 +168,9 @@ export default async function FilesPage({ params }: Props) {
   if (!isFolder(tree, current)) notFound();
   const listing = listFolder(tree, current);
   const readme = folderReadme(listing);
+  const readmeTranslation = readme
+    ? await getTranslation(robot, readme.path)
+    : null;
 
   return (
     <div className="flex-1 bg-bg text-text">
@@ -221,6 +230,8 @@ export default async function FilesPage({ params }: Props) {
               filesBase={filesBase}
               repo={repo}
               license={robot.hardwareLicense}
+              translation={readmeTranslation}
+              headingOffset={2}
             />
           </section>
         )}

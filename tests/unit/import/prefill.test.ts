@@ -265,6 +265,7 @@ describe("Chinese READMEs", () => {
             },
           };
         },
+        complete: () => Promise.reject(new Error("not used")),
       },
       {
         repository: "https://github.com/a/b",

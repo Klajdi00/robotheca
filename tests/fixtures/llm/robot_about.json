@@ -1,0 +1,10 @@
+{
+  "capabilities": [
+    "Walks, turns and dances on four legs driven by 12 servos.",
+    "Lifts 999 kg.",
+    "Is controlled from a phone over Bluetooth."
+  ],
+  "electronics": ["An ESP32 development board", "12 hobby servos and a servo driver board"],
+  "wiring": ["The servo cables plug into the driver board.", "See www.example.com for the pinout."],
+  "how_to_run": ["Connect the board to a computer with a USB cable.", "Flash the firmware with PlatformIO."]
+}

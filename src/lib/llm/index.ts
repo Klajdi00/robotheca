@@ -4,6 +4,8 @@ import { mistralProvider } from "./mistral";
 import type { LlmProvider } from "./types";
 
 export {
+  type CompleteRequest,
+  type CompleteResult,
   type ExtractRequest,
   type ExtractResult,
   LlmError,

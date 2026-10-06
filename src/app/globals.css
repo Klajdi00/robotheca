@@ -92,22 +92,20 @@
   .markdown > * + * {
     margin-top: 1em;
   }
-  .markdown h1,
-  .markdown h2,
-  .markdown h3,
-  .markdown h4 {
+  /* By the document's own level: the tags shift under the page's headings. */
+  .markdown :is(.md-h1, .md-h2, .md-h3, .md-h4, .md-h5, .md-h6) {
     color: var(--color-text);
     font-weight: 800;
     line-height: 1.25;
     margin-top: 1.6em;
   }
-  .markdown h1 {
+  .markdown .md-h1 {
     font-size: 1.75rem;
   }
-  .markdown h2 {
+  .markdown .md-h2 {
     font-size: 1.4rem;
   }
-  .markdown h3 {
+  .markdown .md-h3 {
     font-size: 1.15rem;
   }
   .markdown a {

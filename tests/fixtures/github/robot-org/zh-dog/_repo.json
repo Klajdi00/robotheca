@@ -1,0 +1,11 @@
+{
+  "owner": {
+    "login": "robot-org",
+    "id": 2001,
+    "type": "Organization"
+  },
+  "defaultBranch": "main",
+  "sha": "dddddddddddddddddddddddddddddddddddddddd",
+  "description": "Fixture: a small robot dog documented in Chinese",
+  "licenseSpdx": "MIT"
+}

@@ -1,5 +1,6 @@
-// Provider-agnostic LLM interface (docs/ARCHITECTURE.md §1). The import only
-// asks for structured extraction: a JSON object that follows a schema.
+// Provider-agnostic LLM interface (docs/ARCHITECTURE.md §1): structured
+// extraction (a JSON object that follows a schema), and plain text
+// (translations of guides, Phase 7).
 
 export interface ExtractRequest {
   system: string;
@@ -24,9 +25,24 @@ export interface ExtractResult {
   usage: LlmUsage;
 }
 
+export interface CompleteRequest {
+  /** What the text is for ("translate_markdown"): the fake provider's fixture. */
+  task: string;
+  system: string;
+  user: string;
+  maxOutputTokens: number;
+  signal?: AbortSignal;
+}
+
+export interface CompleteResult {
+  text: string;
+  usage: LlmUsage;
+}
+
 export interface LlmProvider {
   name: string;
   extract(request: ExtractRequest): Promise<ExtractResult>;
+  complete(request: CompleteRequest): Promise<CompleteResult>;
 }
 
 export class LlmError extends Error {

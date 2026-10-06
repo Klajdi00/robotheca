@@ -184,7 +184,7 @@ model Candidate {
 
 model ProcessingJob {
   id         String    @id @default(cuid())
-  /// "import.analyse" | "import.publish"
+  /// "import.analyse" | "import.publish" | "robot.describe"
   kind       String
   input      Json
   status     JobStatus @default(QUEUED)
@@ -283,6 +283,16 @@ model Robot {
   /// Editorial labels, database only (Phase 7): "work_in_progress",
   /// "competition". "No license" comes from the licenses (NONE).
   labels                String[]        @default([])
+  /// Facts written by Robotheca from the repository's documents (Phase 7,
+  /// src/lib/describe/about.ts): { capabilities, electronics, wiring,
+  /// howToRun, dropped, commitSha, usage }. Null until described.
+  about                 Json?
+  /// When the facts and translations were last written (daily AI limit).
+  describedAt           DateTime?
+  /// The creator allowed Robotheca to show the full translated guide
+  /// although the license does not: { by, at, note }. Database only.
+  guidePermission       Json?
+  translations          Translation[]
   /// Where each license comes from: { hardware, software }, each
   /// { from: "file", path } | { from: "robot.yaml" } | { from: "creator" }.
   /// Null for seeds (licenses checked by hand, seed/README.md).
@@ -301,6 +311,28 @@ model Robot {
 
   @@index([status, category])
   @@index([ownerId])
+}
+
+/// A guide file of a robot translated into English by Robotheca (Phase 7),
+/// stored only where the license allows reuse or the creator allowed it.
+model Translation {
+  id           String   @id @default(cuid())
+  robotId      String
+  robot        Robot    @relation(fields: [robotId], references: [id], onDelete: Cascade)
+  /// The file in the repository, at commitSha.
+  path         String
+  commitSha    String
+  /// The original's language: "zh", "ja" or "ko".
+  fromLanguage String
+  /// The English Markdown.
+  text         String
+  /// Pieces left in the original language (failed the checks).
+  untranslated Int      @default(0)
+  /// { provider, model, inputTokens, outputTokens }
+  usage        Json
+  createdAt    DateTime @default(now())
+
+  @@unique([robotId, path])
 }
 
 model BomItem {

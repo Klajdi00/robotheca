@@ -156,6 +156,35 @@ call, the rights check and saving stay in the worker. The seed uses the same
 child task. A job lost by a stopped worker is queued again once, then the
 import shows that it failed.
 
+**After publishing (Phase 7, 2026-10-06): `robot.describe`.** Publishing
+queues a `robot.describe` job (`src/lib/describe/job.ts`; seeds and older
+robots: `npm run robots:describe -- --missing`). A child task
+(`robot.texts`) reads the guide files (the README, an English README beside
+it, up to 6 build/wiring documents, `src/lib/robots/guide.ts`), decodes them
+(UTF-8, else GB18030), detects Chinese, Japanese or Korean and cuts them into
+pieces at headings. In the worker:
+- **Facts, every license** (`src/lib/describe/about.ts`): what the robot can
+  do, its electronics, its wiring, how to run its software, written in
+  English in Robotheca's words (`Robot.about`). A note with a number the
+  documents do not state, or with a link, is dropped.
+- **The guide in English, only where allowed** (`src/lib/robots/guide-rights.ts`):
+  both licenses "allowed" (MIT, Apache, GPL, CC-BY(-SA), CERN-OHL…) or the
+  creator's permission (`npm run guide:permission`). Each piece is translated
+  (`src/lib/describe/translate.ts`); a piece whose translation is empty, far
+  longer than the original, or links anywhere the original does not, stays
+  in the original. Stored in `Translation` for the pinned commit; removed when
+  no longer allowed. At most 60,000 characters of original per robot.
+- `DESCRIBE_AI_PER_DAY` (default 40) robots a day; `npm run robots:describe
+  -- --report` prints the tokens used.
+
+The robot page shows "What it can do", the build guide (the robot.yaml steps,
+then the README in English or as written, from GitHub in the visitor's
+browser, with a switch to the original), "Wiring and electronics" (notes,
+cables from the parts list, schematics, boards and diagrams from the file
+list) and Software (languages and code folders from the file list, how to run
+it). Unlicensed and non-commercial projects get the facts, a link to read the
+creator's guide in the project files, and "Ask the creator on GitHub".
+
 ### 3b. Who may publish (decided 2026-10-05)
 - **Owner import:** the signed-in user owns the repository (GitHub user ID
   matches) or is a public member of the owning organisation

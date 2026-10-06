@@ -2,6 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { ModelPanel } from "@/components/robots/model-viewer/panel";
+import {
+  languageName,
+  TranslationNote,
+} from "@/components/robots/translation-note";
 import type { ViewerModel } from "@/lib/model/viewer";
 import {
   codeLanguage,
@@ -25,6 +29,16 @@ export interface FileViewProps {
   filesBase: string;
   repo: { sourceRepo: string; sourceRef: string };
   license: string;
+  /** Levels added to a Markdown file's headings (see RepoMarkdown). */
+  headingOffset?: number;
+  /** False: no download button (the robot page's guide). */
+  download?: boolean;
+  /** The file in English, by Robotheca (Markdown guides, Phase 7). */
+  translation?: {
+    fromLanguage: string;
+    text: string;
+    untranslated: number;
+  } | null;
 }
 
 const encodePath = (p: string) =>
@@ -118,9 +132,74 @@ export function FileView(props: FileViewProps) {
   const name = path.split("/").pop() ?? path;
   const textual =
     (kind === "markdown" || kind === "code") && size <= MAX_TEXT_BYTES;
-  const text = useText(url, textual);
+  const translation = kind === "markdown" ? props.translation : null;
+  const [original, setOriginal] = useState(false);
+  // The original is read from GitHub only when asked for.
+  const text = useText(url, textual && (!translation || original));
 
-  const download = <DownloadButton url={url} name={name} />;
+  const download =
+    props.download === false ? null : <DownloadButton url={url} name={name} />;
+  const headingOffset = props.headingOffset ?? 0;
+
+  if (translation) {
+    const language = languageName(translation.fromLanguage);
+    const choice = (pressed: boolean) =>
+      `inline-flex min-h-11 items-center rounded-button border px-3 text-[14px] font-semibold ${
+        pressed
+          ? "border-accent bg-accent text-white"
+          : "border-border-strong text-text-2 hover:text-text"
+      }`;
+    return (
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <div role="group" aria-label="Language" className="flex gap-2">
+            <button
+              type="button"
+              aria-pressed={!original}
+              onClick={() => setOriginal(false)}
+              className={choice(!original)}
+            >
+              English (translated)
+            </button>
+            <button
+              type="button"
+              aria-pressed={original}
+              onClick={() => setOriginal(true)}
+              className={choice(original)}
+            >
+              Original ({language})
+            </button>
+          </div>
+          {download}
+        </div>
+        {!original ? (
+          <>
+            <TranslationNote
+              fromLanguage={translation.fromLanguage}
+              untranslated={translation.untranslated}
+            />
+            <RepoMarkdown
+              text={translation.text}
+              context={{ path, rawBase, filesBase }}
+              headingOffset={headingOffset}
+            />
+          </>
+        ) : text.status === "ok" ? (
+          <RepoMarkdown
+            text={text.text}
+            context={{ path, rawBase, filesBase }}
+            headingOffset={headingOffset}
+          />
+        ) : (
+          <p role="status" className="text-[15px] text-text-2">
+            {text.status === "loading"
+              ? `Loading ${name}…`
+              : "This file could not be read from GitHub."}
+          </p>
+        )}
+      </div>
+    );
+  }
 
   if (textual) {
     if (text.status === "loading")
@@ -143,6 +222,7 @@ export function FileView(props: FileViewProps) {
           <RepoMarkdown
             text={text.text}
             context={{ path, rawBase, filesBase }}
+            headingOffset={headingOffset}
           />
         ) : (
           <CodeView text={text.text} path={path} />

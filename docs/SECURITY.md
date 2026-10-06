@@ -131,6 +131,15 @@ only shown as our own glTF.
   optimizer, with a test that reads the config. Next's optimizer detects the
   real type of a fetched image, so an SVG renamed `.png` is refused too.
 
+### 1.4b Translations and facts written with the LLM (Phase 7)
+Guides are untrusted text twice: as written by third parties and as the
+model's answer. The prompts mark them as data between markers (HTML comments
+removed first). A translated piece is refused (the original is kept) when it
+links or points anywhere the original does not; facts with links or with
+numbers the documents do not state are dropped. Everything is rendered as
+Markdown without HTML (`skipHtml`), images only from GitHub, facts as plain
+text.
+
 ### 1.5 Link checking (approved; built in Phase 8)
 Links Robotheca shows: robot.yaml `external_links`, build step `url`s,
 parts-list supplier links, `ai_models` URLs.

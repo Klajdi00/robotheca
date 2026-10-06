@@ -138,15 +138,14 @@ test.describe("robot page", () => {
   }) => {
     await page.goto("/robots/so-101");
     const guide = page.getByRole("region", { name: "Build guide" });
-    await expect(guide.getByRole("listitem")).toHaveCount(6);
+    const steps = guide.getByRole("list", { name: "Build steps" });
+    await expect(steps.getByRole("listitem")).toHaveCount(6);
+    // Instructions in the repository open on Robotheca (project files).
     await expect(
-      guide.getByRole("link", { name: /^Print the parts/ }),
-    ).toHaveAttribute(
-      "href",
-      /^https:\/\/github\.com\/TheRobotStudio\/SO-ARM100\/blob\/[0-9a-f]{40}\/README\.md$/,
-    );
+      steps.getByRole("link", { name: /^Print the parts/ }),
+    ).toHaveAttribute("href", "/robots/so-101/files/README.md");
     await expect(
-      guide.getByRole("link", { name: /^Assemble the arms joint by joint/ }),
+      steps.getByRole("link", { name: /^Assemble the arms joint by joint/ }),
     ).toHaveAttribute(
       "href",
       "https://huggingface.co/docs/lerobot/so101#step-by-step-assembly-instructions",
