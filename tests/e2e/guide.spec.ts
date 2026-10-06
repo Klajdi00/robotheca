@@ -44,6 +44,8 @@ test("the robot page shows the guide in English, and the original on demand", as
   await fakeOriginal(page);
   await page.goto(`/robots/${SLUG}`);
   const guide = page.getByRole("region", { name: "Build guide" });
+  // The guide loads as the visitor scrolls toward it.
+  await guide.scrollIntoViewIfNeeded();
   await expect(
     guide.getByRole("button", { name: "English (translated)" }),
   ).toHaveAttribute("aria-pressed", "true");

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Collapsible } from "@/components/robots/collapsible";
-import { FileView } from "@/components/robots/files/file-view";
+import { LazyFileView } from "@/components/robots/files/lazy-file-view";
 import {
   External,
   inlineLink,
@@ -135,7 +135,7 @@ export function BuildGuide({ data }: { data: RobotPageData }) {
             </p>
           )}
           <Collapsible label="Show the whole guide">
-            <FileView
+            <LazyFileView
               path={main}
               size={data.guideSizes[main] ?? 0}
               kind="markdown"
