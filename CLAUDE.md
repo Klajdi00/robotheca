@@ -44,7 +44,8 @@ for tests.
 - Put open questions in `docs/OPEN_QUESTIONS.md` instead of guessing.
 
 ## Current phase
-Phases 0–5 done (Phase 5 approved 2026-10-05: GitHub login and import, the
-isolated worker, SECURITY.md steps 1–5; CI green, Lighthouse ≥ targets).
-Next: Phase 6 — Google sign-in (plan to be approved first), then Phase 7 —
-open projects from China in English (survey done: docs/surveys/). (Update this line as phases are completed.)
+Phases 0–6 done (Phase 6 approved 2026-10-06: sign-in with GitHub, Google
+or an email link sent by Brevo, account page with data download and
+deletion, privacy page; robotheca.org email authenticated). Next: Phase 7 —
+open projects from China in English (plan to be approved first; its first
+step puts a coming-soon page and /bot online at robotheca.org: site/). (Update this line as phases are completed.)
