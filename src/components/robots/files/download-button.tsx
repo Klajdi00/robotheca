@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { fetchRepoBytes } from "@/lib/github/lfs";
 
 /**
  * Downloads a file from GitHub at the pinned commit, without leaving the
@@ -21,9 +22,7 @@ export function DownloadButton({
   async function save() {
     setState("busy");
     try {
-      const response = await fetch(url);
-      if (!response.ok) throw new Error(String(response.status));
-      const blob = await response.blob();
+      const blob = new Blob([await fetchRepoBytes(url)]);
       const href = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = href;

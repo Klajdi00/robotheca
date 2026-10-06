@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { resolveRepoUrl } from "@/lib/github/lfs";
 
 // A KiCad schematic or circuit board drawn in the browser with KiCanvas
 // (MIT, vendored in public/vendor/kicanvas, docs/THIRD_PARTY.md). The script
@@ -39,10 +40,20 @@ function loadKiCanvas(): Promise<void> {
   return loading;
 }
 
-export function KicadView({ url, path }: { url: string; path: string }) {
+export function KicadView({
+  url,
+  path,
+  size,
+}: {
+  url: string;
+  path: string;
+  size: number;
+}) {
   const [state, setState] = useState<"idle" | "loading" | "ready" | "error">(
     "idle",
   );
+  // The address KiCanvas reads (the LFS one for files kept in Git LFS).
+  const [src, setSrc] = useState(url);
   const board = /\.kicad_pcb$/i.test(path);
   const what = board ? "circuit board" : "schematic";
   const name = path.split("/").pop() ?? path;
@@ -56,7 +67,7 @@ export function KicadView({ url, path }: { url: string; path: string }) {
           className="h-[70vh] min-h-[320px] w-full overflow-hidden rounded-card border border-border bg-panel"
         >
           <kicanvas-embed
-            src={url}
+            src={src}
             controls="none"
             style={{ display: "block", width: "100%", height: "100%" }}
           />
@@ -75,8 +86,11 @@ export function KicadView({ url, path }: { url: string; path: string }) {
         disabled={state === "loading"}
         onClick={() => {
           setState("loading");
-          loadKiCanvas().then(
-            () => setState("ready"),
+          Promise.all([loadKiCanvas(), resolveRepoUrl(url, size)]).then(
+            ([, resolved]) => {
+              setSrc(resolved);
+              setState("ready");
+            },
             () => setState("error"),
           );
         }}

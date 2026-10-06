@@ -14,7 +14,9 @@ import {
   MAX_MESH_BYTES,
   MAX_TEXT_BYTES,
 } from "@/lib/robots/repo-files";
+import { fetchRepoBytes } from "@/lib/github/lfs";
 import { DownloadButton } from "./download-button";
+import { GitHubImg } from "./github-img";
 import { KicadView, MAX_KICAD_BYTES } from "./kicad-view";
 import { RepoMarkdown } from "./markdown";
 
@@ -65,11 +67,7 @@ function useText(url: string, enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
     const abort = new AbortController();
-    fetch(url, { signal: abort.signal })
-      .then((r) => {
-        if (!r.ok) throw new Error(String(r.status));
-        return r.arrayBuffer();
-      })
+    fetchRepoBytes(url, abort.signal)
       .then((bytes) => setState({ status: "ok", text: decode(bytes) }))
       .catch((e: unknown) => {
         if ((e as Error).name !== "AbortError") setState({ status: "error" });
@@ -236,8 +234,7 @@ export function FileView(props: FileViewProps) {
     return (
       <div className="flex flex-col items-start gap-4">
         {download}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <GitHubImg
           src={url}
           alt={name}
           className="max-h-[70vh] max-w-full rounded-card border border-border bg-panel"
@@ -278,7 +275,7 @@ export function FileView(props: FileViewProps) {
     return (
       <div className="flex flex-col items-start gap-4">
         <div className="flex flex-wrap items-center gap-2">{download}</div>
-        <KicadView url={url} path={path} />
+        <KicadView url={url} path={path} size={size} />
       </div>
     );
   }

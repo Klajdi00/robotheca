@@ -4,6 +4,7 @@ import Link from "next/link";
 import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { resolveRepoPath } from "@/lib/robots/repo-files";
+import { GitHubImg } from "./github-img";
 
 // A Markdown document from a robot's repository (README, guides), shown on
 // Robotheca. Raw HTML in it is not rendered (react-markdown leaves it out),
@@ -76,21 +77,14 @@ export function RepoMarkdown({
             const inside = resolveRepoPath(context.path, source);
             if (inside !== null && !/\.svg$/i.test(inside)) {
               return (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
+                <GitHubImg
                   src={`${context.rawBase}/${encodePath(inside)}`}
                   alt={alt}
-                  loading="lazy"
                 />
               );
             }
             const fromGitHub = githubImage(source);
-            if (fromGitHub) {
-              return (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={fromGitHub} alt={alt} loading="lazy" />
-              );
-            }
+            if (fromGitHub) return <GitHubImg src={fromGitHub} alt={alt} />;
             return source ? (
               <a
                 href={source}

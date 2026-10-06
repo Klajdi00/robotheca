@@ -11,14 +11,16 @@ import {
 import URDFLoader from "urdf-loader";
 import type { ModelFile } from "@/lib/model/plan";
 import { parseStl } from "@/lib/model/stl";
+import { lfsMediaUrl, parseLfsPointer } from "@/lib/github/lfs";
 import { ORIGINALS_VIEWER_LIMIT, type ViewerModel } from "@/lib/model/viewer";
 import { rawUrl } from "@/lib/robots/links";
 import { assertNoDtd } from "@/lib/xml/no-dtd";
 import { download, limiter, ViewerError } from "./download";
 
 // Option A: the creator's original files, downloaded from GitHub at the pinned
-// commit. Only files listed in the model (checked at seed/import time) are
-// downloaded; anything else the URDF names is ignored.
+// commit (or from GitHub's LFS host for files kept in Git LFS). Only files
+// listed in the model (checked at seed/import time) are downloaded; anything
+// else the URDF names is ignored.
 
 const MAX_URDF_BYTES = 2 * 1024 * 1024;
 // urdf-loader resolves mesh names against these prefixes; they are not real
@@ -39,6 +41,23 @@ export async function loadOriginals(
     if (!href) throw new ViewerError("download", "Not a GitHub repository");
     return href;
   };
+  // Files kept in Git LFS: the file list only knew their pointers' sizes,
+  // so their real sizes count against what is left of the limit.
+  let lfsBudget = ORIGINALS_VIEWER_LIMIT - model.originalBytes;
+  const fetchFile = async (
+    path: string,
+    options: Parameters<typeof download>[1],
+  ) => {
+    const bytes = await download(url(path), options);
+    const pointer = parseLfsPointer(bytes);
+    const media = pointer && lfsMediaUrl(url(path));
+    if (!pointer || !media) return bytes;
+    lfsBudget -= pointer.size;
+    if (lfsBudget < 0) {
+      throw new ViewerError("too-large", "The original files are too large");
+    }
+    return download(media, { ...options, maxBytes: pointer.size + 1024 });
+  };
   const queue = limiter(6);
   const failed = new Set<string>();
   const geometries = new Map<string, Promise<BufferGeometry | null>>();
@@ -48,7 +67,7 @@ export async function loadOriginals(
       geometries.set(
         file.path,
         queue(() =>
-          download(url(file.path), {
+          fetchFile(file.path, {
             signal,
             maxBytes: Math.ceil(file.size * 1.05) + 1024,
             onBytes,
@@ -100,7 +119,7 @@ export async function loadOriginals(
   const urdfFile = model.files.find((f) => f.path === model.urdfPath);
   if (!urdfFile) throw new ViewerError("file", "The URDF is not listed");
   const text = new TextDecoder().decode(
-    await download(url(urdfFile.path), {
+    await fetchFile(urdfFile.path, {
       signal,
       maxBytes: MAX_URDF_BYTES,
       onBytes,

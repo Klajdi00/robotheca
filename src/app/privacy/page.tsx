@@ -32,10 +32,12 @@ export default function PrivacyPage() {
 
           <h2 className={h2}>When you browse</h2>
           <p>
-            We store nothing about you. Some 3D models are shown from the
-            creator&apos;s original files on GitHub: when you open one, your
-            browser downloads those files from GitHub
-            (raw.githubusercontent.com), which then sees your IP address.
+            We store nothing about you. A robot&apos;s files (some 3D models,
+            its guide, pictures and the project files) are shown from the
+            creator&apos;s repository on GitHub: your browser downloads them
+            from GitHub (raw.githubusercontent.com, and
+            media.githubusercontent.com for large files), which then sees your
+            IP address.
           </p>
 
           <h2 className={h2}>When you sign in</h2>

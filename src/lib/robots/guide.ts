@@ -17,17 +17,80 @@ const MARKDOWN = /\.(md|markdown)$/i;
 const README = /^readme([._-][a-z]{2}([._-][a-z]{2,4})?)?\.(md|markdown)$/i;
 const ENGLISH_README =
   /^readme[._-](en|eng|english)([._-][a-z]{2})?\.(md|markdown)$/i;
+/** Words in a guide's file name (or its folder's, for a README). */
 const GUIDE_NAME =
-  /assembl|build|guide|tutorial|instruction|getting[-_ ]?started|wiring|install|manual|组装|装配|教程|说明|安装|接线|使用|手册|入门|指南|制作/i;
+  /assembl|build[-_ ]?(guide|instruction)|building|guide|tutorial|instruction|getting[-_ ]?started|wiring|install|manual|组装|装配|教程|说明|安装|接线|使用|手册|入门|指南|制作/i;
 const NOT_A_GUIDE =
-  /(^|\/)(node_modules|vendor|third[-_]?party|lib|libs|libraries|\.github)\//i;
+  /(^|\/)(node_modules|vendor|third[-_]?party|3rdparty|external|deps|lib|libs|libraries|\.github)\//i;
+const LICENSE_FILE =
+  /^(LICEN[CS]E|COPYING)([-_.][A-Za-z0-9._-]*)?(\.(md|txt|rst))?$/i;
+const INDEX_NAME =
+  /^(readme|index)([._-][a-z]{2}([._-][a-z]{2,4})?)?\.(md|markdown)$/i;
+
+/**
+ * Folders three or more levels down with a license file of their own: other
+ * projects kept in the repository (a build system, a library), not the
+ * robot's guide. Higher up, a licensed folder is one of the robot's own
+ * modules ("modules/firmware/").
+ */
+function otherProjects(tree: TreeEntry[]): string[] {
+  return tree
+    .map(([path]) => path.split("/"))
+    .filter((parts) => parts.length > 3 && LICENSE_FILE.test(parts.at(-1)!))
+    .map((parts) => `${parts.slice(0, -1).join("/")}/`);
+}
+
+/**
+ * How a Markdown file serves the guide: 0 a document named like a guide
+ * ("assembly.md", "组装教程.md", "wiring/README.md"), 1 the README of one of
+ * the robot's own parts ("firmware/README.md", up to three folders deep),
+ * null otherwise.
+ */
+function guideTier(path: string): 0 | 1 | null {
+  const parts = path.split("/");
+  const name = parts.at(-1)!;
+  if (INDEX_NAME.test(name)) {
+    if (GUIDE_NAME.test(parts.at(-2) ?? "")) return 0;
+    return parts.length <= 3 ? 1 : null;
+  }
+  return GUIDE_NAME.test(name.replace(MARKDOWN, "")) ? 0 : null;
+}
+
+const ENGLISH_INDEX =
+  /^(readme|index)[._-](en|eng|english)([._-][a-z]{2})?.(md|markdown)$/i;
+
+/** One README per folder: the English one, else the plain one. */
+function oneReadmePerFolder(paths: string[]): string[] {
+  const byFolder = new Map<string, string[]>();
+  for (const path of paths) {
+    const name = path.split("/").at(-1)!;
+    if (!INDEX_NAME.test(name)) continue;
+    const folder = path.slice(0, path.length - name.length);
+    byFolder.set(folder, [...(byFolder.get(folder) ?? []), path]);
+  }
+  const keep = new Set(
+    paths.filter((p) => !INDEX_NAME.test(p.split("/").at(-1)!)),
+  );
+  for (const group of byFolder.values()) {
+    const name = (p: string) => p.split("/").at(-1)!;
+    keep.add(
+      group.find((p) => ENGLISH_INDEX.test(name(p))) ??
+        group.find((p) => /^(readme|index).(md|markdown)$/i.test(name(p))) ??
+        group[0],
+    );
+  }
+  return paths.filter((p) => keep.has(p));
+}
 
 export interface GuideFiles {
   /** The root README, as GitHub shows it on the repository's page. */
   readme: string | null;
   /** An English README beside it ("README_EN.md"), when there is one. */
   englishReadme: string | null;
-  /** Build, assembly and wiring documents, shortest paths first. */
+  /**
+   * Build, assembly and wiring documents, then the READMEs of the robot's
+   * parts (firmware, software), shortest paths first.
+   */
   docs: string[];
 }
 
@@ -48,15 +111,22 @@ export function guideFiles(tree: TreeEntry[]): GuideFiles {
     null;
   const englishReadme = root.find((p) => ENGLISH_README.test(p)) ?? null;
 
-  const docs = markdown
+  const others = otherProjects(tree);
+  const candidates = markdown
     .map(([path]) => path)
     .filter(
       (path) =>
-        path.includes("/") && !NOT_A_GUIDE.test(path) && GUIDE_NAME.test(path),
-    )
+        path.includes("/") &&
+        !NOT_A_GUIDE.test(path) &&
+        !others.some((folder) => path.startsWith(folder)) &&
+        guideTier(path) !== null,
+    );
+  const docs = oneReadmePerFolder(candidates)
     .sort(
       (a, b) =>
-        a.split("/").length - b.split("/").length || a.localeCompare(b, "en"),
+        guideTier(a)! - guideTier(b)! ||
+        a.split("/").length - b.split("/").length ||
+        a.localeCompare(b, "en"),
     )
     .slice(0, MAX_GUIDE_DOCS);
   return { readme, englishReadme, docs };

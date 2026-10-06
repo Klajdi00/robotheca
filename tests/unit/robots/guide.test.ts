@@ -34,6 +34,43 @@ describe("the guide's files", () => {
     });
   });
 
+  it("leaves out other projects kept in the repository", () => {
+    // Seen in the Phase 7 trial: a bundled build system and a library.
+    expect(
+      guideFiles([
+        ["README.md", 900],
+        ["modules/firmware/orangepi-build/LICENSE", 100],
+        ["modules/firmware/orangepi-build/README_CN.md", 900],
+        ["modules/firmware/orangepi-build/docs/install.md", 900],
+        ["code/Linux/yaml-cpp/LICENSE", 100],
+        ["code/Linux/yaml-cpp/docs/Tutorial.md", 900],
+        // One of the robot's own modules, with its own license.
+        ["modules/deploy/LICENSE", 100],
+        ["modules/deploy/README.md", 900],
+        ["hardware/assembly/README.md", 900],
+        ["tools/build/README.md", 900],
+      ]).docs,
+    ).toEqual([
+      "hardware/assembly/README.md",
+      "modules/deploy/README.md",
+      "tools/build/README.md",
+    ]);
+  });
+
+  it("adds the READMEs of the robot's parts, in English when there is one", () => {
+    expect(
+      guideFiles([
+        ["README.md", 900],
+        ["docs/wiring.md", 900],
+        ["firmware/README.md", 900],
+        ["firmware/README_CN.md", 900],
+        ["ros/README_zh.md", 900],
+        ["ros/README_en.md", 900],
+        ["ros/pkg/src/deep/README.md", 900],
+      ]).docs,
+    ).toEqual(["docs/wiring.md", "firmware/README.md", "ros/README_en.md"]);
+  });
+
   it("works without a README", () => {
     expect(guideFiles([["src/main.c", 10]])).toEqual({
       readme: null,
