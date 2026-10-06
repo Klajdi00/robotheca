@@ -118,7 +118,42 @@ type Role =
   | "file"
   | "unit";
 
+/** Chinese, Japanese and Korean characters (CJK unified ideographs). */
+const CJK = /[㐀-鿿]/;
+
+/**
+ * Chinese column names ("名称", "数量", "单价（元）"…). The unit or currency in
+ * brackets or after a slash is not part of the name.
+ */
+function chineseRoleOf(header: string): Role | undefined {
+  const h = cellText(header)
+    .replace(/[（(][^）)]*[）)]/g, "")
+    .replace(/[\s:：/／]|人民币|rmb|[¥￥]|(?<!单)元(?![件器])/gi, "");
+  if (/^(总价|总金额|金额|合计|小计|总计)$/.test(h)) return "totalPrice";
+  if (/^(单价|价格|售价|参考价|参考价格|参考单价)$/.test(h)) return "unitPrice";
+  if (/^(数量|个数|用量|件数|数目)$/.test(h)) return "quantity";
+  if (/^(链接|购买链接|淘宝链接|商品链接|购买地址|网址|购买渠道)$/.test(h))
+    return "link";
+  if (/^(供应商|商家|店铺|卖家)$/.test(h)) return "supplier";
+  if (
+    /^(名称|名字|零件|零件名称|物料|物料名称|器件|器件名称|元件|元器件|部件|部件名称|材料|材料名称|品名|商品|商品名称)$/.test(
+      h,
+    )
+  ) {
+    return "name";
+  }
+  if (/^(描述|说明|规格|型号|规格型号|型号规格|备注)$/.test(h))
+    return "description";
+  if (/^(文件|文件名|模型文件)$/.test(h)) return "file";
+  if (/^单位$/.test(h)) return "unit";
+  return undefined;
+}
+
 function roleOf(header: string): Role | undefined {
+  if (CJK.test(header)) {
+    const role = chineseRoleOf(header);
+    if (role) return role;
+  }
   const h = cellText(header)
     .toLowerCase()
     .replace(/\(.*?\)/g, "")
@@ -247,11 +282,28 @@ const CATEGORY_RULES: Array<[BomCategory, RegExp]> = [
   ],
 ];
 
+/** The same categories in Chinese (no word boundaries in Chinese text). */
+const CHINESE_CATEGORY_RULES: Array<[BomCategory, RegExp]> = [
+  [
+    "ELECTRONICS",
+    /主板|主控|控制板|控制器|核心板|扩展板|驱动板|驱动器|开发板|电路板|线材|电线|杜邦线|排线|数据线|连接器|接插件|插头|电源|电池|充电|开关|稳压|降压|升压|继电器|电阻|电容|单片机/,
+  ],
+  ["MOTORS", /舵机|电机|马达|步进|减速电机|执行器/],
+  ["SENSORS", /传感器|摄像头|相机|激光雷达|雷达|陀螺仪|编码器|超声波|麦克风/],
+  [
+    "MECHANICAL",
+    /螺丝|螺钉|螺母|螺栓|轴承|垫片|铜柱|隔离柱|型材|轴|皮带|同步带|同步轮|齿轮|弹簧|耗材|打印件|板材|支架|轮|磁铁|管|杆/,
+  ],
+];
+
 function categoryOf(name: string): BomCategory {
-  return CATEGORY_RULES.find(([, re]) => re.test(name))?.[0] ?? "OTHER";
+  const rules = CJK.test(name)
+    ? [...CHINESE_CATEGORY_RULES, ...CATEGORY_RULES]
+    : CATEGORY_RULES;
+  return rules.find(([, re]) => re.test(name))?.[0] ?? "OTHER";
 }
 
-const TOTAL_ROW = /^(grand )?(total|sum|subtotal)\b/i;
+const TOTAL_ROW = /^(grand )?(total|sum|subtotal)\b|^(合计|总计|小计|总价)/i;
 
 function linesOf(table: Table, columns: Columns): Omit<BomLine, "position">[] {
   const at = (row: string[], i?: number) =>
@@ -285,7 +337,12 @@ function linesOf(table: Table, columns: Columns): Omit<BomLine, "position">[] {
       if (value === undefined || index === undefined) continue;
       line[key] = value;
       line.currency ??=
-        headerCurrency(table.headers[index]) ?? valueCurrency(cell);
+        headerCurrency(table.headers[index]) ??
+        valueCurrency(cell) ??
+        // "¥12" in a table with Chinese column names: yuan.
+        (/[¥￥]/.test(cell) && CJK.test(table.headers.join(""))
+          ? "CNY"
+          : undefined);
     }
     // Every price carries its currency. When the file does not say which
     // (a bare number, or "¥" for yuan or yen), the price is left out.

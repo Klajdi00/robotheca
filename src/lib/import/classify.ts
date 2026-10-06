@@ -34,7 +34,7 @@ const ELECTRONICS =
 const SOFTWARE =
   /(^|\/)(package\.xml|CMakeLists\.txt|setup\.py|pyproject\.toml|platformio\.ini|requirements\.txt)$|\.(ino)$/i;
 const BOM_NAME =
-  /(^|[/_ -])(bom|bill[_ -]?of[_ -]?materials|parts[_ -]?list|parts|components)([_ -][^/]*)?\.(csv|tsv|md)$/i;
+  /(^|[/_ -])(bom|bill[_ -]?of[_ -]?materials|parts[_ -]?list|parts|components)([_ -][^/]*)?\.(csv|tsv|md)$|(^|\/)[^/]*清单[^/]*\.(csv|tsv|md)$|(^|[/_ -])bom[㐀-鿿][^/]*\.(csv|tsv|md)$/i;
 const NOT_A_PHOTO =
   /(logo|icon|badge|banner|favicon|screenshot|diagram|schematic|wiring|qr)/i;
 const PHOTO_DIR = /(^|\/)(media|images?|img|photos?|pictures?|docs?|assets)\//i;

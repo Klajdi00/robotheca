@@ -38,7 +38,9 @@ export function headerCurrency(header: string): Currency | undefined {
   if (/\bEUR?\b|€/.test(h)) return "EUR";
   if (/\bUSD?\b|\$/.test(h)) return "USD";
   if (/\bGBP\b|\bUK\b|£/.test(h)) return "GBP";
-  if (/\bRMB\b|\bCNY\b|\bCN\b/.test(h)) return "CNY";
+  if (/\bRMB\b|\bCNY\b|\bCN\b|人民币|(?<!单)元(?![件器])/.test(h)) return "CNY";
+  // "¥" means yuan or yen; in a Chinese header it is yuan.
+  if (/[¥￥]/.test(h) && /[㐀-鿿]/.test(h)) return "CNY";
   if (/\bJPY\b|\bJP\b/.test(h)) return "JPY";
   return undefined;
 }
@@ -47,6 +49,7 @@ export function headerCurrency(header: string): Currency | undefined {
 export function valueCurrency(value: string): Currency | undefined {
   const code = value.toUpperCase().match(/\b(EUR|USD|GBP|CNY|RMB|JPY)\b/)?.[1];
   if (code) return code === "RMB" ? "CNY" : (code as Currency);
+  if (/人民币|\d\s*元/.test(value)) return "CNY";
   if (value.includes("€")) return "EUR";
   if (value.includes("£")) return "GBP";
   if (value.includes("$")) return "USD";

@@ -331,3 +331,67 @@ describe("limits and formats", () => {
     expect(cellNumber(cell)).toBe(value);
   });
 });
+
+// Phase 7: parts lists from Chinese repositories.
+describe("Chinese parts lists", () => {
+  it("reads Chinese column names, yuan prices and categories", () => {
+    const { lines } = read(
+      md(
+        "| 序号 | 名称 | 规格 | 数量 | 单价（元） | 购买链接 |",
+        "|---|---|---|---|---|---|",
+        "| 1 | 舵机 | MG996R | 6 | 25.5 | https://item.taobao.com/item.htm?id=1 |",
+        "| 2 | 主控板 | ESP32 | 1 | ¥35 | |",
+        "| 3 | 螺丝 | M3×10 | 40个 | 0.1 | |",
+        "| 合计 | | | | 199.5 | |",
+      ),
+    );
+    expect(lines).toHaveLength(3);
+    expect(lines[0]).toMatchObject({
+      name: "舵机",
+      category: "MOTORS",
+      quantity: 6,
+      unitPrice: 25.5,
+      currency: "CNY",
+      supplierUrl: "https://item.taobao.com/item.htm?id=1",
+    });
+    expect(lines[1]).toMatchObject({
+      name: "主控板",
+      category: "ELECTRONICS",
+      unitPrice: 35,
+      currency: "CNY",
+    });
+    expect(lines[2]).toMatchObject({
+      name: "螺丝",
+      category: "MECHANICAL",
+      quantity: 40,
+    });
+  });
+
+  it("keeps the rule: a price whose currency is not written is left out", () => {
+    const { lines } = read(
+      md(
+        "| 名称 | 数量 | 价格 |",
+        "|---|---|---|",
+        "| 电池 | 1 | 50 |",
+        "| 电池 | 1 | 50元 |",
+      ),
+    );
+    expect(lines[0].unitPrice).toBeUndefined();
+    expect(lines[1]).toMatchObject({ unitPrice: 50, currency: "CNY" });
+  });
+
+  it("reads a Chinese CSV with a total-price column", () => {
+    const { lines } = read(
+      "名称,数量,单价/元,总价/元\r\n同步带,2,8,16\r\n",
+      "csv",
+    );
+    expect(lines[0]).toMatchObject({
+      name: "同步带",
+      category: "MECHANICAL",
+      quantity: 2,
+      unitPrice: 8,
+      totalPrice: 16,
+      currency: "CNY",
+    });
+  });
+});

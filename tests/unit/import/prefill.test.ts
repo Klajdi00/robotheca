@@ -206,3 +206,73 @@ describe("Mistral", () => {
     });
   });
 });
+
+// Phase 7: READMEs in Chinese. Numbers still count only next to their unit.
+describe("Chinese READMEs", () => {
+  const CN = `# 桌面机械臂
+六轴桌面机械臂，臂展 350毫米，负载 0.5公斤，整机重量约2公斤。
+打印时间约12小时，9小时，8个零件。成本约 ¥680（人民币）。`;
+
+  it("accepts values written next to Chinese units and yuan", () => {
+    const result = checkPrefill(
+      {
+        name: "Desktop Robot Arm",
+        summary: "A six-axis desktop arm.",
+        print_time_hours: 12,
+        estimated_cost: { amount: 680, currency: "CNY" },
+        specs: [
+          { name: "reach", value: 350, unit: "mm" },
+          { name: "payload", value: 0.5, unit: "kg" },
+          { name: "weight", value: 2, unit: "kg" },
+        ],
+      },
+      CN,
+    );
+    expect(result.draft).toMatchObject({
+      print_time_hours: 12,
+      estimated_cost: { amount: 680, currency: "CNY" },
+      specs: { reach_mm: 350, payload_kg: 0.5, weight_kg: 2 },
+    });
+    expect(result.dropped).toEqual([]);
+  });
+
+  it("still drops numbers not next to their unit, across Chinese punctuation", () => {
+    const result = checkPrefill(
+      {
+        build_time_hours: 8,
+        specs: [{ name: "weight", value: 0.5, unit: "g" }],
+      },
+      CN,
+    );
+    // "9小时，8个零件": 8 is parts, not hours; 0.5 is 公斤, not grams.
+    expect(result.dropped).toEqual(["build_time_hours", "specs.weight_g"]);
+  });
+
+  it("asks for English answers", async () => {
+    let system = "";
+    await prefillWithLlm(
+      {
+        name: "capture",
+        async extract(request) {
+          system = request.system;
+          return {
+            json: {},
+            usage: {
+              provider: "capture",
+              model: "x",
+              inputTokens: 0,
+              outputTokens: 0,
+            },
+          };
+        },
+      },
+      {
+        repository: "https://github.com/a/b",
+        description: null,
+        readme: CN,
+        files: [],
+      },
+    );
+    expect(system).toContain("Always answer in English");
+  });
+});
