@@ -71,6 +71,24 @@ describe("the guide's files", () => {
     ).toEqual(["docs/wiring.md", "firmware/README.md", "ros/README_en.md"]);
   });
 
+  it("finds an English README by its prefix and guides at the root", () => {
+    // ElectronBot ships enREADME.md; LeKiwi keeps Assembly.md at the root.
+    expect(
+      guideFiles([
+        ["README.md", 900],
+        ["enREADME.md", 800],
+        ["Assembly.md", 700],
+        ["3DPrinting.md", 600],
+        ["README_cn.md", 600],
+        ["CONTRIBUTING.md", 600],
+      ]),
+    ).toEqual({
+      readme: "README.md",
+      englishReadme: "enREADME.md",
+      docs: ["3DPrinting.md", "Assembly.md"],
+    });
+  });
+
   it("works without a README", () => {
     expect(guideFiles([["src/main.c", 10]])).toEqual({
       readme: null,

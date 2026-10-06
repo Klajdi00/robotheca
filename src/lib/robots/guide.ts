@@ -15,11 +15,12 @@ export const MAX_CHUNK_CHARS = 5_000;
 
 const MARKDOWN = /\.(md|markdown)$/i;
 const README = /^readme([._-][a-z]{2}([._-][a-z]{2,4})?)?\.(md|markdown)$/i;
+/** "README_EN.md", "README.en.md", "enREADME.md", "EN_README.md". */
 const ENGLISH_README =
-  /^readme[._-](en|eng|english)([._-][a-z]{2})?\.(md|markdown)$/i;
+  /^(readme[._-](en|eng|english)([._-][a-z]{2})?|en[._-]?readme)\.(md|markdown)$/i;
 /** Words in a guide's file name (or its folder's, for a README). */
 const GUIDE_NAME =
-  /assembl|build[-_ ]?(guide|instruction)|building|guide|tutorial|instruction|getting[-_ ]?started|wiring|install|manual|组装|装配|教程|说明|安装|接线|使用|手册|入门|指南|制作/i;
+  /assembl|build[-_ ]?(guide|instruction)|building|guide|tutorial|instruction|getting[-_ ]?started|wiring|install|manual|print|组装|装配|教程|说明|安装|接线|使用|手册|入门|指南|制作|打印/i;
 const NOT_A_GUIDE =
   /(^|\/)(node_modules|vendor|third[-_]?party|3rdparty|external|deps|lib|libs|libraries|\.github)\//i;
 const LICENSE_FILE =
@@ -102,7 +103,10 @@ export function guideFiles(tree: TreeEntry[]): GuideFiles {
   );
   const root = markdown
     .map(([path]) => path)
-    .filter((path) => !path.includes("/") && README.test(path));
+    .filter(
+      (path) =>
+        !path.includes("/") && (README.test(path) || ENGLISH_README.test(path)),
+    );
   // GitHub's choice: README.md first, then the other spellings.
   const readme =
     root.find((p) => /^readme\.md$/i.test(p)) ??
@@ -116,7 +120,9 @@ export function guideFiles(tree: TreeEntry[]): GuideFiles {
     .map(([path]) => path)
     .filter(
       (path) =>
-        path.includes("/") &&
+        // At the root, guides by name ("Assembly.md"); READMEs are above.
+        (path.includes("/") || !INDEX_NAME.test(path)) &&
+        !root.includes(path) &&
         !NOT_A_GUIDE.test(path) &&
         !others.some((folder) => path.startsWith(folder)) &&
         guideTier(path) !== null,
