@@ -100,3 +100,64 @@ export function previewAllowed(robot: {
 }): boolean {
   return robot.commercialUse === "YES" && !robot.previewOptOut;
 }
+
+/** STEP files above this are not converted (an assembly is seldom larger). */
+export const MAX_STEP_FILE_BYTES = 40 * 1024 * 1024;
+/** STEP converted per robot, at most. */
+export const MAX_STEP_BYTES = 80 * 1024 * 1024;
+const MAX_STEP_FILES = 40;
+const STEP = /\.(step|stp)$/i;
+const ASSEMBLY =
+  /assembl|总装|整机|装配|組立|full|complete|whole|(^|[^a-z])asm([^a-z]|$)/i;
+
+export const isStepPath = (path: string) => STEP.test(path);
+
+/** Whether a plan's meshes are STEP files (converted by the worker after publishing). */
+export const isStepPlan = (plan: Pick<ModelPlan, "files">) =>
+  plan.files.some((f) => isStepPath(f.path));
+
+/**
+ * Viewer files for a robot with only CAD files: its STEP files. An assembly
+ * (whole robot in one file) is enough on its own; otherwise the parts, up to
+ * the limits.
+ */
+export function planStepModel(
+  cadPath: string,
+  tree: Map<string, number>,
+): ModelPlan | null {
+  const folder = cadPath.replace(/^\.\//, "").replace(/\/$/, "");
+  const steps = [...tree]
+    .filter(
+      ([p, size]) =>
+        (folder === "" || p.startsWith(`${folder}/`)) &&
+        STEP.test(p) &&
+        size > 0 &&
+        size <= MAX_STEP_FILE_BYTES,
+    )
+    .sort(([a], [b]) => a.localeCompare(b));
+  if (steps.length === 0) return null;
+  const assemblies = steps
+    .filter(([p]) => ASSEMBLY.test(p.split("/").pop() ?? p))
+    .sort(([, a], [, b]) => b - a);
+  let chosen: Array<[string, number]>;
+  if (assemblies.length > 0) {
+    chosen = [assemblies[0]];
+  } else {
+    chosen = [];
+    let total = 0;
+    for (const entry of steps) {
+      if (chosen.length === MAX_STEP_FILES) break;
+      if (total + entry[1] > MAX_STEP_BYTES) continue;
+      chosen.push(entry);
+      total += entry[1];
+    }
+  }
+  const files = chosen.map(([path, size]) => ({ path, size }));
+  return {
+    kind: "PARTS",
+    files,
+    originalBytes: files.reduce((sum, f) => sum + f.size, 0),
+    originalsPath: folder,
+    missing: [],
+  };
+}

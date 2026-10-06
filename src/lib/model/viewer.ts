@@ -3,7 +3,7 @@ import {
   type PartLinkSource,
   type RobothecaPartLinks,
 } from "@/lib/robots/part-links";
-import type { ModelFile } from "./plan";
+import { isStepPath, type ModelFile } from "./plan";
 
 // What the robot page hands to the 3D viewer. Pure data, safe in the browser:
 // every file the viewer may download is listed here, decided at seed/import
@@ -95,6 +95,8 @@ export function viewerModel(robot: {
     !robot.previewOptOut &&
     model.previewBytes !== null &&
     model.converterVersion !== null;
+  // The browser reads STL only: STEP files need the converted preview.
+  if (!hasPreview && meshes.some((f) => isStepPath(f.path))) return null;
   const mode: ViewerMode = hasPreview
     ? "preview"
     : model.originalBytes <= ORIGINALS_VIEWER_LIMIT

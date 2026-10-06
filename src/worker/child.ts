@@ -13,6 +13,13 @@ import {
 } from "@/lib/ingest/check";
 import { buildModel, type ModelRecord } from "@/lib/ingest/model";
 import {
+  buildPreviewGlb,
+  MAX_STEP_FILE_BYTES,
+  type ModelFile,
+  type PreviewSource,
+} from "@/lib/model";
+import { parseStep, StepError } from "@/lib/model/step";
+import {
   decodeRepoText,
   guideLanguage,
   MAX_GUIDE_DOCS,
@@ -88,6 +95,17 @@ export interface RepoText {
   pieces: string[];
 }
 
+export interface StepInput {
+  repo: GitHubRepo;
+  sha: string;
+  /** The plan's STEP files (src/lib/model/plan.ts planStepModel). */
+  files: ModelFile[];
+  source: PreviewSource;
+}
+
+/** Triangles in one robot's STEP preview, at most. */
+export const MAX_STEP_TRIANGLES = 4_000_000;
+
 export const tasks = {
   async "import.analyse"(input: { ref: RepoRef }) {
     return analyseRepo(parentReader(), input.ref);
@@ -156,6 +174,31 @@ export const tasks = {
       });
     }
     return texts;
+  },
+
+  async "model.step"(
+    input: StepInput,
+  ): Promise<{ glb: Uint8Array; triangles: number }> {
+    const source = parentSource();
+    const parts: Array<{ path: string; positions: Float32Array<ArrayBuffer> }> =
+      [];
+    let triangles = 0;
+    for (const file of input.files) {
+      const positions = await parseStep(
+        await source.file(
+          input.repo,
+          input.sha,
+          file.path,
+          MAX_STEP_FILE_BYTES,
+        ),
+      );
+      triangles += positions.length / 9;
+      if (triangles > MAX_STEP_TRIANGLES) {
+        throw new StepError("too many triangles for a preview");
+      }
+      parts.push({ path: file.path, positions });
+    }
+    return buildPreviewGlb({ kind: "parts", parts }, input.source);
   },
 };
 

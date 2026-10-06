@@ -1,5 +1,6 @@
 import { Prisma } from "@/generated/prisma/client";
 import { GitHubError } from "@/lib/github";
+import { STEP_PENDING_NOTE } from "@/lib/ingest/model";
 import { enqueue } from "@/lib/jobs/queue";
 import { importAnyOwner } from "@/lib/test-mode";
 import type { SaveMeta } from "@/lib/ingest/save";
@@ -291,6 +292,14 @@ export async function runPublishJob(
   });
   // Robotheca's facts and the guide in English, for the pinned commit.
   await enqueue(db, "robot.describe", { robotId: result.robotId });
+  // A robot with only STEP files: its 3D preview, converted on its own.
+  const model = await db.robotModel.findUnique({
+    where: { robotId: result.robotId },
+    select: { previewNote: true },
+  });
+  if (model?.previewNote === STEP_PENDING_NOTE) {
+    await enqueue(db, "robot.preview", { robotId: result.robotId });
+  }
 }
 
 /** A job the worker gave up on: the person waiting must not wait forever. */

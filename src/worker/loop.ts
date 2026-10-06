@@ -1,5 +1,9 @@
 import { type DescribeJobInput, runDescribeJob } from "@/lib/describe/job";
 import {
+  runStepPreviewJob,
+  type StepPreviewJobInput,
+} from "@/lib/ingest/step-job";
+import {
   abandonImportJob,
   type AnalyseJobInput,
   type PublishJobInput,
@@ -32,6 +36,12 @@ export async function runJob(deps: WorkerDeps, job: ClaimedJob) {
         const input = job.input as DescribeJobInput;
         const outcome = await runDescribeJob(deps, input);
         console.log(`Robot ${input.robotId}: ${outcome}`);
+        break;
+      }
+      case "robot.preview": {
+        const input = job.input as StepPreviewJobInput;
+        const outcome = await runStepPreviewJob(deps, input);
+        console.log(`Robot ${input.robotId} STEP preview: ${outcome}`);
         break;
       }
       default:

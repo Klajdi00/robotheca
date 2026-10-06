@@ -184,7 +184,7 @@ model Candidate {
 
 model ProcessingJob {
   id         String    @id @default(cuid())
-  /// "import.analyse" | "import.publish" | "robot.describe"
+  /// "import.analyse" | "import.publish" | "robot.describe" | "robot.preview"
   kind       String
   input      Json
   status     JobStatus @default(QUEUED)

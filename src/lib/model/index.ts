@@ -1,12 +1,17 @@
-// 3D models: URDF reading, mesh resolution, STL parsing and the stored glTF
+// 3D models: URDF reading, mesh resolution, STL parsing (STEP: ./step, in the
+// worker child only) and the stored glTF
 // preview (docs/ARCHITECTURE.md §4). Used at seed/import time, on the server.
 
 export {
+  isStepPath,
+  isStepPlan,
   MAX_CONVERT_BYTES,
   MAX_FILE_BYTES,
+  MAX_STEP_FILE_BYTES,
   type ModelFile,
   type ModelPlan,
   planPartsModel,
+  planStepModel,
   planUrdfModel,
   previewAllowed,
 } from "./plan";

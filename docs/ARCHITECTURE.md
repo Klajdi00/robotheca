@@ -245,6 +245,15 @@ Never clone or execute repository code. Fetch raw files via
   by Robotheca say so: "Linked by Robotheca, not by the creator."
 - Errors (bad URDF, missing meshes, no WebGL, failed download): a clear
   message and the link to the originals, never a crash.
+- **STEP-only robots (Phase 7, 2026-10-06):** with no URDF and no STL parts,
+  the CAD folder's STEP files make the plan (an assembly alone when its name
+  says so, otherwise up to 40 parts and 80 MB; 40 MB per file). Publishing
+  saves the plan with a "being converted" note and queues `robot.preview`
+  (`src/lib/ingest/step-job.ts`): a child task `model.step` converts them
+  with occt-import-js (OpenCascade, LGPL-2.1, docs/THIRD_PARTY.md) under
+  larger limits (10 min, 2 GB), at most 4 million triangles. Same license
+  rule as every preview. Browsers cannot read STEP, so without a preview
+  there is no 3D view (the files stay in the project files).
 - **Storage:** Postgres for the MVP. Move previews to object storage when
   they exceed 1 GB in total or 50 GB of downloads per month, whichever comes
   first. Ask before adding any paid service.

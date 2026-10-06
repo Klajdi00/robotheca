@@ -3,12 +3,14 @@ import type { CommercialUse } from "@/lib/licenses";
 import {
   buildPreviewGlb,
   CONVERTER_VERSION,
+  isStepPlan,
   MAX_CONVERT_BYTES,
   MAX_FILE_BYTES,
   type ModelPlan,
   parseStl,
   parseUrdf,
   planPartsModel,
+  planStepModel,
   planUrdfModel,
   previewAllowed,
   type Urdf,
@@ -60,12 +62,17 @@ export async function planModel(
       return { error: `URDF could not be read: ${(e as Error).message}` };
     }
   }
-  if (robot.files?.parts_3d) {
-    const plan = planPartsModel(robot.files.parts_3d, tree);
-    return plan ? { plan } : undefined;
-  }
-  return undefined;
+  const parts =
+    robot.files?.parts_3d && planPartsModel(robot.files.parts_3d, tree);
+  if (parts) return { plan: parts };
+  // Only CAD files: STEP, converted by the worker after publishing.
+  const steps = robot.files?.cad && planStepModel(robot.files.cad, tree);
+  return steps ? { plan: steps } : undefined;
 }
+
+/** The preview note while the worker converts the STEP files. */
+export const STEP_PENDING_NOTE =
+  "The 3D preview is being converted from the STEP files.";
 
 /** Why a robot gets no stored preview, or null when it may have one. */
 export function previewRefusal(
@@ -93,6 +100,11 @@ export async function buildModel(options: {
   const { plan } = model;
   const refusal = previewRefusal(options.commercialUse, options.previewOptOut);
   if (refusal) return { plan, preview: null, previewNote: refusal };
+  // STEP takes long and much memory: its own job after publishing
+  // (src/lib/describe/preview-job.ts), so it never holds a robot back.
+  if (isStepPlan(plan)) {
+    return { plan, preview: null, previewNote: STEP_PENDING_NOTE };
+  }
   if (plan.originalBytes > MAX_CONVERT_BYTES) {
     return {
       plan,
