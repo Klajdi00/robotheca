@@ -1,0 +1,140 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { fixtureReader } from "@/lib/github/fixtures";
+import type { WorkerDeps } from "@/lib/import/jobs";
+import { ROBOTHECA_USER } from "@/lib/import/robotheca-user";
+import { approveSuggestion, type Actor } from "@/lib/import/service";
+import { candidateLabels, importCandidates } from "@/lib/import/survey";
+import { fakeProvider } from "@/lib/llm/fake";
+import { createPrismaClient } from "@/lib/prisma-client";
+import { drainQueue } from "@/worker/loop";
+import { childRunner } from "@/worker/runner";
+import { TEST_DATABASE_URL } from "./setup";
+
+// Phase 7: importing a survey's projects, suggested by Robotheca. The
+// fixture repository dave/no-license has no license file: it is published
+// as "No license" (NONE), with the labels the survey gave it.
+
+const db = createPrismaClient(TEST_DATABASE_URL);
+const deps: WorkerDeps = {
+  db,
+  reader: fixtureReader(),
+  llm: fakeProvider(),
+  run: childRunner,
+};
+const REPO = "https://github.com/dave/no-license";
+const admin: Actor = { id: "test-survey-admin", githubId: "9999", admin: true };
+
+async function clean() {
+  await db.robot.deleteMany({ where: { sourceRepo: REPO } });
+  await db.candidate.deleteMany({ where: { url: REPO } });
+  await db.importJob.deleteMany({ where: { userId: ROBOTHECA_USER.id } });
+  await db.user.deleteMany({ where: { id: admin.id } });
+  await db.processingJob.deleteMany({});
+}
+
+beforeAll(async () => {
+  await clean();
+  await db.user.create({
+    data: {
+      id: admin.id,
+      name: "admin",
+      email: "survey-admin@example.com",
+      githubId: "9999",
+    },
+  });
+});
+afterAll(async () => {
+  await clean();
+  await db.$disconnect();
+});
+
+describe("labels from the survey", () => {
+  it("work in progress and competition robots", () => {
+    expect(
+      candidateLabels({
+        name: "SJTU RM2021 hero robot",
+        progress: "wip",
+        summary: "RoboMaster hero",
+        notes: null,
+      }),
+    ).toEqual(["work_in_progress", "competition"]);
+    expect(
+      candidateLabels({
+        name: "Desk arm",
+        progress: "finished",
+        summary: null,
+        notes: null,
+      }),
+    ).toEqual([]);
+  });
+});
+
+describe("importing survey candidates", { timeout: 60_000 }, () => {
+  it("only an admin starts imports", async () => {
+    expect(
+      await importCandidates(db, { ...admin, admin: false }, ["x"]),
+    ).toEqual({ error: "not_allowed" });
+  });
+
+  it("an unlicensed project goes to review as No license, then is published", async () => {
+    const candidate = await db.candidate.create({
+      data: {
+        survey: "test",
+        url: REPO,
+        platform: "github",
+        name: "No-license walker",
+        progress: "wip",
+      },
+    });
+    expect(await importCandidates(db, admin, [candidate.id])).toEqual({
+      queued: 1,
+      alreadyThere: 0,
+      invalid: 0,
+    });
+    await drainQueue(deps);
+
+    const job = await db.importJob.findFirstOrThrow({
+      where: { userId: ROBOTHECA_USER.id, repoUrl: REPO },
+    });
+    expect(job).toMatchObject({
+      status: "SUBMITTED",
+      kind: "SUGGESTION",
+      labels: ["work_in_progress"],
+    });
+    expect((job.prefill as { license: unknown }).license).toEqual({
+      hardware: "NONE",
+      software: "NONE",
+    });
+
+    expect(await approveSuggestion(deps, admin, job.id)).toEqual({ ok: true });
+    await drainQueue(deps);
+    const robot = await db.robot.findFirstOrThrow({
+      where: { sourceRepo: REPO },
+    });
+    expect(robot).toMatchObject({
+      hardwareLicense: "NONE",
+      softwareLicense: "NONE",
+      commercialUse: "UNKNOWN",
+      addedVia: "SUGGESTION",
+      suggestedById: ROBOTHECA_USER.id,
+      labels: ["work_in_progress"],
+    });
+    expect(
+      await db.candidate.findUniqueOrThrow({ where: { id: candidate.id } }),
+    ).toMatchObject({ status: "IMPORTED" });
+  });
+
+  it("does not import a repository twice", async () => {
+    await db.candidate.update({
+      where: { url: REPO },
+      data: { status: "NEW" },
+    });
+    const candidate = await db.candidate.findUniqueOrThrow({
+      where: { url: REPO },
+    });
+    expect(await importCandidates(db, admin, [candidate.id])).toMatchObject({
+      queued: 0,
+      alreadyThere: 1,
+    });
+  });
+});

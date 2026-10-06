@@ -147,6 +147,41 @@ enum JobStatus {
 /// Work for the worker process (docs/SECURITY.md §1.3): repository files are
 /// parsed and converted there, in child processes with time and memory
 /// limits, never in the web server.
+enum CandidateStatus {
+  NEW
+  /// An import was started (ImportJob).
+  QUEUED
+  /// Its robot is on Robotheca.
+  IMPORTED
+  /// Left out by the admin.
+  SKIPPED
+}
+
+/// A project found by a survey (docs/surveys/), to import (Phase 7). Loaded
+/// with `npm run survey:load`; imported from /admin/survey.
+model Candidate {
+  id          String          @id @default(cuid())
+  /// The survey it comes from, e.g. "china-2026-10-05".
+  survey      String
+  url         String          @unique
+  platform    String
+  name        String
+  category    String?
+  /// The license as the survey saw it (the import reads the files again).
+  license     String?
+  stars       Int?
+  /// "finished" | "wip" | "unclear", as the survey judged it.
+  progress    String?
+  summary     String?
+  notes       String?
+  status      CandidateStatus @default(NEW)
+  importJobId String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([survey, status])
+}
+
 model ProcessingJob {
   id         String    @id @default(cuid())
   /// "import.analyse" | "import.publish"
@@ -242,6 +277,9 @@ model Robot {
   /// admin (IMPORT_ANY_OWNER, local test accounts): never shown in
   /// production, and `npm run data:check` reports it. Never set back to false.
   localOnly             Boolean         @default(false)
+  /// Editorial labels, database only (Phase 7): "work_in_progress",
+  /// "competition". "No license" comes from the licenses (NONE).
+  labels                String[]        @default([])
   /// Where each license comes from: { hardware, software }, each
   /// { from: "file", path } | { from: "robot.yaml" } | { from: "creator" }.
   /// Null for seeds (licenses checked by hand, seed/README.md).
@@ -355,6 +393,8 @@ model ImportJob {
   /// Analysed with IMPORT_ANY_OWNER (or by a local test account): the robot
   /// it publishes is local-only (Robot.localOnly).
   localOnly     Boolean      @default(false)
+  /// Labels the robot gets when published (Robot.labels).
+  labels        String[]     @default([])
   /// The robot this import created, or the one it edits.
   robotId       String?
   robot         Robot?       @relation(fields: [robotId], references: [id], onDelete: SetNull)

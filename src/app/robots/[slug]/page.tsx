@@ -162,6 +162,10 @@ function Licenses({ data }: { data: RobotPageData }) {
     robot.commercialUseNote ?? (reason ? REASON_NOTE[reason] : undefined);
 
   const licenseValue = (expression: string) => {
+    // NONE: the repository has no license file (Phase 7 imports).
+    if (expression.toUpperCase() === "NONE") {
+      return <span className="font-semibold">No license</span>;
+    }
     const href = spdxUrl(expression);
     return href ? (
       <External
@@ -288,6 +292,18 @@ export default async function RobotPage({
     software?.framework &&
     (FRAMEWORKS[software.framework] ?? software.framework);
   const printable = robot.tools.some((t) => /3d printer/i.test(t));
+  // "Open source" only when both licenses let anyone reuse the work: not
+  // for no license, non-commercial or no-derivatives terms.
+  const licenses = classifyRobotLicenses({
+    hardware: robot.hardwareLicense,
+    software: robot.softwareLicense,
+  });
+  const openSource = [licenses.hardware, licenses.software].every(
+    (c) => c.reason === "allowed",
+  );
+  const noLicense = [robot.hardwareLicense, robot.softwareLicense].some(
+    (l) => l.toUpperCase() === "NONE",
+  );
   const rows: BomRow[] = robot.bomItems.map((i) => ({
     position: i.position,
     name: i.name,
@@ -402,9 +418,26 @@ export default async function RobotPage({
                 <li className="rounded-chip border border-border-strong px-2.5 py-1 text-text-2">
                   {CATEGORY_LABELS[robot.category]}
                 </li>
-                <li className="rounded-chip border border-border-strong px-2.5 py-1 text-text-2">
-                  Open source
-                </li>
+                {openSource && (
+                  <li className="rounded-chip border border-border-strong px-2.5 py-1 text-text-2">
+                    Open source
+                  </li>
+                )}
+                {noLicense && (
+                  <li className="rounded-chip bg-warning-bg px-2.5 py-1 font-semibold text-warning">
+                    No license: all rights reserved by the creator
+                  </li>
+                )}
+                {robot.labels.includes("work_in_progress") && (
+                  <li className="rounded-chip bg-warning-bg px-2.5 py-1 font-semibold text-warning">
+                    Work in progress
+                  </li>
+                )}
+                {robot.labels.includes("competition") && (
+                  <li className="rounded-chip border border-border-strong px-2.5 py-1 font-semibold text-text-2">
+                    Competition robot
+                  </li>
+                )}
                 {framework && (
                   <li className="rounded-chip border border-border-strong px-2.5 py-1 text-text-2">
                     {framework}

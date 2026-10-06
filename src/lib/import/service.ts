@@ -10,6 +10,7 @@ import type { AnalyseJobInput, ImportFailure, PublishJobInput } from "./jobs";
 import { importAnyOwner } from "@/lib/test-mode";
 import { publicRobots } from "@/lib/robots/visibility";
 import { importKindFor } from "./rights";
+import { isRobothecaJob } from "./robotheca-user";
 import { parseRepoInput, repoUrl } from "./url";
 
 // Everything the import pages do, with the checks each step needs. Every
@@ -40,6 +41,8 @@ export function importLimits() {
     analysesPerHour: limit("IMPORT_ANALYSES_PER_HOUR", 10),
     aiPerUserPerDay: limit("IMPORT_AI_PER_USER_PER_DAY", 30),
     aiPerDay: limit("IMPORT_AI_PER_DAY", 300),
+    // Robotheca's own imports from the surveys, within the owner's budget.
+    aiSurveyPerDay: limit("IMPORT_AI_SURVEY_PER_DAY", 20),
   };
 }
 
@@ -194,7 +197,7 @@ export type FinishError =
 export type FinishResult =
   { ok: true } | { ok: false; error: FinishError; problems?: string[] };
 
-function cardComplete(draft: Draft): boolean {
+export function cardComplete(draft: Draft): boolean {
   return !!(
     draft.name &&
     draft.summary &&
@@ -281,7 +284,11 @@ export async function approveSuggestion(
   const job = await loadJob(deps.db, actor, id);
   if (!job) return { ok: false, error: "not_found" };
   if (job.status !== "SUBMITTED") return { ok: false, error: "locked" };
-  if (suggestionBlockers(job.analysis).length > 0)
+  if (
+    suggestionBlockers(job.analysis, {
+      allowNoLicense: isRobothecaJob(job),
+    }).length > 0
+  )
     return { ok: false, error: "license_unclear" };
   return queuePublish(deps.db, job, {
     meta: { addedVia: "SUGGESTION", suggestedById: job.userId },

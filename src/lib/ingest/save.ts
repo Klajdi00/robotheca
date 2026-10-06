@@ -14,6 +14,8 @@ export interface SaveMeta {
   licenseSources?: Record<string, unknown> | null;
   /** Published in a local test with a stand-in owner (Robot.localOnly). */
   localOnly?: boolean;
+  /** Editorial labels (Robot.labels): "work_in_progress", "competition". */
+  labels?: string[];
 }
 
 /**
@@ -96,6 +98,7 @@ export async function saveRobot(
       }),
       // Once local-only, always: a later publish never clears it.
       ...(meta.localOnly && { localOnly: true }),
+      ...(meta.labels && { labels: meta.labels }),
     };
     const saved = await tx.robot.upsert({
       where: { slug: robot.slug },

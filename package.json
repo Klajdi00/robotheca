@@ -29,7 +29,8 @@
     "seed": "tsx scripts/seed.ts",
     "test:db": "vitest run --config vitest.db.config.mts",
     "preview:opt-out": "tsx scripts/preview-opt-out.ts",
-    "data:check": "tsx scripts/data-check.ts"
+    "data:check": "tsx scripts/data-check.ts",
+    "survey:load": "tsx scripts/survey-load.ts"
   },
   "dependencies": {
     "@gltf-transform/core": "4.5.1",

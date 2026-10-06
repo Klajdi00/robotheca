@@ -7,6 +7,7 @@ import {
   type FinishError,
   rejectSuggestion,
 } from "@/lib/import/service";
+import { importCandidates, skipCandidates } from "@/lib/import/survey";
 import { getUser } from "@/lib/session";
 
 // Admin review of suggestions. Each action checks the admin list again.
@@ -44,4 +45,66 @@ export async function rejectAction(
   );
   if (!result.ok) return { error: result.error };
   redirect("/admin/suggestions");
+}
+
+// Bulk actions (Phase 7): plain forms with one checkbox per row, so they
+// work without JavaScript. Each one checks the admin again.
+
+const selectedIds = (form: FormData) =>
+  form
+    .getAll("id")
+    .map(String)
+    .filter((id) => /^[a-z0-9]{10,40}$/i.test(id))
+    .slice(0, 200);
+
+export async function importCandidatesAction(form: FormData) {
+  const user = await getUser();
+  if (!user) redirect("/login?next=/admin/survey");
+  const result = await importCandidates(
+    importDeps().db,
+    actorOf(user),
+    selectedIds(form),
+  );
+  if ("error" in result) redirect("/admin/survey?error=not_allowed");
+  redirect(
+    `/admin/survey?queued=${result.queued}&already=${result.alreadyThere}`,
+  );
+}
+
+export async function skipCandidatesAction(form: FormData) {
+  const user = await getUser();
+  if (!user) redirect("/login?next=/admin/survey");
+  const result = await skipCandidates(
+    importDeps().db,
+    actorOf(user),
+    selectedIds(form),
+  );
+  if ("error" in result) redirect("/admin/survey?error=not_allowed");
+  redirect(`/admin/survey?skipped=${result.skipped}`);
+}
+
+export async function publishSelectedAction(form: FormData) {
+  const user = await getUser();
+  if (!user) redirect("/login?next=/admin/suggestions");
+  const deps = importDeps();
+  let published = 0;
+  let refused = 0;
+  for (const id of selectedIds(form)) {
+    const result = await approveSuggestion(deps, actorOf(user), id);
+    if (result.ok) published++;
+    else refused++;
+  }
+  redirect(`/admin/suggestions?publishing=${published}&refused=${refused}`);
+}
+
+export async function rejectSelectedAction(form: FormData) {
+  const user = await getUser();
+  if (!user) redirect("/login?next=/admin/suggestions");
+  const db = importDeps().db;
+  let rejected = 0;
+  for (const id of selectedIds(form)) {
+    const result = await rejectSuggestion(db, actorOf(user), id, "");
+    if (result.ok) rejected++;
+  }
+  redirect(`/admin/suggestions?rejected=${rejected}`);
 }

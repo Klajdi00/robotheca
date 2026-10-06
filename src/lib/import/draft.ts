@@ -159,14 +159,27 @@ export type SuggestionBlocker =
       files: string;
     };
 
-/** Why a suggestion cannot be submitted (its licenses must be clear from the files). */
-export function suggestionBlockers(analysis: Analysis): SuggestionBlocker[] {
+/** The repository has no license file at all (nothing else unclear). */
+export function hasNoLicense(analysis: Analysis): boolean {
+  const { problems } = analysis.licenses;
+  return problems.length === 1 && problems[0].code === "no_license_file";
+}
+
+/**
+ * Why a suggestion cannot be submitted (its licenses must be clear from the
+ * files). Robotheca's own suggestions (Phase 7) may have no license at all:
+ * they are published as "No license: all rights reserved" (NONE).
+ */
+export function suggestionBlockers(
+  analysis: Analysis,
+  options: { allowNoLicense?: boolean } = {},
+): SuggestionBlocker[] {
   const { licenses } = analysis;
   const blockers: SuggestionBlocker[] = [];
+  const noLicenseAllowed = options.allowNoLicense && hasNoLicense(analysis);
   if (
-    !licenses.hardware ||
-    !licenses.software ||
-    licenses.problems.length > 0
+    !noLicenseAllowed &&
+    (!licenses.hardware || !licenses.software || licenses.problems.length > 0)
   ) {
     blockers.push({ code: "license_unclear" });
   }

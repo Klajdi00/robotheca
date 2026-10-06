@@ -6,10 +6,17 @@ import { readerHandler } from "@/worker/handlers";
 import type { Runner } from "@/worker/runner";
 import { SandboxError } from "@/worker/sandbox";
 import type { Analysis } from "./analyse";
-import { buildDraft, type Draft } from "./draft";
+import {
+  buildDraft,
+  type Draft,
+  hasNoLicense,
+  suggestionBlockers,
+} from "./draft";
+import { isRobothecaJob } from "./robotheca-user";
 import { publishDraft } from "./publish";
 import { importKindFor } from "./rights";
 import {
+  cardComplete,
   type ImportDeps,
   importLimits,
   type JobNotes,
@@ -179,13 +186,26 @@ export async function runAnalyseJob(
       where: { createdAt: { gte: day }, llmUsage: { not: Prisma.AnyNull } },
     }),
   ]);
+  // Robotheca's own imports (surveys) have their own daily limit.
+  const robotheca = isRobothecaJob(job);
+  const perUser = robotheca ? limits.aiSurveyPerDay : limits.aiPerUserPerDay;
   const filled = await buildDraft({
     analysis,
     readmeText,
     kind,
     llm: deps.llm,
-    llmAllowed: mine < limits.aiPerUserPerDay && all < limits.aiPerDay,
+    llmAllowed: mine < perUser && all < limits.aiPerDay,
   });
+  if (robotheca && hasNoLicense(analysis)) {
+    // No license file: listed as "No license: all rights reserved".
+    filled.draft.license = { hardware: "NONE", software: "NONE" };
+  }
+  // Robotheca's suggestions go straight to the admin review list when
+  // complete; otherwise they wait on /admin/survey.
+  const submitted =
+    robotheca &&
+    cardComplete(filled.draft) &&
+    suggestionBlockers(analysis, { allowNoLicense: true }).length === 0;
 
   const notes: JobNotes = {
     from: filled.from,
@@ -198,7 +218,7 @@ export async function runAnalyseJob(
       ...found,
       repoUrl: canonicalUrl,
       kind,
-      status: "ANALYSED",
+      status: submitted ? "SUBMITTED" : "ANALYSED",
       prefill: filled.draft as unknown as Prisma.InputJsonValue,
       aiFields: filled.aiFields,
       ...(filled.usage && {
@@ -230,7 +250,11 @@ export async function runPublishJob(
     commitSha: job.commitSha,
     draft: (job.prefill ?? {}) as Draft,
     analysis: job.detectedFiles as unknown as Analysis,
-    meta: { ...input.meta, ...(job.localOnly && { localOnly: true }) },
+    meta: {
+      ...input.meta,
+      ...(job.localOnly && { localOnly: true }),
+      ...(job.labels.length > 0 && { labels: job.labels }),
+    },
     existingSlug: job.robot?.slug ?? null,
   });
   if (!result.ok) {
@@ -258,6 +282,10 @@ export async function runPublishJob(
         reviewedAt: new Date(),
       }),
     },
+  }); // A survey candidate behind this import is now on Robotheca.
+  await db.candidate.updateMany({
+    where: { importJobId: job.id },
+    data: { status: "IMPORTED" },
   });
 }
 
