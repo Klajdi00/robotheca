@@ -167,6 +167,36 @@ export default async function ExplorePage({
                     />
                     Commercial use allowed
                   </label>
+                  <label className={option}>
+                    <input
+                      type="checkbox"
+                      name="open"
+                      value="1"
+                      defaultChecked={query.open}
+                      className={checkbox}
+                    />
+                    Open-source license
+                  </label>
+                  <label className={option}>
+                    <input
+                      type="checkbox"
+                      name="english"
+                      value="1"
+                      defaultChecked={query.english}
+                      className={checkbox}
+                    />
+                    Guide in English
+                  </label>
+                  <label className={option}>
+                    <input
+                      type="checkbox"
+                      name="finished"
+                      value="1"
+                      defaultChecked={query.finished}
+                      className={checkbox}
+                    />
+                    Finished robots only
+                  </label>
                 </fieldset>
 
                 <div>

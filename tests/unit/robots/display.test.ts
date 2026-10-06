@@ -163,6 +163,10 @@ const robot = (
   costEur: null,
   image: null,
   createdAt: new Date("2026-10-04"),
+  labels: [],
+  noLicense: false,
+  openSource: true,
+  englishGuide: true,
   ...extra,
 });
 
@@ -186,6 +190,38 @@ describe("explore", () => {
 
   it("sorts by name by default", () => {
     expect(names({})).toEqual(["Koriobots", "LeKiwi", "reBot", "SO-101"]);
+  });
+
+  it("filters finished robots, English guides and open-source licenses", () => {
+    const survey = [
+      ...robots,
+      // Phase 7: a robot from the survey, not finished, guide in Chinese.
+      robot("Hero", {
+        category: "rover",
+        labels: ["work_in_progress", "competition"],
+        noLicense: true,
+        openSource: false,
+        englishGuide: false,
+      }),
+      robot("Dog", { englishGuide: null, openSource: false }),
+    ];
+    const names = (params: Record<string, string>) =>
+      exploreRobots(survey, parseExploreQuery(params)).map((r) => r.name);
+    expect(names({ finished: "1" })).toEqual([
+      "Dog",
+      "Koriobots",
+      "LeKiwi",
+      "reBot",
+      "SO-101",
+    ]);
+    // Not described yet: not known to read in English.
+    expect(names({ english: "1" })).toEqual([
+      "Koriobots",
+      "LeKiwi",
+      "reBot",
+      "SO-101",
+    ]);
+    expect(names({ open: "1", category: "rover" })).toEqual(["LeKiwi"]);
   });
 
   it("filters by category, level, URDF, commercial use and 3D printing", () => {

@@ -22,6 +22,14 @@ export interface RobotSummary {
   costEur: number | null;
   image: { src: string; alt: string } | null;
   createdAt: Date;
+  /** Editorial labels: "work_in_progress", "competition" (Phase 7). */
+  labels: string[];
+  /** Hardware or software license NONE: all rights reserved. */
+  noLicense: boolean;
+  /** Both licenses let anyone reuse the work. */
+  openSource: boolean;
+  /** Its guide reads in English (as written or translated); null: not known yet. */
+  englishGuide: boolean | null;
 }
 
 export const SORTS = {
@@ -39,6 +47,12 @@ export interface ExploreQuery {
   printable: boolean;
   commercial: boolean;
   urdf: boolean;
+  /** Hide robots marked "Work in progress". */
+  finished: boolean;
+  /** Only robots whose guide reads in English. */
+  english: boolean;
+  /** Only robots whose licenses let anyone reuse the work. */
+  open: boolean;
   /** Maximum budget in euros. */
   maxEur: number | null;
   /** With a budget: also show robots without a known cost, at the end. */
@@ -67,6 +81,9 @@ export function parseExploreQuery(params: Params): ExploreQuery {
     printable: first(params.printable) === "1",
     commercial: first(params.commercial) === "1",
     urdf: first(params.urdf) === "1",
+    finished: first(params.finished) === "1",
+    english: first(params.english) === "1",
+    open: first(params.open) === "1",
     maxEur:
       first(params.max) !== "" && Number.isFinite(max) && max > 0 ? max : null,
     includeUnpriced: first(params.unpriced) === "1",
@@ -82,6 +99,9 @@ export function isFiltered(query: ExploreQuery): boolean {
     query.printable ||
     query.commercial ||
     query.urdf ||
+    query.finished ||
+    query.english ||
+    query.open ||
     query.maxEur !== null
   );
 }
@@ -115,6 +135,9 @@ export function exploreRobots(
       (!query.printable || r.tools.some((t) => /3d printer/i.test(t))) &&
       (!query.commercial || r.commercialUse === "YES") &&
       (!query.urdf || r.hasUrdf) &&
+      (!query.finished || !r.labels.includes("work_in_progress")) &&
+      (!query.english || r.englishGuide === true) &&
+      (!query.open || r.openSource) &&
       // A budget hides robots whose cost is unknown or has no ECB rate,
       // unless they are asked for (they then come last).
       (query.maxEur === null ||
@@ -174,4 +197,9 @@ export const LEVEL_LABELS: Record<RobotDifficulty, string> = {
   beginner: "Beginner",
   intermediate: "Intermediate",
   advanced: "Advanced",
+};
+
+export const LABEL_NAMES: Record<string, string> = {
+  work_in_progress: "Work in progress",
+  competition: "Competition robot",
 };

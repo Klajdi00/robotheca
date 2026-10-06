@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { RobotSummary } from "@/lib/robots/explore";
-import { LEVEL_LABELS } from "@/lib/robots/explore";
+import { LABEL_NAMES, LEVEL_LABELS } from "@/lib/robots/explore";
 import { CategoryPill } from "./category-pill";
 import { Price } from "./price";
 import { NoPhoto, RobotImage } from "./robot-photo";
@@ -49,6 +49,25 @@ export function RobotCard({
         <p className="line-clamp-2 text-[13px] leading-snug text-muted-dark">
           {robot.summary}
         </p>
+        {(robot.labels.length > 0 || robot.noLicense) && (
+          <ul aria-label="Labels" className="flex flex-wrap gap-1.5">
+            {robot.labels
+              .filter((l) => LABEL_NAMES[l])
+              .map((l) => (
+                <li
+                  key={l}
+                  className="rounded-chip bg-band px-2 py-0.5 text-[12px] font-semibold text-text-dark"
+                >
+                  {LABEL_NAMES[l]}
+                </li>
+              ))}
+            {robot.noLicense && (
+              <li className="rounded-chip bg-band px-2 py-0.5 text-[12px] font-semibold text-text-dark">
+                No license
+              </li>
+            )}
+          </ul>
+        )}
         <div className="mt-auto flex flex-wrap items-baseline justify-between gap-x-2 pt-2 text-[13px]">
           <span className="text-muted-dark">
             {LEVEL_LABELS[robot.difficulty]}

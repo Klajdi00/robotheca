@@ -90,6 +90,21 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 /** Files kept for the project files browser (more are rare and huge). */
 export const MAX_TREE_FILES = 5000;
 
+/**
+ * The file list kept for the project files browser: in a very large
+ * repository, the files nearest the root (README, LICENSE, docs) first, then
+ * sorted by path.
+ */
+export function capTree(
+  entries: Array<[string, number]>,
+): Array<[string, number]> {
+  const depth = (p: string) => p.split("/").length;
+  return [...entries]
+    .sort(([a], [b]) => depth(a) - depth(b) || a.localeCompare(b))
+    .slice(0, MAX_TREE_FILES)
+    .sort(([a], [b]) => a.localeCompare(b));
+}
+
 function existsIn(tree: Map<string, number>, path: string) {
   const clean = path.replace(/^\.\//, "").replace(/\/$/, "");
   if (tree.has(clean)) return true;
@@ -186,9 +201,7 @@ export async function checkRobot(
   // A 3D model that cannot be read never blocks a robot: no viewer instead.
   check.model = await planModel(robot, github, sha, tree, source);
   check.executables = findExecutables(tree);
-  check.tree = [...tree]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .slice(0, MAX_TREE_FILES);
+  check.tree = capTree([...tree]);
 
   // part_links must point to a line of the parts list and to a link or mesh
   // of the 3D model.

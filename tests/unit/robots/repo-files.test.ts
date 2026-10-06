@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { capTree, MAX_TREE_FILES } from "@/lib/ingest/check";
 import {
   codeLanguage,
   fileKind,
@@ -107,5 +108,23 @@ describe("links into the browser", () => {
     expect(filesHref("so-101", "docs/a b.md")).toBe(
       "/robots/so-101/files/docs/a%20b.md",
     );
+  });
+});
+
+describe("the file list of a very large repository", () => {
+  it("keeps the files nearest the root, sorted by path", () => {
+    const deep = Array.from(
+      { length: MAX_TREE_FILES },
+      (_, i): [string, number] => [
+        `A/parts/p${String(i).padStart(5, "0")}.stl`,
+        1,
+      ],
+    );
+    const kept = capTree([...deep, ["README.md", 10], ["docs/guide.md", 5]]);
+    expect(kept).toHaveLength(MAX_TREE_FILES);
+    expect(kept.map(([p]) => p)).toContain("README.md");
+    expect(kept.map(([p]) => p)).toContain("docs/guide.md");
+    const paths = kept.map(([p]) => p);
+    expect(paths).toEqual([...paths].sort((a, b) => a.localeCompare(b)));
   });
 });

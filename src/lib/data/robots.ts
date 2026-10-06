@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import type { EurRates } from "@/lib/money/ecb";
 import { toEur } from "@/lib/money/ecb";
 import { getEurRates } from "@/lib/money/rates";
+import { classifyLicense } from "@/lib/licenses";
 import type { RobotYaml } from "@/lib/robot-yaml";
 import { displayedCost, type DisplayedCost } from "@/lib/robots/cost";
 import type { RobotSummary } from "@/lib/robots/explore";
@@ -82,7 +83,12 @@ export async function getRobotSummaries(): Promise<{
   const [rows, rates] = await Promise.all([
     db.robot.findMany({
       where: publicRobots(),
-      include: { bomItems: { select: costLine } },
+      // Not the file list: thousands of entries per robot.
+      omit: { repoTree: true, robotYaml: true },
+      include: {
+        bomItems: { select: costLine },
+        translations: { select: { path: true, commitSha: true } },
+      },
       orderBy: { name: "asc" },
     }),
     getEurRates(),
@@ -104,9 +110,44 @@ export async function getRobotSummaries(): Promise<{
       costEur: cost ? toEur(cost.amount, cost.currency, rates) : null,
       image: photo && { src: photo.src, alt: photo.alt },
       createdAt: r.createdAt,
+      labels: r.labels,
+      noLicense: [r.hardwareLicense, r.softwareLicense].some(
+        (l) => l.toUpperCase() === "NONE",
+      ),
+      openSource: [
+        classifyLicense(r.hardwareLicense),
+        classifyLicense(r.softwareLicense),
+      ].every((c) => c.reason === "allowed"),
+      englishGuide: englishGuide(r),
     };
   });
   return { robots, rates };
+}
+
+/**
+ * Whether a robot's guide (its root README, or an English one beside it)
+ * reads in English, as written or translated for the pinned commit; null
+ * until the worker has described the robot.
+ */
+function englishGuide(robot: {
+  about: unknown;
+  sourceRef: string;
+  hardwareLicense: string;
+  softwareLicense: string;
+  guidePermission: unknown;
+  translations: Array<{ path: string; commitSha: string }>;
+}): boolean | null {
+  const about = robot.about as StoredAbout | null;
+  if (!about?.documents) return null;
+  const main = about.documents.find((d) => !d.path.includes("/"));
+  if (!main) return false;
+  if (main.language === null) return true;
+  return (
+    guideReuseAllowed(robot) &&
+    robot.translations.some(
+      (t) => t.path === main.path && t.commitSha === robot.sourceRef,
+    )
+  );
 }
 
 /** Cached per request: the page and its metadata share one query. */
