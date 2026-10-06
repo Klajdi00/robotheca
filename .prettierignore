@@ -8,6 +8,9 @@ seed/
 # Test fixtures are exact copies of what a repository or an API returns
 tests/fixtures/
 
+# Third-party code kept as published (docs/THIRD_PARTY.md)
+public/vendor/
+
 # Generated
 package-lock.json
 src/generated/

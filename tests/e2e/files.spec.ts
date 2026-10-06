@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { pool } from "./support/session";
 
 // The project files browser (Phase 7): a robot's repository browsed on
 // Robotheca. Files come from GitHub in the browser; here GitHub's answers
@@ -122,4 +123,67 @@ test("a path that is not in the repository is a 404", async ({ request }) => {
   expect(
     (await request.get("/robots/so-101/files/no/such/file")).status(),
   ).toBe(404);
+});
+
+test.describe("KiCad files", () => {
+  // No seed robot has one: a path is added to koriobots' file list for this
+  // test, and GitHub's answer is faked. Desktop only (one shared row).
+  const PATH = "hardware/e2e-test.kicad_sch";
+  const SCHEMATIC = `(kicad_sch (version 20230121) (generator eeschema)
+  (uuid 9538e4ed-27e6-4c37-b989-9859dc0d49e8)
+  (paper "A4")
+  (lib_symbols)
+  (text "Robotheca test" (at 50 50 0)
+    (effects (font (size 2 2)))
+    (uuid 1f0b3a52-8a6a-4b8e-9d4e-2f1c6a0b9e11))
+  (sheet_instances (path "/" (page "1")))
+)
+`;
+
+  test.beforeEach(async ({}, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop", "one shared database row");
+    await pool.query(
+      `UPDATE "Robot" SET "repoTree" = "repoTree" || jsonb_build_array(jsonb_build_array($1::text, $2::int))
+       WHERE slug = 'koriobots' AND NOT "repoTree" @> jsonb_build_array(jsonb_build_array($1::text, $2::int))`,
+      [PATH, SCHEMATIC.length],
+    );
+  });
+  test.afterEach(async ({}, testInfo) => {
+    if (testInfo.project.name !== "desktop") return;
+    await pool.query(
+      `UPDATE "Robot" SET "repoTree" = (
+         SELECT jsonb_agg(e) FROM jsonb_array_elements("repoTree") e WHERE e->>0 <> $1)
+       WHERE slug = 'koriobots'`,
+      [PATH],
+    );
+  });
+
+  test("a schematic opens in the KiCad viewer, on demand", async ({ page }) => {
+    await fakeGitHub(page, { [PATH]: SCHEMATIC });
+    const scripts: string[] = [];
+    page.on("request", (r) => {
+      if (r.resourceType() === "script" || r.resourceType() === "stylesheet")
+        scripts.push(r.url());
+    });
+    await page.goto(`/robots/koriobots/files/${PATH}`);
+    const open = page.getByRole("button", { name: "View the schematic" });
+    await expect(open).toBeVisible({ timeout: 30_000 });
+    expect(scripts.some((u) => u.includes("kicanvas"))).toBe(false);
+
+    await open.click();
+    await expect(
+      page.getByRole("img", { name: /The schematic e2e-test\.kicad_sch/ }),
+    ).toBeVisible();
+    await expect(page.locator("kicanvas-embed canvas").first()).toBeVisible({
+      timeout: 30_000,
+    });
+    // Nothing from Google Fonts or other sites: only ours and GitHub.
+    expect(
+      scripts.filter(
+        (u) =>
+          !u.startsWith("http://localhost:3100/") &&
+          !u.startsWith("https://raw.githubusercontent.com/"),
+      ),
+    ).toEqual([]);
+  });
 });

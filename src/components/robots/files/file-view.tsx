@@ -15,6 +15,7 @@ import {
   MAX_TEXT_BYTES,
 } from "@/lib/robots/repo-files";
 import { DownloadButton } from "./download-button";
+import { KicadView, MAX_KICAD_BYTES } from "./kicad-view";
 import { RepoMarkdown } from "./markdown";
 
 // One file of a robot's repository, shown on Robotheca. Read from GitHub at
@@ -273,10 +274,19 @@ export function FileView(props: FileViewProps) {
     );
   }
 
+  if (kind === "kicad" && size <= MAX_KICAD_BYTES) {
+    return (
+      <div className="flex flex-col items-start gap-4">
+        <div className="flex flex-wrap items-center gap-2">{download}</div>
+        <KicadView url={url} path={path} />
+      </div>
+    );
+  }
+
   const why: Partial<Record<FileKind, string>> = {
     pdf: "PDF document.",
     step: "STEP CAD file: open it in FreeCAD, Fusion or any CAD program. The robot page shows its 3D model.",
-    kicad: "KiCad electronics file: open it in KiCad.",
+    kicad: "This KiCad file is too large to draw here: open it in KiCad.",
   };
   return (
     <div className="flex flex-col items-start gap-3">
