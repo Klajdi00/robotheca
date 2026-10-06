@@ -10,6 +10,7 @@ import { displayedCost, type DisplayedCost } from "@/lib/robots/cost";
 import type { RobotSummary } from "@/lib/robots/explore";
 import { fileUrl, rawUrl } from "@/lib/robots/links";
 import { isPhotoPath } from "@/lib/robots/photos";
+import type { TreeEntry } from "@/lib/robots/repo-files";
 import { publicRobots } from "@/lib/robots/visibility";
 import { viewerModel } from "@/lib/model/viewer";
 
@@ -105,6 +106,8 @@ export const getRobotPage = cache(async (slug: string) => {
   const [robot, rates] = await Promise.all([
     db.robot.findFirst({
       where: publicRobots({ slug }),
+      // The file list is for the project files browser (getRobotFiles).
+      omit: { repoTree: true },
       include: {
         bomItems: { orderBy: { position: "asc" } },
         buildSteps: { orderBy: { position: "asc" } },
@@ -159,3 +162,30 @@ export async function getRobotSlugs() {
     select: { slug: true, updatedAt: true },
   });
 }
+
+/** The project files browser: the file list at the pinned commit. */
+export const getRobotFiles = cache(async (slug: string) => {
+  await connection();
+  const robot = await db.robot.findFirst({
+    where: publicRobots({ slug }),
+    select: {
+      slug: true,
+      name: true,
+      sourceRepo: true,
+      sourceRef: true,
+      sourceOwner: true,
+      hardwareLicense: true,
+      softwareLicense: true,
+      repoTree: true,
+      executables: true,
+    },
+  });
+  if (!robot) return null;
+  return {
+    ...robot,
+    tree: (robot.repoTree as TreeEntry[] | null) ?? null,
+    executablePaths: new Set(
+      (robot.executables as { paths?: string[] } | null)?.paths ?? [],
+    ),
+  };
+});

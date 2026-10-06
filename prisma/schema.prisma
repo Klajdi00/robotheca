@@ -277,6 +277,9 @@ model Robot {
   /// admin (IMPORT_ANY_OWNER, local test accounts): never shown in
   /// production, and `npm run data:check` reports it. Never set back to false.
   localOnly             Boolean         @default(false)
+  /// Every file at the pinned commit, [path, size] (up to 5000), for the
+  /// project files browser. Null until the robot is checked again.
+  repoTree              Json?
   /// Editorial labels, database only (Phase 7): "work_in_progress",
   /// "competition". "No license" comes from the licenses (NONE).
   labels                String[]        @default([])

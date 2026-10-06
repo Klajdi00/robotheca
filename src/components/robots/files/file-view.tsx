@@ -1,0 +1,213 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { ModelPanel } from "@/components/robots/model-viewer/panel";
+import type { ViewerModel } from "@/lib/model/viewer";
+import {
+  codeLanguage,
+  type FileKind,
+  MAX_IMAGE_BYTES,
+  MAX_MESH_BYTES,
+  MAX_TEXT_BYTES,
+} from "@/lib/robots/repo-files";
+import { DownloadButton } from "./download-button";
+import { RepoMarkdown } from "./markdown";
+
+// One file of a robot's repository, shown on Robotheca. Read from GitHub at
+// the pinned commit in the visitor's browser; never stored, never run.
+
+export interface FileViewProps {
+  path: string;
+  size: number;
+  kind: FileKind;
+  /** https://raw.githubusercontent.com/owner/repo/sha */
+  rawBase: string;
+  filesBase: string;
+  repo: { sourceRepo: string; sourceRef: string };
+  license: string;
+}
+
+const encodePath = (p: string) =>
+  p.split("/").map(encodeURIComponent).join("/");
+
+/** UTF-8, else GB 18030 (many Chinese projects save their code that way). */
+function decode(bytes: ArrayBuffer): string {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    try {
+      return new TextDecoder("gb18030").decode(bytes);
+    } catch {
+      return new TextDecoder("utf-8").decode(bytes);
+    }
+  }
+}
+
+function useText(url: string, enabled: boolean) {
+  const [state, setState] = useState<
+    { status: "loading" } | { status: "ok"; text: string } | { status: "error" }
+  >({ status: "loading" });
+  useEffect(() => {
+    if (!enabled) return;
+    const abort = new AbortController();
+    fetch(url, { signal: abort.signal })
+      .then((r) => {
+        if (!r.ok) throw new Error(String(r.status));
+        return r.arrayBuffer();
+      })
+      .then((bytes) => setState({ status: "ok", text: decode(bytes) }))
+      .catch((e: unknown) => {
+        if ((e as Error).name !== "AbortError") setState({ status: "error" });
+      });
+    return () => abort.abort();
+  }, [url, enabled]);
+  return state;
+}
+
+function CodeView({ text, path }: { text: string; path: string }) {
+  const [html, setHtml] = useState<string | null>(null);
+  useEffect(() => {
+    if (text.length > 300_000) return; // plain text: highlighting would be slow
+    let cancelled = false;
+    import("highlight.js/lib/common").then(({ default: hljs }) => {
+      if (cancelled) return;
+      const language = codeLanguage(path);
+      // Highlight.js escapes the text: its output is safe to insert.
+      const result =
+        language && hljs.getLanguage(language)
+          ? hljs.highlight(text, { language, ignoreIllegals: true })
+          : hljs.highlightAuto(text);
+      setHtml(result.value);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [text, path]);
+  const lines = text.split("\n").length;
+  return (
+    <div className="overflow-auto rounded-card border border-border bg-panel">
+      <pre className="flex min-w-max p-0 font-mono text-[13px] leading-[1.6]">
+        <code
+          aria-hidden="true"
+          className="sticky left-0 border-r border-border bg-panel px-3 py-3 text-right text-muted select-none"
+        >
+          {Array.from({ length: lines }, (_, i) => `${i + 1}\n`).join("")}
+        </code>
+        {html !== null ? (
+          <code
+            className="hljs px-4 py-3"
+            dangerouslySetInnerHTML={{ __html: html }}
+          />
+        ) : (
+          <code className="px-4 py-3">{text}</code>
+        )}
+      </pre>
+    </div>
+  );
+}
+
+const Notice = ({ children }: { children: React.ReactNode }) => (
+  <p className="rounded-card border border-dashed border-border-strong p-5 text-[15px] text-text-2">
+    {children}
+  </p>
+);
+
+export function FileView(props: FileViewProps) {
+  const { path, size, kind, rawBase, filesBase } = props;
+  const url = `${rawBase}/${encodePath(path)}`;
+  const name = path.split("/").pop() ?? path;
+  const textual =
+    (kind === "markdown" || kind === "code") && size <= MAX_TEXT_BYTES;
+  const text = useText(url, textual);
+
+  const download = <DownloadButton url={url} name={name} />;
+
+  if (textual) {
+    if (text.status === "loading")
+      return (
+        <p role="status" className="text-[15px] text-text-2">
+          Loading {name}…
+        </p>
+      );
+    if (text.status === "error")
+      return (
+        <div className="flex flex-col items-start gap-3">
+          <Notice>This file could not be read from GitHub.</Notice>
+          {download}
+        </div>
+      );
+    return (
+      <div className="flex flex-col gap-4">
+        <div>{download}</div>
+        {kind === "markdown" ? (
+          <RepoMarkdown
+            text={text.text}
+            context={{ path, rawBase, filesBase }}
+          />
+        ) : (
+          <CodeView text={text.text} path={path} />
+        )}
+      </div>
+    );
+  }
+
+  if (kind === "image" && size <= MAX_IMAGE_BYTES) {
+    return (
+      <div className="flex flex-col items-start gap-4">
+        {download}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={url}
+          alt={name}
+          className="max-h-[70vh] max-w-full rounded-card border border-border bg-panel"
+        />
+      </div>
+    );
+  }
+
+  if (kind === "mesh" && /\.stl$/i.test(path) && size <= MAX_MESH_BYTES) {
+    const model: ViewerModel = {
+      kind: "PARTS",
+      mode: "originals",
+      previewUrl: null,
+      previewBytes: null,
+      files: [{ path, size }],
+      urdfPath: null,
+      originalBytes: size,
+      originalsPath: path.split("/").slice(0, -1).join("/"),
+      missing: [],
+      repo: props.repo,
+      license: props.license,
+      partBom: {},
+      hasPartLinks: false,
+    };
+    return (
+      <div className="flex flex-col items-start gap-4">
+        {download}
+        <div className="w-full">
+          <ModelPanel model={model} robotName={name} hasPhoto={false}>
+            <Notice>Open the 3D view to turn this part around.</Notice>
+          </ModelPanel>
+        </div>
+      </div>
+    );
+  }
+
+  const why: Partial<Record<FileKind, string>> = {
+    pdf: "PDF document.",
+    step: "STEP CAD file: open it in FreeCAD, Fusion or any CAD program. The robot page shows its 3D model.",
+    kicad: "KiCad electronics file: open it in KiCad.",
+  };
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Notice>
+        {why[kind] ??
+          (textual || kind === "markdown" || kind === "code"
+            ? "This file is too large to show here."
+            : "This file cannot be shown here.")}{" "}
+        You can download it.
+      </Notice>
+      {download}
+    </div>
+  );
+}

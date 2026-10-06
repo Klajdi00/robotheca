@@ -9,6 +9,7 @@ import { NoPhoto, RobotImage } from "@/components/robots/robot-photo";
 import { getRobotPage, type RobotPageData } from "@/lib/data/robots";
 import { formatMoney } from "@/lib/money/format";
 import { classifyRobotLicenses, type LicenseReason } from "@/lib/licenses";
+import { filesHref } from "@/lib/robots/repo-files";
 import type { ExternalLinkType } from "@/lib/robot-yaml";
 import {
   CATEGORY_LABELS,
@@ -351,7 +352,7 @@ export default async function RobotPage({
     { id: "bom", label: "Bill of materials" },
     { id: "guide", label: "Build guide" },
     { id: "software", label: "Software" },
-    { id: "files", label: "Files" },
+    { id: "files", label: "Project files" },
     { id: "community", label: "Community" },
   ];
 
@@ -945,28 +946,29 @@ export default async function RobotPage({
                   id="files-title"
                   className="mb-1 text-[19px] font-extrabold"
                 >
-                  Quick links
+                  Project files
                 </h2>
                 <p className="mb-2 text-[13px] text-muted">
-                  On GitHub, at the pinned commit.
+                  Every file of the project: code, CAD, electronics, guides, at
+                  commit {robot.sourceRef.slice(0, 7)}.
                 </p>
                 <ul className="flex flex-col">
                   <li>
-                    <External
-                      href={treeUrl(robot)}
-                      className={`flex min-h-11 items-center ${linkStyle}`}
+                    <Link
+                      href={filesHref(robot.slug)}
+                      className={`flex min-h-11 items-center font-semibold ${linkStyle}`}
                     >
-                      Repository
-                    </External>
+                      Browse all files
+                    </Link>
                   </li>
                   {quickLinks.map((l) => (
                     <li key={l.label}>
-                      <External
-                        href={fileUrl(robot, l.path)}
+                      <Link
+                        href={filesHref(robot.slug, l.path)}
                         className={`flex min-h-11 items-center ${linkStyle}`}
                       >
                         {l.label}
-                      </External>
+                      </Link>
                     </li>
                   ))}
                   <li>

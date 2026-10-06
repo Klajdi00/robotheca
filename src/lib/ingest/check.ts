@@ -79,9 +79,16 @@ export interface RobotCheck {
   model?: PlannedModel;
   /** Programs, scripts and firmware in the repository (warning on the page). */
   executables?: ExecutableFiles | null;
+  /**
+   * Every file at the pinned commit, [path, size], for the project files
+   * browser (Robot.repoTree). Up to MAX_TREE_FILES.
+   */
+  tree?: Array<[string, number]>;
 }
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+/** Files kept for the project files browser (more are rare and huge). */
+export const MAX_TREE_FILES = 5000;
 
 function existsIn(tree: Map<string, number>, path: string) {
   const clean = path.replace(/^\.\//, "").replace(/\/$/, "");
@@ -179,6 +186,9 @@ export async function checkRobot(
   // A 3D model that cannot be read never blocks a robot: no viewer instead.
   check.model = await planModel(robot, github, sha, tree, source);
   check.executables = findExecutables(tree);
+  check.tree = [...tree]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .slice(0, MAX_TREE_FILES);
 
   // part_links must point to a line of the parts list and to a link or mesh
   // of the 3D model.

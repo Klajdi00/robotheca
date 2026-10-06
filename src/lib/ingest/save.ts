@@ -84,6 +84,9 @@ export async function saveRobot(
       executables: json(
         (check.executables ?? null) as Prisma.InputJsonValue | null,
       ),
+      ...(check.tree && {
+        repoTree: check.tree as unknown as Prisma.InputJsonValue,
+      }),
       externalLinks: json(robot.externalLinks),
       // Only what the caller sets: a reseed keeps a claimed robot's owner.
       ...(meta.ownerId !== undefined && { ownerId: meta.ownerId }),
