@@ -24,7 +24,7 @@ function errorMessage(code: string): string {
     return "This account is already linked to another Robotheca account.";
   }
   if (code === "INVALID_TOKEN") {
-    return "This sign-in link has expired or was already used. Ask for a new one below.";
+    return "This sign-in link has expired or was already used.";
   }
   if (code === "invalid_email") {
     return "Please enter a valid email address.";
@@ -38,8 +38,39 @@ function errorMessage(code: string): string {
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const params = await searchParams;
   const next = safeNext(params.next);
-  if (await getUser()) redirect(next);
   const error = [params.error].flat().find((e) => typeof e === "string");
+  const user = await getUser();
+  // Signed in already: go on, unless a sign-in just failed. A rejected link
+  // must say so, not drop the person back into the session they had.
+  if (user && error === undefined) redirect(next);
+  if (user) {
+    return (
+      <div className="flex-1 bg-bg text-text">
+        <Container className="py-16 sm:py-20">
+          <div className="flex max-w-[60ch] flex-col items-start gap-5">
+            <h1 className="text-[clamp(32px,3.4vw,42px)] leading-tight font-extrabold">
+              Sign-in did not change
+            </h1>
+            <p
+              role="alert"
+              className="rounded-card bg-warning-bg px-4 py-3 text-[15px] text-warning"
+            >
+              {errorMessage(error!)}
+            </p>
+            <p className="text-[17px] leading-relaxed text-text-2">
+              You are still signed in as {user.email}.
+            </p>
+            <Link
+              href={next}
+              className="inline-flex h-11 items-center rounded-button bg-accent px-5 font-bold text-white hover:brightness-110"
+            >
+              Continue
+            </Link>
+          </div>
+        </Container>
+      </div>
+    );
+  }
   const google = googleEnabled();
   const email = emailSignInEnabled();
 
