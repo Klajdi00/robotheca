@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RobothecaBot</title>
+    <meta
+      name="description"
+      content="What RobothecaBot reads, how often, and how to reach us. RobothecaBot 是什么、读取什么、频率如何，以及如何联系我们。"
+    />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main>
+      <p class="brand"><a href="/">Robotheca</a></p>
+      <h1>RobothecaBot</h1>
+      <p class="lead">
+        RobothecaBot is the program that lists open-source robot projects on
+        Robotheca, an open-source library of physical robots. It identifies
+        itself as
+        <code>RobothecaBot/1.0 (+https://robotheca.org/bot)</code>.
+      </p>
+      <p class="status">
+        RobothecaBot is not running yet. It will only read a platform once that
+        platform allows it.
+      </p>
+
+      <h2>What it does</h2>
+      <ul>
+        <li>
+          It reads public projects only: their page (name, creator, description,
+          license, file list, last update) and, where the platform allows it, a
+          few small files needed to check the robot (license, parts list, robot
+          description). It never signs in and never reads private projects.
+        </li>
+        <li>
+          It never copies or re-hosts project files. Every download on Robotheca
+          links back to the original project.
+        </li>
+        <li>
+          It goes slowly: one request per second at most (one every 10 seconds
+          on platforms that ask for it), and each project at most once a week.
+        </li>
+        <li>
+          It respects each project's license and credits the creator and the
+          platform on every page.
+        </li>
+      </ul>
+
+      <h2>Contact, or remove a project</h2>
+      <p>
+        Write to
+        <a href="mailto:contact@robotheca.org">contact@robotheca.org</a>. If you
+        are a creator or a platform and want a project removed or the bot to
+        stop, we do it quickly.
+      </p>
+
+      <hr />
+
+      <section lang="zh-Hans">
+        <h2>RobothecaBot（简体中文）</h2>
+        <p>
+          RobothecaBot 是
+          Robotheca（一个开源实体机器人资料库）用来收录开源机器人项目的程序。它的
+          User-Agent 是
+          <code>RobothecaBot/1.0 (+https://robotheca.org/bot)</code>。
+        </p>
+        <p class="status">
+          RobothecaBot
+          目前尚未运行。只有在相关平台同意之后，它才会读取该平台的内容。
+        </p>
+        <ul>
+          <li>
+            只读取公开项目：项目页面（名称、作者、简介、许可协议、文件列表、更新时间），以及在平台允许的情况下，核对机器人所需的少量小文件（许可协议、零件清单、机器人描述文件）。从不登录，也从不读取私有项目。
+          </li>
+          <li>
+            绝不复制或转存项目文件。Robotheca 上的所有下载都链接回原项目。
+          </li>
+          <li>
+            访问频率很低：最多每秒一次请求（在有要求的平台上最多每 10
+            秒一次），每个项目最多每周复查一次。
+          </li>
+          <li>遵守每个项目的许可协议，并在每个页面上注明创作者和平台。</li>
+        </ul>
+        <p>
+          联系我们，或要求删除某个项目：
+          <a href="mailto:contact@robotheca.org">contact@robotheca.org</a>。
+          如果创作者或平台提出要求，我们会尽快删除相关项目或停止访问。
+        </p>
+      </section>
+    </main>
+  </body>
+</html>
