@@ -85,6 +85,8 @@ export function RepoMarkdown({
             }
             const fromGitHub = githubImage(source);
             if (fromGitHub) return <GitHubImg src={fromGitHub} alt={alt} />;
+            // Star counts and other badges say nothing about the robot.
+            if (isBadge(source, alt)) return null;
             return source ? (
               <a
                 href={source}
@@ -116,6 +118,20 @@ function MdHeading({
 }) {
   const Tag = `h${Math.min(level + offset, 6)}` as "h1";
   return <Tag className={`md-h${level}`}>{children}</Tag>;
+}
+
+const BADGE_HOSTS =
+  /(^|\.)(shields\.io|badgen\.net|badge\.fury\.io|hits\.dwyl\.com|komarev\.com|visitor-badge\.[a-z.]+|starchart\.cc|api\.star-history\.com|github-readme-stats[a-z0-9-]*\.vercel\.app)$/i;
+
+/** A badge (stars, license, views…) from a badge service. */
+export function isBadge(url: string, alt: string): boolean {
+  let host = "";
+  try {
+    host = new URL(url).hostname;
+  } catch {
+    return false;
+  }
+  return BADGE_HOSTS.test(host) || /\bbadge\b/i.test(alt);
 }
 
 /**

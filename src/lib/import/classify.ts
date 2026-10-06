@@ -49,8 +49,8 @@ const SKIP =
 const SIMULATION =
   /(^|\/)(sim|sims|simulation|simulations|mujoco|mjcf|gazebo|isaac[\w-]*|maniskill|[\w-]*descriptions?)\//i;
 
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-const MIN_IMAGE_BYTES = 20 * 1024;
+export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+export const MIN_IMAGE_BYTES = 20 * 1024;
 
 const dirOf = (path: string) => path.split("/").slice(0, -1).join("/");
 const depth = (path: string) => (path ? path.split("/").length : 0);

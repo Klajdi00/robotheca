@@ -14,6 +14,7 @@ import {
   findExecutables,
 } from "@/lib/robots/executables";
 import { type Classified, classifyTree, type Folder } from "./classify";
+import { readmeImages } from "./readme-images";
 import {
   assignLicenses,
   type FoundLicenses,
@@ -231,7 +232,18 @@ export async function analyseRepo(
     }
   }
 
-  const { urdfs: _urdfs, ...found } = classified;
+  // The pictures the README shows make the best photos.
+  const { urdfs: _urdfs, ...classifiedRest } = classified;
+  const shown = classified.readme
+    ? readmeImages(readmeText, classified.readme, tree, { owner, name })
+    : [];
+  const found = {
+    ...classifiedRest,
+    images: [
+      ...shown,
+      ...classified.images.filter((p) => !shown.includes(p)),
+    ].slice(0, 8),
+  };
   return {
     analysis: {
       repo: {
