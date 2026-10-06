@@ -3,9 +3,15 @@
 Phase 6: sign-in links ("magic links") are sent by Brevo, while the OVHcloud
 Zimbra mailbox (contact@robotheca.org) keeps receiving and sending normal
 mail on the same domain. This is the plan for the DNS zone at OVHcloud.
-**Status (2026-10-05):** Brevo account created, sender
-no-reply@robotheca.org verified, tracking turned off. The records below are
-to be added in the OVHcloud zone; then Brevo authenticates the domain.
+**Status (2026-10-06): working.** The four Brevo records are live (checked
+in Google and Cloudflare public DNS, DNSSEC valid; both DKIM records lead to
+Brevo's 2048-bit keys), Brevo shows robotheca.org authenticated, sender
+no-reply@robotheca.org verified, tracking off, and OVHcloud's DKIM for
+Zimbra is turned on. A real sign-in email arrived (From no-reply@, Reply-To
+contact@, TLS, link not rewritten) and signed the owner in.
+
+**Next:** around 2026-10-20, read the DMARC reports in Brevo; if Zimbra and
+Brevo both pass, change `_dmarc` to `p=quarantine`, later `p=reject`.
 
 ## What the zone has today (checked 2026-10-05, public DNS)
 
