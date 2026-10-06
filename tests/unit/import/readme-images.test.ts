@@ -45,6 +45,17 @@ describe("badges", () => {
     ["https://img.shields.io/github/stars/a/b", "Stars", true],
     ["http://hits.dwyl.com/a/b.svg", "Hits", true],
     ["https://example.com/x.png", "License Badge", true],
+    // Seen in the trial: an Actions badge and a star chart.
+    [
+      "https://github.com/espressif/esp-drone/actions/workflows/build_project.yml/badge.svg",
+      "Build project",
+      true,
+    ],
+    [
+      "https://raw.githubusercontent.com/a/b/star-history/star-history.svg",
+      "Star History Chart",
+      true,
+    ],
     ["https://example.com/robot.jpg", "The robot", false],
     ["docs/badge.png", "a", false],
   ])("%s", (url, alt, badge) => {

@@ -129,13 +129,18 @@ const BADGE_HOSTS =
 
 /** A badge (stars, license, views…) from a badge service. */
 export function isBadge(url: string, alt: string): boolean {
-  let host = "";
+  let parsed: URL;
   try {
-    host = new URL(url).hostname;
+    parsed = new URL(url);
   } catch {
     return false;
   }
-  return BADGE_HOSTS.test(host) || /\bbadge\b/i.test(alt);
+  return (
+    BADGE_HOSTS.test(parsed.hostname) ||
+    // GitHub Actions status ("…/workflows/build.yml/badge.svg").
+    /\/badge\.svg$/i.test(parsed.pathname) ||
+    /\bbadge\b|\bstar[- ]?history\b/i.test(alt)
+  );
 }
 
 /**
