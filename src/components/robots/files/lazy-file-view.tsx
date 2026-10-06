@@ -8,17 +8,14 @@ import type { FileViewProps } from "./file-view";
 // (Markdown, highlighting) and the file itself load only as the visitor
 // scrolls toward it, so the top of the page stays fast.
 
-const FileView = dynamic(
-  () => import("./file-view").then((m) => m.FileView),
-  {
-    ssr: false,
-    loading: () => (
-      <p role="status" className="text-[15px] text-text-2">
-        Loading…
-      </p>
-    ),
-  },
-);
+const FileView = dynamic(() => import("./file-view").then((m) => m.FileView), {
+  ssr: false,
+  loading: () => (
+    <p role="status" className="text-[15px] text-text-2">
+      Loading…
+    </p>
+  ),
+});
 
 export function LazyFileView(props: FileViewProps) {
   const box = useRef<HTMLDivElement>(null);
