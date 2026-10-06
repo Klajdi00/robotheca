@@ -5,7 +5,11 @@ import { mistralProvider } from "@/lib/llm/mistral";
 // Plain text from Mistral (translations, Phase 7): same endpoint as the
 // structured extraction, without a JSON schema.
 
-function provider(answer: () => Response, sent: unknown[] = []) {
+function provider(
+  answer: () => Response,
+  sent: unknown[] = [],
+  waits: number[] = [],
+) {
   return mistralProvider({
     apiKey: "test-key",
     model: "mistral-small-2603",
@@ -13,6 +17,9 @@ function provider(answer: () => Response, sent: unknown[] = []) {
       sent.push(JSON.parse(String(init.body)));
       return answer();
     }) as unknown as typeof fetch,
+    sleep: async (ms) => {
+      waits.push(ms);
+    },
   });
 }
 
@@ -65,13 +72,34 @@ describe("mistral complete()", () => {
     ).rejects.toMatchObject({ code: "invalid_output" });
   });
 
-  it("reports the rate limit", async () => {
+  it("waits and tries again after a rate limit", async () => {
+    const answers = [
+      new Response("slow down", {
+        status: 429,
+        headers: { "Retry-After": "3" },
+      }),
+      new Response("slow down", { status: 429 }),
+      reply("# Assembly"),
+    ];
+    const waits: number[] = [];
+    const result = await provider(() => answers.shift()!, [], waits).complete(
+      request,
+    );
+    expect(result.text).toBe("# Assembly");
+    // As Mistral asked, then 2 s × 2.
+    expect(waits).toEqual([3000, 4000]);
+  });
+
+  it("reports the rate limit when it lasts", async () => {
+    const sent: unknown[] = [];
     const error = await provider(
       () => new Response("slow down", { status: 429 }),
+      sent,
     )
       .complete(request)
       .catch((e: unknown) => e);
     expect(error).toBeInstanceOf(LlmError);
     expect(error).toMatchObject({ code: "rate_limited" });
+    expect(sent).toHaveLength(5);
   });
 });

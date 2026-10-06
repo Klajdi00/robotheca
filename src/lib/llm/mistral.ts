@@ -15,18 +15,39 @@ const ENDPOINT = "https://api.mistral.ai/v1/chat/completions";
 const TIMEOUT_MS = 60_000;
 /** Translations of long guides take longer. */
 const COMPLETE_TIMEOUT_MS = 180_000;
+/** Retries after a rate limit (Mistral answers 429 to bursts). */
+const RATE_LIMIT_RETRIES = 4;
+
+function wait(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) return reject(signal.reason);
+    const timer = setTimeout(resolve, ms);
+    signal?.addEventListener(
+      "abort",
+      () => {
+        clearTimeout(timer);
+        reject(signal.reason);
+      },
+      { once: true },
+    );
+  });
+}
 
 export function mistralProvider(options: {
   apiKey: string;
   model: string;
   fetch?: typeof fetch;
+  /** Waiting between retries (tests skip it). */
+  sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
 }): LlmProvider {
   const doFetch = options.fetch ?? fetch;
+  const sleep = options.sleep ?? wait;
 
   async function chat(
     payload: Record<string, unknown>,
     request: { signal?: AbortSignal },
     timeoutMs: number,
+    attempt = 0,
   ): Promise<{ content: string; usage: LlmUsage }> {
     const timeout = AbortSignal.timeout(timeoutMs);
     const signal = request.signal
@@ -54,6 +75,17 @@ export function mistralProvider(options: {
         : new LlmError("failed", "Could not reach Mistral");
     }
     if (response.status === 429) {
+      // Wait as Mistral asks (Retry-After), else 2, 4, 8… seconds; give up
+      // after RATE_LIMIT_RETRIES (the job then fails and can run again).
+      if (attempt < RATE_LIMIT_RETRIES) {
+        const asked = Number(response.headers.get("Retry-After"));
+        const wait =
+          Number.isFinite(asked) && asked > 0
+            ? Math.min(asked * 1000, 60_000)
+            : 2000 * 2 ** attempt;
+        await sleep(wait, request.signal);
+        return chat(payload, request, timeoutMs, attempt + 1);
+      }
       throw new LlmError("rate_limited", "Mistral rate limit reached");
     }
     if (!response.ok) {
