@@ -313,6 +313,27 @@ model Robot {
   @@index([ownerId])
 }
 
+/// Every paid LLM call (Phase 7): what Robotheca's survey batch spends
+/// against its budget (BATCH_BUDGET_USD) and what public imports spend.
+/// No relations: the record stays when a robot or an import goes.
+model LlmSpend {
+  id           String   @id @default(cuid())
+  /// "batch" (Robotheca's survey imports and their robots) | "public"
+  scope        String
+  /// "import.prefill" | "robot.facts" | "robot.translation"
+  kind         String
+  robotId      String?
+  importJobId  String?
+  model        String
+  inputTokens  Int
+  outputTokens Int
+  /// At src/lib/llm/prices.ts when the call was made.
+  usd          Float
+  createdAt    DateTime @default(now())
+
+  @@index([scope, createdAt])
+}
+
 /// A guide file of a robot translated into English by Robotheca (Phase 7),
 /// stored only where the license allows reuse or the creator allowed it.
 model Translation {
@@ -324,9 +345,12 @@ model Translation {
   commitSha    String
   /// The original's language: "zh", "ja" or "ko".
   fromLanguage String
-  /// The English Markdown.
+  /// The English Markdown (the sections joined).
   text         String
-  /// Pieces left in the original language (failed the checks).
+  /// The sections as shown, one per heading: [{ text, translated, problem? }]
+  /// (src/lib/describe/translate.ts). Null for translations made before.
+  sections     Json?
+  /// Sections left in the original language (every answer refused).
   untranslated Int      @default(0)
   /// { provider, model, inputTokens, outputTokens }
   usage        Json

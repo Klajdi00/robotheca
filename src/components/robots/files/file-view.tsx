@@ -6,6 +6,7 @@ import {
   languageName,
   TranslationNote,
 } from "@/components/robots/translation-note";
+import type { TranslatedSection } from "@/lib/describe/translate";
 import type { ViewerModel } from "@/lib/model/viewer";
 import {
   codeLanguage,
@@ -15,10 +16,12 @@ import {
   MAX_TEXT_BYTES,
 } from "@/lib/robots/repo-files";
 import { fetchRepoBytes } from "@/lib/github/lfs";
+import type { TranslationCredit } from "@/lib/robots/translation-credit";
 import { DownloadButton } from "./download-button";
 import { GitHubImg } from "./github-img";
 import { KicadView, MAX_KICAD_BYTES } from "./kicad-view";
 import { RepoMarkdown } from "./markdown";
+import { TranslatedDocument } from "./translated-document";
 
 // One file of a robot's repository, shown on Robotheca. Read from GitHub at
 // the pinned commit in the visitor's browser; never stored, never run.
@@ -40,7 +43,8 @@ export interface FileViewProps {
   translation?: {
     fromLanguage: string;
     text: string;
-    untranslated: number;
+    sections: TranslatedSection[] | null;
+    credit: TranslationCredit;
   } | null;
 }
 
@@ -175,12 +179,14 @@ export function FileView(props: FileViewProps) {
           <>
             <TranslationNote
               fromLanguage={translation.fromLanguage}
-              untranslated={translation.untranslated}
+              credit={translation.credit}
             />
-            <RepoMarkdown
+            <TranslatedDocument
+              sections={translation.sections}
               text={translation.text}
               context={{ path, rawBase, filesBase }}
               headingOffset={headingOffset}
+              originalUrl={translation.credit.originalUrl}
             />
           </>
         ) : text.status === "ok" ? (

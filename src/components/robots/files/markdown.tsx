@@ -75,16 +75,20 @@ export function RepoMarkdown({
           img({ src = "", alt = "" }) {
             const source = typeof src === "string" ? src : "";
             const inside = resolveRepoPath(context.path, source);
+            // A picture without alt text still says what it is.
+            const named = (path: string) =>
+              alt.trim() || `Picture: ${path.split("/").pop() ?? path}`;
             if (inside !== null && !/\.svg$/i.test(inside)) {
               return (
                 <GitHubImg
                   src={`${context.rawBase}/${encodePath(inside)}`}
-                  alt={alt}
+                  alt={named(inside)}
                 />
               );
             }
             const fromGitHub = githubImage(source);
-            if (fromGitHub) return <GitHubImg src={fromGitHub} alt={alt} />;
+            if (fromGitHub)
+              return <GitHubImg src={fromGitHub} alt={named(fromGitHub)} />;
             // Star counts and other badges say nothing about the robot.
             if (isBadge(source, alt)) return null;
             return source ? (

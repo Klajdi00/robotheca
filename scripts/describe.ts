@@ -77,6 +77,23 @@ async function main() {
         );
       }
       console.log(`Total: ${input} tokens in, ${output} tokens out.`);
+      // Every paid call since the spend record began (src/lib/llm/spend.ts).
+      const { batchBudgetUsd } = await import("../src/lib/llm/spend");
+      const spent = await prisma.llmSpend.groupBy({
+        by: ["scope", "kind"],
+        _sum: { usd: true, inputTokens: true, outputTokens: true },
+      });
+      for (const row of spent) {
+        console.log(
+          `Spent (${row.scope}, ${row.kind}): $${(row._sum.usd ?? 0).toFixed(4)} for ${row._sum.inputTokens} tokens in, ${row._sum.outputTokens} out`,
+        );
+      }
+      const batch = spent
+        .filter((r) => r.scope === "batch")
+        .reduce((n, r) => n + (r._sum.usd ?? 0), 0);
+      console.log(
+        `Survey batch: $${batch.toFixed(4)} of its $${batchBudgetUsd()} budget.`,
+      );
       return 0;
     }
 

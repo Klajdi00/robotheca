@@ -48,9 +48,10 @@ test("the robot page leads to the files; a README shows, safely", async ({
     { timeout: 30_000 },
   );
   // The HTML image became a picture from GitHub at the pinned commit.
+  // Re-encoded by Robotheca, like the robot photos.
   await expect(page.getByRole("img", { name: "The arm" })).toHaveAttribute(
     "src",
-    /^https:\/\/raw\.githubusercontent\.com\/TheRobotStudio\/SO-ARM100\/[0-9a-f]{40}\/media\/arm\.png$/,
+    /^\/_next\/image\?url=https%3A%2F%2Fraw\.githubusercontent\.com%2FTheRobotStudio%2FSO-ARM100%2F[0-9a-f]{40}%2Fmedia%2Farm\.png&/,
   );
   // HTML from the repository never runs.
   expect(await page.evaluate(() => "__pwned" in window)).toBe(false);

@@ -2,6 +2,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { GitHubError } from "@/lib/github";
 import { STEP_PENDING_NOTE } from "@/lib/ingest/model";
 import { enqueue } from "@/lib/jobs/queue";
+import { batchPerDay, batchWithinBudget, recordSpend } from "@/lib/llm/spend";
 import { importAnyOwner } from "@/lib/test-mode";
 import type { SaveMeta } from "@/lib/ingest/save";
 import { readerHandler } from "@/worker/handlers";
@@ -14,7 +15,7 @@ import {
   hasNoLicense,
   suggestionBlockers,
 } from "./draft";
-import { isRobothecaJob } from "./robotheca-user";
+import { isRobothecaJob, ROBOTHECA_USER } from "./robotheca-user";
 import { publishDraft } from "./publish";
 import { importKindFor } from "./rights";
 import {
@@ -184,20 +185,36 @@ export async function runAnalyseJob(
         llmUsage: { not: Prisma.AnyNull },
       },
     }),
+    // The public allowance: Robotheca's batch never uses it.
     db.importJob.count({
-      where: { createdAt: { gte: day }, llmUsage: { not: Prisma.AnyNull } },
+      where: {
+        createdAt: { gte: day },
+        llmUsage: { not: Prisma.AnyNull },
+        userId: { not: ROBOTHECA_USER.id },
+      },
     }),
   ]);
-  // Robotheca's own imports (surveys) have their own daily limit.
+  // Robotheca's own imports (the survey batch) have their own daily limit
+  // and budget (src/lib/llm/spend.ts); public limits stay as they are.
   const robotheca = isRobothecaJob(job);
-  const perUser = robotheca ? limits.aiSurveyPerDay : limits.aiPerUserPerDay;
+  const llmAllowed = robotheca
+    ? mine < batchPerDay() && (await batchWithinBudget(db))
+    : mine < limits.aiPerUserPerDay && all < limits.aiPerDay;
   const filled = await buildDraft({
     analysis,
     readmeText,
     kind,
     llm: deps.llm,
-    llmAllowed: mine < perUser && all < limits.aiPerDay,
+    llmAllowed,
   });
+  if (filled.usage) {
+    await recordSpend(db, {
+      scope: robotheca ? "batch" : "public",
+      kind: "import.prefill",
+      usage: filled.usage,
+      importJobId: job.id,
+    });
+  }
   if (robotheca && hasNoLicense(analysis)) {
     // No license file: listed as "No license: all rights reserved".
     filled.draft.license = { hardware: "NONE", software: "NONE" };

@@ -1,29 +1,68 @@
 import { LANGUAGE_NAMES, type SourceLanguage } from "@/lib/robots/guide";
+import type { TranslationCredit } from "@/lib/robots/translation-credit";
 
-// Says that a guide was translated by machine, from which language, and
-// whether some parts were left in the original (docs/PLAN.md Phase 7).
+// The line above every translated guide (docs/PLAN.md Phase 7): machine
+// translation, from which original, under which license.
 
 export function languageName(code: string): string {
   return LANGUAGE_NAMES[code as SourceLanguage] ?? "another language";
 }
 
+const link =
+  "text-link underline decoration-1 underline-offset-4 hover:text-link-hover";
+
+function External({ href, children }: { href: string; children: string }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className={link}>
+      {children}
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
+  );
+}
+
 export function TranslationNote({
   fromLanguage,
-  untranslated,
+  credit,
 }: {
   fromLanguage: string;
-  untranslated: number;
+  credit: TranslationCredit;
 }) {
-  const language = languageName(fromLanguage);
   return (
     <p
       role="note"
       className="rounded-card bg-panel-2 px-3 py-2 text-[13px] leading-snug text-text-2"
     >
-      Translated from {language} by Robotheca with a machine translation model
-      (Mistral AI). It may contain mistakes: the original is the reference.
-      {untranslated > 0 &&
-        ` ${untranslated === 1 ? "One part is" : `${untranslated} parts are`} still in ${language}: the translation did not pass our checks.`}
+      Machine-translated by Robotheca from the{" "}
+      <External href={credit.originalUrl}>
+        {`original in ${languageName(fromLanguage)}`}
+      </External>
+      . License:{" "}
+      {credit.licenses.map((l, i) => (
+        <span key={l.id}>
+          {i > 0 && " and "}
+          {l.url ? <External href={l.url}>{l.id}</External> : l.id}
+        </span>
+      ))}
+      {credit.permissionBy &&
+        `; translated with the permission of @${credit.permissionBy}`}
+      .
+    </p>
+  );
+}
+
+/** Above a section left in the original language. */
+export function UntranslatedSectionNote({
+  originalUrl,
+}: {
+  originalUrl: string;
+}) {
+  return (
+    <p
+      role="note"
+      className="rounded-card border border-dashed border-border-strong px-3 py-2 text-[13px] text-text-2"
+    >
+      This section couldn&apos;t be translated automatically.{" "}
+      <External href={originalUrl}>Read the original</External>
     </p>
   );
 }

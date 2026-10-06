@@ -1,6 +1,10 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { Prisma } from "@/generated/prisma/client";
 import { runDescribeJob, type StoredAbout } from "@/lib/describe/job";
+import {
+  ensureRobothecaUser,
+  ROBOTHECA_USER,
+} from "@/lib/import/robotheca-user";
 import { fixtureReader } from "@/lib/github/fixtures";
 import type { WorkerDeps } from "@/lib/import/jobs";
 import { fakeProvider } from "@/lib/llm/fake";
@@ -52,6 +56,7 @@ async function robot(license: string, extra: object = {}) {
 
 beforeEach(async () => {
   await db.robot.deleteMany({ where: { sourceRepo: REPO } });
+  await db.llmSpend.deleteMany({});
 });
 afterAll(async () => {
   await db.robot.deleteMany({ where: { sourceRepo: REPO } });
@@ -89,6 +94,23 @@ describe("describing a robot", () => {
     expect(saved.translations[0].text).not.toContain("999");
     expect(saved.translations[1].text).toContain("int legs = 4;");
     expect(saved.translations.every((t) => t.commitSha === SHA)).toBe(true);
+    // Section by section: one per heading, each checked on its own.
+    const sections = saved.translations[0].sections as Array<{
+      translated: boolean;
+    }>;
+    expect(sections.length).toBeGreaterThan(1);
+    expect(sections.every((s) => s.translated)).toBe(true);
+    // Every call recorded, as public spending (not the survey batch).
+    expect(
+      await db.llmSpend.count({
+        where: { robotId: id, scope: "public", kind: "robot.facts" },
+      }),
+    ).toBe(1);
+    expect(
+      await db.llmSpend.count({
+        where: { robotId: id, scope: "public", kind: "robot.translation" },
+      }),
+    ).toBe(2);
 
     // Same commit: nothing to do.
     expect(await runDescribeJob(deps, { robotId: id })).toBe("up_to_date");
@@ -123,6 +145,38 @@ describe("describing a robot", () => {
       (await db.robot.findUniqueOrThrow({ where: { id } })).guidePermission,
     ).toBeNull();
     expect(await db.translation.count({ where: { robotId: id } })).toBe(0);
+  });
+
+  it("a robot of the survey batch has the batch's own limit and budget", async () => {
+    await ensureRobothecaUser(db);
+    const { id } = await robot("MIT", {
+      addedVia: "SUGGESTION",
+      suggestedById: ROBOTHECA_USER.id,
+    });
+    process.env.DESCRIBE_AI_PER_DAY = "0";
+    try {
+      // The public limit is spent; the batch's own is not.
+      expect(await runDescribeJob(deps, { robotId: id })).toBe("described");
+      expect(
+        await db.llmSpend.count({ where: { robotId: id, scope: "batch" } }),
+      ).toBeGreaterThan(0);
+      // Budget spent: no more calls.
+      await db.llmSpend.create({
+        data: {
+          scope: "batch",
+          kind: "robot.facts",
+          model: "mistral-small-2603",
+          inputTokens: 1,
+          outputTokens: 1,
+          usd: 5,
+        },
+      });
+      expect(await runDescribeJob(deps, { robotId: id, force: true })).toBe(
+        "budget_reached",
+      );
+    } finally {
+      delete process.env.DESCRIBE_AI_PER_DAY;
+    }
   });
 
   it("stops at the daily limit and without a model", async () => {

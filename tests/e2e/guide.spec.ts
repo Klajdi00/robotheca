@@ -7,20 +7,31 @@ import { pool } from "./support/session";
 
 const SLUG = "koch-v1-1";
 const ID = "e2e-guide-translation";
-const TRANSLATION = [
-  "# Koch arm in English",
-  "Print the parts, then [read the wiring notes](docs/wiring.md).",
-  "## 组装",
-  "这部分没有翻译。",
-].join("\n\n");
+// Two sections: the second one's answers were refused.
+const SECTIONS = [
+  {
+    text: [
+      "# Koch arm in English",
+      "Print the parts, then [read the wiring notes](docs/wiring.md).",
+      "![](media/arm.png)",
+    ].join("\n\n"),
+    translated: true,
+  },
+  {
+    text: "## 组装\n\n这部分没有翻译。",
+    translated: false,
+    problem: "new_links",
+  },
+];
+const TRANSLATION = SECTIONS.map((s) => s.text).join("\n\n");
 
 test.beforeEach(async ({}, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "one shared database row");
   await pool.query(
-    `INSERT INTO "Translation" (id, "robotId", path, "commitSha", "fromLanguage", text, untranslated, usage)
-     SELECT $1, id, 'README.md', "sourceRef", 'zh', $2, 1, '{}'::jsonb FROM "Robot" WHERE slug = $3
-     ON CONFLICT ("robotId", path) DO UPDATE SET text = EXCLUDED.text`,
-    [ID, TRANSLATION, SLUG],
+    `INSERT INTO "Translation" (id, "robotId", path, "commitSha", "fromLanguage", text, sections, untranslated, usage)
+     SELECT $1, id, 'README.md', "sourceRef", 'zh', $2, $4::jsonb, 1, '{}'::jsonb FROM "Robot" WHERE slug = $3
+     ON CONFLICT ("robotId", path) DO UPDATE SET text = EXCLUDED.text, sections = EXCLUDED.sections`,
+    [ID, TRANSLATION, SLUG, JSON.stringify(SECTIONS)],
   );
 });
 test.afterEach(async ({}, testInfo) => {
@@ -49,16 +60,42 @@ test("the robot page shows the guide in English, and the original on demand", as
   await expect(
     guide.getByRole("button", { name: "English (translated)" }),
   ).toHaveAttribute("aria-pressed", "true");
-  await expect(guide.getByRole("note")).toContainText(
-    "Translated from Chinese by Robotheca",
+
+  const credit = guide
+    .getByRole("note")
+    .filter({ hasText: "Machine-translated" });
+  // (Links say "opens in a new tab" to screen readers.)
+  await expect(credit).toContainText(
+    /^Machine-translated by Robotheca from the original in Chinese( \(opens in a new tab\))?\. License: Apache-2\.0/,
   );
-  await expect(guide.getByRole("note")).toContainText(
-    "One part is still in Chinese",
+  await expect(
+    credit.getByRole("link", { name: /original in Chinese/ }),
+  ).toHaveAttribute(
+    "href",
+    /^https:\/\/github\.com\/[^/]+\/[^/]+\/blob\/[0-9a-f]{40}\/README\.md$/,
   );
+
+  // Only the refused section stays in Chinese, and says so.
+  const refused = guide.getByRole("note").filter({
+    hasText: "This section couldn't be translated automatically.",
+  });
+  await expect(refused).toHaveCount(1);
+  await expect(
+    refused.getByRole("link", { name: /Read the original/ }),
+  ).toBeVisible();
+  await expect(guide.getByText("这部分没有翻译。")).toBeVisible();
+
   // The README's headings sit under the section's own.
   await expect(
     guide.getByRole("heading", { level: 3, name: "Koch arm in English" }),
   ).toBeVisible();
+  // Pictures are re-encoded by Robotheca, with a text alternative.
+  await expect(
+    guide.getByRole("img", { name: "Picture: arm.png" }),
+  ).toHaveAttribute(
+    "src",
+    /^\/_next\/image\?url=https%3A%2F%2Fraw\.githubusercontent\.com%2F/,
+  );
   await expect(guide).toContainText(
     "The English translation is by Robotheca, shared under the same license.",
   );
@@ -84,4 +121,7 @@ test("the files browser opens a translated guide in English", async ({
   await expect(
     page.getByRole("button", { name: "English (translated)" }),
   ).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByRole("note").filter({ hasText: "Machine-translated" }),
+  ).toBeVisible();
 });

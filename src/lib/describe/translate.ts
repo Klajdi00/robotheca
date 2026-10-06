@@ -1,14 +1,16 @@
-import type { LlmProvider, LlmUsage } from "@/lib/llm";
+import { LlmError, type LlmProvider, type LlmUsage } from "@/lib/llm";
 import {
   checkTranslation,
   LANGUAGE_NAMES,
   type SourceLanguage,
+  type TranslationProblem,
 } from "@/lib/robots/guide";
 
-// The build guide in English (Phase 7): a guide file translated piece by
-// piece. Only where the license allows reuse, or the creator allowed it
-// (src/lib/robots/guide-rights.ts). The text is untrusted; a piece whose
-// translation fails the checks stays in the original language.
+// The build guide in English (Phase 7): a guide file translated section by
+// section (one per heading), each answer checked on its own. Only where the
+// license allows reuse, or the creator allowed it
+// (src/lib/robots/guide-rights.ts). The text is untrusted; a section whose
+// answers fail the checks stays in the original language, with the reason.
 
 const SYSTEM = `You translate the documentation of open-source robots into English for Robotheca, a library of robots anyone can rebuild.
 
@@ -22,9 +24,21 @@ Rules:
 - Keep the names of products, parts, software and people as written.
 - Add nothing and leave nothing out. Text already in English stays as it is.`;
 
+/** Why a section stayed in the original: a check refused every answer. */
+export type SectionProblem = TranslationProblem | "cut_off";
+
+/** One section of a guide, as shown (Translation.sections). */
+export interface TranslatedSection {
+  text: string;
+  translated: boolean;
+  /** Why it is in the original (translated false). */
+  problem?: SectionProblem;
+}
+
 export interface TranslatedText {
   text: string;
-  /** Pieces left in the original language (their translation failed the checks). */
+  sections: TranslatedSection[];
+  /** Sections left in the original. */
   untranslated: number;
   usage: LlmUsage;
 }
@@ -44,6 +58,15 @@ export function translatePrompt(
   ].join("\n");
 }
 
+/** Answers per section: a refused answer is asked for once more. */
+const ATTEMPTS = 2;
+
+/** The model's answer without a Markdown fence around it. */
+const unwrap = (answer: string) =>
+  answer
+    .replace(/^```(?:markdown|md)?\n([\s\S]*)\n```\s*$/, "$1")
+    .replace(/^\n+|\s+$/g, "");
+
 export async function translatePieces(
   provider: LlmProvider,
   path: string,
@@ -51,8 +74,7 @@ export async function translatePieces(
   pieces: string[],
   signal?: AbortSignal,
 ): Promise<TranslatedText> {
-  const out: string[] = [];
-  let untranslated = 0;
+  const sections: TranslatedSection[] = [];
   const usage: LlmUsage = {
     provider: provider.name,
     model: "",
@@ -61,30 +83,54 @@ export async function translatePieces(
   };
   for (const [i, piece] of pieces.entries()) {
     if (!piece.trim()) {
-      out.push(piece);
+      sections.push({ text: piece, translated: true });
       continue;
     }
-    const result = await provider.complete({
-      task: "translate_markdown",
-      system: SYSTEM,
-      user: translatePrompt(path, language, piece, i, pieces.length),
-      // English takes more tokens than Chinese; room for twice as many.
-      maxOutputTokens: Math.max(1000, Math.ceil(piece.length * 2)),
-      signal,
-    });
-    usage.model = result.usage.model;
-    usage.inputTokens += result.usage.inputTokens;
-    usage.outputTokens += result.usage.outputTokens;
-    // Models sometimes wrap the answer in a Markdown fence.
-    const text = result.text
-      .replace(/^```(?:markdown|md)?\n([\s\S]*)\n```\s*$/, "$1")
-      .replace(/^\n+|\s+$/g, "");
-    if (checkTranslation(piece, text)) {
-      out.push(piece);
-      untranslated++;
-    } else {
-      out.push(text);
+    let problem: SectionProblem = "empty";
+    let translated: string | null = null;
+    for (
+      let attempt = 0;
+      attempt < ATTEMPTS && translated === null;
+      attempt++
+    ) {
+      let answer: string;
+      try {
+        const result = await provider.complete({
+          task: "translate_markdown",
+          system: SYSTEM,
+          user: translatePrompt(path, language, piece, i, pieces.length),
+          // English takes more tokens than Chinese; room for twice as many.
+          maxOutputTokens: Math.max(1000, Math.ceil(piece.length * 2)),
+          signal,
+        });
+        usage.model = result.usage.model;
+        usage.inputTokens += result.usage.inputTokens;
+        usage.outputTokens += result.usage.outputTokens;
+        answer = result.text;
+      } catch (e) {
+        // A cut-off answer concerns this section only; anything else
+        // (rate limit, network) stops the job, which can run again later.
+        if (e instanceof LlmError && e.code === "invalid_output") {
+          problem = "cut_off";
+          continue;
+        }
+        throw e;
+      }
+      const text = unwrap(answer);
+      const refused = checkTranslation(piece, text);
+      if (refused) problem = refused;
+      else translated = text;
     }
+    sections.push(
+      translated !== null
+        ? { text: translated, translated: true }
+        : { text: piece, translated: false, problem },
+    );
   }
-  return { text: out.join("\n\n"), untranslated, usage };
+  return {
+    text: sections.map((s) => s.text).join("\n\n"),
+    sections,
+    untranslated: sections.filter((s) => !s.translated).length,
+    usage,
+  };
 }

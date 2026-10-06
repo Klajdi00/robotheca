@@ -122,6 +122,12 @@ describe("importing survey candidates", { timeout: 60_000 }, () => {
     expect(
       await db.candidate.findUniqueOrThrow({ where: { id: candidate.id } }),
     ).toMatchObject({ status: "IMPORTED" });
+    // The model's work is recorded against the batch, not the public.
+    expect(
+      await db.llmSpend.count({
+        where: { scope: "batch", kind: "import.prefill", importJobId: job.id },
+      }),
+    ).toBe(1);
   });
 
   it("does not import a repository twice", async () => {
@@ -136,5 +142,72 @@ describe("importing survey candidates", { timeout: 60_000 }, () => {
       queued: 0,
       alreadyThere: 1,
     });
+  });
+
+  it("the batch never uses the public daily allowance", async () => {
+    const before = process.env.IMPORT_AI_PER_DAY;
+    process.env.IMPORT_AI_PER_DAY = "1";
+    try {
+      await db.importJob.deleteMany({ where: { userId: ROBOTHECA_USER.id } });
+      await db.robot.deleteMany({ where: { sourceRepo: REPO } });
+      await db.candidate.update({
+        where: { url: REPO },
+        data: { status: "NEW", importJobId: null },
+      });
+      // A public import already used the whole public allowance today.
+      await db.importJob.create({
+        data: {
+          userId: admin.id,
+          repoUrl: "https://github.com/alice/arm-readme",
+          repoOwner: "alice",
+          repoName: "arm-readme",
+          status: "ANALYSED",
+          aiFields: [],
+          llmUsage: { provider: "fake", model: "fake", inputTokens: 1 },
+        },
+      });
+      const candidate = await db.candidate.findUniqueOrThrow({
+        where: { url: REPO },
+      });
+      await importCandidates(db, admin, [candidate.id]);
+      await drainQueue(deps);
+      const job = await db.importJob.findFirstOrThrow({
+        where: { userId: ROBOTHECA_USER.id, repoUrl: REPO },
+      });
+      expect(job.llmUsage).not.toBeNull();
+    } finally {
+      if (before === undefined) delete process.env.IMPORT_AI_PER_DAY;
+      else process.env.IMPORT_AI_PER_DAY = before;
+      await db.importJob.deleteMany({ where: { userId: admin.id } });
+    }
+  });
+
+  it("stops asking the model once the batch budget is spent", async () => {
+    await db.importJob.deleteMany({ where: { userId: ROBOTHECA_USER.id } });
+    await db.robot.deleteMany({ where: { sourceRepo: REPO } });
+    await db.candidate.update({
+      where: { url: REPO },
+      data: { status: "NEW", importJobId: null },
+    });
+    await db.llmSpend.create({
+      data: {
+        scope: "batch",
+        kind: "robot.facts",
+        model: "mistral-small-2603",
+        inputTokens: 1,
+        outputTokens: 1,
+        usd: 5,
+      },
+    });
+    const candidate = await db.candidate.findUniqueOrThrow({
+      where: { url: REPO },
+    });
+    await importCandidates(db, admin, [candidate.id]);
+    await drainQueue(deps);
+    const job = await db.importJob.findFirstOrThrow({
+      where: { userId: ROBOTHECA_USER.id, repoUrl: REPO },
+    });
+    expect(job.llmUsage).toBeNull();
+    await db.llmSpend.deleteMany({});
   });
 });

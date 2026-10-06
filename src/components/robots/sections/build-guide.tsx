@@ -9,7 +9,9 @@ import {
 } from "@/components/robots/page-ui";
 import { languageName } from "@/components/robots/translation-note";
 import type { RobotPageData } from "@/lib/data/robots";
+import type { TranslatedSection } from "@/lib/describe/translate";
 import { rawUrl } from "@/lib/robots/links";
+import { translationCredit } from "@/lib/robots/translation-credit";
 import { filesHref } from "@/lib/robots/repo-files";
 
 // The robot page's build guide (Phase 7): the steps from robot.yaml, then
@@ -42,9 +44,16 @@ export function BuildGuide({ data }: { data: RobotPageData }) {
   // The guide shown on the page: an English README beside the original
   // first, then the README itself.
   const main = guide.englishReadme ?? guide.readme;
-  const mainTranslation = main
-    ? translations.find((t) => t.path === main)
-    : undefined;
+  const found = main ? translations.find((t) => t.path === main) : undefined;
+  const mainTranslation =
+    main && found
+      ? {
+          fromLanguage: found.fromLanguage,
+          text: found.text,
+          sections: found.sections as TranslatedSection[] | null,
+          credit: translationCredit(robot, main),
+        }
+      : undefined;
   const mainLanguage = main ? languageOf(main) : null;
   const others = guide.docs.map((path) => ({
     path,

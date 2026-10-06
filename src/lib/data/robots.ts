@@ -12,7 +12,9 @@ import type { RobotSummary } from "@/lib/robots/explore";
 import { fileUrl, rawUrl } from "@/lib/robots/links";
 import { isPhotoPath } from "@/lib/robots/photos";
 import type { StoredAbout } from "@/lib/describe/job";
+import type { TranslatedSection } from "@/lib/describe/translate";
 import { guideFiles } from "@/lib/robots/guide";
+import { translationCredit } from "@/lib/robots/translation-credit";
 import { guideReuseAllowed } from "@/lib/robots/guide-rights";
 import type { TreeEntry } from "@/lib/robots/repo-files";
 import {
@@ -168,7 +170,7 @@ export const getRobotPage = cache(async (slug: string) => {
             commitSha: true,
             fromLanguage: true,
             text: true,
-            untranslated: true,
+            sections: true,
           },
         },
       },
@@ -261,6 +263,7 @@ export const getRobotFiles = cache(async (slug: string) => {
       hardwareLicense: true,
       softwareLicense: true,
       guidePermission: true,
+      licenseSources: true,
       repoTree: true,
       executables: true,
     },
@@ -278,18 +281,22 @@ export const getRobotFiles = cache(async (slug: string) => {
 
 /** A guide file in English (Phase 7), where the robot's license allows it. */
 export async function getTranslation(
-  robot: { id: string; sourceRef: string; guideAllowed: boolean },
+  robot: Parameters<typeof translationCredit>[0] & {
+    id: string;
+    guideAllowed: boolean;
+  },
   path: string,
 ) {
   if (!robot.guideAllowed) return null;
   const translation = await db.translation.findUnique({
     where: { robotId_path: { robotId: robot.id, path } },
-    select: {
-      commitSha: true,
-      fromLanguage: true,
-      text: true,
-      untranslated: true,
-    },
+    select: { commitSha: true, fromLanguage: true, text: true, sections: true },
   });
-  return translation?.commitSha === robot.sourceRef ? translation : null;
+  if (translation?.commitSha !== robot.sourceRef) return null;
+  return {
+    fromLanguage: translation.fromLanguage,
+    text: translation.text,
+    sections: translation.sections as TranslatedSection[] | null,
+    credit: translationCredit(robot, path),
+  };
 }

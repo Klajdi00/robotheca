@@ -16,6 +16,8 @@ import {
   electronicsFiles,
 } from "@/lib/robots/software";
 import type { RepoText } from "@/worker/child";
+import { ROBOTHECA_USER } from "@/lib/import/robotheca-user";
+import { batchPerDay, batchWithinBudget, recordSpend } from "@/lib/llm/spend";
 import { readerHandler } from "@/worker/handlers";
 import { describeWithLlm, type RobotAbout } from "./about";
 import { translatePieces } from "./translate";
@@ -47,6 +49,7 @@ export type DescribeOutcome =
   | "up_to_date"
   | "no_llm"
   | "daily_limit"
+  | "budget_reached"
   | "no_files"
   | "missing";
 
@@ -98,6 +101,7 @@ export async function runDescribeJob(
       guidePermission: true,
       repoTree: true,
       about: true,
+      suggestedById: true,
       bomItems: { select: { name: true }, orderBy: { position: "asc" } },
       translations: { select: { path: true, commitSha: true } },
     },
@@ -108,13 +112,28 @@ export async function runDescribeJob(
   if (!input.force && stored?.commitSha === robot.sourceRef) {
     return "up_to_date";
   }
+  // Robots of Robotheca's survey batch have the batch's limit and budget
+  // (src/lib/llm/spend.ts); every other robot the public limit.
+  const batch = robot.suggestedById === ROBOTHECA_USER.id;
   const described = await db.robot.count({
     where: {
       describedAt: { gte: new Date(Date.now() - DAY) },
       id: { not: robot.id },
+      ...(batch
+        ? { suggestedById: ROBOTHECA_USER.id }
+        : {
+            OR: [
+              { suggestedById: null },
+              { suggestedById: { not: ROBOTHECA_USER.id } },
+            ],
+          }),
     },
   });
-  if (described >= describePerDay()) return "daily_limit";
+  if (described >= (batch ? batchPerDay() : describePerDay())) {
+    return "daily_limit";
+  }
+  if (batch && !(await batchWithinBudget(db))) return "budget_reached";
+  const scope = batch ? "batch" : "public";
 
   const tree = (robot.repoTree ?? []) as TreeEntry[];
   const github = parseGitHubRepo(robot.sourceRepo);
@@ -139,6 +158,12 @@ export async function runDescribeJob(
       tree,
       robot.bomItems.map((i) => i.name),
     ),
+  });
+  await recordSpend(db, {
+    scope,
+    kind: "robot.facts",
+    usage: facts.usage,
+    robotId: robot.id,
   });
 
   // The guide in English, where allowed. An English README beside the
@@ -171,10 +196,17 @@ export async function runDescribeJob(
       text.pieces,
     );
     translationUsage = addUsage(translationUsage, translated.usage);
+    await recordSpend(db, {
+      scope,
+      kind: "robot.translation",
+      usage: translated.usage,
+      robotId: robot.id,
+    });
     const data = {
       commitSha: robot.sourceRef,
       fromLanguage: text.language!,
       text: translated.text,
+      sections: translated.sections as unknown as Prisma.InputJsonValue,
       untranslated: translated.untranslated,
       usage: translated.usage as unknown as Prisma.InputJsonValue,
     };

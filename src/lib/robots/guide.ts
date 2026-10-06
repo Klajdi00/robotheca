@@ -166,10 +166,12 @@ export const visibleMarkdown = (text: string) =>
   text.replace(/<!--[\s\S]*?(-->|$)/g, "");
 
 /**
- * The text cut into pieces of at most `max` characters, at headings first,
- * then at blank lines, never inside a code block (unless one block alone is
- * too long: then between its lines). Joined with "\n", the pieces give the
- * text back, except where a single line was longer than `max`.
+ * The text cut into sections for translation: one per heading (each is
+ * translated and checked on its own, so one refused answer leaves only its
+ * section in the original); a section longer than `max` characters is cut
+ * further at blank lines, never inside a code block (unless one block alone
+ * is too long: then between its lines). Joined with "\n", the sections give
+ * the text back, except where a single line was longer than `max`.
  */
 export function splitMarkdown(text: string, max = MAX_CHUNK_CHARS): string[] {
   // Blocks: runs of lines, a fenced code block being one block.
@@ -220,8 +222,8 @@ export function splitMarkdown(text: string, max = MAX_CHUNK_CHARS): string[] {
       continue;
     }
     const joined: string = `${piece}\n${block.text}`;
-    // A heading starts a new piece once the current one is half full.
-    if (joined.length > max || (block.heading && piece.length > max / 2)) {
+    // Every heading starts a new section.
+    if (joined.length > max || block.heading) {
       pieces.push(piece);
       piece = block.text;
     } else {

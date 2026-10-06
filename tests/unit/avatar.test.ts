@@ -32,12 +32,13 @@ describe("GitHub avatars", () => {
     }
   });
 
-  it("the config allows only GitHub raw files and avatars", () => {
+  it("the config allows only GitHub raw files (and LFS) and avatars", () => {
     const hosts = patterns.map((p) =>
       p instanceof URL ? p.hostname : p.hostname,
     );
     expect(hosts.sort()).toEqual([
       "avatars.githubusercontent.com",
+      "media.githubusercontent.com",
       "raw.githubusercontent.com",
     ]);
     expect(allowed("https://avatars.githubusercontent.com/in/42?v=4")).toBe(

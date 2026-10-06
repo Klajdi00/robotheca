@@ -41,8 +41,7 @@ export function importLimits() {
     analysesPerHour: limit("IMPORT_ANALYSES_PER_HOUR", 10),
     aiPerUserPerDay: limit("IMPORT_AI_PER_USER_PER_DAY", 30),
     aiPerDay: limit("IMPORT_AI_PER_DAY", 300),
-    // Robotheca's own imports from the surveys, within the owner's budget.
-    aiSurveyPerDay: limit("IMPORT_AI_SURVEY_PER_DAY", 20),
+    // Robotheca's own survey batch: src/lib/llm/spend.ts.
   };
 }
 

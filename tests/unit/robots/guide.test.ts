@@ -129,6 +129,15 @@ describe("cutting a guide into pieces", () => {
     expect(splitMarkdown("# A\n\ntext", 100)).toEqual(["# A\n\ntext"]);
   });
 
+  it("gives every heading its own section, however short", () => {
+    const text = "Intro.\n\n## 2.2 电路设计\n\n文字。\n### 2.3\n\n更多。";
+    expect(splitMarkdown(text, 5000)).toEqual([
+      "Intro.\n",
+      "## 2.2 电路设计\n\n文字。",
+      "### 2.3\n\n更多。",
+    ]);
+  });
+
   it("cuts at headings and gives the text back", () => {
     const text = [section(1, 300), section(2, 300), section(3, 300)].join("\n");
     const pieces = splitMarkdown(text, 500);

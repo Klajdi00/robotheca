@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
     // resized here (originals can be several MB).
     remotePatterns: [
       new URL("https://raw.githubusercontent.com/**"),
+      // Pictures kept in Git LFS (guides, project files).
+      new URL("https://media.githubusercontent.com/media/**"),
       // GitHub profile pictures of signed-in users, exactly as
       // src/lib/avatar.ts builds them (/u/<id>?v=4). A URL pattern
       // (new URL) would refuse the query string and crash the header.
