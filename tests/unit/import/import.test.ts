@@ -202,6 +202,31 @@ describe("license files", () => {
     });
   });
 
+  // XLeRobot (decided 2026-10-06): the root LICENSE applies to the robot; a
+  // sub-folder's own license applies to that folder only.
+  it("lets the root license win over a sub-folder's own license", () => {
+    const found = assignLicenses([
+      { path: "LICENSE", id: "Apache-2.0" },
+      { path: "XLeVR/LICENSE", id: "MIT" },
+    ]);
+    expect(found.hardware?.expression).toBe("Apache-2.0");
+    expect(found.software).toEqual({
+      expression: "Apache-2.0",
+      files: ["LICENSE"],
+    });
+    expect(found.problems).toEqual([]);
+    expect(found.folders).toEqual([
+      { folder: "XLeVR", path: "XLeVR/LICENSE", id: "MIT" },
+    ]);
+    // Without a root license, two folders that disagree stay unclear.
+    expect(
+      assignLicenses([
+        { path: "a/LICENSE", id: "MIT" },
+        { path: "b/LICENSE", id: "GPL-3.0-only" },
+      ]).software,
+    ).toBeNull();
+  });
+
   it("is unclear without license files, with unknown texts or several candidates", () => {
     expect(assignLicenses([]).problems).toEqual([{ code: "no_license_file" }]);
     expect(assignLicenses([{ path: "LICENSE", id: null }]).problems).toEqual([

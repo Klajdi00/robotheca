@@ -115,6 +115,10 @@ export async function publishDraft(options: {
     licenseSources: {
       hardware: licenseSource("hardware", license.hardware, analysis),
       software: licenseSource("software", license.software, analysis),
+      // Sub-folders under their own license (shown as notes on the page).
+      ...(analysis.licenses.folders?.length && {
+        folders: analysis.licenses.folders,
+      }),
     },
   });
   return { ok: true, slug: saved.slug, robotId: saved.id };

@@ -17,12 +17,24 @@ export interface LicenseFinding {
   files: string[];
 }
 
+/** A sub-folder with its own license, not the robot's (decided 2026-10-06). */
+export interface FolderLicense {
+  folder: string;
+  path: string;
+  id: string;
+}
+
 export interface FoundLicenses {
   hardware: LicenseFinding | null;
   software: LicenseFinding | null;
   /** Why the licenses are unclear, if they are (codes for the UI). */
   problems: LicenseProblem[];
   files: LicenseFile[];
+  /**
+   * License files in sub-folders that differ from the robot's: the root
+   * LICENSE applies to the robot, these only to their folder (shown as notes).
+   */
+  folders?: FolderLicense[];
 }
 
 export type LicenseProblem =
@@ -162,11 +174,29 @@ export function assignLicenses(
     }
   }
 
+  // General license files that disagree: the one at the root applies to the
+  // robot, the others to their own folder. Several at the root (dual
+  // licensing) stay unclear.
+  const rootOnes = general.filter((f) => !f.path.includes("/"));
+  const rootIds = new Set(rootOnes.map((f) => f.id));
+  const generalIds = new Set(general.map((f) => f.id));
+  const rootWins = generalIds.size > 1 && rootIds.size === 1;
+  const robotWide = rootWins ? rootOnes : general;
+  const folders: FolderLicense[] = rootWins
+    ? general
+        .filter((f) => f.path.includes("/") && !rootIds.has(f.id))
+        .map((f) => ({
+          folder: f.path.split("/").slice(0, -1).join("/"),
+          path: f.path,
+          id: f.id!,
+        }))
+    : [];
+
   const finding = (
     role: "hardware" | "software",
     own: typeof known,
   ): LicenseFinding | null => {
-    const chosen = own.length > 0 ? own : general;
+    const chosen = own.length > 0 ? own : robotWide;
     const ids = [...new Set(chosen.map((f) => f.id!))];
     if (ids.length === 0) return null;
     if (ids.length > 1) {
@@ -181,5 +211,6 @@ export function assignLicenses(
     software: finding("software", software),
     problems,
     files: known,
+    ...(folders.length > 0 && { folders }),
   };
 }

@@ -47,12 +47,19 @@ Add questions here instead of guessing. Remove them once answered.
         owner of Robotheca);
       - RoboMaster and combat-sport robots are included, labelled
         "Competition robot".
-      Open: the answers of Gitee and JLC/LCSC; the translation budget, once
-      the trial has measured it.
-- [ ] License files in sub-folders (asked 2026-10-05, XLeRobot): should the
-      root LICENSE apply to the robot, with a sub-folder license shown only
-      as a note for that folder? Today two different license files make the
-      license unclear (the owner chooses; a suggestion cannot be sent).
+      - 2026-10-06: no letters for now; the GitHub projects are imported,
+        Gitee-only and OSHWHub projects left out (docs/outreach/ kept for
+        later).
+      Open: the translation budget, once the 10-project trial has measured
+      it.
+
+Answered on 2026-10-06 (kept here for the record):
+
+- License files in sub-folders: the root `LICENSE` applies to the robot; a
+  sub-folder's own license is shown as a note for that folder (XLeRobot).
+- Projects from China: Phase 7, GitHub projects now, no letters; the robot
+  page carries everything needed to build (docs/PLAN.md). Japan and South
+  Korea later.
 
 Answered on 2026-10-04 (kept here for the record):
 

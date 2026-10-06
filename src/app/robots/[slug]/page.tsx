@@ -142,6 +142,11 @@ function Licenses({ data }: { data: RobotPageData }) {
   const chosenHere = (["hardware", "software"] as const).filter(
     (role) => sources?.[role]?.from === "creator",
   );
+  // Sub-folders under their own license: the robot's licenses above come
+  // from the root LICENSE (decided 2026-10-06).
+  const folders =
+    ((sources as Record<string, unknown> | null)?.folders as
+      Array<{ folder: string; path: string; id: string }> | undefined) ?? [];
   const classification = classifyRobotLicenses({
     hardware: robot.hardwareLicense,
     software: robot.softwareLicense,
@@ -206,6 +211,21 @@ function Licenses({ data }: { data: RobotPageData }) {
           The creator chose the {chosenHere.join(" and ")} license
           {chosenHere.length > 1 ? "s" : ""} on Robotheca; the repository has no
           license file for {chosenHere.length > 1 ? "them" : "it"} yet.
+        </p>
+      )}
+      {folders.length > 0 && (
+        <p
+          role="note"
+          className="rounded-card bg-panel-2 px-3 py-2 text-[13px] leading-snug text-text-2"
+        >
+          Some folders have their own license:{" "}
+          {folders.map((f, i) => (
+            <span key={f.path}>
+              {i > 0 && ", "}
+              <span className="font-mono">{f.folder}/</span> ({f.id})
+            </span>
+          ))}
+          .
         </p>
       )}
       {closedParts.length > 0 && (

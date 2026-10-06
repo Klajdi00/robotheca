@@ -123,37 +123,46 @@ for imports, not required; every seed has one.
 email, people can download their data and delete their account, and browser
 tests cover it.
 
-### Phase 7: Open projects from China, in English (decided 2026-10-05)
-- Source list: `docs/surveys/china-2026-10-05.json` (291 projects, survey of
-  2026-10-05). GitHub first (185 projects), through the import pipeline
-  (worker, pinned commit, license files, executable warning, 3D model).
-  Gitee: the author's GitHub copy where one exists; the rest only if Gitee
-  agrees to API use (its robots.txt forbids its API). OSHWHub only with
-  written permission from JLC/LCSC. AtomGit: the GitHub copies (OpenLoong).
-  Permission requests: `docs/outreach/`.
-- Robotheca brings them in as suggestions, through a bulk review list for the
-  admin. Every page says who created the robot; creators can claim, edit or
-  remove it.
-- English for every project: a page written by Robotheca (summary, specs,
-  part names, build step titles: facts in our words). The full README
-  translation is shown where the license allows adaptations, labelled
-  "Machine translation" with a link to the original; otherwise an "Ask the
-  creator" button and a link to read the original. A creator's recorded
-  permission unlocks the full translation.
-- Listed whatever the license: non-commercial and unlicensed projects link to
-  their source, with no kit and no stored preview ("No license: all rights
-  reserved by the creator").
-- Labels: "Work in progress" for unfinished projects; "Competition robot" for
-  RoboMaster and combat-sport robots (their launchers fire the sport's
-  plastic balls). Nothing else that is weaponised.
-- Translation with Mistral (the approved provider): measured on 10 projects
-  first; the full run within a budget the owner of Robotheca sets.
-- Changes to robot.yaml, if any (labels, translations), are proposed at the
-  start of the phase.
-**Done when:** the 10-project trial is reviewed and its cost known; the
-GitHub projects of the survey are imported through the review list with
-English pages, translations where allowed, labels and "Ask the creator";
-Lighthouse thresholds hold.
+### Phase 7: Open projects from China, complete on Robotheca (approved 2026-10-06)
+The aim: someone who finds a robot on Robotheca builds it without leaving the
+page. Everything they need is there: what the robot can do, the parts, the
+3D model, the build guide in English, the wiring, the code and the files.
+- Source: `docs/surveys/china-2026-10-05.json`. The 185 projects on GitHub
+  are imported now (no letters needed). Gitee-only and OSHWHub projects are
+  left out: their rules forbid automated access (they may come later by
+  upload, Phase 8). Japan and South Korea come later, same pipeline.
+- Licenses: the root `LICENSE` applies to the robot; a sub-folder's own
+  license is a note for that folder. The full build guide (text and images,
+  translated) is shown only where the license allows reuse (MIT, Apache,
+  GPL, CC-BY(-SA), CERN-OHL…). Unlicensed and non-commercial projects get
+  everything else (facts written by Robotheca, parts, 3D, files, code
+  browser) and "Ask the creator"; a creator's recorded permission unlocks
+  the full guide. Credit and license always shown, in one compact block.
+- Labels in Robotheca's database (no robot.yaml change): "Work in progress",
+  "Competition robot" (RoboMaster, combat sport), "No license".
+- The robot page: "What it can do"; the build guide as steps with text and
+  images; downloads as buttons on the page (files come straight from GitHub
+  at the pinned commit, never copied); wiring and electronics (schematics,
+  wiring diagrams, cables from the parts list); software (languages, the
+  code's folders, how to flash or run it).
+- Project files: browse the repository at the pinned commit like on GitHub:
+  folders, code with highlighting, Markdown, images, PDFs, a 3D view of each
+  STL/STEP, schematics and PCBs. Shown from GitHub in the visitor's browser,
+  never stored, never executed; Markdown sanitised, HTML and SVG shown as
+  text.
+- 3D: STEP files converted to our preview in the worker's sandbox, so
+  STEP-only robots get a 3D view.
+- The reader understands Chinese: units and prices (毫米, 公斤, ¥/CNY) and
+  parts-list columns (名称, 数量, 单价).
+- Translation with Mistral: a 10-project trial first (Roboto Origin,
+  ElectronBot, ESP-Drone, MiniLoong, EDULITE A3, Enterprise-E, Dummy-Robot,
+  Micro-Wheeled-Leg, Unitree Qmini, Combat-Robot) to measure the cost; the
+  full run within a budget the owner sets.
+- Imports come as suggestions from Robotheca, through a bulk review list.
+**Done when:** the trial is reviewed and its cost known; the GitHub projects
+of the survey are imported through the review list with complete pages
+(guide where allowed, 3D, files, wiring, code, labels, credits); Lighthouse
+thresholds hold.
 
 ### Phase 8: Uploading a robot without GitHub
 - The seven layers of docs/SECURITY.md §3: types checked by content, size and
