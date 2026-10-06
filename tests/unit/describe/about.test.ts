@@ -16,7 +16,7 @@ describe("Robotheca's facts", () => {
         ],
         electronics: ["ESP32 board", "A 3.7V battery", 42],
         wiring: ["Pinout at https://evil.example/pins", "See www.shop.cn"],
-        how_to_run: ["Printing takes 1,200 minutes."],
+        how_to_run: ["printing takes 1,200 minutes."],
       },
       SOURCE,
     );

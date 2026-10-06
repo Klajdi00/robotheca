@@ -108,8 +108,10 @@ export function checkAbout(answer: unknown, source: string): RobotAbout {
     const kept: string[] = [];
     for (const item of items) {
       if (typeof item !== "string") continue;
-      const note = item.replace(/\s+/g, " ").trim().slice(0, 200);
-      if (!note || LINK.test(note)) continue;
+      const text = item.replace(/\s+/g, " ").trim().slice(0, 200);
+      if (!text || LINK.test(text)) continue;
+      // A sentence: capital first letter ("install X" → "Install X").
+      const note = text[0].toUpperCase() + text.slice(1);
       const numbers = note.match(NUMBER) ?? [];
       const stated = numbers.every(
         (n) =>
