@@ -827,7 +827,7 @@ export default async function RobotPage({
                       <dd>
                         <a
                           href="#buildability"
-                          className={`font-semibold ${linkStyle}`}
+                          className={`-my-3 inline-flex min-h-11 items-center font-semibold ${linkStyle}`}
                         >
                           {data.buildability.total}/100
                         </a>
