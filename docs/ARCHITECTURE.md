@@ -13,7 +13,7 @@
 | LLM (import pre-fill) | Provider-agnostic interface; Mistral first (decided 2026-10-04), env `LLM_PROVIDER=mistral` | One provider to start, switchable without touching the import code |
 | i18n | next-intl (en default, fr, zh) | Interface translations |
 | Tests | Vitest (unit), Playwright (e2e) | |
-| Hosting | Vercel or an EU host; Postgres in an EU region | European, GDPR-friendly |
+| Hosting | One Hetzner Cloud server in Germany (CX33), Docker Compose: Caddy (HTTPS), the app, the worker, PostgreSQL; Hetzner backups and a nightly encrypted dump to Scaleway Object Storage (decided 2026-10-07, deploy/) | European, GDPR-friendly; one server that also runs the uploads sandbox |
 
 Check the current versions and APIs of these libraries before using them.
 
@@ -471,6 +471,6 @@ their BOM as Markdown tables, often with one price and buy link per region.
 - Takedown/contact page for creators who want changes.
 
 ## 8. Open decisions (ask before choosing)
-- License of the Robotheca platform code (AGPL-3.0 vs MIT) and of the robot.yaml
-  spec (suggested: spec text CC-BY-4.0, schema Apache-2.0, to encourage adoption).
-- Hosting provider and EU region.
+- Decided 2026-10-07: platform code AGPL-3.0 (repository private until
+  launch); robot.yaml spec text CC-BY-4.0, schema Apache-2.0; hosting as in
+  §1 (deploy/README.md).

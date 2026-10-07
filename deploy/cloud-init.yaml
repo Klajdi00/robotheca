@@ -1,0 +1,118 @@
+#cloud-config
+# First boot of the Robotheca server: Hetzner Cloud CX33, Ubuntu 26.04 LTS,
+# Germany. Paste this into "Cloud config" when creating the server, after
+# replacing the key line below with the content of your public key
+# (~/.ssh/robotheca.pub). Steps and checks: deploy/README.md.
+#
+# What it does:
+# - one admin user, "robotheca", signing in with SSH keys only; no root
+#   login and no passwords (the key's passphrase protects the account, so
+#   sudo asks for none);
+# - security updates installed every day, with a reboot at 04:30 UTC when
+#   one needs it;
+# - fail2ban blocks addresses that keep failing to sign in;
+# - Docker Engine from Docker's own repository, its signing key checked
+#   against the fingerprint docs.docker.com publishes;
+# - a 2 GB swap file, for the memory peaks of STEP conversion.
+# The firewall is Hetzner's Cloud Firewall, outside the server (only 22, 80
+# and 443 open), so Docker's own port rules can't open anything else.
+
+disable_root: true
+ssh_pwauth: false
+
+users:
+  - name: robotheca
+    gecos: Robotheca admin
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    lock_passwd: true
+    ssh_authorized_keys:
+      - REPLACE-WITH-YOUR-PUBLIC-KEY
+
+timezone: Etc/UTC
+
+swap:
+  filename: /swapfile
+  size: 2G
+  maxsize: 2G
+
+package_update: true
+package_upgrade: true
+package_reboot_if_required: true
+packages:
+  - unattended-upgrades
+  - fail2ban
+  - ca-certificates
+  - curl
+  - gnupg
+
+write_files:
+  # First value wins in sshd_config.d, hence 00-.
+  - path: /etc/ssh/sshd_config.d/00-robotheca.conf
+    content: |
+      PermitRootLogin no
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      AuthenticationMethods publickey
+      AllowUsers robotheca
+      MaxAuthTries 3
+      X11Forwarding no
+  - path: /etc/apt/apt.conf.d/20auto-upgrades
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+  - path: /etc/apt/apt.conf.d/52robotheca-unattended-upgrades
+    content: |
+      // Security updates every day; reboot at 04:30 UTC when one needs it.
+      Unattended-Upgrade::Automatic-Reboot "true";
+      Unattended-Upgrade::Automatic-Reboot-Time "04:30";
+      Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
+      Unattended-Upgrade::Remove-Unused-Dependencies "true";
+  - path: /etc/fail2ban/jail.d/robotheca.local
+    content: |
+      [sshd]
+      enabled = true
+      backend = systemd
+      maxretry = 5
+      findtime = 10m
+      bantime = 1h
+  - path: /etc/docker/daemon.json
+    content: |
+      {
+        "log-driver": "json-file",
+        "log-opts": { "max-size": "10m", "max-file": "3" }
+      }
+  - path: /usr/local/sbin/robotheca-install-docker
+    permissions: "0755"
+    content: |
+      #!/bin/sh
+      # Docker Engine from Docker's repository, as docs.docker.com describes;
+      # stops if the signing key isn't Docker's.
+      set -eu
+      export GNUPGHOME="$(mktemp -d)"
+      install -m 0755 -d /etc/apt/keyrings
+      curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+      gpg --show-keys --with-colons /etc/apt/keyrings/docker.asc \
+        | grep -q '9DC858229FC7DD38854AE2D88D81803C0EBFCD88'
+      chmod a+r /etc/apt/keyrings/docker.asc
+      . /etc/os-release
+      cat > /etc/apt/sources.list.d/docker.sources <<EOF
+      Types: deb
+      URIs: https://download.docker.com/linux/ubuntu
+      Suites: ${UBUNTU_CODENAME:-$VERSION_CODENAME}
+      Components: stable
+      Signed-By: /etc/apt/keyrings/docker.asc
+      EOF
+      apt-get update
+      DEBIAN_FRONTEND=noninteractive apt-get install -y docker-ce \
+        docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+      usermod -aG docker robotheca
+
+runcmd:
+  - systemctl restart ssh
+  - systemctl restart fail2ban
+  - /usr/local/sbin/robotheca-install-docker
+  - install -d -o robotheca -g robotheca /srv/robotheca
+
+final_message: "Robotheca first boot finished after $UPTIME seconds."

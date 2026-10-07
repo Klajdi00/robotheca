@@ -51,4 +51,6 @@ where licenses allow). Phase 8 accepted 2026-10-07 after the owner's phone
 test (/parts, /robots/<slug>/try with MuJoCo, View in your room). Phase 9 approved
 2026-10-07 (buildability score, moved ahead of uploads by the owner, with
 labels and partial credit for linked code and parts lists). Phase 10
-(uploads) proposed in docs/PLAN.md, awaiting approval and five decisions. (Update this line as phases are completed.)
+(uploads) approved 2026-10-07 with its decisions; before it, the Hetzner
+server is set up with the owner (deploy/README.md) and the pre-Phase 10
+items in docs/PLAN.md are done. (Update this line as phases are completed.)

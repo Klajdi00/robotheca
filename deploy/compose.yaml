@@ -1,0 +1,22 @@
+# The Robotheca server (Hetzner Cloud, Germany), in /srv/robotheca.
+# Until launch: Caddy serving site/ over HTTPS. The app, the worker,
+# PostgreSQL and the nightly encrypted backup join here at launch (Phase 12).
+name: robotheca
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./site:/srv/site:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  caddy-data:
+  caddy-config:

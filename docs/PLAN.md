@@ -246,16 +246,28 @@ caps, closed parts), computed for every published robot, shown on cards,
 robot pages, the import review and in Explore's sort; hints shown; Lighthouse
 thresholds hold.
 
-### Phase 10: Uploading a robot without GitHub (proposed 2026-10-07, awaiting approval)
+### Before Phase 10: the server (decided 2026-10-07)
+- The Hetzner server, set up step by step with the owner
+  (deploy/README.md): account, SSH keys only, firewall, automatic security
+  updates, HTTPS, DNS at OVHcloud. The coming-soon page and /bot go online
+  at robotheca.org, so the outreach letters can be sent and Google sign-in
+  published.
+- A public beta checklist (docs/BETA.md), so the owner can decide whether
+  to open the site before uploads.
+- Then: "Well documented, no license" for robots without a license; the
+  approved robot.yaml changes and the freeze of spec v0.1; why three STEP
+  conversions failed.
+
+### Phase 10: Uploading a robot without GitHub (approved 2026-10-07)
 A creator without GitHub publishes a robot by uploading its files. Nothing
 uploaded is public before every check has passed and an admin has approved
 it. The security design is docs/SECURITY.md §3 (approved 2026-10-05); the
 steps follow its build plan (§4, steps 8–16).
-1. Storage (✋ provider to choose, paid): two private buckets, quarantine and
-   published, through the S3 protocol (the code does not depend on the
-   provider). Until robotheca-files.org is bought, user files are served
-   from a separate local origin (port 3101), so the isolation is built and
-   tested from the start.
+1. Storage: Scaleway Object Storage (Paris), two private buckets,
+   quarantine and published, through the S3 protocol (the code does not
+   depend on the provider). Until robotheca-files.org is bought (before
+   uploads go live), user files are served from a separate local origin
+   (port 3101), so the isolation is built and tested from the start.
 2. Types recognised by content (layer 1) and limits (layer 2): STL, 3MF,
    STEP, URDF, CSV, PNG/JPEG, PDF, KiCad, Markdown/text; everything else
    refused (executables, Office files, archives other than 3MF). 100 MB per
@@ -263,7 +275,7 @@ steps follow its build plan (§4, steps 8–16).
    tests with crafted files.
 3. The sandbox (layer 4): each check runs in a short-lived Docker container
    with no network, a read-only system, 1 GB of memory, no privileges; the
-   worker only moves files in and out (✋ OK to run Docker for this).
+   worker only moves files in and out.
 4. Antivirus (layer 3): ClamAV and YARA rules in their own containers, free;
    tested with the EICAR test file.
 5. Rebuilt files (layer 5): photos re-encoded without metadata (GPS
@@ -285,20 +297,19 @@ steps follow its build plan (§4, steps 8–16).
    (the EU Digital Services Act notice form), the admin queue for uploads,
    reports and scan hits, weekly re-scans, takedown with reasons and an
    appeal. The legal pages' wording waits for Phase 12 (legal review).
-10. Links in uploaded robot cards checked with Google Web Risk (✋ €1 budget
-    alert on Google Cloud first).
+10. Links in uploaded robot cards checked with Google Web Risk (the owner
+    sets a €1 budget alert on Google Cloud first; steps given then).
 11. Account data: uploads are in "Download my data". When an account is
-    deleted, its uploaded robots (✋ to decide): removed, or kept under
-    their license with the name removed.
+    deleted, the uploader chooses: delete their uploaded robots, or keep
+    them under their license without their name.
 **Done when:** test robots upload end to end and appear after admin
 approval; a set of malicious files (EICAR, a ZIP bomb, a macro document, an
 SVG with a script, an executable renamed .stl) is refused with the reason
 shown; the files origin's headers are tested on every response; Lighthouse
 thresholds hold.
-**To decide before starting:** (1) storage provider; (2) buy
-robotheca-files.org now or later; (3) the €1 budget alert for Web Risk; (4)
-Docker for the sandbox, ClamAV and YARA; (5) what happens to uploaded robots
-when their uploader deletes the account.
+**Decided 2026-10-07:** Scaleway storage; robotheca-files.org bought before
+uploads go live (port 3101 until then); the Web Risk budget alert; Docker,
+ClamAV and YARA; the uploader's choice at account deletion.
 
 ### Phase 11: Dashboard, stars, builds
 - Stars (bookmarks), "I'm building this" with step checklist and progress,
@@ -318,7 +329,9 @@ when their uploader deletes the account.
 - Error pages, legal pages (license notice, takedown contact, privacy/GDPR).
   The license page states: "We never re-host creators' source files. We may store a 3D preview converted from them when the license allows modification and redistribution. Downloads always point to GitHub." and how a creator can
   ask us to remove a preview.
-- Deploy (see ARCHITECTURE.md) on robotheca.org. Before the first deploy and
+- Deploy on the Hetzner server (deploy/README.md) at robotheca.org: the
+  app, the worker and PostgreSQL join Caddy, with the nightly encrypted
+  database dump to Scaleway. Before the first deploy and
   after any database restore, `npm run data:check` against the production
   database: robots from local tests (stand-in owner or admin) must not be
   there. The site hides them in production anyway.

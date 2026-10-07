@@ -1,0 +1,26 @@
+# robotheca.org until launch: the static pages in site/ (coming soon, /bot)
+# over HTTPS. Caddy gets and renews the Let's Encrypt certificates itself.
+# At launch (Phase 12) robotheca.org proxies to the app instead.
+{
+	# No email: Let's Encrypt no longer sends expiry emails, and Caddy renews
+	# by itself.
+	cert_issuer acme
+}
+
+robotheca.org {
+	root * /srv/site
+	encode zstd gzip
+	file_server
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Content-Security-Policy "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+}
+
+www.robotheca.org {
+	redir https://robotheca.org{uri} permanent
+}

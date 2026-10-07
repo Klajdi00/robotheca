@@ -1,5 +1,5 @@
-# Local development database only. Production uses a managed EU Postgres
-# (see docs/ARCHITECTURE.md). Port 5433 avoids clashing with a local Postgres
+# Local development database only. Production runs PostgreSQL on the
+# Hetzner server (deploy/). Port 5433 avoids clashing with a local Postgres
 # on the default 5432.
 name: robotheca
 

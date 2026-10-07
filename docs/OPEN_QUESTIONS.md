@@ -2,50 +2,25 @@
 
 Add questions here instead of guessing. Remove them once answered.
 
-- [ ] License of the Robotheca platform code: AGPL-3.0 or MIT?
-- [ ] License of the robot.yaml spec (suggested: text CC-BY-4.0, schema Apache-2.0).
-- [ ] Hosting provider and EU region for the database (options compared
-      2026-10-07, prices excluding VAT): one Hetzner Cloud CX33 server
-      (4 vCPU, 8 GB, Germany or Finland) running the site, the worker and
-      PostgreSQL, €8.49/month + daily backups (20%, about €1.70); an
-      OVHcloud VPS-2 (4 vCores, 8 GB, France, daily backups included),
-      €7.21/month with a 12-month commitment; or Scaleway (France) with a
-      managed PostgreSQL (DEV1-L €31.27 + DB-DEV-S €11.23 + storage and an
-      IPv4 address, about €45–50/month). The uploads sandbox (Phase 10)
-      needs a host that runs containers. Storage for uploads comes on top.
+- [ ] Who runs Robotheca, for the legal notice, the privacy page and the
+      DSA contact points: the operator's name and country (an individual or
+      a company). Google also needs it on the privacy page before Google
+      sign-in can leave Testing mode. Asked 2026-10-07 with the public beta
+      checklist (docs/BETA.md).
+- [ ] Platform code license file: AGPL-3.0 is decided; "only" or "or
+      later" (`AGPL-3.0-only` / `AGPL-3.0-or-later`) is open. The LICENSE
+      file goes in before the repository is made public (at launch).
+- [ ] Google sign-in leaving Google's Testing mode: Google asks for a
+      homepage and a privacy page on our own domain. robotheca.org gets its
+      server first (deploy/README.md); the privacy page then needs the
+      operator's identity (above).
+- [ ] Final logo (the mockup logo is a placeholder).
 - [x] Main domain: **robotheca.org bought at OVHcloud (2026-10-05)**, with
       DNSSEC on and the included Zimbra email; the public contact address is
       contact@robotheca.org.
       Unblocked: email magic links (Phase 6, with Brevo: DNS records in
       docs/EMAIL_DNS.md; the Brevo account is created only after the owner
       agrees) and the outreach letters' addresses.
-- [ ] Domain for user files: not bought yet (recommended: robotheca-files.org;
-      see docs/SECURITY.md §5). Until then a separate local origin (another
-      port) stands in for it (Phase 10, uploads).
-- [ ] Google sign-in leaving Google's Testing mode: Google asks for a
-      homepage and a privacy page on our own domain before the OAuth app can
-      be published, so robotheca.org must serve the site first (hosting is
-      open, above). Until then only the test users listed in Google Cloud can
-      sign in with Google.
-- [ ] Final logo (the mockup logo is a placeholder).
-- [ ] robot.yaml link types (a spec change, ask first): `external_links`
-      has bom, docs, video, forum, cad and shop. Code kept in another
-      repository is linked as "docs" today (SO-101 links LeRobot that way)
-      and counts in the buildability score; a `code` type would say what
-      it is. The owner also listed a `dataset` type (for example a
-      LeRobot dataset on Hugging Face) as open; no earlier decision on it
-      is recorded.
-- [ ] robot.yaml licenses for AI model weights and closed runtimes (a spec
-      change, ask first): the software survey (reports/, 2026-10-07) found
-      robots whose weights or runtime have other terms than their code;
-      one `license.software` expression can't say so.
-- [ ] Uploaded robots when their uploader deletes the account (Phase 10):
-      removed, or kept under their license with the name removed.
-- [ ] robot.yaml `files.mjcf` (a spec change, ask first): "Try it in the
-      browser" finds a creator's MuJoCo scene only beside the URDF
-      (`scene*.xml`). Some robots keep theirs elsewhere (6-dof-robotic-arm:
-      `RL/src/model/mjcf/arm_mjcf.xml`; rc-wheelleg, roboto-origin), and
-      some have one but no URDF. A field would let creators name it.
 - [ ] Public projects from China (robots, drones, scale self-driving cars),
       translated into English and imported in bulk (asked 2026-10-05).
       Decided (2026-10-05):
@@ -76,8 +51,32 @@ Add questions here instead of guessing. Remove them once answered.
       - 2026-10-06: no letters for now; the GitHub projects are imported,
         Gitee-only and OSHWHub projects left out (docs/outreach/ kept for
         later).
-      Open: the translation budget, once the 10-project trial has measured
-      it.
+      Translation budget (2026-10-07): $5 for the full run; spent $0.46.
+
+Answered on 2026-10-07 (kept here for the record):
+
+- Hosting: one Hetzner Cloud CX33 server in Germany (4 vCPU, 8 GB) running
+  the site, the worker and PostgreSQL in Docker, with Hetzner's backups and
+  a nightly encrypted database dump to Scaleway Object Storage. Set up step
+  by step with the owner before Phase 10 (deploy/README.md); the
+  coming-soon page and /bot go online on it first. €10.69/month excluding
+  VAT (server €8.49, IPv4 €0.50, backups €1.70). Compared: OVHcloud VPS-2
+  (€7.21 with a 12-month commitment), Scaleway with a managed PostgreSQL
+  (about €45–50).
+- Platform code: AGPL-3.0; the repository stays private until launch.
+- robot.yaml spec: text CC-BY-4.0, schema Apache-2.0.
+- robot.yaml changes approved: `code` and `dataset` link types, a field
+  naming a robot's MuJoCo model, separate licenses for AI model weights
+  and closed runtimes. Spec v0.1 is then frozen before it is published.
+- Phase 10 (uploads) approved with: Scaleway Object Storage; port 3101
+  stands in for the files domain, and robotheca-files.org is bought before
+  uploads go live; the €1 budget alert for Web Risk (steps given when we
+  get there); Docker, ClamAV and YARA; at account deletion the uploader
+  chooses to delete their uploaded robots or keep them under their license
+  without their name.
+- Robots without a license never show "Ready to build", whatever their
+  score: they show "Well documented, no license".
+- The 25 survey candidates on /admin/survey: the owner reviews them.
 
 Answered on 2026-10-06 (kept here for the record):
 
