@@ -44,10 +44,11 @@ for tests.
 - Put open questions in `docs/OPEN_QUESTIONS.md` instead of guessing.
 
 ## Current phase
-Phases 0–8 done. Phase 6 approved 2026-10-06 (sign-in with GitHub, Google
+Phases 0–9 done. Phase 6 approved 2026-10-06 (sign-in with GitHub, Google
 or an email link, account page, privacy page). Phase 7 approved 2026-10-07
 (projects from China: survey robots imported, described, English guides
 where licenses allow). Phase 8 accepted 2026-10-07 after the owner's phone
-test (/parts, /robots/<slug>/try with MuJoCo, View in your room). Phase 9 built
-2026-10-07 (buildability score, moved ahead of uploads by the owner):
-awaiting the owner's approval. Uploads are Phase 10. (Update this line as phases are completed.)
+test (/parts, /robots/<slug>/try with MuJoCo, View in your room). Phase 9 approved
+2026-10-07 (buildability score, moved ahead of uploads by the owner, with
+labels and partial credit for linked code and parts lists). Phase 10
+(uploads) proposed in docs/PLAN.md, awaiting approval and five decisions. (Update this line as phases are completed.)
