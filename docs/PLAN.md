@@ -99,7 +99,7 @@ robot pages whose repository contains programs, scripts or firmware; a note
 in every robot's Software section ("Robotheca doesn't review code. Read it
 before running it."); no DTDs or external entities in any XML; parsing and 3D
 conversion in a separate worker with time and memory limits, never in the web
-server; SVG never served. Link checking (Web Risk) moves to Phase 9.
+server; SVG never served. Link checking (Web Risk) moves to Phase 10.
 
 Build guides (decided 2026-10-05): a robot's build guide is its ordered steps,
 each opening the creator's own instructions (repository file or, since
@@ -130,7 +130,7 @@ page. Everything they need is there: what the robot can do, the parts, the
 - Source: `docs/surveys/china-2026-10-05.json`. The 185 projects on GitHub
   are imported now (no letters needed). Gitee-only and OSHWHub projects are
   left out: their rules forbid automated access (they may come later by
-  upload, Phase 9). Japan and South Korea come later, same pipeline.
+  upload, Phase 10). Japan and South Korea come later, same pipeline.
 - Licenses: the root `LICENSE` applies to the robot; a sub-folder's own
   license is a note for that folder. The full build guide (text and images,
   translated) is shown only where the license allows reuse (MIT, Apache,
@@ -166,8 +166,9 @@ thresholds hold.
 
 ### Phase 8: Plan, try, see (approved 2026-10-07, done 2026-10-07)
 Three things no robot site offers, built on what Robotheca already reads.
-The phases after it moved down by one (uploads 9, buildability 10,
-dashboard 11, launch 12); "Ask this robot" (AI) is Phase 13, the last.
+The phases after it moved down by one (buildability 9, uploads 10, after
+the owner chose on 2026-10-07; dashboard 11, launch 12); "Ask this robot"
+(AI) is Phase 13, the last.
 - **What can I build with my parts?** A visitor lists the parts they own,
   picked from the parts that appear in Robotheca's parts lists and named by
   model number ("STS3215", "ESP32-S3", "MG996R"), with quantities, and
@@ -206,7 +207,46 @@ iPhone; Lighthouse thresholds hold (simulator and AR load only on demand).
 Approved 2026-10-07: `@mujoco/mujoco` added; parts lists saved to accounts
 (personal data); this order, Phase 8 now and the others after.
 
-### Phase 9: Uploading a robot without GitHub
+### Phase 9: Buildability score (proposed 2026-10-07, awaiting approval)
+Moved ahead of uploads by the owner (2026-10-07): no paid service needed.
+A score from 0 to 100 on every robot: how complete its files are for someone
+who wants to rebuild it, with what would raise it. v1 exactly as in
+ARCHITECTURE.md §5, measured from what Robotheca already reads:
+- 3D and CAD (20): printable parts (STL, 3MF) in the repository (10); CAD
+  source (STEP, Fusion, FreeCAD, SolidWorks, Onshape link) (10).
+- Robot description (15): a URDF that was read at publish (15; 10 when some
+  of its mesh files are missing).
+- Parts list (20): present (5) + share of lines with a quantity and a price
+  (× 10) + share with a shop link (× 5).
+- Software (15): code in the repository (5) + instructions to install or
+  run it in the documents (5, from the facts Robotheca reads) + framework
+  declared (5).
+- Documentation (15): README of at least 1,500 characters (5), at least 3
+  build steps (5), pictures in the README (5). The README is read at the
+  pinned commit.
+- Simulation (5): simulation files (MuJoCo, Gazebo, Isaac).
+- Licenses (10): a hardware license (5) and a software license (5); "No
+  license" scores 0.
+- Closed parts: −10 each, at most −20. Never below 0.
+Each component keeps its reason ("12 of 20 parts-list lines have a price")
+and a hint when points are missing ("Add shop links to the parts list").
+Stored per robot with the commit it was measured at (Robot.buildability and
+a number column for sorting), recomputed by the worker after every publish
+and after the robot is described; `npm run robots:score` for all robots.
+Shown:
+- Cards: the score (e.g. "Buildability 64").
+- Robot page: the score in "Project information", and a "Buildability"
+  panel with one bar per component, the weakest highlighted, and the hints
+  (written for the creator: "What would make it easier to rebuild").
+- Import review: the score the robot will get and what's missing, before
+  publishing.
+- Explore: sort by "Most buildable".
+**Done when:** the score is deterministic and unit-tested (each rule, the
+caps, closed parts), computed for every published robot, shown on cards,
+robot pages, the import review and in Explore's sort; hints shown; Lighthouse
+thresholds hold.
+
+### Phase 10: Uploading a robot without GitHub
 - The seven layers of docs/SECURITY.md §3: types checked by content, size and
   time limits, ClamAV and YARA, sandboxed processing with no network, rebuilt
   images and 3D, a separate origin for user files (another local port until
@@ -220,12 +260,6 @@ Approved 2026-10-07: `@mujoco/mujoco` added; parts lists saved to accounts
 **Done when:** test robots upload end to end, and a set of malicious files
 (EICAR, ZIP bomb, macro document, SVG with script, executable renamed .stl)
 is refused; Lighthouse thresholds hold.
-
-### Phase 10: Buildability score
-- Score v1 from ARCHITECTURE.md, stored per robot, recomputed on publish/update.
-  Closed parts lower the score (−10 each, at most −20).
-- Shown on cards, robot page (with breakdown) and import page (what's missing).
-**Done when:** the score is deterministic and unit-tested; improvement hints shown.
 
 ### Phase 11: Dashboard, stars, builds
 - Stars (bookmarks), "I'm building this" with step checklist and progress,

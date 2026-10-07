@@ -265,7 +265,7 @@ model Robot {
   executables           Json?
   testedOnHardware      Boolean         @default(false)
   lastTestedAt          DateTime?       @db.Date
-  /// Buildability score (Phase 10).
+  /// Buildability score (Phase 9).
   buildability          Json?
   /// Null until the creator claims the robot ("This is my robot").
   ownerId               String?

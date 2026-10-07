@@ -48,5 +48,6 @@ Phases 0–8 done. Phase 6 approved 2026-10-06 (sign-in with GitHub, Google
 or an email link, account page, privacy page). Phase 7 approved 2026-10-07
 (projects from China: survey robots imported, described, English guides
 where licenses allow). Phase 8 accepted 2026-10-07 after the owner's phone
-test (/parts, /robots/<slug>/try with MuJoCo, View in your room). Next:
-Phase 9 (uploads) or Phase 10 (buildability score), the owner's choice. (Update this line as phases are completed.)
+test (/parts, /robots/<slug>/try with MuJoCo, View in your room). Phase 9 is
+now the buildability score (owner's choice, plan in docs/PLAN.md awaiting
+approval); uploads are Phase 10. (Update this line as phases are completed.)

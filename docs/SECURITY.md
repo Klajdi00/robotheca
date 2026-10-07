@@ -140,7 +140,7 @@ numbers the documents do not state are dropped. Everything is rendered as
 Markdown without HTML (`skipHtml`), images only from GitHub, facts as plain
 text.
 
-### 1.5 Link checking (approved; built in Phase 9)
+### 1.5 Link checking (approved; built in Phase 10)
 Links Robotheca shows: robot.yaml `external_links`, build step `url`s,
 parts-list supplier links, `ai_models` URLs.
 
@@ -371,7 +371,7 @@ when the projects from China became Phase 7)
    file mailer in test mode, rate limits and browser tests. ✋ Real sending
    waits for the Brevo account and the DNS records of docs/EMAIL_DNS.md.
 
-**Phase 9, uploads without GitHub**
+**Phase 10, uploads without GitHub**
 
 8. ✋ Storage provider (Scaleway or Hetzner, decided then). Until the domains
    are bought, user files are served from a **separate local origin** (the
@@ -391,7 +391,7 @@ when the projects from China became Phase 7)
 14. Layer 6: the files domain's headers, tested on every response.
 15. Layer 7: states, the upload form, the admin queue, the Report button and
     DSA notices, weekly re-scans, takedown and appeal.
-16. Phase 9 acceptance: upload test robots, a set of malicious files (EICAR,
+16. Phase 10 acceptance: upload test robots, a set of malicious files (EICAR,
     a ZIP bomb, a macro document, an SVG with script, an executable renamed
     `.stl`) all refused, Lighthouse unchanged.
 
@@ -402,11 +402,11 @@ when the projects from China became Phase 7)
 2. The executable warning covers programs, scripts and firmware, not source
    code. Every robot's Software section also says: "Robotheca doesn't review
    code. Read it before running it."
-3. Web Risk is approved, for Phase 9 (uploads). Before enabling it, a €1 budget alert
+3. Web Risk is approved, for Phase 10 (uploads). Before enabling it, a €1 budget alert
    is set on the Google Cloud billing account.
 4. Brevo is approved in principle. Magic links wait until the domain is
    bought (OPEN_QUESTIONS); Phase 6 builds Google sign-in first.
-5. Storage provider: decided when Phase 9 (uploads) starts (paid service: ask first).
+5. Storage provider: decided when Phase 10 (uploads) starts (paid service: ask first).
 6. Uploaded originals can be downloaded after every check: allowed types
    only, from the files domain, as attachments, and only if the uploader
    confirms they have the right to share them under the license they choose.
