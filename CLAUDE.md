@@ -46,7 +46,8 @@ for tests.
 ## Current phase
 Phases 0–6 done (Phase 6 approved 2026-10-06: sign-in with GitHub, Google
 or an email link sent by Brevo, account page with data download and
-deletion, privacy page; robotheca.org email authenticated). Phase 7 in
-progress (plan approved 2026-10-06, docs/PLAN.md): Chinese reader, survey
-import, project files browser, robot facts and English guides done; next
-STEP→3D, KiCad viewer, then the 10-project translation trial. (Update this line as phases are completed.)
+deletion, privacy page; robotheca.org email authenticated). Phase 7 built
+(plan approved 2026-10-06): trial approved, survey robots imported and
+published; acceptance check once the worker has described them. Phase 8
+in progress (approved 2026-10-07, docs/PLAN.md): what can I build with my
+parts, Try it in the browser (MuJoCo), View in your room (AR). (Update this line as phases are completed.)

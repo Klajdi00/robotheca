@@ -13,7 +13,7 @@ Add questions here instead of guessing. Remove them once answered.
       agrees) and the outreach letters' addresses.
 - [ ] Domain for user files: not bought yet (recommended: robotheca-files.org;
       see docs/SECURITY.md §5). Until then a separate local origin (another
-      port) stands in for it (Phase 8, uploads).
+      port) stands in for it (Phase 9, uploads).
 - [ ] Google sign-in leaving Google's Testing mode: Google asks for a
       homepage and a privacy page on our own domain before the OAuth app can
       be published, so robotheca.org must serve the site first (hosting is

@@ -99,7 +99,7 @@ robot pages whose repository contains programs, scripts or firmware; a note
 in every robot's Software section ("Robotheca doesn't review code. Read it
 before running it."); no DTDs or external entities in any XML; parsing and 3D
 conversion in a separate worker with time and memory limits, never in the web
-server; SVG never served. Link checking (Web Risk) moves to Phase 8.
+server; SVG never served. Link checking (Web Risk) moves to Phase 9.
 
 Build guides (decided 2026-10-05): a robot's build guide is its ordered steps,
 each opening the creator's own instructions (repository file or, since
@@ -130,7 +130,7 @@ page. Everything they need is there: what the robot can do, the parts, the
 - Source: `docs/surveys/china-2026-10-05.json`. The 185 projects on GitHub
   are imported now (no letters needed). Gitee-only and OSHWHub projects are
   left out: their rules forbid automated access (they may come later by
-  upload, Phase 8). Japan and South Korea come later, same pipeline.
+  upload, Phase 9). Japan and South Korea come later, same pipeline.
 - Licenses: the root `LICENSE` applies to the robot; a sub-folder's own
   license is a note for that folder. The full build guide (text and images,
   translated) is shown only where the license allows reuse (MIT, Apache,
@@ -164,10 +164,10 @@ of the survey are imported through the review list with complete pages
 (guide where allowed, 3D, files, wiring, code, labels, credits); Lighthouse
 thresholds hold.
 
-### Phase 8 (proposed 2026-10-07, awaiting approval): Plan, try, see
+### Phase 8: Plan, try, see (approved 2026-10-07)
 Three things no robot site offers, built on what Robotheca already reads.
-On approval, the phases below move down by one (uploads 9, buildability
-10, dashboard 11, launch 12) and "Ask this robot" (AI) becomes Phase 13.
+The phases after it moved down by one (uploads 9, buildability 10,
+dashboard 11, launch 12); "Ask this robot" (AI) is Phase 13, the last.
 - **What can I build with my parts?** A visitor lists the parts they own,
   picked from the parts that appear in Robotheca's parts lists and named by
   model number ("STS3215", "ESP32-S3", "MG996R"), with quantities, and
@@ -203,10 +203,10 @@ with the right missing lines, tested against all published parts lists;
 SO-101 and a quadruped open in "Try it" on desktop and phone with joint
 limits respected; AR opens at the right size on an Android phone and an
 iPhone; Lighthouse thresholds hold (simulator and AR load only on demand).
-**To approve:** (1) add `@mujoco/mujoco`; (2) parts lists saved to
-accounts (personal data); (3) this order: Phase 8 now, the others after.
+Approved 2026-10-07: `@mujoco/mujoco` added; parts lists saved to accounts
+(personal data); this order, Phase 8 now and the others after.
 
-### Phase 8: Uploading a robot without GitHub
+### Phase 9: Uploading a robot without GitHub
 - The seven layers of docs/SECURITY.md §3: types checked by content, size and
   time limits, ClamAV and YARA, sandboxed processing with no network, rebuilt
   images and 3D, a separate origin for user files (another local port until
@@ -221,13 +221,13 @@ accounts (personal data); (3) this order: Phase 8 now, the others after.
 (EICAR, ZIP bomb, macro document, SVG with script, executable renamed .stl)
 is refused; Lighthouse thresholds hold.
 
-### Phase 9: Buildability score
+### Phase 10: Buildability score
 - Score v1 from ARCHITECTURE.md, stored per robot, recomputed on publish/update.
   Closed parts lower the score (−10 each, at most −20).
 - Shown on cards, robot page (with breakdown) and import page (what's missing).
 **Done when:** the score is deterministic and unit-tested; improvement hints shown.
 
-### Phase 10: Dashboard, stars, builds
+### Phase 11: Dashboard, stars, builds
 - Stars (bookmarks), "I'm building this" with step checklist and progress,
   my robots and drafts, quick actions.
 - "This is my robot": a creator claims a seeded robot. The claim is accepted
@@ -238,7 +238,7 @@ is refused; Lighthouse thresholds hold.
   with the same check.)
 **Done when:** a logged-in user can star, track a build, and edit a draft.
 
-### Phase 11: i18n, polish, launch
+### Phase 12: i18n, polish, launch
 - next-intl with en/fr/zh interface strings. Robot content stays in its
   language, except projects imported with an English translation
   (docs/OPEN_QUESTIONS.md, projects from China).
@@ -251,7 +251,7 @@ is refused; Lighthouse thresholds hold.
   there. The site hides them in production anyway.
 **Done when:** production deploy works, all three languages switch, legal pages exist.
 
-### Last phase (planned 2026-10-07, details when it starts): Ask this robot
+### Phase 13 (planned 2026-10-07, details when it starts): Ask this robot
 An assistant on each robot page that answers builders' questions ("why does
 my servo jitter?") from that robot's own documents only, showing where each
 answer comes from, and saying so when the documents do not answer.

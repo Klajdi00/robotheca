@@ -10,4 +10,4 @@ Two static pages, put online so the Gitee and OSHWHub letters
   cookies.
 
 No build step: publish the folder as it is. Replaced by the real site at
-launch (Phase 11).
+launch (Phase 12).
