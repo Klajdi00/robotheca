@@ -44,11 +44,9 @@ for tests.
 - Put open questions in `docs/OPEN_QUESTIONS.md` instead of guessing.
 
 ## Current phase
-Phases 0–6 done (Phase 6 approved 2026-10-06: sign-in with GitHub, Google
-or an email link sent by Brevo, account page with data download and
-deletion, privacy page; robotheca.org email authenticated). Phase 7 built
-(plan approved 2026-10-06): trial approved, survey robots imported and
-published and described; awaiting the owner's approval. Phase 8 built
-(approved 2026-10-07, docs/PLAN.md): /parts (what can I build with my
-parts), /robots/<slug>/try (MuJoCo in the browser), View in your room
-(AR); awaiting the owner's test of AR on real phones. (Update this line as phases are completed.)
+Phases 0–8 done. Phase 6 approved 2026-10-06 (sign-in with GitHub, Google
+or an email link, account page, privacy page). Phase 7 approved 2026-10-07
+(projects from China: survey robots imported, described, English guides
+where licenses allow). Phase 8 accepted 2026-10-07 after the owner's phone
+test (/parts, /robots/<slug>/try with MuJoCo, View in your room). Next:
+Phase 9 (uploads) or Phase 10 (buildability score), the owner's choice. (Update this line as phases are completed.)

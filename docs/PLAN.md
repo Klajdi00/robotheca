@@ -123,7 +123,7 @@ for imports, not required; every seed has one.
 email, people can download their data and delete their account, and browser
 tests cover it.
 
-### Phase 7: Open projects from China, complete on Robotheca (approved 2026-10-06)
+### Phase 7: Open projects from China, complete on Robotheca (approved 2026-10-06, done 2026-10-07)
 The aim: someone who finds a robot on Robotheca builds it without leaving the
 page. Everything they need is there: what the robot can do, the parts, the
 3D model, the build guide in English, the wiring, the code and the files.
@@ -164,7 +164,7 @@ of the survey are imported through the review list with complete pages
 (guide where allowed, 3D, files, wiring, code, labels, credits); Lighthouse
 thresholds hold.
 
-### Phase 8: Plan, try, see (approved 2026-10-07)
+### Phase 8: Plan, try, see (approved 2026-10-07, done 2026-10-07)
 Three things no robot site offers, built on what Robotheca already reads.
 The phases after it moved down by one (uploads 9, buildability 10,
 dashboard 11, launch 12); "Ask this robot" (AI) is Phase 13, the last.
