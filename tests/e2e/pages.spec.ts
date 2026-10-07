@@ -33,6 +33,49 @@ test.describe("explore", () => {
   const names = (page: import("@playwright/test").Page) =>
     page.getByRole("article").getByRole("heading").allTextContents();
 
+  /** On phones the filters open as a sheet; wider screens show them. */
+  const openFilters = async (page: import("@playwright/test").Page) => {
+    const button = page.getByRole("button", { name: /^Filters/ });
+    if (await button.isVisible()) await button.click();
+  };
+
+  test("robots come first on phones; the filters open as a sheet", async ({
+    page,
+  }, testInfo) => {
+    await page.goto("/explore");
+    const search = page.getByLabel("Search", { exact: true });
+    if (testInfo.project.name === "phone") {
+      await expect(search).toBeHidden();
+      await expect(page.getByRole("article").first()).toBeInViewport();
+      await page.getByRole("button", { name: /^Filters/ }).click();
+      await expect(search).toBeVisible();
+      await page.getByRole("button", { name: "Close the filters" }).click();
+      await expect(search).toBeHidden();
+    } else {
+      await expect(page.getByRole("button", { name: /^Filters/ })).toBeHidden();
+      await expect(search).toBeVisible();
+    }
+  });
+
+  test("each filter in use is a chip that removes it", async ({ page }) => {
+    await page.goto("/explore?category=arm&category=rover&max=900");
+    const chips = page.getByRole("list", { name: "Filters on" });
+    await expect(chips.getByRole("link")).toHaveText([
+      /Robot arm/,
+      /Wheeled/,
+      /Up to €900/,
+      "Clear all",
+    ]);
+    // Phones: the Filters button counts them.
+    const button = page.getByRole("button", { name: /^Filters/ });
+    if (await button.isVisible()) await expect(button).toHaveText(/3/);
+    await chips.getByRole("link", { name: /Wheeled/ }).click();
+    await expect(page).toHaveURL(/\/explore\?category=arm&max=900$/, {
+      timeout: 30_000,
+    });
+    expect(await names(page)).not.toContain("LeKiwi");
+  });
+
   test("filters by type", async ({ page }) => {
     await page.goto("/explore?category=rover");
     expect(await names(page)).toEqual(["LeKiwi"]);
@@ -55,6 +98,7 @@ test.describe("explore", () => {
     page,
   }) => {
     await page.goto("/explore?max=300");
+    await openFilters(page);
     await page.getByLabel("Include robots without a price").check();
     await page.getByRole("button", { name: "Show robots" }).click();
     await expect(page).toHaveURL(/unpriced=1/);

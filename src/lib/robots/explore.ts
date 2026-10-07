@@ -58,7 +58,13 @@ export interface ExploreQuery {
   /** With a budget: also show robots without a known cost, at the end. */
   includeUnpriced: boolean;
   sort: Sort;
+  /** How many pages of PAGE_SIZE robots are shown ("Show more"). */
+  page: number;
 }
+
+/** Robots shown at a time; "Show more" adds as many. */
+export const PAGE_SIZE = 24;
+const MAX_PAGES = 100;
 
 type Params = Record<string, string | string[] | undefined>;
 
@@ -88,7 +94,69 @@ export function parseExploreQuery(params: Params): ExploreQuery {
       first(params.max) !== "" && Number.isFinite(max) && max > 0 ? max : null,
     includeUnpriced: first(params.unpriced) === "1",
     sort: sort in SORTS ? (sort as Sort) : "name",
+    page: Math.min(
+      MAX_PAGES,
+      Math.max(1, Math.floor(Number(first(params.page))) || 1),
+    ),
   };
+}
+
+/** The Explore address of a query (defaults left out, as the form sends them). */
+export function exploreHref(query: ExploreQuery): string {
+  const p = new URLSearchParams();
+  if (query.q) p.set("q", query.q);
+  for (const c of query.categories) p.append("category", c);
+  for (const l of query.levels) p.append("level", l);
+  if (query.printable) p.set("printable", "1");
+  if (query.urdf) p.set("urdf", "1");
+  if (query.commercial) p.set("commercial", "1");
+  if (query.open) p.set("open", "1");
+  if (query.english) p.set("english", "1");
+  if (query.finished) p.set("finished", "1");
+  if (query.maxEur !== null) {
+    p.set("max", String(query.maxEur));
+    if (query.includeUnpriced) p.set("unpriced", "1");
+  }
+  if (query.sort !== "name") p.set("sort", query.sort);
+  if (query.page > 1) p.set("page", String(query.page));
+  const search = p.toString();
+  return search ? `/explore?${search}` : "/explore";
+}
+
+export interface ActiveFilter {
+  label: string;
+  /** Explore without this filter (back to the first page). */
+  href: string;
+}
+
+/** The filters in use, each with the address that removes it. */
+export function activeFilters(query: ExploreQuery): ActiveFilter[] {
+  const base = { ...query, page: 1 };
+  const out: ActiveFilter[] = [];
+  const add = (label: string, without: Partial<ExploreQuery>) =>
+    out.push({ label, href: exploreHref({ ...base, ...without }) });
+  if (query.q) add(`“${query.q}”`, { q: "" });
+  for (const c of query.categories) {
+    add(CATEGORY_LABELS[c], {
+      categories: query.categories.filter((x) => x !== c),
+    });
+  }
+  for (const l of query.levels) {
+    add(LEVEL_LABELS[l], { levels: query.levels.filter((x) => x !== l) });
+  }
+  if (query.maxEur !== null) {
+    add(
+      `Up to €${query.maxEur}${query.includeUnpriced ? ", and without a price" : ""}`,
+      { maxEur: null, includeUnpriced: false },
+    );
+  }
+  if (query.printable) add("3D printable", { printable: false });
+  if (query.urdf) add("Has a 3D model", { urdf: false });
+  if (query.commercial) add("Commercial use allowed", { commercial: false });
+  if (query.open) add("Open-source license", { open: false });
+  if (query.english) add("Guide in English", { english: false });
+  if (query.finished) add("Finished robots only", { finished: false });
+  return out;
 }
 
 export function isFiltered(query: ExploreQuery): boolean {

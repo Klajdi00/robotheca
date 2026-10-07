@@ -6,10 +6,13 @@ import { getRobotSummaries } from "@/lib/data/robots";
 import { formatRateDate } from "@/lib/money/format";
 import { CATEGORIES, DIFFICULTIES } from "@/lib/robot-yaml";
 import {
+  activeFilters,
   CATEGORY_LABELS,
+  exploreHref,
   exploreRobots,
   isFiltered,
   LEVEL_LABELS,
+  PAGE_SIZE,
   parseExploreQuery,
   SORTS,
 } from "@/lib/robots/explore";
@@ -33,6 +36,9 @@ export default async function ExplorePage({
   const { robots, rates } = await getRobotSummaries();
   const results = exploreRobots(robots, query);
   const filtered = isFiltered(query);
+  const active = activeFilters(query);
+  const shown = results.slice(0, query.page * PAGE_SIZE);
+  const left = results.length - shown.length;
   const categories = CATEGORIES.filter((c) =>
     robots.some((r) => r.category === c),
   );
@@ -45,7 +51,7 @@ export default async function ExplorePage({
   return (
     <div className="flex-1 bg-bg-light text-text-dark">
       <Container className="py-10">
-        <h1 className="text-[42px] leading-tight font-extrabold">
+        <h1 className="text-[34px] leading-tight font-extrabold sm:text-[42px]">
           Explore robots
         </h1>
         <p className="mt-2 max-w-[60ch] text-[17px] text-muted-dark">
@@ -53,26 +59,60 @@ export default async function ExplorePage({
           page is pinned to a commit on GitHub.
         </p>
 
-        <div className="mt-8 flex flex-wrap items-start gap-8">
+        <div className="mt-6 flex flex-wrap items-start gap-x-8 gap-y-4 lg:mt-8">
           <form
             action="/explore"
             aria-label="Filter robots"
-            className="w-full flex-[1_1_260px] lg:max-w-[300px]"
+            className="w-full lg:w-[300px] lg:flex-none"
           >
-            <details
-              className="group rounded-panel border border-border-light bg-card-light"
-              open
+            {/* Phones: the filters open as a sheet over the results, so
+                robots come first. Wider screens: always shown beside them.
+                A popover needs no script; without popover support the
+                filters simply stay shown. */}
+            <button
+              type="button"
+              popoverTarget="explore-filters"
+              className="inline-flex min-h-11 items-center gap-2 rounded-button border border-border-light bg-card-light px-4 text-[15px] font-bold lg:hidden"
             >
-              <summary className="flex min-h-12 cursor-pointer items-center justify-between px-5 text-[17px] font-extrabold lg:hidden">
-                Filters
-                <span
-                  aria-hidden="true"
-                  className="transition-transform group-open:rotate-180"
-                >
-                  ⌄
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path d="M4 6h16M7 12h10M10 18h4" />
+              </svg>
+              Filters
+              {active.length > 0 && (
+                <span className="rounded-chip bg-accent px-2 text-[13px] text-white">
+                  {active.length}
+                  <span className="sr-only"> on</span>
                 </span>
-              </summary>
-              <div className="flex flex-col gap-6 px-5 pt-2 pb-5 lg:pt-5">
+              )}
+            </button>
+            <div
+              id="explore-filters"
+              popover="auto"
+              aria-label="Filters"
+              className="inset-x-0 top-auto bottom-0 m-0 h-auto max-h-[85dvh] w-full max-w-none overflow-y-auto rounded-t-panel border-0 bg-card-light p-0 text-text-dark shadow-xl backdrop:bg-black/50 lg:static lg:block lg:max-h-none lg:overflow-visible lg:rounded-panel lg:border lg:border-border-light lg:shadow-none"
+            >
+              <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border-light bg-card-light px-5 py-2 lg:hidden">
+                <p className="text-[17px] font-extrabold">Filters</p>
+                <button
+                  type="button"
+                  popoverTarget="explore-filters"
+                  popoverTargetAction="hide"
+                  className="inline-flex size-11 items-center justify-center rounded-button text-[18px] hover:bg-bg-light"
+                >
+                  <span aria-hidden="true">✕</span>
+                  <span className="sr-only">Close the filters</span>
+                </button>
+              </div>
+              <div className="flex flex-col gap-6 px-5 pt-4 pb-5 lg:pt-5">
                 <div>
                   <label
                     htmlFor="explore-q"
@@ -260,7 +300,7 @@ export default async function ExplorePage({
                   </select>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="sticky bottom-0 -mx-5 -mb-5 flex flex-wrap items-center gap-3 border-t border-border-light bg-card-light px-5 py-3 lg:static lg:m-0 lg:border-0 lg:p-0">
                   <button
                     type="submit"
                     className="h-11 rounded-button bg-accent px-5 font-bold text-white hover:brightness-110"
@@ -277,7 +317,7 @@ export default async function ExplorePage({
                   )}
                 </div>
               </div>
-            </details>
+            </div>
           </form>
 
           <section
@@ -291,14 +331,61 @@ export default async function ExplorePage({
               {results.length} {results.length === 1 ? "robot" : "robots"}
               {filtered && ` of ${robots.length}`}
             </h2>
-            {results.length > 0 ? (
-              <ul className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4">
-                {results.map((robot) => (
-                  <li key={robot.slug} className="flex">
-                    <RobotCard robot={robot} rateDate={rates?.date ?? null} />
+            {active.length > 0 && (
+              <ul aria-label="Filters on" className="mt-3 flex flex-wrap gap-2">
+                {active.map((f) => (
+                  <li key={f.href}>
+                    <Link
+                      href={f.href}
+                      className="inline-flex min-h-11 items-center gap-2 rounded-chip border border-border-light bg-card-light px-3 text-[14px] font-semibold hover:border-accent"
+                    >
+                      {f.label}
+                      <span aria-hidden="true">✕</span>
+                      <span className="sr-only">: remove this filter</span>
+                    </Link>
                   </li>
                 ))}
+                {active.length > 1 && (
+                  <li>
+                    <Link
+                      href="/explore"
+                      className="inline-flex min-h-11 items-center px-2 text-[14px] font-semibold text-link-light underline underline-offset-4"
+                    >
+                      Clear all
+                    </Link>
+                  </li>
+                )}
               </ul>
+            )}
+            {results.length > 0 ? (
+              <>
+                {/* Two columns on phones: half the scrolling. */}
+                <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))] sm:gap-4">
+                  {shown.map((robot, i) => (
+                    <li
+                      key={robot.slug}
+                      id={`robot-${i + 1}`}
+                      className="flex scroll-mt-4"
+                    >
+                      <RobotCard robot={robot} rateDate={rates?.date ?? null} />
+                    </li>
+                  ))}
+                </ul>
+                {left > 0 && (
+                  <div className="mt-8 flex flex-col items-center gap-2 text-center">
+                    <p className="text-[14px] text-muted-dark">
+                      Showing {shown.length} of {results.length} robots
+                    </p>
+                    {/* More robots, landing on the first new one. */}
+                    <Link
+                      href={`${exploreHref({ ...query, page: query.page + 1 })}#robot-${shown.length + 1}`}
+                      className="inline-flex min-h-11 items-center rounded-button bg-accent px-5 font-bold text-white hover:brightness-110"
+                    >
+                      Show {Math.min(PAGE_SIZE, left)} more
+                    </Link>
+                  </div>
+                )}
+              </>
             ) : (
               <div className="mt-4 flex flex-col items-start gap-3 rounded-card border border-dashed border-muted-dark/40 p-6 text-muted-dark">
                 <p className="text-[15px]">
