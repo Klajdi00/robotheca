@@ -1,0 +1,86 @@
+import "server-only";
+import { connection } from "next/server";
+import { db } from "@/lib/db";
+import { photoOf } from "@/lib/data/robots";
+import { listModelNumbers } from "@/lib/parts/model-number";
+import { partCatalogue, type RobotParts } from "@/lib/parts/match";
+import { readOwned } from "@/lib/parts/owned";
+import { robotTools } from "@/lib/parts/tools";
+import { publicRobots } from "@/lib/robots/visibility";
+
+// "What can I build with my parts?": the parts lists of public robots, read
+// for model numbers. Only robots with at least one model number are in the
+// index; the others can't be matched.
+
+export interface PartsIndex {
+  robots: RobotParts[];
+  catalogue: Array<{ key: string; label: string; robots: number }>;
+  /** Public robots with a parts list (matched or not). */
+  withPartsList: number;
+}
+
+export async function getPartsIndex(): Promise<PartsIndex> {
+  await connection();
+  const rows = await db.robot.findMany({
+    where: publicRobots({ bomItems: { some: {} } }),
+    select: {
+      slug: true,
+      name: true,
+      files: true,
+      sourceRepo: true,
+      sourceRef: true,
+      sourceOwner: true,
+      hardwareLicense: true,
+      tools: true,
+      bomItems: {
+        orderBy: { position: "asc" },
+        select: {
+          position: true,
+          name: true,
+          quantity: true,
+          unitPrice: true,
+          currency: true,
+          supplier: true,
+          supplierUrl: true,
+          euSupplierUrl: true,
+        },
+      },
+    },
+    orderBy: { name: "asc" },
+  });
+  const robots: RobotParts[] = [];
+  for (const r of rows) {
+    const models = listModelNumbers(r.bomItems.map((b) => b.name));
+    const lines = r.bomItems.flatMap((b, i) => {
+      const model = models[i];
+      if (!model) return [];
+      const { euSupplierUrl, ...line } = b;
+      // The link the robot page shows: the EU shop first.
+      const supplierUrl = euSupplierUrl ?? line.supplierUrl;
+      return [{ ...line, supplierUrl, key: model.key, label: model.label }];
+    });
+    if (lines.length === 0) continue;
+    const photo = photoOf(r);
+    const { required, other } = robotTools(r.tools);
+    robots.push({
+      slug: r.slug,
+      name: r.name,
+      image: photo && { src: photo.src, alt: photo.alt },
+      lines,
+      generic: r.bomItems.length - lines.length,
+      tools: required,
+      otherTools: other,
+    });
+  }
+  return {
+    robots,
+    catalogue: partCatalogue(robots),
+    withPartsList: rows.length,
+  };
+}
+
+/** The parts and tools the signed-in person saved, or null. */
+export async function getOwnedParts(userId: string) {
+  const row = await db.ownedParts.findUnique({ where: { userId } });
+  return row ? readOwned({ parts: row.parts, tools: row.tools }) : null;
+}

@@ -190,6 +190,37 @@ describe("Markdown parts tables", () => {
     expect(result.lines.map((l) => l.quantity)).toEqual([12, 2]);
   });
 
+  it("reads a cost table that repeats the parts table instead of it", () => {
+    // HumbleArm's README: the parts, then "硬件成本估算" (cost estimate).
+    const result = read(
+      md(
+        "## 材料清单（BOM）",
+        "| 部件 | 数量 | 说明 |",
+        "| --- | --- | --- |",
+        "| Arduino UNO | 1 | 主控 |",
+        "| MG995 舵机 | 3 | 大扭矩舵机 |",
+        "| SG90 舵机 | 3 | 小型 9g 舵机 |",
+        "| USB 数据线 | 1 | 烧录 |",
+        "## 硬件成本估算（参考）",
+        "| 部件 | 数量 | 参考单价 | 小计 |",
+        "| --- | --- | --- | --- |",
+        "| Arduino UNO（兼容板） | 1 | ¥30 | ¥30 |",
+        "| MG995 舵机 | 3 | ¥15 | ¥45 |",
+        "| SG90 舵机 | 3 | ¥10 | ¥30 |",
+        "| USB 数据线 | 1 | ¥5 | ¥5 |",
+        "| 结构件（3D 打印套件） | 1 | ¥30 | ¥30 |",
+      ),
+    );
+    expect(result.tablesUsed).toEqual([2]);
+    expect(result.lines.map((l) => [l.position, l.name, l.unitPrice])).toEqual([
+      [1, "Arduino UNO（兼容板）", 30],
+      [2, "MG995 舵机", 15],
+      [3, "SG90 舵机", 10],
+      [4, "USB 数据线", 5],
+      [5, "结构件（3D 打印套件）", 30],
+    ]);
+  });
+
   it("reads exactly the tables asked for", () => {
     expect(read(twoKits, "markdown", [2]).lines.map((l) => l.quantity)).toEqual(
       [6, 1],

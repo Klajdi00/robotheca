@@ -34,6 +34,7 @@ export async function accountData(db: PrismaClient, userId: string) {
           startedAt: true,
         },
       },
+      ownedParts: { select: { parts: true, tools: true, updatedAt: true } },
       importJobs: {
         select: {
           id: true,
@@ -94,5 +95,6 @@ export async function accountData(db: PrismaClient, userId: string) {
       completedSteps: b.completedSteps,
       startedAt: b.startedAt,
     })),
+    partsYouOwn: user.ownedParts,
   };
 }

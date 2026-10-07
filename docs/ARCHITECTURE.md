@@ -349,11 +349,40 @@ or from the Markdown tables of a BOM.md or README.md. Most open robots keep
 their BOM as Markdown tables, often with one price and buy link per region.
 - A parts table needs a part-name column and a quantity column.
 - Several parts tables are read as sections of one list. A later table that
-  mostly repeats earlier parts is treated as an alternative kit and skipped;
-  the caller can name the tables instead (`tables`, used by seed options).
+  mostly repeats earlier parts (names compared without notes in brackets) is
+  treated as an alternative kit and skipped, or, when it has prices and the
+  table before it has none, as the same list with prices (a cost table after
+  a parts table) that replaces it. The caller can name the tables instead
+  (`tables`, used by seed options).
 - Prices: the EUR column and EU buy link are preferred, then USD, then the
   first one; the currency is kept, ranges ("57-61€") and "n/a" stay empty.
 - Untrusted input: 512 KB, 1000 lines, http(s) links only, no HTML kept.
+
+## 6d. What can I build with my parts? (`src/lib/parts`, Phase 8)
+- Model numbers are read from each parts-list line when the page loads
+  (`model-number.ts`): a token with letters and at least two digits
+  (STS3215, XL330-M077-T, ESP32-C3), or a board named in words (Raspberry
+  Pi 5, 树莓派4B, Arduino Uno). Not model numbers: values with units, screws,
+  pin headers, passives, designators, buses (I2C), I2C addresses, cable
+  lengths, a project's own drawing numbers (five or more lines sharing a
+  prefix such as ATOM-01-), and lines about something for a part (a frame,
+  a power supply, an adapter between two parts). Those lines are generic:
+  counted ("plus N parts without a model number"), never matched.
+- Spellings compare without case, spaces, hyphens or dots (ESP32-C3 =
+  ESP32C3). No aliases between different names (ST3215 and STS3215 stay
+  apart): the page asks people to check each line's details.
+- `match.ts`: quantities summed per model number (a line without one counts
+  as one, and the page says so); "build now" = every model number in
+  quantity and every tool; "missing a few" = one to three model numbers or
+  tools, with the creator's lines, prices and shop links, and a total only
+  when every missing part has a price in one currency. Tools are read from
+  robot.yaml `tools` text for seven known tools (`tools.ts`); optional ones
+  never count.
+- Storage: signed out, the browser (localStorage, never sent); signed in,
+  `OwnedParts` (one row per person, checked by `owned.ts`: 200 parts,
+  quantities 1–9999, known tools), in "Download my data", deleted with the
+  account or when the list is cleared. A browser list moves to the account
+  at the first signed-in visit.
 
 ## 7. Security and privacy
 - Sanitize all rendered Markdown (no raw HTML from repos).

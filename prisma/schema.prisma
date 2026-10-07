@@ -29,6 +29,7 @@ model User {
   stars           Star[]
   builds          Build[]
   importJobs      ImportJob[]
+  ownedParts      OwnedParts?
 
   @@unique([email])
   @@map("user")
@@ -419,6 +420,20 @@ model Build {
   updatedAt      DateTime @updatedAt
 
   @@unique([userId, robotId])
+}
+
+/// "What can I build with my parts?" (Phase 8): the parts and tools a
+/// signed-in person says they own. Personal data: in "Download my data",
+/// deleted with the account.
+model OwnedParts {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// [{ key, label, quantity }]: model numbers as Robotheca reads them
+  /// (src/lib/parts/owned.ts checks every write).
+  parts     Json
+  /// Tool ids from src/lib/parts/tools.ts.
+  tools     String[]
+  updatedAt DateTime @updatedAt
 }
 
 model ImportJob {

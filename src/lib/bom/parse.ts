@@ -383,11 +383,31 @@ export interface BomOptions {
   tables?: number[];
 }
 
+/** A part's name for comparing tables: no notes in brackets, case, spaces or punctuation. */
+function sameName(name: string): string {
+  return name
+    .normalize("NFKC")
+    .replace(/\([^)]*\)|\[[^\]]*\]/g, "")
+    .toLowerCase()
+    .replace(/[\s\p{P}]/gu, "");
+}
+
+/** Whether most lines have a price. */
+function priced(lines: Omit<BomLine, "position">[]): boolean {
+  const withPrice = lines.filter(
+    (l) => l.unitPrice !== undefined || l.totalPrice !== undefined,
+  );
+  return withPrice.length * 2 > lines.length;
+}
+
 /**
  * Read a BOM. Several parts tables in one file are read as sections of one
  * list, except a table whose parts mostly repeat the earlier ones: that is
  * usually an alternative kit ("one arm" after "two arms", a 5V version after
- * a 12V one) and is skipped. When that guess is wrong (two different arms
+ * a 12V one) and is skipped, or the same list again with prices (a cost
+ * table after a parts table), which then replaces the unpriced table before
+ * it. Names are compared without notes in brackets ("Arduino UNO (兼容板)"
+ * repeats "Arduino UNO"). When that guess is wrong (two different arms
  * sharing parts), pass `tables` explicitly.
  */
 export function parseBom(
@@ -402,6 +422,8 @@ export function parseBom(
   const seen = new Set<string>();
   const used: number[] = [];
   let partsTables = 0;
+  // The last table read: where its lines start.
+  let last: { start: number; lines: Omit<BomLine, "position">[] } | null = null;
 
   for (const table of tables) {
     const columns = columnsOf(table.headers);
@@ -413,14 +435,22 @@ export function parseBom(
     if (options.tables) {
       if (!options.tables.includes(index)) continue;
     } else {
-      const repeated = tableLines.filter((l) => seen.has(l.name.toLowerCase()));
-      if (lines.length > 0 && repeated.length * 2 >= tableLines.length)
+      const repeated = tableLines.filter((l) => seen.has(sameName(l.name)));
+      if (lines.length > 0 && repeated.length * 2 >= tableLines.length) {
+        if (last && !priced(last.lines) && priced(tableLines)) {
+          lines.splice(last.start, last.lines.length, ...tableLines);
+          used[used.length - 1] = index;
+          last = { start: last.start, lines: tableLines };
+          for (const line of tableLines) seen.add(sameName(line.name));
+        }
         continue;
+      }
     }
 
     used.push(index);
+    last = { start: lines.length, lines: tableLines };
     for (const line of tableLines) {
-      seen.add(line.name.toLowerCase());
+      seen.add(sameName(line.name));
       lines.push(line);
     }
   }

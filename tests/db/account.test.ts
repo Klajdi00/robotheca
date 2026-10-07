@@ -77,6 +77,13 @@ beforeAll(async () => {
       reviewedById: ADMIN,
     },
   });
+  await db.ownedParts.create({
+    data: {
+      userId: USER,
+      parts: [{ key: "STS3215", label: "STS3215", quantity: 6 }],
+      tools: ["3d-printer"],
+    },
+  });
 });
 
 afterAll(async () => {
@@ -112,6 +119,10 @@ describe("Download my data", () => {
     expect(data.robotsYouSuggested).toEqual([
       expect.objectContaining({ slug: SLUG }),
     ]);
+    expect(data.partsYouOwn).toMatchObject({
+      parts: [{ key: "STS3215", label: "STS3215", quantity: 6 }],
+      tools: ["3d-printer"],
+    });
     const text = JSON.stringify(data);
     expect(text).not.toContain("encrypted-access-token");
     expect(text).not.toContain("id-token");
@@ -128,11 +139,12 @@ describe("Download my data", () => {
 });
 
 describe("Deleting a user (as Better Auth does)", () => {
-  it("removes sessions, accounts and imports; the robot stays, under its source creator", async () => {
+  it("removes sessions, accounts, imports and parts; the robot stays, under its source creator", async () => {
     await db.user.delete({ where: { id: USER } });
     expect(await db.session.count({ where: { userId: USER } })).toBe(0);
     expect(await db.account.count({ where: { userId: USER } })).toBe(0);
     expect(await db.importJob.count({ where: { userId: USER } })).toBe(0);
+    expect(await db.ownedParts.count({ where: { userId: USER } })).toBe(0);
     expect(
       await db.robot.findUniqueOrThrow({ where: { slug: SLUG } }),
     ).toMatchObject({

@@ -52,7 +52,7 @@ export interface Photo {
   credit: { owner: string | null; license: string; fileUrl: string };
 }
 
-function photoOf(robot: {
+export function photoOf(robot: {
   name: string;
   files: unknown;
   sourceRepo: string;

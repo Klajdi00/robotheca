@@ -7,6 +7,7 @@ export const siteUrl =
 // Set `live: true` in the same change that builds the page.
 const navItems = [
   { href: "/explore", label: "Explore", live: true },
+  { href: "/parts", label: "What can I build?", live: true },
   { href: "/import", label: "Import from GitHub", live: true },
   { href: "/docs", label: "Docs", live: false },
 ];

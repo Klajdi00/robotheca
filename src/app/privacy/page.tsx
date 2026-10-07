@@ -72,6 +72,13 @@ export default function PrivacyPage() {
               and their status. A robot you suggest says &ldquo;Suggested by
               &rdquo; you on its page.
             </li>
+            <li>
+              <strong className="text-text">Your parts:</strong> if you use
+              &ldquo;What can I build with my parts?&rdquo; while signed in, the
+              parts (model numbers and quantities) and tools you list. Signed
+              out, that list stays in your browser and is never sent to us.
+              Clearing the list deletes it.
+            </li>
           </ul>
 
           <h2 className={h2}>Who else is involved</h2>
