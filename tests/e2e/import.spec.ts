@@ -84,6 +84,9 @@ test("the creator imports a repository with a robot.yaml and publishes it", asyn
   // The score it will get, before publishing (Phase 9).
   const score = page.getByRole("region", { name: /^Buildability/ });
   await expect(score).toContainText("The score this robot will get");
+  await expect(score).toContainText(
+    /Ready to build|Buildable with some effort|Incomplete documentation/,
+  );
   await expect(score).toContainText("A URDF with all its mesh files.");
   await expect(score).toContainText("2 lines:");
   await page.getByRole("button", { name: "Publish" }).click();

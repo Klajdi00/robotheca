@@ -1,6 +1,19 @@
 import { panel, sourceNote } from "@/components/robots/page-ui";
 import { cx } from "@/lib/cx";
-import { type Buildability as Score, weakest } from "@/lib/score/buildability";
+import {
+  type Buildability as Score,
+  scoreLabel,
+  weakest,
+} from "@/lib/score/buildability";
+
+/** The label's colour: green when ready, amber when documentation is missing. */
+export function labelTone(total: number): string {
+  return total >= 80
+    ? "text-success"
+    : total >= 50
+      ? "text-text"
+      : "text-warning";
+}
 
 // "Buildability" (Phase 9): the score, one bar per part with why it has its
 // points, and what would make the robot easier to rebuild. The part with
@@ -33,6 +46,9 @@ export function Buildability({
           <span className="text-[15px] font-semibold text-muted">/100</span>
         </span>
       </h2>
+      <p className={`mb-1 text-[15px] font-bold ${labelTone(score.total)}`}>
+        {scoreLabel(score.total)}
+      </p>
       <p className={sourceNote}>{note}</p>
       <ul className="mt-3 flex flex-col gap-3">
         {score.components.map((c) => {

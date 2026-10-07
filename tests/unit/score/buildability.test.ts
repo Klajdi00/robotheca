@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   buildabilityScore,
   type ScoreFacts,
+  scoreLabel,
   weakest,
 } from "@/lib/score/buildability";
-import { readmeFacts, treeFacts } from "@/lib/score/facts";
+import { isCodeLink, readmeFacts, treeFacts } from "@/lib/score/facts";
 
 const complete: ScoreFacts = {
   printableParts: 30,
@@ -12,7 +13,9 @@ const complete: ScoreFacts = {
   cadLink: false,
   urdf: { missing: 0 },
   bom: { lines: 10, priced: 10, linked: 10 },
+  linkedPartsList: false,
   code: true,
+  linkedCode: false,
   howToRun: true,
   framework: "lerobot",
   readme: { chars: 4000, pictures: 6 },
@@ -28,7 +31,9 @@ const empty: ScoreFacts = {
   cadLink: false,
   urdf: null,
   bom: null,
+  linkedPartsList: false,
   code: false,
+  linkedCode: false,
   howToRun: false,
   framework: null,
   readme: null,
@@ -143,6 +148,45 @@ describe("buildabilityScore", () => {
     ).toBe(0);
   });
 
+  it("a parts list linked outside the repository counts 10 of 20, and says it can't be checked", () => {
+    const linked = buildabilityScore({ ...empty, linkedPartsList: true });
+    expect(linked.components[2]).toMatchObject({
+      points: 10,
+      reason:
+        "A parts list linked outside the repository: Robotheca can't check its quantities, prices or shop links.",
+    });
+    // A thin list in the repository: the linked one counts instead.
+    expect(
+      points({
+        ...empty,
+        linkedPartsList: true,
+        bom: { lines: 10, priced: 0, linked: 0 },
+      }).parts,
+    ).toBe(10);
+    // A full list in the repository keeps its own points.
+    expect(points({ ...complete, linkedPartsList: true }).parts).toBe(20);
+  });
+
+  it("code in another repository counts 3 of 5; the tips ask for links", () => {
+    const linked = buildabilityScore({ ...empty, linkedCode: true });
+    expect(linked.components[3]).toMatchObject({
+      points: 3,
+      reason: "Code linked in another repository (not checked by Robotheca).",
+    });
+    const none = buildabilityScore(empty);
+    expect(none.components[2].hint).toMatch(/^Link to your parts list/);
+    expect(none.components[3].hint).toMatch(/^Link to your code/);
+  });
+
+  it("labels the score", () => {
+    expect(scoreLabel(100)).toBe("Ready to build");
+    expect(scoreLabel(80)).toBe("Ready to build");
+    expect(scoreLabel(79)).toBe("Buildable with some effort");
+    expect(scoreLabel(50)).toBe("Buildable with some effort");
+    expect(scoreLabel(49)).toBe("Incomplete documentation");
+    expect(scoreLabel(0)).toBe("Incomplete documentation");
+  });
+
   it("is deterministic", () => {
     expect(buildabilityScore(complete)).toEqual(buildabilityScore(complete));
   });
@@ -176,6 +220,48 @@ describe("treeFacts", () => {
       simulationFiles: 3,
       code: true,
     });
+  });
+});
+
+describe("isCodeLink", () => {
+  const own = "https://github.com/TheRobotStudio/SO-ARM100";
+  it("is a link to another repository on a code host", () => {
+    expect(
+      isCodeLink(
+        { type: "docs", url: "https://github.com/huggingface/lerobot" },
+        own,
+      ),
+    ).toBe(true);
+    expect(
+      isCodeLink(
+        { type: "docs", url: "https://gitee.com/someone/firmware.git" },
+        own,
+      ),
+    ).toBe(true);
+  });
+
+  it("is not the robot's own repository, a shop, a profile or a document", () => {
+    expect(
+      isCodeLink(
+        {
+          type: "docs",
+          url: "https://github.com/TheRobotStudio/SO-ARM100/tree/main",
+        },
+        own,
+      ),
+    ).toBe(false);
+    expect(
+      isCodeLink({ type: "shop", url: "https://github.com/someone/shop" }, own),
+    ).toBe(false);
+    expect(
+      isCodeLink({ type: "docs", url: "https://github.com/huggingface" }, own),
+    ).toBe(false);
+    expect(
+      isCodeLink(
+        { type: "docs", url: "https://huggingface.co/docs/lerobot/so101" },
+        own,
+      ),
+    ).toBe(false);
   });
 });
 

@@ -292,6 +292,18 @@ Built in Phase 9 (`src/lib/score`), measured from what Robotheca reads:
 - `buildability.ts`: the pure score (same facts, same score), each part with
   its reason and hint; the part with the most points missing is
   highlighted. "No license" (NONE) scores 0.
+- Kept outside the repository (decided 2026-10-07): a parts list linked in
+  external_links (type bom, e.g. a spreadsheet) counts 10 of 20 when the
+  repository has none or a thinner one; code in another repository (a link
+  to github.com, gitlab.com, codeberg.org, gitee.com or bitbucket.org, other
+  than the robot's own, in a link that is not a shop, video, forum or bom)
+  counts 3 of 5. Robotheca can't check either, and the reason says so. With
+  neither, the tips ask to link them ("Link to your code").
+- Labels (decided 2026-10-07), next to every score: 80 and more "Ready to
+  build", 50 to 79 "Buildable with some effort", under 50 "Incomplete
+  documentation".
+- Home page "Featured robots": robots with a photo and a score of 70 or
+  more, the best first (at most six).
 - Measured when a robot is published: the sandboxed check measures the
   README (`Robot.readmeFacts`) and `saveRobot` stores the score
   (`Robot.buildability`, `Robot.buildabilityScore` for sorting), with the

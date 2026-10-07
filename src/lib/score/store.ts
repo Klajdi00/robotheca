@@ -8,7 +8,7 @@ import {
   buildabilityScore,
   type ScoreFacts,
 } from "./buildability";
-import { type ReadmeFacts, treeFacts } from "./facts";
+import { isCodeLink, type ReadmeFacts, treeFacts } from "./facts";
 
 // The buildability score of a published robot (Phase 9), from what the
 // database holds for its pinned commit. Recomputed after every publish and
@@ -26,6 +26,7 @@ export interface StoredBuildability extends Buildability {
 }
 
 const ROBOT = {
+  sourceRepo: true,
   sourceRef: true,
   repoTree: true,
   files: true,
@@ -78,6 +79,8 @@ export function factsFromRobot(robot: RobotRow): ScoreFacts | null {
     printableParts: Math.max(found.printableParts, files.parts_3d ? 1 : 0),
     cadFiles: Math.max(found.cadFiles, files.cad ? 1 : 0),
     cadLink: links.some((l) => l.type === "cad"),
+    linkedPartsList: links.some((l) => l.type === "bom"),
+    linkedCode: links.some((l) => isCodeLink(l, robot.sourceRepo)),
     urdf: urdf ? { missing: urdf.missing.length } : null,
     bom: lines.length
       ? {

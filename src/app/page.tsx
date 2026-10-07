@@ -103,7 +103,15 @@ export default async function HomePage() {
   const underBudget = robots.some(
     (r) => r.costEur !== null && r.costEur <= BUDGET_CHIP_EUR,
   );
-  const shown = robots.slice(0, 6);
+  // Featured: robots with a photo that are well documented (a buildability
+  // of 70 or more), the best first.
+  const shown = robots
+    .filter((r) => r.image && r.buildability !== null && r.buildability >= 70)
+    .sort(
+      (a, b) =>
+        b.buildability! - a.buildability! || a.name.localeCompare(b.name, "en"),
+    )
+    .slice(0, 6);
 
   return (
     <>
@@ -270,7 +278,11 @@ export default async function HomePage() {
               <div className="mt-5">
                 <EmptyState
                   tone="light"
-                  message="No robots are published yet. The first real, buildable robots are on their way."
+                  message={
+                    robots.length === 0
+                      ? "No robots are published yet. The first real, buildable robots are on their way."
+                      : "No robot has a photo and a buildability of 70 or more yet."
+                  }
                 />
               </div>
             )}

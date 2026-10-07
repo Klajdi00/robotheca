@@ -16,7 +16,11 @@ export interface ScoreFacts {
   /** The URDF read at publish, with the mesh files it names that are missing. */
   urdf: { missing: number } | null;
   bom: { lines: number; priced: number; linked: number } | null;
+  /** A parts list linked outside the repository (a spreadsheet: external_links bom). */
+  linkedPartsList: boolean;
   code: boolean;
+  /** Code in another repository, linked in external_links (e.g. LeRobot). */
+  linkedCode: boolean;
   /** Whether the documents say how to install or run the software; null: not read yet. */
   howToRun: boolean | null;
   framework: string | null;
@@ -60,6 +64,19 @@ export interface Buildability {
 /** Thresholds of v1. */
 export const README_CHARS = 1500;
 export const BUILD_STEPS = 3;
+/**
+ * Partial credit for what lives outside the repository: Robotheca can't
+ * check it (a spreadsheet's prices, another repository's code).
+ */
+export const LINKED_PARTS_LIST_POINTS = 10;
+export const LINKED_CODE_POINTS = 3;
+
+/** What a score means, shown next to it (decided 2026-10-07). */
+export function scoreLabel(total: number): string {
+  if (total >= 80) return "Ready to build";
+  if (total >= 50) return "Buildable with some effort";
+  return "Incomplete documentation";
+}
 const CLOSED_PART_POINTS = 10;
 const CLOSED_PARTS_MAX = 20;
 
@@ -118,26 +135,45 @@ function description(f: ScoreFacts): ScoreComponent {
   };
 }
 
+const LINKED_LIST_REASON =
+  "A parts list linked outside the repository: Robotheca can't check its quantities, prices or shop links.";
+const LINKED_LIST_HINT =
+  "Put the parts list in the repository too (a CSV or a Markdown table) so its prices and shop links can be checked.";
+
 function parts(f: ScoreFacts): ScoreComponent {
+  const base = { key: "parts" as const, label: "Parts list", max: 20 };
   if (!f.bom || f.bom.lines === 0) {
-    return {
-      key: "parts",
-      label: "Parts list",
-      points: 0,
-      max: 20,
-      reason: "No parts list.",
-      hint: "Add a parts list (a table or CSV) with quantities, prices and where to buy each part.",
-    };
+    return f.linkedPartsList
+      ? {
+          ...base,
+          points: LINKED_PARTS_LIST_POINTS,
+          reason: LINKED_LIST_REASON,
+          hint: LINKED_LIST_HINT,
+        }
+      : {
+          ...base,
+          points: 0,
+          reason: "No parts list in the repository or linked.",
+          hint: "Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part.",
+        };
   }
   const { lines, priced, linked } = f.bom;
   const points =
     5 + Math.round((10 * priced) / lines) + Math.round((5 * linked) / lines);
+  const read = `${plural(lines, "line", "lines")}: ${priced} with a quantity and a price, ${linked} with a shop link.`;
+  // A fuller list linked elsewhere counts when the repository's is thin.
+  if (f.linkedPartsList && points < LINKED_PARTS_LIST_POINTS) {
+    return {
+      ...base,
+      points: LINKED_PARTS_LIST_POINTS,
+      reason: `${LINKED_LIST_REASON} In the repository: ${read}`,
+      hint: LINKED_LIST_HINT,
+    };
+  }
   return {
-    key: "parts",
-    label: "Parts list",
+    ...base,
     points,
-    max: 20,
-    reason: `${plural(lines, "line", "lines")}: ${priced} with a quantity and a price, ${linked} with a shop link.`,
+    reason: read,
     hint: hints([
       priced < lines &&
         `Add quantities and prices to ${plural(lines - priced, "line", "lines")}.`,
@@ -148,11 +184,15 @@ function parts(f: ScoreFacts): ScoreComponent {
 }
 
 function software(f: ScoreFacts): ScoreComponent {
-  const code = f.code ? 5 : 0;
+  // Code in another repository counts in part: it can't be checked here.
+  const code = f.code ? 5 : f.linkedCode ? LINKED_CODE_POINTS : 0;
   const run = f.howToRun ? 5 : 0;
   const framework = f.framework ? 5 : 0;
   const found = [
-    f.code && "code in this repository",
+    f.code
+      ? "code in this repository"
+      : f.linkedCode &&
+        "code linked in another repository (not checked by Robotheca)",
     f.howToRun && "instructions to install or run it",
     f.framework && `built on ${f.framework}`,
   ].filter(Boolean);
@@ -164,11 +204,11 @@ function software(f: ScoreFacts): ScoreComponent {
     reason:
       (found.length
         ? `${found.join(", ")}.`
-        : "No code in this repository."
+        : "No code in this repository or linked."
       ).replace(/^./, (c) => c.toUpperCase()) +
       (f.howToRun === null ? " The documents have not been read yet." : ""),
     hint: hints([
-      !code && "Add the robot's code to this repository.",
+      !code && "Link to your code, or add it to this repository.",
       f.howToRun === false &&
         "Explain in the README how to install and run the software.",
       !framework &&

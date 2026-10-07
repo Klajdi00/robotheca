@@ -23,6 +23,12 @@ files:
   images: ["media/SO101_Follower.webp"]
 software:
   framework: lerobot
+# The README sets the arm up with the LeRobot library ("Setup with LeRobot",
+# its tutorial at huggingface.co/docs/lerobot/so101): the code is there.
+external_links:
+  - type: docs
+    url: https://github.com/huggingface/lerobot
+    label: LeRobot, the software the README sets the arm up with
 # Build guide: the README (parts, printing) and the LeRobot tutorial it links
 # for setup, assembly and calibration. Neither states times.
 build_steps:

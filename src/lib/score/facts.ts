@@ -52,6 +52,53 @@ export function treeFacts(
   };
 }
 
+// Code hosts: a link to a repository on one of them is code kept
+// elsewhere (shops, videos and forums aside).
+const CODE_HOSTS = new Set([
+  "github.com",
+  "gitlab.com",
+  "codeberg.org",
+  "gitee.com",
+  "bitbucket.org",
+]);
+const NOT_REPOSITORIES = new Set([
+  "orgs",
+  "users",
+  "user-attachments",
+  "sponsors",
+  "marketplace",
+  "topics",
+  "explore",
+]);
+
+/** "owner/repo" of a repository address, lower case; null for anything else. */
+function repositoryOf(url: string): string | null {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return null;
+  }
+  const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
+  if (!CODE_HOSTS.has(host)) return null;
+  const [owner, repo] = parsed.pathname.split("/").filter(Boolean);
+  if (!owner || !repo || NOT_REPOSITORIES.has(owner.toLowerCase())) return null;
+  return `${host}/${owner}/${repo.replace(/\.git$/, "")}`.toLowerCase();
+}
+
+/** An external link to another repository's code (not the robot's own). */
+export function isCodeLink(
+  link: { type: string; url: string },
+  sourceRepo: string,
+): boolean {
+  if (link.type === "shop" || link.type === "video" || link.type === "forum") {
+    return false;
+  }
+  if (link.type === "bom") return false;
+  const repo = repositoryOf(link.url);
+  return repo !== null && repo !== repositoryOf(sourceRepo);
+}
+
 export interface ReadmeFacts {
   path: string;
   /** Characters a reader sees: no comments, tags, image or link addresses. */

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { RobotSummary } from "@/lib/robots/explore";
 import { LABEL_NAMES, LEVEL_LABELS } from "@/lib/robots/explore";
 import { CategoryPill } from "./category-pill";
+import { scoreLabel } from "@/lib/score/buildability";
 import { Price } from "./price";
 import { NoPhoto, RobotImage } from "./robot-photo";
 
@@ -76,6 +77,9 @@ export function RobotCard({
                 Buildability{" "}
                 <span className="font-semibold text-text-dark">
                   {robot.buildability}
+                </span>
+                <span className="block text-text-dark">
+                  {scoreLabel(robot.buildability)}
                 </span>
               </span>
             )}

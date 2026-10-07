@@ -207,7 +207,7 @@ iPhone; Lighthouse thresholds hold (simulator and AR load only on demand).
 Approved 2026-10-07: `@mujoco/mujoco` added; parts lists saved to accounts
 (personal data); this order, Phase 8 now and the others after.
 
-### Phase 9: Buildability score (approved 2026-10-07)
+### Phase 9: Buildability score (approved 2026-10-07, done 2026-10-07)
 Moved ahead of uploads by the owner (2026-10-07): no paid service needed.
 A score from 0 to 100 on every robot: how complete its files are for someone
 who wants to rebuild it, with what would raise it. v1 exactly as in

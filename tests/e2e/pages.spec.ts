@@ -20,6 +20,35 @@ test.describe("home", () => {
     await expect(page.getByRole("button", { name: /star/i })).toHaveCount(0);
   });
 
+  test("featured robots have a photo and a buildability of 70 or more", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const featured = page
+      .locator("section")
+      .filter({ has: page.getByRole("heading", { name: "Featured robots" }) })
+      .getByRole("article");
+    await expect(featured.first()).toBeVisible();
+    const cards = await featured.evaluateAll((cards) =>
+      cards.map((c) => ({
+        photo: c.querySelector("img") !== null,
+        score: Number(
+          /Buildability (\d+)/.exec(c.textContent ?? "")?.[1] ?? -1,
+        ),
+      })),
+    );
+    for (const card of cards) {
+      expect(card.photo).toBe(true);
+      expect(card.score).toBeGreaterThanOrEqual(70);
+    }
+    expect(cards.map((c) => c.score)).toEqual(
+      [...cards.map((c) => c.score)].sort((a, b) => b - a),
+    );
+    await expect(featured.first()).toContainText(
+      /Ready to build|Buildable with some effort|Incomplete documentation/,
+    );
+  });
+
   test("search goes to Explore", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("searchbox", { name: "Search robots" }).fill("kiwi");
@@ -248,6 +277,9 @@ test.describe("robot page", () => {
     await page.goto("/robots/parol6");
     const panel = page.getByRole("region", { name: /^Buildability/ });
     await expect(panel).toContainText("/100");
+    await expect(panel).toContainText(
+      /Ready to build|Buildable with some effort|Incomplete documentation/,
+    );
     await expect(panel).toContainText("It isn't a rating of the robot.");
     await expect(panel).toContainText("A URDF with all its mesh files.");
     await expect(panel).toContainText("Most points to gain:");

@@ -5,7 +5,11 @@ import { type BomRow, BomTable } from "@/components/robots/bom-table";
 import { ExecutablesNote } from "@/components/robots/executables-note";
 import { Abilities } from "@/components/robots/sections/abilities";
 import { BuildGuide } from "@/components/robots/sections/build-guide";
-import { Buildability } from "@/components/robots/sections/buildability";
+import {
+  Buildability,
+  labelTone,
+} from "@/components/robots/sections/buildability";
+import { scoreLabel } from "@/lib/score/buildability";
 import {
   Electronics,
   hasElectronics,
@@ -831,6 +835,11 @@ export default async function RobotPage({
                         >
                           {data.buildability.total}/100
                         </a>
+                        <span
+                          className={`block text-[13px] font-semibold ${labelTone(data.buildability.total)}`}
+                        >
+                          {scoreLabel(data.buildability.total)}
+                        </span>
                       </dd>
                     </>
                   )}
