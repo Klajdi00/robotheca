@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { Octokit } from "@octokit/rest";
 import { repoTree } from "@/lib/robots/executables";
-import { lfsMediaUrl, parseLfsPointer } from "./lfs";
+import { lfsMediaUrl, MAX_POINTER_BYTES, parseLfsPointer } from "./lfs";
 import { GitHubError, type GitHubReader, type RepoInfo } from "./types";
 
 // The real reader: GitHub's REST API with the server token (GITHUB_TOKEN,
@@ -183,6 +183,19 @@ export function octokitReader(token = process.env.GITHUB_TOKEN): GitHubReader {
         );
       }
       return file;
+    },
+
+    async lfsPointer(owner, name, sha, path) {
+      const raw = `https://raw.githubusercontent.com/${owner}/${name}/${sha}/${encodePath(path)}`;
+      try {
+        return parseLfsPointer(
+          await download(raw, path, MAX_POINTER_BYTES, signal()),
+        );
+      } catch (e) {
+        // Larger than any pointer: an ordinary file.
+        if (e instanceof GitHubError && e.code === "too_large") return null;
+        throw e;
+      }
     },
 
     async isPublicMember(org, login) {

@@ -1,0 +1,11 @@
+{
+  "owner": {
+    "login": "robot-org",
+    "id": 2001,
+    "type": "Organization"
+  },
+  "defaultBranch": "main",
+  "sha": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "description": "Fixture: a robot whose only 3D file is a STEP assembly",
+  "licenseSpdx": "MIT"
+}

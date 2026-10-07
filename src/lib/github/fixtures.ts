@@ -1,6 +1,7 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { repoTree } from "@/lib/robots/executables";
+import { parseLfsPointer } from "./lfs";
 import { GitHubError, type GitHubReader, type RepoInfo } from "./types";
 
 // Test mode only (ROBOTHECA_TEST_MODE=1): fake repositories read from
@@ -52,7 +53,7 @@ async function walk(dir: string, base = ""): Promise<Array<[string, number]>> {
 }
 
 export function fixtureReader(): GitHubReader {
-  return {
+  const reader: GitHubReader = {
     async repo(owner, name) {
       const { repo } = await meta(owner, name);
       if (repo.private) throw new GitHubError("private", "Private repository");
@@ -103,6 +104,11 @@ export function fixtureReader(): GitHubReader {
       }
       return new Uint8Array(bytes);
     },
+    async lfsPointer(owner, name, sha, file) {
+      return parseLfsPointer(
+        await reader.file(owner, name, sha, file, Number.MAX_SAFE_INTEGER),
+      );
+    },
     async isPublicMember(org, login) {
       const orgs = await json<Record<string, string[]>>(
         path.join(ROOT, "_orgs.json"),
@@ -118,4 +124,5 @@ export function fixtureReader(): GitHubReader {
       return users[githubId] ?? null;
     },
   };
+  return reader;
 }

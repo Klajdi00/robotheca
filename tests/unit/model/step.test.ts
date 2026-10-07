@@ -1,15 +1,18 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { GitHubError } from "@/lib/github";
 import {
   isStepPlan,
   MAX_STEP_FILE_BYTES,
   planStepModel,
+  stepPointerPaths,
   viewerModel,
 } from "@/lib/model";
 import { parseStep, StepError } from "@/lib/model/step";
-import type { StepInput } from "@/worker/child";
+import type { StepInput, StepOutput } from "@/worker/child";
 import { childRunner } from "@/worker/runner";
+import { SandboxError } from "@/worker/sandbox";
 
 // Robots whose only 3D files are STEP (Phase 7): converted into the preview
 // by the worker, in a sandboxed child. The cube is one of occt-import-js's
@@ -53,6 +56,34 @@ describe("which STEP files make the 3D view", () => {
     expect(plan?.files.map((f) => f.path)).toEqual(["CAD/a.stp", "CAD/b.step"]);
     expect(plan?.originalBytes).toBe(3_000);
     expect(planStepModel("CAD", tree([["CAD/a.f3d", 10]]))).toBeNull();
+  });
+
+  it("a whole-robot configuration counts as an assembly (FinsROV)", () => {
+    const plan = planStepModel(
+      "Structure",
+      tree([
+        ["Structure/Configuration.STEP", 18_893_504],
+        ["Structure/En/Cabin/Cabin.STEP", 2_027_730],
+        ["Structure/En/Thruster/Thruster.STEP", 18_579],
+      ]),
+    );
+    expect(plan?.files).toEqual([
+      { path: "Structure/Configuration.STEP", size: 18_893_504 },
+    ]);
+  });
+
+  it("lists the files whose listed size is a Git LFS pointer's", () => {
+    expect(
+      stepPointerPaths(
+        "CAD",
+        tree([
+          ["CAD/assembly.step", 135],
+          ["CAD/part.stp", 130_000],
+          ["CAD/notes.txt", 100],
+          ["Other/x.step", 135],
+        ]),
+      ),
+    ).toEqual(["CAD/assembly.step"]);
   });
 });
 
@@ -121,5 +152,57 @@ describe("reading STEP", { timeout: 120_000 }, () => {
     expect(asked).toEqual([["source.file", "CAD/cube.step"]]);
     expect(result.triangles).toBe(12);
     expect(new TextDecoder().decode(result.glb.subarray(0, 4))).toBe("glTF");
+  });
+
+  const stepInput = (paths: string[]): StepInput => ({
+    repo: { owner: "a", repo: "b", url: "https://github.com/a/b" },
+    sha: "c".repeat(40),
+    files: paths.map((path) => ({ path, size: 1_000 })),
+    source: {
+      repository: "https://github.com/a/b",
+      commit: "c".repeat(40),
+      license: "MIT",
+    },
+  });
+  // The parent's answer per file: the cube, a file too large to download,
+  // or a "STEP" file with nothing in it.
+  const parent =
+    (cube: Uint8Array) => async (method: string, args: unknown[]) => {
+      if (method !== "source.file") throw new Error("unexpected");
+      const path = String(args[2]);
+      if (path.includes("big")) {
+        throw new GitHubError("too_large", `${path} is too large`);
+      }
+      if (path.includes("refs")) {
+        return new TextEncoder().encode(
+          "ISO-10303-21;\nHEADER;\nENDSEC;\nDATA;\nENDSEC;\nEND-ISO-10303-21;\n",
+        );
+      }
+      return cube;
+    };
+
+  it("leaves out files too large or with no shapes, and says which", async () => {
+    const cube = new Uint8Array(await readFile(CUBE));
+    const result = await childRunner<StepOutput>(
+      "model.step",
+      stepInput(["CAD/big.step", "CAD/cube.step", "CAD/refs.step"]),
+      parent(cube),
+    );
+    expect(result.triangles).toBe(12);
+    expect(result.skipped).toEqual([
+      { path: "CAD/big.step", reason: "too_large" },
+      { path: "CAD/refs.step", reason: "no_shapes" },
+    ]);
+  });
+
+  it("fails with the reason when no file could be converted", async () => {
+    const cube = new Uint8Array(await readFile(CUBE));
+    const error = await childRunner(
+      "model.step",
+      stepInput(["CAD/big.step", "CAD/big2.step"]),
+      parent(cube),
+    ).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(SandboxError);
+    expect((error as SandboxError).detail).toBe("too_large");
   });
 });

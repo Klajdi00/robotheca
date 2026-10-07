@@ -24,7 +24,7 @@ import {
   isCablePart,
 } from "@/lib/robots/software";
 import { publicRobots } from "@/lib/robots/visibility";
-import { viewerModel } from "@/lib/model/viewer";
+import { stepViewNote, viewerModel } from "@/lib/model/viewer";
 import { simulationPlan } from "@/lib/simulate/plan";
 import type { StoredBuildability } from "@/lib/score/store";
 
@@ -199,6 +199,7 @@ export const getRobotPage = cache(async (slug: string) => {
     [guide.readme, guide.englishReadme, ...guide.docs].filter(Boolean),
   );
 
+  const model = viewerModel(robot);
   const cost: DisplayedCost | null = displayedCost(
     readmeCost(robot),
     robot.bomItems,
@@ -215,7 +216,9 @@ export const getRobotPage = cache(async (slug: string) => {
       (robot.externalLinks as RobotYaml["external_links"] | null) ?? []
     ).filter((l) => l.type !== "shop" || robot.commercialUse === "YES"),
     photo: photoOf(robot),
-    model: viewerModel(robot),
+    model,
+    /** Why a STEP robot has no 3D view (yet), when it has none. */
+    stepNote: model ? null : stepViewNote(robot.model),
     /** The buildability score (Phase 9), measured at the pinned commit. */
     buildability: currentScore(robot),
     /** "Try it in the browser" (Phase 8): whether the robot can run in MuJoCo. */

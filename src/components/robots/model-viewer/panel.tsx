@@ -653,6 +653,11 @@ export function ModelPanel({
             not shown.
           </p>
         )}
+        {model.note && (
+          <p role="note" className="text-warning">
+            {model.note}
+          </p>
+        )}
         {failed.length > 0 && (
           <p role="note" className="text-warning">
             {plural(failed.length, "file", "files")} could not be downloaded

@@ -254,6 +254,14 @@ Never clone or execute repository code. Fetch raw files via
   larger limits (10 min, 2 GB), at most 4 million triangles. Same license
   rule as every preview. Browsers cannot read STEP, so without a preview
   there is no 3D view (the files stay in the project files).
+  Since 2026-10-08: the job plans again before converting, with the files'
+  real sizes (a Git LFS file is listed with its pointer's size, about 130
+  bytes, so each pointer is read, never the file); "configuration" names a
+  whole-robot file too (FinsROV); a file too large or with no shapes (a
+  SolidWorks assembly that only points to other files) is left out instead
+  of failing the preview, and the 3D panel says how many and why; a robot
+  without a 3D view says why under its photo (too large, no shapes, too
+  detailed, being converted…).
 - **Storage:** Postgres for the MVP. Move previews to object storage when
   they exceed 1 GB in total or 50 GB of downloads per month, whichever comes
   first. Ask before adding any paid service.

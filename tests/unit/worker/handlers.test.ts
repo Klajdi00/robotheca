@@ -17,6 +17,7 @@ function fakeReader() {
       ]),
     ),
     file: vi.fn(async () => new Uint8Array([1])),
+    lfsPointer: vi.fn(async () => null),
     isPublicMember: vi.fn(),
     loginOf: vi.fn(),
   } satisfies GitHubReader;

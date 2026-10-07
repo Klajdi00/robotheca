@@ -48,6 +48,8 @@ export interface ViewerModel {
   partBom: Record<string, ViewerBomLine>;
   /** Whether any 3D part is linked to the parts list. */
   hasPartLinks: boolean;
+  /** STEP files left out of the preview, and why (the worker's note). */
+  note: string | null;
 }
 
 interface StoredModel {
@@ -59,6 +61,7 @@ interface StoredModel {
   missing: string[];
   previewBytes: number | null;
   converterVersion: string | null;
+  previewNote?: string | null;
 }
 
 interface BomItemLike {
@@ -141,7 +144,22 @@ export function viewerModel(robot: {
     license: robot.hardwareLicense,
     partBom,
     hasPartLinks: Object.keys(partBom).length > 0,
+    note: hasPreview ? (model.previewNote ?? null) : null,
   };
+}
+
+/**
+ * Why a robot whose 3D files are STEP has no 3D view (yet): the worker's
+ * note (being converted, too large, no shapes…), shown instead of the
+ * viewer. Null when the robot has a 3D view or no STEP files.
+ */
+export function stepViewNote(
+  model: Pick<StoredModel, "files" | "originalsPath" | "previewNote"> | null,
+): { note: string; originalsPath: string } | null {
+  if (!model?.previewNote) return null;
+  const files = (Array.isArray(model.files) ? model.files : []) as ModelFile[];
+  if (!files.some((f) => isStepPath(f.path))) return null;
+  return { note: model.previewNote, originalsPath: model.originalsPath };
 }
 
 /** "820 KB", "16.1 MB" (SI units, as the seed reports them). */

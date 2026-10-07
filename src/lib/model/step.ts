@@ -6,8 +6,15 @@ import { MAX_TRIANGLES_PER_FILE } from "./stl";
 // child (src/worker/child.ts): STEP files are untrusted and their conversion
 // is slow and memory-hungry. Output like parseStl: 9 floats per triangle.
 
+/** Why a STEP file gave no triangles; sent across the sandbox as `code`. */
+export type StepErrorCode =
+  "not_step" | "unreadable" | "no_shapes" | "too_detailed" | "malformed";
+
 export class StepError extends Error {
-  constructor(message: string) {
+  constructor(
+    message: string,
+    readonly code: StepErrorCode | "too_large" = "unreadable",
+  ) {
     super(message);
     this.name = "StepError";
   }
@@ -48,9 +55,11 @@ export async function parseStep(
   bytes: Uint8Array,
 ): Promise<Float32Array<ArrayBuffer>> {
   const head = new TextDecoder().decode(bytes.subarray(0, 64));
-  if (!/^\s*ISO-10303-21;/.test(head)) throw new StepError("not a STEP file");
+  if (!/^\s*ISO-10303-21;/.test(head))
+    throw new StepError("not a STEP file", "not_step");
   const result = (await load()).ReadStepFile(bytes, PARAMS);
-  if (!result.success) throw new StepError("the STEP file could not be read");
+  if (!result.success)
+    throw new StepError("the STEP file could not be read", "unreadable");
 
   let count = 0;
   for (const mesh of result.meshes) {
@@ -58,8 +67,10 @@ export async function parseStep(
       ? mesh.index.array.length / 3
       : mesh.attributes.position.array.length / 9;
   }
-  if (count === 0) throw new StepError("no shapes in the STEP file");
-  if (count > MAX_TRIANGLES_PER_FILE) throw new StepError("too many triangles");
+  if (count === 0)
+    throw new StepError("no shapes in the STEP file", "no_shapes");
+  if (count > MAX_TRIANGLES_PER_FILE)
+    throw new StepError("too many triangles", "too_detailed");
 
   const positions = new Float32Array(count * 9);
   let out = 0;
@@ -69,7 +80,7 @@ export async function parseStep(
     const n = index ? index.length : p.length / 3;
     for (let i = 0; i < n; i++) {
       const v = (index ? index[i] : i) * 3;
-      if (v + 2 >= p.length) throw new StepError("malformed mesh");
+      if (v + 2 >= p.length) throw new StepError("malformed mesh", "malformed");
       positions[out++] = p[v];
       positions[out++] = p[v + 1];
       positions[out++] = p[v + 2];

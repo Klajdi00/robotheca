@@ -14,6 +14,7 @@ export {
   planStepModel,
   planUrdfModel,
   previewAllowed,
+  stepPointerPaths,
 } from "./plan";
 export {
   buildPreviewGlb,

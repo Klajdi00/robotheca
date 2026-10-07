@@ -47,6 +47,7 @@ function parentReader(): GitHubReader {
       ),
     file: (owner, name, sha, path, maxBytes) =>
       request("reader.file", [owner, name, sha, path, maxBytes]),
+    lfsPointer: unavailable,
     isPublicMember: unavailable,
     loginOf: unavailable,
   };
@@ -103,8 +104,32 @@ export interface StepInput {
   source: PreviewSource;
 }
 
+/** A STEP file left out of the preview, and why. */
+export interface SkippedStep {
+  path: string;
+  reason: "too_large" | "no_shapes";
+}
+
+export interface StepOutput {
+  glb: Uint8Array;
+  triangles: number;
+  skipped: SkippedStep[];
+}
+
 /** Triangles in one robot's STEP preview, at most. */
 export const MAX_STEP_TRIANGLES = 4_000_000;
+
+/**
+ * Errors that leave one STEP file out instead of failing the preview: too
+ * large to download, or nothing to show (not STEP, unreadable, or no shapes,
+ * like SolidWorks assemblies that only point to other files).
+ */
+const SKIPPED = new Map<string, SkippedStep["reason"]>([
+  ["too_large", "too_large"],
+  ["not_step", "no_shapes"],
+  ["unreadable", "no_shapes"],
+  ["no_shapes", "no_shapes"],
+]);
 
 export const tasks = {
   async "import.analyse"(input: { ref: RepoRef }) {
@@ -176,29 +201,48 @@ export const tasks = {
     return texts;
   },
 
-  async "model.step"(
-    input: StepInput,
-  ): Promise<{ glb: Uint8Array; triangles: number }> {
+  async "model.step"(input: StepInput): Promise<StepOutput> {
     const source = parentSource();
     const parts: Array<{ path: string; positions: Float32Array<ArrayBuffer> }> =
       [];
+    const skipped: SkippedStep[] = [];
     let triangles = 0;
     for (const file of input.files) {
-      const positions = await parseStep(
-        await source.file(
-          input.repo,
-          input.sha,
-          file.path,
-          MAX_STEP_FILE_BYTES,
-        ),
-      );
+      let positions: Float32Array<ArrayBuffer>;
+      try {
+        positions = await parseStep(
+          await source.file(
+            input.repo,
+            input.sha,
+            file.path,
+            MAX_STEP_FILE_BYTES,
+          ),
+        );
+      } catch (e) {
+        const reason = SKIPPED.get(codeOf(e) ?? "");
+        if (!reason) throw e;
+        skipped.push({ path: file.path, reason });
+        continue;
+      }
       triangles += positions.length / 9;
       if (triangles > MAX_STEP_TRIANGLES) {
-        throw new StepError("too many triangles for a preview");
+        throw new StepError("too many triangles for a preview", "too_detailed");
       }
       parts.push({ path: file.path, positions });
     }
-    return buildPreviewGlb({ kind: "parts", parts }, input.source);
+    if (parts.length === 0) {
+      throw new StepError(
+        "no STEP file could be converted",
+        skipped.every((s) => s.reason === "too_large")
+          ? "too_large"
+          : "no_shapes",
+      );
+    }
+    const preview = await buildPreviewGlb(
+      { kind: "parts", parts },
+      input.source,
+    );
+    return { ...preview, skipped };
   },
 };
 

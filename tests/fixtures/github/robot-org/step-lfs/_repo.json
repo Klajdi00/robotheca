@@ -1,0 +1,11 @@
+{
+  "owner": {
+    "login": "robot-org",
+    "id": 2001,
+    "type": "Organization"
+  },
+  "defaultBranch": "main",
+  "sha": "9999999999999999999999999999999999999999",
+  "description": "Fixture: STEP files kept in Git LFS (pointers only)",
+  "licenseSpdx": "MIT"
+}

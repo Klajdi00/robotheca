@@ -37,6 +37,7 @@ import {
 } from "@/lib/robots/explore";
 import {
   archiveUrl,
+  fileUrl,
   forkUrl,
   issuesUrl,
   pullsUrl,
@@ -680,6 +681,20 @@ export default async function RobotPage({
                       </figcaption>
                     )}
                   </figure>
+                )}
+                {data.stepNote && (
+                  <p
+                    role="note"
+                    className="border-t border-border px-4 py-3 text-[14px] text-text-2"
+                  >
+                    {data.stepNote.note}{" "}
+                    <External
+                      href={fileUrl(robot, `${data.stepNote.originalsPath}/`)}
+                      className={`inline-flex min-h-11 items-center ${inlineLink}`}
+                    >
+                      View the STEP files on GitHub
+                    </External>
+                  </p>
                 )}
               </section>
 

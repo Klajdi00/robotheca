@@ -260,6 +260,7 @@ export function FileView(props: FileViewProps) {
       originalBytes: size,
       originalsPath: path.split("/").slice(0, -1).join("/"),
       missing: [],
+      note: null,
       repo: props.repo,
       license: props.license,
       partBom: {},

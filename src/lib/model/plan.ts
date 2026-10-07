@@ -1,3 +1,4 @@
+import { MAX_POINTER_BYTES } from "@/lib/github/lfs";
 import { resolveMeshRef } from "./resolve";
 import type { Urdf } from "./urdf";
 
@@ -108,7 +109,7 @@ export const MAX_STEP_BYTES = 80 * 1024 * 1024;
 const MAX_STEP_FILES = 40;
 const STEP = /\.(step|stp)$/i;
 const ASSEMBLY =
-  /assembl|总装|整机|装配|組立|full|complete|whole|(^|[^a-z])asm([^a-z]|$)/i;
+  /assembl|总装|整机|装配|組立|full|complete|whole|configuration|(^|[^a-z])asm([^a-z]|$)/i;
 
 export const isStepPath = (path: string) => STEP.test(path);
 
@@ -116,20 +117,44 @@ export const isStepPath = (path: string) => STEP.test(path);
 export const isStepPlan = (plan: Pick<ModelPlan, "files">) =>
   plan.files.some((f) => isStepPath(f.path));
 
+const cadFolder = (cadPath: string) =>
+  cadPath.replace(/^\.\//, "").replace(/\/$/, "");
+
+const inFolder = (folder: string, path: string) =>
+  folder === "" || path.startsWith(`${folder}/`);
+
+/**
+ * STEP files whose listed size is a Git LFS pointer's: the repository's file
+ * list gives the pointer's size, not the file's, so the real size is read
+ * from the pointer before planning (src/lib/github/lfs.ts).
+ */
+export function stepPointerPaths(
+  cadPath: string,
+  tree: Map<string, number>,
+): string[] {
+  const folder = cadFolder(cadPath);
+  return [...tree]
+    .filter(
+      ([p, size]) =>
+        inFolder(folder, p) && STEP.test(p) && size <= MAX_POINTER_BYTES,
+    )
+    .map(([p]) => p);
+}
+
 /**
  * Viewer files for a robot with only CAD files: its STEP files. An assembly
  * (whole robot in one file) is enough on its own; otherwise the parts, up to
- * the limits.
+ * the limits. Sizes must be the files' own (stepPointerPaths).
  */
 export function planStepModel(
   cadPath: string,
   tree: Map<string, number>,
 ): ModelPlan | null {
-  const folder = cadPath.replace(/^\.\//, "").replace(/\/$/, "");
+  const folder = cadFolder(cadPath);
   const steps = [...tree]
     .filter(
       ([p, size]) =>
-        (folder === "" || p.startsWith(`${folder}/`)) &&
+        inFolder(folder, p) &&
         STEP.test(p) &&
         size > 0 &&
         size <= MAX_STEP_FILE_BYTES,
