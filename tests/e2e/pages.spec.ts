@@ -89,6 +89,8 @@ test.describe("explore", () => {
     await page.goto("/explore?max=900");
     // Koriobots costs $972.06, about €866: inside a €900 budget.
     expect(await names(page)).toContain("Koriobots");
+    // The note sits under the budget field, in the filters.
+    await openFilters(page);
     await expect(
       page.getByText(/compared using the ECB reference rate of/),
     ).toBeVisible();
