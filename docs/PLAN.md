@@ -246,20 +246,59 @@ caps, closed parts), computed for every published robot, shown on cards,
 robot pages, the import review and in Explore's sort; hints shown; Lighthouse
 thresholds hold.
 
-### Phase 10: Uploading a robot without GitHub
-- The seven layers of docs/SECURITY.md §3: types checked by content, size and
-  time limits, ClamAV and YARA, sandboxed processing with no network, rebuilt
-  images and 3D, a separate origin for user files (another local port until
-  the domains are bought), quarantine, reports and DSA takedown.
-- Original files downloadable after every check, from the files origin, as
-  attachments, only for allowed types, and only if the uploader confirms they
-  may share them under the license they chose.
-- Link checking with Google Cloud Web Risk (approved). Before enabling it:
-  set a €1 budget alert on the Google Cloud billing account.
-- Storage: Scaleway or Hetzner, decided when this phase starts (paid service).
-**Done when:** test robots upload end to end, and a set of malicious files
-(EICAR, ZIP bomb, macro document, SVG with script, executable renamed .stl)
-is refused; Lighthouse thresholds hold.
+### Phase 10: Uploading a robot without GitHub (proposed 2026-10-07, awaiting approval)
+A creator without GitHub publishes a robot by uploading its files. Nothing
+uploaded is public before every check has passed and an admin has approved
+it. The security design is docs/SECURITY.md §3 (approved 2026-10-05); the
+steps follow its build plan (§4, steps 8–16).
+1. Storage (✋ provider to choose, paid): two private buckets, quarantine and
+   published, through the S3 protocol (the code does not depend on the
+   provider). Until robotheca-files.org is bought, user files are served
+   from a separate local origin (port 3101), so the isolation is built and
+   tested from the start.
+2. Types recognised by content (layer 1) and limits (layer 2): STL, 3MF,
+   STEP, URDF, CSV, PNG/JPEG, PDF, KiCad, Markdown/text; everything else
+   refused (executables, Office files, archives other than 3MF). 100 MB per
+   file, 500 MB and 200 files per robot; ZIP and pixel bombs refused. Unit
+   tests with crafted files.
+3. The sandbox (layer 4): each check runs in a short-lived Docker container
+   with no network, a read-only system, 1 GB of memory, no privileges; the
+   worker only moves files in and out (✋ OK to run Docker for this).
+4. Antivirus (layer 3): ClamAV and YARA rules in their own containers, free;
+   tested with the EICAR test file.
+5. Rebuilt files (layer 5): photos re-encoded without metadata (GPS
+   removed), 3D shown only as our preview (STEP included), PDFs checked and
+   offered as downloads only, SVG turned into PNG.
+6. The files origin (layer 6): every response as an attachment, nosniff, a
+   sandbox CSP, no cookies; quarantined files only through short signed
+   links for admins.
+7. The upload flow: /upload for anyone signed in (GitHub, Google or email):
+   the robot card (the same fields as an import), the files (several at
+   once, folders kept), the license chosen by the uploader and the box "I
+   have the right to share these files under this license"; a progress
+   page; then the admin review queue (layer 7).
+8. The robot page of an uploaded robot: every section as for GitHub robots
+   (files browser, 3D, parts list, buildability score, Try it when there is
+   a URDF), "Uploaded by @name" instead of a commit, and a version number
+   (a new upload makes a new version; the page shows one version).
+9. Reports and takedown (layer 7): a "Report" button on every robot page
+   (the EU Digital Services Act notice form), the admin queue for uploads,
+   reports and scan hits, weekly re-scans, takedown with reasons and an
+   appeal. The legal pages' wording waits for Phase 12 (legal review).
+10. Links in uploaded robot cards checked with Google Web Risk (✋ €1 budget
+    alert on Google Cloud first).
+11. Account data: uploads are in "Download my data". When an account is
+    deleted, its uploaded robots (✋ to decide): removed, or kept under
+    their license with the name removed.
+**Done when:** test robots upload end to end and appear after admin
+approval; a set of malicious files (EICAR, a ZIP bomb, a macro document, an
+SVG with a script, an executable renamed .stl) is refused with the reason
+shown; the files origin's headers are tested on every response; Lighthouse
+thresholds hold.
+**To decide before starting:** (1) storage provider; (2) buy
+robotheca-files.org now or later; (3) the €1 budget alert for Web Risk; (4)
+Docker for the sandbox, ClamAV and YARA; (5) what happens to uploaded robots
+when their uploader deletes the account.
 
 ### Phase 11: Dashboard, stars, builds
 - Stars (bookmarks), "I'm building this" with step checklist and progress,

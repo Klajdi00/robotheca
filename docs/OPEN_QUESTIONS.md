@@ -4,7 +4,15 @@ Add questions here instead of guessing. Remove them once answered.
 
 - [ ] License of the Robotheca platform code: AGPL-3.0 or MIT?
 - [ ] License of the robot.yaml spec (suggested: text CC-BY-4.0, schema Apache-2.0).
-- [ ] Hosting provider and EU region for the database.
+- [ ] Hosting provider and EU region for the database (options compared
+      2026-10-07, prices excluding VAT): one Hetzner Cloud CX33 server
+      (4 vCPU, 8 GB, Germany or Finland) running the site, the worker and
+      PostgreSQL, €8.49/month + daily backups (20%, about €1.70); an
+      OVHcloud VPS-2 (4 vCores, 8 GB, France, daily backups included),
+      €7.21/month with a 12-month commitment; or Scaleway (France) with a
+      managed PostgreSQL (DEV1-L €31.27 + DB-DEV-S €11.23 + storage and an
+      IPv4 address, about €45–50/month). The uploads sandbox (Phase 10)
+      needs a host that runs containers. Storage for uploads comes on top.
 - [x] Main domain: **robotheca.org bought at OVHcloud (2026-10-05)**, with
       DNSSEC on and the included Zimbra email; the public contact address is
       contact@robotheca.org.
@@ -20,6 +28,19 @@ Add questions here instead of guessing. Remove them once answered.
       open, above). Until then only the test users listed in Google Cloud can
       sign in with Google.
 - [ ] Final logo (the mockup logo is a placeholder).
+- [ ] robot.yaml link types (a spec change, ask first): `external_links`
+      has bom, docs, video, forum, cad and shop. Code kept in another
+      repository is linked as "docs" today (SO-101 links LeRobot that way)
+      and counts in the buildability score; a `code` type would say what
+      it is. The owner also listed a `dataset` type (for example a
+      LeRobot dataset on Hugging Face) as open; no earlier decision on it
+      is recorded.
+- [ ] robot.yaml licenses for AI model weights and closed runtimes (a spec
+      change, ask first): the software survey (reports/, 2026-10-07) found
+      robots whose weights or runtime have other terms than their code;
+      one `license.software` expression can't say so.
+- [ ] Uploaded robots when their uploader deletes the account (Phase 10):
+      removed, or kept under their license with the name removed.
 - [ ] robot.yaml `files.mjcf` (a spec change, ask first): "Try it in the
       browser" finds a creator's MuJoCo scene only beside the URDF
       (`scene*.xml`). Some robots keep theirs elsewhere (6-dof-robotic-arm:
