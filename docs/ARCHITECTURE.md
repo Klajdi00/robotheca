@@ -384,6 +384,28 @@ their BOM as Markdown tables, often with one price and buy link per region.
   account or when the list is cleared. A browser list moves to the account
   at the first signed-in visit.
 
+## 6e. Try it in the browser (`src/lib/simulate`, `src/components/simulate`, Phase 8)
+- `/robots/<slug>/try`, for robots with a URDF whose meshes are STL or OBJ
+  and whose files fit the viewer's limit (80 MB). A page of its own: the
+  robot page only links to it. Nothing is downloaded until "Start".
+- The browser downloads the files from GitHub at the pinned commit (LFS
+  followed, `repoFetcher` shared with the 3D viewer) into MuJoCo's virtual
+  file system; MuJoCo (`@mujoco/mujoco`, WebAssembly) compiles and steps
+  the model; three.js draws each geometry where MuJoCo puts it. Nothing runs
+  on our servers; URDF and MJCF are data (no DTD allowed, as everywhere).
+- The creator's MuJoCo scene comes first: a `scene*.xml` beside the URDF or
+  in a sibling `xml`, `mjcf` or `mujoco` folder (`plan.ts`). Its includes,
+  meshes and textures are read from the XML (`mjcf.ts`) and must all be in
+  the repository (case-insensitive match, `../` allowed, absolute paths
+  refused). If it can't be used, the URDF runs and the page says why.
+- Controls (`control.ts`): the model's motors when it has some (sliders
+  over their control range; degrees for position motors), else a target
+  per hinge or slide joint within its limits, held by a spring and damper
+  Robotheca adds (scaled by `dof_invweight0`, settles in about half a
+  second). URDF robots keep a fixed base. Gravity on/off, contact points,
+  pause, reset (keyframe 0 when the model has one).
+- Not simulated: walking or balancing (the creators' trained controllers).
+
 ## 7. Security and privacy
 - Sanitize all rendered Markdown (no raw HTML from repos).
 - Rate-limit import and API routes. Cache GitHub responses.

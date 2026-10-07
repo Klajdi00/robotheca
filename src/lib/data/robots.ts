@@ -25,6 +25,7 @@ import {
 } from "@/lib/robots/software";
 import { publicRobots } from "@/lib/robots/visibility";
 import { viewerModel } from "@/lib/model/viewer";
+import { simulationPlan } from "@/lib/simulate/plan";
 
 // Read-only queries for the public pages. Rendered per request (connection())
 // so builds never need a database.
@@ -204,6 +205,8 @@ export const getRobotPage = cache(async (slug: string) => {
     ).filter((l) => l.type !== "shop" || robot.commercialUse === "YES"),
     photo: photoOf(robot),
     model: viewerModel(robot),
+    /** "Try it in the browser" (Phase 8): whether the robot can run in MuJoCo. */
+    canSimulate: simulationPlan({ ...robot, repoTree }) !== null,
     /**
      * Who suggested it (addedVia SUGGESTION): their GitHub login, or only
      * their name when they signed in with Google and have no GitHub linked.
@@ -277,6 +280,34 @@ export const getRobotFiles = cache(async (slug: string) => {
       (robot.executables as { paths?: string[] } | null)?.paths ?? [],
     ),
   };
+});
+
+/** "Try it in the browser" (Phase 8): what the simulator may download. */
+export const getSimulation = cache(async (slug: string) => {
+  await connection();
+  const robot = await db.robot.findFirst({
+    where: publicRobots({ slug }),
+    select: {
+      slug: true,
+      name: true,
+      sourceRepo: true,
+      sourceRef: true,
+      sourceOwner: true,
+      hardwareLicense: true,
+      softwareLicense: true,
+      repoTree: true,
+      model: {
+        select: {
+          kind: true,
+          urdfPath: true,
+          files: true,
+          originalBytes: true,
+        },
+      },
+    },
+  });
+  if (!robot) return null;
+  return { robot, plan: simulationPlan(robot) };
 });
 
 /** A guide file in English (Phase 7), where the robot's license allows it. */

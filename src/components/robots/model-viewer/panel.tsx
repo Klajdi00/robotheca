@@ -131,11 +131,14 @@ export function ModelPanel({
   model,
   robotName,
   hasPhoto,
+  actions,
   children,
 }: {
   model: ViewerModel;
   robotName: string;
   hasPhoto: boolean;
+  /** More ways to see the robot, beside "View in 3D" (Try it, AR). */
+  actions?: React.ReactNode;
   /** The photo (or the no-photo state), shown until the 3D view opens. */
   children: React.ReactNode;
 }) {
@@ -617,6 +620,7 @@ export function ModelPanel({
                 : `View in 3D (${formatBytes(model.originalBytes)}, original files from GitHub)`}
             </button>
           )}
+          {!active && actions}
           <p className="min-w-0 flex-[1_1_280px] leading-relaxed">
             {model.mode === "preview" ? (
               <>

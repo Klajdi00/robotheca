@@ -20,6 +20,11 @@ Add questions here instead of guessing. Remove them once answered.
       open, above). Until then only the test users listed in Google Cloud can
       sign in with Google.
 - [ ] Final logo (the mockup logo is a placeholder).
+- [ ] robot.yaml `files.mjcf` (a spec change, ask first): "Try it in the
+      browser" finds a creator's MuJoCo scene only beside the URDF
+      (`scene*.xml`). Some robots keep theirs elsewhere (6-dof-robotic-arm:
+      `RL/src/model/mjcf/arm_mjcf.xml`; rc-wheelleg, roboto-origin), and
+      some have one but no URDF. A field would let creators name it.
 - [ ] Public projects from China (robots, drones, scale self-driving cars),
       translated into English and imported in bulk (asked 2026-10-05).
       Decided (2026-10-05):

@@ -11,11 +11,9 @@ import {
 import URDFLoader from "urdf-loader";
 import type { ModelFile } from "@/lib/model/plan";
 import { parseStl } from "@/lib/model/stl";
-import { lfsMediaUrl, parseLfsPointer } from "@/lib/github/lfs";
 import { ORIGINALS_VIEWER_LIMIT, type ViewerModel } from "@/lib/model/viewer";
-import { rawUrl } from "@/lib/robots/links";
 import { assertNoDtd } from "@/lib/xml/no-dtd";
-import { download, limiter, ViewerError } from "./download";
+import { limiter, repoFetcher, ViewerError } from "./download";
 
 // Option A: the creator's original files, downloaded from GitHub at the pinned
 // commit (or from GitHub's LFS host for files kept in Git LFS). Only files
@@ -36,28 +34,11 @@ export async function loadOriginals(
   if (model.originalBytes > ORIGINALS_VIEWER_LIMIT) {
     throw new ViewerError("too-large", "The original files are too large");
   }
-  const url = (path: string) => {
-    const href = rawUrl(model.repo, path);
-    if (!href) throw new ViewerError("download", "Not a GitHub repository");
-    return href;
-  };
-  // Files kept in Git LFS: the file list only knew their pointers' sizes,
-  // so their real sizes count against what is left of the limit.
-  let lfsBudget = ORIGINALS_VIEWER_LIMIT - model.originalBytes;
-  const fetchFile = async (
-    path: string,
-    options: Parameters<typeof download>[1],
-  ) => {
-    const bytes = await download(url(path), options);
-    const pointer = parseLfsPointer(bytes);
-    const media = pointer && lfsMediaUrl(url(path));
-    if (!pointer || !media) return bytes;
-    lfsBudget -= pointer.size;
-    if (lfsBudget < 0) {
-      throw new ViewerError("too-large", "The original files are too large");
-    }
-    return download(media, { ...options, maxBytes: pointer.size + 1024 });
-  };
+  const fetchFile = repoFetcher(
+    model.repo,
+    model.originalBytes,
+    ORIGINALS_VIEWER_LIMIT,
+  );
   const queue = limiter(6);
   const failed = new Set<string>();
   const geometries = new Map<string, Promise<BufferGeometry | null>>();
@@ -71,7 +52,6 @@ export async function loadOriginals(
             signal,
             maxBytes: Math.ceil(file.size * 1.05) + 1024,
             onBytes,
-            external: true,
           }),
         ).then(
           (bytes) => {
@@ -123,7 +103,6 @@ export async function loadOriginals(
       signal,
       maxBytes: MAX_URDF_BYTES,
       onBytes,
-      external: true,
     }),
   );
   // The browser's XML parser expands entities: refuse any DTD (same rule as

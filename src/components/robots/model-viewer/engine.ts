@@ -14,7 +14,6 @@ import {
   Raycaster,
   Scene,
   Sphere,
-  Spherical,
   TOUCH,
   Vector2,
   Vector3,
@@ -25,6 +24,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { ViewerModel } from "@/lib/model/viewer";
 import { download, ViewerError } from "./download";
+import { orbitKey } from "./orbit-keys";
 
 // The 3D viewer: loaded only after the visitor asks for it. Shows the stored
 // preview (option B) or the original files from GitHub (option A).
@@ -334,43 +334,8 @@ async function build(
   // 7. Keyboard on the focusable view: arrows rotate, Shift + arrows pan,
   // + and − zoom, Escape clears the selection.
   const onKeyDown = (e: KeyboardEvent) => {
-    const offset = camera.position.clone().sub(controls.target);
-    const step = 0.12;
-    if (e.key === "Escape") {
-      select(null);
-      return;
-    }
-    if (e.key === "+" || e.key === "=" || e.key === "-" || e.key === "_") {
-      const factor = e.key === "+" || e.key === "=" ? 0.85 : 1 / 0.85;
-      const length = Math.min(
-        controls.maxDistance,
-        Math.max(controls.minDistance, offset.length() * factor),
-      );
-      offset.setLength(length);
-    } else if (e.key.startsWith("Arrow") && e.shiftKey) {
-      const right = new Vector3().setFromMatrixColumn(camera.matrix, 0);
-      const up = new Vector3().setFromMatrixColumn(camera.matrix, 1);
-      const amount = offset.length() * 0.06;
-      const move = new Vector3();
-      if (e.key === "ArrowLeft") move.addScaledVector(right, -amount);
-      if (e.key === "ArrowRight") move.addScaledVector(right, amount);
-      if (e.key === "ArrowUp") move.addScaledVector(up, amount);
-      if (e.key === "ArrowDown") move.addScaledVector(up, -amount);
-      controls.target.add(move);
-      camera.position.add(move);
-    } else if (e.key.startsWith("Arrow")) {
-      const s = new Spherical().setFromVector3(offset);
-      if (e.key === "ArrowLeft") s.theta -= step;
-      if (e.key === "ArrowRight") s.theta += step;
-      if (e.key === "ArrowUp") s.phi = Math.max(0.05, s.phi - step);
-      if (e.key === "ArrowDown") s.phi = Math.min(Math.PI - 0.05, s.phi + step);
-      offset.setFromSpherical(s);
-    } else {
-      return;
-    }
-    e.preventDefault();
-    camera.position.copy(controls.target).add(offset);
-    controls.update();
+    if (e.key === "Escape") select(null);
+    else orbitKey(e, camera, controls);
   };
   host.addEventListener("keydown", onKeyDown);
 

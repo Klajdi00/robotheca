@@ -562,6 +562,16 @@ export default async function RobotPage({
                     model={model}
                     robotName={robot.name}
                     hasPhoto={photo !== null}
+                    actions={
+                      data.canSimulate && (
+                        <Link
+                          href={`/robots/${robot.slug}/try`}
+                          className="inline-flex min-h-11 items-center gap-2 rounded-button border border-border-strong px-4 text-[15px] font-semibold text-text hover:bg-selected"
+                        >
+                          Try it in the browser
+                        </Link>
+                      )
+                    }
                   >
                     <figure>
                       <div className="relative h-[clamp(260px,42vw,440px)] bg-[radial-gradient(ellipse_at_50%_40%,#16263D_0%,#0B1424_70%)]">

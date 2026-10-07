@@ -18,6 +18,8 @@ module.exports = {
         "http://localhost:3100/robots/lekiwi",
         "http://localhost:3100/robots/rebot-devarm-b601-dm",
         "http://localhost:3100/robots/open-duck-mini-v2",
+        "http://localhost:3100/robots/so-101/try",
+        "http://localhost:3100/parts",
         "http://localhost:3100/import",
         "http://localhost:3100/privacy",
         // Not /login or /account: they are noindex on purpose, which the SEO

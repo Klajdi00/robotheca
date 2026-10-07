@@ -1,4 +1,8 @@
-// Downloads for the 3D viewer, with byte progress and hard size limits.
+import { lfsMediaUrl, parseLfsPointer } from "@/lib/github/lfs";
+import { rawUrl } from "@/lib/robots/links";
+
+// Downloads for the 3D viewer and the simulator, with byte progress and
+// hard size limits.
 
 export type ViewerErrorCode = "webgl" | "download" | "file" | "too-large";
 
@@ -98,4 +102,41 @@ export function limiter(limit: number) {
       });
       next();
     });
+}
+
+/**
+ * Downloads a repository's files at the pinned commit from GitHub, or from
+ * GitHub's LFS host for files kept in Git LFS. The file list only knew LFS
+ * pointers' sizes, so their real sizes count against what `listed` leaves
+ * of `limit`.
+ */
+export function repoFetcher(
+  repo: { sourceRepo: string; sourceRef: string },
+  listed: number,
+  limit: number,
+) {
+  let lfsBudget = limit - listed;
+  const url = (path: string) => {
+    const href = rawUrl(repo, path);
+    if (!href) throw new ViewerError("download", "Not a GitHub repository");
+    return href;
+  };
+  return async (
+    path: string,
+    options: Omit<Parameters<typeof download>[1], "external">,
+  ) => {
+    const bytes = await download(url(path), { ...options, external: true });
+    const pointer = parseLfsPointer(bytes);
+    const media = pointer && lfsMediaUrl(url(path));
+    if (!pointer || !media) return bytes;
+    lfsBudget -= pointer.size;
+    if (lfsBudget < 0) {
+      throw new ViewerError("too-large", "The original files are too large");
+    }
+    return download(media, {
+      ...options,
+      maxBytes: pointer.size + 1024,
+      external: true,
+    });
+  };
 }

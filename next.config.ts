@@ -6,6 +6,13 @@ const nextConfig: NextConfig = {
   // Send metadata (title, description) in the <head> for every client, not
   // streamed later: robot pages are small and SEO tools must always see it.
   htmlLimitedBots: /.*/,
+  turbopack: {
+    resolveAlias: {
+      // MuJoCo's loader imports Node's "module" only when it runs in Node
+      // ("Try it in the browser", src/components/simulate).
+      module: { browser: "./src/lib/simulate/no-node-module.ts" },
+    },
+  },
   images: {
     // Robot photos come from their repositories, at a pinned commit, and are
     // resized here (originals can be several MB).
