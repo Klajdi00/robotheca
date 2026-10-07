@@ -406,6 +406,22 @@ their BOM as Markdown tables, often with one price and buy link per region.
   pause, reset (keyframe 0 when the model has one).
 - Not simulated: walking or balancing (the creators' trained controllers).
 
+## 6f. View in your room (`src/lib/model/ar.ts`, Phase 8)
+- A button beside "View in 3D", only on phones that can do it: Quick Look
+  (iPhone, iPad: a link with rel="ar" is supported) or WebXR immersive AR
+  (Chrome on Android). Detected without loading 3D code (`ar-support.ts`).
+- Only where the real size is known: URDF robots (metres) and previews made
+  from one STEP file (millimetres, scaled by 0.001). Loose STL parts and
+  several STEP parts get no button. Only robots with a stored preview (the
+  license allows it, the creator has not opted out).
+- The stored preview is loaded at real size, standing on its lowest point,
+  centred. iPhone: three.js's USDZExporter makes a USDZ in the browser
+  (metres, Y up) opened in Quick Look with scaling off. Android: the session
+  starts from the tap (browsers require it), then three.js loads; a ring
+  shows the surface the camera finds (hit test), a tap places the robot.
+  The page shows the real size (width × depth × height). No other service;
+  nothing leaves the phone.
+
 ## 7. Security and privacy
 - Sanitize all rendered Markdown (no raw HTML from repos).
 - Rate-limit import and API routes. Cache GitHub responses.

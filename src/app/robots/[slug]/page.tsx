@@ -10,6 +10,7 @@ import {
   hasElectronics,
 } from "@/components/robots/sections/electronics";
 import { Price } from "@/components/robots/price";
+import { ArButton } from "@/components/robots/model-viewer/ar-button";
 import { ModelPanel } from "@/components/robots/model-viewer/panel";
 import {
   External,
@@ -19,6 +20,7 @@ import {
 } from "@/components/robots/page-ui";
 import { NoPhoto, RobotImage } from "@/components/robots/robot-photo";
 import { getRobotPage, type RobotPageData } from "@/lib/data/robots";
+import { arScale } from "@/lib/model/ar";
 import { formatMoney } from "@/lib/money/format";
 import { classifyRobotLicenses, type LicenseReason } from "@/lib/licenses";
 import { filesHref } from "@/lib/robots/repo-files";
@@ -563,14 +565,23 @@ export default async function RobotPage({
                     robotName={robot.name}
                     hasPhoto={photo !== null}
                     actions={
-                      data.canSimulate && (
-                        <Link
-                          href={`/robots/${robot.slug}/try`}
-                          className="inline-flex min-h-11 items-center gap-2 rounded-button border border-border-strong px-4 text-[15px] font-semibold text-text hover:bg-selected"
-                        >
-                          Try it in the browser
-                        </Link>
-                      )
+                      <>
+                        {data.canSimulate && (
+                          <Link
+                            href={`/robots/${robot.slug}/try`}
+                            className="inline-flex min-h-11 items-center gap-2 rounded-button border border-border-strong px-4 text-[15px] font-semibold text-text hover:bg-selected"
+                          >
+                            Try it in the browser
+                          </Link>
+                        )}
+                        {model.previewUrl && arScale(model) !== null && (
+                          <ArButton
+                            previewUrl={model.previewUrl}
+                            metresPerUnit={arScale(model)!}
+                            robotName={robot.name}
+                          />
+                        )}
+                      </>
                     }
                   >
                     <figure>
