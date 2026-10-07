@@ -164,6 +164,48 @@ of the survey are imported through the review list with complete pages
 (guide where allowed, 3D, files, wiring, code, labels, credits); Lighthouse
 thresholds hold.
 
+### Phase 8 (proposed 2026-10-07, awaiting approval): Plan, try, see
+Three things no robot site offers, built on what Robotheca already reads.
+On approval, the phases below move down by one (uploads 9, buildability
+10, dashboard 11, launch 12) and "Ask this robot" (AI) becomes Phase 13.
+- **What can I build with my parts?** A visitor lists the parts they own,
+  picked from the parts that appear in Robotheca's parts lists and named by
+  model number ("STS3215", "ESP32-S3", "MG996R"), with quantities, and
+  their tools (3D printer, soldering iron). Robotheca shows the robots they
+  can build now, and the robots missing only a few parts with the missing
+  lines, quantities, prices and supplier links from the creator's own
+  list. Parts are matched by the model numbers read from the parts lists
+  (Chinese lists too); generic items (screws, cables, filament) are not
+  matched, and the result says "plus N generic parts" instead of guessing.
+  Kept in the browser without an account; saved to the account when signed
+  in (in "Download my data", deleted with the account).
+- **Try it in the browser.** Robots with a robot description (URDF, or the
+  creator's own MuJoCo model when the repository has one) open in a "Try
+  it" view: the robot runs in MuJoCo in the visitor's browser; each joint
+  moves within its real limits, gravity can be switched on and off,
+  collisions show. When the creator's MuJoCo model has motors, the robot is
+  driven by them. Files come from GitHub at the pinned commit in the
+  browser, like the 3D viewer: nothing runs on our servers, no repository
+  code runs anywhere. Library: MuJoCo's official browser build
+  `@mujoco/mujoco` (Google DeepMind, Apache-2.0), loaded only when "Try it"
+  is opened. Not in this phase: walking or balancing controllers (they need
+  the creators' trained policies).
+- **See it on your desk.** On a phone, "View in your room" places the stored
+  3D preview at real size: Android through WebXR in Chrome, iPhone through
+  Quick Look with a USDZ made in the browser from our preview (three.js,
+  already in the viewer). No new library, no third-party service. Only
+  where the real size is known: robots with a URDF (metres) and STEP
+  assemblies (millimetres). Sets of loose STL parts get no AR button (their
+  size and assembly are unknown): never a wrong size. Only robots with a
+  stored preview (license allows it, creator not opted out).
+**Done when:** listing parts shows buildable and almost-buildable robots
+with the right missing lines, tested against all published parts lists;
+SO-101 and a quadruped open in "Try it" on desktop and phone with joint
+limits respected; AR opens at the right size on an Android phone and an
+iPhone; Lighthouse thresholds hold (simulator and AR load only on demand).
+**To approve:** (1) add `@mujoco/mujoco`; (2) parts lists saved to
+accounts (personal data); (3) this order: Phase 8 now, the others after.
+
 ### Phase 8: Uploading a robot without GitHub
 - The seven layers of docs/SECURITY.md §3: types checked by content, size and
   time limits, ClamAV and YARA, sandboxed processing with no network, rebuilt
@@ -208,3 +250,8 @@ is refused; Lighthouse thresholds hold.
   database: robots from local tests (stand-in owner or admin) must not be
   there. The site hides them in production anyway.
 **Done when:** production deploy works, all three languages switch, legal pages exist.
+
+### Last phase (planned 2026-10-07, details when it starts): Ask this robot
+An assistant on each robot page that answers builders' questions ("why does
+my servo jitter?") from that robot's own documents only, showing where each
+answer comes from, and saying so when the documents do not answer.
