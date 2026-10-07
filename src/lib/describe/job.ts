@@ -19,6 +19,8 @@ import type { RepoText } from "@/worker/child";
 import { ROBOTHECA_USER } from "@/lib/import/robotheca-user";
 import { batchPerDay, batchWithinBudget, recordSpend } from "@/lib/llm/spend";
 import { readerHandler } from "@/worker/handlers";
+import { enqueue } from "@/lib/jobs/queue";
+import { refreshBuildability } from "@/lib/score/store";
 import { describeWithLlm, type RobotAbout } from "./about";
 import { translatePieces } from "./translate";
 
@@ -238,6 +240,10 @@ export async function runDescribeJob(
       },
     }),
   ]);
+  // Whether the documents say how to run the software is in the score.
+  if (!(await refreshBuildability(db, robot.id))) {
+    await enqueue(db, "robot.score", { robotId: robot.id });
+  }
   return "described";
 }
 

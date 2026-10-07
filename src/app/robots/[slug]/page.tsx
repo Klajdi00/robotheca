@@ -5,6 +5,7 @@ import { type BomRow, BomTable } from "@/components/robots/bom-table";
 import { ExecutablesNote } from "@/components/robots/executables-note";
 import { Abilities } from "@/components/robots/sections/abilities";
 import { BuildGuide } from "@/components/robots/sections/build-guide";
+import { Buildability } from "@/components/robots/sections/buildability";
 import {
   Electronics,
   hasElectronics,
@@ -331,6 +332,9 @@ export default async function RobotPage({
     { id: "guide", label: "Build guide" },
     ...(hasElectronics(data)
       ? [{ id: "electronics", label: "Wiring and electronics" }]
+      : []),
+    ...(data.buildability
+      ? [{ id: "buildability", label: "Buildability" }]
       : []),
     { id: "software", label: "Software" },
     { id: "files", label: "Project files" },
@@ -817,6 +821,19 @@ export default async function RobotPage({
                       <span className="text-muted">Not stated</span>
                     )}
                   </dd>
+                  {data.buildability && (
+                    <>
+                      <dt className="text-muted">Buildability</dt>
+                      <dd>
+                        <a
+                          href="#buildability"
+                          className={`font-semibold ${linkStyle}`}
+                        >
+                          {data.buildability.total}/100
+                        </a>
+                      </dd>
+                    </>
+                  )}
                   <dt className="text-muted">Parts</dt>
                   <dd>
                     {rows.length > 0
@@ -833,6 +850,18 @@ export default async function RobotPage({
                   )}
                 </dl>
               </section>
+
+              <Buildability
+                score={data.buildability}
+                note={
+                  <>
+                    How complete the published files are for rebuilding this
+                    robot, measured by Robotheca at commit{" "}
+                    {robot.sourceRef.slice(0, 7)}. It isn&apos;t a rating of the
+                    robot.
+                  </>
+                }
+              />
 
               <section
                 id="software"

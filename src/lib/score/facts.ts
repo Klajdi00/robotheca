@@ -1,0 +1,86 @@
+import { readmeImages } from "@/lib/import/readme-images";
+import { visibleMarkdown } from "@/lib/robots/guide";
+import type { TreeEntry } from "@/lib/robots/repo-files";
+import { codeLanguages } from "@/lib/robots/software";
+
+// What the buildability score measures in a repository (Phase 9), read from
+// the file list at the pinned commit and the README. The same facts come
+// from a published robot (src/lib/score/store.ts) and from an import being
+// reviewed, so the creator sees the score their robot will get.
+
+/** Printable parts. */
+const PRINTABLE = /\.(stl|3mf)$/i;
+/** CAD source: STEP, IGES, Fusion, FreeCAD, SolidWorks, Inventor, OpenSCAD, Parasolid, Rhino. */
+const CAD =
+  /\.(step|stp|iges|igs|f3d|f3z|fcstd|sldprt|sldasm|ipt|iam|scad|x_t|x_b|3dm)$/i;
+/**
+ * Simulation: MuJoCo (.mjcf, scene*.xml, XML in a mjcf or mujoco folder),
+ * Gazebo (.sdf, .world), Webots (.wbt), Isaac (.usd, .usda, .usdc).
+ */
+const SIMULATION =
+  /\.(mjcf|sdf|world|wbt|usd|usda|usdc)$|(^|\/)scene[^/]*\.xml$|(^|\/)(mjcf|mujoco)\/[^/]+\.xml$/i;
+/** Copies of other projects inside a repository. */
+const VENDORED = /(^|\/)(node_modules|third[_-]?party|vendor|external)\//i;
+
+export interface TreeFacts {
+  /** STL and 3MF files that are not the URDF's own meshes. */
+  printableParts: number;
+  cadFiles: number;
+  simulationFiles: number;
+  code: boolean;
+}
+
+export function treeFacts(
+  tree: TreeEntry[],
+  /** Mesh files the URDF uses: a robot's look, not parts to print. */
+  urdfMeshes: ReadonlySet<string> = new Set(),
+): TreeFacts {
+  let printableParts = 0;
+  let cadFiles = 0;
+  let simulationFiles = 0;
+  for (const [path] of tree) {
+    if (VENDORED.test(path)) continue;
+    if (PRINTABLE.test(path) && !urdfMeshes.has(path)) printableParts++;
+    if (CAD.test(path)) cadFiles++;
+    if (SIMULATION.test(path)) simulationFiles++;
+  }
+  return {
+    printableParts,
+    cadFiles,
+    simulationFiles,
+    code: codeLanguages(tree).length > 0,
+  };
+}
+
+export interface ReadmeFacts {
+  path: string;
+  /** Characters a reader sees: no comments, tags, image or link addresses. */
+  chars: number;
+  /** Pictures it shows: from the repository, or attached on GitHub. */
+  pictures: number;
+}
+
+const ATTACHMENT =
+  /(?:!\[[^\]]*\]\(|<img\b[^>]*?\ssrc\s*=\s*["'])\s*<?(https:\/\/(?:github\.com\/user-attachments\/assets\/|(?:private-)?user-images\.githubusercontent\.com\/)[^)\s"'>]+)/gi;
+
+export function readmeFacts(
+  text: string,
+  path: string,
+  tree: TreeEntry[],
+  repo: { owner: string; name: string },
+): ReadmeFacts {
+  const visible = visibleMarkdown(text)
+    // Images and HTML tags show no text; links show their words.
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/<[^>]+>/g, "")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+  const attachments = new Set([...text.matchAll(ATTACHMENT)].map((m) => m[1]));
+  const fromRepo = readmeImages(text, path, new Map(tree), repo);
+  return {
+    path,
+    chars: Array.from(visible).length,
+    pictures: fromRepo.length + attachments.size,
+  };
+}

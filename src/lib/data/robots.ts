@@ -26,6 +26,16 @@ import {
 import { publicRobots } from "@/lib/robots/visibility";
 import { viewerModel } from "@/lib/model/viewer";
 import { simulationPlan } from "@/lib/simulate/plan";
+import type { StoredBuildability } from "@/lib/score/store";
+
+/** The buildability score, when it was measured at the pinned commit. */
+function currentScore(robot: {
+  sourceRef: string;
+  buildability: unknown;
+}): StoredBuildability | null {
+  const stored = robot.buildability as StoredBuildability | null;
+  return stored?.commitSha === robot.sourceRef ? stored : null;
+}
 
 // Read-only queries for the public pages. Rendered per request (connection())
 // so builds never need a database.
@@ -122,6 +132,7 @@ export async function getRobotSummaries(): Promise<{
         classifyLicense(r.softwareLicense),
       ].every((c) => c.reason === "allowed"),
       englishGuide: englishGuide(r),
+      buildability: currentScore(r)?.total ?? null,
     };
   });
   return { robots, rates };
@@ -205,6 +216,8 @@ export const getRobotPage = cache(async (slug: string) => {
     ).filter((l) => l.type !== "shop" || robot.commercialUse === "YES"),
     photo: photoOf(robot),
     model: viewerModel(robot),
+    /** The buildability score (Phase 9), measured at the pinned commit. */
+    buildability: currentScore(robot),
     /** "Try it in the browser" (Phase 8): whether the robot can run in MuJoCo. */
     canSimulate: simulationPlan({ ...robot, repoTree }) !== null,
     /**

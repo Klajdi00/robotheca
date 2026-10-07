@@ -71,6 +71,14 @@ export function RobotCard({
         <div className="mt-auto flex flex-wrap items-baseline justify-between gap-x-2 pt-2 text-[13px]">
           <span className="text-muted-dark">
             {LEVEL_LABELS[robot.difficulty]}
+            {robot.buildability !== null && (
+              <span className="block">
+                Buildability{" "}
+                <span className="font-semibold text-text-dark">
+                  {robot.buildability}
+                </span>
+              </span>
+            )}
           </span>
           {robot.cost ? (
             <Price

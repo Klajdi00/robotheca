@@ -3,6 +3,7 @@ import {
   runStepPreviewJob,
   type StepPreviewJobInput,
 } from "@/lib/ingest/step-job";
+import { runScoreJob, type ScoreJobInput } from "@/lib/score/job";
 import {
   abandonImportJob,
   type AnalyseJobInput,
@@ -42,6 +43,12 @@ export async function runJob(deps: WorkerDeps, job: ClaimedJob) {
         const input = job.input as StepPreviewJobInput;
         const outcome = await runStepPreviewJob(deps, input);
         console.log(`Robot ${input.robotId} STEP preview: ${outcome}`);
+        break;
+      }
+      case "robot.score": {
+        const input = job.input as ScoreJobInput;
+        const outcome = await runScoreJob(deps, input);
+        console.log(`Robot ${input.robotId} buildability: ${outcome}`);
         break;
       }
       default:

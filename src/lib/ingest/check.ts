@@ -19,6 +19,13 @@ import {
 } from "@/lib/robots/part-links";
 import { planModel, type PlannedModel } from "./model";
 import {
+  decodeRepoText,
+  guideFiles,
+  MAX_GUIDE_FILE_BYTES,
+} from "@/lib/robots/guide";
+import type { TreeEntry } from "@/lib/robots/repo-files";
+import { type ReadmeFacts, readmeFacts } from "@/lib/score/facts";
+import {
   type BuildStepRecord,
   COMMIT_SHA,
   type GitHubRepo,
@@ -84,6 +91,11 @@ export interface RobotCheck {
    * browser (Robot.repoTree). Up to MAX_TREE_FILES.
    */
   tree?: Array<[string, number]>;
+  /**
+   * The README as the buildability score measures it (Phase 9): null when
+   * the repository has none, undefined when it could not be read.
+   */
+  readme?: ReadmeFacts | null;
 }
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -202,6 +214,7 @@ export async function checkRobot(
   check.model = await planModel(robot, github, sha, tree, source);
   check.executables = findExecutables(tree);
   check.tree = capTree([...tree]);
+  check.readme = await measureReadme(github, sha, tree, source);
 
   // part_links must point to a line of the parts list and to a link or mesh
   // of the 3D model.
@@ -231,6 +244,29 @@ export async function checkRobot(
   check.record = recordFromRobotYaml(robot, yamlText, sha);
   check.ok = check.problems.length === 0;
   return check;
+}
+
+/** The README's length and pictures; undefined when it cannot be read. */
+async function measureReadme(
+  github: GitHubRepo,
+  sha: string,
+  tree: Map<string, number>,
+  source: RepoSource,
+): Promise<ReadmeFacts | null | undefined> {
+  const entries = [...tree] as TreeEntry[];
+  const path = guideFiles(entries).readme;
+  if (!path) return null;
+  try {
+    const text = decodeRepoText(
+      await source.file(github, sha, path, MAX_GUIDE_FILE_BYTES),
+    );
+    return readmeFacts(text, path, entries, {
+      owner: github.owner,
+      name: github.repo,
+    });
+  } catch {
+    return undefined;
+  }
 }
 
 /** Link names and mesh files (paths and file names) of the 3D model. */

@@ -81,6 +81,11 @@ test("the creator imports a repository with a robot.yaml and publishes it", asyn
   await expect(
     page.getByRole("region", { name: "The robot.yaml that will be published" }),
   ).toContainText("name: Fixture Arm");
+  // The score it will get, before publishing (Phase 9).
+  const score = page.getByRole("region", { name: /^Buildability/ });
+  await expect(score).toContainText("The score this robot will get");
+  await expect(score).toContainText("A URDF with all its mesh files.");
+  await expect(score).toContainText("2 lines:");
   await page.getByRole("button", { name: "Publish" }).click();
   await expect(
     page.getByRole("heading", { name: "Fixture Arm is on Robotheca" }),

@@ -275,6 +275,35 @@ The total never goes below 0. Store total, breakdown and hints (e.g. "Add a
 wiring diagram", "Publish the design of the control board"). Later (v2):
 parts availability by checking supplier links periodically.
 
+Built in Phase 9 (`src/lib/score`), measured from what Robotheca reads:
+- `facts.ts`: from the file list at the pinned commit, printable parts (STL,
+  3MF; not the URDF's meshes), CAD source (STEP, IGES, Fusion, FreeCAD,
+  SolidWorks, Inventor, OpenSCAD, Parasolid, Rhino; or a robot.yaml `cad`
+  folder, or an external link of type cad), simulation files (MuJoCo,
+  Gazebo, Webots, Isaac), code (the languages of the Software section);
+  copies of other projects (vendor, third_party) are skipped. The README
+  (GitHub's choice of root README): characters a reader sees (no comments,
+  tags, image or link addresses; Chinese counted character by character)
+  and pictures (from the repository, or attached on GitHub).
+- URDF: read at publish; 10 instead of 15 when mesh files are missing.
+  Parts list: "with a quantity and a price" = quantity and a unit or total
+  price. Install and run instructions: the facts read from the documents
+  (`Robot.about.howToRun`, Phase 7) for the pinned commit; 0 until read.
+- `buildability.ts`: the pure score (same facts, same score), each part with
+  its reason and hint; the part with the most points missing is
+  highlighted. "No license" (NONE) scores 0.
+- Measured when a robot is published: the sandboxed check measures the
+  README (`Robot.readmeFacts`) and `saveRobot` stores the score
+  (`Robot.buildability`, `Robot.buildabilityScore` for sorting), with the
+  commit it was measured at; a score for another commit is never shown.
+  Measured again after the robot is described (install instructions).
+  Robots whose README was not measured get a `robot.score` worker job (the
+  README read in a sandbox). `npm run robots:score -- --all | <slug> |
+  --report`.
+- Shown on cards, in Explore's "Most buildable" sort, on the robot page
+  (Project information and the Buildability panel) and in the import review
+  (the score the robot will get, from the analysis and the card).
+
 ## 6. Licenses
 - Store SPDX identifiers. Classify commercial use by rules (decided
   2026-10-04), checked in this order:

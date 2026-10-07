@@ -1,0 +1,43 @@
+import type { Analysis } from "@/lib/import/analyse";
+import type { Draft } from "@/lib/import/draft";
+import type { ScoreFacts } from "./buildability";
+
+// The score an import will get when published (Phase 9), from the
+// repository's analysis and the robot card being edited. Install and run
+// instructions are read from the documents after publishing: they count
+// nothing here, and the review says so.
+
+export function factsFromImport(
+  analysis: Analysis,
+  draft: Draft,
+): ScoreFacts | null {
+  const measured = analysis.score;
+  if (!measured) return null;
+  const files = draft.files ?? {};
+  const urdf = files.urdf
+    ? analysis.urdfs.find((u) => u.path === files.urdf && !u.error)
+    : undefined;
+  return {
+    printableParts: Math.max(
+      measured.tree.printableParts,
+      files.parts_3d ? 1 : 0,
+    ),
+    cadFiles: Math.max(measured.tree.cadFiles, files.cad ? 1 : 0),
+    cadLink: (draft.external_links ?? []).some((l) => l.type === "cad"),
+    urdf: urdf ? { missing: urdf.missing } : null,
+    // The parts list measured is the one the card keeps.
+    bom: files.bom && files.bom === analysis.bom?.path ? measured.bom : null,
+    code: measured.tree.code,
+    howToRun: null,
+    framework: draft.software?.framework ?? null,
+    readme: measured.readme,
+    buildSteps: draft.build_steps?.length ?? 0,
+    simulationFiles: Math.max(
+      measured.tree.simulationFiles,
+      files.simulation ? 1 : 0,
+    ),
+    hardwareLicense: draft.license?.hardware || "NONE",
+    softwareLicense: draft.license?.software || "NONE",
+    closedParts: (draft.closed_parts ?? []).map((p) => p.name),
+  };
+}

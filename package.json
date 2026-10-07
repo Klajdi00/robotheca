@@ -32,6 +32,7 @@
     "data:check": "tsx scripts/data-check.ts",
     "survey:load": "tsx scripts/survey-load.ts",
     "robots:describe": "tsx scripts/describe.ts",
+    "robots:score": "tsx scripts/score.ts",
     "guide:permission": "tsx scripts/guide-permission.ts"
   },
   "dependencies": {

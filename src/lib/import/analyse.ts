@@ -22,6 +22,12 @@ import {
   type LicenseFile,
 } from "./licenses";
 import type { RepoRef } from "./url";
+import {
+  type ReadmeFacts,
+  readmeFacts,
+  type TreeFacts,
+  treeFacts,
+} from "@/lib/score/facts";
 
 // Step 2 of the import: what is in the repository, at a pinned commit.
 // Everything is read as data with size limits; nothing is executed.
@@ -70,6 +76,15 @@ export interface Analysis {
   readme: { path: string; chars: number } | null;
   /** Programs, scripts and firmware (docs/SECURITY.md §1.1). */
   executables: ExecutableFiles | null;
+  /**
+   * What the buildability score measures (Phase 9), so the review shows the
+   * score the robot will get. Absent in analyses made before.
+   */
+  score?: {
+    tree: TreeFacts;
+    bom: { lines: number; priced: number; linked: number } | null;
+    readme: ReadmeFacts | null;
+  };
 }
 
 /** RepoSource (used by the seed's checks) over the import's GitHub reader. */
@@ -102,6 +117,8 @@ export async function analyseRepo(
     .slice(0, MAX_URDFS);
   const urdfs: UrdfOption[] = [];
   const meshFolders = new Set<string>();
+  // The URDFs' meshes are the robot's look, not parts to print.
+  const urdfMeshes = new Set<string>();
   for (const path of urdfPaths) {
     const size = tree.get(path) ?? 0;
     if (size > MAX_URDF_BYTES) {
@@ -121,8 +138,10 @@ export async function analyseRepo(
         tree,
       );
       const meshes = plan.files.filter((f) => f.path !== path);
-      for (const m of meshes)
+      for (const m of meshes) {
         meshFolders.add(m.path.split("/").slice(0, -1).join("/"));
+        urdfMeshes.add(m.path);
+      }
       urdfs.push({
         path,
         meshes: meshes.length,
@@ -190,6 +209,7 @@ export async function analyseRepo(
     ...classified.bomCandidates,
   ].filter((p, i, all) => all.indexOf(p) === i && tree.has(p));
   let bom: Analysis["bom"] = null;
+  let bomCounts: NonNullable<Analysis["score"]>["bom"] = null;
   const bomTried: Analysis["bomTried"] = [];
   for (const path of candidates.slice(0, MAX_BOM_TRIES)) {
     const format = bomFormatOf(path);
@@ -212,6 +232,16 @@ export async function analyseRepo(
           ),
         ];
         bom = { path, lines: result.lines.length, currencies };
+        bomCounts = {
+          lines: result.lines.length,
+          priced: result.lines.filter(
+            (l) =>
+              l.quantity !== undefined &&
+              (l.unitPrice !== undefined || l.totalPrice !== undefined),
+          ).length,
+          linked: result.lines.filter((l) => l.supplierUrl || l.euSupplierUrl)
+            .length,
+        };
         break;
       }
       bomTried.push({
@@ -270,6 +300,16 @@ export async function analyseRepo(
         ? { path: classified.readme, chars: readmeText.length }
         : null,
       executables: findExecutables(tree),
+      score: {
+        tree: treeFacts([...tree], urdfMeshes),
+        bom: bomCounts,
+        readme: classified.readme
+          ? readmeFacts(readmeText, classified.readme, [...tree], {
+              owner,
+              name,
+            })
+          : null,
+      },
     },
     readmeText,
   };

@@ -1,0 +1,204 @@
+import { describe, expect, it } from "vitest";
+import {
+  buildabilityScore,
+  type ScoreFacts,
+  weakest,
+} from "@/lib/score/buildability";
+import { readmeFacts, treeFacts } from "@/lib/score/facts";
+
+const complete: ScoreFacts = {
+  printableParts: 30,
+  cadFiles: 4,
+  cadLink: false,
+  urdf: { missing: 0 },
+  bom: { lines: 10, priced: 10, linked: 10 },
+  code: true,
+  howToRun: true,
+  framework: "lerobot",
+  readme: { chars: 4000, pictures: 6 },
+  buildSteps: 5,
+  simulationFiles: 2,
+  hardwareLicense: "Apache-2.0",
+  softwareLicense: "Apache-2.0",
+  closedParts: [],
+};
+const empty: ScoreFacts = {
+  printableParts: 0,
+  cadFiles: 0,
+  cadLink: false,
+  urdf: null,
+  bom: null,
+  code: false,
+  howToRun: false,
+  framework: null,
+  readme: null,
+  buildSteps: 0,
+  simulationFiles: 0,
+  hardwareLicense: "NONE",
+  softwareLicense: "NONE",
+  closedParts: [],
+};
+
+const points = (facts: ScoreFacts) =>
+  Object.fromEntries(
+    buildabilityScore(facts).components.map((c) => [c.key, c.points]),
+  );
+
+describe("buildabilityScore", () => {
+  it("gives 100 to a complete robot and 0 to an empty one, with no hints left or a hint everywhere", () => {
+    const full = buildabilityScore(complete);
+    expect(full.total).toBe(100);
+    expect(full.components.every((c) => c.hint === null)).toBe(true);
+    const none = buildabilityScore(empty);
+    expect(none.total).toBe(0);
+    expect(none.components.every((c) => c.hint !== null)).toBe(true);
+  });
+
+  it("weighs each part as in v1", () => {
+    expect(points(complete)).toEqual({
+      cad: 20,
+      description: 15,
+      parts: 20,
+      software: 15,
+      docs: 15,
+      simulation: 5,
+      licenses: 10,
+    });
+  });
+
+  it("3D and CAD: printable parts 10, CAD source (file or link) 10", () => {
+    expect(points({ ...empty, printableParts: 3 }).cad).toBe(10);
+    expect(points({ ...empty, cadFiles: 1 }).cad).toBe(10);
+    expect(points({ ...empty, cadLink: true }).cad).toBe(10);
+  });
+
+  it("a URDF with missing meshes gets 10 of 15", () => {
+    const score = buildabilityScore({ ...empty, urdf: { missing: 2 } });
+    expect(score.components[1]).toMatchObject({
+      points: 10,
+      reason: "A URDF, but 2 mesh files it names are not in the repository.",
+      hint: "Add the missing mesh files of the URDF to the repository.",
+    });
+  });
+
+  it("parts list: 5 for having one, then shares of priced and linked lines", () => {
+    const score = buildabilityScore({
+      ...empty,
+      bom: { lines: 20, priced: 12, linked: 3 },
+    });
+    // 5 + round(10 × 12/20) + round(5 × 3/20) = 5 + 6 + 1
+    expect(score.components[2]).toMatchObject({
+      points: 12,
+      reason: "20 lines: 12 with a quantity and a price, 3 with a shop link.",
+      hint: "Add quantities and prices to 8 lines. Add shop links to 17 lines.",
+    });
+  });
+
+  it("software: install instructions not read yet count nothing, and say so", () => {
+    const score = buildabilityScore({ ...empty, code: true, howToRun: null });
+    expect(score.components[3].points).toBe(5);
+    expect(score.components[3].reason).toBe(
+      "Code in this repository. The documents have not been read yet.",
+    );
+    expect(score.components[3].hint).not.toContain("README");
+  });
+
+  it("documentation: 1,500 characters, 3 steps, a picture", () => {
+    expect(
+      points({ ...empty, readme: { chars: 1499, pictures: 0 }, buildSteps: 2 })
+        .docs,
+    ).toBe(0);
+    expect(
+      points({ ...empty, readme: { chars: 1500, pictures: 1 }, buildSteps: 3 })
+        .docs,
+    ).toBe(15);
+  });
+
+  it("licenses: NONE scores nothing, any license 5", () => {
+    expect(
+      points({ ...empty, hardwareLicense: "CC-BY-NC-SA-4.0" }).licenses,
+    ).toBe(5);
+  });
+
+  it("closed parts take 10 each, at most 20, never below 0", () => {
+    const one = buildabilityScore({
+      ...complete,
+      closedParts: ["control board"],
+    });
+    expect(one.total).toBe(90);
+    expect(one.closedParts).toEqual({
+      names: ["control board"],
+      points: -10,
+      hint: "Publish the design of control board.",
+    });
+    expect(
+      buildabilityScore({ ...complete, closedParts: ["a", "b", "c"] }).total,
+    ).toBe(80);
+    expect(
+      buildabilityScore({
+        ...empty,
+        printableParts: 1,
+        closedParts: ["a", "b"],
+      }).total,
+    ).toBe(0);
+  });
+
+  it("is deterministic", () => {
+    expect(buildabilityScore(complete)).toEqual(buildabilityScore(complete));
+  });
+
+  it("names the part with the most points missing", () => {
+    expect(weakest(buildabilityScore({ ...complete, bom: null }))?.key).toBe(
+      "parts",
+    );
+    expect(weakest(buildabilityScore(complete))).toBeNull();
+  });
+});
+
+describe("treeFacts", () => {
+  it("counts printable parts (not the URDF's meshes), CAD, simulation and code", () => {
+    const tree: Array<[string, number]> = [
+      ["STL/base.stl", 1],
+      ["STL/arm.3mf", 1],
+      ["urdf/meshes/base_link.STL", 1],
+      ["CAD/arm.step", 1],
+      ["CAD/arm.f3d", 1],
+      ["sim/mjcf/robot.xml", 1],
+      ["sim/scene.xml", 1],
+      ["gazebo/world.sdf", 1],
+      ["firmware/main.cpp", 1],
+      ["third_party/lib/model.stl", 1],
+      ["docs/package.xml", 1],
+    ];
+    expect(treeFacts(tree, new Set(["urdf/meshes/base_link.STL"]))).toEqual({
+      printableParts: 2,
+      cadFiles: 2,
+      simulationFiles: 3,
+      code: true,
+    });
+  });
+});
+
+describe("readmeFacts", () => {
+  it("counts what a reader sees and the pictures shown", () => {
+    const readme = [
+      "# Arm <!-- hidden note -->",
+      "![photo](media/arm.jpg) ![badge](https://img.shields.io/badge/x-y-blue)",
+      'See [the guide](docs/guide.md). <img src="https://github.com/user-attachments/assets/abc-123" width="300">',
+    ].join("\n");
+    const tree: Array<[string, number]> = [["media/arm.jpg", 50_000]];
+    expect(
+      readmeFacts(readme, "README.md", tree, { owner: "o", name: "r" }),
+    ).toEqual({
+      path: "README.md",
+      chars: "# Arm See the guide.".length,
+      pictures: 2,
+    });
+  });
+
+  it("counts Chinese characters one by one", () => {
+    expect(
+      readmeFacts("机械臂", "README.md", [], { owner: "o", name: "r" }).chars,
+    ).toBe(3);
+  });
+});

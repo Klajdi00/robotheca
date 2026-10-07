@@ -123,6 +123,22 @@ test.describe("explore", () => {
     ]);
   });
 
+  test("sorts by buildability: every card shows its score", async ({
+    page,
+  }) => {
+    await page.goto("/explore?sort=buildability");
+    const scores = await page
+      .getByRole("article")
+      .evaluateAll((cards) =>
+        cards.map((c) =>
+          Number(/Buildability (\d+)/.exec(c.textContent ?? "")?.[1] ?? -1),
+        ),
+      );
+    expect(scores.length).toBeGreaterThan(0);
+    expect(scores.every((s) => s >= 0)).toBe(true);
+    expect(scores).toEqual([...scores].sort((a, b) => b - a));
+  });
+
   test("non-euro prices show ≈ € with the rate date", async ({ page }) => {
     await page.goto("/explore?q=koriobots");
     const card = page.getByRole("article");
@@ -224,6 +240,27 @@ test.describe("robot page", () => {
     const parol = page.locator("header#overview");
     await expect(parol).toContainText("PAROL6 control board");
     await expect(parol).toContainText("circuit board design is not");
+  });
+
+  test("the buildability score says why, and what would raise it", async ({
+    page,
+  }) => {
+    await page.goto("/robots/parol6");
+    const panel = page.getByRole("region", { name: /^Buildability/ });
+    await expect(panel).toContainText("/100");
+    await expect(panel).toContainText("It isn't a rating of the robot.");
+    await expect(panel).toContainText("A URDF with all its mesh files.");
+    await expect(panel).toContainText("Most points to gain:");
+    // A closed part costs 10 points, and says what would give them back.
+    await expect(panel).toContainText(
+      "Publish the design of PAROL6 control board.",
+    );
+    // Project information links to it.
+    await page
+      .getByRole("region", { name: "Project information" })
+      .getByRole("link", { name: /^\d+\/100$/ })
+      .click();
+    await expect(page).toHaveURL(/#buildability$/);
   });
 
   test("every photo is credited under it", async ({ page }) => {

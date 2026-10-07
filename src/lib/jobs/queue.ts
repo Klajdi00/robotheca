@@ -5,7 +5,11 @@ import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 // workers can share the queue: a claim skips rows another worker holds.
 
 export type JobKind =
-  "import.analyse" | "import.publish" | "robot.describe" | "robot.preview";
+  | "import.analyse"
+  | "import.publish"
+  | "robot.describe"
+  | "robot.preview"
+  | "robot.score";
 
 export interface ClaimedJob {
   id: string;

@@ -30,6 +30,8 @@ export interface RobotSummary {
   openSource: boolean;
   /** Its guide reads in English (as written or translated); null: not known yet. */
   englishGuide: boolean | null;
+  /** The buildability score (Phase 9); null: not measured yet. */
+  buildability: number | null;
 }
 
 export const SORTS = {
@@ -37,6 +39,7 @@ export const SORTS = {
   newest: "Newest",
   "cost-asc": "Cost: low to high",
   "cost-desc": "Cost: high to low",
+  buildability: "Most buildable",
 } as const;
 export type Sort = keyof typeof SORTS;
 
@@ -225,6 +228,13 @@ export function exploreRobots(
       break;
     case "cost-desc":
       sorted.sort(byCost(-1));
+      break;
+    case "buildability":
+      // Robots not measured yet come last.
+      sorted.sort(
+        (a, b) =>
+          (b.buildability ?? -1) - (a.buildability ?? -1) || byName(a, b),
+      );
       break;
     default:
       sorted.sort(byName);

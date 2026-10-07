@@ -167,6 +167,7 @@ const robot = (
   noLicense: false,
   openSource: true,
   englishGuide: true,
+  buildability: null,
   ...extra,
 });
 
@@ -268,6 +269,20 @@ describe("explore", () => {
       "SO-101",
       "reBot",
     ]);
+  });
+
+  it("sorts by buildability, robots not measured yet last", () => {
+    const scored = [
+      robot("A", { buildability: 40 }),
+      robot("B", { buildability: null }),
+      robot("C", { buildability: 85 }),
+      robot("D", { buildability: 40 }),
+    ];
+    expect(
+      exploreRobots(scored, parseExploreQuery({ sort: "buildability" })).map(
+        (r) => r.name,
+      ),
+    ).toEqual(["C", "A", "D", "B"]);
   });
 
   it("ignores invalid values", () => {

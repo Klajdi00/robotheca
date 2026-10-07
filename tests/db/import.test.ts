@@ -206,6 +206,16 @@ describe("the owner imports a repository with a robot.yaml", () => {
       byKind: { marked: 1, script: 1 },
       paths: ["scripts/run", "tools/flash.sh"],
     });
+    // The buildability score, measured at publish (Phase 9).
+    expect(robot.readmeFacts).toMatchObject({
+      commitSha: "a".repeat(40),
+      readme: { path: "README.md" },
+    });
+    expect(robot.buildabilityScore).toBeGreaterThan(0);
+    expect(robot.buildability).toMatchObject({
+      total: robot.buildabilityScore,
+      commitSha: "a".repeat(40),
+    });
     // A published job is final.
     expect(
       await publishAsOwner(deps, actor("alice"), jobId, true),

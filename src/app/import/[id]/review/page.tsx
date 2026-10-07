@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { FinishForm } from "@/components/import/finish-form";
 import { ImportSteps } from "@/components/import/steps";
+import { Buildability } from "@/components/robots/sections/buildability";
 import { Container } from "@/components/layout/section";
 import { db } from "@/lib/db";
 import { actorOf } from "@/lib/import/deps";
@@ -11,6 +12,8 @@ import { robotYamlOf } from "@/lib/import/robot-yaml";
 import { loadJob } from "@/lib/import/service";
 import { classifyRobotLicenses } from "@/lib/licenses";
 import { generateRobotYaml, RobotYamlInvalidError } from "@/lib/robot-yaml";
+import { buildabilityScore } from "@/lib/score/buildability";
+import { factsFromImport } from "@/lib/score/import";
 import { getUser } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -67,6 +70,9 @@ export default async function ReviewPage({
           software: license.software,
         })
       : null;
+  // The score the robot will get once published (Phase 9).
+  const facts = factsFromImport(job.analysis, job.draft);
+  const score = facts ? buildabilityScore(facts) : null;
   const blocked =
     !yaml ||
     (job.kind === "SUGGESTION" && suggestionBlockers(job.analysis).length > 0);
@@ -132,6 +138,17 @@ export default async function ReviewPage({
               aiLabels={job.aiFields.map((f) => AI_LABELS[f] ?? f)}
               blocked={blocked}
               lastProblems={job.notes.problems}
+            />
+            <Buildability
+              score={score}
+              note={
+                <>
+                  The score this robot will get once published, from the files
+                  found in the repository and this robot card. After publishing,
+                  Robotheca reads the documents for install and run instructions
+                  (5 more points under Software when they are there).
+                </>
+              }
             />
           </section>
 

@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
+import { refreshBuildability, type StoredReadmeFacts } from "@/lib/score/store";
 import type { RobotCheck } from "./check";
 import { type ModelRecord, modelData } from "./model";
 
@@ -37,7 +38,7 @@ export async function saveRobot(
   // Json columns: Prisma needs DbNull to clear a value on update.
   const json = <T>(value: T | null) => value ?? Prisma.DbNull;
 
-  return prisma.$transaction(async (tx) => {
+  const saved = await prisma.$transaction(async (tx) => {
     const existing = await tx.robot.findUnique({
       where: { slug: robot.slug },
       select: {
@@ -87,6 +88,13 @@ export async function saveRobot(
       ...(check.tree && {
         repoTree: check.tree as unknown as Prisma.InputJsonValue,
       }),
+      // Unreadable README: measured later by the worker (robot.score).
+      ...(check.readme !== undefined && {
+        readmeFacts: {
+          commitSha: robot.sourceRef,
+          readme: check.readme,
+        } satisfies StoredReadmeFacts as unknown as Prisma.InputJsonValue,
+      }),
       externalLinks: json(robot.externalLinks),
       // Only what the caller sets: a reseed keeps a claimed robot's owner.
       ...(meta.ownerId !== undefined && { ownerId: meta.ownerId }),
@@ -132,4 +140,7 @@ export async function saveRobot(
     }
     return saved;
   });
+  // The buildability score for this commit (Phase 9).
+  await refreshBuildability(prisma, saved.id);
+  return saved;
 }

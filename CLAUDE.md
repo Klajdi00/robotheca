@@ -49,5 +49,5 @@ or an email link, account page, privacy page). Phase 7 approved 2026-10-07
 (projects from China: survey robots imported, described, English guides
 where licenses allow). Phase 8 accepted 2026-10-07 after the owner's phone
 test (/parts, /robots/<slug>/try with MuJoCo, View in your room). Phase 9 is
-now the buildability score (owner's choice, plan in docs/PLAN.md awaiting
-approval); uploads are Phase 10. (Update this line as phases are completed.)
+now the buildability score (owner's choice, plan approved 2026-10-07, in
+progress); uploads are Phase 10. (Update this line as phases are completed.)

@@ -186,6 +186,7 @@ model Candidate {
 model ProcessingJob {
   id         String    @id @default(cuid())
   /// "import.analyse" | "import.publish" | "robot.describe" | "robot.preview"
+  /// | "robot.score"
   kind       String
   input      Json
   status     JobStatus @default(QUEUED)
@@ -265,8 +266,14 @@ model Robot {
   executables           Json?
   testedOnHardware      Boolean         @default(false)
   lastTestedAt          DateTime?       @db.Date
-  /// Buildability score (Phase 9).
+  /// Buildability score (Phase 9, src/lib/score): { version, total,
+  /// components, closedParts, commitSha, measuredAt }. Null until measured.
   buildability          Json?
+  /// The total, for sorting.
+  buildabilityScore     Int?
+  /// The README as the score measures it at the pinned commit:
+  /// { path, chars, pictures, commitSha }. Null: no README, or not measured.
+  readmeFacts           Json?
   /// Null until the creator claims the robot ("This is my robot").
   ownerId               String?
   owner                 User?           @relation("OwnedRobots", fields: [ownerId], references: [id], onDelete: SetNull)
