@@ -261,7 +261,11 @@ Never clone or execute repository code. Fetch raw files via
   SolidWorks assembly that only points to other files) is left out instead
   of failing the preview, and the 3D panel says how many and why; a robot
   without a 3D view says why under its photo (too large, no shapes, too
-  detailed, being converted…).
+  detailed, being converted…). The whole-robot assembly is the largest
+  file named like one, at any size: when it is too large, no smaller
+  assembly or part stands in for it (QingLoong's 1.4 GB master assembly
+  had let a "Front Assembly Plate" pass for the robot); parts left out by
+  the plan (too large, beyond 40 files or 80 MB) are counted in the note.
 - **Storage:** Postgres for the MVP. Move previews to object storage when
   they exceed 1 GB in total or 50 GB of downloads per month, whichever comes
   first. Ask before adding any paid service.

@@ -6,6 +6,7 @@ import {
   isStepPlan,
   MAX_STEP_FILE_BYTES,
   planStepModel,
+  stepFilesLeftOut,
   stepPointerPaths,
   viewerModel,
 } from "@/lib/model";
@@ -70,6 +71,43 @@ describe("which STEP files make the 3D view", () => {
     expect(plan?.files).toEqual([
       { path: "Structure/Configuration.STEP", size: 18_893_504 },
     ]);
+  });
+
+  it("keeps the whole robot even when too large: no piece stands in (QingLoong)", () => {
+    const tree = new Map([
+      ["Q/Master Assembly.STEP", 1_419_617_871],
+      ["Q/Head Assembly.STEP", 60_000_000],
+      ["Q/Head/Front Assembly Plate V2.5.step", 358_520],
+      ["Q/Head/camera.step", 1_000_000],
+    ]);
+    const plan = planStepModel("Q", tree);
+    expect(plan?.files).toEqual([
+      { path: "Q/Master Assembly.STEP", size: 1_419_617_871 },
+    ]);
+    expect(plan && stepFilesLeftOut("Q", tree, plan)).toEqual([]);
+  });
+
+  it("lists the parts a plan leaves out, and why", () => {
+    const tree = new Map<string, number>([
+      ["CAD/huge.step", MAX_STEP_FILE_BYTES + 1],
+      ...Array.from({ length: 42 }, (_, i): [string, number] => [
+        `CAD/p${String(i).padStart(2, "0")}.step`,
+        1_000,
+      ]),
+    ]);
+    const plan = planStepModel("CAD", tree);
+    expect(plan?.files).toHaveLength(40);
+    expect(plan && stepFilesLeftOut("CAD", tree, plan)).toEqual([
+      { path: "CAD/huge.step", reason: "too_large" },
+      { path: "CAD/p40.step", reason: "over_limits" },
+      { path: "CAD/p41.step", reason: "over_limits" },
+    ]);
+    expect(
+      planStepModel(
+        "CAD",
+        new Map([["CAD/huge.step", MAX_STEP_FILE_BYTES + 1]]),
+      ),
+    ).toBeNull();
   });
 
   it("lists the files whose listed size is a Git LFS pointer's", () => {

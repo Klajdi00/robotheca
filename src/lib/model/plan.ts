@@ -141,42 +141,55 @@ export function stepPointerPaths(
     .map(([p]) => p);
 }
 
+/** The folder's STEP files with their sizes, by path. */
+const stepEntries = (folder: string, tree: Map<string, number>) =>
+  [...tree]
+    .filter(([p, size]) => inFolder(folder, p) && STEP.test(p) && size > 0)
+    .sort(([a], [b]) => a.localeCompare(b));
+
+const isAssembly = ([p]: [string, number]) =>
+  ASSEMBLY.test(p.split("/").pop() ?? p);
+
+/** The whole robot in one file: the largest assembly, whatever its size. */
+const wholeRobot = (steps: Array<[string, number]>) =>
+  steps.filter(isAssembly).sort(([, a], [, b]) => b - a)[0];
+
+/** A STEP file a parts plan leaves out, and why. */
+export interface LeftOutStep {
+  path: string;
+  /** Larger than MAX_STEP_FILE_BYTES, or past MAX_STEP_FILES or MAX_STEP_BYTES. */
+  reason: "too_large" | "over_limits";
+}
+
 /**
  * Viewer files for a robot with only CAD files: its STEP files. An assembly
- * (whole robot in one file) is enough on its own; otherwise the parts, up to
- * the limits. Sizes must be the files' own (stepPointerPaths).
+ * (whole robot in one file) is enough on its own, and is kept even when too
+ * large to convert: no sub-assembly or part stands in for the robot (a
+ * "Front Assembly Plate" would look like the whole robot). Otherwise the
+ * parts, up to the limits. Sizes must be the files' own (stepPointerPaths).
  */
 export function planStepModel(
   cadPath: string,
   tree: Map<string, number>,
 ): ModelPlan | null {
   const folder = cadFolder(cadPath);
-  const steps = [...tree]
-    .filter(
-      ([p, size]) =>
-        inFolder(folder, p) &&
-        STEP.test(p) &&
-        size > 0 &&
-        size <= MAX_STEP_FILE_BYTES,
-    )
-    .sort(([a], [b]) => a.localeCompare(b));
-  if (steps.length === 0) return null;
-  const assemblies = steps
-    .filter(([p]) => ASSEMBLY.test(p.split("/").pop() ?? p))
-    .sort(([, a], [, b]) => b - a);
+  const steps = stepEntries(folder, tree);
+  const whole = wholeRobot(steps);
   let chosen: Array<[string, number]>;
-  if (assemblies.length > 0) {
-    chosen = [assemblies[0]];
+  if (whole) {
+    chosen = [whole];
   } else {
     chosen = [];
     let total = 0;
     for (const entry of steps) {
       if (chosen.length === MAX_STEP_FILES) break;
+      if (entry[1] > MAX_STEP_FILE_BYTES) continue;
       if (total + entry[1] > MAX_STEP_BYTES) continue;
       chosen.push(entry);
       total += entry[1];
     }
   }
+  if (chosen.length === 0) return null;
   const files = chosen.map(([path, size]) => ({ path, size }));
   return {
     kind: "PARTS",
@@ -185,4 +198,24 @@ export function planStepModel(
     originalsPath: folder,
     missing: [],
   };
+}
+
+/**
+ * The folder's STEP files a parts plan leaves out, and why. None when the
+ * folder has an assembly: the other files are pieces of it, not left out.
+ */
+export function stepFilesLeftOut(
+  cadPath: string,
+  tree: Map<string, number>,
+  plan: Pick<ModelPlan, "files">,
+): LeftOutStep[] {
+  const steps = stepEntries(cadFolder(cadPath), tree);
+  if (wholeRobot(steps)) return [];
+  const planned = new Set(plan.files.map((f) => f.path));
+  return steps
+    .filter(([path]) => !planned.has(path))
+    .map(([path, size]) => ({
+      path,
+      reason: size > MAX_STEP_FILE_BYTES ? "too_large" : "over_limits",
+    }));
 }

@@ -5,6 +5,7 @@
 export {
   isStepPath,
   isStepPlan,
+  type LeftOutStep,
   MAX_CONVERT_BYTES,
   MAX_FILE_BYTES,
   MAX_STEP_FILE_BYTES,
@@ -14,6 +15,7 @@ export {
   planStepModel,
   planUrdfModel,
   previewAllowed,
+  stepFilesLeftOut,
   stepPointerPaths,
 } from "./plan";
 export {

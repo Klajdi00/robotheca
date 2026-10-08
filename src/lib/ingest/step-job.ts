@@ -5,8 +5,11 @@ import type { GitHubReader } from "@/lib/github";
 import {
   CONVERTER_VERSION,
   isStepPlan,
+  type LeftOutStep,
+  MAX_STEP_FILE_BYTES,
   type ModelFile,
   planStepModel,
+  stepFilesLeftOut,
   stepPointerPaths,
 } from "@/lib/model";
 import { type GitHubRepo, parseGitHubRepo } from "@/lib/robots/from-yaml";
@@ -66,12 +69,23 @@ export function failureNote(e: SandboxError): string {
   }
 }
 
-/** The note for STEP files left out of a preview (at least one). */
-export function skippedNote(skipped: SkippedStep[], total: number): string {
-  const large = skipped.filter((s) => s.reason === "too_large").length;
-  const empty = skipped.length - large;
+/**
+ * The note for STEP files left out of a preview (at least one): by the plan
+ * (too large, beyond the limits) or by the conversion (too large to
+ * download, no shapes).
+ */
+export function skippedNote(
+  skipped: Array<Pick<SkippedStep | LeftOutStep, "reason">>,
+  total: number,
+): string {
+  const count = (reason: string) =>
+    skipped.filter((s) => s.reason === reason).length;
+  const large = count("too_large");
+  const over = count("over_limits");
+  const empty = count("no_shapes");
   const reasons = [
     large > 0 && `${large} too large`,
+    over > 0 && `${over} beyond what one preview can hold`,
     empty > 0 &&
       `${empty} with no shapes Robotheca can read (some CAD programs save an assembly as references to other files)`,
   ].filter(Boolean);
@@ -168,15 +182,19 @@ export async function runStepPreviewJob(
     robot.model.originalsPath,
   );
   const plan = planStepModel(robot.model.originalsPath, tree);
-  if (!plan) {
+  // No part fits, or the whole robot's assembly is too large: no piece of
+  // the robot is shown in its place.
+  if (!plan || plan.files.every((f) => f.size > MAX_STEP_FILE_BYTES)) {
     await update({
       ...planData(
-        stored.map((f) => ({ ...f, size: tree.get(f.path) ?? f.size })),
+        plan?.files ??
+          stored.map((f) => ({ ...f, size: tree.get(f.path) ?? f.size })),
       ),
       previewNote: STEP_TOO_LARGE_NOTE,
     });
     return "failed";
   }
+  const leftOut = stepFilesLeftOut(robot.model.originalsPath, tree, plan);
 
   const stepInput: StepInput = {
     repo: github,
@@ -204,7 +222,7 @@ export async function runStepPreviewJob(
     await update({ ...planData(plan.files), previewNote: failureNote(e) });
     return "failed";
   }
-  const skipped = preview.skipped ?? [];
+  const skipped = [...leftOut, ...(preview.skipped ?? [])];
   await update({
     ...planData(plan.files),
     previewGlb: Buffer.from(preview.glb),
@@ -213,7 +231,9 @@ export async function runStepPreviewJob(
     converterVersion: CONVERTER_VERSION,
     convertedAt: new Date(),
     previewNote:
-      skipped.length > 0 ? skippedNote(skipped, plan.files.length) : null,
+      skipped.length > 0
+        ? skippedNote(skipped, plan.files.length + leftOut.length)
+        : null,
   });
   return "converted";
 }

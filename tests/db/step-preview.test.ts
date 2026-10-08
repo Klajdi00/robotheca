@@ -116,10 +116,10 @@ describe("the STEP preview job", () => {
   });
 
   it("plans with the real sizes of files kept in Git LFS", async () => {
-    // Listed at about 130 bytes each: a 1.4 GB assembly, parts of 2 MB and
-    // 300 KB.
-    const { id } = await robot("YES", LFS, "CAD", [
-      { path: "CAD/big/robot_assembly.step", size: 135 },
+    // Listed at about 130 bytes each: parts of 2 MB, 300 KB and 78 MB (too
+    // large: left out, and the page says so).
+    const { id } = await robot("YES", LFS, "CAD/parts", [
+      { path: "CAD/parts/base.step", size: 132 },
     ]);
     expect(await runStepPreviewJob(deps(converts()), { robotId: id })).toBe(
       "converted",
@@ -130,21 +130,29 @@ describe("the STEP preview job", () => {
     ]);
     const saved = await model(id);
     expect(saved.originalBytes).toBe(2_300_000);
+    expect(saved.previewNote).toBe(
+      "1 of the 3 STEP files is not in the 3D view: 1 too large.",
+    );
   });
 
-  it("says the files are too large when none fits, without converting", async () => {
-    const { id } = await robot("YES", LFS, "CAD/big", [
-      { path: "CAD/big/robot_assembly.step", size: 135 },
-    ]);
-    expect(await runStepPreviewJob(deps(converts()), { robotId: id })).toBe(
-      "failed",
-    );
-    expect(asked).toBeNull();
-    const saved = await model(id);
-    expect(saved.previewNote).toBe(STEP_TOO_LARGE_NOTE);
-    expect(saved.files).toEqual([
-      { path: "CAD/big/robot_assembly.step", size: 1_419_617_871 },
-    ]);
+  it("says the whole robot is too large, with no piece in its place", async () => {
+    // The 1.4 GB assembly is the robot: the parts beside it do not stand in.
+    for (const folder of ["CAD/big", "CAD"]) {
+      await db.robot.deleteMany({ where: { sourceRepo: LFS } });
+      asked = null;
+      const { id } = await robot("YES", LFS, folder, [
+        { path: "CAD/big/robot_assembly.step", size: 135 },
+      ]);
+      expect(await runStepPreviewJob(deps(converts()), { robotId: id })).toBe(
+        "failed",
+      );
+      expect(asked).toBeNull();
+      const saved = await model(id);
+      expect(saved.previewNote).toBe(STEP_TOO_LARGE_NOTE);
+      expect(saved.files).toEqual([
+        { path: "CAD/big/robot_assembly.step", size: 1_419_617_871 },
+      ]);
+    }
   });
 
   it("says which files are left out of the preview, and why", async () => {
@@ -158,7 +166,7 @@ describe("the STEP preview job", () => {
       { robotId: id },
     );
     expect((await model(id)).previewNote).toBe(
-      "1 of the 2 STEP files is not in the 3D view: 1 with no shapes Robotheca can read (some CAD programs save an assembly as references to other files).",
+      "2 of the 3 STEP files are not in the 3D view: 1 too large, 1 with no shapes Robotheca can read (some CAD programs save an assembly as references to other files).",
     );
   });
 
