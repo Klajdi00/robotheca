@@ -13,7 +13,7 @@
 | LLM (import pre-fill) | Provider-agnostic interface; Mistral first (decided 2026-10-04), env `LLM_PROVIDER=mistral` | One provider to start, switchable without touching the import code |
 | i18n | next-intl (en default, fr, zh) | Interface translations |
 | Tests | Vitest (unit), Playwright (e2e) | |
-| Hosting | One Hetzner Cloud server in Germany (CX33), Docker Compose: Caddy (HTTPS), the app, the worker, PostgreSQL; Hetzner backups and a nightly encrypted dump to Scaleway Object Storage (decided 2026-10-07, deploy/) | European, GDPR-friendly; one server that also runs the uploads sandbox |
+| Hosting | One Hetzner Cloud server in Germany (CX33), Docker Compose: Caddy (HTTPS), the app, the worker, PostgreSQL; Hetzner backups and a nightly encrypted dump to Scaleway Object Storage (decided 2026-10-07, deploy/). Postponed 2026-10-09: until the app needs it, robotheca.org is the static pages in site/ on GitHub Pages | European, GDPR-friendly; one server that also runs the uploads sandbox |
 
 Check the current versions and APIs of these libraries before using them.
 

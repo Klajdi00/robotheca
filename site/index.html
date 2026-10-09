@@ -2,6 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Robotheca: the open-source library of physical robots</title>
     <meta
@@ -20,6 +25,28 @@
         Robotheca, you can actually rebuild it.
       </p>
       <p class="status">Opening soon.</p>
+
+      <h2>What you will be able to do</h2>
+      <ul>
+        <li>
+          Browse open-source robots, see them in 3D where their files allow it,
+          and check every part with its license. No account needed.
+        </li>
+        <li>
+          List the parts you already have and see which robots you can build
+          with them.
+        </li>
+        <li>
+          Put a robot on Robotheca by importing its GitHub repository. Robotheca
+          never re-hosts the project: every download links to the original.
+        </li>
+        <li>
+          Sign in with GitHub, Google or a link sent to your email address, to
+          import robots and keep your parts list. There are no passwords.
+          <a href="/privacy/">What Robotheca stores, and why</a>.
+        </li>
+      </ul>
+
       <p>
         Contact:
         <a href="mailto:contact@robotheca.org">contact@robotheca.org</a>
@@ -27,8 +54,13 @@
       <p class="small">
         Robot designs, code and files belong to their creators and stay under
         their own licenses. This page sets no cookies and loads nothing from
-        other sites. About our crawler: <a href="/bot/">RobothecaBot</a>.
+        other sites.
       </p>
     </main>
+    <footer>
+      <a href="/privacy/">Privacy</a>
+      <a href="/legal/">Legal notice</a>
+      <a href="/bot/">RobothecaBot</a>
+    </footer>
   </body>
 </html>

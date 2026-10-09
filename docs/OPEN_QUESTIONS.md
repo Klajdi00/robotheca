@@ -2,18 +2,21 @@
 
 Add questions here instead of guessing. Remove them once answered.
 
-- [ ] Who runs Robotheca, for the legal notice, the privacy page and the
-      DSA contact points: the operator's name and country (an individual or
-      a company). Google also needs it on the privacy page before Google
-      sign-in can leave Testing mode. Asked 2026-10-07 with the public beta
-      checklist (docs/BETA.md).
+- [ ] Before any paid feature or affiliate link goes live, the publisher
+      changes from Klajdi Haka as a private individual to the owner's
+      micro-entreprise (the owner's rule, 2026-10-10). The legal notice, the
+      privacy page and the DSA contact points change with it: a professional
+      publisher shows its address and phone number (LCEN art. 1-1, I), so
+      the non-professional exception no longer applies.
 - [ ] Platform code license file: AGPL-3.0 is decided; "only" or "or
       later" (`AGPL-3.0-only` / `AGPL-3.0-or-later`) is open. The LICENSE
       file goes in before the repository is made public (at launch).
 - [ ] Google sign-in leaving Google's Testing mode: Google asks for a
-      homepage and a privacy page on our own domain. robotheca.org gets its
-      server first (deploy/README.md); the privacy page then needs the
-      operator's identity (above).
+      homepage and a privacy page on our own domain, verified in Google
+      Search Console. Both are in site/, put online on GitHub Pages
+      (deploy/README.md); the owner then publishes the app and asks for
+      brand verification. The app's redirect address on robotheca.org is
+      added when the app is hosted.
 - [ ] Final logo (the mockup logo is a placeholder).
 - [x] Main domain: **robotheca.org bought at OVHcloud (2026-10-05)**, with
       DNSSEC on and the included Zimbra email; the public contact address is
@@ -51,7 +54,27 @@ Add questions here instead of guessing. Remove them once answered.
       - 2026-10-06: no letters for now; the GitHub projects are imported,
         Gitee-only and OSHWHub projects left out (docs/outreach/ kept for
         later).
+      - 2026-10-09: the owner sends the letters once robotheca.org/bot is
+        online.
       Translation budget (2026-10-07): $5 for the full run; spent $0.46.
+
+Answered on 2026-10-09 and 2026-10-10 (kept here for the record):
+
+- Costs as low as possible: the Hetzner server is postponed until the app
+  or uploads need it. Meanwhile robotheca.org is the static pages in site/
+  (coming soon, /bot, privacy, legal notice) on GitHub Pages, free, from
+  the public repository Klajdi00/robotheca-site (deploy/README.md).
+  Codeberg Pages was ruled out: its terms forbid projects mostly written by
+  AI tools. The Hetzner account, SSH key and firewall stay ready. The CX33
+  was out of stock on 2026-10-09; the fallback is the CAX21 (Arm64, €10.49
+  a month excluding VAT), on which the STEP conversion, the glTF tools,
+  sharp, Prisma, ClamAV (`clamav/clamav-debian` image) and YARA-X were
+  tested.
+- Publisher: Klajdi Haka, a private individual in France, publishing on a
+  non-professional basis; contact contact@robotheca.org. The postal
+  address and phone number stay off the site and are given to the host
+  (LCEN art. 1-1, II). The privacy page names Klajdi Haka as the
+  controller and the CNIL as the authority.
 
 Answered on 2026-10-07 (kept here for the record):
 
@@ -62,7 +85,7 @@ Answered on 2026-10-07 (kept here for the record):
   coming-soon page and /bot go online on it first. €10.69/month excluding
   VAT (server €8.49, IPv4 €0.50, backups €1.70). Compared: OVHcloud VPS-2
   (€7.21 with a 12-month commitment), Scaleway with a managed PostgreSQL
-  (about €45–50).
+  (about €45–50). Postponed on 2026-10-09 (above).
 - Platform code: AGPL-3.0; the repository stays private until launch.
 - robot.yaml spec: text CC-BY-4.0, schema Apache-2.0.
 - robot.yaml changes approved: `code` and `dataset` link types, a field

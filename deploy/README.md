@@ -1,17 +1,110 @@
-# The Robotheca server
+# robotheca.org: hosting
 
-One Hetzner Cloud server in Germany runs everything (decided 2026-10-07):
+## Now: the static pages on GitHub Pages (decided 2026-10-09)
+
+To keep costs at zero until the app needs a server, robotheca.org is the
+static pages in `site/` (coming soon, `/bot`, `/privacy`, `/legal`), served
+for free by GitHub Pages from the public repository `Klajdi00/robotheca-site`.
+That repository holds only the pages, the stylesheet and `CNAME`; this one
+stays private. Codeberg Pages was ruled out: its terms forbid projects
+mostly written by AI tools.
+
+GitHub Pages cannot send headers of our choosing, so each page carries its
+content security policy and referrer policy in `<meta>` tags. GitHub logs
+visitors' IP addresses for security; the privacy page says so.
+
+### Setting it up
+
+Steps marked **(you)** need the owner's accounts.
+
+1. **(you)** GitHub → Settings → Pages → **Add a domain** → `robotheca.org`.
+   Add the TXT record GitHub shows (`_github-pages-challenge-Klajdi00`) at
+   OVHcloud, then **Verify**. This stops other GitHub accounts from using
+   the domain.
+2. **(you)** Google Search Console → **Add property** → **Domain** →
+   `robotheca.org`. Add the `google-site-verification=…` TXT record on the
+   domain itself (next to SPF and `brevo-code`, which stay as they are),
+   then **Verify**.
+3. **(you)** Give the host the publisher's identity (below), before the
+   pages go online: the legal notice says it has been given.
+4. Create `Klajdi00/robotheca-site`, push `site/` without `README.md`, and
+   publish it from `main` (root) with the custom domain `robotheca.org`.
+5. **(you)** DNS at OVHcloud (below).
+6. Once GitHub's DNS check passes, turn on **Enforce HTTPS** (the
+   certificate can take up to a day). Checks: `/`, `/bot/`, `/privacy/` and
+   `/legal/` load; `http://` and `www.` redirect to `https://robotheca.org/`;
+   the certificate is from Let's Encrypt; mail to contact@robotheca.org
+   still arrives.
+7. **(you)** Google Cloud console → Google Auth Platform → **Branding**: app
+   name Robotheca, support email contact@robotheca.org, home page
+   `https://robotheca.org`, privacy page `https://robotheca.org/privacy/`,
+   authorized domain `robotheca.org`. Then **Audience → Publish app**, and
+   submit brand verification. The redirect address
+   `https://robotheca.org/api/auth/callback/google` is added when the app
+   is hosted.
+
+### The publisher's identity, given to the host
+
+The publisher (Klajdi Haka, a private individual publishing on a
+non-professional basis) keeps the postal address and phone number off the
+site. French law allows this on condition that the host has them (LCEN, law
+no. 2004-575 of 21 June 2004, art. 1-1, II): surname, first names, home
+address, phone number. GitHub has no form for this, so the owner writes to
+GitHub Support (<https://support.github.com/contact>, signed in as
+Klajdi00) and keeps the ticket confirmation as proof. If the publisher
+becomes the owner's micro-entreprise (before any paid feature or affiliate
+link), the address and phone go on the legal notice instead.
+
+### DNS at OVHcloud
+
+**Web Cloud → Domain names → robotheca.org → DNS zone**:
+
+| Name | Type | Value | Replaces |
+|---|---|---|---|
+| `robotheca.org` | A | `185.199.108.153` | A `213.186.33.5` (OVHcloud's parking page), deleted |
+| `robotheca.org` | A | `185.199.109.153` | |
+| `robotheca.org` | A | `185.199.110.153` | |
+| `robotheca.org` | A | `185.199.111.153` | |
+| `robotheca.org` | AAAA | `2606:50c0:8000::153` | |
+| `robotheca.org` | AAAA | `2606:50c0:8001::153` | |
+| `robotheca.org` | AAAA | `2606:50c0:8002::153` | |
+| `robotheca.org` | AAAA | `2606:50c0:8003::153` | |
+| `www.robotheca.org` | CNAME | `klajdi00.github.io.` | A `213.186.33.5`, deleted first (a CNAME must be the name's only record) |
+| `robotheca.org` | CAA | `0 issue "letsencrypt.org"` | |
+| `_github-pages-challenge-klajdi00` | TXT | the value GitHub shows | |
+| `robotheca.org` | TXT | `google-site-verification=…` | |
+
+GitHub answers on `www.robotheca.org` and redirects it to
+`https://robotheca.org/`. Leave every mail record as it is: MX, the TXT
+records (SPF, DKIM, `brevo-code`, `_dmarc`) and the `brevo1`/`brevo2`
+`_domainkey` CNAMEs (docs/EMAIL_DNS.md). The old records have a TTL of one
+hour.
+
+### Updating the pages
+
+Edit `site/` here, then copy it into a clone of `Klajdi00/robotheca-site`
+(without `README.md`), commit and push: GitHub publishes within a minute
+or two.
+
+## Later: the Hetzner server (decided 2026-10-07, postponed 2026-10-09)
+
+When the app, the worker and PostgreSQL go online (public beta or launch),
+or uploads (Phase 10) need ClamAV, one Hetzner Cloud server in Germany runs
+everything:
 
 | | |
 |---|---|
-| Server | CX33: 4 vCPU, 8 GB, 80 GB disk, 20 TB traffic, Ubuntu 26.04 LTS |
-| Cost, excl. VAT | €8.49 + IPv4 €0.50 + Hetzner backups (20%) €1.70 = **€10.69/month** |
+| Server | CX33: 4 vCPU, 8 GB, 80 GB disk, 20 TB traffic, Ubuntu 26.04 LTS. Out of stock on 2026-10-09; the fallback is CAX21 (Arm64, 4 vCPU, 8 GB, 80 GB), on which the STEP conversion, the glTF tools, sharp, Prisma, ClamAV (`clamav/clamav-debian` image; `clamav/clamav` is amd64 only) and YARA-X were tested |
+| Cost, excl. VAT (prices of 2026-06-15) | CX33: €8.49 + IPv4 €0.50 + Hetzner backups (20%) €1.70 = **€10.69/month**; CAX21: €10.49 + €0.50 + €2.10 = €13.09 |
 | Backups | Hetzner's daily disk backups (7 kept), plus, once PostgreSQL is here, a nightly encrypted database dump to Scaleway Object Storage |
 | HTTPS | Caddy, with Let's Encrypt certificates it renews itself |
 | DNS | at OVHcloud, where the domain is |
 
-Until launch it serves the static pages in `site/` (coming soon, `/bot`). At
-launch (Phase 12) the app, the worker and PostgreSQL join `compose.yaml`.
+Done on 2026-10-09: the Hetzner account (two-factor on), the project, the
+SSH key and the firewall (steps 1–3 below; the firewall still needs ICMP
+and UDP 443). Moving robotheca.org to the server then means replacing the
+GitHub Pages records above with the server's addresses; the CAA record
+stays.
 
 Files here:
 
@@ -22,11 +115,11 @@ Files here:
 
 Secrets never go in this folder or in the repository.
 
-## Setting it up, step by step
+### Setting it up, step by step
 
 Steps marked **(you)** need your accounts or your keys; I do the checks.
 
-### 1. Hetzner account (you)
+#### 1. Hetzner account (you)
 
 1. Sign up at <https://accounts.hetzner.com/signUp>. Hetzner may ask for an
    ID check or a first payment before you can create servers.
@@ -34,15 +127,15 @@ Steps marked **(you)** need your accounts or your keys; I do the checks.
 3. In the Cloud Console (<https://console.hetzner.com>), create a project
    named **Robotheca**.
 
-### 2. Your SSH key (you, in your own PowerShell window)
+#### 2. Your SSH key (you, in your own PowerShell window)
 
 ```powershell
-ssh-keygen -t ed25519 -f "$HOME\.ssh\robotheca" -C "robotheca-server"
+ssh-keygen -t ed25519 -f "$HOME\.ssh\robotheca_hetzner" -C "robotheca-hetzner"
 ```
 
 Choose a passphrase and keep it in your password manager. The file
-`robotheca` (without `.pub`) is the private key: it never leaves your
-computer. `robotheca.pub` is the public key, safe to share.
+`robotheca_hetzner` (without `.pub`) is the private key: it never leaves
+your computer. `robotheca_hetzner.pub` is the public key, safe to share.
 
 So you don't type the passphrase at every connection (and so I can run the
 checks), load the key into Windows' SSH agent. In PowerShell **as
@@ -56,13 +149,13 @@ Start-Service ssh-agent
 Then in a normal PowerShell window, after each Windows restart:
 
 ```powershell
-ssh-add "$HOME\.ssh\robotheca"
+ssh-add "$HOME\.ssh\robotheca_hetzner"
 ```
 
-### 3. Key and firewall in the Hetzner project (you)
+#### 3. Key and firewall in the Hetzner project (you)
 
 1. **Security → SSH keys → Add SSH key**: paste the content of
-   `robotheca.pub`, name it `robotheca-admin`.
+   `robotheca_hetzner.pub`, name it `klajdi-pc`.
 2. **Firewalls → Create firewall**, named `robotheca-web`. Inbound rules,
    each from any IPv4 and IPv6 address:
 
@@ -76,7 +169,7 @@ ssh-add "$HOME\.ssh\robotheca"
 
    No outbound rules (everything outbound allowed).
 
-### 4. Create the server (you)
+#### 4. Create the server (you)
 
 **Create server** in the project:
 
@@ -86,7 +179,7 @@ ssh-add "$HOME\.ssh\robotheca"
 | Image | Ubuntu 26.04 |
 | Type | Shared vCPU, x86, cost-optimized: **CX33** |
 | Networking | Public IPv4 and IPv6 |
-| SSH keys | `robotheca-admin` |
+| SSH keys | `klajdi-pc` |
 | Firewalls | `robotheca-web` |
 | Backups | on |
 | Cloud config | `cloud-init.yaml`, with your public key in place of `REPLACE-WITH-YOUR-PUBLIC-KEY` |
@@ -94,7 +187,7 @@ ssh-add "$HOME\.ssh\robotheca"
 
 The first boot takes a few minutes (updates, Docker, maybe one reboot).
 
-### 5. First sign-in and checks
+#### 5. First sign-in and checks
 
 Add the server to `~/.ssh/config` on your computer (with its IPv4 address):
 
@@ -102,7 +195,7 @@ Add the server to `~/.ssh/config` on your computer (with its IPv4 address):
 Host robotheca
   HostName <server IPv4>
   User robotheca
-  IdentityFile ~/.ssh/robotheca
+  IdentityFile ~/.ssh/robotheca_hetzner
   IdentitiesOnly yes
 ```
 
@@ -118,24 +211,23 @@ and asks to trust it. Checks:
 - `docker version` and `docker compose version` work without sudo;
 - `swapon --show`: a 2 GB `/swapfile`.
 
-### 6. DNS at OVHcloud (you)
+#### 6. DNS at OVHcloud (you)
 
 **Web Cloud → Domain names → robotheca.org → DNS zone**:
 
-| Record | Now | Change to |
+| Record | On GitHub Pages | Change to |
 |---|---|---|
-| `robotheca.org` A | 213.186.33.5 (OVH's parking page) | the server's IPv4 |
-| `www.robotheca.org` A | 213.186.33.5 | the server's IPv4 |
-| `robotheca.org` AAAA | (none) | the server's IPv6 (Hetzner shows a /64; the server is its `::1`) |
-| `www.robotheca.org` AAAA | (none) | the same IPv6 |
-| `robotheca.org` CAA | (none) | `0 issue "letsencrypt.org"`: only Let's Encrypt may issue certificates |
+| `robotheca.org` A | GitHub's four addresses | the server's IPv4 only |
+| `robotheca.org` AAAA | GitHub's four addresses | the server's IPv6 only (Hetzner shows a /64; the server is its `::1`) |
+| `www.robotheca.org` | CNAME `klajdi00.github.io.` | delete the CNAME; A: the server's IPv4, AAAA: the same IPv6 |
+| `robotheca.org` CAA | `0 issue "letsencrypt.org"` | unchanged: only Let's Encrypt may issue certificates |
 
 Leave every mail record as it is: MX (mx0–mx3.mail.ovh.net), the TXT records
 (SPF, DKIM, `brevo-code`, `_dmarc`) and the `brevo1`/`brevo2._domainkey`
 CNAMEs (docs/EMAIL_DNS.md). The old records have a TTL of one hour, so the
 change can take up to an hour to reach everyone.
 
-### 7. Put the pages online
+#### 7. Put the pages online
 
 From the repository folder on your computer, once DNS points to the server:
 
@@ -152,7 +244,7 @@ is from Let's Encrypt; the security headers are there
 To update the pages later: the same `scp` line (Caddy picks the files up;
 no restart).
 
-### 8. Later: database backups to Scaleway
+#### 8. Later: database backups to Scaleway
 
 When PostgreSQL moves to the server (public beta or launch), a nightly job
 dumps the database, encrypts the dump with a key that stays off the server,

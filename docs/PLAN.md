@@ -246,12 +246,12 @@ caps, closed parts), computed for every published robot, shown on cards,
 robot pages, the import review and in Explore's sort; hints shown; Lighthouse
 thresholds hold.
 
-### Before Phase 10: the server (decided 2026-10-07)
-- The Hetzner server, set up step by step with the owner
-  (deploy/README.md): account, SSH keys only, firewall, automatic security
-  updates, HTTPS, DNS at OVHcloud. The coming-soon page and /bot go online
-  at robotheca.org, so the outreach letters can be sent and Google sign-in
-  published.
+### Before Phase 10: robotheca.org online (decided 2026-10-07, changed 2026-10-09)
+- The static pages in site/ (coming soon, /bot, privacy, legal notice) go
+  online at robotheca.org on GitHub Pages, for free (deploy/README.md), so
+  the outreach letters can be sent and Google sign-in published. The
+  Hetzner server is postponed until the app or uploads need it; its
+  account, SSH key and firewall are ready.
 - A public beta checklist (docs/BETA.md), so the owner can decide whether
   to open the site before uploads.
 - Then: "Well documented, no license" for robots without a license; the

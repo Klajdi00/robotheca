@@ -16,7 +16,9 @@ from which country**.
 ## 1. Depends on who runs it, and where
 
 Everything below names an operator. Needed from the owner: the name (a
-person or a company), a postal address, and the country.
+person or a company), a postal address, and the country. Answered
+2026-10-10: Klajdi Haka, a private individual in France, publishing on a
+non-professional basis, address given to the host only (site/legal/).
 
 - **In an EU country:** that country's legal notice rules. France (LCEN): name, address and phone of the publisher, the "director of
   publication" and the host (Hetzner Online GmbH, its address and phone); an
@@ -49,7 +51,7 @@ GDPR:
 
 | Item | Article | Exists? |
 |---|---|---|
-| Privacy page naming the controller and contact, purposes, legal bases, recipients, retention, rights, and the right to complain to a supervisory authority | 13 | Mostly: /privacy lacks the operator, legal bases, the authority and some retention periods |
+| Privacy page naming the controller and contact, purposes, legal bases, recipients, retention, rights, and the right to complain to a supervisory authority | 13 | site/privacy/ has them (2026-10-10); the app's /privacy is brought in line, and names the host, before the beta |
 | Data processing agreements with processors: Hetzner (hosting), Scaleway (backups, uploads later), Brevo (email), Mistral (READMEs, no personal data) | 28 | No: each provider offers one to accept in its console or terms |
 | Record of processing activities (short, internal) | 30 | No |
 | Security and a breach procedure (72 hours to the authority) | 32–34 | Security yes (docs/SECURITY.md); the breach procedure is not written |

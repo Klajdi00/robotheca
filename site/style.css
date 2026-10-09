@@ -1,4 +1,4 @@
-/* robotheca.org while the site is being built: two static pages, the
+/* robotheca.org while the site is being built: a few static pages, the
    colours of the app (src/app/globals.css), no fonts or scripts from
    elsewhere. */
 :root {
@@ -62,6 +62,13 @@ h2 {
   font-size: 1.35rem;
   margin: 2.25rem 0 0.5rem;
 }
+h3 {
+  font-size: 1.1rem;
+  margin: 1.75rem 0 0.4rem;
+}
+strong {
+  color: var(--text);
+}
 .lead {
   font-size: 1.15rem;
   color: var(--text-2);
@@ -100,4 +107,18 @@ hr {
   border: 0;
   border-top: 1px solid var(--border);
   margin: 3rem 0 0;
+}
+footer {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  font-size: 0.95rem;
+}
+footer a {
+  display: inline-block;
+  padding: 0.65rem 0;
 }
