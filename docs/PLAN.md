@@ -346,6 +346,103 @@ An assistant on each robot page that answers builders' questions ("why does
 my servo jitter?") from that robot's own documents only, showing where each
 answer comes from, and saying so when the documents do not answer.
 
+### Phase 14 (planned 2026-10-10, after launch): Community and ecosystem
+What makes OSHWHub, PCBWay and Elecrow (China), ProtoPedia and Switch
+Science (Japan) and ROBOTIS (South Korea) lively, done Robotheca's way:
+real data only, the creator credited, every license respected, nothing
+tracking visitors without their consent. Research with sources:
+docs/surveys/community-ecosystem-2026-10-10.md. Not built yet.
+
+Effort is an estimate in days of building, owner's review not counted.
+
+| Priority | Item | Effort | Needs first |
+|---|---|---|---|
+| 1 | Embeddable robot cards | 2 days | nothing |
+| 1 | Video embeds: YouTube and Bilibili | 2 days | nothing |
+| 1 | Variants: a robot's forks as a family tree | 3–4 days | nothing |
+| 2 | Part pages | 4–6 days | nothing; better after the BOM matching of Phase 8 |
+| 2 | "I built it" | 6–8 days | Phase 10 (uploads) and Phase 11 (builds) |
+| 2 | Monthly challenges | 4–5 days, then owner's time each month | "I built it", partners, the owner's micro-entreprise, written rules |
+| 3 | Creator revenue share | 1–2 days for the simple version; 6–10 days plus legal and tax work for a split | the micro-entreprise, written answers from the makers |
+
+- **Embeddable robot cards.** A card and a badge for creators' READMEs and
+  blogs: Markdown and HTML snippets on the robot page ("Show on your
+  README"). The card shows the name, photo, licenses and buildability
+  label, all real; served by Robotheca (our own generated SVG, every text
+  escaped; never an SVG from a repository), no script, no cookie.
+- **Video embeds.** Videos from robot.yaml `external_links` (type video)
+  play on the page: YouTube (youtube-nocookie.com) and Bilibili
+  (player.bilibili.com, `bvid`, `autoplay=0`). Nothing loads until the
+  visitor clicks: Bilibili's player sets a device-ID cookie and sends
+  telemetry, and the CNIL requires consent first, so the placeholder says
+  so and the click is the consent. CSP `frame-src` for the two players;
+  the privacy page names them.
+- **Variants.** "Variant of …" and a family tree: GitHub's fork links
+  (`parent`, forks list) for robots on Robotheca or forks with a
+  robot.yaml, plus links an editor adds. Refreshed weekly by the worker
+  within the GitHub API budget; a fork with no change of its own is not
+  shown.
+- **Part pages.** One page per component (a servo, a board, a sensor)
+  listing every robot that uses it, with where to buy it from the
+  creators' parts lists. Parts are merged only when the match is certain
+  (manufacturer part number, LCSC C-number, an exact model name such as
+  STS3215); an editor merges the rest. Shop links follow §6
+  (ARCHITECTURE.md); affiliate links wait for the micro-entreprise.
+- **"I built it".** A signed-in user posts photos of their build of a
+  robot, through the upload checks of Phase 10 (image types, location data
+  removed), shown after moderation, with a report button; one build per
+  account and robot, deleted with the account. Approved builds count in
+  the buildability score as a capped "built by others" part, and the page
+  shows the real count. Photos may show people: the privacy page says so.
+- **Monthly challenges.** Two tracks: "original" (a new robot published
+  that month) and "replication" (a build of an existing robot posted that
+  month). Judged by the owner and partners; prizes sponsored by partner
+  makers. Before the first one: the micro-entreprise, written rules (free
+  to enter, no purchase, how winners are chosen) checked by a lawyer,
+  partner agreements.
+- **Creator revenue share** (only for robots whose license allows
+  commercial use, never NC; research 2026-10-10):
+  - First, the simple way: where a creator shares the board on a maker's
+    own programme, the robot page links to it, and the maker pays the
+    creator directly: PCBWay Shared Projects (10% of each order of the
+    project), Elecrow Project Community (10% of PCB, 3D and acrylic, 5% of
+    PCBA). No money passes through Robotheca.
+  - Then, a split of Robotheca's affiliate commission, only where the
+    programme allows it in writing: AliExpress (sub-participants allowed
+    if declared, clause 6.7), Elecrow and PCBWay (no clause found either
+    way: ask). Not possible: Amazon France (no benefit to anyone for using
+    the links), the JLC referral (links not lent, coupons only), the
+    NextPCB referral (not transferable). No affiliate programme found for
+    LCSC, DigiKey or Mouser. Paying creators worldwide needs a payment
+    provider, invoices and tax advice (and a check of the DAC7 platform
+    reporting rules).
+
+**Languages and sources.** For now, projects from China only, as planned.
+Later, Japanese and Korean: `ja` and `ko` join the interface languages
+(next-intl, Phase 12 has en, fr, zh), and the translation pipeline, which
+already detects both, is tested on samples first. Possible sources,
+nothing collected yet, each platform's terms respected and permission
+asked before any automated collection:
+- ProtoPedia (Japan): a public API v2 with a personal token, but its terms
+  (art. 6.6 and 6.4, 2025-07-05) forbid automated collection and
+  commercial use without the operator's approval: ask the operator (一般
+  社団法人MA) first. Works are CC BY by default unless the creator turned
+  it off (per-work `licenseType`).
+- ROBOTIS (South Korea): on GitHub, Apache-2.0 (license files read) for
+  OpenMANIPULATOR, TurtleBot3, OP3, AI Worker, the hands and the MuJoCo
+  models, with STL meshes and URDF: imported like any GitHub project.
+  OpenCR-Hardware and the OP series data have no license file ("No
+  license"); their Onshape CAD states no license (link only).
+- Switch Science (Japan) is a shop with a consignment marketplace: a
+  possible partner, not a source.
+- Japanese and Korean projects on GitHub: a survey like China's, when
+  scheduled.
+
+**Done when** (per item, when scheduled): each item works at phone and
+desktop width, keyboard-usable, with its numbers real and sourced; videos
+load only after a click; nothing commercial goes live before the
+micro-entreprise; the privacy page lists every new processor.
+
 ### Planned (2026-10-10, not scheduled): electronics like OSHWHub
 The owner's wish after seeing OSHWHub: a robot's electronics as easy to
 explore on Robotheca as a project there. Not built yet; scheduled with the

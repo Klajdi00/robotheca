@@ -2,6 +2,18 @@
 
 Add questions here instead of guessing. Remove them once answered.
 
+- [ ] robot.yaml, two additions proposed on 2026-10-10 (owner to approve
+      before spec v0.1 is frozen, both optional and backward compatible):
+      - `license.documentation` (SPDX expression) next to hardware and
+        software: the license of the guide's text and pictures (often
+        CC-BY-SA-4.0). When present it decides whether the guide's English
+        translation may be reused, instead of the hardware and software
+        licenses; when absent, nothing changes.
+      - `status`: `idea`, `in_progress`, `built` or `tested`. It works with
+        the existing `tested` field (on_hardware, date): `tested` needs a
+        date there. "Work in progress" (today a database label) comes from
+        `idea` and `in_progress`; "Ready to build" is never shown for them;
+        Explore can filter on it.
 - [ ] Before launch, a lawyer checks the translations of guides whose
       license does not allow adaptations (no license, NC, ND): a
       translation is an adaptation, which copyright reserves to the author
