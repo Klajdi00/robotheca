@@ -20,6 +20,8 @@ export interface MarkdownContext {
   rawBase: string;
   /** /robots/<slug>/files */
   filesBase: string;
+  /** Pictures straight from GitHub (the license keeps them there). */
+  direct?: boolean;
 }
 
 const encodePath = (p: string) =>
@@ -83,12 +85,19 @@ export function RepoMarkdown({
                 <GitHubImg
                   src={`${context.rawBase}/${encodePath(inside)}`}
                   alt={named(inside)}
+                  direct={context.direct}
                 />
               );
             }
             const fromGitHub = githubImage(source);
             if (fromGitHub)
-              return <GitHubImg src={fromGitHub} alt={named(fromGitHub)} />;
+              return (
+                <GitHubImg
+                  src={fromGitHub}
+                  alt={named(fromGitHub)}
+                  direct={context.direct}
+                />
+              );
             // Star counts and other badges say nothing about the robot.
             if (isBadge(source, alt)) return null;
             return source ? (

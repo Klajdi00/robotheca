@@ -651,11 +651,25 @@ export default async function RobotPage({
                         ) : (
                           <NoPhoto
                             tone="dark"
-                            message="This repository has no photo of the robot yet."
+                            message={
+                              data.photoWithheld
+                                ? "Its license doesn't let Robotheca show its photos."
+                                : "This repository has no photo of the robot yet."
+                            }
                             className="absolute inset-0"
                           />
                         )}
                       </div>
+                      {!photo && data.photoWithheld && (
+                        <figcaption className="flex min-h-11 flex-wrap items-center gap-x-1.5 border-t border-border px-4 text-[13px] text-muted">
+                          <External
+                            href={robot.sourceRepo}
+                            className={`inline-flex min-h-11 items-center ${inlineLink}`}
+                          >
+                            See the photos on GitHub
+                          </External>
+                        </figcaption>
+                      )}
                       {photo && (
                         <figcaption className="flex min-h-11 flex-wrap items-center gap-x-1.5 border-t border-border px-4 text-[13px] text-muted">
                           Photo:
@@ -696,11 +710,25 @@ export default async function RobotPage({
                       ) : (
                         <NoPhoto
                           tone="dark"
-                          message="This repository has no photo of the robot yet."
+                          message={
+                            data.photoWithheld
+                              ? "Its license doesn't let Robotheca show its photos."
+                              : "This repository has no photo of the robot yet."
+                          }
                           className="absolute inset-0"
                         />
                       )}
                     </div>
+                    {!photo && data.photoWithheld && (
+                      <figcaption className="flex min-h-11 flex-wrap items-center gap-x-1.5 border-t border-border px-4 text-[13px] text-muted">
+                        <External
+                          href={robot.sourceRepo}
+                          className={`inline-flex min-h-11 items-center ${inlineLink}`}
+                        >
+                          See the photos on GitHub
+                        </External>
+                      </figcaption>
+                    )}
                     {photo && (
                       <figcaption className="flex min-h-11 flex-wrap items-center gap-x-1.5 border-t border-border px-4 text-[13px] text-muted">
                         Photo:

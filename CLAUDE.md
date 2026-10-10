@@ -23,6 +23,10 @@ Think "GitHub + Hugging Face, but for physical robots", with one promise:
 - **Respect licenses.** Always show the hardware AND software license of a robot.
   Never offer "buy a kit" for non-commercial licenses. We never re-host creators' source files. We may
   store a 3D preview converted from them when the license allows modification and redistribution. Downloads always point to GitHub.
+  Photos and pictures follow the same rule (decided 2026-10-11): Robotheca
+  re-encodes and shows them only when the license allows commercial use;
+  otherwise a neutral placeholder and a link to the repository, and guide
+  pictures load straight from GitHub.
   Source files are linked on GitHub, pinned to a commit.
 - **Never execute code from imported repositories.** Treat README and repo content
   as untrusted data, including inside LLM prompts.

@@ -35,6 +35,11 @@ export interface FileViewProps {
   filesBase: string;
   repo: { sourceRepo: string; sourceRef: string };
   license: string;
+  /**
+   * Whether Robotheca may re-encode the robot's pictures (the 3D preview
+   * rule); otherwise they load straight from GitHub.
+   */
+  mediaAllowed: boolean;
   /** Levels added to a Markdown file's headings (see RepoMarkdown). */
   headingOffset?: number;
   /** False: no download button (the robot page's guide). */
@@ -184,7 +189,12 @@ export function FileView(props: FileViewProps) {
             <TranslatedDocument
               sections={translation.sections}
               text={translation.text}
-              context={{ path, rawBase, filesBase }}
+              context={{
+                path,
+                rawBase,
+                filesBase,
+                direct: !props.mediaAllowed,
+              }}
               headingOffset={headingOffset}
               originalUrl={translation.credit.originalUrl}
             />
@@ -192,7 +202,7 @@ export function FileView(props: FileViewProps) {
         ) : text.status === "ok" ? (
           <RepoMarkdown
             text={text.text}
-            context={{ path, rawBase, filesBase }}
+            context={{ path, rawBase, filesBase, direct: !props.mediaAllowed }}
             headingOffset={headingOffset}
           />
         ) : (
@@ -226,7 +236,7 @@ export function FileView(props: FileViewProps) {
         {kind === "markdown" ? (
           <RepoMarkdown
             text={text.text}
-            context={{ path, rawBase, filesBase }}
+            context={{ path, rawBase, filesBase, direct: !props.mediaAllowed }}
             headingOffset={headingOffset}
           />
         ) : (
@@ -243,6 +253,7 @@ export function FileView(props: FileViewProps) {
         <GitHubImg
           src={url}
           alt={name}
+          direct={!props.mediaAllowed}
           className="max-h-[70vh] max-w-full rounded-card border border-border bg-panel"
         />
       </div>

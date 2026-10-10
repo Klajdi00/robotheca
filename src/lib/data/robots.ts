@@ -9,8 +9,7 @@ import { classifyLicense } from "@/lib/licenses";
 import type { RobotYaml } from "@/lib/robot-yaml";
 import { displayedCost, type DisplayedCost } from "@/lib/robots/cost";
 import type { RobotSummary } from "@/lib/robots/explore";
-import { fileUrl, rawUrl } from "@/lib/robots/links";
-import { isPhotoPath } from "@/lib/robots/photos";
+import { photoOf, photoWithheld } from "@/lib/robots/photos";
 import type { StoredAbout } from "@/lib/describe/job";
 import type { TranslatedSection } from "@/lib/describe/translate";
 import { guideFiles } from "@/lib/robots/guide";
@@ -24,6 +23,7 @@ import {
   isCablePart,
 } from "@/lib/robots/software";
 import { publicRobots } from "@/lib/robots/visibility";
+import { previewAllowed } from "@/lib/model/plan";
 import { stepViewNote, viewerModel } from "@/lib/model/viewer";
 import { simulationPlan } from "@/lib/simulate/plan";
 import { labelFacts } from "@/lib/score/buildability";
@@ -55,38 +55,6 @@ function readmeCost(robot: {
   return robot.estimatedCost !== null && robot.estimatedCostCurrency
     ? { amount: robot.estimatedCost, currency: robot.estimatedCostCurrency }
     : null;
-}
-
-export interface Photo {
-  src: string;
-  alt: string;
-  /** Credit line: the repository owner, the license, and the file. */
-  credit: { owner: string | null; license: string; fileUrl: string };
-}
-
-export function photoOf(robot: {
-  name: string;
-  files: unknown;
-  sourceRepo: string;
-  sourceRef: string;
-  sourceOwner: string | null;
-  hardwareLicense: string;
-}): Photo | null {
-  const path = (robot.files as RobotYaml["files"] | null)?.images?.[0];
-  // Never an SVG, even if one got into the database (docs/SECURITY.md §1.4).
-  if (!path || !isPhotoPath(path)) return null;
-  const src = rawUrl(robot, path);
-  if (!src) return null;
-  return {
-    src,
-    alt: `${robot.name}, photo from its repository`,
-    // Images in a repository are design documentation: the hardware license.
-    credit: {
-      owner: robot.sourceOwner,
-      license: robot.hardwareLicense,
-      fileUrl: fileUrl(robot, path),
-    },
-  };
 }
 
 export async function getRobotSummaries(): Promise<{
@@ -216,6 +184,10 @@ export const getRobotPage = cache(async (slug: string) => {
       (robot.externalLinks as RobotYaml["external_links"] | null) ?? []
     ).filter((l) => l.type !== "shop" || robot.commercialUse === "YES"),
     photo: photoOf(robot),
+    /** A photo exists in the repository, but its license keeps it there. */
+    photoWithheld: photoWithheld(robot),
+    /** Pictures (guides, files) may be re-encoded by Robotheca. */
+    mediaAllowed: previewAllowed(robot),
     model,
     /** Why a STEP robot has no 3D view (yet), when it has none. */
     stepNote: model ? null : stepViewNote(robot.model),
@@ -285,6 +257,8 @@ export const getRobotFiles = cache(async (slug: string) => {
       softwareLicense: true,
       guidePermission: true,
       guideOptOut: true,
+      commercialUse: true,
+      previewOptOut: true,
       licenseSources: true,
       repoTree: true,
       executables: true,
@@ -294,6 +268,7 @@ export const getRobotFiles = cache(async (slug: string) => {
   return {
     ...robot,
     guideShown: guideShown(robot),
+    mediaAllowed: previewAllowed(robot),
     tree: (robot.repoTree as TreeEntry[] | null) ?? null,
     executablePaths: new Set(
       (robot.executables as { paths?: string[] } | null)?.paths ?? [],

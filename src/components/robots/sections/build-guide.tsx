@@ -161,6 +161,7 @@ export function BuildGuide({ data }: { data: RobotPageData }) {
               filesBase={filesBase}
               repo={repo}
               license={robot.hardwareLicense}
+              mediaAllowed={data.mediaAllowed}
               translation={mainTranslation ?? null}
               headingOffset={2}
               download={false}

@@ -156,6 +156,7 @@ export default async function FilesPage({ params }: Props) {
             filesBase={filesBase}
             repo={repo}
             license={robot.hardwareLicense}
+            mediaAllowed={robot.mediaAllowed}
             translation={translation}
             headingOffset={1}
           />
@@ -230,6 +231,7 @@ export default async function FilesPage({ params }: Props) {
               filesBase={filesBase}
               repo={repo}
               license={robot.hardwareLicense}
+              mediaAllowed={robot.mediaAllowed}
               translation={readmeTranslation}
               headingOffset={2}
             />

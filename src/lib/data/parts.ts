@@ -1,7 +1,7 @@
 import "server-only";
 import { connection } from "next/server";
 import { db } from "@/lib/db";
-import { photoOf } from "@/lib/data/robots";
+import { photoOf } from "@/lib/robots/photos";
 import { listModelNumbers } from "@/lib/parts/model-number";
 import { partCatalogue, type RobotParts } from "@/lib/parts/match";
 import { readOwned } from "@/lib/parts/owned";
@@ -31,6 +31,8 @@ export async function getPartsIndex(): Promise<PartsIndex> {
       sourceRef: true,
       sourceOwner: true,
       hardwareLicense: true,
+      commercialUse: true,
+      previewOptOut: true,
       tools: true,
       bomItems: {
         orderBy: { position: "asc" },

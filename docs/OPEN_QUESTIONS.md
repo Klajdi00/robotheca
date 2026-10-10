@@ -83,6 +83,24 @@ Add questions here instead of guessing. Remove them once answered.
       model keeps adding a link). $0.008 more in the ledger, plus about
       $0.02 of diagnostic runs outside it.
 
+Answered on 2026-10-11 (kept here for the record):
+
+- Photos follow the 3D preview rule: Robotheca shows (and re-encodes) a
+  robot's photo only when its license allows commercial use and the
+  creator did not opt out; otherwise a neutral placeholder and a link to
+  the repository. Guide and file pictures of those robots load straight
+  from GitHub, never through Robotheca. Applied to every published robot.
+- Five survey entries that are not robots (ControlBoard, MiniFlyer,
+  Fourier GRX N1, ECUST-412, BluePower) are unpublished and kept for a
+  future "Parts and modules" section (docs/surveys/parts-and-modules.md).
+- Catalogue redesign decisions (docs/CATALOGUE_REDESIGN.md): numbered
+  pages; a home row per robot type with at least 4 robots; "Beginner
+  picks" kept; /explore/<type> and /collections/<name>; an origin field
+  (the region where the project was published: platform or
+  organisation, admin-editable, never guessed for individuals, empty if
+  unknown); grid or list in the address only; default sort "Ready to
+  build" first, then by score.
+
 Answered on 2026-10-09 and 2026-10-10 (kept here for the record):
 
 - Translations (the owner, 2026-10-10): every guide is translated into

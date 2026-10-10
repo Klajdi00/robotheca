@@ -282,4 +282,5 @@ export const LEVEL_LABELS: Record<RobotDifficulty, string> = {
 export const LABEL_NAMES: Record<string, string> = {
   work_in_progress: "Work in progress",
   competition: "Competition robot",
+  module: "Part or module",
 };

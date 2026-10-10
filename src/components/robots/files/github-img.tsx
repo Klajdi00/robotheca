@@ -18,13 +18,39 @@ export function GitHubImg({
   src,
   alt,
   className,
+  direct = false,
 }: {
   /** raw.githubusercontent.com (or LFS) address at the pinned commit. */
   src: string;
   alt: string;
   className?: string;
+  /**
+   * Straight from GitHub, never through Robotheca's optimizer: the robot's
+   * license does not let Robotheca copy its pictures (2026-10-11).
+   */
+  direct?: boolean;
 }) {
   const [source, setSource] = useState(src);
+  if (direct && REPOSITORY_FILE.test(source)) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={source}
+        alt={alt}
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        className={className}
+        style={{ maxWidth: "100%", height: "auto" }}
+        onError={() => {
+          if (source !== src) return;
+          resolveRepoUrl(src, 0).then(
+            (url) => url !== src && setSource(url),
+            () => {},
+          );
+        }}
+      />
+    );
+  }
   // Pictures attached in GitHub's editor are not repository files: shown
   // from GitHub as they are.
   if (!REPOSITORY_FILE.test(source)) {
