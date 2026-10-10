@@ -13,8 +13,8 @@ Add questions here instead of guessing. Remove them once answered.
       file goes in before the repository is made public (at launch).
 - [ ] Google sign-in leaving Google's Testing mode: Google asks for a
       homepage and a privacy page on our own domain, verified in Google
-      Search Console. Both are in site/, put online on GitHub Pages
-      (deploy/README.md); the owner then publishes the app and asks for
+      Search Console. Both are in site/, online on GitHub Pages since
+      2026-10-10 (deploy/README.md); the owner then publishes the app and asks for
       brand verification. The app's redirect address on robotheca.org is
       added when the app is hosted.
 - [ ] Final logo (the mockup logo is a placeholder).
@@ -56,6 +56,7 @@ Add questions here instead of guessing. Remove them once answered.
         later).
       - 2026-10-09: the owner sends the letters once robotheca.org/bot is
         online.
+      - 2026-10-10: robotheca.org/bot is online.
       Translation budget (2026-10-07): $5 for the full run; spent $0.46.
 
 Answered on 2026-10-09 and 2026-10-10 (kept here for the record):

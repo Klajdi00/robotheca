@@ -18,8 +18,27 @@ visitors' IP addresses for security; the privacy page says so.
 
 ### Setting it up
 
-Steps marked **(you)** need the owner's accounts. Steps 1–4 done on
-2026-10-10 (the repository is published from `main`, domain verified).
+Steps marked **(you)** need the owner's accounts. Steps 1–5 done on
+2026-10-10, and most of step 6: robotheca.org is online over HTTPS (Let's
+Encrypt), and `http://robotheca.org` and `http://www.robotheca.org` redirect
+to `https://robotheca.org/`. Still to do: the test email to
+contact@robotheca.org, and `https://www.robotheca.org`, which shows a
+certificate warning: GitHub's certificate covers only `robotheca.org`
+(issued 2026-10-10 17:34 UTC, while some resolvers still had the old `www`
+record). GitHub's DNS check passed for both names at 18:25 UTC, and
+removing and re-adding the domain twice did not get a new certificate.
+Check again on 2026-10-11; if `www` is still missing, write to GitHub
+Support.
+
+Keep the repository public: on GitHub's free plan, making it private
+takes the site down at once, and making it public again does not bring it
+back. Publish it again (Settings → Pages: branch `main`, folder `/`, custom
+domain `robotheca.org`, then **Enforce HTTPS**). This happened on
+2026-10-10.
+
+Removing and re-adding the custom domain makes GitHub commit "Delete
+CNAME" and "Create CNAME" to the repository (with the noreply address):
+pull before the next push.
 
 1. **(you)** GitHub → Settings → Pages → **Add a domain** → `robotheca.org`.
    Add the TXT record GitHub shows (`_github-pages-challenge-klajdi00`) at
@@ -34,8 +53,8 @@ Steps marked **(you)** need the owner's accounts. Steps 1–4 done on
 4. Create `Klajdi00/robotheca-site`, push `site/` without `README.md`, and
    publish it from `main` (root) with the custom domain `robotheca.org`.
 5. **(you)** DNS at OVHcloud (below).
-6. Once GitHub's DNS check passes, turn on **Enforce HTTPS** (the
-   certificate can take up to a day). Checks: `/`, `/bot/`, `/privacy/` and
+6. Once GitHub has its certificate, turn on **Enforce HTTPS** (the
+   certificate can take up to a day; here it took a few minutes). Checks: `/`, `/bot/`, `/privacy/` and
    `/legal/` load; `http://` and `www.` redirect to `https://robotheca.org/`;
    the certificate is from Let's Encrypt; mail to contact@robotheca.org
    still arrives.
