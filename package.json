@@ -34,7 +34,8 @@
     "robots:describe": "tsx scripts/describe.ts",
     "robots:retranslate": "tsx scripts/retranslate.ts",
     "robots:score": "tsx scripts/score.ts",
-    "guide:permission": "tsx scripts/guide-permission.ts"
+    "guide:permission": "tsx scripts/guide-permission.ts",
+    "guide:opt-out": "tsx scripts/guide-opt-out.ts"
   },
   "dependencies": {
     "@gltf-transform/core": "4.5.1",

@@ -15,7 +15,7 @@ import type { StoredAbout } from "@/lib/describe/job";
 import type { TranslatedSection } from "@/lib/describe/translate";
 import { guideFiles } from "@/lib/robots/guide";
 import { translationCredit } from "@/lib/robots/translation-credit";
-import { guideReuseAllowed } from "@/lib/robots/guide-rights";
+import { guideReuseAllowed, guideShown } from "@/lib/robots/guide-rights";
 import type { TreeEntry } from "@/lib/robots/repo-files";
 import {
   codeFolders,
@@ -146,9 +146,7 @@ export async function getRobotSummaries(): Promise<{
 function englishGuide(robot: {
   about: unknown;
   sourceRef: string;
-  hardwareLicense: string;
-  softwareLicense: string;
-  guidePermission: unknown;
+  guideOptOut: boolean;
   translations: Array<{ path: string; commitSha: string }>;
 }): boolean | null {
   const about = robot.about as StoredAbout | null;
@@ -157,7 +155,7 @@ function englishGuide(robot: {
   if (!main) return false;
   if (main.language === null) return true;
   return (
-    guideReuseAllowed(robot) &&
+    guideShown(robot) &&
     robot.translations.some(
       (t) => t.path === main.path && t.commitSha === robot.sourceRef,
     )
@@ -193,7 +191,7 @@ export const getRobotPage = cache(async (slug: string) => {
   // The file list is read here, not shown: the project files browser has it.
   const { repoTree, translations, ...robot } = found;
   const tree = (repoTree as TreeEntry[] | null) ?? [];
-  const guideAllowed = guideReuseAllowed(robot);
+  const shown = guideShown(robot);
   const guide = guideFiles(tree);
   const guidePaths = new Set(
     [guide.readme, guide.englishReadme, ...guide.docs].filter(Boolean),
@@ -237,10 +235,12 @@ export const getRobotPage = cache(async (slug: string) => {
     /** Robotheca's facts (src/lib/describe), null until described. */
     about: (robot.about as StoredAbout | null) ?? null,
     guide,
-    /** Whether the full guide, translated, may be shown (license or permission). */
-    guideAllowed,
-    /** English guides for the pinned commit, where allowed. */
-    translations: guideAllowed
+    /** Whether the full guide is shown, in English (unless the creator opted out). */
+    guideShown: shown,
+    /** Whether anyone may reuse it (license or permission): the credit says so. */
+    guideReusable: guideReuseAllowed(robot),
+    /** English guides for the pinned commit. */
+    translations: shown
       ? translations.filter((t) => t.commitSha === robot.sourceRef)
       : [],
     /** Sizes of the guide files (the guide is shown with its file). */
@@ -282,6 +282,7 @@ export const getRobotFiles = cache(async (slug: string) => {
       hardwareLicense: true,
       softwareLicense: true,
       guidePermission: true,
+      guideOptOut: true,
       licenseSources: true,
       repoTree: true,
       executables: true,
@@ -290,7 +291,7 @@ export const getRobotFiles = cache(async (slug: string) => {
   if (!robot) return null;
   return {
     ...robot,
-    guideAllowed: guideReuseAllowed(robot),
+    guideShown: guideShown(robot),
     tree: (robot.repoTree as TreeEntry[] | null) ?? null,
     executablePaths: new Set(
       (robot.executables as { paths?: string[] } | null)?.paths ?? [],
@@ -326,15 +327,15 @@ export const getSimulation = cache(async (slug: string) => {
   return { robot, plan: simulationPlan(robot) };
 });
 
-/** A guide file in English (Phase 7), where the robot's license allows it. */
+/** A guide file in English (Phase 7), unless the creator opted out. */
 export async function getTranslation(
   robot: Parameters<typeof translationCredit>[0] & {
     id: string;
-    guideAllowed: boolean;
+    guideShown: boolean;
   },
   path: string,
 ) {
-  if (!robot.guideAllowed) return null;
+  if (!robot.guideShown) return null;
   const translation = await db.translation.findUnique({
     where: { robotId_path: { robotId: robot.id, path } },
     select: { commitSha: true, fromLanguage: true, text: true, sections: true },

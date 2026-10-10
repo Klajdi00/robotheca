@@ -35,12 +35,19 @@
         <li>
           It reads public projects only: their page (name, creator, description,
           license, file list, last update) and, where the platform allows it, a
-          few small files needed to check the robot (license, parts list, robot
-          description). It never signs in and never reads private projects.
+          few files needed to check the robot (license, parts list, robot
+          description, 3D model). It never signs in and never reads private
+          projects.
         </li>
         <li>
-          It never copies or re-hosts project files. Every download on Robotheca
-          links back to the original project.
+          It never re-hosts source files: every download on Robotheca links back
+          to the original project. For robots whose license allows
+          redistribution, Robotheca shows a lightweight 3D preview converted
+          from their files, crediting the creator and linking to the original.
+        </li>
+        <li>
+          Build guides are machine-translated into English, credited to their
+          creator and linked to the original.
         </li>
         <li>
           It goes slowly: one request per second at most (one every 10 seconds
@@ -76,11 +83,15 @@
         </p>
         <ul>
           <li>
-            只读取公开项目：项目页面（名称、作者、简介、许可协议、文件列表、更新时间），以及在平台允许的情况下，核对机器人所需的少量小文件（许可协议、零件清单、机器人描述文件）。从不登录，也从不读取私有项目。
+            只读取公开项目：项目页面（名称、作者、简介、许可协议、文件列表、更新时间），以及在平台允许的情况下，核对机器人所需的少量文件（许可协议、零件清单、机器人描述文件、3D
+            模型）。从不登录，也从不读取私有项目。
           </li>
           <li>
-            绝不复制或转存项目文件。Robotheca 上的所有下载都链接回原项目。
+            绝不转存源文件：Robotheca
+            上的所有下载都链接回原项目。对于许可协议允许再分发的机器人，Robotheca
+            会展示由其文件转换而来的轻量 3D 预览，注明创作者并链接到原项目。
           </li>
+          <li>制作教程会被机器翻译成英文，注明创作者并附原文链接。</li>
           <li>
             访问频率很低：最多每秒一次请求（在有要求的平台上最多每 10
             秒一次），每个项目最多每周复查一次。

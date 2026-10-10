@@ -2,6 +2,13 @@
 
 Add questions here instead of guessing. Remove them once answered.
 
+- [ ] Before launch, a lawyer checks the translations of guides whose
+      license does not allow adaptations (no license, NC, ND): a
+      translation is an adaptation, which copyright reserves to the author
+      (in France, China and most countries), so a creator could ask for
+      removal or damages. The owner chose to translate them anyway on
+      2026-10-10, with credit, a link to the original and removal on
+      request; the site is not public yet.
 - [ ] Before any paid feature or affiliate link goes live, the publisher
       changes from Klajdi Haka as a private individual to the owner's
       micro-entreprise (the owner's rule, 2026-10-10). The legal notice, the
@@ -65,6 +72,19 @@ Add questions here instead of guessing. Remove them once answered.
       $0.02 of diagnostic runs outside it.
 
 Answered on 2026-10-09 and 2026-10-10 (kept here for the record):
+
+- Translations (the owner, 2026-10-10): every guide is translated into
+  English and shown, including projects without a license or with a
+  non-commercial or no-derivatives license, so that readers understand them
+  and can ask the creator for permission. Replaces the 2026-10-05 rule
+  ("full translation only where the license allows adaptations"). Shown
+  with "Machine-translated by Robotheca from the original", the creator's
+  credit, the license, "ask the creator before reusing it" where it does
+  not allow reuse, and removal on request (`npm run guide:opt-out`).
+- AI provider (the owner, 2026-10-10): Claude, with the owner's Anthropic
+  API key, for translations and every other AI task; Haiku 5.5 by default,
+  another model possible for translations only (ARCHITECTURE.md §1).
+  Mistral stays supported. The privacy pages name Anthropic.
 
 - Costs as low as possible: the Hetzner server is postponed until the app
   or uploads need it. Meanwhile robotheca.org is the static pages in site/

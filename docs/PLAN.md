@@ -132,12 +132,15 @@ page. Everything they need is there: what the robot can do, the parts, the
   left out: their rules forbid automated access (they may come later by
   upload, Phase 10). Japan and South Korea come later, same pipeline.
 - Licenses: the root `LICENSE` applies to the robot; a sub-folder's own
-  license is a note for that folder. The full build guide (text and images,
-  translated) is shown only where the license allows reuse (MIT, Apache,
-  GPL, CC-BY(-SA), CERN-OHL…). Unlicensed and non-commercial projects get
-  everything else (facts written by Robotheca, parts, 3D, files, code
-  browser) and "Ask the creator"; a creator's recorded permission unlocks
-  the full guide. Credit and license always shown, in one compact block.
+  license is a note for that folder. The full build guide (text and images)
+  is shown, in English, for every robot (the owner's rule since 2026-10-10,
+  replacing "only where the license allows reuse": readers who understand
+  the guide can then ask the creator for permission). Where the license
+  does not let everyone reuse it (no license, non-commercial, no
+  derivatives), the credit says so, the translation is there to be read,
+  with "Ask the creator on GitHub", and creators can have it removed
+  (`npm run guide:opt-out`). Credit and license always shown, in one
+  compact block.
 - Labels in Robotheca's database (no robot.yaml change): "Work in progress",
   "Competition robot" (RoboMaster, combat sport), "No license".
 - The robot page: "What it can do"; the build guide as steps with text and
@@ -154,7 +157,8 @@ page. Everything they need is there: what the robot can do, the parts, the
   STEP-only robots get a 3D view.
 - The reader understands Chinese: units and prices (毫米, 公斤, ¥/CNY) and
   parts-list columns (名称, 数量, 单价).
-- Translation with Mistral: a 10-project trial first (Roboto Origin,
+- Translation with Mistral (Claude since 2026-10-10, docs/ARCHITECTURE.md
+  §1): a 10-project trial first (Roboto Origin,
   ElectronBot, ESP-Drone, MiniLoong, EDULITE A3, Enterprise-E, Dummy-Robot,
   Micro-Wheeled-Leg, Unitree Qmini, Combat-Robot) to measure the cost; the
   full run within a budget the owner sets.
@@ -341,3 +345,40 @@ ClamAV and YARA; the uploader's choice at account deletion.
 An assistant on each robot page that answers builders' questions ("why does
 my servo jitter?") from that robot's own documents only, showing where each
 answer comes from, and saying so when the documents do not answer.
+
+### Planned (2026-10-10, not scheduled): electronics like OSHWHub
+The owner's wish after seeing OSHWHub: a robot's electronics as easy to
+explore on Robotheca as a project there. Not built yet; scheduled with the
+owner. (OSHWHub itself is never accessed by Robotheca: this list comes from
+what is publicly known about such platforms, not from reading the site.)
+- **Interactive schematic and PCB in the robot page's Electronics tab, for
+  KiCad projects.** KiCanvas (MIT, maintained, last commit 2026-04-28) is
+  already vendored for the project files browser
+  (`src/components/robots/files/kicad-view.tsx`, docs/THIRD_PARTY.md); the
+  tab would embed it for the robot's main `.kicad_sch` and `.kicad_pcb`,
+  with a switch between the boards when there are several, pan and zoom,
+  layers, and a "Open in the project files" link. Checked on 2026-10-10:
+  it runs only in the visitor's browser (JavaScript and WebGL), so the
+  server's processor (the Hetzner Arm64 option included) does not matter,
+  and Arm phones and computers run it like any page. Limits to handle:
+  KiCad 6 and later files only (older `.sch` files get the file link), and
+  a fallback text for browsers without WebGL. Loaded only when the tab is
+  opened (Lighthouse thresholds unchanged).
+- **"Open in EasyEDA" for EasyEDA projects.** Where a robot links to its
+  EasyEDA or OSHWHub project page (robot.yaml external links), a button
+  opens it there. For EasyEDA files kept in the repository (`.epro`,
+  EasyEDA JSON), to be checked before building: whether EasyEDA can open a
+  file from a link; if not, the button downloads the file from GitHub and
+  says how to import it in EasyEDA.
+- **Also worth having, as on such platforms:** a Gerber viewer for boards
+  shared only as Gerber files (an open-source library, license checked
+  first); a 3D view of the board when the repository has its STEP (the
+  STEP preview pipeline exists); the parts list with each part's
+  manufacturer number, and the supplier link only where commercial use is
+  allowed (docs/ARCHITECTURE.md §6). One-click PCB or parts ordering is
+  commercial: it waits for the owner's micro-entreprise (docs/OPEN_QUESTIONS.md)
+  and never applies to non-commercial projects.
+**Done when** (when scheduled): a KiCad robot shows its schematic and PCB in
+the Electronics tab at phone and desktop width, keyboard-usable, with the
+KiCanvas license credited; EasyEDA projects show the right "Open in
+EasyEDA" action; no file is stored or executed by Robotheca.

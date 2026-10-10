@@ -7,7 +7,7 @@ import {
   MAX_TRANSLATED_CHARS,
   type SourceLanguage,
 } from "@/lib/robots/guide";
-import { guideReuseAllowed } from "@/lib/robots/guide-rights";
+import { guideShown } from "@/lib/robots/guide-rights";
 import type { TreeEntry } from "@/lib/robots/repo-files";
 import {
   codeFolders,
@@ -26,13 +26,19 @@ import { translatePieces } from "./translate";
 
 // The worker's "robot.describe" job (Phase 7), after a robot is published
 // or moved to a new commit: Robotheca's facts about the robot for every
-// license, and its guide in English where the license allows. Repository
-// files are read in a sandboxed child; the model is called from here.
+// license, and its guide in English (every guide since 2026-10-10, unless
+// the creator opted out). Repository files are read in a sandboxed child;
+// the model is called from here.
 
 export interface DescribeJobInput {
   robotId: string;
   /** Describe again even when the facts match the pinned commit. */
   force?: boolean;
+  /**
+   * Only the guide in English: facts already written for the pinned commit
+   * are kept as they are (robots described before the 2026-10-10 rule).
+   */
+  translationsOnly?: boolean;
 }
 
 /** What Robot.about holds. */
@@ -101,6 +107,7 @@ export async function runDescribeJob(
       hardwareLicense: true,
       softwareLicense: true,
       guidePermission: true,
+      guideOptOut: true,
       repoTree: true,
       about: true,
       suggestedById: true,
@@ -111,9 +118,12 @@ export async function runDescribeJob(
   if (!robot) return "missing";
   if (!llm) return "no_llm";
   const stored = robot.about as StoredAbout | null;
-  if (!input.force && stored?.commitSha === robot.sourceRef) {
+  const current = stored?.commitSha === robot.sourceRef ? stored : null;
+  if (!input.force && !input.translationsOnly && current) {
     return "up_to_date";
   }
+  // Facts written for the pinned commit stay as they are.
+  const keptFacts = input.translationsOnly ? current : null;
   // Robots of Robotheca's survey batch have the batch's limit and budget
   // (src/lib/llm/spend.ts); every other robot the public limit.
   const batch = robot.suggestedById === ROBOTHECA_USER.id;
@@ -152,25 +162,29 @@ export async function runDescribeJob(
   );
   if (texts.length === 0) return "no_files";
 
-  const facts = await describeWithLlm(llm, {
-    repository: robot.sourceRepo,
-    description: null,
-    documents: texts.map((t) => [t.path, t.text]),
-    files: fileNotes(
-      tree,
-      robot.bomItems.map((i) => i.name),
-    ),
-  });
-  await recordSpend(db, {
-    scope,
-    kind: "robot.facts",
-    usage: facts.usage,
-    robotId: robot.id,
-  });
+  const facts = keptFacts
+    ? null
+    : await describeWithLlm(llm, {
+        repository: robot.sourceRepo,
+        description: null,
+        documents: texts.map((t) => [t.path, t.text]),
+        files: fileNotes(
+          tree,
+          robot.bomItems.map((i) => i.name),
+        ),
+      });
+  if (facts) {
+    await recordSpend(db, {
+      scope,
+      kind: "robot.facts",
+      usage: facts.usage,
+      robotId: robot.id,
+    });
+  }
 
-  // The guide in English, where allowed. An English README beside the
-  // original needs no translation.
-  const allowed = guideReuseAllowed(robot);
+  // The guide in English, unless the creator opted out. An English README
+  // beside the original needs no translation.
+  const allowed = guideShown(robot);
   const toTranslate = allowed
     ? texts.filter(
         (t) => t.language && !(files.englishReadme && t.path === files.readme),
@@ -220,13 +234,27 @@ export async function runDescribeJob(
     keep.add(text.path);
   }
 
-  const about: StoredAbout = {
-    ...facts.about,
-    commitSha: robot.sourceRef,
-    usage: { facts: facts.usage, translations: translationUsage },
-    notTranslated,
-    documents: texts.map((t) => ({ path: t.path, language: t.language })),
-  };
+  const documents = texts.map((t) => ({ path: t.path, language: t.language }));
+  const about: StoredAbout = facts
+    ? {
+        ...facts.about,
+        commitSha: robot.sourceRef,
+        usage: { facts: facts.usage, translations: translationUsage },
+        notTranslated,
+        documents,
+      }
+    : {
+        ...keptFacts!,
+        usage: {
+          facts: keptFacts!.usage.facts,
+          translations:
+            keptFacts!.usage.translations && translationUsage
+              ? addUsage(keptFacts!.usage.translations, translationUsage)
+              : (translationUsage ?? keptFacts!.usage.translations),
+        },
+        notTranslated,
+        documents,
+      };
   await db.$transaction([
     // Translations of files no longer in the guide, or no longer allowed.
     db.translation.deleteMany({

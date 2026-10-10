@@ -52,7 +52,7 @@ GDPR:
 | Item | Article | Exists? |
 |---|---|---|
 | Privacy page naming the controller and contact, purposes, legal bases, recipients, retention, rights, and the right to complain to a supervisory authority | 13 | site/privacy/ has them (2026-10-10); the app's /privacy is brought in line, and names the host, before the beta |
-| Data processing agreements with processors: Hetzner (hosting), Scaleway (backups, uploads later), Brevo (email), Mistral (READMEs, no personal data) | 28 | No: each provider offers one to accept in its console or terms |
+| Data processing agreements with processors: Hetzner (hosting), Scaleway (backups, uploads later), Brevo (email), Anthropic (READMEs and guides, no personal data) | 28 | No: each provider offers one to accept in its console or terms |
 | Record of processing activities (short, internal) | 30 | No |
 | Security and a breach procedure (72 hours to the authority) | 32–34 | Security yes (docs/SECURITY.md); the breach procedure is not written |
 | GitHub and Google sign-in: they act as separate controllers; the privacy page says so | 13–14 | Yes |
@@ -76,7 +76,8 @@ or serve those files through our server (guide pictures already are).
 - Nightly encrypted database dump to Scaleway, and one real restore tested.
 - An uptime check with an email alert, and disk and memory alerts on the
   server.
-- Spending caps checked: Mistral (budget and daily limits exist), Brevo's
+- Spending caps checked: Anthropic (budget and daily limits exist; set a
+  spending limit in the Claude Console too), Brevo's
   free plan limits for sign-in emails.
 - A "Beta" label and a feedback link; the interface is English only until
   Phase 12.

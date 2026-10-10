@@ -143,7 +143,7 @@ links to its source; nothing is re-hosted and no code is ever run.
   by an editor with its link and date, until Hugging Face's terms are read
   and automation decided.
 - **Summaries (decision 5)**: written by Robotheca from the README at
-  sourceRef with Mistral (the README is untrusted text, as in the describe
+  sourceRef with Claude (the README is untrusted text, as in the describe
   job; numbers next to units are checked), reviewed in the admin page
   before publishing. Credited "Written by Robotheca from the project's
   README at commit abc1234". The README itself is linked, never copied.
@@ -222,13 +222,13 @@ service"). Software pages never show buy or affiliate actions.
   2026-10-07 (`code` and `dataset` link types, the MuJoCo model field,
   licenses for weights and closed runtimes).
 - **Paid services**: none. **Stack**: none (Next.js, Prisma, the worker,
-  Octokit, Mistral, all already there).
+  Octokit, Claude, all already there).
 
 ### Cost
 - AI (estimate, not measured): about 3,000 input and 300 output tokens per
-  summary at Mistral Small's $0.15 and $0.60 per million tokens, about
-  $0.0006 per entry: about $0.10 for 161 entries, $0.16 for 258, $0.26 for
-  420. Recorded in the LlmSpend ledger under the batch budget. The weekly
+  summary at Claude Haiku 5.5's $0.10 and $0.50 per million tokens (since
+  2026-10-10), about $0.00045 per entry: about $0.07 for 161 entries, $0.12
+  for 258, $0.19 for 420. Recorded in the LlmSpend ledger under the batch budget. The weekly
   check uses no AI. For comparison, describing a robot measured about
   $0.0025.
 - GitHub API: about 1,000 calls a week for 258 entries (above), free.
@@ -292,8 +292,8 @@ uploads open soon after the server is created.
    asked for car software); or left out, as the brief says today.
 4. **GitHub stars**: shown with "on GitHub, <date>", never summed, not
    used for the default sort (recommended); or not shown at all.
-5. **Summaries**: written by Robotheca with Mistral and reviewed by an
-   admin (recommended, about $0.10–0.26 estimated); or written by hand.
+5. **Summaries**: written by Robotheca with Claude and reviewed by an
+   admin (recommended, about $0.07–0.19 estimated); or written by hand.
 6. **Robots' commercial-use verdict**: unchanged, linked software shown
    only (recommended); or lowered automatically by linked software.
 7. **Weights licenses**: entered by hand from the model card with link

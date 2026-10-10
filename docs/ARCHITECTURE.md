@@ -10,7 +10,7 @@
 | GitHub API | Octokit, server-side token + user token | Repo tree, license, raw files |
 | 3D | three.js, `urdf-loader`, STLLoader, OrbitControls | URDF assembly + STL parts |
 | YAML / schema | `yaml` + Ajv (JSON Schema 2020-12) | robot.yaml validation |
-| LLM (import pre-fill) | Provider-agnostic interface; Mistral first (decided 2026-10-04), env `LLM_PROVIDER=mistral` | One provider to start, switchable without touching the import code |
+| LLM (import pre-fill, facts, translations) | Provider-agnostic interface; Mistral first (decided 2026-10-04), Claude since 2026-10-10 (`LLM_PROVIDER=anthropic`, Haiku 5.5 by default) | One provider to start, switchable without touching the import code |
 | i18n | next-intl (en default, fr, zh) | Interface translations |
 | Tests | Vitest (unit), Playwright (e2e) | |
 | Hosting | One Hetzner Cloud server in Germany (CX33), Docker Compose: Caddy (HTTPS), the app, the worker, PostgreSQL; Hetzner backups and a nightly encrypted dump to Scaleway Object Storage (decided 2026-10-07, deploy/). Postponed 2026-10-09: until the app needs it, robotheca.org is the static pages in site/ on GitHub Pages | European, GDPR-friendly; one server that also runs the uploads sandbox |
@@ -30,8 +30,11 @@ Local Postgres 17 runs in Docker (`docker-compose.yml`, port 5433).
 `BREVO_API_KEY`, `MAIL_FROM`, `MAIL_REPLY_TO` (email sign-in links,
 docs/EMAIL_DNS.md),
 `GITHUB_TOKEN` (server token for public API calls), `LLM_PROVIDER`
-(`mistral`), `LLM_API_KEY`, `LLM_MODEL` (pinned model ID, default
-`mistral-small-2603`), `ADMIN_GITHUB_IDS` (numeric GitHub IDs of the admins
+(`anthropic` or `mistral`); for Claude `ANTHROPIC_API_KEY`,
+`ANTHROPIC_MODEL` (default `claude-haiku-5-5`) and optionally
+`ANTHROPIC_TRANSLATE_MODEL` (another model for translations only, e.g.
+`claude-sonnet-5-5`); for Mistral `LLM_API_KEY`, `LLM_MODEL` (pinned model
+ID, default `mistral-small-2603`), `ADMIN_GITHUB_IDS` (numeric GitHub IDs of the admins
 who review suggestions), `NEXT_PUBLIC_SITE_URL`. Optional:
 `IMPORT_ANALYSES_PER_HOUR` (10 per user), `IMPORT_AI_PER_USER_PER_DAY` (30),
 `IMPORT_AI_PER_DAY` (300 in total), `WORKER_CONCURRENCY` (2 jobs at a time),
@@ -167,9 +170,11 @@ pieces at headings. In the worker:
   do, its electronics, its wiring, how to run its software, written in
   English in Robotheca's words (`Robot.about`). A note with a number the
   documents do not state, or with a link, is dropped.
-- **The guide in English, only where allowed** (`src/lib/robots/guide-rights.ts`):
-  both licenses "allowed" (MIT, Apache, GPL, CC-BY(-SA), CERN-OHL…) or the
-  creator's permission (`npm run guide:permission`). Each piece is translated
+- **The guide in English, for every robot** (the owner's rule since
+  2026-10-10, `src/lib/robots/guide-rights.ts`), unless the creator opted
+  out (`Robot.guideOptOut`, `npm run guide:opt-out`). Whether the licenses
+  (or the creator's permission, `npm run guide:permission`) let anyone
+  reuse the guide only changes the credit. Each piece is translated
   (`src/lib/describe/translate.ts`) with its code, HTML tags, link targets
   and web addresses replaced by placeholders the model must keep (2026-10-10);
   a piece whose translation is empty, far longer than the original, loses or
@@ -177,7 +182,9 @@ pieces at headings. In the worker:
   the original. Stored in `Translation` for the pinned commit; removed when
   no longer allowed. At most 60,000 characters of original per robot.
   `npm run robots:retranslate` asks again for the pieces left in the
-  original, keeping the others.
+  original, keeping the others; `npm run robots:describe -- --translations`
+  translates the guides of robots described before 2026-10-10, keeping
+  their facts.
 - `DESCRIBE_AI_PER_DAY` (default 40) robots a day; `npm run robots:describe
   -- --report` prints the tokens used.
 
@@ -186,8 +193,9 @@ then the README in English or as written, from GitHub in the visitor's
 browser, with a switch to the original), "Wiring and electronics" (notes,
 cables from the parts list, schematics, boards and diagrams from the file
 list) and Software (languages and code folders from the file list, how to run
-it). Unlicensed and non-commercial projects get the facts, a link to read the
-creator's guide in the project files, and "Ask the creator on GitHub".
+it). Where the license does not let everyone reuse the guide, its credit
+says so, with "ask the creator on GitHub" and how creators can have it
+removed.
 
 ### 3b. Who may publish (decided 2026-10-05)
 - **Owner import:** the signed-in user owns the repository (GitHub user ID

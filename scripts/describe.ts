@@ -5,6 +5,9 @@
 //   npm run robots:describe -- <slug> [<slug>...]   queue these robots
 //   npm run robots:describe -- --missing            every published robot not described at its commit
 //   npm run robots:describe -- ... --force          describe again
+//   npm run robots:describe -- --translations [<slug>...]
+//       translate the guides not yet in English, keeping the facts
+//       (robots described before the 2026-10-10 rule: every guide in English)
 //   npm run robots:describe -- --report [<slug>...] tokens used so far, per robot
 
 import "dotenv/config";
@@ -12,16 +15,19 @@ import type { StoredAbout } from "../src/lib/describe/job";
 import type { LlmUsage } from "../src/lib/llm";
 
 const USAGE =
-  "Usage: npm run robots:describe -- <slug>... | --missing [--force] | --report [<slug>...]";
+  "Usage: npm run robots:describe -- <slug>... | --missing [--force] | --translations [<slug>...] | --report [<slug>...]";
 
 async function main() {
   const args = process.argv.slice(2);
   const flags = new Set(args.filter((a) => a.startsWith("--")));
   const slugs = args.filter((a) => !a.startsWith("--"));
-  const known = ["--missing", "--force", "--report"];
+  const known = ["--missing", "--force", "--report", "--translations"];
   if (
     [...flags].some((f) => !known.includes(f)) ||
-    (!flags.has("--report") && !flags.has("--missing") && slugs.length === 0)
+    (!flags.has("--report") &&
+      !flags.has("--missing") &&
+      !flags.has("--translations") &&
+      slugs.length === 0)
   ) {
     console.error(USAGE);
     return 2;
@@ -40,8 +46,14 @@ async function main() {
         slug: true,
         sourceRef: true,
         about: true,
+        guideOptOut: true,
         translations: {
-          select: { path: true, usage: true, untranslated: true },
+          select: {
+            path: true,
+            commitSha: true,
+            usage: true,
+            untranslated: true,
+          },
         },
       },
       orderBy: { slug: "asc" },
@@ -93,6 +105,35 @@ async function main() {
         .reduce((n, r) => n + (r._sum.usd ?? 0), 0);
       console.log(
         `Survey batch: $${batch.toFixed(4)} of its $${batchBudgetUsd()} budget.`,
+      );
+      return 0;
+    }
+
+    if (flags.has("--translations")) {
+      // Described at the pinned commit, with a guide file in another
+      // language and no English version of it.
+      const waiting = robots.filter((r) => {
+        const about = r.about as StoredAbout | null;
+        return (
+          !r.guideOptOut &&
+          about?.commitSha === r.sourceRef &&
+          about.documents.some(
+            (d) =>
+              d.language &&
+              !r.translations.some(
+                (t) => t.path === d.path && t.commitSha === r.sourceRef,
+              ),
+          )
+        );
+      });
+      for (const robot of waiting) {
+        await enqueue(prisma, "robot.describe", {
+          robotId: robot.id,
+          translationsOnly: true,
+        });
+      }
+      console.log(
+        `${waiting.length} robot(s) queued for their guide in English: the worker translates them (npm run dev or npm run worker).`,
       );
       return 0;
     }

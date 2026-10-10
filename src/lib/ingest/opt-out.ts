@@ -40,3 +40,30 @@ export async function setPreviewOptOut(
   ]);
   return { name: robot.name };
 }
+
+/**
+ * A creator asked us not to show their guide or its English translation
+ * (or allows it again). Database only; opting out deletes the translations
+ * now, allowing it again waits for the worker to translate the guide.
+ */
+export async function setGuideOptOut(
+  prisma: PrismaClient,
+  slug: string,
+  optOut: boolean,
+): Promise<{ id: string; name: string } | null> {
+  const robot = await prisma.robot.findUnique({
+    where: { slug },
+    select: { id: true, name: true },
+  });
+  if (!robot) return null;
+  await prisma.$transaction([
+    prisma.robot.update({
+      where: { id: robot.id },
+      data: { guideOptOut: optOut },
+    }),
+    ...(optOut
+      ? [prisma.translation.deleteMany({ where: { robotId: robot.id } })]
+      : []),
+  ]);
+  return robot;
+}

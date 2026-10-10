@@ -1,10 +1,12 @@
 import { classifyRobotLicenses } from "@/lib/licenses";
 
-// Whether Robotheca may show a robot's full build guide, translated
-// (docs/PLAN.md Phase 7): only where both licenses let anyone reuse and
-// modify the work (MIT, Apache, GPL, CC-BY(-SA), CERN-OHL…), or where the
-// creator gave us permission (recorded with `npm run guide:permission`).
-// Everything else gets facts written by Robotheca, never the creator's text.
+// A robot's full build guide, in English (docs/PLAN.md Phase 7, rule changed
+// by the owner on 2026-10-10): every guide is shown and translated, so that
+// anyone can read it, build the robot and ask its creator for more, unless
+// the creator asked us not to (`npm run guide:opt-out`). Whether the license
+// lets anyone reuse the guide (or the creator gave us permission, recorded
+// with `npm run guide:permission`) decides only what the credit says: shared
+// under the same license, or shown to be read, with "ask the creator".
 
 export interface GuidePermission {
   /** Who gave it: the creator's GitHub login. */
@@ -14,6 +16,12 @@ export interface GuidePermission {
   note: string;
 }
 
+/** Whether Robotheca shows the guide and its English translation. */
+export function guideShown(robot: { guideOptOut?: boolean | null }): boolean {
+  return !robot.guideOptOut;
+}
+
+/** Whether the guide, and so its translation, may be reused by anyone. */
 export function guideReuseAllowed(robot: {
   hardwareLicense: string;
   softwareLicense: string;

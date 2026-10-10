@@ -1,4 +1,4 @@
-import { isGuidePermission } from "./guide-rights";
+import { guideReuseAllowed, isGuidePermission } from "./guide-rights";
 import { fileUrl, spdxUrl } from "./links";
 
 // What every translated guide says about its source (Phase 7): the original
@@ -11,6 +11,11 @@ export interface TranslationCredit {
   licenses: Array<{ id: string; url: string | null }>;
   /** The creator who allowed it, when the license alone does not. */
   permissionBy: string | null;
+  /**
+   * Whether anyone may reuse the guide and its translation; false (no
+   * license, non-commercial, no derivatives) shows it to be read only.
+   */
+  reuseAllowed: boolean;
 }
 
 type Source = { from?: string; path?: string } | undefined;
@@ -52,5 +57,6 @@ export function translationCredit(
     permissionBy: isGuidePermission(robot.guidePermission)
       ? robot.guidePermission.by
       : null,
+    reuseAllowed: guideReuseAllowed(robot),
   };
 }

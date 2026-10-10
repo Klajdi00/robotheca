@@ -15,9 +15,10 @@ import { translationCredit } from "@/lib/robots/translation-credit";
 import { filesHref } from "@/lib/robots/repo-files";
 
 // The robot page's build guide (Phase 7): the steps from robot.yaml, then
-// the creator's guide itself, in English where the license allows it
-// (translated by Robotheca, or the original when it is in English). Other
-// projects get a way to read the original and to ask the creator.
+// the creator's guide itself, in English (translated by Robotheca, or the
+// original when it is in English) for every robot since 2026-10-10, unless
+// the creator opted out. Where the license does not let anyone reuse the
+// guide, the credit says so and points to the creator.
 
 function hours(n: number) {
   return `${n.toLocaleString("en")} ${n === 1 ? "hour" : "hours"}`;
@@ -33,7 +34,15 @@ function siteOf(url: string) {
 }
 
 export function BuildGuide({ data }: { data: RobotPageData }) {
-  const { robot, guide, guideAllowed, translations, about, files } = data;
+  const {
+    robot,
+    guide,
+    guideShown,
+    guideReusable,
+    translations,
+    about,
+    files,
+  } = data;
   const steps = robot.buildSteps;
   const repo = { sourceRepo: robot.sourceRepo, sourceRef: robot.sourceRef };
   const rawBase = rawUrl(repo, "")?.replace(/\/$/, "") ?? "";
@@ -132,7 +141,7 @@ export function BuildGuide({ data }: { data: RobotPageData }) {
         </>
       )}
 
-      {main && guideAllowed && (
+      {main && guideShown && (
         <div className="flex flex-col gap-3">
           {!mainTranslation && mainLanguage && (
             <p
@@ -157,22 +166,46 @@ export function BuildGuide({ data }: { data: RobotPageData }) {
               download={false}
             />
           </Collapsible>
-          <p className="border-t border-border pt-3 text-[13px] text-muted">
-            Guide by {owner} ({main}), under {license}.
-            {mainTranslation &&
-              " The English translation is by Robotheca, shared under the same license."}
-          </p>
+          {guideReusable ? (
+            <p className="border-t border-border pt-3 text-[13px] text-muted">
+              Guide by {owner} ({main}), under {license}.
+              {mainTranslation &&
+                " The English translation is by Robotheca, shared under the same license."}
+            </p>
+          ) : (
+            <p className="border-t border-border pt-3 text-[13px] text-muted">
+              Guide by {owner} ({main}).{" "}
+              {robot.hardwareLicense === "NONE" ||
+              robot.softwareLicense === "NONE"
+                ? "It has no license, so all rights stay with the creator"
+                : `Its license (${license}) doesn't let everyone reuse it`}
+              {mainTranslation
+                ? ": Robotheca's English translation is here so you can read it and build the robot."
+                : "."}{" "}
+              To reuse it,{" "}
+              <External
+                href={`${robot.sourceRepo}/issues/new`}
+                className={inlineLink}
+              >
+                ask the creator on GitHub
+              </External>
+              . Creators can ask Robotheca to remove it at{" "}
+              <a href="mailto:contact@robotheca.org" className={inlineLink}>
+                contact@robotheca.org
+              </a>
+              .
+            </p>
+          )}
         </div>
       )}
 
-      {main && !guideAllowed && (
+      {main && !guideShown && (
         <div className="flex flex-col items-start gap-2 text-[15px] text-text-2">
           <p>
             {mainLanguage
               ? `The creator's guide is written in ${languageName(mainLanguage)}.`
               : "The creator's guide is in the repository."}{" "}
-            Its license doesn&apos;t let Robotheca copy
-            {mainLanguage ? " or translate" : ""} it here, so this page gives
+            The creator asked Robotheca not to show it here, so this page gives
             Robotheca&apos;s own notes about the robot instead.
           </p>
           <Link
@@ -228,7 +261,7 @@ export function BuildGuide({ data }: { data: RobotPageData }) {
           </ul>
         </>
       )}
-      {!main && others.length > 0 && !guideAllowed && (
+      {!main && others.length > 0 && !guideReusable && (
         <p className="mt-2 text-[13px] text-muted">
           These guides are shown as the creator wrote them.{" "}
           <External

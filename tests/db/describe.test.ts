@@ -1,5 +1,4 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { Prisma } from "@/generated/prisma/client";
 import { runDescribeJob, type StoredAbout } from "@/lib/describe/job";
 import {
   ensureRobothecaUser,
@@ -116,35 +115,44 @@ describe("describing a robot", () => {
     expect(await runDescribeJob(deps, { robotId: id })).toBe("up_to_date");
   });
 
-  it("writes only facts without a license, until the creator allows more", async () => {
+  it("translates a guide without a license too, unless the creator opts out", async () => {
+    // The owner's rule since 2026-10-10: every guide in English.
     const { id } = await robot("NONE");
     expect(await runDescribeJob(deps, { robotId: id })).toBe("described");
-    expect(await db.translation.count({ where: { robotId: id } })).toBe(0);
+    expect(await db.translation.count({ where: { robotId: id } })).toBe(2);
     const about = (await db.robot.findUniqueOrThrow({ where: { id } }))
       .about as unknown as StoredAbout;
     expect(about.capabilities.length).toBeGreaterThan(0);
 
-    await db.robot.update({
-      where: { id },
-      data: {
-        guidePermission: { by: "robot-org", at: "2026-10-06", note: "test" },
-      },
-    });
-    expect(await runDescribeJob(deps, { robotId: id, force: true })).toBe(
-      "described",
-    );
-    expect(await db.translation.count({ where: { robotId: id } })).toBe(2);
-
-    // Permission withdrawn: the translations go.
-    await db.robot.update({
-      where: { id },
-      data: { guidePermission: Prisma.DbNull },
-    });
+    // The creator opted out: the translations go.
+    await db.robot.update({ where: { id }, data: { guideOptOut: true } });
     await runDescribeJob(deps, { robotId: id, force: true });
-    expect(
-      (await db.robot.findUniqueOrThrow({ where: { id } })).guidePermission,
-    ).toBeNull();
     expect(await db.translation.count({ where: { robotId: id } })).toBe(0);
+  });
+
+  it("translates only, keeping the facts written for the commit", async () => {
+    const { id } = await robot("NONE", { guideOptOut: true });
+    expect(await runDescribeJob(deps, { robotId: id })).toBe("described");
+    expect(await db.translation.count({ where: { robotId: id } })).toBe(0);
+    const before = (await db.robot.findUniqueOrThrow({ where: { id } }))
+      .about as unknown as StoredAbout;
+    const factsCalls = () =>
+      db.llmSpend.count({ where: { robotId: id, kind: "robot.facts" } });
+    const calls = await factsCalls();
+
+    await db.robot.update({ where: { id }, data: { guideOptOut: false } });
+    // Without translationsOnly, the robot is up to date.
+    expect(await runDescribeJob(deps, { robotId: id })).toBe("up_to_date");
+    expect(
+      await runDescribeJob(deps, { robotId: id, translationsOnly: true }),
+    ).toBe("described");
+    expect(await db.translation.count({ where: { robotId: id } })).toBe(2);
+    const after = (await db.robot.findUniqueOrThrow({ where: { id } }))
+      .about as unknown as StoredAbout;
+    expect(after.capabilities).toEqual(before.capabilities);
+    expect(after.usage.facts).toEqual(before.usage.facts);
+    expect(after.usage.translations).not.toBeNull();
+    expect(await factsCalls()).toBe(calls);
   });
 
   it("a robot of the survey batch has the batch's own limit and budget", async () => {

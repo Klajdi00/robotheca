@@ -94,9 +94,10 @@ export default function PrivacyPage() {
               emails carry no tracking (no open or click tracking).
             </li>
             <li>
-              <strong className="text-text">Mistral AI</strong> (France): when
-              you import a repository without a robot.yaml, its README is sent
-              to Mistral to pre-fill the robot card. That is the
+              <strong className="text-text">Anthropic</strong> (USA): Robotheca
+              uses Claude, Anthropic&apos;s AI model, to fill in the robot card
+              from a repository&apos;s README when it has no robot.yaml, and to
+              translate build guides into English. Claude receives the
               repository&apos;s public text, not information about you.
             </li>
           </ul>

@@ -9,7 +9,7 @@ import {
   restoreMarkdown,
   splitMarkdown,
 } from "@/lib/robots/guide";
-import { guideReuseAllowed } from "@/lib/robots/guide-rights";
+import { guideReuseAllowed, guideShown } from "@/lib/robots/guide-rights";
 
 describe("the guide's files", () => {
   it("takes the README GitHub shows, an English one beside it, and guide documents", () => {
@@ -322,7 +322,13 @@ describe("who may see the full guide", () => {
     softwareLicense,
   });
 
-  it("follows the licenses", () => {
+  it("shows every guide, unless the creator opted out (2026-10-10)", () => {
+    expect(guideShown({ guideOptOut: false })).toBe(true);
+    expect(guideShown({})).toBe(true);
+    expect(guideShown({ guideOptOut: true })).toBe(false);
+  });
+
+  it("lets anyone reuse it when the licenses allow", () => {
     expect(guideReuseAllowed(robot("CERN-OHL-S-2.0", "GPL-3.0-only"))).toBe(
       true,
     );

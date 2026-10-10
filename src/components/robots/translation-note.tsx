@@ -40,12 +40,20 @@ export function TranslationNote({
       {credit.licenses.map((l, i) => (
         <span key={l.id}>
           {i > 0 && " and "}
-          {l.url ? <External href={l.url}>{l.id}</External> : l.id}
+          {l.id === "NONE" ? (
+            "none, all rights reserved by the creator"
+          ) : l.url ? (
+            <External href={l.url}>{l.id}</External>
+          ) : (
+            l.id
+          )}
         </span>
       ))}
       {credit.permissionBy &&
         `; translated with the permission of @${credit.permissionBy}`}
       .
+      {!credit.reuseAllowed &&
+        " The translation is here so you can read the guide and build the robot; ask the creator before reusing it."}
     </p>
   );
 }

@@ -309,6 +309,10 @@ model Robot {
   /// The creator asked us not to store a 3D preview: the viewer uses the
   /// original files from GitHub. Database only.
   previewOptOut         Boolean         @default(false)
+  /// The creator asked us not to show their guide or its English
+  /// translation (`npm run guide:opt-out`). Every other guide is shown in
+  /// English (the owner's rule, 2026-10-10). Database only.
+  guideOptOut           Boolean         @default(false)
   model                 RobotModel?
   bomItems              BomItem[]
   buildSteps            BuildStep[]
