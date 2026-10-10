@@ -1,6 +1,5 @@
 import { CATEGORIES, DIFFICULTIES } from "@/lib/robot-yaml";
 import {
-  COLLECTIONS,
   catalogueHref,
   categoryScope,
   collectionByName,
@@ -10,7 +9,6 @@ import {
   byBuildability,
   CATEGORY_PLURALS,
   exploreRobots,
-  matches,
   NO_FILTERS,
   type ExploreQuery,
   type RobotSummary,
@@ -148,19 +146,4 @@ export function typeRows(robots: RobotSummary[]): HomeRow[] {
         )
         .slice(0, ROW_SIZE),
     }));
-}
-
-export interface CollectionLink {
-  href: string;
-  label: string;
-  count: number;
-}
-
-/** Collections with at least one robot, with their real counts. */
-export function collectionLinks(robots: RobotSummary[]): CollectionLink[] {
-  return COLLECTIONS.map((c) => ({
-    href: c.path,
-    label: c.short,
-    count: robots.filter((r) => matches(r, scopeQuery(c))).length,
-  })).filter((c) => c.count > 0);
 }

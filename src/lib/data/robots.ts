@@ -57,7 +57,10 @@ function readmeCost(robot: {
     : null;
 }
 
-export async function getRobotSummaries(): Promise<{
+/** Every public robot for lists; once per request (page and metadata). */
+export const getRobotSummaries = cache(loadRobotSummaries);
+
+async function loadRobotSummaries(): Promise<{
   robots: RobotSummary[];
   rates: EurRates | null;
 }> {

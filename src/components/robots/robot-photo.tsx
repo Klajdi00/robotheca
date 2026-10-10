@@ -35,7 +35,9 @@ export function NoPhoto({
     <div
       className={cx(
         "flex flex-col items-center justify-center gap-2 text-center",
-        tone === "light" ? "bg-image-bg text-muted-dark" : "text-muted",
+        tone === "light"
+          ? "blueprint-light bg-image-bg text-muted-dark"
+          : "text-muted",
         className,
       )}
     >

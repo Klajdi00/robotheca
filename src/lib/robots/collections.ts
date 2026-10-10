@@ -1,12 +1,18 @@
-import { CATEGORIES, type RobotCategory } from "@/lib/robot-yaml";
+import type { Metadata } from "next";
+import { CATEGORIES, DIFFICULTIES, type RobotCategory } from "@/lib/robot-yaml";
 import {
   CATEGORY_PLURALS,
   CATEGORY_SLUGS,
+  DEFAULT_SORT,
   displayParams,
   exploreHref,
   filterKey,
+  LEVEL_LABELS,
+  matches,
   NO_FILTERS,
+  PAGE_SIZE,
   type ExploreQuery,
+  type RobotSummary,
 } from "./explore";
 
 // Category pages (/explore/<type>) and collections (/collections/<name>):
@@ -164,4 +170,115 @@ export function catalogueHref(query: ExploreQuery): string {
   if (!scope) return exploreHref(query);
   const search = displayParams(query).toString();
   return search ? `${scope.path}?${search}` : scope.path;
+}
+
+export interface ScopeLink {
+  href: string;
+  label: string;
+  /** Real number of robots behind the link. */
+  count: number;
+}
+
+const countOf = (robots: RobotSummary[], query: ExploreQuery) =>
+  robots.filter((r) => matches(r, query)).length;
+
+/** Category pages with robots, the largest first. */
+export function typeLinks(robots: RobotSummary[]): ScopeLink[] {
+  return CATEGORIES.map((c) => ({
+    href: categoryScope(c).path,
+    label: CATEGORY_PLURALS[c],
+    count: robots.filter((r) => r.category === c).length,
+  }))
+    .filter((l) => l.count > 0)
+    .sort((a, b) => b.count - a.count);
+}
+
+/** Collections with at least one robot, with their real counts. */
+export function collectionLinks(robots: RobotSummary[]): ScopeLink[] {
+  return COLLECTIONS.map((c) => ({
+    href: c.path,
+    label: c.short,
+    count: countOf(robots, scopeQuery(c)),
+  })).filter((c) => c.count > 0);
+}
+
+/**
+ * Quick links that narrow a page down (a category: by level, Ready to
+ * build, budget, photo; a collection: by type). Only links that leave
+ * some robots and remove others.
+ */
+export function narrowLinks(
+  robots: RobotSummary[],
+  base: ExploreQuery,
+): ScopeLink[] {
+  const variants: Array<[string, Partial<ExploreQuery>]> =
+    base.categories.length > 0
+      ? [
+          ...DIFFICULTIES.map((l): [string, Partial<ExploreQuery>] => [
+            LEVEL_LABELS[l],
+            { levels: [l] },
+          ]),
+          ["Ready to build", { build: ["ready"] }],
+          ["Under €200", { maxEur: 200 }],
+          ["Has a photo", { photo: true }],
+        ]
+      : CATEGORIES.map((c) => [CATEGORY_PLURALS[c], { categories: [c] }]);
+  const total = countOf(robots, base);
+  return variants
+    .map(([label, extra]) => {
+      const query = { ...base, ...extra, page: 1 };
+      return {
+        href: catalogueHref(query),
+        label,
+        count: countOf(robots, query),
+      };
+    })
+    .filter((l) => l.count > 0 && l.count < total);
+}
+
+/**
+ * Title, canonical address and indexing of a catalogue page: category and
+ * collection pages (and Explore without filters) are indexed, page 2 and
+ * later with their own address; sorted, list-view and filtered addresses
+ * are not ("noindex, follow"), with a canonical to the closest page.
+ */
+export function catalogueMetadata({
+  query,
+  scope,
+  title,
+  description,
+  total,
+}: {
+  query: ExploreQuery;
+  /** The page's category or collection; null on Explore. */
+  scope: Scope | null;
+  title: string;
+  description: string;
+  /** Robots matching the query (for the last page). */
+  total: number;
+}): Metadata {
+  const path = scope?.path ?? "/explore";
+  const clean = scope
+    ? filterKey(query) === filterKey(scopeQuery(scope))
+    : filterKey(query) === "";
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const indexed =
+    clean &&
+    query.sort === DEFAULT_SORT &&
+    query.view === "grid" &&
+    query.page <= pages;
+  const closest =
+    scope?.path ??
+    (query.categories.length === 1
+      ? categoryScope(query.categories[0]).path
+      : "/explore");
+  return {
+    title: query.page > 1 ? `${title}, page ${query.page}` : title,
+    description,
+    alternates: {
+      canonical:
+        indexed && query.page > 1 ? `${path}?page=${query.page}` : closest,
+    },
+    ...(!indexed && { robots: { index: false, follow: true } }),
+  };
 }

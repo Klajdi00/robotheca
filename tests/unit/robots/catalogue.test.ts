@@ -16,18 +16,17 @@ import {
 import {
   allScopes,
   catalogueHref,
+  catalogueMetadata,
   categoryScope,
   collectionByName,
+  collectionLinks,
   COLLECTIONS,
+  narrowLinks,
   scopeOf,
   scopeQuery,
+  typeLinks,
 } from "@/lib/robots/collections";
-import {
-  collectionLinks,
-  ROW_SIZE,
-  themedRows,
-  typeRows,
-} from "@/lib/robots/home-rows";
+import { ROW_SIZE, themedRows, typeRows } from "@/lib/robots/home-rows";
 
 // The catalogue redesign (docs/CATALOGUE_REDESIGN.md, the owner's
 // decisions of 2026-10-11).
@@ -280,6 +279,118 @@ describe("category pages and collections", () => {
       "/collections/beginner",
       "/explore/robot-arms",
     ]);
+  });
+});
+
+describe("links between pages", () => {
+  const robots = [
+    robot("Arm A", { difficulty: "beginner", image: photo, buildability: 90 }),
+    robot("Arm B", { costEur: 120 }),
+    robot("Arm C", { difficulty: "advanced" }),
+    robot("Kiwi", { category: "rover", origin: "CN" }),
+  ];
+
+  it("types with robots, the largest first", () => {
+    expect(typeLinks(robots)).toEqual([
+      { href: "/explore/robot-arms", label: "Robot arms", count: 3 },
+      { href: "/explore/wheeled", label: "Wheeled robots", count: 1 },
+    ]);
+  });
+
+  it("a category page narrows by level, readiness, budget and photo", () => {
+    const links = narrowLinks(robots, scopeQuery(categoryScope("arm")));
+    expect(links).toEqual([
+      {
+        href: "/explore?category=arm&level=beginner",
+        label: "Beginner",
+        count: 1,
+      },
+      {
+        href: "/explore?category=arm&level=intermediate",
+        label: "Intermediate",
+        count: 1,
+      },
+      {
+        href: "/explore?category=arm&level=advanced",
+        label: "Advanced",
+        count: 1,
+      },
+      {
+        href: "/explore?category=arm&build=ready",
+        label: "Ready to build",
+        count: 1,
+      },
+      { href: "/explore?category=arm&max=200", label: "Under €200", count: 1 },
+      { href: "/explore?category=arm&photo=1", label: "Has a photo", count: 1 },
+    ]);
+  });
+
+  it("a collection narrows by type", () => {
+    const china = collectionByName("from-china")!;
+    // One robot from China: nothing to narrow.
+    expect(narrowLinks(robots, scopeQuery(china))).toEqual([]);
+  });
+});
+
+describe("search engines", () => {
+  const arms = categoryScope("arm");
+  const meta = (params: Record<string, string>, scope = arms, total = 30) =>
+    catalogueMetadata({
+      query: { ...parseExploreQuery(params), ...(scope?.filters ?? {}) },
+      scope,
+      title: scope?.title ?? "Explore robots",
+      description: "d",
+      total,
+    });
+
+  it("index category pages, page 2 with its own address", () => {
+    expect(meta({})).toMatchObject({
+      title: "Robot arms",
+      alternates: { canonical: "/explore/robot-arms" },
+    });
+    expect(meta({}).robots).toBeUndefined();
+    expect(meta({ page: "2" })).toMatchObject({
+      title: "Robot arms, page 2",
+      alternates: { canonical: "/explore/robot-arms?page=2" },
+    });
+    expect(meta({ page: "2" }).robots).toBeUndefined();
+  });
+
+  it("keep sorted, list and out-of-range pages out", () => {
+    const variants: Array<Record<string, string>> = [
+      { sort: "name" },
+      { view: "list" },
+      { page: "3" },
+    ];
+    for (const params of variants) {
+      expect(meta(params)).toMatchObject({
+        alternates: { canonical: "/explore/robot-arms" },
+        robots: { index: false, follow: true },
+      });
+    }
+  });
+
+  it("keep filtered Explore out, canonical to the closest category", () => {
+    const explore = (params: Record<string, string | string[]>) =>
+      catalogueMetadata({
+        query: parseExploreQuery(params),
+        scope: null,
+        title: "Explore robots",
+        description: "d",
+        total: 5,
+      });
+    expect(explore({})).toMatchObject({
+      alternates: { canonical: "/explore" },
+    });
+    expect(explore({}).robots).toBeUndefined();
+    expect(explore({ category: "arm", level: "beginner" })).toMatchObject({
+      alternates: { canonical: "/explore/robot-arms" },
+      robots: { index: false, follow: true },
+    });
+    expect(explore({ q: "duck" })).toMatchObject({
+      alternates: { canonical: "/explore" },
+      robots: { index: false, follow: true },
+    });
   });
 });
 
