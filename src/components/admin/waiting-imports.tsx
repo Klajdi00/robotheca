@@ -78,7 +78,7 @@ export function WaitingImports({ items }: { items: WaitingImport[] }) {
                     name="name"
                     defaultValue={item.draft.name ?? ""}
                     required
-                    maxLength={120}
+                    maxLength={80}
                     className={field}
                   />
                 </label>

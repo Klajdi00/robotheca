@@ -171,6 +171,7 @@ export async function saveCard(
     kind: job.kind ?? "SUGGESTION",
     analysis: job.analysis,
     aiFields: job.aiFields,
+    allowNoLicense: isRobothecaJob(job),
   });
   await db.importJob.update({
     where: { id },

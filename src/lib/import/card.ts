@@ -6,7 +6,7 @@ import {
   type RobotYaml,
 } from "@/lib/robot-yaml";
 import type { Analysis } from "./analyse";
-import type { Draft } from "./draft";
+import { type Draft, hasNoLicense } from "./draft";
 import type { ImportKind } from "./rights";
 
 // The robot card form (step 3): read the submitted values into the draft,
@@ -137,6 +137,8 @@ export function applyCard(options: {
   kind: ImportKind;
   analysis: Analysis;
   aiFields: string[];
+  /** Robotheca's own suggestions list a project without a license as NONE. */
+  allowNoLicense?: boolean;
 }): { draft: Draft; errors: CardErrors; aiFields: string[] } {
   const { input, kind, analysis } = options;
   const before = options.draft;
@@ -176,11 +178,15 @@ export function applyCard(options: {
     }
     draft.license = { hardware: hardware ?? "", software: software ?? "" };
   } else {
-    // Suggestions: only what the license files say.
-    draft.license = {
-      hardware: analysis.licenses.hardware?.expression ?? "",
-      software: analysis.licenses.software?.expression ?? "",
-    };
+    // Suggestions: only what the license files say; for Robotheca's own,
+    // no license file at all means "No license" (NONE), as when it was read.
+    draft.license =
+      options.allowNoLicense && hasNoLicense(analysis)
+        ? { hardware: "NONE", software: "NONE" }
+        : {
+            hardware: analysis.licenses.hardware?.expression ?? "",
+            software: analysis.licenses.software?.expression ?? "",
+          };
   }
 
   for (const field of ["build_time_hours", "print_time_hours"] as const) {

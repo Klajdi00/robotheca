@@ -77,3 +77,34 @@ describe("build steps in the card", () => {
     );
   });
 });
+
+describe("licenses in a suggestion's card", () => {
+  const none = {
+    ...analysis,
+    licenses: {
+      hardware: null,
+      software: null,
+      problems: [{ code: "no_license_file" }],
+      files: [],
+    },
+  } as unknown as Analysis;
+  const save = (allowNoLicense: boolean) =>
+    applyCard({
+      draft: { license: { hardware: "NONE", software: "NONE" } },
+      input: base,
+      kind: "SUGGESTION",
+      analysis: none,
+      aiFields: [],
+      allowNoLicense,
+    }).draft.license;
+
+  // 2026-10-10: saving the card of one of Robotheca's suggestions erased
+  // its "No license", so it could not be sent.
+  it("keeps No license for Robotheca's own suggestions", () => {
+    expect(save(true)).toEqual({ hardware: "NONE", software: "NONE" });
+  });
+
+  it("takes only the license files for anyone else's", () => {
+    expect(save(false)).toEqual({ hardware: "", software: "" });
+  });
+});
