@@ -5,8 +5,11 @@
 To keep costs at zero until the app needs a server, robotheca.org is the
 static pages in `site/` (coming soon, `/bot`, `/privacy`, `/legal`), served
 for free by GitHub Pages from the public repository `Klajdi00/robotheca-site`.
-That repository holds only the pages, the stylesheet and `CNAME`; this one
-stays private. Codeberg Pages was ruled out: its terms forbid projects
+That repository holds only the pages, the stylesheet, `CNAME` and
+`.nojekyll` (GitHub serves the files as they are); this one stays private.
+Its commits use the owner's GitHub noreply address, not their own email,
+and its issues and wiki are off: contact goes through
+contact@robotheca.org. Codeberg Pages was ruled out: its terms forbid projects
 mostly written by AI tools.
 
 GitHub Pages cannot send headers of our choosing, so each page carries its
@@ -15,10 +18,11 @@ visitors' IP addresses for security; the privacy page says so.
 
 ### Setting it up
 
-Steps marked **(you)** need the owner's accounts.
+Steps marked **(you)** need the owner's accounts. Steps 1–4 done on
+2026-10-10 (the repository is published from `main`, domain verified).
 
 1. **(you)** GitHub → Settings → Pages → **Add a domain** → `robotheca.org`.
-   Add the TXT record GitHub shows (`_github-pages-challenge-Klajdi00`) at
+   Add the TXT record GitHub shows (`_github-pages-challenge-klajdi00`) at
    OVHcloud, then **Verify**. This stops other GitHub accounts from using
    the domain.
 2. **(you)** Google Search Console → **Add property** → **Domain** →
@@ -83,8 +87,9 @@ hour.
 ### Updating the pages
 
 Edit `site/` here, then copy it into a clone of `Klajdi00/robotheca-site`
-(without `README.md`), commit and push: GitHub publishes within a minute
-or two.
+(without `README.md`, with `.nojekyll`), commit with the noreply address
+(`git config user.email <id>+Klajdi00@users.noreply.github.com` in that
+clone) and push: GitHub publishes within a minute or two.
 
 ## Later: the Hetzner server (decided 2026-10-07, postponed 2026-10-09)
 

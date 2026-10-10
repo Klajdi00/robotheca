@@ -13,7 +13,8 @@ published:
 - `legal/index.html`: the legal notice (publisher, host), English and
   French;
 - `404.html`, `style.css` (the app's colours, light and dark; no fonts,
-  scripts or cookies) and `CNAME` (the domain, for GitHub Pages).
+  scripts or cookies), `CNAME` (the domain, for GitHub Pages) and the empty
+  `.nojekyll` (GitHub Pages serves the files as they are).
 
 Served by GitHub Pages from the public repository `Klajdi00/robotheca-site`
 (deploy/README.md), which gets this folder without this README. GitHub
