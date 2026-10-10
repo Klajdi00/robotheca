@@ -27,8 +27,10 @@ certificate warning: GitHub's certificate covers only `robotheca.org`
 (issued 2026-10-10 17:34 UTC, while some resolvers still had the old `www`
 record). GitHub's DNS check passed for both names at 18:25 UTC, and
 removing and re-adding the domain twice did not get a new certificate.
-Check again on 2026-10-11; if `www` is still missing, write to GitHub
-Support.
+The owner's rule (2026-10-10): no more tries that day, to stay clear of
+Let's Encrypt's rate limits; one more remove-and-re-add after 24 hours
+(2026-10-11, after 19:00 UTC), when every DNS cache has expired. If it
+still fails, the owner chooses another approach.
 
 Keep the repository public: on GitHub's free plan, making it private
 takes the site down at once, and making it public again does not bring it
