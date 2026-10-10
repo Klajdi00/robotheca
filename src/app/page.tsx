@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
-import { Caveat } from "next/font/google";
 import Link from "next/link";
+import { RobotRow } from "@/components/catalogue/robot-row";
+import { ScopeLinks } from "@/components/catalogue/scope-links";
 import { Container } from "@/components/layout/section";
-import { CategoryPill } from "@/components/robots/category-pill";
-import { RobotCard } from "@/components/robots/robot-card";
-import { RobotImage } from "@/components/robots/robot-photo";
+import { Icon } from "@/components/ui/icon";
 import { EmptyState } from "@/components/ui/empty-state";
 import { getRobotSummaries } from "@/lib/data/robots";
-import type { RobotCategory } from "@/lib/robot-yaml";
-import { CATEGORIES } from "@/lib/robot-yaml";
-import { CATEGORY_LABELS, CATEGORY_PLURALS } from "@/lib/robots/explore";
-import { featuredRobotSlug } from "@/lib/site";
+import { collectionLinks, typeLinks } from "@/lib/robots/collections";
+import { isReadyToBuild } from "@/lib/robots/explore";
+import { themedRows, typeRows } from "@/lib/robots/home-rows";
 
 export const metadata: Metadata = {
   title: { absolute: "Robotheca: the open-source robot library" },
@@ -19,340 +17,215 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-// The handwritten note in the hero: home page only.
-const caveat = Caveat({
-  variable: "--font-caveat",
-  subsets: ["latin"],
-  display: "optional",
-  weight: ["500"],
-});
-
-const BUDGET_CHIP_EUR = 300;
-
-const includes = [
-  {
-    label: "3D files",
-    icon: "M12 3l8 4.5v9L12 21l-8-4.5v-9z M12 12l8-4.5M12 12v9M12 12L4 7.5",
-  },
-  {
-    label: "Parts lists with prices",
-    icon: "M7 4h10v16H7z M10 8h4M10 12h4M10 16h2",
-  },
-  { label: "Code and AI models", icon: "M8 7l-5 5 5 5M16 7l5 5-5 5" },
-  {
-    label: "Build guides",
-    icon: "M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z",
-  },
-];
-
-const steps = [
-  {
-    title: "Discover",
-    text: "Find open-source robots",
-    icon: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M21 21l-5-5",
-  },
-  {
-    title: "Explore",
-    text: "See photos, parts and licenses",
-    icon: "M12 3l8 4.5v9L12 21l-8-4.5v-9z M12 12l8-4.5M12 12v9M12 12L4 7.5",
-  },
-  {
-    title: "Build",
-    text: "Follow the creator's guide",
-    icon: "M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z",
-  },
-  {
-    title: "Improve",
-    text: "Fork, fix and share on GitHub",
-    icon: "M9 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z M2.5 20a6.5 6.5 0 0 1 13 0 M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6",
-  },
-];
-
-function Icon({ d, className = "size-5" }: { d: string; className?: string }) {
+/** Circuit traces behind the hero: decoration, drawn inline (no request). */
+function CircuitTraces({ className }: { className?: string }) {
+  const pad = (x: number, y: number, accent = false) => (
+    <circle
+      key={`${x}-${y}`}
+      cx={x}
+      cy={y}
+      r="4"
+      fill="var(--color-bg)"
+      stroke={accent ? "var(--color-link)" : "var(--color-border-strong)"}
+      strokeWidth="1.5"
+    />
+  );
   return (
     <svg
-      viewBox="0 0 24 24"
+      viewBox="0 0 640 480"
       fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      preserveAspectRatio="xMaxYMid slice"
       aria-hidden="true"
+      focusable="false"
       className={className}
     >
-      {d.split(" M").map((part, i) => (
-        <path key={i} d={i === 0 ? part : `M${part}`} />
-      ))}
+      <g stroke="var(--color-border-strong)" strokeWidth="1.5">
+        <path d="M390 170v-50l-30-30H260" />
+        <path d="M450 170v-60l20-20h170" />
+        <path d="M480 170v-40l20-20h140" />
+        <path d="M500 200h140M500 240h140M500 280h100l20 20h20" />
+        <path d="M390 310v50l-30 30H240" />
+        <path d="M420 310v110h220M450 310v70l20 20h170M480 310v40l20 20h140" />
+        <path d="M360 200h-60l-20-20H180M360 280h-50l-20 20v40h-90" />
+        <rect x="360" y="170" width="140" height="140" rx="12" />
+        <rect x="394" y="204" width="72" height="72" rx="6" />
+      </g>
+      <g stroke="var(--color-accent)" strokeWidth="1.5" opacity="0.7">
+        <path d="M420 170V70h220" />
+        <path d="M360 240H220" />
+      </g>
+      {pad(260, 90)}
+      {pad(240, 390)}
+      {pad(180, 180)}
+      {pad(200, 340)}
+      {pad(220, 240, true)}
     </svg>
   );
 }
 
 export default async function HomePage() {
   const { robots, rates } = await getRobotSummaries();
-  const featured =
-    robots.find((r) => r.slug === featuredRobotSlug && r.image) ??
-    robots.find((r) => r.image);
-  const categories = CATEGORIES.filter((c) =>
-    robots.some((r) => r.category === c),
-  );
-  const firstOf = (category: RobotCategory) =>
-    robots.find((r) => r.category === category && r.image);
-  const printable = robots.some((r) =>
-    r.tools.some((t) => /3d printer/i.test(t)),
-  );
-  const underBudget = robots.some(
-    (r) => r.costEur !== null && r.costEur <= BUDGET_CHIP_EUR,
-  );
-  // Featured: robots with a photo that are well documented (a buildability
-  // of 70 or more), the best first.
-  const shown = robots
-    .filter((r) => r.image && r.buildability !== null && r.buildability >= 70)
-    .sort(
-      (a, b) =>
-        b.buildability! - a.buildability! || a.name.localeCompare(b.name, "en"),
-    )
-    .slice(0, 6);
+  const rateDate = rates?.date ?? null;
+  const rows = themedRows(robots);
+  const types = typeRows(robots);
+  const collections = collectionLinks(robots);
+  const typeChips = typeLinks(robots);
+  const stats = [
+    { label: "Robots", value: robots.length },
+    { label: "Types", value: typeChips.length },
+    { label: "Ready to build", value: robots.filter(isReadyToBuild).length },
+    { label: "With a photo", value: robots.filter((r) => r.image).length },
+  ];
 
   return (
     <>
-      <section className={`overflow-hidden bg-bg text-text ${caveat.variable}`}>
-        <Container className="flex flex-wrap items-stretch gap-6">
-          <div className="flex min-w-0 flex-[1_1_520px] flex-col gap-5 py-10 sm:py-14">
-            <p className="text-sm font-bold tracking-[0.2em] text-link uppercase">
-              Open source robotics for everyone
-            </p>
-            <h1 className="max-w-[14ch] text-[clamp(44px,5.4vw,72px)] leading-[1.02] font-extrabold tracking-[-0.02em]">
-              Discover. Build. Improve. Real robots.
-            </h1>
-            <p className="max-w-[54ch] text-[19px] leading-relaxed text-text-2">
-              The open-source library for physical robots. 3D models, parts
-              lists, code and AI models, all in one place.
-            </p>
+      <section
+        aria-labelledby="hero-title"
+        className="relative isolate overflow-hidden border-b border-border bg-bg text-text"
+      >
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 blueprint [mask-image:radial-gradient(ellipse_90%_100%_at_75%_20%,black,transparent)] opacity-80"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute -top-48 -right-40 -z-10 size-[620px] rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-accent)_26%,transparent),transparent)]"
+        />
+        <CircuitTraces className="absolute inset-y-0 right-0 -z-10 hidden h-full w-[48%] [mask-image:linear-gradient(to_right,transparent,black_45%)] lg:block" />
+        <Container className="flex flex-col gap-5 py-9 sm:py-12">
+          <p className="inline-flex items-center gap-2.5 font-mono text-[12px] tracking-[0.2em] text-link uppercase">
+            <span
+              aria-hidden="true"
+              className="size-1.5 rounded-full bg-success shadow-[0_0_0_3px_var(--color-success-bg)]"
+            />
+            Open source robotics for everyone
+          </p>
+          <h1
+            id="hero-title"
+            className="max-w-[15ch] text-[clamp(38px,4.8vw,62px)] leading-[1.03] font-extrabold tracking-[-0.02em]"
+          >
+            Discover. Build. Improve. Real robots.
+          </h1>
+          <p className="max-w-[58ch] text-[17px] leading-relaxed text-text-2 sm:text-[19px]">
+            The open-source library for physical robots: each with its licenses
+            and its source on GitHub, and its parts, code and build guide when
+            its creators publish them.
+          </p>
 
-            <form
-              action="/explore"
-              role="search"
-              className="flex max-w-[640px] flex-wrap rounded-[10px] bg-white p-1.5"
-            >
-              <label htmlFor="search-home" className="sr-only">
-                Search robots
-              </label>
-              <div className="flex min-w-0 flex-[1_1_240px] items-center gap-2.5 px-3 text-muted-dark">
-                <Icon d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M21 21l-5-5" />
-                <input
-                  id="search-home"
-                  name="q"
-                  type="search"
-                  placeholder="Search robots…"
-                  className="h-12 min-w-0 flex-1 bg-transparent text-[16px] text-text-dark placeholder:text-muted-dark focus-visible:outline-offset-4"
-                />
-              </div>
-              <button
-                type="submit"
-                className="h-12 flex-[0_0_auto] rounded-button bg-accent px-7 text-[16px] font-bold text-white hover:brightness-110"
-              >
-                Search
-              </button>
-            </form>
-
-            {(categories.length > 0 || printable || underBudget) && (
-              <ul
-                aria-label="Popular robot types"
-                className="flex flex-wrap gap-2"
-              >
-                {categories.map((category) => (
-                  <li key={category}>
-                    <Link
-                      href={`/explore?category=${category}`}
-                      className="inline-flex min-h-11 items-center rounded-button bg-chip px-3.5 text-[14px] font-semibold text-text hover:bg-selected"
-                    >
-                      {CATEGORY_LABELS[category]}
-                    </Link>
-                  </li>
-                ))}
-                {printable && (
-                  <li>
-                    <Link
-                      href="/explore?printable=1"
-                      className="inline-flex min-h-11 items-center rounded-button bg-chip px-3.5 text-[14px] font-semibold text-text hover:bg-selected"
-                    >
-                      3D printable
-                    </Link>
-                  </li>
-                )}
-                {underBudget && (
-                  <li>
-                    <Link
-                      href={`/explore?max=${BUDGET_CHIP_EUR}`}
-                      className="inline-flex min-h-11 items-center rounded-button bg-chip px-3.5 text-[14px] font-semibold text-text hover:bg-selected"
-                    >
-                      Under €{BUDGET_CHIP_EUR}
-                    </Link>
-                  </li>
-                )}
-              </ul>
-            )}
-
-            <ul
-              aria-label="What robot pages show"
-              className="mt-1 flex flex-wrap gap-x-6 gap-y-3"
-            >
-              {includes.map((item) => (
-                <li
-                  key={item.label}
-                  className="flex items-center gap-2.5 text-[14px] text-text-2"
-                >
-                  <span className="inline-flex size-8 items-center justify-center rounded-button bg-chip text-link">
-                    <Icon d={item.icon} className="size-4" />
-                  </span>
-                  {item.label}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {featured?.image && (
-            <div className="relative min-h-[360px] flex-[1_1_380px] pb-8 sm:pt-10">
-              <p
-                aria-hidden="true"
-                className="absolute top-2 right-0 z-10 hidden rotate-[-6deg] text-right font-hand text-[26px] leading-tight text-text md:block"
-              >
-                Open hardware.
-                <br />
-                Open software.
-                <br />
-                Real possibilities.
-              </p>
-              <div className="relative h-full min-h-[340px] overflow-hidden rounded-panel bg-panel md:mt-16">
-                <RobotImage
-                  src={featured.image.src}
-                  alt={featured.image.alt}
-                  sizes="(max-width: 900px) 100vw, 640px"
-                  eager
-                />
-              </div>
-              <div className="absolute right-3 bottom-11 left-3 max-w-[300px] rounded-card border border-border-strong bg-bg/95 p-4 sm:left-auto">
-                <p className="text-[12px] text-muted">Featured project</p>
-                <p className="mt-0.5 text-[18px] font-extrabold">
-                  {featured.name}
-                </p>
-                <p className="mt-1 line-clamp-3 text-[13px] leading-snug text-text-2">
-                  {featured.summary}
-                </p>
-                <Link
-                  href={`/robots/${featured.slug}`}
-                  className="mt-3 inline-flex h-11 items-center gap-2 rounded-button bg-white px-4 text-[14px] font-bold text-text-dark hover:bg-band"
-                >
-                  View {featured.name}
-                  <Icon d="M5 12h14 M13 6l6 6-6 6" className="size-4" />
-                </Link>
-              </div>
+          <form
+            action="/explore"
+            role="search"
+            className="flex max-w-[640px] rounded-[10px] border border-border-strong bg-white p-1.5 focus-within:glow-accent"
+          >
+            <label htmlFor="search-home" className="sr-only">
+              Search robots
+            </label>
+            <div className="flex min-w-0 flex-1 items-center gap-2.5 px-2.5 text-muted-dark">
+              <Icon name="search" />
+              <input
+                id="search-home"
+                name="q"
+                type="search"
+                placeholder={
+                  robots.length > 0
+                    ? `Search ${robots.length} robots…`
+                    : "Search robots…"
+                }
+                className="h-12 min-w-0 flex-1 bg-transparent text-[16px] text-text-dark placeholder:text-muted-dark focus-visible:outline-offset-4"
+              />
             </div>
+            <button
+              type="submit"
+              className="h-12 flex-none rounded-button bg-accent px-5 text-[16px] font-bold text-white hover:brightness-110 sm:px-7"
+            >
+              Search
+            </button>
+          </form>
+
+          <ScopeLinks
+            links={typeChips}
+            label="Browse by type"
+            tone="dark"
+            scroll
+          />
+
+          {robots.length > 0 && (
+            <dl className="mt-1 grid max-w-[640px] grid-cols-2 gap-px overflow-hidden rounded-card border border-border bg-border sm:grid-cols-4">
+              {stats.map((s) => (
+                <div key={s.label} className="bg-bg/95 px-4 py-3">
+                  <dt className="font-mono text-[11px] tracking-[0.14em] text-muted uppercase">
+                    {s.label}
+                  </dt>
+                  <dd className="mt-0.5 font-mono text-[22px] leading-tight text-text">
+                    {s.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           )}
         </Container>
       </section>
 
-      <section className="bg-bg-light text-text-dark">
-        <Container className="flex flex-col gap-12 py-12">
-          <div>
-            <div className="flex items-baseline justify-between gap-4">
-              <h2 className="text-[26px] font-extrabold">Featured robots</h2>
-              {robots.length > 0 && (
-                <Link
-                  href="/explore"
-                  className="inline-flex min-h-11 items-center font-semibold text-link-light underline underline-offset-4"
-                >
-                  View all robots
-                </Link>
-              )}
-            </div>
-            {shown.length > 0 ? (
-              <ul className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-4">
-                {shown.map((robot) => (
-                  <li key={robot.slug} className="flex">
-                    <RobotCard robot={robot} rateDate={rates?.date ?? null} />
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <div className="mt-5">
-                <EmptyState
-                  tone="light"
-                  message={
-                    robots.length === 0
-                      ? "No robots are published yet. The first real, buildable robots are on their way."
-                      : "No robot has a photo and a buildability of 70 or more yet."
-                  }
-                />
-              </div>
-            )}
-          </div>
-
-          {categories.length > 0 && (
-            <div>
-              <h2 className="text-[26px] font-extrabold">Browse by category</h2>
-              <ul className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3">
-                {categories.map((category) => {
-                  const robot = firstOf(category);
-                  return (
-                    <li key={category}>
-                      <Link
-                        href={`/explore?category=${category}`}
-                        className="flex flex-col overflow-hidden rounded-card border border-border-light bg-card-light hover:shadow-md"
-                      >
-                        <span className="relative block h-24 bg-image-bg">
-                          {robot?.image ? (
-                            <RobotImage
-                              src={robot.image.src}
-                              alt=""
-                              sizes="200px"
-                            />
-                          ) : (
-                            <CategoryPill
-                              category={category}
-                              className="absolute bottom-2 left-2"
-                            />
-                          )}
-                        </span>
-                        <span className="flex min-h-11 items-center justify-between px-3 text-[14px] font-bold">
-                          {CATEGORY_PLURALS[category]}
-                          <span aria-hidden="true" className="text-muted-dark">
-                            ›
-                          </span>
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
+      <div className="bg-bg-light text-text-dark">
+        <Container className="flex flex-col gap-10 py-10 sm:py-12">
+          {robots.length === 0 && (
+            <EmptyState
+              tone="light"
+              message="No robots are published yet. The first real, buildable robots are on their way."
+            />
           )}
 
-          <div className="flex flex-col gap-x-10 gap-y-5 rounded-panel bg-band px-6 py-6 lg:flex-row lg:items-center">
-            <h2 className="text-[22px] font-extrabold">How it works</h2>
-            <ol className="grid flex-1 grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-x-8 gap-y-4">
-              {steps.map((step) => (
-                <li
-                  key={step.title}
-                  className="flex flex-[1_1_170px] items-center gap-3"
-                >
-                  <span className="inline-flex size-11 flex-none items-center justify-center rounded-full bg-white text-accent">
-                    <Icon d={step.icon} />
-                  </span>
-                  <span>
-                    <span className="block font-bold">{step.title}</span>
-                    <span className="block text-[13px] text-muted-dark">
-                      {step.text}
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </Container>
-      </section>
+          {rows.map((row, i) => (
+            <RobotRow
+              key={row.id}
+              row={row}
+              rateDate={rateDate}
+              eager={i === 0 ? 4 : 0}
+            />
+          ))}
 
-      <section aria-labelledby="import-title" className="bg-bg text-text">
+          {collections.length > 0 && (
+            <section
+              aria-labelledby="collections-title"
+              className="rounded-panel border border-border-light bg-card-light p-5 sm:p-6"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                <h2
+                  id="collections-title"
+                  className="text-[21px] font-extrabold sm:text-[23px]"
+                >
+                  Collections
+                </h2>
+                <Link
+                  href="/collections"
+                  className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-link-light underline-offset-4 hover:underline"
+                >
+                  All collections
+                  <Icon name="arrowRight" className="size-4" />
+                </Link>
+              </div>
+              <ScopeLinks
+                links={collections}
+                label="Collections"
+                className="mt-2"
+              />
+            </section>
+          )}
+
+          {types.map((row) => (
+            <RobotRow key={row.id} row={row} rateDate={rateDate} />
+          ))}
+        </Container>
+      </div>
+
+      <section
+        aria-labelledby="import-title"
+        className="relative isolate overflow-hidden bg-bg text-text"
+      >
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 blueprint [mask-image:linear-gradient(to_left,black,transparent_70%)] opacity-60"
+        />
         <Container className="flex flex-wrap items-center justify-between gap-x-12 gap-y-5 py-11">
           <div className="min-w-0 flex-[1_1_480px]">
             <h2 id="import-title" className="text-[30px] font-extrabold">
@@ -365,8 +238,9 @@ export default async function HomePage() {
           </div>
           <Link
             href="/import"
-            className="inline-flex min-h-[52px] items-center gap-2.5 rounded-button bg-accent px-6 text-[16px] font-bold text-white hover:brightness-110"
+            className="inline-flex min-h-[52px] items-center gap-2.5 rounded-button bg-accent px-6 text-[16px] font-bold text-white hover:glow-accent hover:brightness-110"
           >
+            <Icon name="github" />
             Import from GitHub
           </Link>
         </Container>

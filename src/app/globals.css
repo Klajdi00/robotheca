@@ -65,7 +65,6 @@
 @theme inline {
   --font-sans: var(--font-jakarta), "Helvetica Neue", Helvetica, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
-  --font-hand: var(--font-caveat), cursive;
 }
 
 @layer base {

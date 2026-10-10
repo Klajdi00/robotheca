@@ -15,15 +15,14 @@ const jakarta = Plus_Jakarta_Sans({
   display: "optional",
 });
 
-// Only for commit hashes and file names: not worth a preload.
+// Commit hashes, file names and the spec sheets of robot cards (the
+// 2026-10-11 refresh): on most pages, so preloaded like the main font.
 const plexMono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
   subsets: ["latin"],
   display: "optional",
-  preload: false,
   weight: ["400"],
 });
-// Caveat (the handwritten note) is loaded by the home page only.
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

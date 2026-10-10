@@ -7,17 +7,29 @@ export function ScopeLinks({
   links,
   label,
   tone = "light",
+  scroll = false,
   className,
 }: {
   links: ScopeLink[];
   label: string;
   tone?: "light" | "dark";
+  /** Phones: one line that scrolls sideways instead of several lines. */
+  scroll?: boolean;
   className?: string;
 }) {
   if (links.length === 0) return null;
   const dark = tone === "dark";
   return (
-    <ul aria-label={label} className={cx("flex flex-wrap gap-2", className)}>
+    <ul
+      aria-label={label}
+      className={cx(
+        "flex gap-2",
+        scroll
+          ? "-mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 sm:pb-0 max-sm:[&>li]:flex-none"
+          : "flex-wrap",
+        className,
+      )}
+    >
       {links.map((link) => (
         <li key={link.href}>
           <Link
