@@ -36,6 +36,7 @@ export default async function ManagePage({
       category: true,
       difficulty: true,
       relatedRepos: true,
+      origin: true,
       suggestedById: true,
       sourceRepo: true,
       ownerId: true,

@@ -25,6 +25,8 @@ export interface AdminCard {
   difficulty: string;
   /** One per line: "https://github.com/owner/repo | note". */
   related: string;
+  /** ISO 3166-1 alpha-2 code of the origin; empty: unknown. */
+  origin?: string;
 }
 
 export interface RelatedRepo {
@@ -71,7 +73,13 @@ export async function editRobothecaRobot(
   if (!actor.admin) return { ok: false, error: "not_allowed" };
   const robot = await db.robot.findUnique({
     where: { slug },
-    select: { id: true, robotYaml: true, suggestedById: true, ownerId: true },
+    select: {
+      id: true,
+      robotYaml: true,
+      suggestedById: true,
+      ownerId: true,
+      origin: true,
+    },
   });
   if (!robot) return { ok: false, error: "not_found" };
   if (!adminEditable(robot)) return { ok: false, error: "not_allowed" };
@@ -86,6 +94,9 @@ export async function editRobothecaRobot(
   if (!DIFFICULTIES.includes(card.difficulty as RobotYaml["difficulty"]))
     errors.difficulty = "Choose a level.";
   const related = parseRelated(card.related);
+  const origin = (card.origin ?? "").trim().toUpperCase();
+  if (origin && !/^[A-Z]{2}$/.test(origin))
+    errors.origin = "A two-letter country code, e.g. CN, or empty.";
   if (typeof related === "string") errors.related = related;
   const parsed = parseRobotYaml(robot.robotYaml);
   if (!parsed.ok) errors.name = "The robot's robot.yaml can't be read.";
@@ -119,6 +130,12 @@ export async function editRobothecaRobot(
         (related as RelatedRepo[]).length > 0
           ? (related as unknown as Prisma.InputJsonValue)
           : Prisma.DbNull,
+      // The origin changes only when the editor changes it.
+      ...(card.origin !== undefined &&
+        (origin || null) !== robot.origin && {
+          origin: origin || null,
+          originSource: origin ? "Set by an admin" : null,
+        }),
     },
   });
   return { ok: true };

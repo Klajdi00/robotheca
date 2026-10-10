@@ -19,6 +19,7 @@ export function AdminEditForm({
     category: string;
     difficulty: string;
     relatedRepos: RelatedRepo[];
+    origin: string | null;
   };
 }) {
   return (
@@ -88,6 +89,23 @@ export function AdminEditForm({
               </option>
             ))}
           </select>
+        </label>
+        <label className="flex flex-col gap-1 text-[14px] font-semibold">
+          Origin
+          <input
+            name="origin"
+            defaultValue={robot.origin ?? ""}
+            maxLength={2}
+            pattern="[A-Za-z]{2}"
+            placeholder="e.g. CN"
+            aria-describedby="origin-help"
+            className={`${field} uppercase`}
+          />
+          <span id="origin-help" className="font-normal text-muted">
+            Where the project was published: its platform or its
+            organisation&apos;s country (two letters). Never guessed for a
+            person; leave empty if unknown.
+          </span>
         </label>
         <label className="flex flex-col gap-1 text-[14px] font-semibold sm:col-span-2">
           Other repositories of this robot

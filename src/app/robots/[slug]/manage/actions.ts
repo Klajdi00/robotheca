@@ -59,6 +59,7 @@ export async function adminEditAction(slug: string, form: FormData) {
       category: text("category", 40),
       difficulty: text("difficulty", 40),
       related: text("related", 2000),
+      origin: text("origin", 10),
     },
   );
   if (result.ok) {

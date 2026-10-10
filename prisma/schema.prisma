@@ -334,6 +334,13 @@ model Robot {
   /// Other repositories of this robot, added by an admin (a variant, the
   /// main repository of a CAD-only one…): [{ url, note }]. Database only.
   relatedRepos          Json?
+  /// Where the project was published (the owner, 2026-10-11): the region of
+  /// its platform or of the organisation that publishes it, as an ISO
+  /// 3166-1 alpha-2 code; never guessed for individuals; null if unknown.
+  origin                String?
+  /// How the origin is known, e.g. "GitHub organisation location: Shanghai,
+  /// China" or "Set by an admin".
+  originSource          String?
   model                 RobotModel?
   bomItems              BomItem[]
   buildSteps            BuildStep[]
