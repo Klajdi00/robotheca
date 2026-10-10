@@ -5,7 +5,7 @@ import {
   parseExploreQuery,
 } from "@/lib/robots/explore";
 
-// Explore on phones (2026-10-07): 24 robots at a time with "Show more",
+// Explore: numbered pages of 24 robots (2026-10-11; "Show more" before),
 // and the filters in use as chips that each remove one.
 
 describe("Explore pages", () => {

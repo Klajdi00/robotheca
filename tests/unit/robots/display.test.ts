@@ -169,6 +169,7 @@ const robot = (
   englishGuide: true,
   buildability: null,
   unfinished: false,
+  origin: null,
   ...extra,
 });
 
@@ -187,11 +188,19 @@ describe("explore", () => {
       hasUrdf: true,
     }),
   ];
+  // By name unless a test sorts otherwise.
   const names = (params: Record<string, string | string[]>) =>
-    exploreRobots(robots, parseExploreQuery(params)).map((r) => r.name);
+    exploreRobots(robots, parseExploreQuery({ sort: "name", ...params })).map(
+      (r) => r.name,
+    );
 
-  it("sorts by name by default", () => {
-    expect(names({})).toEqual(["Koriobots", "LeKiwi", "reBot", "SO-101"]);
+  it("sorts by name on demand", () => {
+    expect(names({ sort: "name" })).toEqual([
+      "Koriobots",
+      "LeKiwi",
+      "reBot",
+      "SO-101",
+    ]);
   });
 
   it("filters finished robots, English guides and open-source licenses", () => {
@@ -208,7 +217,9 @@ describe("explore", () => {
       robot("Dog", { englishGuide: null, openSource: false }),
     ];
     const names = (params: Record<string, string>) =>
-      exploreRobots(survey, parseExploreQuery(params)).map((r) => r.name);
+      exploreRobots(survey, parseExploreQuery({ sort: "name", ...params })).map(
+        (r) => r.name,
+      );
     expect(names({ finished: "1" })).toEqual([
       "Dog",
       "Koriobots",
@@ -292,7 +303,11 @@ describe("explore", () => {
       max: "-5",
       sort: "random",
     });
-    expect(query).toMatchObject({ categories: [], maxEur: null, sort: "name" });
+    expect(query).toMatchObject({
+      categories: [],
+      maxEur: null,
+      sort: "buildability",
+    });
   });
 });
 

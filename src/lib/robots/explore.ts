@@ -4,7 +4,9 @@ import {
   type RobotCategory,
   type RobotDifficulty,
 } from "@/lib/robot-yaml";
+import { scoreLabel } from "@/lib/score/buildability";
 import type { DisplayedCost } from "./cost";
+import { originName } from "./origin";
 
 // Explore: filters come from the URL (a plain GET form, works without JS).
 
@@ -34,21 +36,41 @@ export interface RobotSummary {
   buildability: number | null;
   /** An idea or a project in progress: never "Ready to build". */
   unfinished: boolean;
+  /** Where the project was published (ISO 3166-1 alpha-2); null: unknown. */
+  origin: string | null;
 }
 
+/** The first sort is the default (the owner, 2026-10-11). */
 export const SORTS = {
-  name: "Name",
+  buildability: "Most buildable",
   newest: "Newest",
+  name: "Name",
   "cost-asc": "Cost: low to high",
   "cost-desc": "Cost: high to low",
-  buildability: "Most buildable",
 } as const;
 export type Sort = keyof typeof SORTS;
+export const DEFAULT_SORT: Sort = "buildability";
+
+/** Buildability filter: the labels of docs/ARCHITECTURE.md, not raw scores. */
+export const BUILD_BANDS = {
+  ready: "Ready to build",
+  effort: "Buildable with some effort",
+} as const;
+export type BuildBand = keyof typeof BUILD_BANDS;
+
+export const VIEWS = { grid: "Grid", list: "List" } as const;
+export type View = keyof typeof VIEWS;
 
 export interface ExploreQuery {
   q: string;
   categories: RobotCategory[];
   levels: RobotDifficulty[];
+  build: BuildBand[];
+  /** Editorial labels (LABEL_NAMES), e.g. "competition". */
+  labels: string[];
+  /** Origins, as ISO 3166-1 alpha-2 codes. */
+  origins: string[];
+  photo: boolean;
   printable: boolean;
   commercial: boolean;
   urdf: boolean;
@@ -63,11 +85,12 @@ export interface ExploreQuery {
   /** With a budget: also show robots without a known cost, at the end. */
   includeUnpriced: boolean;
   sort: Sort;
-  /** How many pages of PAGE_SIZE robots are shown ("Show more"). */
+  view: View;
+  /** The page shown, PAGE_SIZE robots each. */
   page: number;
 }
 
-/** Robots shown at a time; "Show more" adds as many. */
+/** Robots per page (decision 1, 2026-10-11: numbered pages). */
 export const PAGE_SIZE = 24;
 const MAX_PAGES = 100;
 
@@ -78,17 +101,35 @@ const list = (value: string | string[] | undefined) =>
 
 const first = (value: string | string[] | undefined) => list(value)[0] ?? "";
 
+const unique = <T>(values: T[]) => [...new Set(values)];
+
+const oneOf =
+  <T extends string>(allowed: readonly string[]) =>
+  (value: string): value is T =>
+    allowed.includes(value);
+
 export function parseExploreQuery(params: Params): ExploreQuery {
   const max = Number(first(params.max));
   const sort = first(params.sort);
+  const view = first(params.view);
   return {
     q: first(params.q).trim().slice(0, 100),
-    categories: list(params.category).filter((c): c is RobotCategory =>
-      (CATEGORIES as readonly string[]).includes(c),
+    categories: unique(
+      list(params.category).filter(oneOf<RobotCategory>(CATEGORIES)),
     ),
-    levels: list(params.level).filter((l): l is RobotDifficulty =>
-      (DIFFICULTIES as readonly string[]).includes(l),
+    levels: unique(
+      list(params.level).filter(oneOf<RobotDifficulty>(DIFFICULTIES)),
     ),
+    build: unique(
+      list(params.build).filter(oneOf<BuildBand>(Object.keys(BUILD_BANDS))),
+    ),
+    labels: unique(list(params.label).filter(oneOf(Object.keys(LABEL_NAMES)))),
+    origins: unique(
+      list(params.origin)
+        .map((o) => o.trim().toUpperCase())
+        .filter((o) => /^[A-Z]{2}$/.test(o)),
+    ),
+    photo: first(params.photo) === "1",
     printable: first(params.printable) === "1",
     commercial: first(params.commercial) === "1",
     urdf: first(params.urdf) === "1",
@@ -98,7 +139,8 @@ export function parseExploreQuery(params: Params): ExploreQuery {
     maxEur:
       first(params.max) !== "" && Number.isFinite(max) && max > 0 ? max : null,
     includeUnpriced: first(params.unpriced) === "1",
-    sort: sort in SORTS ? (sort as Sort) : "name",
+    sort: sort in SORTS ? (sort as Sort) : DEFAULT_SORT,
+    view: view in VIEWS ? (view as View) : "grid",
     page: Math.min(
       MAX_PAGES,
       Math.max(1, Math.floor(Number(first(params.page))) || 1),
@@ -106,12 +148,16 @@ export function parseExploreQuery(params: Params): ExploreQuery {
   };
 }
 
-/** The Explore address of a query (defaults left out, as the form sends them). */
-export function exploreHref(query: ExploreQuery): string {
+/** The filters of a query as URL parameters, in the form's order. */
+export function filterParams(query: ExploreQuery): URLSearchParams {
   const p = new URLSearchParams();
   if (query.q) p.set("q", query.q);
   for (const c of query.categories) p.append("category", c);
   for (const l of query.levels) p.append("level", l);
+  for (const b of query.build) p.append("build", b);
+  for (const l of query.labels) p.append("label", l);
+  for (const o of query.origins) p.append("origin", o);
+  if (query.photo) p.set("photo", "1");
   if (query.printable) p.set("printable", "1");
   if (query.urdf) p.set("urdf", "1");
   if (query.commercial) p.set("commercial", "1");
@@ -122,10 +168,42 @@ export function exploreHref(query: ExploreQuery): string {
     p.set("max", String(query.maxEur));
     if (query.includeUnpriced) p.set("unpriced", "1");
   }
-  if (query.sort !== "name") p.set("sort", query.sort);
+  return p;
+}
+
+/** Sort, view and page as URL parameters (defaults left out). */
+export function displayParams(query: ExploreQuery): URLSearchParams {
+  const p = new URLSearchParams();
+  if (query.sort !== DEFAULT_SORT) p.set("sort", query.sort);
+  if (query.view !== "grid") p.set("view", query.view);
   if (query.page > 1) p.set("page", String(query.page));
-  const search = p.toString();
-  return search ? `/explore?${search}` : "/explore";
+  return p;
+}
+
+/** Two queries with the same filters, in any order. */
+export function filterKey(query: ExploreQuery): string {
+  return [...filterParams(query)]
+    .map(([k, v]) => `${k}=${v}`)
+    .sort()
+    .join("&");
+}
+
+const withSearch = (path: string, ...parts: URLSearchParams[]) => {
+  const search = parts
+    .map((p) => p.toString())
+    .filter(Boolean)
+    .join("&");
+  return search ? `${path}?${search}` : path;
+};
+
+/** The Explore address of a query (defaults left out, as the form sends them). */
+export function exploreHref(query: ExploreQuery): string {
+  return withSearch("/explore", filterParams(query), displayParams(query));
+}
+
+/** An address for the same robots, shown another way (sort, view, page). */
+export function hrefOn(path: string, query: ExploreQuery): string {
+  return withSearch(path, displayParams(query));
 }
 
 export interface ActiveFilter {
@@ -135,11 +213,14 @@ export interface ActiveFilter {
 }
 
 /** The filters in use, each with the address that removes it. */
-export function activeFilters(query: ExploreQuery): ActiveFilter[] {
+export function activeFilters(
+  query: ExploreQuery,
+  href: (query: ExploreQuery) => string = exploreHref,
+): ActiveFilter[] {
   const base = { ...query, page: 1 };
   const out: ActiveFilter[] = [];
   const add = (label: string, without: Partial<ExploreQuery>) =>
-    out.push({ label, href: exploreHref({ ...base, ...without }) });
+    out.push({ label, href: href({ ...base, ...without }) });
   if (query.q) add(`“${query.q}”`, { q: "" });
   for (const c of query.categories) {
     add(CATEGORY_LABELS[c], {
@@ -149,12 +230,24 @@ export function activeFilters(query: ExploreQuery): ActiveFilter[] {
   for (const l of query.levels) {
     add(LEVEL_LABELS[l], { levels: query.levels.filter((x) => x !== l) });
   }
+  for (const b of query.build) {
+    add(BUILD_BANDS[b], { build: query.build.filter((x) => x !== b) });
+  }
+  for (const l of query.labels) {
+    add(LABEL_NAMES[l], { labels: query.labels.filter((x) => x !== l) });
+  }
+  for (const o of query.origins) {
+    add(`From ${originName(o)}`, {
+      origins: query.origins.filter((x) => x !== o),
+    });
+  }
   if (query.maxEur !== null) {
     add(
       `Up to €${query.maxEur}${query.includeUnpriced ? ", and without a price" : ""}`,
       { maxEur: null, includeUnpriced: false },
     );
   }
+  if (query.photo) add("Has a photo", { photo: false });
   if (query.printable) add("3D printable", { printable: false });
   if (query.urdf) add("Has a 3D model", { urdf: false });
   if (query.commercial) add("Commercial use allowed", { commercial: false });
@@ -165,22 +258,43 @@ export function activeFilters(query: ExploreQuery): ActiveFilter[] {
 }
 
 export function isFiltered(query: ExploreQuery): boolean {
-  return (
-    query.q !== "" ||
-    query.categories.length > 0 ||
-    query.levels.length > 0 ||
-    query.printable ||
-    query.commercial ||
-    query.urdf ||
-    query.finished ||
-    query.english ||
-    query.open ||
-    query.maxEur !== null
-  );
+  return filterKey(query) !== "";
 }
 
-const byName = (a: RobotSummary, b: RobotSummary) =>
+/** "Ready to build": 80 or more, licensed and finished (scoreLabel). */
+export function isReadyToBuild(robot: RobotSummary): boolean {
+  return buildBand(robot) === "ready";
+}
+
+export function buildLabel(robot: RobotSummary): string | null {
+  return robot.buildability === null
+    ? null
+    : scoreLabel(robot.buildability, {
+        noLicense: robot.noLicense,
+        unfinished: robot.unfinished,
+      });
+}
+
+export function buildBand(robot: RobotSummary): BuildBand | null {
+  const label = buildLabel(robot);
+  return label === BUILD_BANDS.ready
+    ? "ready"
+    : label === BUILD_BANDS.effort
+      ? "effort"
+      : null;
+}
+
+export const byName = (a: RobotSummary, b: RobotSummary) =>
   a.name.localeCompare(b.name, "en");
+
+/**
+ * The default order (the owner, 2026-10-11): "Ready to build" first, then
+ * the buildability score, best first (not measured yet: last), then name.
+ */
+export const byBuildability = (a: RobotSummary, b: RobotSummary) =>
+  Number(isReadyToBuild(b)) - Number(isReadyToBuild(a)) ||
+  (b.buildability ?? -1) - (a.buildability ?? -1) ||
+  byName(a, b);
 
 /** Robots without a known cost always come last when sorting by cost. */
 function byCost(direction: 1 | -1) {
@@ -192,55 +306,53 @@ function byCost(direction: 1 | -1) {
   };
 }
 
+const COMPARE: Record<Sort, (a: RobotSummary, b: RobotSummary) => number> = {
+  buildability: byBuildability,
+  newest: (a, b) =>
+    b.createdAt.getTime() - a.createdAt.getTime() || byName(a, b),
+  name: byName,
+  "cost-asc": byCost(1),
+  "cost-desc": byCost(-1),
+};
+
+/** Whether a robot passes the filters of a query (sorting aside). */
+export function matches(robot: RobotSummary, query: ExploreQuery): boolean {
+  const q = query.q.toLowerCase();
+  const r = robot;
+  const band = buildBand(r);
+  return (
+    (!q ||
+      r.name.toLowerCase().includes(q) ||
+      r.summary.toLowerCase().includes(q)) &&
+    (query.categories.length === 0 || query.categories.includes(r.category)) &&
+    (query.levels.length === 0 || query.levels.includes(r.difficulty)) &&
+    (query.build.length === 0 ||
+      (band !== null && query.build.includes(band))) &&
+    (query.labels.length === 0 ||
+      query.labels.some((l) => r.labels.includes(l))) &&
+    (query.origins.length === 0 ||
+      (r.origin !== null && query.origins.includes(r.origin))) &&
+    (!query.photo || r.image !== null) &&
+    (!query.printable || r.tools.some((t) => /3d printer/i.test(t))) &&
+    (!query.commercial || r.commercialUse === "YES") &&
+    (!query.urdf || r.hasUrdf) &&
+    (!query.finished || !r.labels.includes("work_in_progress")) &&
+    (!query.english || r.englishGuide === true) &&
+    (!query.open || r.openSource) &&
+    // A budget hides robots whose cost is unknown or has no ECB rate,
+    // unless they are asked for (they then come last).
+    (query.maxEur === null ||
+      (r.costEur !== null ? r.costEur <= query.maxEur : query.includeUnpriced))
+  );
+}
+
 export function exploreRobots(
   robots: RobotSummary[],
   query: ExploreQuery,
 ): RobotSummary[] {
-  const q = query.q.toLowerCase();
-  const matches = robots.filter(
-    (r) =>
-      (!q ||
-        r.name.toLowerCase().includes(q) ||
-        r.summary.toLowerCase().includes(q)) &&
-      (query.categories.length === 0 ||
-        query.categories.includes(r.category)) &&
-      (query.levels.length === 0 || query.levels.includes(r.difficulty)) &&
-      (!query.printable || r.tools.some((t) => /3d printer/i.test(t))) &&
-      (!query.commercial || r.commercialUse === "YES") &&
-      (!query.urdf || r.hasUrdf) &&
-      (!query.finished || !r.labels.includes("work_in_progress")) &&
-      (!query.english || r.englishGuide === true) &&
-      (!query.open || r.openSource) &&
-      // A budget hides robots whose cost is unknown or has no ECB rate,
-      // unless they are asked for (they then come last).
-      (query.maxEur === null ||
-        (r.costEur !== null
-          ? r.costEur <= query.maxEur
-          : query.includeUnpriced)),
-  );
-  const sorted = [...matches];
-  switch (query.sort) {
-    case "newest":
-      sorted.sort(
-        (a, b) => b.createdAt.getTime() - a.createdAt.getTime() || byName(a, b),
-      );
-      break;
-    case "cost-asc":
-      sorted.sort(byCost(1));
-      break;
-    case "cost-desc":
-      sorted.sort(byCost(-1));
-      break;
-    case "buildability":
-      // Robots not measured yet come last.
-      sorted.sort(
-        (a, b) =>
-          (b.buildability ?? -1) - (a.buildability ?? -1) || byName(a, b),
-      );
-      break;
-    default:
-      sorted.sort(byName);
-  }
+  const sorted = robots
+    .filter((r) => matches(r, query))
+    .sort(COMPARE[query.sort]);
   if (query.maxEur !== null && query.includeUnpriced) {
     // Robots without a price after those within the budget.
     return [
@@ -249,6 +361,51 @@ export function exploreRobots(
     ];
   }
   return sorted;
+}
+
+export interface Page<T> {
+  items: T[];
+  /** The page asked for; it can be past the last one (an old link). */
+  page: number;
+  /** At least 1, even without results. */
+  pages: number;
+  total: number;
+  /** Positions of the first and last item shown, from 1 (0 if none). */
+  from: number;
+  to: number;
+}
+
+/** One page of results (not every page so far: no endless scroll). */
+export function paginate<T>(items: T[], page: number): Page<T> {
+  const start = (page - 1) * PAGE_SIZE;
+  const shown = items.slice(start, start + PAGE_SIZE);
+  return {
+    items: shown,
+    page,
+    pages: Math.max(1, Math.ceil(items.length / PAGE_SIZE)),
+    total: items.length,
+    from: shown.length > 0 ? start + 1 : 0,
+    to: start + shown.length,
+  };
+}
+
+/**
+ * The page numbers a pager shows: the first, the last, and the current
+ * one with its neighbours; "gap" for numbers left out (one missing number
+ * is shown instead of a gap).
+ */
+export function pageWindow(page: number, pages: number): Array<number | "gap"> {
+  const shown = [1, page - 1, page, page + 1, pages]
+    .filter((n) => n >= 1 && n <= pages)
+    .sort((a, b) => a - b);
+  const out: Array<number | "gap"> = [];
+  for (const n of unique(shown)) {
+    const last = out.at(-1);
+    if (typeof last === "number" && n - last === 2) out.push(n - 1);
+    else if (typeof last === "number" && n - last > 2) out.push("gap");
+    out.push(n);
+  }
+  return out;
 }
 
 export const CATEGORY_LABELS: Record<RobotCategory, string> = {
@@ -264,7 +421,7 @@ export const CATEGORY_LABELS: Record<RobotCategory, string> = {
 
 export const CATEGORY_PLURALS: Record<RobotCategory, string> = {
   arm: "Robot arms",
-  rover: "Wheeled",
+  rover: "Wheeled robots",
   humanoid: "Humanoids",
   quadruped: "Quadrupeds",
   drone: "Drones",
@@ -272,6 +429,23 @@ export const CATEGORY_PLURALS: Record<RobotCategory, string> = {
   home: "Home robots",
   other: "Other robots",
 };
+
+/** Category pages: /explore/<slug> (decision 4, 2026-10-11). */
+export const CATEGORY_SLUGS: Record<RobotCategory, string> = {
+  arm: "robot-arms",
+  rover: "wheeled",
+  humanoid: "humanoids",
+  quadruped: "quadrupeds",
+  drone: "drones",
+  self_driving_scale: "self-driving",
+  home: "home",
+  other: "other",
+};
+
+export function categoryFromSlug(slug: string): RobotCategory | null {
+  const found = CATEGORIES.find((c) => CATEGORY_SLUGS[c] === slug);
+  return found ?? null;
+}
 
 export const LEVEL_LABELS: Record<RobotDifficulty, string> = {
   beginner: "Beginner",
@@ -284,3 +458,6 @@ export const LABEL_NAMES: Record<string, string> = {
   competition: "Competition robot",
   module: "Part or module",
 };
+
+/** The query of a page without filters: every default. */
+export const NO_FILTERS: ExploreQuery = parseExploreQuery({});

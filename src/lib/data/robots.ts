@@ -79,6 +79,7 @@ export async function getRobotSummaries(): Promise<{
   const robots = rows.map((r): RobotSummary => {
     const cost = displayedCost(readmeCost(r), r.bomItems);
     const photo = photoOf(r);
+    const facts = labelFacts(r);
     return {
       slug: r.slug,
       name: r.name,
@@ -93,16 +94,15 @@ export async function getRobotSummaries(): Promise<{
       image: photo && { src: photo.src, alt: photo.alt },
       createdAt: r.createdAt,
       labels: r.labels,
-      noLicense: [r.hardwareLicense, r.softwareLicense].some(
-        (l) => l.toUpperCase() === "NONE",
-      ),
+      noLicense: facts.noLicense,
       openSource: [
         classifyLicense(r.hardwareLicense),
         classifyLicense(r.softwareLicense),
       ].every((c) => c.reason === "allowed"),
       englishGuide: englishGuide(r),
       buildability: currentScore(r)?.total ?? null,
-      unfinished: labelFacts(r).unfinished,
+      unfinished: facts.unfinished,
+      origin: r.origin,
     };
   });
   return { robots, rates };
