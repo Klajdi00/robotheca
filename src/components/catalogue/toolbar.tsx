@@ -54,22 +54,24 @@ export function CatalogueToolbar({
         </button>
       </div>
 
-      <button
-        type="button"
-        popoverTarget={FILTERS_PANEL}
-        className="inline-flex h-11 items-center gap-2 rounded-button border border-border-light bg-white px-3.5 text-[15px] font-bold lg:hidden"
-      >
-        <Icon name="filters" className="size-[18px]" />
-        Filters
-        {activeCount > 0 && (
-          <span className="rounded-chip bg-accent px-2 font-mono text-[13px] text-white">
-            {activeCount}
-            <span className="sr-only"> on</span>
-          </span>
-        )}
-      </button>
+      {/* Phones: Filters, sort and view on one line; the sort menu gives
+          way (its label is cut short) so that the line never wraps. */}
+      <div className="flex w-full min-w-0 items-center gap-2 sm:gap-3 xl:w-auto">
+        <button
+          type="button"
+          popoverTarget={FILTERS_PANEL}
+          className="inline-flex h-11 flex-none items-center gap-2 rounded-button border border-border-light bg-white px-3 text-[15px] font-bold lg:hidden"
+        >
+          <Icon name="filters" className="size-[18px]" />
+          Filters
+          {activeCount > 0 && (
+            <span className="rounded-chip bg-accent px-2 font-mono text-[13px] text-white">
+              {activeCount}
+              <span className="sr-only"> on</span>
+            </span>
+          )}
+        </button>
 
-      <div className="ml-auto flex items-center gap-2 sm:gap-3">
         <SortMenu query={query} />
         <ViewSwitch query={query} />
       </div>
@@ -79,14 +81,14 @@ export function CatalogueToolbar({
 
 function SortMenu({ query }: { query: ExploreQuery }) {
   return (
-    <details className="group relative">
+    <details className="group relative min-w-0 flex-1 lg:ml-auto lg:flex-none">
       <summary className="flex h-11 cursor-pointer list-none items-center gap-2 rounded-button border border-border-light bg-white px-3 text-[14px] font-semibold select-none hover:border-accent [&::-webkit-details-marker]:hidden">
-        <Icon name="sort" className="size-4 text-muted-dark" />
+        <Icon name="sort" className="size-4 text-muted-dark max-sm:hidden" />
         <span className="max-sm:sr-only">Sort:</span>
-        {SORTS[query.sort]}
+        <span className="min-w-0 flex-1 truncate">{SORTS[query.sort]}</span>
         <Icon
           name="chevronDown"
-          className="size-4 text-muted-dark group-open:rotate-180 motion-safe:transition-transform"
+          className="size-4 text-muted-dark group-open:rotate-180 motion-safe:transition-transform max-sm:hidden"
         />
       </summary>
       <ul className="absolute right-0 z-20 mt-1.5 w-60 rounded-card border border-border-light bg-white p-1.5 shadow-xl">
@@ -117,7 +119,7 @@ function ViewSwitch({ query }: { query: ExploreQuery }) {
     <div
       role="group"
       aria-label="View"
-      className="inline-flex overflow-hidden rounded-button border border-border-light bg-white"
+      className="inline-flex flex-none overflow-hidden rounded-button border border-border-light bg-white"
     >
       {(Object.keys(VIEWS) as View[]).map((view) => (
         <Link
@@ -125,7 +127,7 @@ function ViewSwitch({ query }: { query: ExploreQuery }) {
           href={catalogueHref({ ...query, view })}
           rel="nofollow"
           aria-current={view === query.view ? "true" : undefined}
-          className="inline-flex h-11 items-center gap-1.5 px-3 text-[14px] font-semibold hover:bg-bg-light aria-[current]:bg-selected aria-[current]:text-white"
+          className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 px-2.5 text-[14px] font-semibold hover:bg-bg-light aria-[current]:bg-selected aria-[current]:text-white sm:px-3"
         >
           <Icon name={view} className="size-[18px]" />
           <span className="max-sm:sr-only">{VIEWS[view]}</span>

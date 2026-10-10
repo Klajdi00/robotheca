@@ -49,6 +49,7 @@ export function Catalogue({
   crumbs = [],
   narrow = [],
   more = [],
+  emptyMessage,
 }: {
   /** Every public robot (for the counts). */
   robots: RobotSummary[];
@@ -62,6 +63,9 @@ export function Catalogue({
   narrow?: ScopeLink[];
   /** Other categories and collections, at the bottom. */
   more?: ScopeLink[];
+  /** A category or collection without robots yet (instead of "No robot
+   * matches these filters"). */
+  emptyMessage?: string;
 }) {
   const results = exploreRobots(robots, query);
   const page = paginate(results, query.page);
@@ -84,6 +88,7 @@ export function Catalogue({
           links={narrow}
           label="Narrow down"
           tone="dark"
+          scroll
           className="mt-2"
         />
       </PageHead>
@@ -180,7 +185,7 @@ export function Catalogue({
                   {robots.length === 0
                     ? "No robots are published yet."
                     : page.total === 0
-                      ? "No robot matches these filters."
+                      ? (emptyMessage ?? "No robot matches these filters.")
                       : `There is no page ${page.page}: these robots fit on ${page.pages} ${page.pages === 1 ? "page" : "pages"}.`}
                 </p>
                 {page.total > 0 ? (
@@ -196,7 +201,7 @@ export function Catalogue({
                       href="/explore"
                       className="inline-flex min-h-11 items-center font-semibold text-link-light underline underline-offset-4"
                     >
-                      Clear filters
+                      {emptyMessage ? "See every robot" : "Clear filters"}
                     </Link>
                   )
                 )}

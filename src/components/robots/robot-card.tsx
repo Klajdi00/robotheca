@@ -3,7 +3,7 @@ import { cx } from "@/lib/cx";
 import type { RobotSummary } from "@/lib/robots/explore";
 import { buildLabel, LABEL_NAMES, LEVEL_LABELS } from "@/lib/robots/explore";
 import { CategoryPill } from "./category-pill";
-import { Price } from "./price";
+import { PriceLines } from "./price";
 import { NoPhoto, RobotImage } from "./robot-photo";
 import { StatusDot, statusTone } from "./status-dot";
 
@@ -41,6 +41,9 @@ export function LabelChips({
     </ul>
   );
 }
+
+const row = "flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1";
+const term = "text-[11px] tracking-wider text-muted-dark uppercase";
 
 export function RobotCard({
   robot,
@@ -89,45 +92,44 @@ export function RobotCard({
           {robot.summary}
         </p>
         <LabelChips labels={robotLabels(robot)} />
-        <dl className="mt-auto grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-3 gap-y-1 border-t border-border-light pt-2 font-mono text-[12px]">
-          <dt className="text-[11px] tracking-wider text-muted-dark uppercase">
-            Level
-          </dt>{" "}
-          <dd className="text-right">{LEVEL_LABELS[robot.difficulty]}</dd>
+        {/* One row per fact, each as wide as the card needs it. */}
+        <dl className="mt-auto flex flex-col gap-1 border-t border-border-light pt-2 font-mono text-[12px]">
+          <div className={row}>
+            <dt className={term}>Level</dt>{" "}
+            <dd className="min-w-0 text-right">
+              {LEVEL_LABELS[robot.difficulty]}
+            </dd>
+          </div>
           {robot.buildability !== null && (
-            <>
-              <dt className="text-[11px] tracking-wider text-muted-dark uppercase">
-                Buildability
-              </dt>{" "}
+            <div className={row}>
+              <dt className={term}>Buildability</dt>{" "}
               <dd className="text-right">
                 {robot.buildability}
                 <span className="text-muted-dark">/100</span>
               </dd>
               {label && (
-                <dd className="col-span-2 flex items-center gap-2 font-sans text-[12px] font-semibold">
+                <dd className="flex basis-full items-center gap-2 font-sans text-[12px] font-semibold">
                   <StatusDot tone={statusTone(label)} />
                   {label}
                 </dd>
               )}
-            </>
+            </div>
           )}
-          <dt className="text-[11px] tracking-wider text-muted-dark uppercase">
-            Cost
-          </dt>{" "}
-          <dd className="text-right">
-            {robot.cost ? (
-              <Price
-                amount={robot.cost.amount}
-                currency={robot.cost.currency}
-                eur={robot.costEur}
-                rateDate={rateDate}
-                tone="light"
-                className="justify-end"
-              />
-            ) : (
-              <span className="text-muted-dark">Not stated</span>
-            )}
-          </dd>
+          <div className={row}>
+            <dt className={term}>Cost</dt>{" "}
+            <dd className="min-w-0 text-right">
+              {robot.cost ? (
+                <PriceLines
+                  amount={robot.cost.amount}
+                  currency={robot.cost.currency}
+                  eur={robot.costEur}
+                  rateDate={rateDate}
+                />
+              ) : (
+                <span className="text-muted-dark">Not stated</span>
+              )}
+            </dd>
+          </div>
         </dl>
       </div>
     </article>

@@ -11,6 +11,7 @@ import {
   pageWindow,
   paginate,
   parseExploreQuery,
+  requestHref,
   type RobotSummary,
 } from "@/lib/robots/explore";
 import {
@@ -102,6 +103,18 @@ describe("the address of Explore", () => {
       back[k] = [...(back[k] ?? []), v];
     }
     expect(parseExploreQuery(back)).toEqual(query);
+  });
+
+  it("tells a tidy address from the form's (empty fields, order)", () => {
+    const params = { category: "arm", max: "", q: "parol" };
+    expect(requestHref("/explore", params)).toBe(
+      "/explore?category=arm&max=&q=parol",
+    );
+    const tidy = exploreHref(parseExploreQuery(params));
+    expect(tidy).toBe("/explore?q=parol&category=arm");
+    // The tidy address is stable: no redirect loop.
+    const back = Object.fromEntries(new URLSearchParams(tidy.split("?")[1]));
+    expect(requestHref("/explore", back)).toBe(tidy);
   });
 
   it("view, sort and page are not filters", () => {

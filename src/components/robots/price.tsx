@@ -53,3 +53,27 @@ export function Price({
     </span>
   );
 }
+
+/**
+ * The same, one line under the other, for narrow columns (robot cards and
+ * the list view): the price, then "≈ €X (ECB rate, date)" in small type.
+ */
+export function PriceLines({
+  amount,
+  currency,
+  eur,
+  rateDate,
+  className,
+}: Omit<PriceProps, "tone">) {
+  const approx = currency !== "EUR" && eur !== null && rateDate;
+  return (
+    <span className={cx("flex flex-col items-end", className)}>
+      <span>{formatMoney(amount, currency)}</span>
+      {approx && (
+        <span className="text-[11px] leading-snug font-normal text-muted-dark">
+          ≈ {formatApproxEur(eur)} (ECB rate, {formatRateDate(rateDate)})
+        </span>
+      )}
+    </span>
+  );
+}

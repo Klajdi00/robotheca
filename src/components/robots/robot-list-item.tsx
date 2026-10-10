@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { RobotSummary } from "@/lib/robots/explore";
 import { buildLabel, LEVEL_LABELS } from "@/lib/robots/explore";
 import { CategoryPill } from "./category-pill";
-import { Price } from "./price";
+import { PriceLines } from "./price";
 import { LabelChips, robotLabels } from "./robot-card";
 import { NoPhotoIcon, RobotImage } from "./robot-photo";
 import { StatusDot, statusTone } from "./status-dot";
@@ -64,13 +64,11 @@ export function RobotListItem({
       </div>
       <div className="col-start-3 row-start-1 text-right text-[14px] font-bold sm:col-start-4">
         {robot.cost ? (
-          <Price
+          <PriceLines
             amount={robot.cost.amount}
             currency={robot.cost.currency}
             eur={robot.costEur}
             rateDate={rateDate}
-            tone="light"
-            className="justify-end"
           />
         ) : (
           <span className="text-[13px] font-normal text-muted-dark">

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { permanentRedirect } from "next/navigation";
+import { permanentRedirect, redirect } from "next/navigation";
 import { getRobotSummaries } from "@/lib/data/robots";
 import {
   catalogueHref,
@@ -14,6 +14,7 @@ import {
   exploreRobots,
   filterKey,
   parseExploreQuery,
+  requestHref,
   type ExploreQuery,
 } from "@/lib/robots/explore";
 import { Catalogue, type Crumb } from "./catalogue";
@@ -31,7 +32,9 @@ function scopedQuery(scope: Scope, params: Params): ExploreQuery {
 const plural = (n: number) => `${n} ${n === 1 ? "robot" : "robots"}`;
 
 function intro(scope: Scope, count: number) {
-  return `${scope.description} ${plural(count)} on Robotheca, each with its licenses and its source on GitHub.`;
+  return count === 0
+    ? `${scope.description} None on Robotheca yet.`
+    : `${scope.description} ${plural(count)} on Robotheca, each with its licenses and its source on GitHub.`;
 }
 
 export async function scopeMetadata(
@@ -63,6 +66,9 @@ export async function ScopePage({
   if (filterKey(query) !== filterKey(scopeQuery(scope))) {
     permanentRedirect(catalogueHref(query));
   }
+  // Only sort, view and page, defaults left out.
+  const href = catalogueHref(query);
+  if (href !== requestHref(scope.path, params)) redirect(href);
   const { robots, rates } = await getRobotSummaries();
   const total = exploreRobots(robots, query).length;
   const more = [...typeLinks(robots), ...collectionLinks(robots)].filter(
@@ -79,6 +85,7 @@ export async function ScopePage({
       crumbs={crumbs}
       narrow={narrowLinks(robots, scopeQuery(scope))}
       more={more}
+      emptyMessage="No robot is listed here yet."
     />
   );
 }

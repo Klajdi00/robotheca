@@ -48,6 +48,7 @@ import type { ExecutableFiles } from "@/lib/robots/executables";
 import type { CustomLicenses } from "@/lib/licenses/custom";
 import type { RelatedRepo } from "@/lib/robots/admin-edit";
 import { formatSpecs } from "@/lib/robots/specs";
+import { categoryScope } from "@/lib/robots/collections";
 
 export async function generateMetadata({
   params,
@@ -407,7 +408,7 @@ export default async function RobotPage({
               <li aria-hidden="true">›</li>
               <li>
                 <Link
-                  href={`/explore?category=${robot.category}`}
+                  href={categoryScope(robot.category).path}
                   className="inline-flex min-h-11 items-center text-text-2 hover:text-text"
                 >
                   {CATEGORY_PLURALS[robot.category]}

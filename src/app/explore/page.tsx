@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { permanentRedirect } from "next/navigation";
+import { permanentRedirect, redirect } from "next/navigation";
 import { Catalogue } from "@/components/catalogue/catalogue";
 import { getRobotSummaries } from "@/lib/data/robots";
 import {
@@ -9,7 +9,11 @@ import {
   scopeOf,
   typeLinks,
 } from "@/lib/robots/collections";
-import { exploreRobots, parseExploreQuery } from "@/lib/robots/explore";
+import {
+  exploreRobots,
+  parseExploreQuery,
+  requestHref,
+} from "@/lib/robots/explore";
 
 const DESCRIPTION =
   "Browse open-source robots by type, level, buildability, budget and license. Every robot shows its licenses and its source on GitHub.";
@@ -31,10 +35,14 @@ export async function generateMetadata({
 export default async function ExplorePage({
   searchParams,
 }: PageProps<"/explore">) {
-  const query = parseExploreQuery(await searchParams);
+  const params = await searchParams;
+  const query = parseExploreQuery(params);
   // Filters that are exactly a category or a collection: its own page
   // (one address per page, e.g. /explore?category=arm → /explore/robot-arms).
   if (scopeOf(query)) permanentRedirect(catalogueHref(query));
+  // The form's address, tidied: no empty fields, the usual order.
+  const href = catalogueHref(query);
+  if (href !== requestHref("/explore", params)) redirect(href);
   const { robots, rates } = await getRobotSummaries();
 
   return (

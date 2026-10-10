@@ -201,9 +201,16 @@ export function exploreHref(query: ExploreQuery): string {
   return withSearch("/explore", filterParams(query), displayParams(query));
 }
 
-/** An address for the same robots, shown another way (sort, view, page). */
-export function hrefOn(path: string, query: ExploreQuery): string {
-  return withSearch(path, displayParams(query));
+/**
+ * The address as asked for (to compare with the canonical one: a GET form
+ * also sends empty fields, e.g. "max=", and its own order).
+ */
+export function requestHref(path: string, params: Params): string {
+  const p = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    for (const v of list(value)) p.append(key, v);
+  }
+  return withSearch(path, p);
 }
 
 export interface ActiveFilter {

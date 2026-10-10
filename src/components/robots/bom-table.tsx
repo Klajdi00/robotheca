@@ -135,7 +135,8 @@ export function BomTable({ rows, csvHref, rates }: Props) {
         {visible.length} of {rows.length} parts shown
       </p>
 
-      <div className="-mx-1 overflow-x-auto px-1">
+      {/* relative: hidden link text stays inside the scrolling area. */}
+      <div className="relative -mx-1 overflow-x-auto px-1">
         <table className="w-full min-w-[440px] border-collapse text-[14px]">
           <caption className="sr-only">Parts list</caption>
           <thead>

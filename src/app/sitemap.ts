@@ -1,12 +1,24 @@
 import type { MetadataRoute } from "next";
-import { getRobotSlugs } from "@/lib/data/robots";
+import { getRobotSlugs, getRobotSummaries } from "@/lib/data/robots";
+import { collectionLinks, typeLinks } from "@/lib/robots/collections";
 import { siteUrl } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const robots = await getRobotSlugs();
+  const [robots, { robots: summaries }] = await Promise.all([
+    getRobotSlugs(),
+    getRobotSummaries(),
+  ]);
+  // Category pages and collections with robots (docs/CATALOGUE_REDESIGN.md).
+  const lists = [...typeLinks(summaries), ...collectionLinks(summaries)];
   return [
     { url: siteUrl, changeFrequency: "weekly", priority: 1 },
     { url: `${siteUrl}/explore`, changeFrequency: "daily", priority: 0.9 },
+    ...lists.map((l) => ({
+      url: `${siteUrl}${l.href}`,
+      changeFrequency: "daily" as const,
+      priority: 0.7,
+    })),
+    { url: `${siteUrl}/collections`, changeFrequency: "weekly", priority: 0.6 },
     { url: `${siteUrl}/parts`, changeFrequency: "weekly", priority: 0.6 },
     { url: `${siteUrl}/privacy`, changeFrequency: "yearly", priority: 0.2 },
     ...robots.map((r) => ({

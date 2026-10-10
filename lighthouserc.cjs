@@ -15,6 +15,7 @@ module.exports = {
       url: [
         "http://localhost:3100/",
         "http://localhost:3100/explore",
+        "http://localhost:3100/explore/robot-arms",
         "http://localhost:3100/robots/lekiwi",
         "http://localhost:3100/robots/rebot-devarm-b601-dm",
         "http://localhost:3100/robots/open-duck-mini-v2",
