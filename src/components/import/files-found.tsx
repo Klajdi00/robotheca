@@ -17,6 +17,8 @@ interface Item {
 
 function problemText(p: LicenseProblem): string {
   if (p.code === "no_license_file") return "No license file found.";
+  if (p.code === "no_root_license")
+    return "No license at the root: the license files found only cover their own folders.";
   if (p.code === "unrecognised")
     return `${p.path}: the license text is not one Robotheca recognises.`;
   return `Several ${p.role} licenses (${p.ids.join(", ")}): which one applies is not clear.`;

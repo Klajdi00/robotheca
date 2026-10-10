@@ -162,7 +162,11 @@ export type SuggestionBlocker =
 /** The repository has no license file at all (nothing else unclear). */
 export function hasNoLicense(analysis: Analysis): boolean {
   const { problems } = analysis.licenses;
-  return problems.length === 1 && problems[0].code === "no_license_file";
+  return (
+    problems.length === 1 &&
+    (problems[0].code === "no_license_file" ||
+      problems[0].code === "no_root_license")
+  );
 }
 
 /**

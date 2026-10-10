@@ -39,6 +39,8 @@ export interface FoundLicenses {
 
 export type LicenseProblem =
   | { code: "no_license_file" }
+  /** License files only in sub-folders: they cover their folders, not the robot. */
+  | { code: "no_root_license" }
   | { code: "unrecognised"; path: string }
   | { code: "several"; role: "hardware" | "software"; ids: string[] };
 
@@ -130,9 +132,21 @@ const DOCS_PATH = /(^|\/|[-_.])(docs?|documentation)([-_./]|$)/i;
 const HARDWARE_LICENSE = /^(CERN-OHL|TAPR-OHL|SHL-)/;
 
 /**
- * Assign license files to the hardware and the software. A license that only
- * fits hardware (CERN-OHL, TAPR, Solderpad) goes to the hardware; files in
- * hardware or software folders go there; one general license covers both.
+ * Bundled libraries (lib/, Drivers/, Middlewares/, third_party/…): their
+ * license is theirs, never the robot's; shown as a note for their folder.
+ */
+const THIRD_PARTY_PATH =
+  /(^|\/)(lib|libs|libraries|third[-_ ]?party|3rd[-_ ]?party|vendor|vendors|external|externals|deps|drivers|middlewares?|components|node_modules)\//i;
+
+/**
+ * Assign license files to the hardware and the software (the owner's rule,
+ * 2026-10-06, applied fully on 2026-10-10): the license at the root of the
+ * repository is the robot's; a sub-folder's own license only covers that
+ * folder (a note), except a hardware or software license in its own folder
+ * (hardware/LICENSE, firmware/LICENSE). Without any license at the root,
+ * only such a folder at the top counts, and a repository whose licenses all
+ * sit deeper has no license. A license that only fits hardware (CERN-OHL,
+ * TAPR, Solderpad) goes to the hardware; one general license covers both.
  */
 export function assignLicenses(
   files: LicenseFile[],
@@ -148,55 +162,88 @@ export function assignLicenses(
       files,
     };
   }
+  const depth = (path: string) => path.split("/").length;
   const known = files.map((f) => {
-    const isRoot = !f.path.includes("/");
-    const id = f.id ?? (isRoot && githubSpdx ? githubSpdx : null);
-    if (!id) problems.push({ code: "unrecognised", path: f.path });
+    const id = f.id ?? (depth(f.path) === 1 && githubSpdx ? githubSpdx : null);
     return { ...f, id };
   });
+  const hasRoot = known.some(
+    (f) => depth(f.path) === 1 && !DOCS_PATH.test(f.path),
+  );
 
   const hardware: typeof known = [];
   const software: typeof known = [];
   const general: typeof known = [];
+  /** Sub-folder licenses: notes for their folder, never the robot's. */
+  const notes: typeof known = [];
   for (const f of known) {
-    if (!f.id || DOCS_PATH.test(f.path)) continue;
+    if (DOCS_PATH.test(f.path)) continue;
+    const atRoot = depth(f.path) === 1;
+    if (!atRoot && THIRD_PARTY_PATH.test(f.path)) {
+      notes.push(f);
+      continue;
+    }
     const name = f.path.split("/").pop()!;
-    if (
-      HARDWARE_LICENSE.test(f.id) ||
+    const role =
+      (f.id && HARDWARE_LICENSE.test(f.id)) ||
       HARDWARE_PATH.test(f.path) ||
       HARDWARE_PATH.test(name)
-    ) {
-      hardware.push(f);
-    } else if (SOFTWARE_PATH.test(f.path) || SOFTWARE_PATH.test(name)) {
-      software.push(f);
-    } else {
-      general.push(f);
+        ? "hardware"
+        : SOFTWARE_PATH.test(f.path) || SOFTWARE_PATH.test(name)
+          ? "software"
+          : null;
+    if (!atRoot && (!role || (!hasRoot && depth(f.path) > 2))) {
+      notes.push(f);
+      continue;
     }
+    if (!f.id) {
+      problems.push({ code: "unrecognised", path: f.path });
+      continue;
+    }
+    (role === "hardware"
+      ? hardware
+      : role === "software"
+        ? software
+        : general
+    ).push(f);
   }
 
-  // General license files that disagree: the one at the root applies to the
-  // robot, the others to their own folder. Several at the root (dual
-  // licensing) stay unclear.
-  const rootOnes = general.filter((f) => !f.path.includes("/"));
-  const rootIds = new Set(rootOnes.map((f) => f.id));
-  const generalIds = new Set(general.map((f) => f.id));
-  const rootWins = generalIds.size > 1 && rootIds.size === 1;
-  const robotWide = rootWins ? rootOnes : general;
-  const folders: FolderLicense[] = rootWins
-    ? general
-        .filter((f) => f.path.includes("/") && !rootIds.has(f.id))
-        .map((f) => ({
-          folder: f.path.split("/").slice(0, -1).join("/"),
-          path: f.path,
-          id: f.id!,
-        }))
-    : [];
+  const rootIds = new Set(general.map((f) => f.id));
+  const folders: FolderLicense[] = notes
+    .filter((f) => f.id && !rootIds.has(f.id))
+    .map((f) => ({
+      folder: f.path.split("/").slice(0, -1).join("/"),
+      path: f.path,
+      id: f.id!,
+    }));
+
+  // Nothing applies to the robot: its licenses all cover sub-folders.
+  if (
+    hardware.length + software.length + general.length === 0 &&
+    problems.length === 0
+  ) {
+    return {
+      hardware: null,
+      software: null,
+      problems: [{ code: "no_root_license" }],
+      files: known,
+      ...(folders.length > 0 && { folders }),
+    };
+  }
 
   const finding = (
     role: "hardware" | "software",
     own: typeof known,
+    other: typeof known,
   ): LicenseFinding | null => {
-    const chosen = own.length > 0 ? own : robotWide;
+    // A role without its own file takes the general license; failing that,
+    // the root license of the other role covers the whole repository.
+    const chosen =
+      own.length > 0
+        ? own
+        : general.length > 0
+          ? general
+          : other.filter((f) => depth(f.path) === 1);
     const ids = [...new Set(chosen.map((f) => f.id!))];
     if (ids.length === 0) return null;
     if (ids.length > 1) {
@@ -207,8 +254,8 @@ export function assignLicenses(
   };
 
   return {
-    hardware: finding("hardware", hardware),
-    software: finding("software", software),
+    hardware: finding("hardware", hardware, software),
+    software: finding("software", software, hardware),
     problems,
     files: known,
     ...(folders.length > 0 && { folders }),

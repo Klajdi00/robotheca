@@ -218,13 +218,75 @@ describe("license files", () => {
     expect(found.folders).toEqual([
       { folder: "XLeVR", path: "XLeVR/LICENSE", id: "MIT" },
     ]);
-    // Without a root license, two folders that disagree stay unclear.
+    // Without a root license, folders' licenses cover only their folders:
+    // the robot has none.
+    const noRoot = assignLicenses([
+      { path: "a/LICENSE", id: "MIT" },
+      { path: "b/LICENSE", id: "GPL-3.0-only" },
+    ]);
+    expect(noRoot.software).toBeNull();
+    expect(noRoot.problems).toEqual([{ code: "no_root_license" }]);
+    expect(noRoot.folders?.map((f) => f.folder)).toEqual(["a", "b"]);
+  });
+
+  // 2026-10-10: a bundled library's license was taken as the robot's
+  // (roverlite32: MIT from lib/ArduinoJson).
+  it("never takes a bundled library's license for the robot", () => {
+    const library = assignLicenses([
+      { path: "roverlite/lib/ArduinoJson/LICENSE.md", id: "MIT" },
+    ]);
+    expect(library.hardware).toBeNull();
+    expect(library.software).toBeNull();
+    expect(library.problems).toEqual([{ code: "no_root_license" }]);
+    expect(library.folders).toEqual([
+      {
+        folder: "roverlite/lib/ArduinoJson",
+        path: "roverlite/lib/ArduinoJson/LICENSE.md",
+        id: "MIT",
+      },
+    ]);
+    // Even inside a firmware folder, with a root license.
     expect(
       assignLicenses([
-        { path: "a/LICENSE", id: "MIT" },
-        { path: "b/LICENSE", id: "GPL-3.0-only" },
-      ]).software,
-    ).toBeNull();
+        { path: "LICENSE", id: "Apache-2.0" },
+        { path: "firmware/Drivers/CMSIS/LICENSE.txt", id: "BSD-3-Clause" },
+      ]),
+    ).toMatchObject({
+      hardware: { expression: "Apache-2.0" },
+      software: { expression: "Apache-2.0" },
+      problems: [],
+    });
+  });
+
+  it("without a root license, counts only hardware or software folders at the top", () => {
+    expect(
+      assignLicenses([
+        { path: "hardware/LICENSE", id: "CERN-OHL-W-2.0" },
+        { path: "firmware/LICENSE", id: "GPL-3.0-only" },
+      ]),
+    ).toMatchObject({
+      hardware: { expression: "CERN-OHL-W-2.0" },
+      software: { expression: "GPL-3.0-only" },
+      problems: [],
+    });
+    // Modules deeper in the code are notes (Fast-Drone-250).
+    const modules = assignLicenses([
+      { path: "src/px4ctrl/LICENSE", id: "GPL-3.0-only" },
+      { path: "src/realsense-ros/LICENSE", id: "Apache-2.0" },
+      { path: "src/drone_detect/README_LICENSE", id: null },
+    ]);
+    expect(modules.problems).toEqual([{ code: "no_root_license" }]);
+    expect(modules.folders).toHaveLength(2);
+  });
+
+  it("lets a hardware license at the root cover a repository without software", () => {
+    expect(
+      assignLicenses([{ path: "LICENCE.md", id: "CERN-OHL-S-2.0" }]),
+    ).toMatchObject({
+      hardware: { expression: "CERN-OHL-S-2.0" },
+      software: { expression: "CERN-OHL-S-2.0" },
+      problems: [],
+    });
   });
 
   it("is unclear without license files, with unknown texts or several candidates", () => {
