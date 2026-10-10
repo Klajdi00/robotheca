@@ -1,6 +1,7 @@
-# Draft: the Software catalogue (awaiting the owner's approval, 2026-10-10)
+# The Software catalogue: Phase 10 (approved 2026-10-11, as recommended)
 
-Not in docs/PLAN.md yet. When approved, the phase section below goes into
+Approved by the owner on 2026-10-11 with every recommendation below; the
+phase is in docs/PLAN.md (Phase 10). The section below went into
 PLAN.md, and BRIEF.md, ARCHITECTURE.md and DESIGN.md get the matching
 changes. Source material: `reports/Open source robotics software survey.md`
 and its notes in `research_notes/Open source robotics software survey/`
@@ -34,7 +35,7 @@ over the report and its notes, not estimated:
   pyproject 22, platformio.ini 13, other manifests 15). That is a lower
   bound: stored file lists are capped for big repositories.
 
-## Phase 10 (proposed): Software catalogue
+## Phase 10: Software catalogue
 
 Robotheca's promise is "if a robot is on Robotheca, you can actually
 rebuild it". A robot is rebuilt with its software as much as with its
@@ -207,7 +208,7 @@ service"). Software pages never show buy or affiliate actions.
 - "Software" joins the menu when the pages exist (DESIGN: never link to a
   404). Sitemap and page metadata as for robots.
 - Interface text in English like the rest of the site; French and Chinese
-  come with Phase 12's next-intl for all pages. Accessibility as
+  come with Phase 13's next-intl for all pages. Accessibility as
   everywhere: real links and buttons, 44px targets, visible focus, labels
   in words, not colour only.
 - No fake numbers: every number has its source and date; stars, if shown,
@@ -269,6 +270,7 @@ service"). Software pages never show buy or affiliate actions.
 
 Recommended: **right after the pre-Phase 10 items, before uploads.** The
 catalogue becomes Phase 10 and uploads move to 11 (dashboard 12, launch
+13, Ask this robot 14, Community and ecosystem 15; renumbered 2026-10-11:
 13, Ask this robot 14), as when Phase 8 was inserted. Why:
 - It costs nothing to build or run (the owner's rule since 2026-10-09:
   monthly costs as low as possible). Uploads need Scaleway storage,
@@ -280,7 +282,7 @@ catalogue becomes Phase 10 and uploads move to 11 (dashboard 12, launch
 The other way round (uploads first) makes sense only if the owner wants
 uploads open soon after the server is created.
 
-## Decisions for the owner
+## Decisions (approved as recommended on 2026-10-11)
 
 1. **Scope**: B (recommended): the report's 258, the 161 licensed and
    maintained first, then the 97 others with labels; notes-only projects

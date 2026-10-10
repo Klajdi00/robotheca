@@ -41,6 +41,10 @@ public, open source, community, beginners first.
 - **Autonomous driving:** only small-scale (Donkey Car, F1TENTH style) for now.
   Real cars are out of scope (heavy regulation, especially US rules on
   China-linked automated driving software).
+- **Robot software (decided 2026-10-11):** Robotheca also lists the open
+  software robots run on (docs/SOFTWARE_PLAN.md), including full-size
+  self-driving stacks as references ("Reference stack: not buildable at
+  home"); the robots themselves stay small-scale.
 - **Honesty:** no fake stats, no fake reviews, licenses always visible.
 - **Creators' files (decided 2026-10-04):** We never re-host creators' source files. We may store a 3D preview converted from them when the license allows modification and redistribution. Downloads always point to GitHub. A creator
   can ask us to remove a preview; the robot then uses the original files.

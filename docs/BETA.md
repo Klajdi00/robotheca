@@ -1,9 +1,9 @@
 # A public beta before uploads?
 
-What opening robotheca.org to everyone would need before Phase 10
+What opening robotheca.org to everyone would need before Phase 11
 (uploads), so the owner can decide (asked 2026-10-07). This is a checklist,
 not legal advice: the legal pages get a lawyer's read before launch
-(Phase 12), and a beta is a launch in the eyes of the law.
+(Phase 13), and a beta is a launch in the eyes of the law.
 
 **Short answer:** uploads don't change much legally. Robotheca already
 hosts what people submit (imported and suggested robot cards), so it is a
@@ -43,7 +43,7 @@ reports (Art. 15(2)), but not from these:
 | Contact point for authorities (email, languages) | 11 | Legal notice page | No |
 | Contact point for users, not only automated | 12 | Footer, legal notice | contact@robotheca.org exists; not published as such |
 | Terms of use: what is allowed, how moderation works (admin review, removal, human decisions), how to complain | 14 | /terms | No |
-| A way for anyone to report illegal content, by electronic means, with the elements of Art. 16(2) (what, where, why, who, good faith) | 16 | "Report" on every robot page | No: planned in Phase 10 (step 9); a simple form would come forward |
+| A way for anyone to report illegal content, by electronic means, with the elements of Art. 16(2) (what, where, why, who, good faith) | 16 | "Report" on every robot page | No: planned in Phase 11 (step 9); a simple form would come forward |
 | A statement of reasons when we remove or limit something | 17 | Email to the person, from the admin queue | No |
 | Telling the authorities about a suspected crime threatening life or safety | 18 | Admin procedure | No (a note in the admin guide) |
 
@@ -80,7 +80,7 @@ or serve those files through our server (guide pictures already are).
   spending limit in the Claude Console too), Brevo's
   free plan limits for sign-in emails.
 - A "Beta" label and a feedback link; the interface is English only until
-  Phase 12.
+  Phase 13.
 - `/.well-known/security.txt` with the security contact.
 
 ## 4. Not required
@@ -95,7 +95,7 @@ or serve those files through our server (guide pictures already are).
 
 ## What a beta would leave out
 
-Uploads (Phase 10), stars and builds (Phase 11), other languages
-(Phase 12), Ask this robot (Phase 13). Everything else is ready: Explore,
+Uploads (Phase 11), stars and builds (Phase 12), other languages
+(Phase 13), Ask this robot (Phase 14). Everything else is ready: Explore,
 robot pages with 3D, Try it and View in your room, parts planner, import
 from GitHub, buildability score, sign-in.

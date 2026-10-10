@@ -99,7 +99,7 @@ robot pages whose repository contains programs, scripts or firmware; a note
 in every robot's Software section ("Robotheca doesn't review code. Read it
 before running it."); no DTDs or external entities in any XML; parsing and 3D
 conversion in a separate worker with time and memory limits, never in the web
-server; SVG never served. Link checking (Web Risk) moves to Phase 10.
+server; SVG never served. Link checking (Web Risk) moves to Phase 11.
 
 Build guides (decided 2026-10-05): a robot's build guide is its ordered steps,
 each opening the creator's own instructions (repository file or, since
@@ -130,7 +130,7 @@ page. Everything they need is there: what the robot can do, the parts, the
 - Source: `docs/surveys/china-2026-10-05.json`. The 185 projects on GitHub
   are imported now (no letters needed). Gitee-only and OSHWHub projects are
   left out: their rules forbid automated access (they may come later by
-  upload, Phase 10). Japan and South Korea come later, same pipeline.
+  upload, Phase 11). Japan and South Korea come later, same pipeline.
 - Licenses: the root `LICENSE` applies to the robot; a sub-folder's own
   license is a note for that folder. The full build guide (text and images)
   is shown, in English, for every robot (the owner's rule since 2026-10-10,
@@ -172,7 +172,7 @@ thresholds hold.
 Three things no robot site offers, built on what Robotheca already reads.
 The phases after it moved down by one (buildability 9, uploads 10, after
 the owner chose on 2026-10-07; dashboard 11, launch 12); "Ask this robot"
-(AI) is Phase 13, the last.
+(AI) is Phase 14.
 - **What can I build with my parts?** A visitor lists the parts they own,
   picked from the parts that appear in Robotheca's parts lists and named by
   model number ("STS3215", "ESP32-S3", "MG996R"), with quantities, and
@@ -250,6 +250,11 @@ caps, closed parts), computed for every published robot, shown on cards,
 robot pages, the import review and in Explore's sort; hints shown; Lighthouse
 thresholds hold.
 
+Phases renumbered on 2026-10-11: the software catalogue is Phase 10;
+uploads 11, dashboard 12, launch 13, Ask this robot 14, Community and
+ecosystem 15. Records dated before 2026-10-11 (docs/OPEN_QUESTIONS.md)
+keep the numbers of their day.
+
 ### Before Phase 10: robotheca.org online (decided 2026-10-07, changed 2026-10-09)
 - The static pages in site/ (coming soon, /bot, privacy, legal notice) go
   online at robotheca.org on GitHub Pages, for free (deploy/README.md), so
@@ -266,7 +271,36 @@ thresholds hold.
   weights and closed runtimes) and the freeze of spec v0.1; why three STEP
   conversions failed.
 
-### Phase 10: Uploading a robot without GitHub (approved 2026-10-07)
+### Phase 10: Software catalogue (approved 2026-10-11, as recommended)
+The open software robots run on, listed with the same honesty as robots:
+the real license read from the license file (code, AI model weights,
+assets), what is closed, whether it is still maintained, and which robots
+on Robotheca use it. A reference, not a download site: every entry links
+to its source; nothing is re-hosted, no code is ever run. Full plan:
+docs/SOFTWARE_PLAN.md. The owner's decisions (all as recommended):
+1. Scope: the survey report's 258 projects; the 161 licensed and maintained
+   first, then the 97 others with their labels; notes-only projects later.
+2. Before uploads (Phase 11): it costs nothing to build or run.
+3. Full-size self-driving stacks (openpilot and forks, Autoware, Apollo,
+   ADORe, drive-by-wire) are included as "Reference stack: not buildable
+   at home" (docs/BRIEF.md says so); robots stay small-scale.
+4. GitHub stars shown with "on GitHub, <date>", never summed, not the
+   default sort.
+5. Summaries written by Robotheca with Claude, reviewed by an admin before
+   publishing (estimated $0.07–0.19).
+6. A robot's commercial-use verdict is unchanged by the software it uses:
+   linked software is shown, not counted.
+7. AI model weights licenses entered by hand from the model card, with its
+   link and date.
+8. Eight categories; PLC, EtherCAT, CNC and motor control under "Robot arms
+   and industry".
+9. Gitee and AtomGit entries written by hand, marked "checked by hand on
+   <date>"; never fetched automatically.
+It needs the robot.yaml license changes still in the pre-Phase 10 items
+(licenses for AI model weights and closed runtimes).
+**Done when:** the checklist of docs/SOFTWARE_PLAN.md is met.
+
+### Phase 11: Uploading a robot without GitHub (approved 2026-10-07)
 A creator without GitHub publishes a robot by uploading its files. Nothing
 uploaded is public before every check has passed and an admin has approved
 it. The security design is docs/SECURITY.md §3 (approved 2026-10-05); the
@@ -304,7 +338,7 @@ steps follow its build plan (§4, steps 8–16).
 9. Reports and takedown (layer 7): a "Report" button on every robot page
    (the EU Digital Services Act notice form), the admin queue for uploads,
    reports and scan hits, weekly re-scans, takedown with reasons and an
-   appeal. The legal pages' wording waits for Phase 12 (legal review).
+   appeal. The legal pages' wording waits for Phase 13 (legal review).
 10. Links in uploaded robot cards checked with Google Web Risk (the owner
     sets a €1 budget alert on Google Cloud first; steps given then).
 11. Account data: uploads are in "Download my data". When an account is
@@ -319,7 +353,7 @@ thresholds hold.
 uploads go live (port 3101 until then); the Web Risk budget alert; Docker,
 ClamAV and YARA; the uploader's choice at account deletion.
 
-### Phase 11: Dashboard, stars, builds
+### Phase 12: Dashboard, stars, builds
 - Stars (bookmarks), "I'm building this" with step checklist and progress,
   my robots and drafts, quick actions.
 - "This is my robot": a creator claims a seeded robot. The claim is accepted
@@ -330,7 +364,7 @@ ClamAV and YARA; the uploader's choice at account deletion.
   with the same check.)
 **Done when:** a logged-in user can star, track a build, and edit a draft.
 
-### Phase 12: i18n, polish, launch
+### Phase 13: i18n, polish, launch
 - next-intl with en/fr/zh interface strings. Robot content stays in its
   language, except projects imported with an English translation
   (docs/OPEN_QUESTIONS.md, projects from China).
@@ -345,12 +379,12 @@ ClamAV and YARA; the uploader's choice at account deletion.
   there. The site hides them in production anyway.
 **Done when:** production deploy works, all three languages switch, legal pages exist.
 
-### Phase 13 (planned 2026-10-07, details when it starts): Ask this robot
+### Phase 14 (planned 2026-10-07, details when it starts): Ask this robot
 An assistant on each robot page that answers builders' questions ("why does
 my servo jitter?") from that robot's own documents only, showing where each
 answer comes from, and saying so when the documents do not answer.
 
-### Phase 14 (planned 2026-10-10, after launch): Community and ecosystem
+### Phase 15 (planned 2026-10-10, after launch): Community and ecosystem
 What makes OSHWHub, PCBWay and Elecrow (China), ProtoPedia and Switch
 Science (Japan) and ROBOTIS (South Korea) lively, done Robotheca's way:
 real data only, the creator credited, every license respected, nothing
@@ -369,7 +403,7 @@ links, and the links to makers' shared projects, are priority 1.
 | 1 | Embeddable robot cards | 2 days | nothing |
 | 1 | Video embeds: YouTube and Bilibili | 2 days | nothing |
 | 1 | Variants: a robot's forks as a family tree | 3–4 days | nothing (a first link exists: Microduck Replica, 2026-10-10) |
-| 2 | "I built it" | 6–8 days | Phase 10 (uploads) and Phase 11 (builds) |
+| 2 | "I built it" | 6–8 days | Phase 11 (uploads) and Phase 12 (builds) |
 | 2 | Monthly challenges | 4–5 days, then owner's time each month | "I built it", partners, the owner's micro-entreprise, written rules |
 | 3 | A share of Robotheca's affiliate commission for creators | 6–10 days plus legal and tax work | the micro-entreprise, written answers from the makers |
 
@@ -400,7 +434,7 @@ links, and the links to makers' shared projects, are priority 1.
   JLC: the commission is never passed on to anyone). Shop links follow §6
   (ARCHITECTURE.md): never a kit for a non-commercial robot.
 - **"I built it".** A signed-in user posts photos of their build of a
-  robot, through the upload checks of Phase 10 (image types, location data
+  robot, through the upload checks of Phase 11 (image types, location data
   removed), shown after moderation, with a report button; one build per
   account and robot, deleted with the account. Approved builds count in
   the buildability score as a capped "built by others" part, and the page
@@ -431,7 +465,7 @@ links, and the links to makers' shared projects, are priority 1.
 
 **Languages and sources.** For now, projects from China only, as planned.
 Later, Japanese and Korean: `ja` and `ko` join the interface languages
-(next-intl, Phase 12 has en, fr, zh), and the translation pipeline, which
+(next-intl, Phase 13 has en, fr, zh), and the translation pipeline, which
 already detects both, is tested on samples first. Possible sources,
 nothing collected yet, each platform's terms respected and permission
 asked before any automated collection:

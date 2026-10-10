@@ -55,6 +55,10 @@ where licenses allow). Phase 8 accepted 2026-10-07 after the owner's phone
 test (/parts, /robots/<slug>/try with MuJoCo, View in your room). Phase 9 approved
 2026-10-07 (buildability score, moved ahead of uploads by the owner, with
 labels and partial credit for linked code and parts lists). Phase 10
-(uploads) approved 2026-10-07 with its decisions; before it, robotheca.org's
-static pages go online on GitHub Pages (deploy/README.md; the Hetzner
-server is postponed) and the pre-Phase 10 items in docs/PLAN.md are done. (Update this line as phases are completed.)
+(software catalogue, docs/SOFTWARE_PLAN.md) approved 2026-10-11, as
+recommended; later phases renumbered (uploads 11, approved 2026-10-07 with
+its decisions; dashboard 12; launch 13; Ask this robot 14; Community and
+ecosystem 15). Before Phase 10: robotheca.org's static pages are online on
+GitHub Pages (the Hetzner server is postponed), the catalogue redesign, and
+the pre-Phase 10 items in docs/PLAN.md. Japan and South Korea come later.
+(Update this line as phases are completed.)

@@ -85,6 +85,13 @@ Add questions here instead of guessing. Remove them once answered.
 
 Answered on 2026-10-11 (kept here for the record):
 
+- The software catalogue plan is approved with every recommendation
+  (docs/SOFTWARE_PLAN.md): it is Phase 10, before uploads; the later
+  phases move up one (uploads 11, dashboard 12, launch 13, Ask this robot
+  14, Community and ecosystem 15). Records below dated before 2026-10-11
+  keep the numbers of their day.
+- Japan and South Korea (ProtoPedia, ROBOTIS…) come later, as planned.
+
 - Photos follow the 3D preview rule: Robotheca shows (and re-encodes) a
   robot's photo only when its license allows commercial use and the
   creator did not opt out; otherwise a neutral placeholder and a link to

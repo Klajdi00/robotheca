@@ -86,7 +86,7 @@ export interface RobotYaml {
 }
 
 /**
- * Stable error codes. The interface translates them (next-intl, Phase 12);
+ * Stable error codes. The interface translates them (next-intl, Phase 13);
  * `message` is the English fallback and `params` holds the values to insert.
  */
 export type RobotYamlErrorCode =
