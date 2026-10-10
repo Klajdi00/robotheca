@@ -24,6 +24,8 @@ test("the menu lists only pages that exist", async ({ page }) => {
 for (const start of [
   "/",
   "/explore",
+  "/explore/robot-arms",
+  "/collections",
   "/robots/lekiwi",
   "/import",
   "/login",
@@ -53,6 +55,8 @@ for (const start of [
 for (const path of [
   "/",
   "/explore",
+  "/explore/robot-arms",
+  "/explore?view=list",
   "/robots/rebot-devarm-b601-dm",
   "/import",
   "/login",
@@ -69,7 +73,13 @@ for (const path of [
   });
 }
 
-for (const path of ["/", "/explore", "/robots/lekiwi"]) {
+for (const path of [
+  "/",
+  "/explore",
+  "/explore/robot-arms",
+  "/explore?view=list",
+  "/robots/lekiwi",
+]) {
   test(`links and buttons on ${path} are at least 44px tall`, async ({
     page,
   }) => {

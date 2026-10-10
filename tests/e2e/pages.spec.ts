@@ -6,12 +6,37 @@ import { expect, test } from "@playwright/test";
 const APPROX_EUR = /≈ €\d[\d,]*/;
 const RATE_DATE = /ECB rate, \d{1,2} [A-Z][a-z]{2} \d{4}/;
 
+/** Each card's label and score, in page order. */
+const cardScores = (cards: import("@playwright/test").Locator) =>
+  cards.evaluateAll((cards) =>
+    cards.map((c) => ({
+      photo: c.querySelector("img") !== null,
+      ready: (c.textContent ?? "").includes("Ready to build"),
+      score: Number(/Buildability (\d+)/.exec(c.textContent ?? "")?.[1] ?? -1),
+    })),
+  );
+
+/** The default order (2026-10-11): Ready to build first, then the score. */
+function expectReadyFirst(cards: Array<{ ready: boolean; score: number }>) {
+  const ready = cards.filter((c) => c.ready).map((c) => c.score);
+  const others = cards.filter((c) => !c.ready).map((c) => c.score);
+  expect(cards.map((c) => c.ready)).toEqual([
+    ...ready.map(() => true),
+    ...others.map(() => false),
+  ]);
+  expect(ready).toEqual([...ready].sort((a, b) => b - a));
+  expect(others).toEqual([...others].sort((a, b) => b - a));
+}
+
 test.describe("home", () => {
   test("shows real robots and the import section", async ({ page }) => {
     await page.goto("/");
     const cards = page.getByRole("article");
     await expect(cards.first()).toBeVisible();
-    await expect(page.getByRole("link", { name: "SO-101" })).toBeVisible();
+    // SO-101 shows in several rows (Featured, Beginner picks, Robot arms).
+    await expect(
+      page.getByRole("link", { name: "SO-101", exact: true }).first(),
+    ).toBeVisible();
     await expect(
       page
         .getByRole("region", { name: "Your robot is already on GitHub?" })
@@ -25,28 +50,48 @@ test.describe("home", () => {
   }) => {
     await page.goto("/");
     const featured = page
-      .locator("section")
-      .filter({ has: page.getByRole("heading", { name: "Featured robots" }) })
+      .getByRole("region", { name: "Featured", exact: true })
       .getByRole("article");
     await expect(featured.first()).toBeVisible();
-    const cards = await featured.evaluateAll((cards) =>
-      cards.map((c) => ({
-        photo: c.querySelector("img") !== null,
-        score: Number(
-          /Buildability (\d+)/.exec(c.textContent ?? "")?.[1] ?? -1,
-        ),
-      })),
-    );
+    const cards = await cardScores(featured);
+    expect(cards.length).toBeLessThanOrEqual(8);
     for (const card of cards) {
       expect(card.photo).toBe(true);
       expect(card.score).toBeGreaterThanOrEqual(70);
     }
-    expect(cards.map((c) => c.score)).toEqual(
-      [...cards.map((c) => c.score)].sort((a, b) => b - a),
-    );
+    expectReadyFirst(cards);
     await expect(featured.first()).toContainText(
       /Ready to build|Buildable with some effort|Incomplete documentation/,
     );
+  });
+
+  test("rows of at most 8 robots, each with See all", async ({ page }) => {
+    await page.goto("/");
+    // Beginner picks: the robots marked beginner (the seed has two).
+    const beginners = page.getByRole("region", { name: "Beginner picks" });
+    await expect(beginners.getByRole("article")).toHaveCount(2);
+    await expect(
+      beginners.getByRole("link", { name: "See all Beginner picks" }),
+    ).toHaveAttribute("href", "/collections/beginner");
+    // One row per type with 4 robots or more: only the arms in the seed.
+    const arms = page.getByRole("region", { name: "Robot arms" });
+    await expect(
+      arms.getByRole("link", { name: "See all Robot arms" }),
+    ).toHaveAttribute("href", "/explore/robot-arms");
+    await expect(
+      page.getByRole("region", { name: "Wheeled robots" }),
+    ).toHaveCount(0);
+    for (const row of await page
+      .locator("section[aria-labelledby^=row-]")
+      .all()) {
+      expect(await row.getByRole("article").count()).toBeLessThanOrEqual(8);
+    }
+    // The type chips show real counts.
+    await expect(
+      page
+        .getByRole("list", { name: "Browse by type" })
+        .getByRole("link", { name: /^Robot arms/ }),
+    ).toHaveText(/Robot arms\s*4/);
   });
 
   test("search goes to Explore", async ({ page }) => {
@@ -72,17 +117,20 @@ test.describe("explore", () => {
     page,
   }, testInfo) => {
     await page.goto("/explore");
-    const search = page.getByLabel("Search", { exact: true });
+    await expect(
+      page.getByRole("searchbox", { name: "Search robots" }),
+    ).toBeVisible();
+    const apply = page.getByRole("button", { name: "Show robots" });
     if (testInfo.project.name === "phone") {
-      await expect(search).toBeHidden();
+      await expect(apply).toBeHidden();
       await expect(page.getByRole("article").first()).toBeInViewport();
       await page.getByRole("button", { name: /^Filters/ }).click();
-      await expect(search).toBeVisible();
+      await expect(apply).toBeVisible();
       await page.getByRole("button", { name: "Close the filters" }).click();
-      await expect(search).toBeHidden();
+      await expect(apply).toBeHidden();
     } else {
       await expect(page.getByRole("button", { name: /^Filters/ })).toBeHidden();
-      await expect(search).toBeVisible();
+      await expect(apply).toBeVisible();
     }
   });
 
@@ -106,7 +154,9 @@ test.describe("explore", () => {
   });
 
   test("filters by type", async ({ page }) => {
+    // One type alone: its own page.
     await page.goto("/explore?category=rover");
+    await expect(page).toHaveURL(/\/explore\/wheeled$/);
     expect(await names(page)).toEqual(["LeKiwi"]);
   });
 
@@ -128,11 +178,12 @@ test.describe("explore", () => {
   test("budget can include robots without a price, listed last", async ({
     page,
   }) => {
-    await page.goto("/explore?max=300");
+    await page.goto("/explore?max=300&sort=name");
     await openFilters(page);
     await page.getByLabel("Include robots without a price").check();
     await page.getByRole("button", { name: "Show robots" }).click();
-    await expect(page).toHaveURL(/unpriced=1/);
+    // The sort stays as it was.
+    await expect(page).toHaveURL(/unpriced=1&sort=name/);
     expect(await names(page)).toEqual([
       "SO-101",
       "Open Duck Mini v2",
@@ -152,20 +203,55 @@ test.describe("explore", () => {
     ]);
   });
 
-  test("sorts by buildability: every card shows its score", async ({
+  test("by default, Ready to build first, then by score", async ({ page }) => {
+    await page.goto("/explore");
+    const cards = await cardScores(page.getByRole("article"));
+    expect(cards.length).toBeGreaterThan(0);
+    // Every card shows its score.
+    expect(cards.every((c) => c.score >= 0)).toBe(true);
+    expect(cards.some((c) => c.ready)).toBe(true);
+    expectReadyFirst(cards);
+  });
+
+  test("the sort menu and the view switch keep the filters", async ({
     page,
   }) => {
-    await page.goto("/explore?sort=buildability");
-    const scores = await page
-      .getByRole("article")
-      .evaluateAll((cards) =>
-        cards.map((c) =>
-          Number(/Buildability (\d+)/.exec(c.textContent ?? "")?.[1] ?? -1),
-        ),
-      );
-    expect(scores.length).toBeGreaterThan(0);
-    expect(scores.every((s) => s >= 0)).toBe(true);
-    expect(scores).toEqual([...scores].sort((a, b) => b - a));
+    await page.goto("/explore?category=arm&level=advanced");
+    await page.locator("details > summary").click();
+    await page.getByRole("link", { name: "Name", exact: true }).click();
+    await expect(page).toHaveURL(
+      /\/explore\?category=arm&level=advanced&sort=name$/,
+    );
+    expect(await names(page)).toEqual(["PAROL6", "reBot DevArm B601-DM"]);
+    await page.getByRole("link", { name: "List" }).click();
+    await expect(page).toHaveURL(/sort=name&view=list$/);
+    await expect(page.getByRole("link", { name: "List" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+    expect(await names(page)).toEqual(["PAROL6", "reBot DevArm B601-DM"]);
+  });
+
+  test("search keeps the filters of the page", async ({ page }) => {
+    await page.goto("/explore/robot-arms");
+    const search = page.getByRole("searchbox", { name: "Search robots" });
+    await search.fill("parol");
+    await search.press("Enter");
+    await expect(page).toHaveURL(/\/explore\?q=parol&category=arm$/);
+    expect(await names(page)).toEqual(["PAROL6"]);
+  });
+
+  test("a page past the last one says so", async ({ page }) => {
+    await page.goto("/explore?page=5");
+    await expect(
+      page.getByText("There is no page 5: these robots fit on 1 page."),
+    ).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      /noindex/,
+    );
+    await page.getByRole("link", { name: "Go to the first page" }).click();
+    await expect(page).toHaveURL(/\/explore$/, { timeout: 30_000 });
   });
 
   test("non-euro prices show ≈ € with the rate date", async ({ page }) => {
@@ -184,6 +270,61 @@ test.describe("explore", () => {
     await page.getByRole("link", { name: "Clear filters" }).last().click();
     // The dev server can take a few seconds on this navigation.
     await expect(page).toHaveURL(/\/explore$/, { timeout: 30_000 });
+  });
+});
+
+test.describe("category pages and collections", () => {
+  const names = (page: import("@playwright/test").Page) =>
+    page.getByRole("article").getByRole("heading").allTextContents();
+
+  test("a category page has its title, breadcrumb and quick links", async ({
+    page,
+  }) => {
+    await page.goto("/explore/robot-arms");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Robot arms",
+    );
+    await expect(
+      page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link"),
+    ).toHaveText(["Explore"]);
+    expect((await names(page)).sort()).toEqual([
+      "Koch v1.1",
+      "PAROL6",
+      "SO-101",
+      "reBot DevArm B601-DM",
+    ]);
+    await page
+      .getByRole("list", { name: "Narrow down" })
+      .getByRole("link", { name: /^Beginner/ })
+      .click();
+    await expect(page).toHaveURL(/\/explore\?category=arm&level=beginner$/);
+    expect((await names(page)).sort()).toEqual(["Koch v1.1", "SO-101"]);
+  });
+
+  test("a collection lists its robots; removing its filter goes to Explore", async ({
+    page,
+  }) => {
+    await page.goto("/collections/beginner");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Robots for beginners",
+    );
+    expect((await names(page)).sort()).toEqual(["Koch v1.1", "SO-101"]);
+    await page
+      .getByRole("list", { name: "Filters on" })
+      .getByRole("link", { name: /Beginner/ })
+      .click();
+    await expect(page).toHaveURL(/\/explore$/, { timeout: 30_000 });
+  });
+
+  test("a collection without robots says so", async ({ page }) => {
+    // The seed robots have no known origin.
+    await page.goto("/collections/from-china");
+    await expect(page.getByText("No robot is listed here yet.")).toBeVisible();
+  });
+
+  test("unknown types and collections get the 404 page", async ({ page }) => {
+    expect((await page.goto("/explore/spaceships"))?.status()).toBe(404);
+    expect((await page.goto("/collections/spaceships"))?.status()).toBe(404);
   });
 });
 
@@ -405,10 +546,40 @@ test.describe("SEO", () => {
     );
   });
 
-  test("sitemap lists every robot", async ({ request }) => {
+  test("sitemap lists robots, and category pages and collections with robots", async ({
+    request,
+  }) => {
     const xml = await (await request.get("/sitemap.xml")).text();
     for (const slug of ["so-101", "lekiwi", "parol6", "open-duck-mini-v2"]) {
       expect(xml).toContain(`/robots/${slug}</loc>`);
     }
+    expect(xml).toContain("/explore/robot-arms</loc>");
+    expect(xml).toContain("/collections/beginner</loc>");
+    // No robot from China in the seed: not listed.
+    expect(xml).not.toContain("/collections/from-china</loc>");
+  });
+
+  test("category pages are indexed; filtered and sorted lists are not", async ({
+    page,
+  }) => {
+    await page.goto("/explore/robot-arms");
+    await expect(page).toHaveTitle("Robot arms · Robotheca");
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      /\/explore\/robot-arms$/,
+    );
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+
+    for (const url of ["/explore?q=duck", "/explore/robot-arms?sort=name"]) {
+      await page.goto(url);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+        "content",
+        "noindex, follow",
+      );
+    }
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      /\/explore\/robot-arms$/,
+    );
   });
 });
