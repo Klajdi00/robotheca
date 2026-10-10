@@ -9,7 +9,7 @@ import {
   Buildability,
   labelTone,
 } from "@/components/robots/sections/buildability";
-import { scoreLabel } from "@/lib/score/buildability";
+import { labelFacts, scoreLabel } from "@/lib/score/buildability";
 import {
   Electronics,
   hasElectronics,
@@ -192,6 +192,14 @@ function Licenses({ data }: { data: RobotPageData }) {
         <dd className="flex min-h-11 items-center">
           {licenseValue(robot.softwareLicense)}
         </dd>
+        {robot.documentationLicense && (
+          <>
+            <dt className="text-muted">Documentation license</dt>
+            <dd className="flex min-h-11 items-center">
+              {licenseValue(robot.documentationLicense)}
+            </dd>
+          </>
+        )}
         <dt className="text-muted">Commercial use</dt>
         <dd
           className={`flex min-h-11 items-center font-semibold ${
@@ -888,9 +896,12 @@ export default async function RobotPage({
                           {data.buildability.total}/100
                         </a>
                         <span
-                          className={`block text-[13px] font-semibold ${labelTone(data.buildability.total)}`}
+                          className={`block text-[13px] font-semibold ${labelTone(data.buildability.total, labelFacts(robot))}`}
                         >
-                          {scoreLabel(data.buildability.total)}
+                          {scoreLabel(
+                            data.buildability.total,
+                            labelFacts(robot),
+                          )}
                         </span>
                       </dd>
                     </>
@@ -914,6 +925,7 @@ export default async function RobotPage({
 
               <Buildability
                 score={data.buildability}
+                facts={labelFacts(robot)}
                 note={
                   <>
                     How complete the published files are for rebuilding this

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   CATEGORIES,
   DIFFICULTIES,
+  PROJECT_STATUSES,
   EXTERNAL_LINK_TYPES,
   robotSchema,
   type RobotYaml,
@@ -25,6 +26,10 @@ describe("types match spec/robot.schema.json", () => {
     expect([...DIFFICULTIES]).toEqual(robotSchema.properties.difficulty.enum);
   });
 
+  it("project statuses", () => {
+    expect([...PROJECT_STATUSES]).toEqual(robotSchema.properties.status.enum);
+  });
+
   it("top-level fields", () => {
     // `satisfies` fails to compile if a key of RobotYaml is missing or extra.
     const fields = {
@@ -33,6 +38,7 @@ describe("types match spec/robot.schema.json", () => {
       summary: true,
       category: true,
       difficulty: true,
+      status: true,
       license: true,
       source: true,
       estimated_cost: true,

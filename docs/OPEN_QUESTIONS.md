@@ -2,8 +2,8 @@
 
 Add questions here instead of guessing. Remove them once answered.
 
-- [ ] robot.yaml, two additions proposed on 2026-10-10 (owner to approve
-      before spec v0.1 is frozen, both optional and backward compatible):
+- [x] robot.yaml, two additions proposed on 2026-10-10, approved by the
+      owner the same day and built (spec, schema, database, robot page):
       - `license.documentation` (SPDX expression) next to hardware and
         software: the license of the guide's text and pictures (often
         CC-BY-SA-4.0). When present it decides whether the guide's English

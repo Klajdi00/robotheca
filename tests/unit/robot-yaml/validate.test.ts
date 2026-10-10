@@ -2,6 +2,30 @@ import { describe, expect, it } from "vitest";
 import { parseRobotYaml, validateRobot } from "@/lib/robot-yaml";
 import { errorsOf, exampleYaml, expectError, minimal } from "./helpers";
 
+// robot.yaml additions approved on 2026-10-10: license.documentation, status.
+describe("documentation license and status", () => {
+  const withFields = minimal
+    .replace(
+      "  software: MIT",
+      "  software: MIT\n  documentation: CC-BY-SA-4.0",
+    )
+    .replace("difficulty: beginner", "difficulty: beginner\nstatus: built");
+
+  it("accepts them", () => {
+    const result = parseRobotYaml(withFields);
+    expect(result.ok && result.robot.status).toBe("built");
+    expect(result.ok && result.robot.license.documentation).toBe(
+      "CC-BY-SA-4.0",
+    );
+  });
+
+  it("refuses a status outside the list", () => {
+    expect(
+      errorsOf(withFields.replace("status: built", "status: done")).length,
+    ).toBeGreaterThan(0);
+  });
+});
+
 const replace = (from: string, to: string) => {
   if (!minimal.includes(from)) throw new Error(`not in minimal: ${from}`);
   return minimal.replace(from, to);

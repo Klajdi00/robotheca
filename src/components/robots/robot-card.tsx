@@ -79,7 +79,10 @@ export function RobotCard({
                   {robot.buildability}
                 </span>
                 <span className="block text-text-dark">
-                  {scoreLabel(robot.buildability)}
+                  {scoreLabel(robot.buildability, {
+                    noLicense: robot.noLicense,
+                    unfinished: robot.unfinished,
+                  })}
                 </span>
               </span>
             )}

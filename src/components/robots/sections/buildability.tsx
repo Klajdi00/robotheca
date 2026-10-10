@@ -4,11 +4,12 @@ import {
   type Buildability as Score,
   scoreLabel,
   weakest,
+  type LabelFacts,
 } from "@/lib/score/buildability";
 
 /** The label's colour: green when ready, amber when documentation is missing. */
-export function labelTone(total: number): string {
-  return total >= 80
+export function labelTone(total: number, facts?: LabelFacts): string {
+  return total >= 80 && !facts?.noLicense && !facts?.unfinished
     ? "text-success"
     : total >= 50
       ? "text-text"
@@ -22,10 +23,13 @@ export function labelTone(total: number): string {
 export function Buildability({
   score,
   note,
+  facts,
 }: {
   score: Score | null;
   /** What the score measures, and when. */
   note: React.ReactNode;
+  /** License and status, which can change the label. */
+  facts?: LabelFacts;
 }) {
   if (!score) return null;
   const worst = weakest(score);
@@ -46,8 +50,10 @@ export function Buildability({
           <span className="text-[15px] font-semibold text-muted">/100</span>
         </span>
       </h2>
-      <p className={`mb-1 text-[15px] font-bold ${labelTone(score.total)}`}>
-        {scoreLabel(score.total)}
+      <p
+        className={`mb-1 text-[15px] font-bold ${labelTone(score.total, facts)}`}
+      >
+        {scoreLabel(score.total, facts)}
       </p>
       <p className={sourceNote}>{note}</p>
       <ul className="mt-3 flex flex-col gap-3">

@@ -11,6 +11,8 @@ export {
   DIFFICULTIES,
   EXTERNAL_LINK_TYPES,
   type ExternalLinkType,
+  PROJECT_STATUSES,
+  type ProjectStatusValue,
   type RobotCategory,
   type RobotDifficulty,
   type RobotYaml,

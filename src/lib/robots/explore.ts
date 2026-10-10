@@ -32,6 +32,8 @@ export interface RobotSummary {
   englishGuide: boolean | null;
   /** The buildability score (Phase 9); null: not measured yet. */
   buildability: number | null;
+  /** An idea or a project in progress: never "Ready to build". */
+  unfinished: boolean;
 }
 
 export const SORTS = {

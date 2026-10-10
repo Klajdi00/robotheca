@@ -14,6 +14,14 @@ export const CATEGORIES = [
 
 export const DIFFICULTIES = ["beginner", "intermediate", "advanced"] as const;
 
+/** Where a project stands (approved 2026-10-10). */
+export const PROJECT_STATUSES = [
+  "idea",
+  "in_progress",
+  "built",
+  "tested",
+] as const;
+
 export const EXTERNAL_LINK_TYPES = [
   "bom",
   "docs",
@@ -27,6 +35,7 @@ export type ExternalLinkType = (typeof EXTERNAL_LINK_TYPES)[number];
 
 export type RobotCategory = (typeof CATEGORIES)[number];
 export type RobotDifficulty = (typeof DIFFICULTIES)[number];
+export type ProjectStatusValue = (typeof PROJECT_STATUSES)[number];
 
 export interface RobotYaml {
   format_version: "0.1";
@@ -34,7 +43,9 @@ export interface RobotYaml {
   summary: string;
   category: RobotCategory;
   difficulty: RobotDifficulty;
-  license: { hardware: string; software: string };
+  status?: ProjectStatusValue;
+  /** documentation: the guide's text and pictures, when it differs. */
+  license: { hardware: string; software: string; documentation?: string };
   source: { repository: string; ref?: string };
   /** As the creator states it; never converted. currency: ISO 4217. */
   estimated_cost?: { amount: number; currency: string };

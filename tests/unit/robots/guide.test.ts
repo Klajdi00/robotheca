@@ -328,6 +328,21 @@ describe("who may see the full guide", () => {
     expect(guideShown({ guideOptOut: true })).toBe(false);
   });
 
+  it("follows the documentation's own license when there is one", () => {
+    expect(
+      guideReuseAllowed({
+        ...robot("NONE", "NONE"),
+        documentationLicense: "CC-BY-SA-4.0",
+      }),
+    ).toBe(true);
+    expect(
+      guideReuseAllowed({
+        ...robot("MIT", "MIT"),
+        documentationLicense: "CC-BY-NC-4.0",
+      }),
+    ).toBe(false);
+  });
+
   it("lets anyone reuse it when the licenses allow", () => {
     expect(guideReuseAllowed(robot("CERN-OHL-S-2.0", "GPL-3.0-only"))).toBe(
       true,

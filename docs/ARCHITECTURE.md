@@ -197,6 +197,25 @@ it). Where the license does not let everyone reuse the guide, its credit
 says so, with "ask the creator on GitHub" and how creators can have it
 removed.
 
+**robot.yaml additions (approved and built 2026-10-10).** `license.documentation`
+(SPDX expression, Robot.documentationLicense): the guide's own license; when
+present it decides whether the guide and its translation may be reused
+(`src/lib/robots/guide-rights.ts`), and the robot page shows it with the
+others. `status` (idea, in_progress, built, tested; Robot.projectStatus):
+"Ready to build" is never shown for an idea or a project in progress, nor
+for a robot without a license (`scoreLabel`, `labelFacts` in
+`src/lib/score/buildability.ts`): "Well documented, not finished yet" and
+"Well documented, no license" instead.
+
+**Editorial data, database only (2026-10-10).** Robot.customLicenses: licenses
+an admin read by hand (`src/lib/import/custom-license.ts`, from
+/admin/survey), with an SPDX LicenseRef-… id, the admin's reading of
+commercial use (applied as the commercial-use override, with a note), a
+note and a link to the text. Robot.relatedRepos: other repositories of a
+robot (a variant), set by an admin. An admin corrects the card of a robot
+Robotheca suggested while its creator has not claimed it
+(`src/lib/robots/admin-edit.ts`, /robots/<slug>/manage).
+
 ### 3b. Who may publish (decided 2026-10-05)
 - **Owner import:** the signed-in user owns the repository (GitHub user ID
   matches) or is a public member of the owning organisation

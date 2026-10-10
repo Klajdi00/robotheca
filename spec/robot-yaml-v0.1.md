@@ -25,8 +25,10 @@ Example: `examples/desk-arm-01.robot.yaml`.
 | summary | yes | string ≤ 200 chars | One or two sentences |
 | category | yes | enum | arm, rover, humanoid, quadruped, drone, self_driving_scale, home, other |
 | difficulty | yes | enum | beginner, intermediate, advanced |
+| status | no | enum | idea, in_progress, built, tested: where the project stands. `tested` goes with `tested.date` |
 | license.hardware | yes | SPDX expression | e.g. CERN-OHL-S-2.0, CC-BY-NC-SA-4.0 |
 | license.software | yes | SPDX expression | e.g. Apache-2.0, MIT OR Apache-2.0 |
+| license.documentation | no | SPDX expression | The documentation: guide text and pictures, e.g. CC-BY-SA-4.0. When absent, the hardware and software licenses apply to it |
 | source.repository | yes | web address | Repository home, http(s) only |
 | source.ref | no | string | Tag or commit the description refers to |
 | estimated_cost | no | object | amount (number) + currency (ISO 4217 code, e.g. EUR, USD): total parts cost as the creator states it, shipping excluded. Never converted. |
@@ -83,4 +85,11 @@ limits before validating. Robotheca applies all of them.
 Use SPDX identifiers or SPDX expressions (`MIT OR Apache-2.0`,
 `GPL-2.0-only WITH Classpath-exception-2.0`). Hardware and software are
 separate because they are usually under different licenses. Non-commercial
-licenses (CC-BY-NC*) mean kits and parts cannot be sold.
+licenses (CC-BY-NC*) mean kits and parts cannot be sold. A guide often has a
+license of its own (`license.documentation`, e.g. CC-BY-SA-4.0); it decides
+whether others may reuse or adapt the guide, translations included.
+
+A project's `status` says where it stands: `idea` (designed, not built),
+`in_progress` (being built), `built` (it works) or `tested` (tested on real
+hardware, with `tested.date`). An idea or a project in progress is never
+labelled "Ready to build".

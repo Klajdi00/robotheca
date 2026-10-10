@@ -1,4 +1,8 @@
-import { classifyRobotLicenses, type CommercialUse } from "@/lib/licenses";
+import {
+  classifyLicense,
+  classifyRobotLicenses,
+  type CommercialUse,
+} from "@/lib/licenses";
 import type { RobotYaml } from "@/lib/robot-yaml";
 
 // robot.yaml is the source of truth: every Robot column is derived from it
@@ -60,6 +64,8 @@ export interface RobotRecord {
   tools: string[];
   hardwareLicense: string;
   softwareLicense: string;
+  documentationLicense: string | null;
+  projectStatus: "IDEA" | "IN_PROGRESS" | "BUILT" | "TESTED" | null;
   commercialUse: CommercialUse;
   sourceRepo: string;
   sourceOwner: string | null;
@@ -114,6 +120,13 @@ export function recordFromRobotYaml(
       tools: robot.tools ?? [],
       hardwareLicense: licenses.hardware.expression ?? robot.license.hardware,
       softwareLicense: licenses.software.expression ?? robot.license.software,
+      documentationLicense: robot.license.documentation
+        ? (classifyLicense(robot.license.documentation).expression ??
+          robot.license.documentation)
+        : null,
+      projectStatus: robot.status
+        ? (robot.status.toUpperCase() as RobotRecord["projectStatus"])
+        : null,
       commercialUse: licenses.commercialUse,
       sourceRepo: github?.url ?? robot.source.repository,
       sourceOwner: github?.owner ?? null,

@@ -26,6 +26,7 @@ import {
 import { publicRobots } from "@/lib/robots/visibility";
 import { stepViewNote, viewerModel } from "@/lib/model/viewer";
 import { simulationPlan } from "@/lib/simulate/plan";
+import { labelFacts } from "@/lib/score/buildability";
 import type { StoredBuildability } from "@/lib/score/store";
 
 /** The buildability score, when it was measured at the pinned commit. */
@@ -133,6 +134,7 @@ export async function getRobotSummaries(): Promise<{
       ].every((c) => c.reason === "allowed"),
       englishGuide: englishGuide(r),
       buildability: currentScore(r)?.total ?? null,
+      unfinished: labelFacts(r).unfinished,
     };
   });
   return { robots, rates };

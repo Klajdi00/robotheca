@@ -16,6 +16,23 @@ function example() {
 }
 
 describe("robot.yaml → database record", () => {
+  it("records the documentation license and the status (2026-10-10)", () => {
+    const robot = {
+      ...example(),
+      status: "in_progress" as const,
+      license: {
+        ...example().license,
+        documentation: "CC-BY-SA-4.0",
+      },
+    };
+    const { robot: record } = recordFromRobotYaml(robot, exampleYaml, SHA);
+    expect(record.documentationLicense).toBe("CC-BY-SA-4.0");
+    expect(record.projectStatus).toBe("IN_PROGRESS");
+    const plain = recordFromRobotYaml(example(), exampleYaml, SHA).robot;
+    expect(plain.documentationLicense).toBeNull();
+    expect(plain.projectStatus).toBeNull();
+  });
+
   it("derives every column from robot.yaml", () => {
     const { robot, buildSteps } = recordFromRobotYaml(
       example(),

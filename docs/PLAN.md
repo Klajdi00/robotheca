@@ -258,8 +258,12 @@ thresholds hold.
   account, SSH key and firewall are ready.
 - A public beta checklist (docs/BETA.md), so the owner can decide whether
   to open the site before uploads.
-- Then: "Well documented, no license" for robots without a license; the
-  approved robot.yaml changes and the freeze of spec v0.1; why three STEP
+- Then: "Well documented, no license" for robots without a license (done
+  2026-10-10, with "Well documented, not finished yet" for an idea or a
+  project in progress); the approved robot.yaml changes (done 2026-10-10:
+  `license.documentation` and `status`; still to do: the `code` and
+  `dataset` link types, the MuJoCo model field, licenses for AI model
+  weights and closed runtimes) and the freeze of spec v0.1; why three STEP
   conversions failed.
 
 ### Phase 10: Uploading a robot without GitHub (approved 2026-10-07)

@@ -1,4 +1,4 @@
-import { classifyRobotLicenses } from "@/lib/licenses";
+import { classifyLicense, classifyRobotLicenses } from "@/lib/licenses";
 
 // A robot's full build guide, in English (docs/PLAN.md Phase 7, rule changed
 // by the owner on 2026-10-10): every guide is shown and translated, so that
@@ -25,9 +25,14 @@ export function guideShown(robot: { guideOptOut?: boolean | null }): boolean {
 export function guideReuseAllowed(robot: {
   hardwareLicense: string;
   softwareLicense: string;
+  documentationLicense?: string | null;
   guidePermission?: unknown;
 }): boolean {
   if (isGuidePermission(robot.guidePermission)) return true;
+  // robot.yaml license.documentation (2026-10-10): the guide's own license.
+  if (robot.documentationLicense) {
+    return classifyLicense(robot.documentationLicense).reason === "allowed";
+  }
   const { hardware, software } = classifyRobotLicenses({
     hardware: robot.hardwareLicense,
     software: robot.softwareLicense,

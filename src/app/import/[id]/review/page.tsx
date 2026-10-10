@@ -13,7 +13,7 @@ import { robotYamlOf } from "@/lib/import/robot-yaml";
 import { loadJob } from "@/lib/import/service";
 import { classifyRobotLicenses } from "@/lib/licenses";
 import { generateRobotYaml, RobotYamlInvalidError } from "@/lib/robot-yaml";
-import { buildabilityScore } from "@/lib/score/buildability";
+import { buildabilityScore, labelFacts } from "@/lib/score/buildability";
 import { factsFromImport } from "@/lib/score/import";
 import { getUser } from "@/lib/session";
 
@@ -145,6 +145,12 @@ export default async function ReviewPage({
             />
             <Buildability
               score={score}
+              facts={labelFacts({
+                hardwareLicense: job.draft.license?.hardware ?? "",
+                softwareLicense: job.draft.license?.software ?? "",
+                projectStatus: job.draft.status?.toUpperCase() ?? null,
+                labels: job.labels,
+              })}
               note={
                 <>
                   The score this robot will get once published, from the files

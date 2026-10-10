@@ -71,8 +71,39 @@ export const BUILD_STEPS = 3;
 export const LINKED_PARTS_LIST_POINTS = 10;
 export const LINKED_CODE_POINTS = 3;
 
-/** What a score means, shown next to it (decided 2026-10-07). */
-export function scoreLabel(total: number): string {
+/** What decides the label besides the score. */
+export interface LabelFacts {
+  /** No license: all rights reserved (decided 2026-10-07). */
+  noLicense: boolean;
+  /** An idea or a project in progress (robot.yaml status, 2026-10-10). */
+  unfinished: boolean;
+}
+
+export function labelFacts(robot: {
+  hardwareLicense: string;
+  softwareLicense: string;
+  projectStatus?: string | null;
+  labels?: string[];
+}): LabelFacts {
+  return {
+    noLicense: [robot.hardwareLicense, robot.softwareLicense].some(
+      (l) => !l || l.trim().toUpperCase() === "NONE",
+    ),
+    unfinished:
+      robot.projectStatus === "IDEA" ||
+      robot.projectStatus === "IN_PROGRESS" ||
+      (robot.labels ?? []).includes("work_in_progress"),
+  };
+}
+
+/**
+ * What a score means, shown next to it (decided 2026-10-07). "Ready to
+ * build" never goes to a robot without a license or one not finished.
+ */
+export function scoreLabel(total: number, facts?: LabelFacts): string {
+  if (total >= 80 && facts?.noLicense) return "Well documented, no license";
+  if (total >= 80 && facts?.unfinished)
+    return "Well documented, not finished yet";
   if (total >= 80) return "Ready to build";
   if (total >= 50) return "Buildable with some effort";
   return "Incomplete documentation";

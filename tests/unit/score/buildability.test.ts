@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildabilityScore,
   type ScoreFacts,
+  labelFacts,
   scoreLabel,
   weakest,
 } from "@/lib/score/buildability";
@@ -185,6 +186,46 @@ describe("buildabilityScore", () => {
     expect(scoreLabel(50)).toBe("Buildable with some effort");
     expect(scoreLabel(49)).toBe("Incomplete documentation");
     expect(scoreLabel(0)).toBe("Incomplete documentation");
+  });
+
+  // 2026-10-07 and 2026-10-10: never "Ready to build" without a license
+  // or for a project not finished.
+  it("keeps Ready to build for licensed, finished robots", () => {
+    const facts = (noLicense: boolean, unfinished: boolean) => ({
+      noLicense,
+      unfinished,
+    });
+    expect(scoreLabel(90, facts(true, false))).toBe(
+      "Well documented, no license",
+    );
+    expect(scoreLabel(90, facts(false, true))).toBe(
+      "Well documented, not finished yet",
+    );
+    expect(scoreLabel(90, facts(false, false))).toBe("Ready to build");
+    expect(scoreLabel(60, facts(true, true))).toBe(
+      "Buildable with some effort",
+    );
+    expect(
+      labelFacts({
+        hardwareLicense: "NONE",
+        softwareLicense: "MIT",
+        projectStatus: "BUILT",
+      }),
+    ).toEqual(facts(true, false));
+    expect(
+      labelFacts({
+        hardwareLicense: "MIT",
+        softwareLicense: "MIT",
+        projectStatus: "IN_PROGRESS",
+      }).unfinished,
+    ).toBe(true);
+    expect(
+      labelFacts({
+        hardwareLicense: "MIT",
+        softwareLicense: "MIT",
+        labels: ["work_in_progress"],
+      }).unfinished,
+    ).toBe(true);
   });
 
   it("is deterministic", () => {

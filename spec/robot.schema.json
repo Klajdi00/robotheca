@@ -13,13 +13,15 @@
       "enum": ["arm", "rover", "humanoid", "quadruped", "drone", "self_driving_scale", "home", "other"]
     },
     "difficulty": { "enum": ["beginner", "intermediate", "advanced"] },
+    "status": { "enum": ["idea", "in_progress", "built", "tested"] },
     "license": {
       "type": "object",
       "additionalProperties": false,
       "required": ["hardware", "software"],
       "properties": {
         "hardware": { "type": "string", "minLength": 1 },
-        "software": { "type": "string", "minLength": 1 }
+        "software": { "type": "string", "minLength": 1 },
+        "documentation": { "type": "string", "minLength": 1 }
       }
     },
     "source": {

@@ -168,6 +168,7 @@ const robot = (
   openSource: true,
   englishGuide: true,
   buildability: null,
+  unfinished: false,
   ...extra,
 });
 
