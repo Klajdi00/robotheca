@@ -1,3 +1,5 @@
+import { AdminEditForm } from "@/components/robots/admin-edit-form";
+import { adminEditable, type RelatedRepo } from "@/lib/robots/admin-edit";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -21,11 +23,23 @@ export const metadata: Metadata = {
 
 export default async function ManagePage({
   params,
+  searchParams,
 }: PageProps<"/robots/[slug]/manage">) {
   const { slug } = await params;
+  const query = await searchParams;
   const robot = await db.robot.findFirst({
     where: publicRobots({ slug }),
-    select: { slug: true, name: true, sourceRepo: true, ownerId: true },
+    select: {
+      slug: true,
+      name: true,
+      summary: true,
+      category: true,
+      difficulty: true,
+      relatedRepos: true,
+      suggestedById: true,
+      sourceRepo: true,
+      ownerId: true,
+    },
   });
   if (!robot) notFound();
   const user = await getUser();
@@ -85,13 +99,38 @@ export default async function ManagePage({
     );
   }
   if (!creator && actor.admin) {
-    // Admins may only remove (for example after a takedown request).
+    // Admins remove (for example after a takedown request), and correct
+    // the robots Robotheca suggested while their creator has not claimed
+    // them.
     return (
       <div className="flex-1 bg-bg text-text">
         <Container className="flex flex-col items-start gap-5 py-10 sm:py-14">
           <h1 className="text-[clamp(30px,3.4vw,42px)] leading-tight font-extrabold">
             Manage {robot.name} (editor)
           </h1>
+          {query.saved && (
+            <p role="status" className="rounded-card bg-selected px-4 py-3">
+              Saved. The robot page shows the change.
+            </p>
+          )}
+          {typeof query.error === "string" && (
+            <p
+              role="alert"
+              className="rounded-card bg-warning-bg px-4 py-3 text-warning"
+            >
+              Not saved: {query.error}
+            </p>
+          )}
+          {adminEditable(robot) && (
+            <AdminEditForm
+              slug={slug}
+              robot={{
+                ...robot,
+                relatedRepos:
+                  (robot.relatedRepos as RelatedRepo[] | null) ?? [],
+              }}
+            />
+          )}
           <RemoveForm slug={slug} name={robot.name} />
         </Container>
       </div>

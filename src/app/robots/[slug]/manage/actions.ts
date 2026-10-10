@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { actorOf, importDeps } from "@/lib/import/deps";
 import { claimRobot, removeRobot, startEdit } from "@/lib/import/service";
+import { editRobothecaRobot } from "@/lib/robots/admin-edit";
 import { getUser } from "@/lib/session";
 
 // The creator's actions on a robot page. Each one checks the creator again.
@@ -40,6 +41,38 @@ export async function editAction(slug: string): Promise<ManageState> {
     };
   }
   redirect(`/import/${result.jobId}`);
+}
+
+/** An admin corrects a robot Robotheca suggested (not claimed yet). */
+export async function adminEditAction(slug: string, form: FormData) {
+  const user = await getUser();
+  if (!user) redirect(`/login?next=/robots/${slug}/manage`);
+  const text = (key: string, max: number) =>
+    String(form.get(key) ?? "").slice(0, max);
+  const result = await editRobothecaRobot(
+    importDeps().db,
+    actorOf(user),
+    slug,
+    {
+      name: text("name", 200),
+      summary: text("summary", 400),
+      category: text("category", 40),
+      difficulty: text("difficulty", 40),
+      related: text("related", 2000),
+    },
+  );
+  if (result.ok) {
+    revalidatePath(`/robots/${slug}`);
+    revalidatePath("/explore");
+    redirect(`/robots/${slug}/manage?saved=1`);
+  }
+  const why =
+    "errors" in result
+      ? Object.entries(result.errors)
+          .map(([field, message]) => `${field}: ${message}`)
+          .join("; ")
+      : (MESSAGES[result.error] ?? "Only an admin can do this.");
+  redirect(`/robots/${slug}/manage?error=${encodeURIComponent(why)}`);
 }
 
 export async function removeAction(

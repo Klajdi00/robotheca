@@ -117,6 +117,14 @@ enum CommercialUse {
   UNKNOWN
 }
 
+/// Where a project stands (robot.yaml `status`, approved 2026-10-10).
+enum ProjectStatus {
+  IDEA
+  IN_PROGRESS
+  BUILT
+  TESTED
+}
+
 enum BomCategory {
   MOTORS
   ELECTRONICS
@@ -236,6 +244,16 @@ model Robot {
   /// SPDX expressions, canonical form.
   hardwareLicense       String
   softwareLicense       String
+  /// SPDX expression of the documentation (guide text and pictures), from
+  /// robot.yaml `license.documentation`; null: the hardware and software
+  /// licenses apply to the guide.
+  documentationLicense  String?
+  /// robot.yaml `status`; null when the creator does not say.
+  projectStatus         ProjectStatus?
+  /// Licenses read by hand by an admin (custom license texts the reader does
+  /// not know), keyed by their LicenseRef-… id: { name, commercialUse,
+  /// note, url, readBy, readAt }. Database only.
+  customLicenses        Json?
   /// Effective commercial use: commercialUseOverride if set, otherwise
   /// derived from the two licenses.
   commercialUse         CommercialUse
@@ -313,6 +331,9 @@ model Robot {
   /// translation (`npm run guide:opt-out`). Every other guide is shown in
   /// English (the owner's rule, 2026-10-10). Database only.
   guideOptOut           Boolean         @default(false)
+  /// Other repositories of this robot, added by an admin (a variant, the
+  /// main repository of a CAD-only one…): [{ url, note }]. Database only.
+  relatedRepos          Json?
   model                 RobotModel?
   bomItems              BomItem[]
   buildSteps            BuildStep[]

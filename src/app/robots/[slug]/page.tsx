@@ -45,6 +45,7 @@ import {
   treeUrl,
 } from "@/lib/robots/links";
 import type { ExecutableFiles } from "@/lib/robots/executables";
+import type { RelatedRepo } from "@/lib/robots/admin-edit";
 import { formatSpecs } from "@/lib/robots/specs";
 
 export async function generateMetadata({
@@ -260,6 +261,7 @@ export default async function RobotPage({
   } = data;
   const bomLinks = externalLinks.filter((l) => l.type === "bom");
   const repoLabel = robot.sourceRepo.replace("https://", "");
+  const related = (robot.relatedRepos as RelatedRepo[] | null) ?? [];
   const suggester = data.suggestedBy;
   const creator = robot.sourceOwner && (
     <External
@@ -506,6 +508,22 @@ export default async function RobotPage({
                 </External>
                 .
               </p>
+              {related.length > 0 && (
+                <ul
+                  aria-label="Other repositories of this robot"
+                  className="flex flex-col gap-1 text-[14px] leading-relaxed text-muted"
+                >
+                  {related.map((repo) => (
+                    <li key={repo.url}>
+                      Also on GitHub:{" "}
+                      <External href={repo.url} className={inlineLink}>
+                        {repo.url.replace("https://github.com/", "")}
+                      </External>
+                      {repo.note && <> ({repo.note})</>}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
 
             <div className="flex flex-[1_1_300px] flex-col gap-4">
