@@ -355,15 +355,19 @@ docs/surveys/community-ecosystem-2026-10-10.md. Not built yet.
 
 Effort is an estimate in days of building, owner's review not counted.
 
+Priorities changed by the owner on 2026-10-10: part pages and their "buy"
+links, and the links to makers' shared projects, are priority 1.
+
 | Priority | Item | Effort | Needs first |
 |---|---|---|---|
+| 1 | Part pages, with "buy" links | 4–6 days | nothing to build; affiliate links go live only with the micro-entreprise |
+| 1 | "Order the board" links to the creator's PCBWay or Elecrow shared project | 1–2 days | nothing (no money passes through Robotheca) |
 | 1 | Embeddable robot cards | 2 days | nothing |
 | 1 | Video embeds: YouTube and Bilibili | 2 days | nothing |
-| 1 | Variants: a robot's forks as a family tree | 3–4 days | nothing |
-| 2 | Part pages | 4–6 days | nothing; better after the BOM matching of Phase 8 |
+| 1 | Variants: a robot's forks as a family tree | 3–4 days | nothing (a first link exists: Microduck Replica, 2026-10-10) |
 | 2 | "I built it" | 6–8 days | Phase 10 (uploads) and Phase 11 (builds) |
 | 2 | Monthly challenges | 4–5 days, then owner's time each month | "I built it", partners, the owner's micro-entreprise, written rules |
-| 3 | Creator revenue share | 1–2 days for the simple version; 6–10 days plus legal and tax work for a split | the micro-entreprise, written answers from the makers |
+| 3 | A share of Robotheca's affiliate commission for creators | 6–10 days plus legal and tax work | the micro-entreprise, written answers from the makers |
 
 - **Embeddable robot cards.** A card and a badge for creators' READMEs and
   blogs: Markdown and HTML snippets on the robot page ("Show on your
@@ -386,8 +390,11 @@ Effort is an estimate in days of building, owner's review not counted.
   listing every robot that uses it, with where to buy it from the
   creators' parts lists. Parts are merged only when the match is certain
   (manufacturer part number, LCSC C-number, an exact model name such as
-  STS3215); an editor merges the rest. Shop links follow §6
-  (ARCHITECTURE.md); affiliate links wait for the micro-entreprise.
+  STS3215); an editor merges the rest. Each part page has "buy" links:
+  the creators' own supplier links first, then affiliate links once the
+  micro-entreprise exists, each programme's rules respected (Amazon and
+  JLC: the commission is never passed on to anyone). Shop links follow §6
+  (ARCHITECTURE.md): never a kit for a non-commercial robot.
 - **"I built it".** A signed-in user posts photos of their build of a
   robot, through the upload checks of Phase 10 (image types, location data
   removed), shown after moderation, with a report button; one build per
@@ -402,11 +409,12 @@ Effort is an estimate in days of building, owner's review not counted.
   partner agreements.
 - **Creator revenue share** (only for robots whose license allows
   commercial use, never NC; research 2026-10-10):
-  - First, the simple way: where a creator shares the board on a maker's
-    own programme, the robot page links to it, and the maker pays the
-    creator directly: PCBWay Shared Projects (10% of each order of the
-    project), Elecrow Project Community (10% of PCB, 3D and acrylic, 5% of
-    PCBA). No money passes through Robotheca.
+  - First (priority 1, the owner's choice): where a creator shares the
+    board on a maker's own programme, the robot page links to it ("Order
+    the board"), and the maker pays the creator directly: PCBWay Shared
+    Projects (10% of each order of the project), Elecrow Project
+    Community (10% of PCB, 3D and acrylic, 5% of PCBA). No money passes
+    through Robotheca.
   - Then, a split of Robotheca's affiliate commission, only where the
     programme allows it in writing: AliExpress (sub-participants allowed
     if declared, clause 6.7), Elecrow and PCBWay (no clause found either

@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore robots · Robotheca (mockup)</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:'Plus Jakarta Sans','Helvetica Neue',Helvetica,sans-serif;background:#f4f6fa;color:#0e1726}
+a{color:#1a5fd0}
+:focus-visible{outline:2px solid #1a6fe0;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.wrap{max-width:1360px;margin:0 auto;padding:0 40px}
+.muted{color:#5a6678}
+/* header (dark, as the app) */
+.top{background:#0a1220;color:#f1f5fa}
+.hdr{display:flex;align-items:center;gap:12px 28px;padding:14px 40px;max-width:1360px;margin:0 auto;flex-wrap:wrap}
+.logo{display:inline-flex;align-items:center;gap:10px;color:#f1f5fa;text-decoration:none;font-weight:800;font-size:21px}
+.nav{display:flex;gap:4px 24px;flex:1 1 auto;font-size:15px;font-weight:500}
+.nav a{color:#f1f5fa;text-decoration:none;padding:12px 0}
+.nav a[aria-current]{box-shadow:inset 0 -2px #6ea8ff}
+.acct{display:inline-flex;align-items:center;gap:8px;color:#f1f5fa;font-weight:600;font-size:15px}
+.avatar{width:32px;height:32px;border-radius:50%;background:#1a2638;display:inline-block}
+/* compact hero */
+.hero{padding:28px 40px 30px;max-width:1360px;margin:0 auto}
+.eyebrow{margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:.2em;color:#6ea8ff;text-transform:uppercase}
+.hero h1{margin:0;font-size:clamp(30px,4vw,46px);line-height:1.05;font-weight:800;letter-spacing:-.02em;max-width:22ch}
+.hero p{margin:10px 0 0;color:#c9d3e0;font-size:17px;max-width:62ch}
+.search{display:flex;max-width:640px;margin-top:18px;background:#fff;border-radius:10px;padding:5px}
+.search input{flex:1 1 auto;min-width:0;height:46px;border:0;padding:0 12px;font:inherit;font-size:16px;color:#0e1726;background:transparent}
+.search button{height:46px;padding:0 24px;border:0;border-radius:8px;background:#1a6fe0;color:#fff;font:inherit;font-weight:700;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;list-style:none;padding:0}
+.chips a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;background:#1a2638;color:#f1f5fa;text-decoration:none;font-size:14px;font-weight:600}
+.chips a span{color:#9aa8ba;font-weight:500;margin-left:6px}
+/* rows */
+.rows{padding:30px 0 40px}
+.row{margin:0 0 30px}
+.row-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 40px;max-width:1360px;margin:0 auto 12px}
+.row-head h2{margin:0;font-size:22px;font-weight:800}
+.row-head p{margin:2px 0 0;font-size:13px;color:#5a6678}
+.row-head a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;white-space:nowrap}
+.strip{list-style:none;margin:0 auto;padding:4px 40px 14px;max-width:1360px;display:grid;grid-auto-flow:column;grid-auto-columns:220px;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 40px}
+.strip>li{scroll-snap-align:start;display:flex}
+/* card */
+.card{position:relative;display:flex;flex-direction:column;width:100%;overflow:hidden;border:1px solid #e3e8ef;border-radius:12px;background:#fff}
+.card:hover{box-shadow:0 6px 18px rgba(14,23,38,.08)}
+.card-img{position:relative;height:128px;background:#eef1f5;display:flex;align-items:center;justify-content:center}
+.card-img img{width:100%;height:100%;object-fit:cover;display:block}
+.nophoto{font-size:12px;color:#5a6678}
+.pill{position:absolute;left:8px;bottom:8px;display:inline-flex;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:600}
+.li-meta .pill{position:static}
+.card-body{display:flex;flex-direction:column;gap:6px;padding:12px;flex:1}
+.card-title{margin:0;font-size:16px;font-weight:700;line-height:1.25}
+.card-title a{color:#0e1726;text-decoration:none}
+.card-title a::after{content:"";position:absolute;inset:0}
+.card-sum{margin:0;font-size:13px;line-height:1.4;color:#5a6678;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.labels{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.labels li{border-radius:6px;background:#e9edf3;padding:2px 8px;font-size:12px;font-weight:600}
+.card-foot{margin-top:auto;padding-top:8px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;font-size:13px}
+.score b{color:#0e1726}.score span{color:#0e1726}
+.price{text-align:right}
+.approx{display:block;font-size:12px;color:#5a6678;font-weight:400}
+/* band */
+.band{max-width:1280px;margin:0 auto;border-radius:14px;background:#e9edf3;padding:22px 24px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
+.band h2{margin:0;font-size:20px;font-weight:800}
+.band ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.band a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;background:#fff;border:1px solid #e3e8ef;color:#0e1726;text-decoration:none;font-weight:600;font-size:14px}
+.band a span{color:#5a6678;font-weight:500;margin-left:6px}
+footer{background:#0a1220;color:#9aa8ba;font-size:14px}
+footer .wrap{padding:26px 40px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+footer a{color:#c9d3e0}
+/* explore */
+.page-head{padding:28px 0 6px}
+.crumbs{margin:0 0 6px;font-size:14px;color:#5a6678}
+.crumbs a{color:#1a5fd0}
+.page-head h1{margin:0;font-size:clamp(30px,3.6vw,42px);font-weight:800;line-height:1.1}
+.page-head p{margin:8px 0 0;font-size:16px;color:#5a6678;max-width:70ch}
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:28px;align-items:start;padding:18px 0 40px}
+.filters{border:1px solid #e3e8ef;border-radius:14px;background:#fff;padding:18px 18px 8px;position:sticky;top:12px}
+.filters h2{margin:0 0 6px;font-size:17px;font-weight:800}
+.fs{border:0;margin:0 0 16px;padding:0}
+.fs legend{font-size:13px;font-weight:700;color:#5a6678;padding:0;margin-bottom:2px}
+.opt{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px}
+.opt input{width:20px;height:20px;accent-color:#1a6fe0;flex:none}
+.opt .n{margin-left:auto;font-size:13px;color:#5a6678}
+.field{width:100%;height:44px;border:1px solid #e3e8ef;border-radius:8px;padding:0 12px;font:inherit;font-size:15px;background:#fff;color:#0e1726}
+.help{font-size:12px;color:#5a6678;margin:6px 0 0;line-height:1.4}
+.apply{position:sticky;bottom:0;background:#fff;border-top:1px solid #e3e8ef;margin:0 -18px;padding:12px 18px;display:flex;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:8px;border:1px solid #e3e8ef;background:#fff;color:#0e1726;font:inherit;font-weight:700;font-size:15px;text-decoration:none}
+.btn.primary{background:#1a6fe0;border-color:#1a6fe0;color:#fff}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.toolbar .q{flex:1 1 280px;display:flex;gap:8px}
+.toolbar .q input{flex:1 1 auto;min-width:0}
+.count{margin:14px 0 0;font-size:15px;font-weight:700}
+.count span{font-weight:500;color:#5a6678}
+.sortview{display:flex;align-items:center;gap:10px;margin-left:auto}
+.sortview label{font-size:13px;font-weight:700;color:#5a6678}
+.sortview select{height:44px;border:1px solid #e3e8ef;border-radius:8px;padding:0 10px;font:inherit;font-size:15px;background:#fff;color:#0e1726}
+.seg{display:inline-flex;border:1px solid #e3e8ef;border-radius:8px;overflow:hidden;background:#fff}
+.seg a{display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 12px;color:#0e1726;text-decoration:none;font-weight:600;font-size:14px}
+.seg a[aria-current]{background:#13284a;color:#fff}
+.chipsrow{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.chipsrow a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:6px;border:1px solid #e3e8ef;background:#fff;color:#0e1726;text-decoration:none;font-weight:600;font-size:14px}
+.grid{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.grid>li{display:flex}
+.list{list-style:none;margin:16px 0 0;padding:0;border:1px solid #e3e8ef;border-radius:12px;background:#fff;overflow:hidden}
+.li{position:relative;display:grid;grid-template-columns:72px minmax(0,1fr) 300px 120px;gap:14px;align-items:center;padding:10px 14px;border-bottom:1px solid #e3e8ef}
+.li:last-child{border-bottom:0}
+.li:hover{background:#f7f9fc}
+.li-img{width:72px;height:56px;border-radius:8px;overflow:hidden;background:#eef1f5;display:flex;align-items:center;justify-content:center}
+.li-img img{width:100%;height:100%;object-fit:cover}
+.li-img .nophoto{font-size:10px;text-align:center}
+.li-title{margin:0;font-size:16px;font-weight:700}
+.li-title a{color:#0e1726;text-decoration:none}
+.li-title a::after{content:"";position:absolute;inset:0}
+.li-sum{margin:2px 0 0;font-size:13px;color:#5a6678;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li-meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;color:#5a6678}
+.li-meta b{color:#0e1726}
+.lab{border-radius:6px;background:#e9edf3;padding:2px 8px;font-size:12px;font-weight:600;color:#0e1726}
+.li-price{text-align:right;font-size:14px}
+.pager{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:26px 0 0}
+.pager a,.pager span{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 12px;border-radius:8px;border:1px solid #e3e8ef;background:#fff;color:#0e1726;text-decoration:none;font-weight:700}
+.pager [aria-current]{background:#1a6fe0;border-color:#1a6fe0;color:#fff}
+.pager .gap{border:0;background:none;min-width:24px;padding:0}
+.pager .mobile{display:none}
+.pageinfo{text-align:center;margin:10px 0 0;font-size:14px;color:#5a6678}
+.filters-btn{display:none}
+.close{display:none}
+.coll{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:12px 0 0;padding:0}
+.coll a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #e3e8ef;background:#fff;color:#0e1726;text-decoration:none;font-weight:600;font-size:14px}
+.coll a span{color:#5a6678;font-weight:500;margin-left:6px}
+.note{margin:0 auto;max-width:1360px;padding:10px 40px;font-size:13px;color:#5a6678}
+/* phone */
+@media (max-width: 900px){
+  .wrap,.hdr,.hero,.row-head,.note{padding-left:16px;padding-right:16px}
+  footer .wrap{padding:22px 16px}
+  .nav{order:3;flex-basis:100%;gap:2px 18px;font-size:14px}
+  .nav a{padding:10px 0}
+  .acct .name{display:none}
+  .hero{padding-top:14px;padding-bottom:18px}
+  .eyebrow{display:none}
+  .hero h1{font-size:28px}
+  .hero p{font-size:14px;margin-top:6px}
+  .search button{padding:0 16px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;margin-right:-16px;padding-right:16px}
+  .chips li{flex:none}
+  .strip{grid-auto-columns:158px;gap:10px;padding:4px 16px 12px;scroll-padding:0 16px}
+  .card-img{height:104px}
+  .card-body{padding:10px}
+  .card-title{font-size:15px}
+  .band{margin:0 16px;padding:18px 16px}
+  .layout{grid-template-columns:minmax(0,1fr);gap:0;padding-top:8px}
+  .filters-btn{display:inline-flex}
+  .filters{display:none;position:fixed;inset:auto 0 0 0;top:auto;max-height:85dvh;overflow-y:auto;border-radius:14px 14px 0 0;z-index:20;box-shadow:0 -10px 40px rgba(0,0,0,.35);padding-top:0}
+  .filters:target{display:block}
+  .filters:target ~ .scrim{display:block}
+  .scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10}
+  .filters-head{position:sticky;top:0;background:#fff;display:flex;justify-content:space-between;align-items:center;margin:0 -18px 8px;padding:6px 18px;border-bottom:1px solid #e3e8ef}
+  .close{display:inline-flex}
+  .toolbar{gap:10px 8px}
+  .toolbar .q{flex-basis:100%}
+  .filters-btn{padding:0 12px}
+  .sortview{margin-left:0;flex:1 1 0;min-width:0;gap:8px}
+  .sortview label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .sortview select{flex:1 1 auto;min-width:0;max-width:none}
+  .seg a{padding:0 11px}
+  .seg a span{display:none}
+  .card-foot{flex-direction:column;align-items:flex-start;gap:4px}
+  .price{text-align:left}
+  .approx{display:inline;margin-left:4px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .li{grid-template-columns:64px minmax(0,1fr) auto;gap:4px 10px;padding:10px 12px}
+  .li-img{width:64px;height:56px;grid-row:span 2}
+  .li-main{grid-column:2}
+  .li-sum{white-space:normal;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
+  .li-meta{grid-column:2 / span 2;font-size:12px}
+  .li-price{grid-column:3;grid-row:1;text-align:right;font-size:13px}
+  .pager .desk{display:none}
+  .pager .mobile{display:inline-flex}
+}
+@media (min-width: 901px){.filters-head .close{display:none}}
+</style>
+</head>
+<body>
+<div class="top"><header class="hdr">
+<a class="logo" href="home.html"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="2" y="5" width="28" height="22" rx="7" stroke="#1A6FE0" stroke-width="3"></rect><circle cx="11.5" cy="16" r="3" fill="#1A6FE0"></circle><circle cx="20.5" cy="16" r="3" fill="#1A6FE0"></circle></svg>Robotheca</a>
+<nav class="nav" aria-label="Main"><a href="explore.html" aria-current="page">Explore</a><a href="#parts">What can I build?</a><a href="#import">Import from GitHub</a></nav>
+<span class="acct"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-5-5"></path></svg><span class="avatar" aria-hidden="true"></span><span class="name">@Klajdi00</span></span>
+</header></div>
+<main class="wrap">
+<div class="page-head"><h1>Explore robots</h1><p>Open-source robots with their licenses, parts and source files. Every page is pinned to a commit on GitHub.</p></div>
+<div class="layout">
+<div><form class="filters" id="filters" aria-labelledby="filters-title" action="explore.html">
+<div class="filters-head"><h2 id="filters-title">Filters</h2><a class="btn close" href="#">✕<span class="sr"> Close the filters</span></a></div>
+<fieldset class="fs"><legend>Type</legend><label class="opt"><input type="checkbox" name="category" value="drone">Drones<span class="n">33</span></label><label class="opt"><input type="checkbox" name="category" value="arm">Robot arms<span class="n">32</span></label><label class="opt"><input type="checkbox" name="category" value="rover">Wheeled robots<span class="n">31</span></label><label class="opt"><input type="checkbox" name="category" value="quadruped">Quadrupeds<span class="n">29</span></label><label class="opt"><input type="checkbox" name="category" value="other">Other robots<span class="n">25</span></label><label class="opt"><input type="checkbox" name="category" value="humanoid">Humanoids<span class="n">21</span></label><label class="opt"><input type="checkbox" name="category" value="self_driving_scale">Self-driving 1:10<span class="n">7</span></label><label class="opt"><input type="checkbox" name="category" value="home">Home robots<span class="n">1</span></label></fieldset>
+<fieldset class="fs"><legend>Level</legend><label class="opt"><input type="checkbox" name="level" value="beginner">Beginner<span class="n">4</span></label><label class="opt"><input type="checkbox" name="level" value="intermediate">Intermediate<span class="n">124</span></label><label class="opt"><input type="checkbox" name="level" value="advanced">Advanced<span class="n">51</span></label></fieldset>
+<fieldset class="fs"><legend>Buildability</legend><label class="opt"><input type="checkbox">Ready to build (80+)<span class="n">6</span></label><label class="opt"><input type="checkbox">Buildable with some effort (50–79)<span class="n">35</span></label></fieldset>
+<fieldset class="fs"><legend>Options</legend><label class="opt"><input type="checkbox">Has a photo<span class="n">138</span></label><label class="opt"><input type="checkbox">Guide in English<span class="n">144</span></label><label class="opt"><input type="checkbox">Commercial use allowed<span class="n">97</span></label><label class="opt"><input type="checkbox">Open-source license<span class="n">99</span></label><label class="opt"><input type="checkbox">Finished robots only<span class="n">152</span></label></fieldset>
+<div class="fs"><label class="fs" for="max" style="display:block;font-size:13px;font-weight:700;color:#5a6678;margin:0 0 6px">Maximum budget (€)</label><input class="field" id="max" type="number" inputmode="numeric" placeholder="e.g. 200"><p class="help">20 of 179 robots state a cost; others are compared at the ECB rate of 9 Oct 2026.</p></div>
+<div class="apply"><button class="btn primary" type="submit">Show robots</button><a href="explore.html">Clear filters</a></div>
+</form><a class="scrim" href="#" aria-hidden="true" tabindex="-1"></a></div>
+<section aria-labelledby="results">
+<h2 id="results" class="sr">Results</h2>
+<div class="toolbar">
+<form class="q" role="search" action="explore.html"><label class="sr" for="eq">Search robots</label><input class="field" id="eq" type="search" placeholder="Search robots by name or description"><button class="btn primary" type="submit">Search</button></form>
+<a class="btn filters-btn" href="#filters"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"></path></svg>Filters</a>
+<div class="sortview"><label for="sort">Sort by</label><select id="sort"><option>Most buildable</option><option>Newest</option><option>Name</option><option>Cost: low to high</option><option>Cost: high to low</option></select>
+<span class="seg" role="group" aria-label="View"><a href="explore.html" aria-current="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg><span>Grid</span></a><a href="explore-list.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>List</span></a></span></div>
+</div>
+<p class="count" aria-live="polite">179 robots <span>· page 1 of 8 · sorted by buildability</span></p>
+<ul class="grid"><li><article class="card">
+  <div class="card-img"><img src="https://raw.githubusercontent.com/TheRobotStudio/SO-ARM100/5f6d2b876a53a4872e405b991dd925556c9e38a4/media/SO101_Follower.webp" alt="" loading="eager" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'nophoto',textContent:'No photo yet'}))"><span class="pill" style="background:#ffebd6;color:#8a4a0c">Robot arm</span></div>
+  <div class="card-body">
+    <h3 class="card-title"><a href="#robot-so-101">SO-101</a></h3>
+    <p class="card-sum">A low-cost 3D-printed robot arm built as a leader and follower pair, for teleoperation and for teaching tasks by demonstration with LeRobot.</p>
+    
+    <div class="card-foot"><span class="muted">Beginner<br><span class="score">Buildability <b>98</b><br><span>Ready to build</span></span></span><span class="price"><strong>€226.30</strong></span></div>
+  </div>
+</article></li><li><article class="card">
+  <div class="card-img"><img src="https://raw.githubusercontent.com/SIGRobotics-UIUC/LeKiwi/efa608d7ee5a495a4803b1d28cd0c955b4f1e033/media/lekiwi_real.jpg" alt="" loading="eager" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'nophoto',textContent:'No photo yet'}))"><span class="pill" style="background:#e3eeff;color:#1a4fb5">Wheeled</span></div>
+  <div class="card-body">
+    <h3 class="card-title"><a href="#robot-lekiwi">LeKiwi</a></h3>
+    <p class="card-sum">A low-cost mobile manipulator, a 3D-printed omnidirectional base carrying an SO-101 arm, a Raspberry Pi 5 and cameras, for LeRobot teleoperation.</p>
+    
+    <div class="card-foot"><span class="muted">Intermediate<br><span class="score">Buildability <b>90</b><br><span>Ready to build</span></span></span><span class="price"><strong>€545.80</strong></span></div>
+  </div>
+</article></li><li><article class="card">
+  <div class="card-img"><span class="nophoto">No photo yet</span><span class="pill" style="background:#eceff3;color:#475263">Other</span></div>
+  <div class="card-body">
+    <h3 class="card-title"><a href="#robot-open-duck-mini-v2">Open Duck Mini v2</a></h3>
+    <p class="card-sum">A 3D-printed bipedal robot about 42 cm tall, inspired by Disney&#x27;s BDX droids, that walks with reinforcement-learning policies trained in MuJoCo.</p>
+    
+    <div class="card-foot"><span class="muted">Intermediate<br><span class="score">Buildability <b>85</b><br><span>Ready to build</span></span></span><span class="price"><span class="muted">Cost not stated</span></span></div>
+  </div>
+</article></li><li><article class="card">
+  <div class="card-img"><img src="https://raw.githubusercontent.com/Seeed-Projects/reBot-DevArm/c247ea9cb0da29cd52c31953659cc8c47e6d1a6e/media/v1.1.png" alt="" loading="eager" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'nophoto',textContent:'No photo yet'}))"><span class="pill" style="background:#ffebd6;color:#8a4a0c">Robot arm</span></div>
+  <div class="card-body">
+    <h3 class="card-title"><a href="#robot-rebot-devarm-b601-dm">reBot DevArm B601-DM</a></h3>
+    <p class="card-sum">A 6-axis desktop robot arm with a gripper, made of CNC aluminium and 3D-printed parts and driven by CAN bus motors, for robot learning and research.</p>
+    
+    <div class="card-foot"><span class="muted">Advanced<br><span class="score">Buildability <b>85</b><br><span>Ready to build</span></span></span><span class="price"><span class="muted">Cost not stated</span></span></div>
+  </div>
+</article></li><li><article class="card">
+  <div class="card-img"><img src="https://raw.githubusercontent.com/XiangxingZ/HumbleArm-Simplest-Desktop-Six-Axis-Robotic-Arm-/41cc364ebc7d925518bd5b9fe40f1f10120f9cb5/Images/%E5%85%AD%E8%BD%B4%E6%9C%BA%E6%A2%B0%E8%87%82.png" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'nophoto',textContent:'No photo yet'}))"><span class="pill" style="background:#ffebd6;color:#8a4a0c">Robot arm</span></div>
+  <div class="card-body">
+    <h3 class="card-title"><a href="#robot-humblearm">HumbleArm</a></h3>
+    <p class="card-sum">A low-cost desktop 6-DOF robotic arm controlled via ROS, using Arduino UNO, an I2C servo driver, and six servos.</p>
+    <ul class="labels" aria-label="Labels"><li>No license</li></ul>
+    <div class="card-foot"><span class="muted">Intermediate<br><span class="score">Buildability <b>83</b><br><span>Well documented, no license</span></span></span><span class="price"><strong>¥200</strong> <span class="approx">≈ €27</span></span></div>
+  </div>
+</article></li><li><article class="card">
+  <div class="card-img"><img src="https://raw.githubusercontent.com/Roboparty/roboto_origin/c71fd9287d28104dca111d7c25b908fa3f45f8e4/assets/1280X1280.JPEG" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'nophoto',textContent:'No photo yet'}))"><span class="pill" style="background:#e3eeff;color:#1a4fb5">Humanoid</span></div>
+  <div class="card-body">
+    <h3 class="card-title"><a href="#robot-roboto-origin">Roboto Origin</a></h3>
+    <p class="card-sum">A fully open-source DIY humanoid robot designed for walking, running, and customizable motion control.</p>
+    <ul class="labels" aria-label="Labels"><li>Work in progress</li></ul>
+    <div class="card-foot"><span class="muted">Advanced<br><span class="score">Buildability <b>81</b><br><span>Ready to build</span></span></span><span class="price"><span class="muted">Cost not stated</span></span></div>
+  </div>
+</article></li><li><article class="card">
+  <div class="card-img"><img src="https://raw.githubusercontent.com/madelinegannon/koriobots/3cb1d7ebbd38546eddf231056d3d88b01f0b1c3b/assets/hardware/koriobots_cable_drum.jpg" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'nophoto',textContent:'No photo yet'}))"><span class="pill" style="background:#eceff3;color:#475263">Other</span></div>
+  <div class="card-body">
+    <h3 class="card-title"><a href="#robot-koriobots">Koriobots</a></h3>
+    <p class="card-sum">A toolkit for cable-driven robots that move objects through the air, built from 3D-printed cable drums on industrial servo motors, made for art installations.</p>
+    
+    <div class="card-foot"><span class="muted">Intermediate<br><span class="score">Buildability <b>78</b><br><span>Buildable with some effort</span></span></span><span class="price"><strong>$972.06</strong> <span class="approx">≈ €867</span></span></div>
+  </div>
+</article></li><li><article class="card">
+  <div class="card-img"><img src="https://raw.githubusercontent.com/RobStride/EDULITE_A3/088b166cf08ec110c1d6c3af42f0a73468b847cb/doc/image_annotated.png" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'nophoto',textContent:'No photo yet'}))"><span class="pill" style="background:#ffebd6;color:#8a4a0c">Robot arm</span></div>
+  <div class="card-body">
+    <h3 class="card-title"><a href="#robot-el-a3">EL-A3</a></h3>
+    <p class="card-sum">A 7-DOF desktop robotic arm with a Python SDK and ROS2 control system for research and education.</p>
+    
+    <div class="card-foot"><span class="muted">Advanced<br><span class="score">Buildability <b>75</b><br><span>Buildable with some effort</span></span></span><span class="price"><span class="muted">Cost not stated</span></span></div>
+  </div>
+</article></li><li><article class="card">
+  <div class="card-img"><img src="https://raw.githubusercontent.com/greenhand520/hexapod_ros/39a51e405ec6f68b88f30f8da2562c63cd5ce800/docs/images/hexapod_all.png" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'nophoto',textContent:'No photo yet'}))"><span class="pill" style="background:#dff5e8;color:#1b6b3e">Quadruped</span></div>
+  <div class="card-body">
+    <h3 class="card-title"><a href="#robot-hexapod-ros">Hexapod-ROS</a></h3>
+    <p class="card-sum">An open-source hexapod robot platform based on ROS2, featuring real-time gait control and laser navigation.</p>
+    <ul class="labels" aria-label="Labels"><li>Work in progress</li></ul>
+    <div class="card-foot"><span class="muted">Advanced<br><span class="score">Buildability <b>75</b><br><span>Buildable with some effort</span></span></span><span class="price"><span class="muted">Cost not stated</span></span></div>
+  </div>
+</article></li><li><article class="card">
+  <div class="card-img"><img src="https://raw.githubusercontent.com/michaelliao/robotic-arm/d6319f920ee8f5be3fa0c125329d30c9a4fd2c7c/video.jpg" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'nophoto',textContent:'No photo yet'}))"><span class="pill" style="background:#ffebd6;color:#8a4a0c">Robot arm</span></div>
+  <div class="card-body">
+    <h3 class="card-title"><a href="#robot-robotic-arm">Robotic Arm</a></h3>
+    <p class="card-sum">An open-source robotic arm controlled by an ESP32-C3 via a PCA9685 servo driver and an Xbox-compatible gamepad.</p>
+    
+    <div class="card-foot"><span class="muted">Intermediate<br><span class="score">Buildability <b>75</b><br><span>Buildable with some effort</span></span></span><span class="price"><span class="muted">Cost not stated</span></span></div>
+  </div>
+</article></li><li><article class="card">
+  <div class="card-img"><img src="https://raw.githubusercontent.com/MINT-SJTU/LeRobot-Anything-U-Arm/bd31c691e0818367e93a743bb49be4abaaff8b59/pics/Xarm.gif" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'nophoto',textContent:'No photo yet'}))"><span class="pill" style="background:#ffebd6;color:#8a4a0c">Robot arm</span></div>
+  <div class="card-body">
+    <h3 class="card-title"><a href="#robot-u-arm">U-Arm</a></h3>
+    <p class="card-sum">A low-cost, universal leader-follower teleoperation system for commercial robot arms with plug-and-play hardware configurations.</p>
+    
+    <div class="card-foot"><span class="muted">Intermediate<br><span class="score">Buildability <b>75</b><br><span>Buildable with some effort</span></span></span><span class="price"><strong>$60</strong> <span class="approx">≈ €54</span></span></div>
+  </div>
+</article></li><li><article class="card">
+  <div class="card-img"><img src="https://raw.githubusercontent.com/jess-moss/koch-v1-1/1a553e1fa7d5404b51bbd83b99b0f7eba54888e0/pictures/Follower_And_Leader_Arm.jpg" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'nophoto',textContent:'No photo yet'}))"><span class="pill" style="background:#ffebd6;color:#8a4a0c">Robot arm</span></div>
+  <div class="card-body">
+    <h3 class="card-title"><a href="#robot-koch-v1-1">Koch v1.1</a></h3>
+    <p class="card-sum">An improved version of Alexander Koch&#x27;s low-cost robot arm, a leader and follower pair with Dynamixel servos for LeRobot. The price includes both arms.</p>
+    
+    <div class="card-foot"><span class="muted">Beginner<br><span class="score">Buildability <b>73</b><br><span>Buildable with some effort</span></span></span><span class="price"><strong>€673</strong></span></div>
+  </div>
+</article></li><li><article class="card">
+  <div class="card-img"><img src="https://raw.githubusercontent.com/choco-robot/HomeBot/7c17ed6a4eb6246b9c2ecda43fd9dd0be176a75a/docs/images/%E6%95%88%E6%9E%9C%E5%9B%BE.png" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'nophoto',textContent:'No photo yet'}))"><span class="pill" style="background:#eee6ff;color:#5b35b0">Home</span></div>
+  <div class="card-body">
+    <h3 class="card-title"><a href="#robot-homebot">HomeBot</a></h3>
+    <p class="card-sum">A lightweight home robot with modular architecture, supporting remote control, voice interaction, and human following.</p>
+    <ul class="labels" aria-label="Labels"><li>Work in progress</li></ul>
+    <div class="card-foot"><span class="muted">Intermediate<br><span class="score">Buildability <b>70</b><br><span>Buildable with some effort</span></span></span><span class="price"><span class="muted">Cost not stated</span></span></div>
+  </div>
+</article></li><li><article class="card">
+  <div class="card-img"><img src="https://raw.githubusercontent.com/loongOpen/MiniLoong/50d93a5912553d8c5bc568e497031a54aa938352/RL_Boy_image/5.png" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'nophoto',textContent:'No photo yet'}))"><span class="pill" style="background:#e3eeff;color:#1a4fb5">Humanoid</span></div>
+  <div class="card-body">
+    <h3 class="card-title"><a href="#robot-miniloong">MiniLoong</a></h3>
+    <p class="card-sum">A small 22-degree-of-freedom humanoid robot designed for reinforcement learning and imitation learning, featuring a rotatable waist, head, and upper limbs.</p>
+    <ul class="labels" aria-label="Labels"><li>Work in progress</li></ul>
+    <div class="card-foot"><span class="muted">Advanced<br><span class="score">Buildability <b>70</b><br><span>Buildable with some effort</span></span></span><span class="price"><span class="muted">Cost not stated</span></span></div>
+  </div>
+</article></li><li><article class="card">
+  <div class="card-img"><img src="https://raw.githubusercontent.com/loongOpen/NanoLoong-Bipedal/446e50744c283ed145bfd7888ec31e5335d2a67b/OmniBotTele/ESP32/components/Middlewares/LVGL/docs/misc/anim-timeline.png" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'nophoto',textContent:'No photo yet'}))"><span class="pill" style="background:#e3eeff;color:#1a4fb5">Humanoid</span></div>
+  <div class="card-body">
+    <h3 class="card-title"><a href="#robot-nanoloong-bipedal">NanoLoong-Bipedal</a></h3>
+    <p class="card-sum">A 60 cm tall bipedal robot combining Pixar-style and Disney BDX designs, using brushless motors and reinforcement learning.</p>
+    
+    <div class="card-foot"><span class="muted">Advanced<br><span class="score">Buildability <b>70</b><br><span>Buildable with some effort</span></span></span><span class="price"><strong>¥15,000</strong> <span class="approx">≈ €2,000</span></span></div>
+  </div>
+</article></li><li><article class="card">
+  <div class="card-img"><img src="https://raw.githubusercontent.com/Source-Robotics/PAROL6-Desktop-robot-arm/45a7502d71d7ec6e0721c711a8642941b0667115/Images/img3.png" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'nophoto',textContent:'No photo yet'}))"><span class="pill" style="background:#ffebd6;color:#8a4a0c">Robot arm</span></div>
+  <div class="card-body">
+    <h3 class="card-title"><a href="#robot-parol6">PAROL6</a></h3>
+    <p class="card-sum">A 6-axis 3D-printed desktop robot arm with stepper motors, gearboxes and belts, modelled on industrial arms, with its own control firmware.</p>
+    
+    <div class="card-foot"><span class="muted">Advanced<br><span class="score">Buildability <b>69</b><br><span>Buildable with some effort</span></span></span><span class="price"><span class="muted">Cost not stated</span></span></div>
+  </div>
+</article></li><li><article class="card">
+  <div class="card-img"><span class="nophoto">No photo yet</span><span class="pill" style="background:#ffebd6;color:#8a4a0c">Robot arm</span></div>
+  <div class="card-body">
+    <h3 class="card-title"><a href="#robot-panther-robot-arm">Panther Robot Arm</a></h3>
+    <p class="card-sum">A low-cost six-axis robotic arm using DAMIAO motors and sheet metal structural parts, designed for students and hobbyists.</p>
+    
+    <div class="card-foot"><span class="muted">Intermediate<br><span class="score">Buildability <b>65</b><br><span>Buildable with some effort</span></span></span><span class="price"><span class="muted">Cost not stated</span></span></div>
+  </div>
+</article></li><li><article class="card">
+  <div class="card-img"><img src="https://raw.githubusercontent.com/zeitvex/RC_WheelLeg/1bc9aa5999f2cd13f729dc647ed0b8b5e0879e8e/06_assets/images/qq.jpg" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'nophoto',textContent:'No photo yet'}))"><span class="pill" style="background:#e3eeff;color:#1a4fb5">Wheeled</span></div>
+  <div class="card-body">
+    <h3 class="card-title"><a href="#robot-rc-wheelleg">RC WheelLeg</a></h3>
+    <p class="card-sum">A 16-degree-of-freedom wheeled-legged robot designed for Robocon obstacle courses, combining reinforcement learning, MuJoCo simulation, and real-world deployment.</p>
+    
+    <div class="card-foot"><span class="muted">Advanced<br><span class="score">Buildability <b>65</b><br><span>Buildable with some effort</span></span></span><span class="price"><span class="muted">Cost not stated</span></span></div>
+  </div>
+</article></li><li><article class="card">
+  <div class="card-img"><img src="https://raw.githubusercontent.com/Enabotech/YAO/1b6603d4d9cd4578b7fa0a2b90a249095f64b5b3/docs/enabot_arm_r_bomb_perspect_800.JPG" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'nophoto',textContent:'No photo yet'}))"><span class="pill" style="background:#ffebd6;color:#8a4a0c">Robot arm</span></div>
+  <div class="card-body">
+    <h3 class="card-title"><a href="#robot-yao">YAO</a></h3>
+    <p class="card-sum">A 7-DOF personal robotic arm with ROS-based simulation and control.</p>
+    
+    <div class="card-foot"><span class="muted">Advanced<br><span class="score">Buildability <b>65</b><br><span>Buildable with some effort</span></span></span><span class="price"><span class="muted">Cost not stated</span></span></div>
+  </div>
+</article></li><li><article class="card">
+  <div class="card-img"><img src="https://raw.githubusercontent.com/hku-mars/SUPER-Hardware/6dd5419735dc0d6fd975bfc66fe7c76c4ecda66a/misc/cover.JPG" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'nophoto',textContent:'No photo yet'}))"><span class="pill" style="background:#eceff3;color:#475263">Drone</span></div>
+  <div class="card-body">
+    <h3 class="card-title"><a href="#robot-super-mav">SUPER MAV</a></h3>
+    <p class="card-sum">A safety-assured high-speed navigation micro aerial vehicle (MAV) with modular hardware components for research and development.</p>
+    
+    <div class="card-foot"><span class="muted">Advanced<br><span class="score">Buildability <b>64</b><br><span>Buildable with some effort</span></span></span><span class="price"><span class="muted">Cost not stated</span></span></div>
+  </div>
+</article></li><li><article class="card">
+  <div class="card-img"><img src="https://raw.githubusercontent.com/Jelatine/mockway_robotics/a0e2f59a93fd0ea6a48601445f4244a8f894cd4c/doc/img/icon.png" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'nophoto',textContent:'No photo yet'}))"><span class="pill" style="background:#ffebd6;color:#8a4a0c">Robot arm</span></div>
+  <div class="card-body">
+    <h3 class="card-title"><a href="#robot-mockway-robot">Mockway Robot</a></h3>
+    <p class="card-sum">An open-source 6-DOF collaborative robotic arm system with mechanical structure, electronics, and software.</p>
+    
+    <div class="card-foot"><span class="muted">Advanced<br><span class="score">Buildability <b>63</b><br><span>Buildable with some effort</span></span></span><span class="price"><span class="muted">Cost not stated</span></span></div>
+  </div>
+</article></li><li><article class="card">
+  <div class="card-img"><img src="https://raw.githubusercontent.com/nanshanbot/ARM/edb0ca58308db4be3a5b03757ee0b40bfe560e20/RL/src/model/img/desert.png" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'nophoto',textContent:'No photo yet'}))"><span class="pill" style="background:#ffebd6;color:#8a4a0c">Robot arm</span></div>
+  <div class="card-body">
+    <h3 class="card-title"><a href="#robot-6-dof-robotic-arm">6-DOF Robotic Arm</a></h3>
+    <p class="card-sum">An open-source 6-degree-of-freedom robotic arm designed for simulation, kinematics research, and reinforcement learning-based end-effector control.</p>
+    <ul class="labels" aria-label="Labels"><li>Work in progress</li><li>No license</li></ul>
+    <div class="card-foot"><span class="muted">Intermediate<br><span class="score">Buildability <b>60</b><br><span>Buildable with some effort</span></span></span><span class="price"><span class="muted">Cost not stated</span></span></div>
+  </div>
+</article></li><li><article class="card">
+  <div class="card-img"><img src="https://raw.githubusercontent.com/MengyangGao/hand_exoskeleton/a5d6a1de1cad0b27d47d62ecb8d4f4c7c4600ad7/images/overview.jpg" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'nophoto',textContent:'No photo yet'}))"><span class="pill" style="background:#ffebd6;color:#8a4a0c">Robot arm</span></div>
+  <div class="card-body">
+    <h3 class="card-title"><a href="#robot-hand-exoskeleton">Hand Exoskeleton</a></h3>
+    <p class="card-sum">A low-cost 6DoF hand exoskeleton using linkage and tendon mechanisms, controlled by an ESP32 and seven SC09 bus servos.</p>
+    
+    <div class="card-foot"><span class="muted">Intermediate<br><span class="score">Buildability <b>60</b><br><span>Buildable with some effort</span></span></span><span class="price"><strong>¥500</strong> <span class="approx">≈ €67</span></span></div>
+  </div>
+</article></li><li><article class="card">
+  <div class="card-img"><img src="https://raw.githubusercontent.com/Lain-Ego0/HighTorque-MiniDog/cf1cff9d1725969480b4fa38dd6a341f1c0d262f/5.Images/V3.png" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'nophoto',textContent:'No photo yet'}))"><span class="pill" style="background:#dff5e8;color:#1b6b3e">Quadruped</span></div>
+  <div class="card-body">
+    <h3 class="card-title"><a href="#robot-hightorque-minidog">HighTorque-MiniDog</a></h3>
+    <p class="card-sum">An open-source desktop quadruped robot featuring high-torque HTDW4438 motors, URDF models, and real-machine SDK for development and Sim2Real integration.</p>
+    <ul class="labels" aria-label="Labels"><li>No license</li></ul>
+    <div class="card-foot"><span class="muted">Intermediate<br><span class="score">Buildability <b>60</b><br><span>Buildable with some effort</span></span></span><span class="price"><span class="muted">Cost not stated</span></span></div>
+  </div>
+</article></li></ul>
+<nav class="pager" aria-label="Pages"><a href="explore.html?page=1" aria-disabled="true">← <span class="desk" style="border:0;padding:0;min-width:0;height:auto">Previous</span></a><a class="desk" href="explore.html?page=1" aria-current="page">1<span class="sr"> (page 1)</span></a><a class="desk" href="explore.html?page=2">2<span class="sr"> (page 2)</span></a><a class="desk" href="explore.html?page=3">3<span class="sr"> (page 3)</span></a><span class="gap desk">…</span><a class="desk" href="explore.html?page=8">8<span class="sr"> (page 8)</span></a><span class="mobile">Page 1 of 8</span><a href="explore.html?page=2"><span class="desk" style="border:0;padding:0;min-width:0;height:auto">Next</span> →</a></nav>
+<p class="pageinfo">Robots 1–24 of 179</p>
+</section>
+</div>
+</main>
+<footer><div class="wrap"><span>Robotheca · The open-source library for physical robots</span><span><a href="#privacy">Privacy</a></span></div></footer>
+</body></html>
