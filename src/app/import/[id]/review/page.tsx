@@ -8,6 +8,7 @@ import { Container } from "@/components/layout/section";
 import { db } from "@/lib/db";
 import { actorForJob, actorOf } from "@/lib/import/deps";
 import { suggestionBlockers } from "@/lib/import/draft";
+import { isRobothecaJob } from "@/lib/import/robotheca-user";
 import { robotYamlOf } from "@/lib/import/robot-yaml";
 import { loadJob } from "@/lib/import/service";
 import { classifyRobotLicenses } from "@/lib/licenses";
@@ -75,7 +76,10 @@ export default async function ReviewPage({
   const score = facts ? buildabilityScore(facts) : null;
   const blocked =
     !yaml ||
-    (job.kind === "SUGGESTION" && suggestionBlockers(job.analysis).length > 0);
+    (job.kind === "SUGGESTION" &&
+      suggestionBlockers(job.analysis, {
+        allowNoLicense: isRobothecaJob(job),
+      }).length > 0);
 
   return (
     <div className="flex-1 bg-bg text-text">

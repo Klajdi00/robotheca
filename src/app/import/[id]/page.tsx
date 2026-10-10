@@ -10,6 +10,7 @@ import { Container } from "@/components/layout/section";
 import { cardInputOf, fileChoices } from "@/lib/import/card";
 import { actorForJob, actorOf } from "@/lib/import/deps";
 import { suggestionBlockers } from "@/lib/import/draft";
+import { isRobothecaJob } from "@/lib/import/robotheca-user";
 import { loadJob } from "@/lib/import/service";
 import { db } from "@/lib/db";
 import { CATEGORY_LABELS, LEVEL_LABELS } from "@/lib/robots/explore";
@@ -84,8 +85,13 @@ export default async function ImportJobPage({
   if (job.status !== "ANALYSED") redirect(`/import/${id}/done`);
 
   const { analysis, notes } = job;
+  // Robotheca's own suggestions (surveys) list unlicensed projects as
+  // "No license"; an admin completes them acting as Robotheca.
+  const robotheca = isRobothecaJob(job);
   const blockers =
-    job.kind === "SUGGESTION" ? suggestionBlockers(analysis) : [];
+    job.kind === "SUGGESTION"
+      ? suggestionBlockers(analysis, { allowNoLicense: robotheca })
+      : [];
 
   return (
     <div className="flex-1 bg-bg text-text">
@@ -115,14 +121,22 @@ export default async function ImportJobPage({
             className="rounded-card border border-border-strong bg-panel px-5 py-4 text-[15px] leading-relaxed text-text-2"
           >
             <p className="font-semibold text-text">
-              You are suggesting this robot.
+              {robotheca
+                ? "Robotheca is suggesting this robot (from a survey)."
+                : "You are suggesting this robot."}
             </p>
             <p>
               The repository belongs to @{job.repoOwner}. Its licenses come only
               from the repository&apos;s license files, and an editor reviews it
               before it is published. The page will say &ldquo;Suggested by{" "}
-              {user.login ? `@${user.login}` : user.name}, created by @
-              {job.repoOwner}&rdquo;.
+              {robotheca
+                ? "Robotheca"
+                : user.login
+                  ? `@${user.login}`
+                  : user.name}
+              , created by @{job.repoOwner}&rdquo;.
+              {robotheca &&
+                " Complete the card, then send it: it goes to your review list, where you publish it."}
             </p>
           </div>
         )}
