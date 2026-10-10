@@ -151,6 +151,10 @@ test.describe("explore", () => {
       timeout: 30_000,
     });
     expect(await names(page)).not.toContain("LeKiwi");
+    // The filters show the new address, not the previous one.
+    await openFilters(page);
+    await expect(page.getByLabel("Wheeled robots")).not.toBeChecked();
+    await expect(page.getByLabel("Robot arms")).toBeChecked();
   });
 
   test("filters by type", async ({ page }) => {

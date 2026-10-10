@@ -73,6 +73,10 @@ export function Catalogue({
   const active = activeFilters(query, catalogueHref);
   const rateDate = rates?.date ?? null;
   const pageHref = (n: number) => catalogueHref({ ...query, page: n });
+  // Links navigate without reloading: a new address remounts the form and
+  // the toolbar, so no field keeps a value from the previous one (and the
+  // sort menu closes).
+  const here = catalogueHref(query);
 
   return (
     <div className="flex-1 bg-bg-light text-text-dark">
@@ -96,6 +100,7 @@ export function Catalogue({
       <Container className="py-6 lg:py-8">
         <div className="grid items-start gap-x-8 gap-y-4 lg:grid-cols-[280px_minmax(0,1fr)]">
           <CatalogueFilters
+            key={here}
             robots={robots}
             rates={rates}
             query={query}
@@ -103,7 +108,11 @@ export function Catalogue({
           />
 
           <section aria-labelledby="results-title" className="min-w-0">
-            <CatalogueToolbar query={query} activeCount={active.length} />
+            <CatalogueToolbar
+              key={here}
+              query={query}
+              activeCount={active.length}
+            />
 
             <div aria-live="polite" className="mt-4">
               <h2
