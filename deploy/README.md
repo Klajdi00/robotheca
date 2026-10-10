@@ -21,8 +21,9 @@ visitors' IP addresses for security; the privacy page says so.
 Steps marked **(you)** need the owner's accounts. Steps 1–5 done on
 2026-10-10, and most of step 6: robotheca.org is online over HTTPS (Let's
 Encrypt), and `http://robotheca.org` and `http://www.robotheca.org` redirect
-to `https://robotheca.org/`. Still to do: the test email to
-contact@robotheca.org, and `https://www.robotheca.org`, which shows a
+to `https://robotheca.org/`. Mail still arrives (the owner's test email
+to contact@robotheca.org, 2026-10-10). Still to do:
+`https://www.robotheca.org`, which shows a
 certificate warning: GitHub's certificate covers only `robotheca.org`
 (issued 2026-10-10 17:34 UTC, while some resolvers still had the old `www`
 record). GitHub's DNS check passed for both names at 18:25 UTC, and
