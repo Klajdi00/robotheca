@@ -1,10 +1,50 @@
-# Draft: the catalogue redesign (for the owner's approval, 2026-10-11)
+# The catalogue redesign (approved and built, 2026-10-11)
 
 The owner's request: with 185 and more robots, the home page and Explore
-scroll endlessly on computer and phone. Nothing is built yet. Mockups with
-real robots from the local database: `mockups/catalogue/` (home.html,
-explore.html, explore-list.html, category.html; open them in a browser,
-and on a phone-width window open the Filters panel with "Filters").
+scroll endlessly on computer and phone. Mockups with real robots from the
+local database: `mockups/catalogue/` (home.html, explore.html,
+explore-list.html, category.html; open them in a browser, and on a
+phone-width window open the Filters panel with "Filters").
+
+## Status (2026-10-11): built
+
+The owner's decisions of 2026-10-11, as built:
+
+1. Numbered pages on Explore: 24 robots per `?page=N`, real links with
+   rel prev/next; a page past the last one says so (not indexed).
+2. Home: Featured, New on Robotheca, Easiest to build, Beginner picks,
+   Under €200, the Collections band, then one row per type with **4**
+   robots or more; at most 8 robots per row, each row with "See all".
+3. "Beginner picks" kept.
+4. Category pages `/explore/<type>` (robot-arms, wheeled, drones,
+   quadrupeds, humanoids, self-driving, home, other) and collections
+   `/collections/<name>` (ready-to-build, beginner, under-200,
+   3d-printable, with-3d-model, commercial-use, guide-in-english,
+   from-china, competition-robots, work-in-progress), plus `/collections`.
+   Filters that are exactly a category or a collection redirect (308) to
+   its page.
+5. Origin: `Robot.origin` (ISO code, empty when unknown) and
+   `Robot.originSource`; "From China" is origin CN, with its real count;
+   an "Origin" filter lists the known origins.
+6. Grid or list in the address only (`?view=list`).
+7. Default sort: "Ready to build" first (scoreLabel: never unlicensed or
+   unfinished robots), then the buildability score, then the name.
+
+Also built: the Buildability (Ready to build, Buildable with some effort),
+"Has a photo" and Labels filters; search in the toolbar keeps the filters;
+category and collection pages are indexed with canonical addresses and
+listed in the sitemap (only those with robots), sorted, list-view and
+filtered addresses are `noindex, follow`; `/explore/robot-arms` is in the
+Lighthouse list. Visual refresh (docs/DESIGN.md, "Technical details"):
+blueprint grids, monospace spec sheets on cards, status dots, 1px borders,
+an accent glow on hover and focus, inline SVG icons.
+
+Code: `src/lib/robots/explore.ts`, `collections.ts`, `home-rows.ts`;
+`src/components/catalogue/`; routes `src/app/explore/[category]`,
+`src/app/collections`. Tests: `tests/unit/robots/catalogue.test.ts`,
+`tests/e2e/pages.spec.ts`.
+
+The proposal as it was submitted follows.
 
 The owner's message mentioned attached OSHWHub screenshots, but none were
 attached, and OSHWHub's rules block AI tools: OSHWHub is not used here.

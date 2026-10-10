@@ -51,10 +51,14 @@ Wheeled #E3EEFF/#1A4FB5 · Drone #ECEFF3/#475263 · 3D printable #EEE6FF/#5B35B0
 
 ## Typography
 - **Plus Jakarta Sans** 400/500/600/700/800 for everything.
-  H1 hero 72px/1.02 weight 800; H1 pages 42px; section titles 26px 800;
-  card titles 16px 700; body 15–17px; labels 13px.
-- **IBM Plex Mono** only for file names, versions, robot.yaml snippets.
-- **Caveat** only for the handwritten note in the home hero.
+  H1 hero 38–62px/1.03 weight 800; H1 pages 32–42px; section and row
+  titles 21–26px 800; card titles 16px 700; body 15–17px; labels 13px.
+- **IBM Plex Mono** (400 only, preloaded) for file names, versions,
+  robot.yaml snippets and, since the 2026-10-11 refresh, the technical
+  details: card spec sheets, counts, eyebrows and small uppercase labels
+  (11px, letter-spacing 0.14em), page numbers. Never for sentences.
+- **Caveat** is no longer used (the handwritten hero note left with the
+  2026-10-11 refresh).
 
 ## Shape and spacing
 - Radius: chips 6px, buttons and inputs 8px, cards 12px, panels 14px.
@@ -65,8 +69,42 @@ Wheeled #E3EEFF/#1A4FB5 · Drone #ECEFF3/#475263 · 3D printable #EEE6FF/#5B35B0
 - **Buttons:** primary (accent bg, white, 700); outline (border-strong, text);
   light button on dark (white bg, dark text).
 - **Robot card:** image area 128px high on image-bg with a category pill at
-  bottom left; name, two-line summary, then level (left) and price (right).
-  No stars or ratings until real reviews exist.
+  bottom left (no photo: the placeholder on a light blueprint grid); name,
+  two-line summary, labels as chips with a status dot, then a spec sheet in
+  IBM Plex Mono separated by a 1px line: Level, Buildability n/100 with its
+  label and dot, Cost (other currencies: "≈ €X (ECB rate, date)" on a
+  second line). Real data only; no stars or ratings until real reviews
+  exist. Hover and keyboard focus: accent border with the accent glow.
+- **List row** (Explore `?view=list`): 80px photo, name, one-line summary,
+  then type, level, score and label, labels, cost; on phones the photo,
+  name and cost first, the rest below.
+- **Status dots** (2026-10-11): a 6px dot with a 3px halo beside a label:
+  green (quadruped pill colours) for "Ready to build"; amber (arm pill
+  colours) for "Buildable with some effort", "Well documented, …", "Work in
+  progress" and "No license"; blue for "Competition robot"; grey for
+  "Incomplete documentation". Never the only sign: the words are always
+  there.
+- **Technical details** (2026-10-11, "more modern and robotic", within these
+  tokens): crisp 1px borders; a blueprint grid (CSS gradients in
+  border and border-strong, 24px and 96px) on dark heads, faded with a mask;
+  a light grid (border-light, 16px) behind photo placeholders; inline
+  circuit traces behind the home hero on wide screens; a restrained accent
+  glow (1px accent ring and a soft accent shadow) on hover and focus of
+  cards and chips. Decoration is CSS or inline SVG: no image requests, no
+  new fonts or scripts. Transitions only when reduced motion is not asked.
+- **Icons:** inline 24px line icons, stroke 2 (src/components/ui/icon.tsx),
+  always beside words or with a hidden label.
+- **Catalogue toolbar:** search (part of the filters form, so it keeps the
+  filters), "Filters" (phones), a sort menu (links in a disclosure) and the
+  Grid/List switch (links, the current one dark). Everything is in the
+  address; no script needed.
+- **Pagination:** numbered page links (44px squares, the current one in
+  accent), first, last and the neighbours of the current page, "…" for the
+  rest; Previous/Next with rel prev/next; on phones "Page 2 of 8" between
+  the arrows.
+- **Rows** (home): title, a monospace note saying what the row holds, "See
+  all" before the cards; at most 8 cards that scroll sideways with
+  snapping (220px cards, 158px on phones).
 - **Panels:** panel bg, 1px border, 14px radius, 20px padding, title 18–19px 800.
 - **Tabs:** text buttons with a 2px accent underline when selected.
 - **3D viewer:** dark radial background, vertical tool rail on the left
@@ -79,10 +117,20 @@ Wheeled #E3EEFF/#1A4FB5 · Drone #ECEFF3/#475263 · 3D printable #EEE6FF/#5B35B0
 - **Navigation:** the menu only links to pages that exist (Explore, Import from
   GitHub, Docs, each added when its page is built). Never link to a 404.
   Components, AI models and Community from the home mockup wait for their pages.
-- `home.html`: dark hero (nav, eyebrow, H1, subtitle, search, type chips,
-  "every robot includes" row, robot image with handwritten note and featured
-  card) → light body (featured robots grid, browse by category, how it works,
-  dark import call-to-action).
+- Home (`mockups/catalogue/home.html`, built 2026-10-11): a shorter dark
+  hero on a blueprint grid with circuit traces (monospace eyebrow, H1,
+  subtitle, search, type chips with real counts, a spec strip of real
+  counts) → light body with rows: Featured, New on Robotheca, Easiest to
+  build (no robot twice in these three), Beginner picks, Under €200, the
+  Collections band, then one row per type with 4 robots or more → dark
+  import call-to-action. Replaces the photo hero with the handwritten note,
+  "Browse by category" and "How it works" of `mockups/home.html`.
+- Explore, category pages and collections (`mockups/catalogue/explore.html`,
+  `explore-list.html`, `category.html`): a dark page head (breadcrumb,
+  title, introduction, "Narrow down" links with counts), then the filters
+  column (a bottom sheet behind "Filters" on phones) beside the toolbar,
+  the count with the page and sort, removable chips, 24 robots per page
+  and the pager; "More to explore" links at the bottom.
 - `robot.html`: top nav; left section menu (collapses into a horizontal scroll
   on phones); header with tags, Fork/Download (Star after login), licenses; viewer; specs row;
   parts list + build guide; right column with project info, quick links, community.
