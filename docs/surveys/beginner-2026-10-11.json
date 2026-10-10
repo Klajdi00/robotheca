@@ -1,0 +1,524 @@
+[
+  {
+    "name": "OpenBot (DIY body)",
+    "url": "https://github.com/ob-f/OpenBot",
+    "type": "car",
+    "license": "MIT (LICENSE, Intel ISL 2020); no separate hardware licence file in the tree",
+    "docs": {
+      "guide": "openbot.org + body/diy/README.md (step-by-step wiring and assembly)",
+      "bom": "parts list with shop links in body/diy/README.md; PCB BOM CSVs in body/diy/pcb and body/rtr/pcb",
+      "printable": "53 STL",
+      "cad": "53 STEP",
+      "code": "Arduino firmware, Android app, Python (448 code files)",
+      "photos": "about 728 images + YouTube videos"
+    },
+    "beginnerEvidence": "README: 'a small electric vehicle that costs about $50'; DIY body = Arduino Nano, 4 TT motors, L298N driver (body/diy/README.md); a smartphone is the brain",
+    "stars": 3527,
+    "pushedAt": "2026-10-10",
+    "notes": "The DIY guide says the L298N route is 'recommended for hobbyists with some electronics experience'; needs an Android phone. Several body variants (e.g. DIY and RTR) in one repo."
+  },
+  {
+    "name": "Sesame Robot",
+    "url": "https://github.com/dorianborian/sesame-robot",
+    "type": "other",
+    "license": "Apache-2.0 (LICENSE); no other licence file in the tree",
+    "docs": {
+      "guide": "docs/build-guide (step-by-step with images) + wiring guide",
+      "bom": "hardware/bom/README.md + PCB BOM CSVs",
+      "printable": "15 STL",
+      "cad": "1 STEP + 1 other CAD file",
+      "code": "ESP32 Arduino firmware, Sesame Studio, simulator",
+      "photos": "81 images + YouTube launch video"
+    },
+    "beginnerEvidence": "README: 'you will need basic soldering skills, $50-60 in hardware components, access to a 3D printer, and a basic understanding of Arduino IDE'; 8x MG90 servos; Lolin S2 Mini (ESP32) recommended for DIY",
+    "stars": 4614,
+    "pushedAt": "2026-09-13",
+    "notes": "Small 8-servo quadruped walker. Optional pre-flashed 'Distro Board' or a plain Lolin S2 Mini."
+  },
+  {
+    "name": "EzRover (Esp32CameraRover2)",
+    "url": "https://github.com/Ezward/Esp32CameraRover2",
+    "type": "rover",
+    "license": "MIT (LICENSE, Ed Murphy 2021)",
+    "docs": {
+      "guide": "docs/building_the_rover.md with step diagrams (chassis, ESP32-CAM, L9110S, wiring)",
+      "bom": "bill of materials in README",
+      "printable": "2 STL (camera mount)",
+      "cad": "not found",
+      "code": "ESP32 firmware (PlatformIO) + TypeScript web app",
+      "photos": "photos and diagrams in docs/images + 3 YouTube videos"
+    },
+    "beginnerEvidence": "README: 'Sub-$40 bill of materials, no 3D printing and little or no soldering'; 'nice for beginners'; for 'hobbyists or in school settings'",
+    "stars": 49,
+    "pushedAt": "2024-03-16",
+    "notes": "Chassis is a bought robot-car kit, not printed. No push since 2024-03."
+  },
+  {
+    "name": "Desktop Robot Arm (ESP32-C3 + SG90)",
+    "url": "https://github.com/cancast/Desktop-Robot-Arm",
+    "type": "arm",
+    "license": "MIT (LICENSE, Can Ertal 2026)",
+    "docs": {
+      "guide": "README: wiring, mechanical assembly (step images in docs/assets/assembly), firmware upload, calibration, troubleshooting",
+      "bom": "Bill of Materials section in README",
+      "printable": "17 STL + 1 3MF",
+      "cad": "not found",
+      "code": "ESP32 firmware (PlatformIO)",
+      "photos": "20 images incl. demo GIF + YouTube short"
+    },
+    "beginnerEvidence": "README: ESP32-C3 Mini + four SG90 servos, 3D-printed, controlled from a phone over the arm's own Wi-Fi",
+    "stars": 4,
+    "pushedAt": "2026-08-13",
+    "notes": "Very new, 4 stars. 3 of the 4 SG90 are continuous-rotation. No source CAD."
+  },
+  {
+    "name": "ProtoBot",
+    "url": "https://github.com/Bobcatmodder/ProtoBots",
+    "type": "rover",
+    "license": "MIT (LICENSE, Jacob Field 2018)",
+    "docs": {
+      "guide": "ProtoBot Complete Build Guide.pdf, Updated Assembly Guide.pdf, 6 soldering guides, programming guides (PDF) + Instructables",
+      "bom": "Parts List.pdf",
+      "printable": "4 STL",
+      "cad": "PCB: Fritzing file, Gerbers, etchable PDF/SVG",
+      "code": "Arduino library (Library/ProtoBotV03.zip)",
+      "photos": "no image files in repo (PDF guides and Instructables page not opened)"
+    },
+    "beginnerEvidence": "README: 'a middleschooler can build one in several hours, including soldering the board'; 'Using cheap, common components'",
+    "stars": 16,
+    "pushedAt": "2019-09-20",
+    "notes": "No push since 2019. Code only as a zip. Needs a soldered PCB (etched or ordered)."
+  },
+  {
+    "name": "Papaya Pathfinder (+ Mini)",
+    "url": "https://github.com/tronxi/papaya-pathfinder",
+    "type": "rover",
+    "license": "Apache-2.0 (LICENSE)",
+    "docs": {
+      "guide": "README per variant: firmware, printed-parts table, wiring diagram; Printables pages",
+      "bom": "parts listed in README (no separate BOM file)",
+      "printable": "23 STL",
+      "cad": "2 STEP + 2 PCB files",
+      "code": "ESP32 firmware",
+      "photos": "30 images + YouTube video"
+    },
+    "beginnerEvidence": "ESP32 + N20 gear motors, fully 3D-printable, plus a smaller Mini variant (README); no explicit 'beginner' wording",
+    "stars": 48,
+    "pushedAt": "2026-04-14",
+    "notes": "Beginner level inferred from the parts, not stated by the author."
+  },
+  {
+    "name": "JetBot",
+    "url": "https://github.com/NVIDIA-AI-IOT/jetbot",
+    "type": "rover",
+    "license": "MIT (LICENSE.md, NVIDIA 2019)",
+    "docs": {
+      "guide": "jetbot.org (sources in docs/, 29 Markdown pages)",
+      "bom": "docs/bill_of_materials.md (+ Orin version)",
+      "printable": "6 STL (docs/3d_printing.md)",
+      "cad": "3 STEP + 3 other CAD files",
+      "code": "Python + Jupyter notebooks",
+      "photos": "127 images"
+    },
+    "beginnerEvidence": "README: 'Educational - Tutorials from basic motion to AI based collision avoidance'; 'Affordable - Less than $150 add-on to Jetson Nano'",
+    "stars": 3341,
+    "pushedAt": "2026-06-30",
+    "notes": "Needs a Jetson Nano/Orin, the costly part: beginner-friendly for AI more than for electronics."
+  },
+  {
+    "name": "Arduino RobotCar",
+    "url": "https://github.com/ArminJo/Arduino-RobotCar",
+    "type": "car",
+    "license": "GPL-3.0 (LICENSE.txt)",
+    "docs": {
+      "guide": "media/Arduino-4WD-Car-Assembly-and-Code.pdf, media/2wd-Roboter.pdf, pinout PDF; Instructables link",
+      "bom": "not found",
+      "printable": "not found",
+      "cad": "not found",
+      "code": "Arduino sketches (30 code files)",
+      "photos": "25 photos + YouTube videos"
+    },
+    "beginnerEvidence": "README: Arduino on common 2WD/4WD car chassis; HC-SR04 ultrasonic on an SG90 servo for obstacle avoidance",
+    "stars": 24,
+    "pushedAt": "2026-10-08",
+    "notes": "Software-centred; chassis is a bought kit. Actively maintained."
+  },
+  {
+    "name": "GrowBot",
+    "url": "https://github.com/britcruise9/GrowBot",
+    "type": "other",
+    "license": "PolyForm Noncommercial 1.0.0 (LICENSE, code); CC BY-NC 4.0 (hardware/LICENSE.md: STL, cutout template, BOM.md, BUILD.md)",
+    "docs": {
+      "guide": "BUILD.md + growbot.dev/build (with pictures)",
+      "bom": "BOM.md with sourcing links",
+      "printable": "3 STL + paper cutout template",
+      "cad": "not found",
+      "code": "Pico firmware, agent harness, walk policy",
+      "photos": "2 images in repo + YouTube launch video"
+    },
+    "beginnerEvidence": "README: 'The body is a Pico, two servos, and a battery. About $30, 30 minutes, no soldering.'",
+    "stars": 254,
+    "pushedAt": "2026-09-21",
+    "notes": "NC: code and hardware are both noncommercial. A smartphone is the brain; optional paid hosted brain ($20)."
+  },
+  {
+    "name": "Donkeycar",
+    "url": "https://github.com/autorope/donkeycar",
+    "type": "car",
+    "license": "MIT (LICENSE, Will Roscoe 2017)",
+    "docs": {
+      "guide": "docs.donkeycar.com (build, train and race guides)",
+      "bom": "not found in repo (docs site not checked)",
+      "printable": "not found",
+      "cad": "not found",
+      "code": "Python library + CLI",
+      "photos": "2 images + YouTube link"
+    },
+    "beginnerEvidence": "README: 'What do you need to know before starting? (TL;DR nothing)'; 'developed for hobbyists and students'; 'used at the high school and university level'",
+    "stars": 3518,
+    "pushedAt": "2026-10-10",
+    "notes": "Repo is software; the car is an off-the-shelf RC car + Raspberry Pi or Jetson. Docs live in autorope/donkeydocs (no licence detected by GitHub search)."
+  },
+  {
+    "name": "Proteas DIY robot (GSoC 2019)",
+    "url": "https://github.com/eellak/gsoc2019-diyrobot",
+    "type": "rover",
+    "license": "MIT (LICENSE, code); README puts the 3D designs and educational material under Creative Commons, linking BY-NC 4.0 but labelled BY-SA 4.0",
+    "docs": {
+      "guide": "GitHub wiki (construction steps, per README; not checked)",
+      "bom": "not found",
+      "printable": "56 STL",
+      "cad": "4 CAD files",
+      "code": "robot library + Jupyter notebooks",
+      "photos": "56 renders/photos + YouTube teaser"
+    },
+    "beginnerEvidence": "README: 'A DIY robot kit for educators'; 'easy to use with cheap electronic parts and 3D printed parts'",
+    "stars": 22,
+    "pushedAt": "2021-09-01",
+    "notes": "ARCHIVED. NC flag: hardware licence ambiguous (BY-NC link vs BY-SA label), ask the author."
+  },
+  {
+    "name": "Arduinobot",
+    "url": "https://github.com/AntoBrandi/Arduino-Bot",
+    "type": "arm",
+    "license": "Apache-2.0 (LICENSE)",
+    "docs": {
+      "guide": "README (install, usage); the full build is taught in a paid Udemy course",
+      "bom": "not found",
+      "printable": "14 STL (URDF meshes in arduinobot_description)",
+      "cad": "URDF",
+      "code": "Arduino firmware + ROS 2 packages",
+      "photos": "4 photos + demo video"
+    },
+    "beginnerEvidence": "README: 'Its simple design and low cost make it an excellent learning tool'; credits EEZYbotARM",
+    "stars": 99,
+    "pushedAt": "2024-12-01",
+    "notes": "Needs ROS 2/MoveIt on Ubuntu: beginner-to-intermediate. STL are the description meshes (printability not confirmed). Course repo AntoBrandi/Robotics-and-ROS-2-Learn-by-Doing-Manipulators (221 stars, Apache-2.0) holds the same arm."
+  },
+  {
+    "name": "4WD Arduino Bluetooth Robot Car",
+    "url": "https://github.com/fraisasghar/Arduino-4WD-Bluetooth-Controlled-Robotic-Vehicle",
+    "type": "car",
+    "license": "MIT (LICENSE, Frais Asghar 2026)",
+    "docs": {
+      "guide": "README: components, circuit diagram, assembly steps, software setup, troubleshooting; docs/RC Car Project.pdf",
+      "bom": "component table with prices (PKR) in README",
+      "printable": "not found",
+      "cad": "not found",
+      "code": "1 Arduino sketch",
+      "photos": "3 images + README attachments"
+    },
+    "beginnerEvidence": "README: Arduino + L298N + HC-05 Bluetooth on 'a standard 4WD robot chassis', phone control",
+    "stars": 42,
+    "pushedAt": "2026-02-03",
+    "notes": "Chassis bought, not printed. Prices in PKR."
+  },
+  {
+    "name": "Robotics at Home with Raspberry Pi Pico (book robot)",
+    "url": "https://github.com/PacktPublishing/Robotics-at-Home-with-Raspberry-Pi-Pico",
+    "type": "rover",
+    "license": "MIT (LICENSE, Packt 2021)",
+    "docs": {
+      "guide": "per-chapter code; full instructions are in the (paid) book",
+      "bom": "'Software and Hardware List' section in README",
+      "printable": "not found",
+      "cad": "8 FreeCAD files + PDF drawings (cutting template, brackets, drilling plan)",
+      "code": "Python for the Pico, per chapter",
+      "photos": "not found"
+    },
+    "beginnerEvidence": "README: 'This book is for beginner robot makers, keen hobbyists, technical enthusiasts, developers and STEM teachers'; 'low-cost Raspberry Pi Pico controller'",
+    "stars": 36,
+    "pushedAt": "2023-03-18",
+    "notes": "Companion repo to a paid book; build steps are in the book."
+  },
+  {
+    "name": "SO-ARM 102",
+    "url": "https://github.com/roboninecom/SO-ARM-102",
+    "type": "arm",
+    "license": "CERN-OHL-P-2.0 (HARDWARE-LICENSE.txt), CC-BY-4.0 (DOCS-LICENSE.txt); Apache-2.0 for software per README (SOFTWARE-LICENSE.txt not read)",
+    "docs": {
+      "guide": "docs/assembly-guide.md + assembly PDF, docs/printing.md",
+      "bom": "docs/bom.md with purchase links",
+      "printable": "33 STL + 3 3MF",
+      "cad": "25 STEP + URDF",
+      "code": "uses LeRobot (external)",
+      "photos": "44 images"
+    },
+    "beginnerEvidence": "README: 'Build it in four steps' (print, buy, assemble, set up); successor of SO-101, which Robotheca already rates beginner",
+    "stars": 69,
+    "pushedAt": "2026-10-10",
+    "notes": "Not cheap: README budget ~$414 for components (~$469 with filament); Feetech serial-bus servos. Vendor also sells a kit."
+  },
+  {
+    "name": "easyEEZYbotARM",
+    "url": "https://github.com/meisben/easyEEZYbotARM",
+    "type": "arm",
+    "license": "MIT (LICENSE, meisben 2020)",
+    "docs": {
+      "guide": "README: building, servo installation, calibration, troubleshooting; YouTube playlist",
+      "bom": "not found",
+      "printable": "not in repo (EEZYbotARM parts on Thingiverse)",
+      "cad": "not found",
+      "code": "Python + Arduino library; kinematics PDFs",
+      "photos": "9 images + videos"
+    },
+    "beginnerEvidence": "README: an 'easy' Python/Arduino control library for the 'low cost' 3D-printed EEZYbotARM",
+    "stars": 118,
+    "pushedAt": "2023-10-23",
+    "notes": "Printable parts are on Thingiverse under the original designer's licence (not checked): Robotheca could link, not host, them."
+  },
+  {
+    "name": "Freenove 4WD Car Kit (Arduino)",
+    "url": "https://github.com/Freenove/Freenove_4WD_Car_Kit",
+    "type": "car",
+    "license": "CC BY-NC-SA 3.0 (LICENSE.txt)",
+    "docs": {
+      "guide": "Tutorial.pdf (5.7 MB)",
+      "bom": "not found as a file (kit contents)",
+      "printable": "not found",
+      "cad": "not found",
+      "code": "Arduino code (65 files)",
+      "photos": "3 images"
+    },
+    "beginnerEvidence": "README: 'A learning smart car kit, Compatible with Arduino'",
+    "stars": 39,
+    "pushedAt": "2025-09-18",
+    "notes": "NC. Commercial kit (FNK0041): PCB and frame bought from Freenove. The ESP32 and Pico versions have no licence file."
+  },
+  {
+    "name": "Freenove 4WD Smart Car Kit for Raspberry Pi",
+    "url": "https://github.com/Freenove/Freenove_4WD_Smart_Car_Kit_for_Raspberry_Pi",
+    "type": "car",
+    "license": "CC BY-NC-SA 3.0 (LICENSE.txt)",
+    "docs": {
+      "guide": "Tutorial(ordinary_wheels).pdf + Tutorial(mecanum_wheels).pdf",
+      "bom": "not found",
+      "printable": "not found",
+      "cad": "not found",
+      "code": "Python server/client (60 files)",
+      "photos": "10 images"
+    },
+    "beginnerEvidence": "Commercial learning kit with step-by-step tutorial PDFs; README: 'A 4WD smart car kit for Raspberry Pi'",
+    "stars": 188,
+    "pushedAt": "2026-03-12",
+    "notes": "NC. Commercial kit (FNK0043)."
+  },
+  {
+    "name": "Freenove Robot Arm Kit for Raspberry Pi",
+    "url": "https://github.com/Freenove/Freenove_Robot_Arm_Kit_for_Raspberry_Pi",
+    "type": "arm",
+    "license": "CC BY-NC-SA 3.0 (LICENSE.txt)",
+    "docs": {
+      "guide": "Tutorial.pdf (21.7 MB)",
+      "bom": "not found",
+      "printable": "not found",
+      "cad": "not found",
+      "code": "Python (140 files)",
+      "photos": "5 images"
+    },
+    "beginnerEvidence": "Commercial learning kit with one step-by-step tutorial PDF",
+    "stars": 4,
+    "pushedAt": "2026-05-09",
+    "notes": "NC. Stepper-driven (A4988 datasheets in repo), not SG90. Commercial kit (FNK0036). Weakest beginner evidence of the kits."
+  },
+  {
+    "name": "SunFounder PiCar-X",
+    "url": "https://github.com/sunfounder/picar-x",
+    "type": "car",
+    "license": "GPL-2.0 (LICENSE)",
+    "docs": {
+      "guide": "docs.sunfounder.com/projects/picar-x-v20 (assembly + lessons)",
+      "bom": "not found",
+      "printable": "not found",
+      "cad": "not found",
+      "code": "Python library + examples",
+      "photos": "2 images"
+    },
+    "beginnerEvidence": "Commercial educational kit; README points to an online tutorial set for Raspberry Pi",
+    "stars": 79,
+    "pushedAt": "2026-09-20",
+    "notes": "Hardware not open (kit only); only the code is GPL-2.0."
+  },
+  {
+    "name": "SunFounder PiCar-V",
+    "url": "https://github.com/sunfounder/SunFounder_PiCar-V",
+    "type": "car",
+    "license": "GPL-2.0 (LICENSE)",
+    "docs": {
+      "guide": "docs/(EN) PiCar-V User Manual.pdf + Dragit guide",
+      "bom": "not found",
+      "printable": "not found",
+      "cad": "not found",
+      "code": "Python (30 files)",
+      "photos": "65 images"
+    },
+    "beginnerEvidence": "Commercial kit with a full user manual in the repo ('Smart Video Car Kit V2.0 for Raspberry Pi')",
+    "stars": 124,
+    "pushedAt": "2024-02-04",
+    "notes": "Older kit, superseded by PiCar-X. Hardware not open."
+  },
+  {
+    "name": "Just1 (mecanum)",
+    "url": "https://github.com/NRdrgz/Just1",
+    "type": "rover",
+    "license": "MIT (LICENSE, Nicolas Rodriguez 2025)",
+    "docs": {
+      "guide": "README + build posts on nrdrgz.github.io",
+      "bom": "Bot/Hardware/Bill_of_material.md",
+      "printable": "5 STL",
+      "cad": "1 STEP",
+      "code": "ROS 2 (Python/C++)",
+      "photos": "wiring diagrams + YouTube demo"
+    },
+    "beginnerEvidence": "README: TT motors; 'Complete build cost: just $250'; goal 'an affordable, well-documented platform for robotics learning'",
+    "stars": 77,
+    "pushedAt": "2025-11-09",
+    "notes": "Raspberry Pi + lidar + ROS 2: beginner-to-intermediate."
+  },
+  {
+    "name": "ESP32-CAM Simple Surveillance RC Robot",
+    "url": "https://github.com/ANM-P4F/ESP32-CAM-ROBOT",
+    "type": "rover",
+    "license": "BSD-2-Clause (LICENSE)",
+    "docs": {
+      "guide": "README: dependencies, firmware upload, run steps",
+      "bom": "not found",
+      "printable": "not found",
+      "cad": "not found",
+      "code": "ESP32-CAM + Arduino Uno sketches, web UI",
+      "photos": "YouTube demo only"
+    },
+    "beginnerEvidence": "README: 'Simple Surveillance RC Robot' from an ESP32-CAM and an Arduino Uno, Arduino IDE only",
+    "stars": 41,
+    "pushedAt": "2020-05-17",
+    "notes": "No parts list or wiring diagram in repo; no push since 2020."
+  },
+  {
+    "name": "Otto Ninja",
+    "url": "https://github.com/OttoDIY/OttoNinja",
+    "type": "other",
+    "license": "MIT (LICENSE), but the README shows a GPLv3 badge and a 'License: CC-BY-SA' section",
+    "docs": {
+      "guide": "README install/upload steps; build guide on ottodiy.com/ninja",
+      "bom": "not found in repo",
+      "printable": "not in repo (ottodiy.com)",
+      "cad": "not found",
+      "code": "ESP8266 Arduino library + examples",
+      "photos": "not found in repo"
+    },
+    "beginnerEvidence": "Otto DIY STEM robot family (OttoDIYLib README mentions STEM); Arduino IDE with an ESP8266 board",
+    "stars": 396,
+    "pushedAt": "2024-06-01",
+    "notes": "Licence conflict to clear with Otto DIY. Code-only repo. Robotheca already lists Otto variants (txp666/ottodiy-docs, txp666/otto_esp32); Ninja is a different model."
+  },
+  {
+    "name": "QuadrupedControl (mePed V2)",
+    "url": "https://github.com/ArminJo/QuadrupedControl",
+    "type": "other",
+    "license": "GPL-3.0 (LICENSE.txt)",
+    "docs": {
+      "guide": "README: features, IR-remote calibration",
+      "bom": "not found",
+      "printable": "not found (mePed V2 frame not in repo)",
+      "cad": "not found",
+      "code": "Arduino library",
+      "photos": "6 images + 2 YouTube videos"
+    },
+    "beginnerEvidence": "8-servo quadruped on an Arduino (README); links 'a very simple and easy to understand version'",
+    "stars": 8,
+    "pushedAt": "2026-05-21",
+    "notes": "Software only, for the mePed V2 frame."
+  },
+  {
+    "name": "SunFounder PiDog",
+    "url": "https://github.com/sunfounder/pidog",
+    "type": "other",
+    "license": "GPL-2.0 (LICENSE)",
+    "docs": {
+      "guide": "docs.sunfounder.com/projects/pidog",
+      "bom": "not found",
+      "printable": "not found",
+      "cad": "not found",
+      "code": "Python library",
+      "photos": "not found in repo"
+    },
+    "beginnerEvidence": "Commercial educational kit with online tutorials (Raspberry Pi robot dog)",
+    "stars": 90,
+    "pushedAt": "2026-09-15",
+    "notes": "Hardware not open (kit only)."
+  },
+  {
+    "name": "4DOF Robot Arm (SG90)",
+    "url": "https://github.com/hectorsvill/4DOF-Robot-Arm",
+    "type": "arm",
+    "license": "GPL-3.0 (LICENSE)",
+    "docs": {
+      "guide": "short README (components list only)",
+      "bom": "components list in README",
+      "printable": "9 STL",
+      "cad": "1 OpenSCAD file",
+      "code": "1 Arduino sketch",
+      "photos": "not found"
+    },
+    "beginnerEvidence": "README: Arduino Nano + 4x SG90 servos + 3D-printed parts",
+    "stars": 1,
+    "pushedAt": "2021-09-15",
+    "notes": "Thin docs. STL/SCAD come from Thingiverse thing:65081 (holgero); their original licence not checked."
+  },
+  {
+    "name": "Arduino Line Follower (42Bots)",
+    "url": "https://github.com/42Bots/Arduino-Line-Follower",
+    "type": "rover",
+    "license": "MIT (LICENSE, 42Bots 2013)",
+    "docs": {
+      "guide": "blog post (42bots.com)",
+      "bom": "parts list in README",
+      "printable": "not found",
+      "cad": "not found",
+      "code": "1 Arduino sketch",
+      "photos": "not found in repo"
+    },
+    "beginnerEvidence": "README parts: Arduino Uno, L298N, 2 geared DC motors, 6 IR emitter/collector pairs, PVC base",
+    "stars": 57,
+    "pushedAt": "2017-11-20",
+    "notes": "Old and minimal; no wiring diagram in repo."
+  },
+  {
+    "name": "SMARS ESP32 web control",
+    "url": "https://github.com/nkmakes/SMARS-esp32",
+    "type": "rover",
+    "license": "GPL-3.0 (LICENSE)",
+    "docs": {
+      "guide": "blog post (nkmakes.github.io) + YouTube",
+      "bom": "not found",
+      "printable": "not in repo (SMARS chassis on Thingiverse)",
+      "cad": "not found",
+      "code": "ESP32 web-joystick firmware",
+      "photos": "not found in repo"
+    },
+    "beginnerEvidence": "Code for SMARS, a small screwless 3D-printed tank; ESP32 + TB6612FNG driver, browser joystick",
+    "stars": 19,
+    "pushedAt": "2020-10-05",
+    "notes": "Software only; SMARS hardware files are elsewhere (licence not checked)."
+  }
+]

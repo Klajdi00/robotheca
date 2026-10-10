@@ -50,6 +50,7 @@ const robot = (
   createdAt: new Date("2026-10-04"),
   labels: [],
   noLicense: false,
+  photoWithheld: false,
   openSource: true,
   englishGuide: true,
   buildability: null,

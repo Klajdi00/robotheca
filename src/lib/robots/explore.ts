@@ -28,6 +28,8 @@ export interface RobotSummary {
   labels: string[];
   /** Hardware or software license NONE: all rights reserved. */
   noLicense: boolean;
+  /** A photo exists, but its license keeps it on GitHub (2026-10-11). */
+  photoWithheld: boolean;
   /** Both licenses let anyone reuse the work. */
   openSource: boolean;
   /** Its guide reads in English (as written or translated); null: not known yet. */

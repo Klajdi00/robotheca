@@ -98,6 +98,7 @@ async function loadRobotSummaries(): Promise<{
       createdAt: r.createdAt,
       labels: r.labels,
       noLicense: facts.noLicense,
+      photoWithheld: photoWithheld(r),
       openSource: [
         classifyLicense(r.hardwareLicense),
         classifyLicense(r.softwareLicense),

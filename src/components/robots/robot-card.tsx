@@ -70,7 +70,10 @@ export function RobotCard({
             eager={eager}
           />
         ) : (
-          <NoPhoto className="absolute inset-0" />
+          <NoPhoto
+            className="absolute inset-0"
+            message={robot.photoWithheld ? "Photo on GitHub" : undefined}
+          />
         )}
         <CategoryPill
           category={robot.category}

@@ -27,7 +27,10 @@ export function RobotListItem({
         {robot.image ? (
           <RobotImage src={robot.image.src} alt="" sizes="80px" eager={eager} />
         ) : (
-          <span className="absolute inset-0 flex items-center justify-center blueprint-light text-muted-dark">
+          <span
+            className="absolute inset-0 flex items-center justify-center blueprint-light text-muted-dark"
+            title={robot.photoWithheld ? "Photo on GitHub" : "No photo yet"}
+          >
             <NoPhotoIcon className="size-7" />
           </span>
         )}
