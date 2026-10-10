@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { aboutPrompt, checkAbout } from "@/lib/describe/about";
-import { translatePieces } from "@/lib/describe/translate";
+import { retranslateSections, translatePieces } from "@/lib/describe/translate";
 import { LlmError, type LlmProvider } from "@/lib/llm";
 
 const SOURCE = "使用 12 个舵机，ESP32 主控，3.7V 电池。打印约 1,200 分钟。";
@@ -75,7 +75,7 @@ describe("translating a guide", () => {
   it("keeps a section in the original when both answers add a link", async () => {
     const result = await translatePieces(
       provider([
-        "```markdown\n# Assembly\n\n![Robot](media/dog.jpg)\n```",
+        "```markdown\n# Assembly\n\n![Robot](⟦0⟧)\n```",
         "Buy it [here](https://evil.example).",
         "Buy it [there](https://evil.example).",
       ]),
@@ -144,5 +144,109 @@ describe("translating a guide", () => {
       [false, "cut_off"],
       [true, undefined],
     ]);
+  });
+
+  it("never shows the model code or addresses, and puts them back", async () => {
+    const asked: string[] = [];
+    const piece =
+      "## 接线\n\n见 `http://192.168.4.1`。打开 https://example.com/a，然后[教程](docs/教程.md)\n\n```bash\nmake # 编译\n```";
+    const result = await translatePieces(
+      {
+        name: "test",
+        extract: () => Promise.reject(new Error("not used")),
+        async complete(request) {
+          asked.push(request.user);
+          return {
+            text: "## Wiring\n\nSee ⟦0⟧. Open ⟦1⟧, then [the guide](⟦2⟧)\n\n⟦3⟧",
+            usage: {
+              provider: "test",
+              model: "m",
+              inputTokens: 1,
+              outputTokens: 1,
+            },
+          };
+        },
+      },
+      "README.md",
+      "zh",
+      [piece],
+    );
+    expect(asked).toHaveLength(1);
+    for (const hidden of ["192.168.4.1", "example.com", "docs/", "make"]) {
+      expect(asked[0]).not.toContain(hidden);
+    }
+    expect(result.sections).toEqual([
+      {
+        text: "## Wiring\n\nSee `http://192.168.4.1`. Open https://example.com/a, then [the guide](docs/教程.md)\n\n```bash\nmake # 编译\n```",
+        translated: true,
+      },
+    ]);
+  });
+
+  it("refuses an answer that loses or makes up a placeholder", async () => {
+    const result = await translatePieces(
+      provider(["See ⟦0⟧ and ⟦1⟧.", "See ⟦0⟧ and ⟦0⟧."]),
+      "README.md",
+      "zh",
+      ["见 https://example.com/a。"],
+    );
+    expect(result.sections).toEqual([
+      {
+        text: "见 https://example.com/a。",
+        translated: false,
+        problem: "changed_parts",
+      },
+    ]);
+  });
+
+  it("asks nothing for a section of code only", async () => {
+    const result = await translatePieces(provider([]), "README.md", "zh", [
+      "```bash\nmake\n```",
+    ]);
+    expect(result.sections).toEqual([
+      { text: "```bash\nmake\n```", translated: true },
+    ]);
+    expect(result.usage.inputTokens).toBe(0);
+  });
+
+  it("asks again only for the sections left in the original", async () => {
+    const asked: string[] = [];
+    const result = await retranslateSections(
+      {
+        name: "test",
+        extract: () => Promise.reject(new Error("not used")),
+        async complete(request) {
+          asked.push(request.user);
+          return {
+            text: "## Buying\n\nBuy it on Taobao.",
+            usage: {
+              provider: "test",
+              model: "m",
+              inputTokens: 2,
+              outputTokens: 3,
+            },
+          };
+        },
+      },
+      "README.md",
+      "zh",
+      [
+        { text: "# Assembly", translated: true },
+        {
+          text: "## 购买\n\n在淘宝购买。",
+          translated: false,
+          problem: "new_links",
+        },
+      ],
+    );
+    expect(asked).toHaveLength(1);
+    expect(asked[0]).toContain("part 2 of 2");
+    expect(result.sections).toEqual([
+      { text: "# Assembly", translated: true },
+      { text: "## Buying\n\nBuy it on Taobao.", translated: true },
+    ]);
+    expect(result.text).toBe("# Assembly\n\n## Buying\n\nBuy it on Taobao.");
+    expect(result.untranslated).toBe(0);
+    expect(result.usage).toMatchObject({ inputTokens: 2, outputTokens: 3 });
   });
 });

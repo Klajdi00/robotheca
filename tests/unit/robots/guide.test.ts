@@ -5,6 +5,8 @@ import {
   guideFiles,
   guideLanguage,
   linkTargets,
+  protectMarkdown,
+  restoreMarkdown,
   splitMarkdown,
 } from "@/lib/robots/guide";
 import { guideReuseAllowed } from "@/lib/robots/guide-rights";
@@ -215,6 +217,92 @@ describe("checking a translation", () => {
   it("refuses an empty or runaway answer", () => {
     expect(checkTranslation(original, "  ")).toBe("empty");
     expect(checkTranslation("短", "a".repeat(1000))).toBe("too_long");
+  });
+
+  it("ends a web address where Chinese punctuation starts", () => {
+    expect([
+      ...linkTargets(
+        "打开 http://192.168.4.1，并设置。见 http://localhost:3000）",
+      ),
+    ]).toEqual(["http://192.168.4.1", "http://localhost:3000"]);
+    expect(
+      checkTranslation(
+        "打开 http://192.168.4.1，并设置。",
+        "Open http://192.168.4.1, then set it up.",
+      ),
+    ).toBeNull();
+  });
+
+  it("leaves out code, which Markdown never links", () => {
+    expect(
+      linkTargets(
+        "运行 `curl https://a.example/x`\n\n```\nwget https://b.example\n```\n",
+      ).size,
+    ).toBe(0);
+  });
+
+  it("reads unquoted attributes, www addresses and encoded paths", () => {
+    expect(
+      [
+        ...linkTargets(
+          "<img src=img/a.png width=500> www.example.com [指南](docs/%E6%8C%87%E5%8D%97.md)",
+        ),
+      ].sort(),
+    ).toEqual(["docs/指南.md", "img/a.png", "www.example.com"]);
+  });
+
+  it("keeps a host written in other characters whole", () => {
+    const original = "访问 http://网关IP:8000/v1 即可";
+    expect([...linkTargets(original)]).toEqual(["http://网关IP:8000/v1"]);
+    expect(checkTranslation(original, "Visit http://gatewayIP:8000/v1")).toBe(
+      "new_links",
+    );
+  });
+});
+
+describe("keeping code and addresses away from the model", () => {
+  const text =
+    '见[教程](docs/a.md)和 https://example.com/x，<img src="media/b.png">\n[ref]: https://example.com/r\n运行 `make`\n\n```sh\nmake all\n```\n';
+
+  it("puts placeholders in their place", () => {
+    const { text: masked, parts } = protectMarkdown(text);
+    expect(masked).toBe(
+      "见[教程](⟦0⟧)和 ⟦1⟧，⟦2⟧\n[ref]: ⟦3⟧\n运行 ⟦4⟧\n\n⟦5⟧\n",
+    );
+    expect(parts).toEqual([
+      "docs/a.md",
+      "https://example.com/x",
+      '<img src="media/b.png">',
+      "https://example.com/r",
+      "`make`",
+      "```sh\nmake all\n```",
+    ]);
+    expect(restoreMarkdown(masked, parts)).toBe(text);
+  });
+
+  it("protects a <…> link target once", () => {
+    const { text: masked, parts } = protectMarkdown(
+      "[站点](<https://example.com/a>)",
+    );
+    expect(masked).toBe("[站点](⟦0⟧)");
+    expect(restoreMarkdown("[Site](⟦0⟧)", parts)).toBe(
+      "[Site](<https://example.com/a>)",
+    );
+  });
+
+  it("makes one placeholder of parts side by side", () => {
+    const { text: masked, parts } = protectMarkdown(
+      '<a name="top"></a><img src="a.png">介绍',
+    );
+    expect(masked).toBe("⟦0⟧介绍");
+    expect(parts).toEqual(['<a name="top"></a><img src="a.png">']);
+  });
+
+  it("refuses a missing, repeated or unknown placeholder", () => {
+    expect(restoreMarkdown("x ⟦0⟧", ["a"])).toBe("x a");
+    expect(restoreMarkdown("x", ["a"])).toBeNull();
+    expect(restoreMarkdown("⟦0⟧ ⟦0⟧", ["a"])).toBeNull();
+    expect(restoreMarkdown("⟦0⟧ ⟦1⟧", ["a"])).toBeNull();
   });
 });
 

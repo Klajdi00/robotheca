@@ -58,6 +58,11 @@ Add questions here instead of guessing. Remove them once answered.
         online.
       - 2026-10-10: robotheca.org/bot is online.
       Translation budget (2026-10-07): $5 for the full run; spent $0.46.
+      2026-10-10: the 25 sections the checks had refused were translated
+      again with code and addresses kept from the model; 23 are in English
+      now, 2 stay in the original (finsrov: bilingual already; openmover: the
+      model keeps adding a link). $0.008 more in the ledger, plus about
+      $0.02 of diagnostic runs outside it.
 
 Answered on 2026-10-09 and 2026-10-10 (kept here for the record):
 

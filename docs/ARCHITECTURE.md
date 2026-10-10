@@ -170,10 +170,14 @@ pieces at headings. In the worker:
 - **The guide in English, only where allowed** (`src/lib/robots/guide-rights.ts`):
   both licenses "allowed" (MIT, Apache, GPL, CC-BY(-SA), CERN-OHL…) or the
   creator's permission (`npm run guide:permission`). Each piece is translated
-  (`src/lib/describe/translate.ts`); a piece whose translation is empty, far
-  longer than the original, or links anywhere the original does not, stays
-  in the original. Stored in `Translation` for the pinned commit; removed when
+  (`src/lib/describe/translate.ts`) with its code, HTML tags, link targets
+  and web addresses replaced by placeholders the model must keep (2026-10-10);
+  a piece whose translation is empty, far longer than the original, loses or
+  makes up a placeholder, or links anywhere the original does not, stays in
+  the original. Stored in `Translation` for the pinned commit; removed when
   no longer allowed. At most 60,000 characters of original per robot.
+  `npm run robots:retranslate` asks again for the pieces left in the
+  original, keeping the others.
 - `DESCRIBE_AI_PER_DAY` (default 40) robots a day; `npm run robots:describe
   -- --report` prints the tokens used.
 

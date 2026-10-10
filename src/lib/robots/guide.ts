@@ -263,22 +263,186 @@ function cutBlock(
   return parts.map((text, i) => ({ text, heading: i === 0 && block.heading }));
 }
 
-/** Every link, image and HTML src/href target in a Markdown text. */
+/**
+ * A Markdown text cut into code and the rest: fenced code blocks (to the end
+ * when a block is not closed) and code spans. Markdown shows no link inside
+ * code.
+ */
+function splitCode(markdown: string): Array<{ code: boolean; text: string }> {
+  const parts: Array<{ code: boolean; text: string }> = [];
+  let prose = "";
+  const flushProse = () => {
+    let last = 0;
+    for (const m of prose.matchAll(/(?<!`)(`+)(?!`)[^\n]*?[^`\n]\1(?!`)/g)) {
+      if (m.index > last)
+        parts.push({ code: false, text: prose.slice(last, m.index) });
+      parts.push({ code: true, text: m[0] });
+      last = m.index + m[0].length;
+    }
+    if (last < prose.length)
+      parts.push({ code: false, text: prose.slice(last) });
+    prose = "";
+  };
+  let fence: string | null = null;
+  let block = "";
+  for (const line of markdown.split(/(?<=\n)/)) {
+    const marker = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
+    if (fence) {
+      block += line;
+      if (
+        marker &&
+        marker[0] === fence[0] &&
+        marker.length >= fence.length &&
+        /^\s*(`+|~+)\s*$/.test(line)
+      ) {
+        parts.push({ code: true, text: block });
+        fence = null;
+        block = "";
+      }
+      continue;
+    }
+    if (marker) {
+      flushProse();
+      fence = marker;
+      block = line;
+      continue;
+    }
+    prose += line;
+  }
+  flushProse();
+  if (block) parts.push({ code: true, text: block });
+  return parts;
+}
+
+/** Web addresses as Markdown links them: only their ASCII characters count. */
+const WEB_ADDRESS = /(?:\bhttps?:\/\/|\bwww\.)[!#$%&*+,\-./0-9:;=?@A-Z_a-z~]*/g;
+
+/**
+ * The address a run found by WEB_ADDRESS links to: without the punctuation
+ * that ends a sentence; null when its host is not plain ASCII (the run
+ * then stops right after "https://").
+ */
+function webAddress(run: string): string | null {
+  const address = run.replace(/[.,:;!?*_~]+$/, "");
+  return /^(?:https?:\/\/|www\.)[A-Za-z0-9-]/.test(address) ? address : null;
+}
+
+/** The same target written two ways (percent-encoded or not) compares equal. */
+function sameTarget(target: string): string {
+  try {
+    return decodeURI(target);
+  } catch {
+    return target;
+  }
+}
+
+/**
+ * Every link, image and HTML src/href target in a Markdown text, and every
+ * web address Markdown turns into a link; code is left out (never a link).
+ */
 export function linkTargets(markdown: string): Set<string> {
+  const prose = splitCode(markdown)
+    .filter((p) => !p.code)
+    .map((p) => p.text)
+    .join(" ");
   const targets = new Set<string>();
-  for (const m of markdown.matchAll(
-    /\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g,
+  const add = (target: string) => targets.add(sameTarget(target));
+  for (const m of prose.matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g))
+    add(m[1]);
+  for (const m of prose.matchAll(/^\s*\[[^\]]+\]:\s*<?(\S+?)>?(\s|$)/gm))
+    add(m[1]);
+  for (const m of prose.matchAll(
+    /\b(?:src|href)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>`]+))/gi,
   ))
-    targets.add(m[1]);
-  for (const m of markdown.matchAll(/^\s*\[[^\]]+\]:\s*<?(\S+?)>?(\s|$)/gm))
-    targets.add(m[1]);
-  for (const m of markdown.matchAll(/\b(?:src|href)\s*=\s*["']([^"']+)["']/gi))
-    targets.add(m[1]);
-  for (const m of markdown.matchAll(/<(https?:\/\/[^>\s]+)>/g))
-    targets.add(m[1]);
-  for (const m of markdown.matchAll(/(?<![("'<=])\bhttps?:\/\/[^\s)<>"'\]]+/g))
-    targets.add(m[0]);
+    add(m[1] ?? m[2] ?? m[3]);
+  for (const m of prose.matchAll(WEB_ADDRESS)) {
+    // A host in other characters: the whole run, so that any change shows.
+    add(webAddress(m[0]) ?? /^\S*/.exec(prose.slice(m.index))![0]);
+  }
   return targets;
+}
+
+const placeholder = (i: number) => `⟦${i}⟧`;
+const PLACEHOLDER = /⟦\d+⟧/;
+
+/**
+ * A guide's section ready for the model: what a translation must keep
+ * exactly (code, HTML tags, link and image targets, web addresses) replaced
+ * by placeholders ⟦0⟧, ⟦1⟧…, so the model cannot change it. The model's
+ * answer goes back through restoreMarkdown.
+ */
+export function protectMarkdown(markdown: string): {
+  text: string;
+  parts: string[];
+} {
+  const parts: string[] = [];
+  const keep = (kept: string) => {
+    parts.push(kept);
+    return placeholder(parts.length - 1);
+  };
+  let text = "";
+  for (const part of splitCode(markdown)) {
+    if (part.code) {
+      // The line break after a code block stays visible to the model.
+      const end = part.text.endsWith("\n") ? "\n" : "";
+      text += keep(part.text.slice(0, part.text.length - end.length)) + end;
+      continue;
+    }
+    text += part.text
+      // Text that looks like a placeholder already.
+      .replace(/⟦\d+⟧/g, keep)
+      // HTML tags, and <https://…> links.
+      .replace(/<\/?[A-Za-z][^<>\n]*>/g, keep)
+      // Link and image targets (a <…> target is protected already).
+      .replace(/(\]\()([^)\n]*)(\))/g, (_, open, target: string, close) =>
+        target && !PLACEHOLDER.test(target)
+          ? open + keep(target) + close
+          : open + target + close,
+      )
+      // Reference definitions: [name]: target "title".
+      .replace(
+        /^(\s*\[[^\]\n]+\]:[ \t]*)(\S[^\n]*)$/gm,
+        (_, start, target: string) =>
+          start + (PLACEHOLDER.test(target) ? target : keep(target)),
+      )
+      .replace(WEB_ADDRESS, (run) => {
+        const address = webAddress(run);
+        return address ? keep(address) + run.slice(address.length) : run;
+      });
+  }
+  // Numbered in reading order; placeholders side by side become one (the
+  // model tends to merge them into "⟦0⟦1⟧").
+  const ordered: string[] = [];
+  text = text.replace(/(?:⟦\d+⟧)+/g, (run) => {
+    ordered.push(
+      run
+        .slice(1, -1)
+        .split("⟧⟦")
+        .map((n) => parts[Number(n)])
+        .join(""),
+    );
+    return placeholder(ordered.length - 1);
+  });
+  return { text, parts: ordered };
+}
+
+/**
+ * The model's answer with the protected parts back in place; null when a
+ * placeholder is missing, repeated or unknown.
+ */
+export function restoreMarkdown(text: string, parts: string[]): string | null {
+  const seen = new Set<number>();
+  let faithful = true;
+  const restored = text.replace(/⟦(\d+)⟧/g, (found, n: string) => {
+    const i = Number(n);
+    if (i >= parts.length || seen.has(i)) {
+      faithful = false;
+      return found;
+    }
+    seen.add(i);
+    return parts[i];
+  });
+  return faithful && seen.size === parts.length ? restored : null;
 }
 
 export type TranslationProblem = "empty" | "too_long" | "new_links";

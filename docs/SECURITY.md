@@ -134,8 +134,11 @@ only shown as our own glTF.
 ### 1.4b Translations and facts written with the LLM (Phase 7)
 Guides are untrusted text twice: as written by third parties and as the
 model's answer. The prompts mark them as data between markers (HTML comments
-removed first). A translated piece is refused (the original is kept) when it
-links or points anywhere the original does not; facts with links or with
+removed first). Code, HTML tags, link targets and web addresses never reach
+the model: placeholders stand in for them and are put back after (since
+2026-10-10). A translated piece is refused (the original is kept) when a
+placeholder is lost, repeated or made up, or when it links or points
+anywhere the original does not; facts with links or with
 numbers the documents do not state are dropped. Everything is rendered as
 Markdown without HTML (`skipHtml`), images only from GitHub, facts as plain
 text.
