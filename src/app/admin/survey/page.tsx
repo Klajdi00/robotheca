@@ -6,6 +6,10 @@ import {
   readAgainAction,
   skipCandidatesAction,
 } from "@/app/admin/actions";
+import {
+  type WaitingImport,
+  WaitingImports,
+} from "@/components/admin/waiting-imports";
 import { Container } from "@/components/layout/section";
 import { db } from "@/lib/db";
 import type { Analysis } from "@/lib/import/analyse";
@@ -105,11 +109,47 @@ export default async function SurveyPage({
     ).map((j) => [j.id, j]),
   );
   const count = (s: Status) => counts.find((c) => c.status === s)?._count ?? 0;
+  // Robotheca's started imports waiting for the admin, whatever the filter.
+  const started = await db.candidate.findMany({
+    where: { status: "QUEUED", importJobId: { not: null } },
+    orderBy: [{ stars: { sort: "desc", nulls: "last" } }, { name: "asc" }],
+    select: { id: true, name: true, url: true, importJobId: true },
+  });
+  const startedJobs = new Map(
+    (
+      await db.importJob.findMany({
+        where: {
+          id: { in: started.map((c) => c.importJobId!) },
+          status: { in: ["ANALYSED", "SUBMITTED"] },
+        },
+        select: { id: true, prefill: true, detectedFiles: true },
+      })
+    ).map((j) => [j.id, j]),
+  );
+  const waiting: WaitingImport[] = started.flatMap((c) => {
+    const job = startedJobs.get(c.importJobId!);
+    return job
+      ? [
+          {
+            candidateId: c.id,
+            jobId: job.id,
+            name: c.name,
+            url: c.url,
+            draft: (job.prefill ?? {}) as Draft,
+            analysis: job.detectedFiles as Analysis | null,
+          },
+        ]
+      : [];
+  });
   const message = [
     params.queued && `${params.queued} import(s) started.`,
     Number(params.already) > 0 && `${params.already} already on Robotheca.`,
     params.skipped && `${params.skipped} skipped.`,
     params.reread && `${params.reread} import(s) being read again.`,
+    params.published &&
+      `Published: ${params.published}. The worker adds it to Robotheca in a minute.`,
+    params.refused &&
+      `Not published: ${params.refused} (${params.why ?? "error"}).`,
   ]
     .filter(Boolean)
     .join(" ");
@@ -141,6 +181,9 @@ export default async function SurveyPage({
             {message}
           </p>
         )}
+        <WaitingImports items={waiting} />
+
+        <h2 className="text-[24px] font-extrabold">All projects</h2>
         <nav aria-label="Filter by status" className="flex flex-wrap gap-2">
           <Link
             href="/admin/survey"

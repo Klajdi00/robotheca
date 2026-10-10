@@ -9,6 +9,7 @@ import {
 } from "@/lib/import/service";
 import {
   importCandidates,
+  publishStarted,
   readCandidatesAgain,
   skipCandidates,
 } from "@/lib/import/survey";
@@ -76,6 +77,50 @@ export async function importCandidatesAction(form: FormData) {
 }
 
 export async function skipCandidatesAction(form: FormData) {
+  const user = await getUser();
+  if (!user) redirect("/login?next=/admin/survey");
+  const result = await skipCandidates(
+    importDeps().db,
+    actorOf(user),
+    selectedIds(form),
+  );
+  if ("error" in result) redirect("/admin/survey?error=not_allowed");
+  redirect(`/admin/survey?skipped=${result.skipped}`);
+}
+
+/** One click on /admin/survey: publish one of Robotheca's started imports. */
+export async function publishStartedAction(form: FormData) {
+  const user = await getUser();
+  if (!user) redirect("/login?next=/admin/survey");
+  const text = (key: string, max: number) =>
+    String(form.get(key) ?? "").slice(0, max);
+  const name = text("name", 120);
+  const result = await publishStarted(
+    importDeps(),
+    actorOf(user),
+    text("job", 40),
+    {
+      name,
+      summary: text("summary", 200),
+      category: text("category", 40),
+      difficulty: text("difficulty", 40),
+    },
+  );
+  const query = new URLSearchParams(
+    result.ok
+      ? { published: name }
+      : {
+          refused: name,
+          why:
+            "errors" in result
+              ? Object.keys(result.errors).join(", ")
+              : result.error,
+        },
+  );
+  redirect(`/admin/survey?${query}`);
+}
+
+export async function skipStartedAction(form: FormData) {
   const user = await getUser();
   if (!user) redirect("/login?next=/admin/survey");
   const result = await skipCandidates(

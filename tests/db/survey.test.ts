@@ -6,6 +6,7 @@ import { approveSuggestion, type Actor } from "@/lib/import/service";
 import {
   candidateLabels,
   importCandidates,
+  publishStarted,
   readCandidatesAgain,
   skipCandidates,
 } from "@/lib/import/survey";
@@ -287,3 +288,60 @@ describe("started projects that need attention", { timeout: 60_000 }, () => {
     await db.candidate.deleteMany({ where: { url: STARTED } });
   });
 });
+
+describe(
+  "publishing a started project in one click",
+  { timeout: 60_000 },
+  () => {
+    const ROVER = "https://github.com/robot-org/rover";
+    const tidy = async () => {
+      await db.robot.deleteMany({ where: { sourceRepo: ROVER } });
+      await db.candidate.deleteMany({ where: { url: ROVER } });
+    };
+
+    it("publishes it with the fields the admin checked", async () => {
+      await tidy();
+      const candidate = await db.candidate.create({
+        data: { survey: "test", url: ROVER, platform: "github", name: "Rover" },
+      });
+      await importCandidates(db, admin, [candidate.id]);
+      await drainQueue(deps);
+      const { importJobId } = await db.candidate.findUniqueOrThrow({
+        where: { id: candidate.id },
+      });
+      const card = {
+        name: "Checked rover",
+        summary: "A small rover, checked by an admin before publishing.",
+        category: "rover",
+        difficulty: "beginner",
+      };
+      expect(
+        await publishStarted(
+          deps,
+          { ...admin, admin: false },
+          importJobId!,
+          card,
+        ),
+      ).toEqual({ ok: false, error: "not_allowed" });
+
+      expect(await publishStarted(deps, admin, importJobId!, card)).toEqual({
+        ok: true,
+      });
+      await drainQueue(deps);
+      expect(
+        await db.robot.findFirstOrThrow({ where: { sourceRepo: ROVER } }),
+      ).toMatchObject({
+        name: "Checked rover",
+        summary: card.summary,
+        category: "rover",
+        difficulty: "beginner",
+        addedVia: "SUGGESTION",
+        suggestedById: ROBOTHECA_USER.id,
+      });
+      expect(
+        await db.candidate.findUniqueOrThrow({ where: { id: candidate.id } }),
+      ).toMatchObject({ status: "IMPORTED" });
+      await tidy();
+    });
+  },
+);

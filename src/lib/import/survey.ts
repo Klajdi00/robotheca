@@ -1,8 +1,22 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import { enqueue } from "@/lib/jobs/queue";
 import type { AnalyseJobInput } from "./jobs";
-import { ensureRobothecaUser, ROBOTHECA_USER } from "./robotheca-user";
-import { type Actor, sameRepoRobot } from "./service";
+import {
+  ensureRobothecaUser,
+  isRobothecaJob,
+  ROBOTHECA_USER,
+} from "./robotheca-user";
+import { cardInputOf, type CardErrors, type CardInput } from "./card";
+import {
+  type Actor,
+  approveSuggestion,
+  type FinishError,
+  type ImportDeps,
+  loadJob,
+  sameRepoRobot,
+  saveCard,
+  submitSuggestion,
+} from "./service";
 import { parseRepoInput, repoUrl } from "./url";
 
 // Importing a survey's candidates (Phase 7, /admin/survey): each becomes an
@@ -153,4 +167,55 @@ export async function readCandidatesAgain(
     if (moved) queued++;
   }
   return { queued };
+}
+
+/** The fields an admin checks before publishing one of Robotheca's imports. */
+export type QuickCard = Pick<
+  CardInput,
+  "name" | "summary" | "category" | "difficulty"
+>;
+
+export type QuickPublishResult =
+  | { ok: true }
+  | { ok: false; error: FinishError | "not_found" | "not_allowed" }
+  | { ok: false; errors: CardErrors };
+
+/**
+ * One click on /admin/survey: an admin publishes one of Robotheca's started
+ * imports with the card's main fields as checked on the page. The card is
+ * saved and sent as Robotheca, then approved by the admin, through the same
+ * checks as the import pages (licenses, complete card).
+ */
+export async function publishStarted(
+  deps: ImportDeps,
+  admin: Actor,
+  jobId: string,
+  card: QuickCard,
+): Promise<QuickPublishResult> {
+  if (!admin.admin) return { ok: false, error: "not_allowed" };
+  const robotheca: Actor = {
+    id: ROBOTHECA_USER.id,
+    githubId: null,
+    admin: true,
+  };
+  let job = await loadJob(deps.db, robotheca, jobId);
+  if (!job || !isRobothecaJob(job)) return { ok: false, error: "not_found" };
+  // Sent already: back to the card, so the checked fields apply.
+  if (job.status === "SUBMITTED") {
+    await deps.db.importJob.updateMany({
+      where: { id: jobId, status: "SUBMITTED" },
+      data: { status: "ANALYSED" },
+    });
+    job = await loadJob(deps.db, robotheca, jobId);
+    if (!job) return { ok: false, error: "not_found" };
+  }
+  const saved = await saveCard(deps.db, robotheca, jobId, {
+    ...cardInputOf(job.draft),
+    ...card,
+  });
+  if (!saved.ok) return saved;
+  // The admin checked the fields the model filled in, on the page.
+  const sent = await submitSuggestion(deps.db, robotheca, jobId, true);
+  if (!sent.ok) return sent;
+  return approveSuggestion(deps, admin, jobId);
 }
