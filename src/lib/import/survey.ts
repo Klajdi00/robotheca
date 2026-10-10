@@ -88,15 +88,69 @@ export async function importCandidates(
   return result;
 }
 
+/** Imports of started candidates that can still change: not yet sent. */
+const OPEN_IMPORT = ["PENDING", "ANALYSED", "FAILED"] as const;
+
 export async function skipCandidates(
   db: PrismaClient,
   actor: Actor,
   ids: string[],
 ): Promise<{ skipped: number } | { error: "not_allowed" }> {
   if (!actor.admin) return { error: "not_allowed" };
-  const { count } = await db.candidate.updateMany({
-    where: { id: { in: ids.slice(0, 200) }, status: "NEW" },
-    data: { status: "SKIPPED" },
+  const candidates = await db.candidate.findMany({
+    where: { id: { in: ids.slice(0, 200) }, status: { in: ["NEW", "QUEUED"] } },
+    select: { id: true, status: true, importJobId: true },
   });
-  return { skipped: count };
+  let skipped = 0;
+  for (const c of candidates) {
+    // A started import is skipped only while it has not been sent.
+    if (c.status === "QUEUED" && c.importJobId) {
+      const { count } = await db.importJob.updateMany({
+        where: { id: c.importJobId, status: { in: [...OPEN_IMPORT] } },
+        data: { status: "REJECTED" },
+      });
+      if (count === 0) continue;
+    }
+    await db.candidate.update({
+      where: { id: c.id },
+      data: { status: "SKIPPED" },
+    });
+    skipped++;
+  }
+  return { skipped };
+}
+
+/**
+ * Started candidates read again by the worker (after the import's rules
+ * changed): their imports go back to "reading the repository".
+ */
+export async function readCandidatesAgain(
+  db: PrismaClient,
+  actor: Actor,
+  ids: string[],
+): Promise<{ queued: number } | { error: "not_allowed" }> {
+  if (!actor.admin) return { error: "not_allowed" };
+  const candidates = await db.candidate.findMany({
+    where: { id: { in: ids.slice(0, 200) }, status: "QUEUED" },
+    select: { importJobId: true },
+  });
+  let queued = 0;
+  for (const c of candidates) {
+    if (!c.importJobId) continue;
+    const id = c.importJobId;
+    const moved = await db.$transaction(async (tx) => {
+      const { count } = await tx.importJob.updateMany({
+        where: { id, status: { in: ["ANALYSED", "FAILED"] } },
+        data: { status: "PENDING" },
+      });
+      if (count > 0) {
+        await enqueue(tx, "import.analyse", {
+          importJobId: id,
+        } satisfies AnalyseJobInput);
+      }
+      return count > 0;
+    });
+    if (moved) queued++;
+  }
+  return { queued };
 }

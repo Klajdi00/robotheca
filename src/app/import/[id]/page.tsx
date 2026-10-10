@@ -8,7 +8,7 @@ import { ImportSteps } from "@/components/import/steps";
 import { Waiting } from "@/components/import/waiting";
 import { Container } from "@/components/layout/section";
 import { cardInputOf, fileChoices } from "@/lib/import/card";
-import { actorOf } from "@/lib/import/deps";
+import { actorForJob, actorOf } from "@/lib/import/deps";
 import { suggestionBlockers } from "@/lib/import/draft";
 import { loadJob } from "@/lib/import/service";
 import { db } from "@/lib/db";
@@ -27,7 +27,7 @@ export default async function ImportJobPage({
   const user = await getUser();
   if (!user) redirect(`/login?next=/import/${id}`);
   const job = await loadJob(db, actorOf(user), id);
-  if (!job || job.userId !== user.id) notFound();
+  if (!job || !actorForJob(user, job)) notFound();
   const repository = `github.com/${job.repoOwner}/${job.repoName}`;
 
   if (job.status === "PENDING") {

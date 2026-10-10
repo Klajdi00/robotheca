@@ -6,7 +6,7 @@ import { ImportSteps } from "@/components/import/steps";
 import { Buildability } from "@/components/robots/sections/buildability";
 import { Container } from "@/components/layout/section";
 import { db } from "@/lib/db";
-import { actorOf } from "@/lib/import/deps";
+import { actorForJob, actorOf } from "@/lib/import/deps";
 import { suggestionBlockers } from "@/lib/import/draft";
 import { robotYamlOf } from "@/lib/import/robot-yaml";
 import { loadJob } from "@/lib/import/service";
@@ -44,7 +44,7 @@ export default async function ReviewPage({
   const user = await getUser();
   if (!user) redirect(`/login?next=/import/${id}/review`);
   const job = await loadJob(db, actorOf(user), id);
-  if (!job || job.userId !== user.id) notFound();
+  if (!job || !actorForJob(user, job)) notFound();
   if (job.status === "PENDING" || job.status === "FAILED") {
     redirect(`/import/${id}`);
   }

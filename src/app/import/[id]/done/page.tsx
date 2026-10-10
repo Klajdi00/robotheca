@@ -5,7 +5,7 @@ import { ImportSteps } from "@/components/import/steps";
 import { Waiting } from "@/components/import/waiting";
 import { Container } from "@/components/layout/section";
 import { db } from "@/lib/db";
-import { actorOf } from "@/lib/import/deps";
+import { actorForJob, actorOf } from "@/lib/import/deps";
 import { loadJob } from "@/lib/import/service";
 import { getUser } from "@/lib/session";
 
@@ -23,7 +23,7 @@ export default async function DonePage({
   const user = await getUser();
   if (!user) redirect(`/login?next=/import/${id}/done`);
   const job = await loadJob(db, actorOf(user), id);
-  if (!job || job.userId !== user.id) notFound();
+  if (!job || !actorForJob(user, job)) notFound();
   // Publishing found problems: back to the review, which lists them.
   if (job.status === "ANALYSED" && job.notes.problems?.length) {
     redirect(`/import/${id}/review`);

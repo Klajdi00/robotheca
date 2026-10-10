@@ -264,7 +264,12 @@ export async function submitSuggestion(
   if (!job || job.userId !== actor.id) return { ok: false, error: "not_found" };
   if (job.status !== "ANALYSED") return { ok: false, error: "locked" };
   if (job.kind !== "SUGGESTION") return { ok: false, error: "not_allowed" };
-  if (suggestionBlockers(job.analysis).length > 0)
+  // Robotheca's own suggestions list unlicensed projects as "No license".
+  if (
+    suggestionBlockers(job.analysis, {
+      allowNoLicense: isRobothecaJob(job),
+    }).length > 0
+  )
     return { ok: false, error: "license_unclear" };
   if (!cardComplete(job.draft)) return { ok: false, error: "card_incomplete" };
   if (job.aiFields.length > 0 && !confirmedAi)

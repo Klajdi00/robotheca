@@ -7,7 +7,11 @@ import {
   type FinishError,
   rejectSuggestion,
 } from "@/lib/import/service";
-import { importCandidates, skipCandidates } from "@/lib/import/survey";
+import {
+  importCandidates,
+  readCandidatesAgain,
+  skipCandidates,
+} from "@/lib/import/survey";
 import { getUser } from "@/lib/session";
 
 // Admin review of suggestions. Each action checks the admin list again.
@@ -81,6 +85,18 @@ export async function skipCandidatesAction(form: FormData) {
   );
   if ("error" in result) redirect("/admin/survey?error=not_allowed");
   redirect(`/admin/survey?skipped=${result.skipped}`);
+}
+
+export async function readAgainAction(form: FormData) {
+  const user = await getUser();
+  if (!user) redirect("/login?next=/admin/survey");
+  const result = await readCandidatesAgain(
+    importDeps().db,
+    actorOf(user),
+    selectedIds(form),
+  );
+  if ("error" in result) redirect("/admin/survey?error=not_allowed");
+  redirect(`/admin/survey?status=QUEUED&reread=${result.queued}`);
 }
 
 export async function publishSelectedAction(form: FormData) {

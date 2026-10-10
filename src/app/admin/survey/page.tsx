@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   importCandidatesAction,
+  readAgainAction,
   skipCandidatesAction,
 } from "@/app/admin/actions";
 import { Container } from "@/components/layout/section";
@@ -108,6 +109,7 @@ export default async function SurveyPage({
     params.queued && `${params.queued} import(s) started.`,
     Number(params.already) > 0 && `${params.already} already on Robotheca.`,
     params.skipped && `${params.skipped} skipped.`,
+    params.reread && `${params.reread} import(s) being read again.`,
   ]
     .filter(Boolean)
     .join(" ");
@@ -176,12 +178,24 @@ export default async function SurveyPage({
               </button>
               <button
                 type="submit"
+                formAction={readAgainAction}
+                className={`${button} border border-border-strong hover:bg-panel-2`}
+              >
+                Read again
+              </button>
+              <button
+                type="submit"
                 formAction={skipCandidatesAction}
                 className={`${button} border border-border-strong hover:bg-panel-2`}
               >
                 Skip selected
               </button>
             </div>
+            <p className="text-[14px] text-text-2">
+              A started project that needs attention: open its card to complete
+              it and send it to your review list, read it again after the
+              import&apos;s rules changed, or skip it.
+            </p>
             <ul className="overflow-hidden rounded-card border border-border bg-panel">
               {candidates.map((c) => {
                 const job = c.importJobId ? jobs.get(c.importJobId) : undefined;
@@ -195,8 +209,12 @@ export default async function SurveyPage({
                         type="checkbox"
                         name="id"
                         value={c.id}
+                        // Started imports can be read again or skipped
+                        // until they are sent to the review list.
                         disabled={
-                          c.status === "QUEUED" || c.status === "IMPORTED"
+                          c.status === "IMPORTED" ||
+                          (c.status === "QUEUED" &&
+                            !["ANALYSED", "FAILED"].includes(job?.status ?? ""))
                         }
                         className="size-5 flex-none accent-accent"
                       />
@@ -225,6 +243,17 @@ export default async function SurveyPage({
                         >
                           On Robotheca
                         </Link>
+                      ) : job?.status === "ANALYSED" ? (
+                        <span className="flex flex-wrap items-center gap-x-3">
+                          <span>{progress(job)}</span>
+                          <Link
+                            href={`/import/${job.id}`}
+                            className="inline-flex min-h-11 items-center text-link underline underline-offset-4 hover:text-link-hover"
+                          >
+                            Open card
+                            <span className="sr-only"> of {c.name}</span>
+                          </Link>
+                        </span>
                       ) : job ? (
                         progress(job)
                       ) : (

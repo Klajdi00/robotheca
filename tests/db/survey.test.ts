@@ -3,7 +3,12 @@ import { fixtureReader } from "@/lib/github/fixtures";
 import type { WorkerDeps } from "@/lib/import/jobs";
 import { ROBOTHECA_USER } from "@/lib/import/robotheca-user";
 import { approveSuggestion, type Actor } from "@/lib/import/service";
-import { candidateLabels, importCandidates } from "@/lib/import/survey";
+import {
+  candidateLabels,
+  importCandidates,
+  readCandidatesAgain,
+  skipCandidates,
+} from "@/lib/import/survey";
 import { fakeProvider } from "@/lib/llm/fake";
 import { createPrismaClient } from "@/lib/prisma-client";
 import { drainQueue } from "@/worker/loop";
@@ -209,5 +214,76 @@ describe("importing survey candidates", { timeout: 60_000 }, () => {
     });
     expect(job.llmUsage).toBeNull();
     await db.llmSpend.deleteMany({});
+  });
+});
+
+describe("started projects that need attention", { timeout: 60_000 }, () => {
+  const STARTED = "https://github.com/robot-org/started-test";
+
+  async function started(status: "ANALYSED" | "SUBMITTED") {
+    await db.candidate.deleteMany({ where: { url: STARTED } });
+    const job = await db.importJob.create({
+      data: {
+        userId: ROBOTHECA_USER.id,
+        repoUrl: STARTED,
+        repoOwner: "robot-org",
+        repoName: "started-test",
+        kind: "SUGGESTION",
+        status,
+      },
+    });
+    return db.candidate.create({
+      data: {
+        survey: "test",
+        url: STARTED,
+        platform: "github",
+        name: "Started test",
+        status: "QUEUED",
+        importJobId: job.id,
+      },
+    });
+  }
+
+  it("can be skipped until they are sent for review", async () => {
+    const waiting = await started("ANALYSED");
+    expect(await skipCandidates(db, admin, [waiting.id])).toEqual({
+      skipped: 1,
+    });
+    expect(
+      await db.candidate.findUniqueOrThrow({ where: { id: waiting.id } }),
+    ).toMatchObject({ status: "SKIPPED" });
+    expect(
+      await db.importJob.findUniqueOrThrow({
+        where: { id: waiting.importJobId! },
+      }),
+    ).toMatchObject({ status: "REJECTED" });
+
+    // Already in the review list: decided there, not here.
+    const sent = await started("SUBMITTED");
+    expect(await skipCandidates(db, admin, [sent.id])).toEqual({ skipped: 0 });
+    expect(
+      await db.candidate.findUniqueOrThrow({ where: { id: sent.id } }),
+    ).toMatchObject({ status: "QUEUED" });
+  });
+
+  it("can be read again by the worker", async () => {
+    const waiting = await started("ANALYSED");
+    await db.processingJob.deleteMany({});
+    expect(
+      await readCandidatesAgain(db, { ...admin, admin: false }, [waiting.id]),
+    ).toEqual({ error: "not_allowed" });
+    expect(await readCandidatesAgain(db, admin, [waiting.id])).toEqual({
+      queued: 1,
+    });
+    expect(
+      await db.importJob.findUniqueOrThrow({
+        where: { id: waiting.importJobId! },
+      }),
+    ).toMatchObject({ status: "PENDING" });
+    expect(
+      await db.processingJob.count({ where: { kind: "import.analyse" } }),
+    ).toBe(1);
+    await db.processingJob.deleteMany({});
+    await db.candidate.deleteMany({ where: { url: STARTED } });
   });
 });
