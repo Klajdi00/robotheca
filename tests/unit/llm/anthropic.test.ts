@@ -177,11 +177,68 @@ describe("anthropic extract()", () => {
           },
           minItems: 1,
         },
-        hours: { type: ["number", "null"] },
+        hours: { anyOf: [{ type: "number" }, { type: "null" }] },
       },
       required: ["name", "tags", "hours"],
       additionalProperties: false,
     });
+  });
+
+  // Claude refuses a list of types next to an enum (2026-10-10:
+  // "Enum value 'arm' does not match declared type ['string', 'null']").
+  it("turns a list of types into one branch per type", () => {
+    expect(
+      claudeSchema({
+        type: "object",
+        properties: {
+          category: { type: ["string", "null"], enum: ["arm", "drone", null] },
+          cost: {
+            type: ["object", "null"],
+            required: ["amount"],
+            properties: { amount: { type: "number" } },
+          },
+        },
+        required: ["category", "cost"],
+      }),
+    ).toEqual({
+      type: "object",
+      properties: {
+        category: {
+          anyOf: [{ type: "string", enum: ["arm", "drone"] }, { type: "null" }],
+        },
+        cost: {
+          anyOf: [
+            {
+              type: "object",
+              required: ["amount"],
+              properties: { amount: { type: "number" } },
+              additionalProperties: false,
+            },
+            { type: "null" },
+          ],
+        },
+      },
+      required: ["category", "cost"],
+      additionalProperties: false,
+    });
+  });
+
+  it("says why Claude refused a request", async () => {
+    const error = await provider(
+      () =>
+        new Response(
+          JSON.stringify({
+            type: "error",
+            error: { type: "invalid_request_error", message: "Invalid schema" },
+          }),
+          { status: 400 },
+        ),
+    )
+      .complete(request)
+      .catch((e: unknown) => e);
+    expect((error as LlmError).message).toBe(
+      "Claude answered 400: Invalid schema",
+    );
   });
 
   it("refuses an answer that is not JSON", async () => {

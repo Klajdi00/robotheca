@@ -85,7 +85,39 @@ export function claudeSchema(schema: unknown): unknown {
     out[key] = claudeSchema(value);
   }
   if (out.type === "object") out.additionalProperties = false;
+  // A list of types ("string or null") is refused with an enum: one
+  // branch per type instead, each with what applies to it.
+  if (Array.isArray(out.type)) return typeBranches(out);
   return out;
+}
+
+const KEYS_OF_TYPE: Record<string, string[]> = {
+  object: ["properties", "required", "additionalProperties"],
+  array: ["items", "minItems"],
+};
+
+function typeBranches(schema: Record<string, unknown>): unknown {
+  const {
+    type,
+    enum: values,
+    ...rest
+  } = schema as {
+    type: string[];
+    enum?: unknown[];
+  } & Record<string, unknown>;
+  const specific = new Set(Object.values(KEYS_OF_TYPE).flat());
+  const shared = Object.fromEntries(
+    Object.entries(rest).filter(([k]) => !specific.has(k)),
+  );
+  const branches = type.map((t) => {
+    if (t === "null") return { type: "null" };
+    const branch: Record<string, unknown> = { type: t };
+    for (const k of KEYS_OF_TYPE[t] ?? []) if (k in rest) branch[k] = rest[k];
+    if (t === "object") branch.additionalProperties = false;
+    if (values) branch.enum = values.filter((v) => v !== null);
+    return branch;
+  });
+  return { ...shared, anyOf: branches };
 }
 
 export function anthropicProvider(options: {
@@ -143,7 +175,15 @@ export function anthropicProvider(options: {
       throw new LlmError("rate_limited", "Claude rate limit reached");
     }
     if (!response.ok) {
-      throw new LlmError("failed", `Claude answered ${response.status}`);
+      // Claude's own message says what was refused (never the key).
+      const reason = await response
+        .json()
+        .then((b: { error?: { message?: string } }) => b.error?.message)
+        .catch(() => undefined);
+      throw new LlmError(
+        "failed",
+        `Claude answered ${response.status}${reason ? `: ${String(reason).slice(0, 200)}` : ""}`,
+      );
     }
 
     const body = (await response.json()) as {
