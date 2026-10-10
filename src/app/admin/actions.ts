@@ -13,6 +13,7 @@ import {
   readCandidatesAgain,
   skipCandidates,
 } from "@/lib/import/survey";
+import { readLicenseByHand } from "@/lib/import/custom-license";
 import { getUser } from "@/lib/session";
 
 // Admin review of suggestions. Each action checks the admin list again.
@@ -116,6 +117,32 @@ export async function publishStartedAction(form: FormData) {
               ? Object.keys(result.errors).join(", ")
               : result.error,
         },
+  );
+  redirect(`/admin/survey?${query}`);
+}
+
+/** An admin reads a license by hand on one of Robotheca's imports. */
+export async function readLicenseAction(form: FormData) {
+  const user = await getUser();
+  if (!user) redirect("/login?next=/admin/survey");
+  const text = (key: string, max: number) =>
+    String(form.get(key) ?? "").slice(0, max);
+  const result = await readLicenseByHand(
+    importDeps().db,
+    actorOf(user),
+    text("job", 40),
+    {
+      name: text("license_name", 200),
+      appliesTo: text("applies_to", 20) as "both" | "hardware" | "software",
+      commercialUse: text("commercial_use", 20) as "YES" | "NO" | "UNKNOWN",
+      note: text("license_note", 400),
+      url: text("license_url", 600),
+    },
+  );
+  const query = new URLSearchParams(
+    result.ok
+      ? { licenseRead: text("name", 120) }
+      : { refused: text("name", 120), why: result.error },
   );
   redirect(`/admin/survey?${query}`);
 }

@@ -1,3 +1,4 @@
+import type { CustomLicenses } from "@/lib/licenses/custom";
 import { guideReuseAllowed, isGuidePermission } from "./guide-rights";
 import { fileUrl, spdxUrl } from "./links";
 
@@ -8,7 +9,7 @@ export interface TranslationCredit {
   /** The original file on GitHub at the pinned commit. */
   originalUrl: string;
   /** The license file in the repository, else the SPDX page. */
-  licenses: Array<{ id: string; url: string | null }>;
+  licenses: Array<{ id: string; url: string | null; name?: string }>;
   /** The creator who allowed it, when the license alone does not. */
   permissionBy: string | null;
   /**
@@ -28,27 +29,33 @@ export function translationCredit(
     softwareLicense: string;
     licenseSources: unknown;
     guidePermission: unknown;
+    customLicenses?: unknown;
   },
   path: string,
 ): TranslationCredit {
+  const custom = (robot.customLicenses ?? {}) as CustomLicenses;
   const sources = (robot.licenseSources ?? {}) as {
     hardware?: Source;
     software?: Source;
   };
   const link = (id: string, source: Source) =>
-    source?.from === "file" && source.path
+    custom[id]?.url ??
+    (source?.from === "file" && source.path
       ? fileUrl(robot, source.path)
-      : spdxUrl(id);
-  const licenses = [
+      : spdxUrl(id));
+  const named = (id: string) => (custom[id] ? { name: custom[id].name } : {});
+  const licenses: TranslationCredit["licenses"] = [
     {
       id: robot.hardwareLicense,
       url: link(robot.hardwareLicense, sources.hardware),
+      ...named(robot.hardwareLicense),
     },
   ];
   if (robot.softwareLicense !== robot.hardwareLicense) {
     licenses.push({
       id: robot.softwareLicense,
       url: link(robot.softwareLicense, sources.software),
+      ...named(robot.softwareLicense),
     });
   }
   return {

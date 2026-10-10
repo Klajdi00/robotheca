@@ -9,9 +9,11 @@ export function robotYamlOf(
   repository: string,
   ref?: string,
 ): RobotYaml {
+  // Licenses read by hand stay in the database, not in robot.yaml.
+  const { customLicenses: _custom, ...card } = draft;
   return {
     format_version: "0.1",
-    ...draft,
+    ...card,
     source: { repository, ...(ref && { ref }) },
   } as RobotYaml;
 }

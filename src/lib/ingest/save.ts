@@ -17,6 +17,10 @@ export interface SaveMeta {
   localOnly?: boolean;
   /** Editorial labels (Robot.labels): "work_in_progress", "competition". */
   labels?: string[];
+  /** Licenses an admin read by hand (Robot.customLicenses). */
+  customLicenses?: Record<string, unknown> | null;
+  /** Commercial use as an admin read a custom license, with its note. */
+  commercialUse?: { value: "YES" | "NO" | "UNKNOWN"; note: string };
 }
 
 /**
@@ -58,6 +62,7 @@ export async function saveRobot(
     }
     const override =
       check.override ??
+      meta.commercialUse ??
       (existing?.commercialUseOverride
         ? {
             value: existing.commercialUseOverride,
@@ -110,6 +115,11 @@ export async function saveRobot(
       // Once local-only, always: a later publish never clears it.
       ...(meta.localOnly && { localOnly: true }),
       ...(meta.labels && { labels: meta.labels }),
+      ...(meta.customLicenses !== undefined && {
+        customLicenses: json(
+          meta.customLicenses as Prisma.InputJsonValue | null,
+        ),
+      }),
     };
     const saved = await tx.robot.upsert({
       where: { slug: robot.slug },

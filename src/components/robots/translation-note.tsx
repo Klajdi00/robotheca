@@ -43,9 +43,9 @@ export function TranslationNote({
           {l.id === "NONE" ? (
             "none, all rights reserved by the creator"
           ) : l.url ? (
-            <External href={l.url}>{l.id}</External>
+            <External href={l.url}>{l.name ?? l.id}</External>
           ) : (
-            l.id
+            (l.name ?? l.id)
           )}
         </span>
       ))}

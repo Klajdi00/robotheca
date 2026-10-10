@@ -122,7 +122,13 @@ export default async function SurveyPage({
           id: { in: started.map((c) => c.importJobId!) },
           status: { in: ["ANALYSED", "SUBMITTED"] },
         },
-        select: { id: true, prefill: true, detectedFiles: true },
+        select: {
+          id: true,
+          prefill: true,
+          detectedFiles: true,
+          repoUrl: true,
+          commitSha: true,
+        },
       })
     ).map((j) => [j.id, j]),
   );
@@ -137,6 +143,15 @@ export default async function SurveyPage({
             url: c.url,
             draft: (job.prefill ?? {}) as Draft,
             analysis: job.detectedFiles as Analysis | null,
+            // The license text Robotheca could not read, at the commit.
+            licenseText: (() => {
+              const path = (
+                job.detectedFiles as Analysis | null
+              )?.licenses.problems.find((p) => p.code === "unrecognised");
+              return path && "path" in path && job.commitSha
+                ? `${job.repoUrl}/blob/${job.commitSha}/${path.path}`
+                : null;
+            })(),
           },
         ]
       : [];
@@ -146,6 +161,8 @@ export default async function SurveyPage({
     Number(params.already) > 0 && `${params.already} already on Robotheca.`,
     params.skipped && `${params.skipped} skipped.`,
     params.reread && `${params.reread} import(s) being read again.`,
+    params.licenseRead &&
+      `License read by hand for ${params.licenseRead}: it can be published now.`,
     params.published &&
       `Published: ${params.published}. The worker adds it to Robotheca in a minute.`,
     params.refused &&

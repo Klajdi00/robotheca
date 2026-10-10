@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtureReader } from "@/lib/github/fixtures";
 import type { WorkerDeps } from "@/lib/import/jobs";
 import { ROBOTHECA_USER } from "@/lib/import/robotheca-user";
+import { readLicenseByHand } from "@/lib/import/custom-license";
 import { approveSuggestion, type Actor } from "@/lib/import/service";
 import {
   candidateLabels,
@@ -345,3 +346,91 @@ describe(
     });
   },
 );
+
+describe("a license read by hand", { timeout: 60_000 }, () => {
+  const ROVER = "https://github.com/robot-org/rover";
+  const tidy = async () => {
+    await db.robot.deleteMany({ where: { sourceRepo: ROVER } });
+    await db.candidate.deleteMany({ where: { url: ROVER } });
+  };
+
+  it("lets an admin publish a project under a custom license", async () => {
+    await tidy();
+    const candidate = await db.candidate.create({
+      data: { survey: "test", url: ROVER, platform: "github", name: "Rover" },
+    });
+    await importCandidates(db, admin, [candidate.id]);
+    await drainQueue(deps);
+    const { importJobId } = await db.candidate.findUniqueOrThrow({
+      where: { id: candidate.id },
+    });
+    // As if its LICENSE were a custom text Robotheca cannot read.
+    const job = await db.importJob.findUniqueOrThrow({
+      where: { id: importJobId! },
+    });
+    const analysis = job.detectedFiles as {
+      licenses: Record<string, unknown>;
+    };
+    await db.importJob.update({
+      where: { id: job.id },
+      data: {
+        status: "ANALYSED",
+        detectedFiles: {
+          ...analysis,
+          licenses: {
+            hardware: null,
+            software: null,
+            problems: [{ code: "unrecognised", path: "LICENSE.md" }],
+            files: [{ path: "LICENSE.md", id: null }],
+          },
+        },
+      },
+    });
+
+    const reading = {
+      name: "Rover Non-Commercial License 1.0",
+      appliesTo: "both" as const,
+      commercialUse: "NO" as const,
+      note: "Sharing and changes allowed with credit; selling needs written permission.",
+      url: "https://github.com/robot-org/rover/blob/abc/LICENSE.md",
+    };
+    expect(
+      await readLicenseByHand(db, { ...admin, admin: false }, job.id, reading),
+    ).toEqual({ ok: false, error: "not_allowed" });
+    expect(await readLicenseByHand(db, admin, job.id, reading)).toEqual({
+      ok: true,
+      id: "LicenseRef-Rover-Non-Commercial-License-1.0",
+    });
+
+    expect(
+      await publishStarted(deps, admin, job.id, {
+        name: "Rover",
+        summary: "A small rover under a custom license.",
+        category: "rover",
+        difficulty: "beginner",
+      }),
+    ).toEqual({ ok: true });
+    await drainQueue(deps);
+    const robot = await db.robot.findFirstOrThrow({
+      where: { sourceRepo: ROVER },
+    });
+    expect(robot).toMatchObject({
+      hardwareLicense: "LicenseRef-Rover-Non-Commercial-License-1.0",
+      softwareLicense: "LicenseRef-Rover-Non-Commercial-License-1.0",
+      commercialUse: "NO",
+      commercialUseOverride: "NO",
+    });
+    expect(robot.commercialUseNote).toContain(
+      'Custom license "Rover Non-Commercial License 1.0", read by Robotheca',
+    );
+    expect(robot.customLicenses).toMatchObject({
+      "LicenseRef-Rover-Non-Commercial-License-1.0": {
+        name: "Rover Non-Commercial License 1.0",
+        commercialUse: "NO",
+        url: reading.url,
+      },
+    });
+    expect(robot.robotYaml).not.toContain("customLicenses");
+    await tidy();
+  });
+});

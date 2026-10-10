@@ -45,6 +45,7 @@ import {
   treeUrl,
 } from "@/lib/robots/links";
 import type { ExecutableFiles } from "@/lib/robots/executables";
+import type { CustomLicenses } from "@/lib/licenses/custom";
 import type { RelatedRepo } from "@/lib/robots/admin-edit";
 import { formatSpecs } from "@/lib/robots/specs";
 
@@ -144,10 +145,28 @@ function Licenses({ data }: { data: RobotPageData }) {
   const note =
     robot.commercialUseNote ?? (reason ? REASON_NOTE[reason] : undefined);
 
+  const custom = (robot.customLicenses ?? {}) as unknown as CustomLicenses;
   const licenseValue = (expression: string) => {
     // NONE: the repository has no license file (Phase 7 imports).
     if (expression.toUpperCase() === "NONE") {
       return <span className="font-semibold">No license</span>;
+    }
+    // A license an admin read by hand (2026-10-10).
+    const read = custom[expression];
+    if (read) {
+      return (
+        <span className="flex flex-col py-1">
+          <External
+            href={read.url}
+            className={`inline-flex min-h-11 items-center font-semibold ${linkStyle}`}
+          >
+            {read.name}
+          </External>
+          <span className="text-[12px] text-muted">
+            Custom license, read by Robotheca
+          </span>
+        </span>
+      );
     }
     const href = spdxUrl(expression);
     return href ? (

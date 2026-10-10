@@ -1,5 +1,6 @@
 import { formatSpdx, parseSpdx } from "@/lib/licenses";
 import type { LlmProvider, LlmUsage } from "@/lib/llm";
+import type { CustomLicenses } from "@/lib/licenses/custom";
 import type { RobotYaml } from "@/lib/robot-yaml";
 import { type Analysis, fileSummary } from "./analyse";
 import { prefillWithLlm } from "./prefill";
@@ -10,7 +11,13 @@ import type { ImportKind } from "./rights";
 // plus, when an LLM is set up, a pre-fill flagged "Please check".
 
 /** robot.yaml fields being edited (source and format_version come at publish). */
-export type Draft = Omit<Partial<RobotYaml>, "format_version" | "source">;
+/**
+ * The robot card being prepared; customLicenses (licenses an admin read by
+ * hand, never in robot.yaml) goes to the robot on publishing.
+ */
+export type Draft = Omit<Partial<RobotYaml>, "format_version" | "source"> & {
+  customLicenses?: CustomLicenses;
+};
 
 export interface DraftResult {
   draft: Draft;

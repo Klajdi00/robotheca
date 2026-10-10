@@ -1,3 +1,5 @@
+import { classifyLicense } from "@/lib/licenses";
+import { combinedUse } from "@/lib/licenses/custom";
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { GitHubReader } from "@/lib/github";
 import { type SaveMeta, saveRobot } from "@/lib/ingest/save";
@@ -110,8 +112,37 @@ export async function publishDraft(options: {
   check.record.robot.slug = await finalSlug(check.record.robot.slug);
 
   const license = check.robot.license;
+  // Licenses an admin read by hand: kept with the robot, and their reading
+  // of commercial use decides it, with a note.
+  const custom = draft.customLicenses ?? {};
+  const used = Object.entries(custom).filter(
+    ([id]) => license.hardware.includes(id) || license.software.includes(id),
+  );
+  const customMeta =
+    used.length > 0
+      ? {
+          customLicenses: Object.fromEntries(used),
+          commercialUse: {
+            value: combinedUse([
+              ...used.map(([, c]) => c.commercialUse),
+              ...(["hardware", "software"] as const)
+                .filter(
+                  (role) => !used.some(([id]) => license[role].includes(id)),
+                )
+                .map((role) => classifyLicense(license[role]).commercialUse),
+            ]),
+            note: used
+              .map(
+                ([, c]) =>
+                  `Custom license "${c.name}", read by Robotheca${c.note ? `: ${c.note}` : "."}`,
+              )
+              .join(" "),
+          },
+        }
+      : {};
   const saved = await saveRobot(prisma, check, model ?? null, {
     ...options.meta,
+    ...customMeta,
     licenseSources: {
       hardware: licenseSource("hardware", license.hardware, analysis),
       software: licenseSource("software", license.software, analysis),
