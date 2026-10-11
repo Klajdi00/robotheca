@@ -55,7 +55,10 @@ export default function PrivacyPage() {
         the project files, and the photos of robots whose license keeps them on
         GitHub. Your browser downloads these from GitHub
         (raw.githubusercontent.com, and media.githubusercontent.com for large
-        files), which then sees your IP address.
+        files), which then sees your IP address. Your browser keeps the files of
+        the 3D view and of &ldquo;Try it in the browser&rdquo;, so they open
+        faster next time; they stay on your device, and clearing this
+        site&apos;s data in your browser removes them.
       </p>
 
       <h2 className={h2}>When you sign in</h2>

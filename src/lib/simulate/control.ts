@@ -31,6 +31,8 @@ export interface Control {
   /** Actuator index (motors) or joint index (targets). */
   index: number;
   label: string;
+  /** The joint it moves (-1: none), to light up what moves in the view. */
+  joint: number;
   min: number;
   max: number;
   /** Starting value: the joint's rest position, inside the range. */
@@ -81,6 +83,7 @@ export function readControls(m: ModelArrays): {
     const qpos = position ? m.qpos0[m.jnt_qposadr[joint]] : 0;
     motors.push({
       index: i,
+      joint,
       label:
         m.actuatorName(i) ||
         (joint >= 0 ? m.jointName(joint) : `Motor ${i + 1}`),
@@ -114,6 +117,7 @@ export function readControls(m: ModelArrays): {
     const inertia = 1 / invWeight;
     joints.push({
       index: j,
+      joint: j,
       label: m.jointName(j) || `Joint ${j + 1}`,
       min,
       max,
@@ -136,6 +140,24 @@ export function jointForce(
   qd: number,
 ): number {
   return control.kp! * (target - q) - control.kd! * qd;
+}
+
+/**
+ * A joint's name as people read it (2026-10-11): "left_shoulder_joint" →
+ * "Left shoulder", "shoulderPan" → "Shoulder pan", "joint3" → "Joint 3".
+ * The model's own name stays available as the slider's tooltip.
+ */
+export function displayName(name: string): string {
+  const words = name
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/([A-Za-z])(\d)/g, "$1 $2")
+    .split(/[\s_\-.:/]+/)
+    .filter(Boolean);
+  const kept = words.filter((w) => !/^(joint|jnt|link)$/i.test(w));
+  // "joint3" keeps its word: a number alone says nothing.
+  const named = kept.some((w) => !/^\d+$/.test(w)) ? kept : words;
+  const shown = named.join(" ").toLowerCase();
+  return shown.charAt(0).toUpperCase() + shown.slice(1);
 }
 
 /** "−110°", "25 mm", "0.42": a slider value as people read it. */

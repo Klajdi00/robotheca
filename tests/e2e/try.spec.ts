@@ -37,20 +37,28 @@ test.describe("Try it in the browser", () => {
     await expect(page.getByText(/the creator's MuJoCo scene/)).toBeVisible();
 
     const motors = page.getByRole("group", { name: "The creator's motors" });
-    const pan = motors.getByRole("slider", { name: "shoulder_pan" });
+    // Readable names (the model calls it shoulder_pan).
+    const pan = motors.getByRole("slider", { name: "Shoulder pan" });
     await expect(motors.getByRole("slider")).toHaveCount(6);
+    // The robot moves at once (the demo), until a slider is used.
+    await expect(
+      page.getByRole("button", { name: "Stop the demo" }),
+    ).toBeVisible();
     // The slider ends are the model's own limits (±110° for shoulder_pan).
     await pan.focus();
     await page.keyboard.press("End");
     await expect(pan).toHaveAttribute("aria-valuetext", "110°");
+    await expect(
+      page.getByRole("button", { name: "Play the demo" }),
+    ).toBeVisible();
     await page.keyboard.press("Home");
     await expect(pan).toHaveAttribute("aria-valuetext", "-110°");
 
     await page.getByLabel("Gravity").uncheck();
     await page.getByLabel("Show where parts touch").check();
-    await page.getByRole("button", { name: "Reset" }).click();
+    await page.getByRole("button", { name: "Reset the pose" }).click();
     await expect(pan).toHaveAttribute("aria-valuetext", "0°");
-    await page.getByRole("button", { name: "Stop" }).click();
+    await page.getByRole("button", { name: "Close" }).click();
     await expect(
       page.getByRole("button", { name: "Start the simulation" }),
     ).toBeVisible();

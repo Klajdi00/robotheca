@@ -51,6 +51,8 @@ export interface Simulation {
   setContacts(on: boolean): void;
   setRunning(on: boolean): void;
   reset(): void;
+  /** Light up what a joint moves (its body and those below); -1: none. */
+  highlight(joint: number): void;
   dispose(): void;
 }
 
@@ -79,6 +81,8 @@ const BOX = 6;
 const MESH = 7;
 const DEFAULT_COLOR = new Color(0.79, 0.83, 0.88);
 const FLOOR_COLOR = new Color(0x132034);
+/** What the slider in use moves: the site's accent, glowing a little. */
+const HIGHLIGHT = new Color(0x1a6fe0);
 
 class ModelError extends Error {}
 
@@ -564,8 +568,40 @@ async function build(
   };
   frame = requestAnimationFrame(tick);
 
+  // The bodies each joint moves: its own and every body attached below it.
+  const movedBy = (joint: number) => {
+    const moved = new Set<number>();
+    if (joint < 0 || joint >= model.njnt) return moved;
+    const root = model.jnt_bodyid[joint] as number;
+    for (let b = 0; b < model.nbody; b++) {
+      for (let p = b; ; p = model.body_parentid[p] as number) {
+        if (p === root) {
+          moved.add(b);
+          break;
+        }
+        if (p === 0) break;
+      }
+    }
+    return moved;
+  };
+  let lit = -1;
+
   let disposed = false;
   const simulation: Simulation = {
+    highlight(joint) {
+      if (joint === lit) return;
+      lit = joint;
+      const moved = movedBy(joint);
+      for (const { g, mesh } of meshes) {
+        const material = mesh.material as MeshStandardMaterial;
+        if (moved.has(model.geom_bodyid[g] as number)) {
+          material.emissive.copy(HIGHLIGHT);
+          material.emissiveIntensity = 0.55;
+        } else {
+          material.emissive.setRGB(0, 0, 0);
+        }
+      }
+    },
     setTarget(index, value) {
       targets[index] = value;
     },

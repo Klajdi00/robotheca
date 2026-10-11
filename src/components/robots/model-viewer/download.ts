@@ -16,6 +16,32 @@ export class ViewerError extends Error {
   }
 }
 
+// A file at a pinned commit never changes (its address holds the commit):
+// kept in the browser's Cache Storage, so the 3D view and the simulator
+// start at once on the next visit (2026-10-11). Any failure here only means
+// downloading again.
+const FILES_CACHE = "robotheca-files-v1";
+const PINNED = /\/[0-9a-f]{40}\//;
+
+async function fromCache(url: string): Promise<Uint8Array<ArrayBuffer> | null> {
+  if (!PINNED.test(url) || typeof caches === "undefined") return null;
+  try {
+    const hit = await (await caches.open(FILES_CACHE)).match(url);
+    return hit ? new Uint8Array(await hit.arrayBuffer()) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function keep(url: string, bytes: Uint8Array<ArrayBuffer>) {
+  if (!PINNED.test(url) || typeof caches === "undefined") return;
+  try {
+    await (await caches.open(FILES_CACHE)).put(url, new Response(bytes));
+  } catch {
+    // Storage full or refused: the next visit downloads again.
+  }
+}
+
 export async function download(
   url: string,
   options: {
@@ -26,6 +52,11 @@ export async function download(
     external?: boolean;
   },
 ): Promise<Uint8Array<ArrayBuffer>> {
+  const kept = await fromCache(url);
+  if (kept && kept.byteLength <= options.maxBytes) {
+    options.onBytes(kept.byteLength);
+    return kept;
+  }
   let response: Response;
   try {
     response = await fetch(url, {
@@ -54,6 +85,7 @@ export async function download(
       throw new ViewerError("too-large", `${url} is larger than expected`);
     }
     options.onBytes(bytes.byteLength);
+    void keep(url, bytes);
     return bytes;
   }
   const chunks: Uint8Array[] = [];
@@ -75,6 +107,7 @@ export async function download(
     bytes.set(chunk, offset);
     offset += chunk.byteLength;
   }
+  void keep(url, bytes);
   return bytes;
 }
 
