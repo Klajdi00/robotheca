@@ -29,9 +29,16 @@ certificate warning: GitHub's certificate covers only `robotheca.org`
 record). GitHub's DNS check passed for both names at 18:25 UTC, and
 removing and re-adding the domain twice did not get a new certificate.
 The owner's rule (2026-10-10): no more tries that day, to stay clear of
-Let's Encrypt's rate limits; one more remove-and-re-add after 24 hours
-(2026-10-11, after 19:00 UTC), when every DNS cache has expired. If it
-still fails, the owner chooses another approach.
+Let's Encrypt's rate limits; one more remove-and-re-add after 24 hours.
+That last try, on 2026-10-11 at 19:03 UTC, failed too: both public
+resolvers (Google, Cloudflare) gave the `www` CNAME to `klajdi00.github.io`
+and no old address, GitHub's own check found `www` valid and eligible for
+HTTPS, yet after 30 minutes GitHub had not even asked for a new
+certificate (still "approved" for `robotheca.org` alone) and `www` still
+served GitHub's generic one. No more tries (the owner's rule): the owner
+chooses another approach. Everything else still works: HTTPS is enforced,
+`http://robotheca.org` and `http://www.robotheca.org` redirect to
+`https://robotheca.org/`, which answers 200.
 
 Keep the repository public: on GitHub's free plan, making it private
 takes the site down at once, and making it public again does not bring it
