@@ -42,7 +42,8 @@ export interface ReportInput {
   goodFaith: boolean;
 }
 
-export type ReportField = "reason" | "explanation" | "name" | "email" | "goodFaith";
+export type ReportField =
+  "reason" | "explanation" | "name" | "email" | "goodFaith";
 export type ReportErrors = Partial<Record<ReportField, string>>;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

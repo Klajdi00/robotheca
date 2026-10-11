@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { reportAction, type ReportState } from "@/app/robots/[slug]/report/actions";
+import {
+  reportAction,
+  type ReportState,
+} from "@/app/robots/[slug]/report/actions";
 import {
   ANONYMOUS_REASON,
   EXPLANATION_MAX,
@@ -197,8 +200,8 @@ export function ReportForm({
 
       <p className="text-[14px] text-text-2">
         We use your name and email address only to handle this report and to
-        tell you our decision. We do not show them to the creator unless the
-        law requires it. See{" "}
+        tell you our decision. We do not show them to the creator unless the law
+        requires it. See{" "}
         <Link href="/privacy#reports" className={link}>
           Privacy
         </Link>

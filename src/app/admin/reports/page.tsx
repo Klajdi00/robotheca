@@ -75,9 +75,7 @@ export default async function ReportsPage() {
                     {r.robot.name}
                   </Link>
                 ) : (
-                  <span>
-                    {r.robotSlug} (no longer on Robotheca)
-                  </span>
+                  <span>{r.robotSlug} (no longer on Robotheca)</span>
                 )}
                 {r.location && <> · Where: {r.location}</>}
               </p>
