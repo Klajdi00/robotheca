@@ -54,5 +54,5 @@ next-env.d.ts
 /.lighthouseci/
 
 # Research notes and reports (deep-research), not part of the site
-research_notes/
-reports/
+/research_notes/
+/reports/
