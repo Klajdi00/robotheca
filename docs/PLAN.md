@@ -299,7 +299,7 @@ license or permission comes).
    Anthropic, Brevo, Scaleway; guide pictures and withheld photos load
    from GitHub since 2026-10-11, which sees the visitor's IP address).
    Footer links on every page. Written by me, read by a lawyer (decision 2).
-2. **"Report" on every robot page** (1.5 days). A form anyone can use,
+2. **"Report" on every robot page** (1.5 days; done 2026-10-11). A form anyone can use,
    signed in or not, with the elements of DSA Art. 16(2): what and where
    (the page's address filled in, plus a part or file if needed), why (a
    reason category and an explanation), who (name and email; optional
@@ -314,7 +314,17 @@ license or permission comes).
    creator, when Robotheca knows their email (an account), gets the
    statement of reasons of Art. 17(3): what was done, the facts, that a
    person decided, the ground, and how to contest it (reply to the email,
-   or the courts). Every decision is kept.
+   or the courts). Every decision is kept; a report is deleted two years
+   after its decision (as /privacy says).
+3b. **"Works with AI"** (1.5–2 days; asked by the owner and approved
+   2026-10-11). A label on robots whose repository proves they work with
+   AI, with the proof shown and linked: runs LeRobot (or `software.framework`
+   says so), ships a trained model file, uses AI code (vision, voice, a
+   language model). Taken only from the files and Robotheca's notes, never
+   guessed; an admin can correct it. An Explore filter and a collection.
+   On 2026-10-11, 29 of 196 published robots show such evidence in their
+   files. Links between robots and the AI software they run come with
+   Phase 10 (the software catalogue stays after the beta).
 4. **Internal procedures** (half a day). In docs/ADMIN.md: telling the
    authorities about a threat to life or safety (Art. 18), the data-breach
    procedure (GDPR Art. 33–34, 72 hours to the CNIL), the record of

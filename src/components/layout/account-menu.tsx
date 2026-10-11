@@ -56,6 +56,11 @@ export function AccountMenu({ user }: { user: SessionUser }) {
             Import from surveys
           </Link>
         )}
+        {isAdmin(user) && (
+          <Link href="/admin/reports" className={item}>
+            Reports
+          </Link>
+        )}
         <form action={signOut}>
           <button type="submit" className={item}>
             Sign out

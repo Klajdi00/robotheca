@@ -107,6 +107,23 @@ export default function PrivacyPage() {
         and never uses them for advertising or to train AI models.
       </p>
 
+      <h2 id="reports" className={h2}>
+        When you report content
+      </h2>
+      <p>
+        Anyone can report a robot page with &ldquo;Report this robot&rdquo;. We
+        store your report (what, where and why), your name and email address
+        (optional only for reports of child sexual abuse material) and, if you
+        are signed in, your account. The EU Digital Services Act requires us to
+        handle reports and to tell you our decision: that is why we use them
+        (GDPR Art. 6(1)(c), a legal obligation). Only the people who run
+        Robotheca see them; we do not show your name or address to the creator,
+        unless the law requires it. Your connection&apos;s IP address is counted
+        in the server&apos;s memory to limit abuse, never stored. Reports are
+        deleted two years after our decision, whether or not you still have an
+        account.
+      </p>
+
       <h2 className={h2}>When you write to us</h2>
       <p>
         If you write to {contactEmail}, we keep your message and your address to

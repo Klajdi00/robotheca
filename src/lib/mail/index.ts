@@ -13,6 +13,8 @@ export interface Email {
   subject: string;
   text: string;
   html: string;
+  /** Brevo's tag, to tell the kinds apart in its logs (default "sign-in"). */
+  tag?: string;
 }
 
 export interface Mailer {
@@ -82,7 +84,7 @@ export function brevoMailer(options: {
           subject: email.subject,
           textContent: email.text,
           htmlContent: email.html,
-          tags: ["sign-in"],
+          tags: [email.tag ?? "sign-in"],
         }),
         signal: AbortSignal.timeout(10_000),
       });

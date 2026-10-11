@@ -1152,6 +1152,14 @@ export default async function RobotPage({
                       Are you the creator? Manage this robot
                     </Link>
                   </li>
+                  <li>
+                    <Link
+                      href={`/robots/${robot.slug}/report`}
+                      className={`flex min-h-11 items-center ${linkStyle}`}
+                    >
+                      Report this robot
+                    </Link>
+                  </li>
                 </ul>
               </section>
             </aside>

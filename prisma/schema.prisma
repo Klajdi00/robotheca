@@ -30,6 +30,7 @@ model User {
   builds          Build[]
   importJobs      ImportJob[]
   ownedParts      OwnedParts?
+  reports         Report[]
 
   @@unique([email])
   @@map("user")
@@ -346,6 +347,7 @@ model Robot {
   buildSteps            BuildStep[]
   stars                 Star[]
   builds                Build[]
+  reports               Report[]
   createdAt             DateTime        @default(now())
   updatedAt             DateTime        @updatedAt
 
@@ -545,4 +547,50 @@ model RobotModel {
   /// Why there is no preview: license, opt-out, too large, conversion error.
   previewNote      String?
   updatedAt        DateTime  @updatedAt
+}
+
+/// What a report is about (EU Digital Services Act, Art. 16; 2026-10-11).
+enum ReportReason {
+  COPYRIGHT
+  PRIVACY
+  DANGEROUS
+  MALWARE
+  FRAUD
+  CHILD_ABUSE
+  OTHER_ILLEGAL
+  TERMS
+}
+
+enum ReportStatus {
+  NEW
+  DECIDED
+}
+
+/// A notice under the Digital Services Act, Art. 16 (public beta,
+/// 2026-10-11): anyone reports a robot page they think is illegal or against
+/// the terms of use. A person reads it and decides (Art. 16(6)); the
+/// decision and the statement of reasons come with beta step 3.
+model Report {
+  id            String       @id @default(cuid())
+  createdAt     DateTime     @default(now())
+  /// The robot reported, while it exists; its slug and address stay.
+  robotId       String?
+  robot         Robot?       @relation(fields: [robotId], references: [id], onDelete: SetNull)
+  robotSlug     String
+  url           String
+  /// A part, file or section of the page, when the report is about one.
+  location      String?
+  reason        ReportReason
+  explanation   String
+  /// Required, except for child sexual abuse material (Art. 16(2)(c)).
+  name          String?
+  email         String?
+  /// The signed-in person who reported, if any.
+  userId        String?
+  user          User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// When the confirmation of receipt was sent (Art. 16(4)).
+  receiptSentAt DateTime?
+  status        ReportStatus @default(NEW)
+
+  @@index([status, createdAt])
 }

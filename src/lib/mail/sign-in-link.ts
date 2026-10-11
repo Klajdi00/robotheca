@@ -1,4 +1,5 @@
 import type { PrismaClient } from "@/generated/prisma/client";
+import { escapeHtml as escape } from "./html";
 import type { Email } from "./index";
 
 // The sign-in link email (Better Auth magic links, docs/SECURITY.md §2):
@@ -24,15 +25,6 @@ export async function pendingLinks(
   });
 }
 
-const escape = (s: string) =>
-  s.replace(
-    /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ]!,
-  );
-
 export function signInEmail(to: string, url: string): Email {
   const subject = "Your Robotheca sign-in link";
   const text = [
@@ -50,5 +42,5 @@ export function signInEmail(to: string, url: string): Email {
 <p style="color:#555;font-size:14px">If the button does not work, copy this address into your browser:<br>${escape(url)}</p>
 <p style="color:#555;font-size:14px">If you did not ask for it, ignore this email: nobody can sign in without the link.</p>
 </body></html>`;
-  return { to, subject, text, html };
+  return { to, subject, text, html, tag: "sign-in" };
 }

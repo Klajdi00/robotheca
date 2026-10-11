@@ -65,8 +65,9 @@ export default function LegalNoticePage() {
         <Link href="/terms" className={link}>
           terms of use
         </Link>
-        , or to ask for a project to be changed or removed, write to {mail}. How
-        Robotheca handles personal information:{" "}
+        , use &ldquo;Report this robot&rdquo; on the robot&apos;s page. To ask
+        for a project to be changed or removed, write to {mail}. How Robotheca
+        handles personal information:{" "}
         <Link href="/privacy" className={link}>
           Privacy
         </Link>
@@ -102,8 +103,9 @@ export default function LegalNoticePage() {
         <p>
           Les modèles de robots, le code et les fichiers appartiennent à leurs
           créateurs et restent sous leurs propres licences. Pour signaler un
-          contenu ou demander la modification ou le retrait d&apos;un projet :{" "}
-          {mail}. Conditions d&apos;utilisation :{" "}
+          contenu illicite : « Report this robot », sur la page du robot. Pour
+          demander la modification ou le retrait d&apos;un projet : {mail}.
+          Conditions d&apos;utilisation :{" "}
           <Link href="/terms" className={link}>
             Terms of use
           </Link>{" "}

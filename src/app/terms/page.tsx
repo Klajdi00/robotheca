@@ -117,7 +117,8 @@ export default function TermsPage() {
         </li>
         <li>
           <strong className={strong}>Reports.</strong> Anyone can tell us about
-          content they think is illegal or against these terms, at {mail}. A
+          content they think is illegal or against these terms, with
+          &ldquo;Report this robot&rdquo; on every robot page, or at {mail}. A
           person reads every report and decides.
         </li>
         <li>

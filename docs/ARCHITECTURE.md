@@ -88,6 +88,15 @@ page) and `IMPORT_ANY_OWNER=1` (refused when NODE_ENV is production).
 - **Robot** also keeps how it arrived: addedVia (SEED | OWNER | SUGGESTION),
   suggestedById? ("Suggested by @user"), licenseSources (JSON: each license
   from a license file, robot.yaml, or chosen by the creator on Robotheca).
+- **Report** (DSA Art. 16, public beta step 2, 2026-10-11): robotId? (null
+  once the robot goes), robotSlug, url, location?, reason (COPYRIGHT |
+  PRIVACY | DANGEROUS | MALWARE | FRAUD | CHILD_ABUSE | OTHER_ILLEGAL |
+  TERMS), explanation, name?, email? (both required except CHILD_ABUSE,
+  Art. 16(2)(c)), userId? (signed in), receiptSentAt? (the confirmation of
+  receipt, Art. 16(4)), status (NEW | DECIDED). From "Report this robot"
+  (`/robots/<slug>/report`, `src/lib/reports`), read on `/admin/reports`.
+  Ten reports an hour per IP address, counted in memory only
+  (`src/lib/rate-limit.ts`); the address is never stored.
 
 Rule: `robotYaml` is the source of truth. Other columns are derived from it on
 save (so the format stays the standard, not the database):
@@ -514,7 +523,9 @@ their BOM as Markdown tables, often with one price and buy link per region.
 - Rate-limit import and API routes. Cache GitHub responses.
 - Minimal personal data (GitHub profile only). Better Auth's user table
   requires an email: the privacy page must say we store it. EU hosting.
-- Takedown/contact page for creators who want changes.
+- Takedown/contact: "Report this robot" on every robot page (anyone, DSA
+  Art. 16), and contact@robotheca.org for creators who want changes (the
+  legal notice's contact points, Art. 11 and 12).
 
 ## 8. Open decisions (ask before choosing)
 - Decided 2026-10-07: platform code AGPL-3.0 (repository private until
