@@ -5,8 +5,12 @@ and colors closely. Copy in the mockups is close to final; numbers and robot
 names in them are **examples**, never ship them as real data.
 
 ## Brand
-- Name: **Robotheca**. Logo: rounded rectangle outline with two round "eyes",
-  stroke in the accent color, followed by the word "Robotheca" (weight 800).
+- Name: **Robotheca**. Logo ("Arm R", chosen by the owner on 2026-10-11 from
+  six options): the letter R drawn as a robot arm, its strokes in the text
+  color, a base, two hollow joints and a tool in the accent color, followed
+  by the word "Robotheca" (weight 800). The browser-tab icon is the same
+  drawing on a dark tile (`src/app/icon.svg`). The mockups keep the first
+  placeholder (a rounded rectangle with two "eyes").
 - Tone: confident, friendly, plain words. Sentence case. No jargon on the home page.
 - Images: robots shown on neutral backgrounds. Never put our logo on a robot.
 

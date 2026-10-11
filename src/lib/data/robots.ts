@@ -2,6 +2,8 @@ import "server-only";
 import { cache } from "react";
 import { connection } from "next/server";
 import { db } from "@/lib/db";
+import { freshCache } from "@/lib/data/fresh-cache";
+import { testMode } from "@/lib/test-mode";
 import type { EurRates } from "@/lib/money/ecb";
 import { toEur } from "@/lib/money/ecb";
 import { getEurRates } from "@/lib/money/rates";
@@ -62,14 +64,35 @@ function readmeCost(robot: {
     : null;
 }
 
-/** Every public robot for lists; once per request (page and metadata). */
-export const getRobotSummaries = cache(loadRobotSummaries);
+type Summaries = { robots: RobotSummary[]; rates: EurRates | null };
 
-async function loadRobotSummaries(): Promise<{
-  robots: RobotSummary[];
-  rates: EurRates | null;
-}> {
+/** Every public robot for lists; once per request (page and metadata). */
+export const getRobotSummaries = cache(async (): Promise<Summaries> => {
   await connection();
+  return testMode() ? loadRobotSummaries() : summaries.get();
+});
+
+// Kept between requests (src/lib/data/fresh-cache.ts): read again when a
+// robot is added, removed or saved (its updatedAt) or the exchange rates
+// change, and at least every minute. Not in test mode: browser tests change
+// rows with SQL, which leaves updatedAt as it was.
+const summaries = freshCache({
+  version: async () => {
+    const [robots, rates] = await Promise.all([
+      db.robot.aggregate({ _count: { _all: true }, _max: { updatedAt: true } }),
+      getEurRates(),
+    ]);
+    return [
+      robots._count._all,
+      robots._max.updatedAt?.toISOString() ?? "",
+      rates?.date ?? "",
+    ].join("|");
+  },
+  load: loadRobotSummaries,
+  maxAgeMs: 60_000,
+});
+
+async function loadRobotSummaries(): Promise<Summaries> {
   const [rows, rates] = await Promise.all([
     db.robot.findMany({
       where: publicRobots(),

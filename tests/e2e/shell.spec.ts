@@ -124,3 +124,20 @@ test("unknown pages get the styled 404", async ({ page }) => {
     page.getByRole("heading", { name: "Page not found" }),
   ).toBeVisible();
 });
+
+// A click answers at once (2026-10-11): a bar runs along the top while the
+// next page renders, and stops when it shows.
+test("a click answers at once, until the next page shows", async ({ page }) => {
+  await page.goto("/explore");
+  // The page's code is running (a click before that is a full page load).
+  await page.waitForLoadState("networkidle");
+  // Hold the next page back, so the bar can be seen.
+  await page.route("**/robots/lekiwi**", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
+  await page.getByRole("link", { name: "LeKiwi" }).first().click();
+  await expect(page.locator(".navigation-progress")).toBeAttached();
+  await expect(page).toHaveURL(/\/robots\/lekiwi$/, { timeout: 30_000 });
+  await expect(page.locator(".navigation-progress")).toHaveCount(0);
+});

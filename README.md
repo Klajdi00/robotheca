@@ -44,6 +44,7 @@ name does not contain "test" (`src/lib/test-database.ts`).
 |---|---|
 | `npm run dev:web` | The website alone (imports then wait until a worker runs) |
 | `npm run worker` | The worker alone (`WORKER_CONCURRENCY` jobs at a time, default 2; health check on `http://127.0.0.1:3199/health`) |
+| `npm run preview` | Build the site for production and serve it on `http://localhost:3120`, beside `npm run dev`: the speed visitors get (dev mode compiles and checks every page, so it is much slower). No worker: imports wait |
 | `npm run dev:clean` | Delete the dev compiler cache (`.next/dev`), then start the dev server. Use it if pages or files that exist answer 404 in dev |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Route types + TypeScript |

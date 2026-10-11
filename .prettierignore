@@ -16,6 +16,7 @@ package-lock.json
 src/generated/
 .next/
 .next-e2e/
+.next-perf/
 playwright-report/
 test-results/
 src/lib/licenses/spdx-data.json

@@ -39,7 +39,7 @@ Add questions here instead of guessing. Remove them once answered.
       2026-10-10 (deploy/README.md); the owner then publishes the app and asks for
       brand verification. The app's redirect address on robotheca.org is
       added when the app is hosted.
-- [ ] Final logo (the mockup logo is a placeholder).
+- [x] Final logo: "Arm R", chosen by the owner on 2026-10-11 (docs/DESIGN.md).
 - [x] Main domain: **robotheca.org bought at OVHcloud (2026-10-05)**, with
       DNSSEC on and the included Zimbra email; the public contact address is
       contact@robotheca.org.

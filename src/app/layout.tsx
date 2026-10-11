@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { NavigationProgress } from "@/components/layout/navigation-progress";
 import { IBM_Plex_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -55,6 +57,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             Test mode: GitHub and the AI are replaced by test data.
           </p>
         )}
+        <Suspense fallback={null}>
+          <NavigationProgress />
+        </Suspense>
         <SiteHeader />
         <main id="main" className="flex flex-1 flex-col">
           {children}

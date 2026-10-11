@@ -34,6 +34,12 @@ const nextConfig: NextConfig = {
       },
     ],
     formats: ["image/avif", "image/webp"],
+    // Fewer widths than Next's defaults (2026-10-11): every card listed 9
+    // sizes of its photo, 141 KB of the home page's HTML. These cover the
+    // site's images: cards (240px, half a phone screen), the robot photo
+    // (800px, a full phone or tablet screen), list items, parts, avatars.
+    deviceSizes: [640, 960, 1600],
+    imageSizes: [32, 64, 96, 160, 256, 384],
     // A pinned commit never changes: cache optimized images for 30 days.
     minimumCacheTTL: 60 * 60 * 24 * 30,
     // Never serve SVG from a repository (docs/SECURITY.md §1.4): the

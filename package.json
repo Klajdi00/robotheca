@@ -12,6 +12,7 @@
     "worker": "tsx scripts/worker.ts",
     "build": "next build",
     "start": "next start -p 3100",
+    "preview": "next build && next start -p 3120",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
