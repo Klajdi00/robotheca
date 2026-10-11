@@ -8,7 +8,7 @@ test("home page shows the layout shell", async ({ page }) => {
     page.getByRole("link", { name: "Robotheca" }).first(),
   ).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Discover. Build. Improve. Real robots.",
+    "Open-source robots you can actually build",
   );
   await expect(page.getByRole("contentinfo")).toBeVisible();
 });
@@ -130,7 +130,10 @@ test("unknown pages get the styled 404", async ({ page }) => {
 test("a click answers at once, until the next page shows", async ({ page }) => {
   await page.goto("/explore");
   // The page's code is running (a click before that is a full page load).
-  await page.waitForLoadState("networkidle");
+  await page.locator("html[data-navigation-ready]").waitFor({
+    state: "attached",
+    timeout: 30_000,
+  });
   // Hold the next page back, so the bar can be seen.
   await page.route("**/robots/lekiwi**", async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 1500));

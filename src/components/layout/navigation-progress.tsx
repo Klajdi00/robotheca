@@ -56,9 +56,12 @@ export function NavigationProgress() {
     }
     document.addEventListener("click", onClick, true);
     document.addEventListener("submit", onSubmit, true);
+    // Clicks are answered from now on (the browser tests wait for it).
+    document.documentElement.dataset.navigationReady = "";
     return () => {
       document.removeEventListener("click", onClick, true);
       document.removeEventListener("submit", onSubmit, true);
+      delete document.documentElement.dataset.navigationReady;
     };
   }, []);
 

@@ -102,9 +102,9 @@ export default async function HomePage() {
           </p>
           <h1
             id="hero-title"
-            className="max-w-[15ch] text-[clamp(38px,4.8vw,62px)] leading-[1.03] font-extrabold tracking-[-0.02em]"
+            className="max-w-[17ch] text-[clamp(38px,4.8vw,62px)] leading-[1.03] font-extrabold tracking-[-0.02em]"
           >
-            Discover. Build. Improve. Real robots.
+            Open-source robots you can actually build
           </h1>
           <p className="max-w-[58ch] text-[17px] leading-relaxed text-text-2 sm:text-[19px]">
             The open-source library for physical robots: each with its licenses

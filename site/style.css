@@ -122,3 +122,54 @@ footer a {
   display: inline-block;
   padding: 0.65rem 0;
 }
+
+.robots {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 0;
+}
+.robot {
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--panel);
+  overflow: hidden;
+}
+.robot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--border);
+}
+.robot .kind,
+.robot h3,
+.robot p {
+  margin: 0;
+  padding: 0 0.9rem;
+}
+.robot .kind {
+  padding-top: 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.robot h3 {
+  margin: 0.15rem 0 0.35rem;
+}
+.robot p {
+  font-size: 0.95rem;
+  color: var(--text-2);
+}
+.robot .credit {
+  padding-top: 0.6rem;
+  padding-bottom: 0.9rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
