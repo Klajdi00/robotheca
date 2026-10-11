@@ -35,8 +35,9 @@ resolvers (Google, Cloudflare) gave the `www` CNAME to `klajdi00.github.io`
 and no old address, GitHub's own check found `www` valid and eligible for
 HTTPS, yet after 30 minutes GitHub had not even asked for a new
 certificate (still "approved" for `robotheca.org` alone) and `www` still
-served GitHub's generic one. No more tries (the owner's rule): the owner
-chooses another approach. Everything else still works: HTTPS is enforced,
+served GitHub's generic one. No more tries (the owner's rule). The
+owner's choice (2026-10-11): wait for the move to the Hetzner server (beta
+step 10), where Caddy gets certificates for both names. Everything else still works: HTTPS is enforced,
 `http://robotheca.org` and `http://www.robotheca.org` redirect to
 `https://robotheca.org/`, which answers 200.
 
