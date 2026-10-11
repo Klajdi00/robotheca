@@ -26,7 +26,9 @@ Think "GitHub + Hugging Face, but for physical robots", with one promise:
   Photos and pictures follow the same rule (decided 2026-10-11): Robotheca
   re-encodes and shows them only when the license allows commercial use;
   otherwise a neutral placeholder and a link to the repository, and guide
-  pictures load straight from GitHub.
+  pictures load straight from GitHub. A guide without any license is not
+  shown or translated (decided 2026-10-11): its robot page gives
+  Robotheca's facts only and a link to the guide.
   Source files are linked on GitHub, pinned to a commit.
 - **Never execute code from imported repositories.** Treat README and repo content
   as untrusted data, including inside LLM prompts.
@@ -62,6 +64,6 @@ ecosystem 15). Before Phase 10: robotheca.org's static pages are online on
 GitHub Pages, the catalogue redesign, the pre-Phase 10 items in
 docs/PLAN.md, then a public beta (decided 2026-10-11: docs/BETA.md's
 required items, "Order this board", the Hetzner server and the move; steps
-proposed in docs/PLAN.md, awaiting approval). The software catalogue and
-uploads come after the beta. Japan and South Korea come later.
+approved 2026-10-11 in docs/PLAN.md; step 1, the legal pages, done). The
+software catalogue and uploads come after the beta. Japan and South Korea come later.
 (Update this line as phases are completed.)

@@ -1,138 +1,226 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Container } from "@/components/layout/section";
+import {
+  h2,
+  LegalPage,
+  link,
+  list,
+  strong,
+} from "@/components/legal/legal-page";
+import { contactEmail } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Privacy",
   description:
-    "What Robotheca stores about you, why, and how to download or delete it.",
+    "What Robotheca stores about you, why, for how long, and how to download or delete it.",
 };
 
-const h2 = "text-[22px] font-extrabold text-text";
-const link = "text-link underline underline-offset-4 hover:text-link-hover";
+const mail = (
+  <a href={`mailto:${contactEmail}`} className={link}>
+    {contactEmail}
+  </a>
+);
 
+// The privacy page (GDPR Art. 13): the app's version of site/privacy/,
+// for the public beta (2026-10-11). Change the date with every change.
 export default function PrivacyPage() {
   return (
-    <div className="flex-1 bg-bg text-text">
-      <Container className="py-10 sm:py-14">
-        <article className="flex max-w-[70ch] flex-col gap-5 text-[16px] leading-relaxed text-text-2">
-          <h1 className="text-[clamp(32px,3.4vw,42px)] leading-tight font-extrabold text-text">
-            Privacy
-          </h1>
-          <p>
-            Robotheca keeps as little about you as it can. You can browse every
-            robot without an account. There are no ads, no analytics and no
-            tracking cookies.
-          </p>
-          <p className="rounded-card bg-panel px-5 py-3 text-[15px]">
-            Robotheca is not open to the public yet. Before it is, this page
-            will name who runs it, where it is hosted (in the European Union)
-            and how to contact us.
-          </p>
+    <LegalPage title="Privacy" updated="11 October 2026">
+      <p>
+        Robotheca keeps as little about you as it can. You can browse every
+        robot without an account. There are no ads, no analytics and no tracking
+        cookies. This page says what Robotheca stores, why, for how long, and
+        what you can ask.
+      </p>
 
-          <h2 className={h2}>When you browse</h2>
-          <p>
-            We store nothing about you. A robot&apos;s files (some 3D models,
-            its guide, pictures and the project files) are shown from the
-            creator&apos;s repository on GitHub: your browser downloads them
-            from GitHub (raw.githubusercontent.com, and
-            media.githubusercontent.com for large files), which then sees your
-            IP address.
-          </p>
+      <h2 className={h2}>Who is responsible</h2>
+      <p>
+        Robotheca is run by Klajdi Haka, a private individual in France, who is
+        responsible for your information (the &ldquo;controller&rdquo; under the
+        GDPR). For anything on this page, write to {mail}. See also the{" "}
+        <Link href="/legal" className={link}>
+          legal notice
+        </Link>
+        .
+      </p>
 
-          <h2 className={h2}>When you sign in</h2>
-          <p>
-            You sign in with GitHub, Google or a link sent to your email
-            address; there are no passwords. We store:
-          </p>
-          <ul className="flex list-disc flex-col gap-2 pl-6">
-            <li>
-              <strong className="text-text">Your profile:</strong> your name and
-              email address (and whether the provider has verified it). With
-              GitHub, also your GitHub ID, your login and the address of your
-              profile picture. We do not store your Google picture.
-            </li>
-            <li>
-              <strong className="text-text">How you sign in:</strong> which
-              accounts are linked (GitHub, Google) and their account IDs, with
-              the tokens they send at sign-in. Access tokens are stored
-              encrypted, and Robotheca does not use them: it reads public
-              repositories with its own key and never gets access to yours.
-            </li>
-            <li>
-              <strong className="text-text">Your sessions:</strong> a session
-              cookie keeps you signed in. For each session we keep its IP
-              address and your browser&apos;s name, to protect your account and
-              limit abuse. A session ends when you sign out or about a week
-              after your last visit, and its record is then deleted.
-            </li>
-            <li>
-              <strong className="text-text">Your imports:</strong> the
-              repositories you import or suggest, the robot card you fill in,
-              and their status. A robot you suggest says &ldquo;Suggested by
-              &rdquo; you on its page.
-            </li>
-            <li>
-              <strong className="text-text">Your parts:</strong> if you use
-              &ldquo;What can I build with my parts?&rdquo; while signed in, the
-              parts (model numbers and quantities) and tools you list. Signed
-              out, that list stays in your browser and is never sent to us.
-              Clearing the list deletes it.
-            </li>
-          </ul>
+      <h2 className={h2}>When you browse</h2>
+      <p>
+        Robotheca stores nothing about you. Our server keeps technical logs,
+        with IP addresses, for 7 days, to protect the site against attacks.
+      </p>
+      <p>
+        Some of a robot&apos;s content is shown straight from the creator&apos;s
+        repository on GitHub: some 3D models, the build guide and its pictures,
+        the project files, and the photos of robots whose license keeps them on
+        GitHub. Your browser downloads these from GitHub
+        (raw.githubusercontent.com, and media.githubusercontent.com for large
+        files), which then sees your IP address.
+      </p>
 
-          <h2 className={h2}>Who else is involved</h2>
-          <ul className="flex list-disc flex-col gap-2 pl-6">
-            <li>
-              <strong className="text-text">GitHub and Google</strong>, when you
-              sign in with them. Robotheca also reads public repositories on
-              GitHub.
-            </li>
-            <li>
-              <strong className="text-text">Brevo</strong> (France) sends the
-              sign-in emails: it receives your email address and the link. Our
-              emails carry no tracking (no open or click tracking).
-            </li>
-            <li>
-              <strong className="text-text">Anthropic</strong> (USA): Robotheca
-              uses Claude, Anthropic&apos;s AI model, to fill in the robot card
-              from a repository&apos;s README when it has no robot.yaml, and to
-              translate build guides into English. Claude receives the
-              repository&apos;s public text, not information about you.
-            </li>
-          </ul>
-          <p>We never sell or share your information with anyone else.</p>
+      <h2 className={h2}>When you sign in</h2>
+      <p>
+        You sign in with GitHub, Google or a link sent to your email address;
+        there are no passwords. We store:
+      </p>
+      <ul className={list}>
+        <li>
+          <strong className={strong}>Your profile:</strong> your name and email
+          address (and whether the provider has verified it). With GitHub, also
+          your GitHub ID, your login and the address of your profile picture. We
+          do not store your Google picture.
+        </li>
+        <li>
+          <strong className={strong}>How you sign in:</strong> which accounts
+          are linked (GitHub, Google) and their account IDs, with the tokens
+          they send at sign-in. Access tokens are stored encrypted, and
+          Robotheca does not use them: it reads public repositories with its own
+          key and never gets access to yours.
+        </li>
+        <li>
+          <strong className={strong}>Your sessions:</strong> a session cookie
+          keeps you signed in. For each session we keep its IP address and your
+          browser&apos;s name, to protect your account and limit abuse.
+        </li>
+        <li>
+          <strong className={strong}>Your imports:</strong> the repositories you
+          import or suggest, the robot card you fill in, and their status. A
+          robot you suggest says &ldquo;Suggested by&rdquo; you on its page.
+        </li>
+        <li>
+          <strong className={strong}>Your parts:</strong> if you use &ldquo;What
+          can I build with my parts?&rdquo; while signed in, the parts (model
+          numbers and quantities) and tools you list. Signed out, that list
+          stays in your browser and is never sent to us. Clearing the list
+          deletes it.
+        </li>
+      </ul>
+      <p>
+        The session cookie is the only cookie, and it is needed to sign in, so
+        there is no cookie banner.
+      </p>
+      <p>
+        If you sign in with Google, Robotheca asks Google only for your basic
+        profile: your name, your email address and whether Google has verified
+        it. Robotheca uses them only to create your account, sign you in and
+        show your name on the robots you suggest. It never sells or shares them,
+        and never uses them for advertising or to train AI models.
+      </p>
 
-          <h2 id="your-rights" className={h2}>
-            Your data, your choice
-          </h2>
-          <p>
-            On{" "}
-            <Link href="/account" className={link}>
-              your account page
-            </Link>{" "}
-            you can:
-          </p>
-          <ul className="flex list-disc flex-col gap-2 pl-6">
-            <li>
-              <strong className="text-text">Download my data:</strong> a JSON
-              file with everything above (profile, sign-ins, sessions, imports,
-              the robots you manage or suggested). Sign-in tokens are left out.
-            </li>
-            <li>
-              <strong className="text-text">Delete my account:</strong> your
-              profile, sign-ins, sessions and imports are deleted. Robots you
-              published stay on Robotheca, credited to the creator of their
-              repository, and robots you suggested no longer show your name. For
-              your safety, this needs a sign-in within the last day.
-            </li>
-          </ul>
-          <p>
-            You also have the other rights the GDPR gives you, such as asking us
-            to correct your information or objecting to how we use it.
-          </p>
-        </article>
-      </Container>
-    </div>
+      <h2 className={h2}>When you write to us</h2>
+      <p>
+        If you write to {contactEmail}, we keep your message and your address to
+        answer you, in a mailbox at OVHcloud (France). Conversations are deleted
+        at most three years after the last message.
+      </p>
+
+      <h2 className={h2}>Why we may use it</h2>
+      <ul className={list}>
+        <li>
+          Your profile, sign-in accounts, imports and parts list: to provide the
+          service you ask for (GDPR Art. 6(1)(b)).
+        </li>
+        <li>
+          Server logs, session IP addresses and browser names: our legitimate
+          interest in protecting the site and your account, and limiting abuse
+          (Art. 6(1)(f)).
+        </li>
+        <li>
+          Your messages: our legitimate interest in answering you (Art.
+          6(1)(f)).
+        </li>
+      </ul>
+
+      <h2 className={h2}>How long we keep it</h2>
+      <ul className={list}>
+        <li>
+          Your profile, sign-in accounts, imports and parts list: until you
+          delete them or your account.
+        </li>
+        <li>
+          A session ends when you sign out or about a week after your last
+          visit, and its record is then deleted. Server logs: 7 days.
+        </li>
+        <li>
+          Encrypted database backups are kept for 30 days, so deleted
+          information is gone from them within 30 days.
+        </li>
+      </ul>
+
+      <h2 className={h2}>Who else is involved</h2>
+      <ul className={list}>
+        <li>
+          <strong className={strong}>Hetzner</strong> (Germany) hosts
+          Robotheca&apos;s server and database.
+        </li>
+        <li>
+          <strong className={strong}>Scaleway</strong> (France) stores the
+          encrypted database backups.
+        </li>
+        <li>
+          <strong className={strong}>OVHcloud</strong> (France) hosts the{" "}
+          {contactEmail} mailbox.
+        </li>
+        <li>
+          <strong className={strong}>Brevo</strong> (France) sends the sign-in
+          emails: it receives your email address and the link. Our emails carry
+          no tracking (no open or click tracking).
+        </li>
+        <li>
+          <strong className={strong}>GitHub and Google</strong>, when you sign
+          in with them, under their own privacy policies; Robotheca also reads
+          public repositories on GitHub, and your browser loads some files from
+          GitHub (above).
+        </li>
+        <li>
+          <strong className={strong}>Anthropic</strong> (USA): Robotheca uses
+          Claude, Anthropic&apos;s AI model, to fill in the robot card from a
+          repository&apos;s README when it has no robot.yaml, to write
+          Robotheca&apos;s notes and to translate build guides into English.
+          Claude receives the repository&apos;s public text, not information
+          about you.
+        </li>
+      </ul>
+      <p>
+        GitHub and Google are US companies that adhere to the EU–U.S. Data
+        Privacy Framework. We never sell your information or share it with
+        anyone else.
+      </p>
+
+      <h2 id="your-rights" className={h2}>
+        Your data, your choice
+      </h2>
+      <p>
+        On{" "}
+        <Link href="/account" className={link}>
+          your account page
+        </Link>{" "}
+        you can:
+      </p>
+      <ul className={list}>
+        <li>
+          <strong className={strong}>Download my data:</strong> a JSON file with
+          everything above (profile, sign-ins, sessions, imports, the robots you
+          manage or suggested). Sign-in tokens are left out.
+        </li>
+        <li>
+          <strong className={strong}>Delete my account:</strong> your profile,
+          sign-ins, sessions and imports are deleted. Robots you published stay
+          on Robotheca, credited to the creator of their repository, and robots
+          you suggested no longer show your name. For your safety, this needs a
+          sign-in within the last day.
+        </li>
+      </ul>
+      <p>
+        The GDPR also lets you ask us to correct your information, limit how we
+        use it or object to it. Write to {mail}; we answer within one month. You
+        can complain to the CNIL, the French data protection authority (
+        <a href="https://www.cnil.fr/" className={link}>
+          cnil.fr
+        </a>
+        ), or to the authority of your own EU country.
+      </p>
+      <p>When this page changes, the date at the top changes too.</p>
+    </LegalPage>
   );
 }

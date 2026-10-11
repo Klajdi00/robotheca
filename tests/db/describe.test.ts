@@ -115,14 +115,31 @@ describe("describing a robot", () => {
     expect(await runDescribeJob(deps, { robotId: id })).toBe("up_to_date");
   });
 
-  it("translates a guide without a license too, unless the creator opts out", async () => {
-    // The owner's rule since 2026-10-10: every guide in English.
-    const { id } = await robot("NONE");
-    expect(await runDescribeJob(deps, { robotId: id })).toBe("described");
-    expect(await db.translation.count({ where: { robotId: id } })).toBe(2);
-    const about = (await db.robot.findUniqueOrThrow({ where: { id } }))
-      .about as unknown as StoredAbout;
+  it("a guide without a license gets facts only; earlier translations stay, unshown", async () => {
+    // The owner's rule since 2026-10-11: no translation without a license.
+    const { id: unlicensed } = await robot("NONE");
+    expect(await runDescribeJob(deps, { robotId: unlicensed })).toBe(
+      "described",
+    );
+    expect(await db.translation.count({ where: { robotId: unlicensed } })).toBe(
+      0,
+    );
+    const about = (
+      await db.robot.findUniqueOrThrow({ where: { id: unlicensed } })
+    ).about as unknown as StoredAbout;
     expect(about.capabilities.length).toBeGreaterThan(0);
+    await db.robot.delete({ where: { id: unlicensed } });
+
+    // Translated before the rule: kept, in case a license or permission comes.
+    const { id } = await robot("MIT");
+    await runDescribeJob(deps, { robotId: id });
+    expect(await db.translation.count({ where: { robotId: id } })).toBe(2);
+    await db.robot.update({
+      where: { id },
+      data: { hardwareLicense: "NONE", softwareLicense: "NONE" },
+    });
+    await runDescribeJob(deps, { robotId: id, force: true });
+    expect(await db.translation.count({ where: { robotId: id } })).toBe(2);
 
     // The creator opted out: the translations go.
     await db.robot.update({ where: { id }, data: { guideOptOut: true } });
@@ -131,7 +148,7 @@ describe("describing a robot", () => {
   });
 
   it("translates only, keeping the facts written for the commit", async () => {
-    const { id } = await robot("NONE", { guideOptOut: true });
+    const { id } = await robot("MIT", { guideOptOut: true });
     expect(await runDescribeJob(deps, { robotId: id })).toBe("described");
     expect(await db.translation.count({ where: { robotId: id } })).toBe(0);
     const before = (await db.robot.findUniqueOrThrow({ where: { id } }))

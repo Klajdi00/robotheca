@@ -14,7 +14,12 @@ import type { StoredAbout } from "@/lib/describe/job";
 import type { TranslatedSection } from "@/lib/describe/translate";
 import { guideFiles } from "@/lib/robots/guide";
 import { translationCredit } from "@/lib/robots/translation-credit";
-import { guideReuseAllowed, guideShown } from "@/lib/robots/guide-rights";
+import {
+  type GuideRights,
+  guideHidden,
+  guideReuseAllowed,
+  guideShown,
+} from "@/lib/robots/guide-rights";
 import type { TreeEntry } from "@/lib/robots/repo-files";
 import {
   codeFolders,
@@ -117,12 +122,13 @@ async function loadRobotSummaries(): Promise<{
  * reads in English, as written or translated for the pinned commit; null
  * until the worker has described the robot.
  */
-function englishGuide(robot: {
-  about: unknown;
-  sourceRef: string;
-  guideOptOut: boolean;
-  translations: Array<{ path: string; commitSha: string }>;
-}): boolean | null {
+function englishGuide(
+  robot: GuideRights & {
+    about: unknown;
+    sourceRef: string;
+    translations: Array<{ path: string; commitSha: string }>;
+  },
+): boolean | null {
   const about = robot.about as StoredAbout | null;
   if (!about?.documents) return null;
   const main = about.documents.find((d) => !d.path.includes("/"));
@@ -215,6 +221,8 @@ export const getRobotPage = cache(async (slug: string) => {
     guide,
     /** Whether the full guide is shown, in English (unless the creator opted out). */
     guideShown: shown,
+    /** Why not: the creator opted out, or the guide has no license (2026-10-11). */
+    guideHidden: guideHidden(robot),
     /** Whether anyone may reuse it (license or permission): the credit says so. */
     guideReusable: guideReuseAllowed(robot),
     /** English guides for the pinned commit. */
@@ -259,6 +267,7 @@ export const getRobotFiles = cache(async (slug: string) => {
       sourceOwner: true,
       hardwareLicense: true,
       softwareLicense: true,
+      documentationLicense: true,
       guidePermission: true,
       guideOptOut: true,
       commercialUse: true,

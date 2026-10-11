@@ -12,7 +12,7 @@ Would it be acceptable for us to read 65 public repositories through the Open AP
 
 - Each repository re-checked at most once a week, at most one request per second, with an honest user agent: RobothecaBot/1.0 (+https://robotheca.org/bot). That page explains what the bot reads and how often.
 - Read only, with no cloning of whole repositories. We never re-host source files: every download goes to Gitee. For robots whose license allows redistribution, we show a lightweight 3D preview converted from their files, crediting the creator and linking to the original.
-- Each build guide is translated into English with an AI model, labelled "Machine-translated by Robotheca from the original in Chinese", with a link to the original and credit to its creator.
+- Each build guide that has a license is translated into English with an AI model, labelled "Machine-translated by Robotheca from the original in Chinese", with a link to the original and credit to its creator.
 - Each repository's license is respected, and a translation or a project is removed quickly if its creator or Gitee asks, at contact@robotheca.org.
 
 If you prefer another method, please tell us which one.
@@ -36,7 +36,7 @@ https://robotheca.org
 
 - 每个仓库最多每周复查一次，最多每秒一次请求，并使用如实标明身份的 User-Agent：RobothecaBot/1.0 (+https://robotheca.org/bot)。该页面说明了程序读取哪些内容以及访问频率。
 - 只读，不克隆整个仓库。我们绝不转存源文件，所有下载都指向 Gitee。对于许可协议允许再分发的机器人，我们会展示由其文件转换而来的轻量 3D 预览，注明创作者并链接到原仓库。
-- 使用 AI 模型将每篇制作教程翻译成英文，明确标注"由 Robotheca 根据中文原文机器翻译"，附原文链接，并注明创作者。
+- 使用 AI 模型将每篇有许可协议的制作教程翻译成英文，明确标注"由 Robotheca 根据中文原文机器翻译"，附原文链接，并注明创作者。
 - 遵守每个仓库的许可协议；如果创作者或 Gitee 提出要求，我们会尽快删除相关翻译或项目，联系邮箱：contact@robotheca.org。
 
 如果您希望我们采用其他方式，请告诉我们。

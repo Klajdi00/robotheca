@@ -1,0 +1,98 @@
+# Robotheca: scope of a fixed-price legal review (for quotes)
+
+Prepared 2026-10-11, before the public beta (docs/PLAN.md, "Before Phase
+10: public beta"). Send this page to lawyers to ask for a fixed-price quote.
+It is not legal advice; it says what to review and what is out of scope.
+
+## Context for the lawyer
+
+- **What Robotheca is:** a free website (robotheca.org) listing open-source
+  physical robots. Each robot page describes a project whose files stay in
+  its creator's public GitHub repository; Robotheca links to them, shows a
+  3D preview and photos only when the license allows commercial use, and
+  writes its own notes (summary, parts, a documentation score, English
+  translations of build guides that have a license). Users sign in with
+  GitHub, Google or an email link to import or suggest robots.
+- **Who runs it:** Klajdi Haka, a private individual in France, publishing
+  on a non-professional basis (LCEN art. 1-1, II: address given to the host
+  only). No revenue. Before any paid feature or affiliate link, the
+  publisher becomes the owner's micro-entreprise (not in this review).
+- **Where:** server and database at Hetzner (Germany); encrypted backups at
+  Scaleway (France); email at OVHcloud (France); sign-in emails by Brevo
+  (France); AI model: Anthropic (USA), which receives public repository
+  text only; sign-in with GitHub and Google (USA, EU–U.S. Data Privacy
+  Framework).
+- **Status under the EU Digital Services Act:** a hosting service run by a
+  micro-enterprise (Art. 19 and 15(2) exemptions assumed: please confirm).
+- **Languages:** the pages are in English; the legal notice is also in
+  French. Applicable law: French and EU law.
+
+## Documents to review (the fixed-price scope)
+
+Each item is a page or text of the site; we send the text (and the link,
+once online) before the review.
+
+1. **Terms of use** (`/terms`).
+   - DSA Art. 14: are the rules, the moderation procedure (automatic
+     checks, human review, measures, statements of reasons, contesting a
+     decision) described as required?
+   - French consumer law: are any clauses unfair (Code de la consommation,
+     art. L212-1), in particular the liability clause and the change
+     clause (notice by email)?
+   - The licence users grant to Robotheca on what they submit (robot cards).
+   - Governing law and consumers in other EU countries; a minimum age for
+     accounts, if one is needed.
+2. **Privacy page** (`/privacy`), GDPR Art. 13.
+   - Controller, purposes, legal bases, retention periods, processors and
+     transfers outside the EU (GitHub, Google, Anthropic).
+   - Visitors' browsers load some files straight from GitHub, which sees
+     their IP address. Is disclosure enough, or is consent needed (German
+     case law on third-party resources, 2022)?
+   - No cookie banner: only the sign-in session cookie (strictly
+     necessary) and a parts list kept in the visitor's browser.
+3. **Legal notice** (`/legal`, English and French).
+   - LCEN art. 6 III and the non-professional exception of art. 1-1, II.
+   - The DSA contact points for authorities (Art. 11) and users (Art. 12).
+4. **The "Report" form and its emails** (DSA Art. 16).
+   - The form's fields against Art. 16(2) (explanation, exact location,
+     name and email except for the Art. 16(2)(c) case, good-faith
+     statement).
+   - The confirmation of receipt and the notice of the decision sent to
+     the person who reported (Art. 16(4) and (5)); what the form says
+     about how their name and email are used.
+5. **The statement of reasons template** (DSA Art. 17).
+   - The email sent to the person whose content is removed or limited:
+     the elements of Art. 17(3), the list of grounds (illegal content,
+     terms of use) and the redress wording (reply to contest; the courts).
+
+## Short written answers (included in the quote, no drafting)
+
+- **Facts-only pages.** For a project without any license, Robotheca shows
+  only its own facts (name, summary in its own words, parts, links) and a
+  link to the creator's guide; no guide text, no translation, no photos.
+  Is that page acceptable? The site's "project files" view shows a
+  repository's README by having the visitor's browser fetch it from GitHub:
+  is that a reproduction that needs the creator's permission, or akin to a
+  link?
+- **Translations under restrictive licenses.** Guides under a
+  non-commercial license (for example CC BY-NC-SA) are translated into
+  English and shown, with credit, a link to the original and removal on
+  request. Today one translation is concerned: a project under a custom
+  license, "MicroDuck Non-Commercial Source-Available License 2.0". Are
+  such translations allowed for a free, non-commercial site? Does the
+  answer change once the site earns affiliate commissions?
+
+## Out of scope
+
+Drafting documents from scratch; tax and VAT; the switch to a
+micro-entreprise and affiliate links (a separate quote later); the future
+uploads phase; contracts with manufacturers; laws outside the EU.
+
+## What we ask for
+
+- A fixed price for items 1–5 and the two short answers.
+- Deliverables: the five texts with tracked changes or comments, and a
+  short memo answering the questions.
+- One round of follow-up questions after the first review.
+- A delay: the review happens once the Report form and the statement
+  template are built (steps 2–3 of the beta), before the site opens.

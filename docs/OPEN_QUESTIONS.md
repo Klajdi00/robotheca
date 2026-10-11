@@ -20,7 +20,10 @@ Add questions here instead of guessing. Remove them once answered.
       (in France, China and most countries), so a creator could ask for
       removal or damages. The owner chose to translate them anyway on
       2026-10-10, with credit, a link to the original and removal on
-      request; the site is not public yet.
+      request. Changed on 2026-10-11: guides without any license show facts
+      only (no guide text, no translation), so what is left is non-commercial
+      and custom licenses (one translation today: microduck); it is in the
+      fixed-price review's scope (docs/LAWYER_REVIEW.md).
 - [ ] Before any paid feature or affiliate link goes live, the publisher
       changes from Klajdi Haka as a private individual to the owner's
       micro-entreprise (the owner's rule, 2026-10-10). The legal notice, the

@@ -170,9 +170,12 @@ pieces at headings. In the worker:
   do, its electronics, its wiring, how to run its software, written in
   English in Robotheca's words (`Robot.about`). A note with a number the
   documents do not state, or with a link, is dropped.
-- **The guide in English, for every robot** (the owner's rule since
-  2026-10-10, `src/lib/robots/guide-rights.ts`), unless the creator opted
-  out (`Robot.guideOptOut`, `npm run guide:opt-out`). Whether the licenses
+- **The guide in English** (the owner's rules of 2026-10-10 and 2026-10-11,
+  `src/lib/robots/guide-rights.ts`), unless the creator opted out
+  (`Robot.guideOptOut`, `npm run guide:opt-out`) or the guide has no
+  license at all: then the robot page gives the facts only, and earlier
+  translations stay stored, unshown, until a license or the creator's
+  permission brings them back. Whether the licenses
   (or the creator's permission, `npm run guide:permission`) let anyone
   reuse the guide only changes the credit. Each piece is translated
   (`src/lib/describe/translate.ts`) with its code, HTML tags, link targets
@@ -180,7 +183,7 @@ pieces at headings. In the worker:
   a piece whose translation is empty, far longer than the original, loses or
   makes up a placeholder, or links anywhere the original does not, stays in
   the original. Stored in `Translation` for the pinned commit; removed when
-  no longer allowed. At most 60,000 characters of original per robot.
+  the creator opts out or the file leaves the guide. At most 60,000 characters of original per robot.
   `npm run robots:retranslate` asks again for the pieces left in the
   original, keeping the others; `npm run robots:describe -- --translations`
   translates the guides of robots described before 2026-10-10, keeping

@@ -1,6 +1,13 @@
 import Link from "next/link";
 import { LogoMark } from "@/components/brand/logo";
-import { mainNav, siteName } from "@/lib/site";
+import { contactEmail, mainNav, siteName } from "@/lib/site";
+
+// Terms (DSA Art. 14), legal notice with the contact points (Art. 11, 12).
+const legalLinks = [
+  { href: "/terms", label: "Terms of use" },
+  { href: "/legal", label: "Legal notice" },
+  { href: "/privacy", label: "Privacy" },
+];
 
 export function SiteFooter() {
   return (
@@ -38,12 +45,26 @@ export function SiteFooter() {
             Robot designs, code and files belong to their creators and stay
             under their own licenses.
           </p>
-          <Link
-            href="/privacy"
-            className="inline-flex min-h-11 items-center hover:text-text"
-          >
-            Privacy
-          </Link>
+          <ul className="flex flex-wrap gap-x-5">
+            {legalLinks.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="inline-flex min-h-11 items-center hover:text-text"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <a
+                href={`mailto:${contactEmail}`}
+                className="inline-flex min-h-11 items-center hover:text-text"
+              >
+                Contact
+              </a>
+            </li>
+          </ul>
         </div>
       </div>
     </footer>

@@ -38,6 +38,44 @@ test("the privacy page is linked from every page and explains download and delet
   ).toBeVisible();
 });
 
+// The public beta's legal pages (2026-10-11): terms (DSA Art. 14) and the
+// legal notice with the contact points (Art. 11 and 12), from every page.
+test("the terms and the legal notice are linked from every page", async ({
+  page,
+}) => {
+  await page.goto("/explore");
+  const footer = page.getByRole("contentinfo");
+  await expect(footer.getByRole("link", { name: "Contact" })).toHaveAttribute(
+    "href",
+    "mailto:contact@robotheca.org",
+  );
+
+  await footer.getByRole("link", { name: "Terms of use" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Terms of use",
+    SLOW,
+  );
+  await expect(
+    page.getByRole("heading", { name: "How content is checked, and removed" }),
+  ).toBeVisible();
+
+  await page
+    .getByRole("contentinfo")
+    .getByRole("link", { name: "Legal notice" })
+    .click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Legal notice",
+    SLOW,
+  );
+  await expect(
+    page.getByRole("heading", { name: "Contact points" }),
+  ).toBeVisible();
+  await expect(page.getByText(/Hetzner Online GmbH/).first()).toBeVisible();
+  await expect(page.locator('section[lang="fr"]')).toContainText(
+    "Mentions légales",
+  );
+});
+
 test("the sign-in page offers GitHub and Google, with no passwords", async ({
   page,
 }) => {

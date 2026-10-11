@@ -5,7 +5,7 @@ each other). They are the visual reference for the real app.
 
 | File | Page |
 |---|---|
-| home.html | Home page |
+| catalogue/home.html | Home page (catalogue redesign, 2026-10-11; explore, category and list views are in `catalogue/` too) |
 | robot.html | Robot page (example: a humanoid) |
 | import.html | Import from GitHub |
 | dashboard.html | Creator dashboard |

@@ -124,7 +124,8 @@ Wheeled #E3EEFF/#1A4FB5 · Drone #ECEFF3/#475263 · 3D printable #EEE6FF/#5B35B0
   build (no robot twice in these three), Beginner picks, Under €200, the
   Collections band, then one row per type with 4 robots or more → dark
   import call-to-action. Replaces the photo hero with the handwritten note,
-  "Browse by category" and "How it works" of `mockups/home.html`.
+  "Browse by category" and "How it works" of the first home mockup
+  (removed 2026-10-11).
 - Explore, category pages and collections (`mockups/catalogue/explore.html`,
   `explore-list.html`, `category.html`): a dark page head (breadcrumb,
   title, introduction, "Narrow down" links with counts), then the filters

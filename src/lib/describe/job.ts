@@ -7,7 +7,7 @@ import {
   MAX_TRANSLATED_CHARS,
   type SourceLanguage,
 } from "@/lib/robots/guide";
-import { guideShown } from "@/lib/robots/guide-rights";
+import { guideHidden } from "@/lib/robots/guide-rights";
 import type { TreeEntry } from "@/lib/robots/repo-files";
 import {
   codeFolders,
@@ -106,6 +106,7 @@ export async function runDescribeJob(
       sourceRef: true,
       hardwareLicense: true,
       softwareLicense: true,
+      documentationLicense: true,
       guidePermission: true,
       guideOptOut: true,
       repoTree: true,
@@ -182,16 +183,22 @@ export async function runDescribeJob(
     });
   }
 
-  // The guide in English, unless the creator opted out. An English README
-  // beside the original needs no translation.
-  const allowed = guideShown(robot);
-  const toTranslate = allowed
+  // The guide in English, unless it is not shown (the creator opted out, or
+  // it has no license). An English README beside the original needs no
+  // translation.
+  const hidden = guideHidden(robot);
+  const toTranslate = !hidden
     ? texts.filter(
         (t) => t.language && !(files.englishReadme && t.path === files.readme),
       )
     : [];
   const done = new Map(robot.translations.map((t) => [t.path, t.commitSha]));
-  const keep = new Set<string>();
+  // Translations made before 2026-10-11 of a guide without a license stay
+  // stored, unshown: they come back if the creator adds a license or gives
+  // permission. An opt-out removes them.
+  const keep = new Set<string>(
+    hidden === "no_license" ? robot.translations.map((t) => t.path) : [],
+  );
   const notTranslated: string[] = [];
   let budget = MAX_TRANSLATED_CHARS;
   let translationUsage: LlmUsage | null = null;

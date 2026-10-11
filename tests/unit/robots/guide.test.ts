@@ -9,7 +9,11 @@ import {
   restoreMarkdown,
   splitMarkdown,
 } from "@/lib/robots/guide";
-import { guideReuseAllowed, guideShown } from "@/lib/robots/guide-rights";
+import {
+  guideHidden,
+  guideReuseAllowed,
+  guideShown,
+} from "@/lib/robots/guide-rights";
 
 describe("the guide's files", () => {
   it("takes the README GitHub shows, an English one beside it, and guide documents", () => {
@@ -322,10 +326,36 @@ describe("who may see the full guide", () => {
     softwareLicense,
   });
 
-  it("shows every guide, unless the creator opted out (2026-10-10)", () => {
-    expect(guideShown({ guideOptOut: false })).toBe(true);
-    expect(guideShown({})).toBe(true);
-    expect(guideShown({ guideOptOut: true })).toBe(false);
+  it("shows licensed guides, unless the creator opted out (2026-10-10)", () => {
+    expect(guideShown({ ...robot("MIT", "MIT"), guideOptOut: false })).toBe(
+      true,
+    );
+    expect(guideShown(robot("CC-BY-NC-SA-4.0", "GPL-3.0-only"))).toBe(true);
+    expect(guideHidden({ ...robot("MIT", "MIT"), guideOptOut: true })).toBe(
+      "opt_out",
+    );
+  });
+
+  it("shows only facts for a guide without a license (2026-10-11)", () => {
+    expect(guideHidden(robot("NONE", "NONE"))).toBe("no_license");
+    expect(guideHidden(robot("CERN-OHL-S-2.0", "NONE"))).toBe("no_license");
+    // The documentation's own license decides when there is one.
+    expect(
+      guideShown({
+        ...robot("NONE", "NONE"),
+        documentationLicense: "CC-BY-4.0",
+      }),
+    ).toBe(true);
+    expect(
+      guideHidden({ ...robot("MIT", "MIT"), documentationLicense: "NONE" }),
+    ).toBe("no_license");
+    // The creator's permission brings the guide back.
+    expect(
+      guideShown({
+        ...robot("NONE", "NONE"),
+        guidePermission: { by: "alice", at: "2026-10-11", note: "issue #3" },
+      }),
+    ).toBe(true);
   });
 
   it("follows the documentation's own license when there is one", () => {

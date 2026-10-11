@@ -16,9 +16,10 @@ import { filesHref } from "@/lib/robots/repo-files";
 
 // The robot page's build guide (Phase 7): the steps from robot.yaml, then
 // the creator's guide itself, in English (translated by Robotheca, or the
-// original when it is in English) for every robot since 2026-10-10, unless
-// the creator opted out. Where the license does not let anyone reuse the
-// guide, the credit says so and points to the creator.
+// original when it is in English) since 2026-10-10, unless the creator
+// opted out or, since 2026-10-11, the guide has no license: then Robotheca's
+// own notes and a link to the guide. Where the license does not let anyone
+// reuse a shown guide, the credit says so and points to the creator.
 
 function hours(n: number) {
   return `${n.toLocaleString("en")} ${n === 1 ? "hour" : "hours"}`;
@@ -38,6 +39,7 @@ export function BuildGuide({ data }: { data: RobotPageData }) {
     robot,
     guide,
     guideShown,
+    guideHidden,
     guideReusable,
     translations,
     about,
@@ -206,8 +208,9 @@ export function BuildGuide({ data }: { data: RobotPageData }) {
             {mainLanguage
               ? `The creator's guide is written in ${languageName(mainLanguage)}.`
               : "The creator's guide is in the repository."}{" "}
-            The creator asked Robotheca not to show it here, so this page gives
-            Robotheca&apos;s own notes about the robot instead.
+            {guideHidden === "no_license"
+              ? "It has no license, so all rights stay with the creator: Robotheca doesn't show it here or translate it, and gives its own notes about the robot instead."
+              : "The creator asked Robotheca not to show it here, so this page gives Robotheca's own notes about the robot instead."}
           </p>
           <Link
             href={filesHref(robot.slug, main)}

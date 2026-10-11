@@ -1,5 +1,8 @@
 export const siteName = "Robotheca";
 
+/** The contact point for users and authorities (DSA Art. 11 and 12). */
+export const contactEmail = "contact@robotheca.org";
+
 export const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3100";
 

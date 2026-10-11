@@ -3,7 +3,7 @@
 ## MVP scope
 **In the MVP**
 - Home page (hero, search, type chips, featured robots, categories, how it works,
-  import call-to-action). See `mockups/home.html`.
+  import call-to-action). See `mockups/catalogue/home.html`.
 - Explore page: catalogue with filters (type, budget, level, tools, license) and sort.
 - Robot page (`mockups/robot.html`): header, tags, both licenses, Star, Fork
   (link to GitHub fork), Download (link to repo archive at pinned commit),
@@ -272,14 +272,24 @@ keep the numbers of their day.
   weights and closed runtimes) and the freeze of spec v0.1; why three STEP
   conversions failed.
 
-### Before Phase 10: public beta (decided 2026-10-11; steps proposed, awaiting the owner's approval)
+### Before Phase 10: public beta (decided 2026-10-11; steps approved 2026-10-11)
 The owner's order of 2026-10-11: robotheca.org opens to everyone as a beta
 before the software catalogue (Phase 10) and uploads (Phase 11), which come
 after it. First what docs/BETA.md lists as required, then the Hetzner
 server and the deployment. Days are building estimates, the owner's review
 not counted.
 
-1. **Legal pages in the app, and the contact points** (1 day). `/terms`
+The owner's decisions with the approval (2026-10-11): "Order this board"
+only for a project the creator shared themselves, never one shared by
+someone else; a limited fixed-price lawyer review (docs/LAWYER_REVIEW.md,
+the scope to ask for quotes); the uptime check is a scheduled GitHub
+Actions workflow; and, before the review, guides without a license show
+facts only: no guide text and no translation on Robotheca (done
+2026-10-11; translations made earlier stay stored, unshown, in case a
+license or permission comes).
+
+1. **Legal pages in the app, and the contact points** (1 day; done
+   2026-10-11). `/terms`
    (DSA Art. 14: what is allowed; how moderation works: an admin, a human,
    reviews every report and every suggestion, no automated decisions; how
    to complain), `/legal` (the legal notice of site/legal/, with the
@@ -323,7 +333,8 @@ not counted.
    Where the links come from: found in the creator's own repository (README
    or robot.yaml `external_links`, any type; no robot.yaml change), or
    added by an admin who checked that the project's author on PCBWay or
-   Elecrow is the robot's creator. Only exact project addresses are
+   Elecrow is the robot's creator; never a project shared by someone else
+   (the 10% would go to them). Only exact project addresses are
    accepted (docs/surveys/creator-rewards-2026-10-11.md §3); Elecrow's `?r=`
    parameter is removed. On 2026-10-11 none of the 183 published robots
    links to one in its README, so the button starts on few robots.
@@ -331,7 +342,8 @@ not counted.
    feedback link (contact@robotheca.org), English only until Phase 13.
 8. **Ready to open** (half a day). `npm run data:check` passes (the 6 local
    test robots stay out); the browser tests and Lighthouse pass on a
-   production build; spending caps: the owner sets a monthly spending
+   production build; the lawyer's review (docs/LAWYER_REVIEW.md) is done
+   and its changes are made; spending caps: the owner sets a monthly spending
    limit for the import AI in the Claude Console, and Brevo's free-plan
    limits are checked for sign-in emails.
 9. **The Hetzner server** (1–2 days, deploy/README.md steps 4–8). The
@@ -340,8 +352,9 @@ not counted.
    worker, PostgreSQL, Caddy), secrets in one file on the server only;
    GitHub and Google sign-in pointed at robotheca.org; Brevo's sending
    domain checked; Hetzner backups on, a nightly encrypted database dump to
-   Scaleway, and one real restore tested; an uptime check with an email
-   alert, and disk and memory alerts.
+   Scaleway, and one real restore tested; server logs (Caddy) kept 7 days,
+   as /privacy says; an uptime check by a scheduled GitHub Actions workflow
+   (a failed run emails the owner), and disk and memory alerts.
 10. **The move** (half a day). The static pages of site/ (coming soon, /bot,
    legal notice, privacy) become pages of the app; robotheca.org's DNS
    records at OVHcloud move from GitHub Pages to the server (the CAA
