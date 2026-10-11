@@ -33,8 +33,12 @@ README pre-fill (without one, the robot card is filled in by hand).
 Browser tests never use them: they run in test mode (`ROBOTHECA_TEST_MODE=1`,
 set by `playwright.config.ts`), with fake repositories in
 `tests/fixtures/github` and a fake LLM answer in `tests/fixtures/llm`.
-Stop `npm run dev` before `npm run test:e2e`: Playwright starts its own
-website and worker in test mode, and would otherwise reuse yours.
+`npm run test:e2e` can run beside `npm run dev`: Playwright starts its own
+website (port 3110) and worker (3198) in test mode, on the
+`robotheca_e2e_test` database, which `scripts/e2e-db.ts` creates, migrates
+and seeds once. Tests never touch the development database: the database
+tests, the browser tests and test mode itself refuse any database whose
+name does not contain "test" (`src/lib/test-database.ts`).
 
 | Command | What it does |
 |---|---|
@@ -45,7 +49,7 @@ website and worker in test mode, and would otherwise reuse yours.
 | `npm run typecheck` | Route types + TypeScript |
 | `npm run format` / `format:check` | Prettier |
 | `npm test` | Unit tests (Vitest) |
-| `npm run test:e2e` | Browser tests (Playwright, desktop and 390px phone) |
+| `npm run test:e2e` | Browser tests (Playwright, desktop and 390px phone), on the `robotheca_e2e_test` database |
 | `npm run db:down` | Stop the database container (data is kept) |
 | `npm run db:migrate` | Create/apply a migration and regenerate the Prisma client |
 | `npm run auth:schema` | Regenerate the Better Auth tables after changing `src/lib/auth.ts` |

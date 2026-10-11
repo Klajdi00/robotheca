@@ -59,6 +59,9 @@ labels and partial credit for linked code and parts lists). Phase 10
 recommended; later phases renumbered (uploads 11, approved 2026-10-07 with
 its decisions; dashboard 12; launch 13; Ask this robot 14; Community and
 ecosystem 15). Before Phase 10: robotheca.org's static pages are online on
-GitHub Pages (the Hetzner server is postponed), the catalogue redesign, and
-the pre-Phase 10 items in docs/PLAN.md. Japan and South Korea come later.
+GitHub Pages, the catalogue redesign, the pre-Phase 10 items in
+docs/PLAN.md, then a public beta (decided 2026-10-11: docs/BETA.md's
+required items, "Order this board", the Hetzner server and the move; steps
+proposed in docs/PLAN.md, awaiting approval). The software catalogue and
+uploads come after the beta. Japan and South Korea come later.
 (Update this line as phases are completed.)

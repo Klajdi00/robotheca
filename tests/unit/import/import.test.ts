@@ -183,6 +183,36 @@ describe("license files", () => {
     expect(found.problems).toEqual([]);
   });
 
+  // SO-ARM 102 (2026-10-11): no LICENSE, one file per role at the root.
+  it("finds license files named after their role", () => {
+    const c = classifyTree(
+      new Map<string, number>([
+        ["HARDWARE-LICENSE.txt", 9000],
+        ["SOFTWARE-LICENSE.txt", 11000],
+        ["DOCS-LICENSE.txt", 18000],
+        ["README.md", 4000],
+        ["LICENSEE.md", 10],
+      ]),
+      [],
+    );
+    expect(c.licenseFiles).toEqual([
+      "DOCS-LICENSE.txt",
+      "HARDWARE-LICENSE.txt",
+      "SOFTWARE-LICENSE.txt",
+    ]);
+    expect(
+      assignLicenses([
+        { path: "DOCS-LICENSE.txt", id: "CC-BY-4.0" },
+        { path: "HARDWARE-LICENSE.txt", id: "CERN-OHL-P-2.0" },
+        { path: "SOFTWARE-LICENSE.txt", id: "Apache-2.0" },
+      ]),
+    ).toMatchObject({
+      hardware: { expression: "CERN-OHL-P-2.0" },
+      software: { expression: "Apache-2.0" },
+      problems: [],
+    });
+  });
+
   it("a hardware license file goes to the hardware", () => {
     const found = assignLicenses([
       { path: "LICENSE", id: "MIT" },

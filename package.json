@@ -18,7 +18,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test",
+    "test:e2e": "tsx scripts/e2e-db.ts && playwright test",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose stop",
     "postinstall": "prisma generate",

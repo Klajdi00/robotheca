@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // The browser tests run their own dev server beside `npm run dev`, and two
+  // dev servers cannot share a build folder (playwright.config.ts).
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   // The floating dev badge covers page content in phone-sized tests.
   devIndicators: false,
   // Send metadata (title, description) in the <head> for every client, not

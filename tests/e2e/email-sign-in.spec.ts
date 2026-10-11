@@ -51,9 +51,10 @@ async function askForLink(page: Page, address: string) {
 const linkIn = (text: string) =>
   text.match(/https?:\/\/\S+\/magic-link\/verify\?\S+/)?.[0];
 
+// Each Playwright worker removes only the people of its own tests (a wider
+// delete removed Gina while another worker's test still used her).
 test.afterAll(async () => {
   await pool.query(`DELETE FROM "user" WHERE email = ANY($1)`, [used]);
-  await pool.query(`DELETE FROM "user" WHERE id LIKE 'e2e-linkowner-%'`);
   for (const address of used) {
     const files = await readdir(OUTBOX).catch(() => [] as string[]);
     for (const f of files.filter((f) => f.startsWith(`${address}-`))) {

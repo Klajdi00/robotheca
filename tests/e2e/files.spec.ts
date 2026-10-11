@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { pool } from "./support/session";
+import { E2E_BASE_URL } from "./support/test-env";
 
 // The project files browser (Phase 7): a robot's repository browsed on
 // Robotheca. Files come from GitHub in the browser; here GitHub's answers
@@ -182,7 +183,7 @@ test.describe("KiCad files", () => {
     expect(
       scripts.filter(
         (u) =>
-          !u.startsWith("http://localhost:3100/") &&
+          !u.startsWith(`${E2E_BASE_URL}/`) &&
           !u.startsWith("https://raw.githubusercontent.com/"),
       ),
     ).toEqual([]);

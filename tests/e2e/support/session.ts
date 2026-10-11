@@ -3,6 +3,7 @@ import type { BrowserContext } from "@playwright/test";
 import { betterAuth } from "better-auth";
 import { testUtils } from "better-auth/plugins";
 import { Pool } from "pg";
+import { E2E_BASE_URL, E2E_DATABASE_URL } from "./test-env";
 
 // Signed-in browser tests without GitHub: a test-only Better Auth instance
 // (same database and secret as the app) creates the session, and its cookie
@@ -10,10 +11,10 @@ import { Pool } from "pg";
 // Plain `pg` here: Playwright compiles tests to CommonJS, which cannot load
 // the generated Prisma client (an ES module).
 
-export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+export const pool = new Pool({ connectionString: E2E_DATABASE_URL });
 
 const testAuth = betterAuth({
-  baseURL: "http://localhost:3100",
+  baseURL: E2E_BASE_URL,
   secret: process.env.BETTER_AUTH_SECRET,
   database: pool,
   user: {

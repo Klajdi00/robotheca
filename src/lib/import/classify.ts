@@ -38,8 +38,9 @@ const BOM_NAME =
 const NOT_A_PHOTO =
   /(logo|icon|badge|banner|favicon|screenshot|diagram|schematic|wiring|qr)/i;
 const PHOTO_DIR = /(^|\/)(media|images?|img|photos?|pictures?|docs?|assets)\//i;
+/** LICENSE, COPYING, LICENSE-MIT…, and a role first: HARDWARE-LICENSE.txt. */
 const LICENSE =
-  /(^|\/)(LICEN[CS]E|COPYING)([-_.][A-Za-z0-9._-]*)?(\.(md|txt|rst))?$/i;
+  /(^|\/)((hardware|hw|software|sw|firmware|code|docs?|documentation|cad|mechanical|electronics|pcb)[-_.])?(LICEN[CS]E|COPYING)([-_.][A-Za-z0-9._-]*)?(\.(md|txt|rst))?$/i;
 const SKIP =
   /(^|\/)(node_modules|\.git|\.github|vendor|third[_-]?party|external)\//i;
 /**

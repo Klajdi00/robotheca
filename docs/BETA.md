@@ -1,5 +1,9 @@
 # A public beta before uploads?
 
+**Decided by the owner on 2026-10-11:** yes, a public beta before the
+software catalogue (Phase 10) and uploads (Phase 11). The steps are in
+docs/PLAN.md ("Before Phase 10: public beta").
+
 What opening robotheca.org to everyone would need before Phase 11
 (uploads), so the owner can decide (asked 2026-10-07). This is a checklist,
 not legal advice: the legal pages get a lawyer's read before launch
@@ -64,7 +68,9 @@ One privacy risk to decide: robot pages make the visitor's browser load
 files from GitHub (USA), which sees the visitor's IP address. The privacy
 page says so. Some German courts have ruled against loading third-party
 resources without consent (Google Fonts, 2022). Options: keep it disclosed,
-or serve those files through our server (guide pictures already are).
+or serve those files through our server. Since 2026-10-11 the photo rule
+(CLAUDE.md) makes guide pictures, and the photos of robots whose license
+does not allow commercial use, load straight from GitHub too.
 
 ## 3. Needed to run it
 

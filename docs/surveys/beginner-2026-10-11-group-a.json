@@ -1,0 +1,134 @@
+[
+  {
+    "name": "OpenBot (DIY body)",
+    "url": "https://github.com/ob-f/OpenBot",
+    "platform": "github",
+    "category": "rover",
+    "license": "MIT (LICENSE, Intel ISL 2020); no separate hardware licence file in the tree",
+    "stars": 3527,
+    "status": "finished",
+    "summary": "README: 'a small electric vehicle that costs about $50'; DIY body = Arduino Nano, 4 TT motors, L298N driver (body/diy/README.md); a smartphone is the brain",
+    "notes": "Group A of the beginner survey (2026-10-11). Level: beginner. The DIY guide says the L298N route is 'recommended for hobbyists with some electronics experience'; needs an Android phone. Several body variants (e.g. DIY and RTR) in one repo."
+  },
+  {
+    "name": "Sesame Robot",
+    "url": "https://github.com/dorianborian/sesame-robot",
+    "platform": "github",
+    "category": "other",
+    "license": "Apache-2.0 (LICENSE); no other licence file in the tree",
+    "stars": 4614,
+    "status": "finished",
+    "summary": "README: 'you will need basic soldering skills, $50-60 in hardware components, access to a 3D printer, and a basic understanding of Arduino IDE'; 8x MG90 servos; Lolin S2 Mini (ESP32) recommended for DIY",
+    "notes": "Group A of the beginner survey (2026-10-11). Level: beginner. Small 8-servo quadruped walker. Optional pre-flashed 'Distro Board' or a plain Lolin S2 Mini."
+  },
+  {
+    "name": "Papaya Pathfinder (+ Mini)",
+    "url": "https://github.com/tronxi/papaya-pathfinder",
+    "platform": "github",
+    "category": "rover",
+    "license": "Apache-2.0 (LICENSE)",
+    "stars": 48,
+    "status": "finished",
+    "summary": "ESP32 + N20 gear motors, fully 3D-printable, plus a smaller Mini variant (README); no explicit 'beginner' wording",
+    "notes": "Group A of the beginner survey (2026-10-11). Level: beginner. Beginner level inferred from the parts, not stated by the author."
+  },
+  {
+    "name": "Desktop Robot Arm (ESP32-C3 + SG90)",
+    "url": "https://github.com/cancast/Desktop-Robot-Arm",
+    "platform": "github",
+    "category": "arm",
+    "license": "MIT (LICENSE, Can Ertal 2026)",
+    "stars": 4,
+    "status": "finished",
+    "summary": "README: ESP32-C3 Mini + four SG90 servos, 3D-printed, controlled from a phone over the arm's own Wi-Fi",
+    "notes": "Group A of the beginner survey (2026-10-11). Level: beginner. Very new, 4 stars. 3 of the 4 SG90 are continuous-rotation. No source CAD."
+  },
+  {
+    "name": "EzRover (Esp32CameraRover2)",
+    "url": "https://github.com/Ezward/Esp32CameraRover2",
+    "platform": "github",
+    "category": "rover",
+    "license": "MIT (LICENSE, Ed Murphy 2021)",
+    "stars": 49,
+    "status": "finished",
+    "summary": "README: 'Sub-$40 bill of materials, no 3D printing and little or no soldering'; 'nice for beginners'; for 'hobbyists or in school settings'",
+    "notes": "Group A of the beginner survey (2026-10-11). Level: beginner. Chassis is a bought robot-car kit, not printed. No push since 2024-03."
+  },
+  {
+    "name": "ProtoBot",
+    "url": "https://github.com/Bobcatmodder/ProtoBots",
+    "platform": "github",
+    "category": "rover",
+    "license": "MIT (LICENSE, Jacob Field 2018)",
+    "stars": 16,
+    "status": "finished",
+    "summary": "README: 'a middleschooler can build one in several hours, including soldering the board'; 'Using cheap, common components'",
+    "notes": "Group A of the beginner survey (2026-10-11). Level: beginner. No push since 2019. Code only as a zip. Needs a soldered PCB (etched or ordered)."
+  },
+  {
+    "name": "easyEEZYbotARM",
+    "url": "https://github.com/meisben/easyEEZYbotARM",
+    "platform": "github",
+    "category": "arm",
+    "license": "MIT (LICENSE, meisben 2020)",
+    "stars": 118,
+    "status": "finished",
+    "summary": "README: an 'easy' Python/Arduino control library for the 'low cost' 3D-printed EEZYbotARM",
+    "notes": "Group A of the beginner survey (2026-10-11). Level: beginner. Printable parts are on Thingiverse under the original designer's licence (not checked): Robotheca could link, not host, them."
+  },
+  {
+    "name": "JetBot",
+    "url": "https://github.com/NVIDIA-AI-IOT/jetbot",
+    "platform": "github",
+    "category": "rover",
+    "license": "MIT (LICENSE.md, NVIDIA 2019)",
+    "stars": 3341,
+    "status": "finished",
+    "summary": "README: 'Educational - Tutorials from basic motion to AI based collision avoidance'; 'Affordable - Less than $150 add-on to Jetson Nano'",
+    "notes": "Group A of the beginner survey (2026-10-11). Level: intermediate. Needs a Jetson Nano/Orin, the costly part: beginner-friendly for AI more than for electronics."
+  },
+  {
+    "name": "Just1 (mecanum)",
+    "url": "https://github.com/NRdrgz/Just1",
+    "platform": "github",
+    "category": "rover",
+    "license": "MIT (LICENSE, Nicolas Rodriguez 2025)",
+    "stars": 77,
+    "status": "finished",
+    "summary": "README: TT motors; 'Complete build cost: just $250'; goal 'an affordable, well-documented platform for robotics learning'",
+    "notes": "Group A of the beginner survey (2026-10-11). Level: intermediate. Raspberry Pi + lidar + ROS 2: beginner-to-intermediate."
+  },
+  {
+    "name": "Arduinobot",
+    "url": "https://github.com/AntoBrandi/Arduino-Bot",
+    "platform": "github",
+    "category": "arm",
+    "license": "Apache-2.0 (LICENSE)",
+    "stars": 99,
+    "status": "finished",
+    "summary": "README: 'Its simple design and low cost make it an excellent learning tool'; credits EEZYbotARM",
+    "notes": "Group A of the beginner survey (2026-10-11). Level: intermediate. Needs ROS 2/MoveIt on Ubuntu: beginner-to-intermediate. STL are the description meshes (printability not confirmed). Course repo AntoBrandi/Robotics-and-ROS-2-Learn-by-Doing-Manipulators (221 stars, Apache-2.0) holds the same arm."
+  },
+  {
+    "name": "SO-ARM 102",
+    "url": "https://github.com/roboninecom/SO-ARM-102",
+    "platform": "github",
+    "category": "arm",
+    "license": "CERN-OHL-P-2.0 (HARDWARE-LICENSE.txt), CC-BY-4.0 (DOCS-LICENSE.txt); Apache-2.0 for software per README (SOFTWARE-LICENSE.txt not read)",
+    "stars": 69,
+    "status": "finished",
+    "summary": "README: 'Build it in four steps' (print, buy, assemble, set up); successor of SO-101, which Robotheca already rates beginner",
+    "notes": "Group A of the beginner survey (2026-10-11). Level: intermediate. Not cheap: README budget ~$414 for components (~$469 with filament); Feetech serial-bus servos. Vendor also sells a kit."
+  },
+  {
+    "name": "4DOF Robot Arm (SG90)",
+    "url": "https://github.com/hectorsvill/4DOF-Robot-Arm",
+    "platform": "github",
+    "category": "arm",
+    "license": "GPL-3.0 (LICENSE)",
+    "stars": 1,
+    "status": "finished",
+    "summary": "README: Arduino Nano + 4x SG90 servos + 3D-printed parts",
+    "notes": "Group A of the beginner survey (2026-10-11). Level: beginner. Thin docs. STL/SCAD come from Thingiverse thing:65081 (holgero); their original licence not checked."
+  }
+]

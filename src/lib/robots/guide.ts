@@ -24,7 +24,7 @@ const GUIDE_NAME =
 const NOT_A_GUIDE =
   /(^|\/)(node_modules|vendor|third[-_]?party|3rdparty|external|deps|lib|libs|libraries|\.github)\//i;
 const LICENSE_FILE =
-  /^(LICEN[CS]E|COPYING)([-_.][A-Za-z0-9._-]*)?(\.(md|txt|rst))?$/i;
+  /^((hardware|hw|software|sw|firmware|code|docs?|documentation|cad|mechanical|electronics|pcb)[-_.])?(LICEN[CS]E|COPYING)([-_.][A-Za-z0-9._-]*)?(\.(md|txt|rst))?$/i;
 const INDEX_NAME =
   /^(readme|index)([._-][a-z]{2}([._-][a-z]{2,4})?)?\.(md|markdown)$/i;
 

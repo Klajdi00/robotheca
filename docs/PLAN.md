@@ -262,7 +262,8 @@ keep the numbers of their day.
   Hetzner server is postponed until the app or uploads need it; its
   account, SSH key and firewall are ready.
 - A public beta checklist (docs/BETA.md), so the owner can decide whether
-  to open the site before uploads.
+  to open the site before uploads. Decided 2026-10-11: yes, before Phase
+  10 (the section below).
 - Then: "Well documented, no license" for robots without a license (done
   2026-10-10, with "Well documented, not finished yet" for an idea or a
   project in progress); the approved robot.yaml changes (done 2026-10-10:
@@ -271,7 +272,88 @@ keep the numbers of their day.
   weights and closed runtimes) and the freeze of spec v0.1; why three STEP
   conversions failed.
 
-### Phase 10: Software catalogue (approved 2026-10-11, as recommended)
+### Before Phase 10: public beta (decided 2026-10-11; steps proposed, awaiting the owner's approval)
+The owner's order of 2026-10-11: robotheca.org opens to everyone as a beta
+before the software catalogue (Phase 10) and uploads (Phase 11), which come
+after it. First what docs/BETA.md lists as required, then the Hetzner
+server and the deployment. Days are building estimates, the owner's review
+not counted.
+
+1. **Legal pages in the app, and the contact points** (1 day). `/terms`
+   (DSA Art. 14: what is allowed; how moderation works: an admin, a human,
+   reviews every report and every suggestion, no automated decisions; how
+   to complain), `/legal` (the legal notice of site/legal/, with the
+   contact point for authorities, Art. 11, and for users, Art. 12:
+   contact@robotheca.org, English and French, answered by a person),
+   `/privacy` brought in line with site/privacy/ (Hetzner as host,
+   Anthropic, Brevo, Scaleway; guide pictures and withheld photos load
+   from GitHub since 2026-10-11, which sees the visitor's IP address).
+   Footer links on every page. Written by me, read by a lawyer (decision 2).
+2. **"Report" on every robot page** (1.5 days). A form anyone can use,
+   signed in or not, with the elements of DSA Art. 16(2): what and where
+   (the page's address filled in, plus a part or file if needed), why (a
+   reason category and an explanation), who (name and email; optional
+   only for child sexual abuse material, as Art. 16(2)(c) allows), and the
+   good-faith statement. An email confirms receipt (Art. 16(4)); reports go
+   to a new admin queue, /admin/reports; rate-limited, no tracking.
+3. **Decisions and statements of reasons** (1 day). From /admin/reports
+   (and when an admin unpublishes a robot for another reason): the admin
+   chooses the action (unpublish, hide a file, a label, nothing) and the
+   ground (illegal content and which law, or which term), and writes the
+   facts. The person who reported is told the outcome (Art. 16(5)); the
+   creator, when Robotheca knows their email (an account), gets the
+   statement of reasons of Art. 17(3): what was done, the facts, that a
+   person decided, the ground, and how to contest it (reply to the email,
+   or the courts). Every decision is kept.
+4. **Internal procedures** (half a day). In docs/ADMIN.md: telling the
+   authorities about a threat to life or safety (Art. 18), the data-breach
+   procedure (GDPR Art. 33–34, 72 hours to the CNIL), the record of
+   processing activities (Art. 30). The owner accepts the data processing
+   agreements of Hetzner, Brevo, Anthropic and Scaleway in their consoles.
+5. **security.txt** (an hour). `/.well-known/security.txt` (RFC 9116:
+   contact, expiry date, languages, canonical address, a link to the
+   security policy) in the app and on the GitHub Pages site until the move.
+6. **"Order this board"** (1–2 days; the simple version of Phase 15's
+   priority-1 item). On a robot page, when the creator shares the board on
+   PCBWay (Shared Projects) or Elecrow (Project Community), a button links
+   to that project page; the maker pays the creator directly (PCBWay: 10%
+   of the PCB order and of the assembly fee; Elecrow: 10% of PCB, 3D,
+   acrylic and CNC orders, 5% of assembled boards). The link carries no
+   affiliate code and the page says Robotheca earns nothing from it.
+   Where the links come from: found in the creator's own repository (README
+   or robot.yaml `external_links`, any type; no robot.yaml change), or
+   added by an admin who checked that the project's author on PCBWay or
+   Elecrow is the robot's creator. Only exact project addresses are
+   accepted (docs/surveys/creator-rewards-2026-10-11.md §3); Elecrow's `?r=`
+   parameter is removed. On 2026-10-11 none of the 183 published robots
+   links to one in its README, so the button starts on few robots.
+7. **Beta label and feedback** (half a day). "Beta" next to the logo, a
+   feedback link (contact@robotheca.org), English only until Phase 13.
+8. **Ready to open** (half a day). `npm run data:check` passes (the 6 local
+   test robots stay out); the browser tests and Lighthouse pass on a
+   production build; spending caps: the owner sets a monthly spending
+   limit for the import AI in the Claude Console, and Brevo's free-plan
+   limits are checked for sign-in emails.
+9. **The Hetzner server** (1–2 days, deploy/README.md steps 4–8). The
+   owner creates the server (CX33, or CAX21 if still out of stock), adds
+   ICMP and UDP 443 to the firewall; cloud-init, then `compose.yaml` (app,
+   worker, PostgreSQL, Caddy), secrets in one file on the server only;
+   GitHub and Google sign-in pointed at robotheca.org; Brevo's sending
+   domain checked; Hetzner backups on, a nightly encrypted database dump to
+   Scaleway, and one real restore tested; an uptime check with an email
+   alert, and disk and memory alerts.
+10. **The move** (half a day). The static pages of site/ (coming soon, /bot,
+   legal notice, privacy) become pages of the app; robotheca.org's DNS
+   records at OVHcloud move from GitHub Pages to the server (the CAA
+   record stays; Caddy gets the certificates for robotheca.org and www);
+   the coming-soon page gives way to the beta.
+**Done when:** the owner opens robotheca.org on a phone and a computer;
+every robot page has Report; a test report goes through receipt, decision
+and statement of reasons by email; /terms, /legal, /privacy and
+/.well-known/security.txt answer; a database restore from Scaleway has
+worked once; the uptime alert has been seen once.
+
+### Phase 10: Software catalogue (approved 2026-10-11, as recommended; after the public beta)
 The open software robots run on, listed with the same honesty as robots:
 the real license read from the license file (code, AI model weights,
 assets), what is closed, whether it is still maintained, and which robots
@@ -399,7 +481,7 @@ links, and the links to makers' shared projects, are priority 1.
 | Priority | Item | Effort | Needs first |
 |---|---|---|---|
 | 1 | Part pages, with "buy" links | 4–6 days | nothing to build; affiliate links go live only with the micro-entreprise |
-| 1 | "Order the board" links to the creator's PCBWay or Elecrow shared project | 1–2 days | nothing (no money passes through Robotheca) |
+| 1 | "Order the board" links to the creator's PCBWay or Elecrow shared project | 1–2 days | nothing (no money passes through Robotheca); the simple version moved to the public beta on 2026-10-11 |
 | 1 | Embeddable robot cards | 2 days | nothing |
 | 1 | Video embeds: YouTube and Bilibili | 2 days | nothing |
 | 1 | Variants: a robot's forks as a family tree | 3–4 days | nothing (a first link exists: Microduck Replica, 2026-10-10) |

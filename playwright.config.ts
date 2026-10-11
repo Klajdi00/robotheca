@@ -1,12 +1,26 @@
 import { defineConfig, devices } from "@playwright/test";
+import {
+  E2E_BASE_URL,
+  E2E_DATABASE_URL,
+  E2E_PORT,
+  E2E_WORKER_PORT,
+} from "./tests/e2e/support/test-env";
 
-// Port 3100: 3000 is often taken by other local tools.
-const port = 3100;
+// The browser tests start their own website and worker on their own ports
+// and database (tests/e2e/support/test-env.ts): a running `npm run dev` is
+// never reused, so tests never write to the development database. Prepare
+// the test database with `npm run test:e2e` (scripts/e2e-db.ts).
 const ci = !!process.env.CI;
 // The import tests publish robots: they run alone, after the others.
 const importTests = /import\.spec\.ts/;
 // The website and the worker run with the same settings.
 const testEnv = {
+  DATABASE_URL: E2E_DATABASE_URL,
+  WORKER_PORT: String(E2E_WORKER_PORT),
+  NEXT_PUBLIC_SITE_URL: E2E_BASE_URL,
+  BETTER_AUTH_URL: E2E_BASE_URL,
+  // Locally, a build folder of their own beside `npm run dev`'s.
+  ...(ci ? {} : { NEXT_DIST_DIR: ".next-e2e" }),
   // Pinned exchange rates so prices in tests do not depend on the ECB.
   EXCHANGE_RATES_FIXTURE: "tests/fixtures/ecb-eurofxref-daily.xml",
   // GitHub and the LLM replaced by tests/fixtures (never real calls).
@@ -26,7 +40,7 @@ export default defineConfig({
   retries: ci ? 1 : 0,
   reporter: ci ? [["github"], ["html", { open: "never" }]] : "list",
   use: {
-    baseURL: `http://localhost:${port}`,
+    baseURL: E2E_BASE_URL,
     trace: "on-first-retry",
     // WebGL for the 3D viewer in headless Chromium (software rendering).
     launchOptions: { args: ["--enable-unsafe-swiftshader"] },
@@ -55,17 +69,17 @@ export default defineConfig({
   webServer: [
     {
       // CI runs `npm run build` first and tests the production server.
-      command: ci ? "npm run start" : "npm run dev:web",
-      url: `http://localhost:${port}`,
-      reuseExistingServer: !ci,
+      command: `npx next ${ci ? "start" : "dev"} -p ${E2E_PORT}`,
+      url: E2E_BASE_URL,
+      reuseExistingServer: false,
       env: testEnv,
       timeout: 120_000,
     },
     {
       // The worker reads and publishes imports (docs/SECURITY.md §1.3).
       command: "npm run worker",
-      url: "http://127.0.0.1:3199/health",
-      reuseExistingServer: !ci,
+      url: `http://127.0.0.1:${E2E_WORKER_PORT}/health`,
+      reuseExistingServer: false,
       env: testEnv,
       timeout: 60_000,
     },
