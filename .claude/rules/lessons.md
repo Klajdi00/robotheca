@@ -48,6 +48,10 @@ corrects something.
 - 2026-10-15: two new seed entries broke a database test that counted 39,
   because only the unit tests were run before pushing: after changing seed
   data or anything the database tests read, run `npm run test:db` too.
+- 2026-10-15: batch 1's first dry run read 89 robots with no AI: the
+  server's Anthropic key was not scoped to a workspace (HTTP 400) and the
+  fill-in failed silently. After putting new keys on a server, make one
+  tiny test request with each before running anything that depends on it.
 
 ## Data and licenses
 - GitHub's license badge was wrong for about a dozen projects: always read

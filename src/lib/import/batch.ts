@@ -28,6 +28,7 @@ import { ROBOTHECA_USER } from "./robotheca-user";
 import type { Actor, ImportDeps, JobNotes } from "./service";
 import {
   importCandidates,
+  readCandidatesAgain,
   loadSurvey,
   publishStarted,
   type SurveyEntry,
@@ -229,6 +230,10 @@ export function decideJob(job: DecisionJob): JobDecision {
   const missing = CARD_FIELDS.filter(([k]) => !draft[k]).map(([, w]) => w);
   if (missing.length > 0) {
     reasons.push(`card incomplete: no ${missing.join(", no ")}`);
+    // Say when the AI fill-in did not run (a key, a limit, an error): the
+    // card is then empty for that reason, not because of the repository.
+    if (notes.llmNote)
+      reasons.push(`the AI fill-in did not run: ${notes.llmNote}`);
   } else {
     // The checks the admin's Publish runs on the card (publishStarted).
     const { errors } = applyCard({
@@ -389,6 +394,12 @@ export interface BatchRun {
   /** Publish what passes every check; otherwise a dry run. */
   publish: boolean;
   seed: number;
+  /**
+   * Read again the imports of this batch that ended incomplete (ANALYSED)
+   * or failed, as /admin/survey's "Read again" does: after a fix, such as
+   * a working AI key.
+   */
+  readAgain?: boolean;
   /** Waits until the worker has finished these imports (or gives up). */
   wait: (
     stage: "reading" | "publishing",
@@ -548,6 +559,27 @@ export async function runBatch(
       fresh.slice(i, i + 200).map((c) => c.id),
     );
     if ("queued" in result) queued += result.queued;
+  }
+
+  // 2b. With --read-again, the ones read before that ended incomplete or
+  // failed are read again.
+  let readAgain = 0;
+  if (run.readAgain) {
+    const stale = (await batchCandidates(db, run.id)).flatMap(
+      ({ candidate, job }) =>
+        job && (job.status === "ANALYSED" || job.status === "FAILED")
+          ? [candidate.id]
+          : [],
+    );
+    for (let i = 0; i < stale.length; i += 200) {
+      const result = await readCandidatesAgain(
+        db,
+        ROBOTHECA_ACTOR,
+        stale.slice(i, i + 200),
+      );
+      if ("queued" in result) readAgain += result.queued;
+    }
+    if (readAgain > 0) notes.push(`${readAgain} import(s) read again.`);
   }
 
   // 3. The worker reads them.

@@ -1,4 +1,4 @@
-// Usage: npm run batch:import -- docs/batches/<id>.json [--publish] [--seed N] [--wait-minutes N]
+// Usage: npm run batch:import -- docs/batches/<id>.json [--publish] [--read-again] [--seed N] [--wait-minutes N]
 // Imports a batch of robots as Robotheca (the /import-batch skill): loads
 // the candidates (survey = the batch id), queues the new ones, waits for the
 // worker to read them, then decides each one (src/lib/import/batch.ts).
@@ -21,7 +21,7 @@ import type { GitHubUsage } from "../src/lib/import/batch";
 import type { SurveyEntry } from "../src/lib/import/survey";
 
 const USAGE =
-  "Usage: npm run batch:import -- docs/batches/<id>.json [--publish] [--seed N] [--wait-minutes N]";
+  "Usage: npm run batch:import -- docs/batches/<id>.json [--publish] [--read-again] [--seed N] [--wait-minutes N]";
 
 const POLL_MS = 10_000;
 
@@ -90,11 +90,12 @@ async function main() {
   const args = process.argv.slice(2);
   const file = args[0];
   const publish = args.includes("--publish");
+  const readAgain = args.includes("--read-again");
   const seedArg = numberAfter(args, "--seed");
   const waitArg = numberAfter(args, "--wait-minutes");
   let unknown = false;
   for (let i = 1; i < args.length; i++) {
-    if (args[i] === "--publish") continue;
+    if (args[i] === "--publish" || args[i] === "--read-again") continue;
     if (args[i] === "--seed" || args[i] === "--wait-minutes") i++;
     else unknown = true;
   }
@@ -151,6 +152,7 @@ async function main() {
         id,
         entries,
         publish,
+        readAgain,
         seed,
         wait: (stage, jobIds) =>
           waitForImports(prisma, jobIds, stage, {

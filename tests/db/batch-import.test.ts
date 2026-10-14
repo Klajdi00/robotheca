@@ -287,4 +287,25 @@ describe("a batch import", { timeout: 120_000 }, () => {
       await db.robot.count({ where: { sourceRepo: { startsWith: ORG } } }),
     ).toBe(3);
   });
+
+  it("--read-again reads again the imports that failed or ended incomplete", async () => {
+    const analyses = () =>
+      db.processingJob.count({ where: { kind: "import.analyse" } });
+    const before = await analyses();
+    const report = await runBatch(deps, {
+      id: ID,
+      entries,
+      publish: false,
+      readAgain: true,
+      seed: 7,
+      wait: drain,
+    });
+    expect(report.queued).toBe(0);
+    // At least "gone" (FAILED) went back to the worker; nothing published.
+    expect(await analyses()).toBeGreaterThan(before);
+    expect(report.notes.join(" ")).toMatch(/read again/);
+    expect(
+      await db.robot.count({ where: { sourceRepo: { startsWith: ORG } } }),
+    ).toBe(3);
+  });
 });

@@ -354,6 +354,23 @@ describe("the batch's decision", () => {
     ).toEqual(["card incomplete: no summary"]);
   });
 
+  it("an empty card because the AI fill-in did not run says so (2026-10-15)", () => {
+    const note =
+      "Automatic fill-in did not work this time. Please fill in the card yourself.";
+    expect(
+      review(
+        job({
+          status: "ANALYSED",
+          prefill: { license: card.license },
+          errors: { from: "files", dropped: [], llmNote: note },
+        }),
+      ),
+    ).toEqual([
+      "card incomplete: no name, no summary, no category, no level",
+      `the AI fill-in did not run: ${note}`,
+    ]);
+  });
+
   it("a card the admin's Publish would refuse", () => {
     expect(
       review(
