@@ -204,13 +204,52 @@ ssh-add "$HOME\.ssh\robotheca_hetzner"
 
    No outbound rules (everything outbound allowed).
 
+#### 3b. While no 8 GB server is in stock: the daily check (you, once)
+
+On 2026-10-14 neither CX33 nor CAX21 could be ordered in Falkenstein,
+Nuremberg or Helsinki. The owner waits for one, and reconsiders on
+2026-10-28 if none came back. Until then, the GitHub Actions workflow
+`Hetzner stock` (`.github/workflows/hetzner-stock.yml`) asks Hetzner's API
+once a day (06:23 UTC) through `scripts/hetzner-stock.ts`. When either type
+can be ordered in one of the three places, it opens an issue in this
+repository, and GitHub emails you; it opens one more, once, on 2026-10-28
+if nothing came back. Hetzner calls its stock flag a hint, not a guarantee:
+the order is the real test.
+
+It needs a **read-only** API token, which can look at the project but
+change nothing:
+
+1. In the Cloud Console (<https://console.hetzner.com>), open the
+   **Robotheca** project, then **Security → API tokens → Generate API
+   token**.
+2. Description: `stock check (read-only)`. Permissions: **Read**. Generate.
+3. Copy the token now: Hetzner shows it only once. Don't paste it in a chat,
+   an issue or a file.
+4. Store it as the repository secret `HCLOUD_TOKEN`. In your terminal (or
+   in Claude Code, typed with `!` in front), run the command below; it asks
+   for the value without showing it:
+
+   ```sh
+   gh secret set HCLOUD_TOKEN --repo Klajdi00/robotheca
+   ```
+
+5. Try it once without waiting for the morning:
+   `gh workflow run "Hetzner stock" --repo Klajdi00/robotheca`, then
+   `gh run list --workflow "Hetzner stock" --repo Klajdi00/robotheca`. The
+   run's summary gives the day's answer.
+
+When the server exists: `gh workflow disable "Hetzner stock" --repo
+Klajdi00/robotheca`, then delete the token in **Security → API tokens**
+and the secret (`gh secret delete HCLOUD_TOKEN --repo Klajdi00/robotheca`).
+Locally, `HCLOUD_TOKEN=… npm run hetzner:stock` gives the same answer.
+
 #### 4. Create the server (you)
 
 **Create server** in the project:
 
 | Setting | Choice |
 |---|---|
-| Location | Nuremberg or Falkenstein (Germany) |
+| Location | Nuremberg or Falkenstein (Germany); Helsinki (Finland) if neither has stock (then the privacy page's hosting line names Finland before the move) |
 | Image | Ubuntu 26.04 |
 | Type | Shared vCPU, x86, cost-optimized: **CX33** |
 | Networking | Public IPv4 and IPv6 |

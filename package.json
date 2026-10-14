@@ -32,6 +32,7 @@
     "preview:opt-out": "tsx scripts/preview-opt-out.ts",
     "data:check": "tsx scripts/data-check.ts",
     "release:db": "tsx scripts/release-db.ts",
+    "hetzner:stock": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/hetzner-stock.ts",
     "survey:load": "tsx scripts/survey-load.ts",
     "robots:describe": "tsx scripts/describe.ts",
     "robots:retranslate": "tsx scripts/retranslate.ts",
