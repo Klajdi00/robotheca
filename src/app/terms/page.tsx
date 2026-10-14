@@ -23,13 +23,15 @@ const mail = (
 
 // Terms of use (EU Digital Services Act, Art. 14: the rules, and how
 // moderation works, including automated tools and human review). Written
-// to match the code: owners publish after the automatic checks, everyone
-// else's suggestions are reviewed by an admin; no automated tool removes
-// anything. No legal review before the beta (the owner's decision,
-// 2026-10-14); it is reconsidered before any revenue.
+// to match the code: owners publish after the automatic checks; Robotheca's
+// own imports are published when every check passes, with the unsure ones
+// and a sample of each batch reviewed by an admin (the owner's wording,
+// approved 2026-10-15); visitors' suggestions are reviewed by an admin; no
+// automated tool removes anything. No legal review before the beta (the
+// owner's decision, 2026-10-14); it is reconsidered before any revenue.
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of use" updated="11 October 2026">
+    <LegalPage title="Terms of use" updated="15 October 2026">
       <p>
         These terms apply when you use robotheca.org. By using the site or
         creating an account, you accept them. They are written to be read:
@@ -112,9 +114,14 @@ export default function TermsPage() {
         </li>
         <li>
           <strong className={strong}>Publishing.</strong> The creator of a
-          repository, as shown by GitHub, can publish it once the checks pass. A
-          robot suggested by anyone else is reviewed by a person, an
-          administrator, before it is published.
+          repository, as shown by GitHub, can publish it once the checks pass.
+          Robotheca also adds open robots and software it finds on public
+          platforms: these are published automatically when every check passes
+          (licenses read from the repository&apos;s files, a real robot with
+          build files, no flagged programs), and an administrator reviews any
+          that a check is unsure about, plus a random sample of every batch. A
+          robot suggested by a visitor is reviewed by a person, an
+          administrator, before it is published. A person reads every report.
         </li>
         <li>
           <strong className={strong}>Reports.</strong> Anyone can tell us about
