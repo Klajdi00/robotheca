@@ -31,6 +31,9 @@ corrects something.
   up.
 - 2026-10-14: the dev server was assumed to be running and was not: check
   (`netstat`, ports 3100/3199) before restarting it.
+- 2026-10-14: Windows Python cannot open Git Bash paths (`/c/Users/…`): pass
+  `cygpath -w` paths to it, and check a background loop's first output
+  before waiting on it.
 
 ## Data and licenses
 - GitHub's license badge was wrong for about a dozen projects: always read
