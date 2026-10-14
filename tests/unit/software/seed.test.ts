@@ -8,7 +8,7 @@ import {
   type SoftwareSeedEntry,
 } from "@/lib/software/seed";
 
-// Phase 10, step 1: seed/software.json holds the 39 entries of
+// Phase 10, step 1: seed/software.json holds the 41 entries of
 // docs/software/first-import.md, checked offline.
 
 const root = path.resolve(import.meta.dirname, "../../..");
@@ -23,8 +23,8 @@ describe("seed/software.json", () => {
     expect(seed.ok ? [] : seed.errors.map((e) => e.message)).toEqual([]);
   });
 
-  it("holds the 39 entries of the first-import list, in its order", () => {
-    expect(entries).toHaveLength(39);
+  it("holds the 41 entries of the first-import list, in its order", () => {
+    expect(entries).toHaveLength(41);
     expect(entries.slice(0, 5).map((e) => e.slug)).toEqual([
       "arduino-ide",
       "ros-2",
@@ -32,7 +32,24 @@ describe("seed/software.json", () => {
       "platformio",
       "mujoco",
     ]);
-    expect(entries.at(-1)?.slug).toBe("ros-1");
+    expect(entries.slice(-3).map((e) => e.slug)).toEqual([
+      "ros-1",
+      "moveit-ros-1",
+      "gazebo-classic",
+    ]);
+  });
+
+  it("MoveIt for ROS 1 and Gazebo Classic are end of life, with their successors (the owner, 2026-10-15)", () => {
+    expect(bySlug("moveit-ros-1")).toMatchObject({
+      movedTo: "moveit-2",
+      discontinued: { date: "2025-05-31" },
+    });
+    expect(bySlug("gazebo-classic")).toMatchObject({
+      movedTo: "gazebo",
+      discontinued: { date: "2025-02-03" },
+    });
+    expect(bySlug("moveit-ros-1")?.note).toMatch(/use MoveIt 2/);
+    expect(bySlug("gazebo-classic")?.note).toMatch(/use the new Gazebo/);
   });
 
   it("ROS 1 is discontinued, with ROS 2 as successor and the owner's note", () => {

@@ -136,8 +136,12 @@ everything:
 | DNS | at OVHcloud, where the domain is |
 
 Done on 2026-10-09: the Hetzner account (two-factor on), the project, the
-SSH key and the firewall (steps 1–3 below; the firewall still needs ICMP
-and UDP 443). Moving robotheca.org to the server then means replacing the
+SSH key and the firewall (steps 1–3 below). Done on 2026-10-15 by the
+owner: the server **robotheca-1**, a CAX21 (Arm64, 4 vCPU, 8 GB, 80 GB) in
+Falkenstein, Ubuntu 26.04, firewall `robotheca-web`, key `klajdi-pc`,
+cloud-init applied, **no Hetzner backups** (the nightly encrypted dump to
+Scaleway is the backup). IPv4 5.75.255.4, IPv6 2a01:4f8:c012:2a65::1 (its
+/64's `::1`). CX33 was out of stock everywhere in Germany and Finland. Moving robotheca.org to the server then means replacing the
 GitHub Pages records above with the server's addresses; the CAA record
 stays.
 
@@ -203,45 +207,6 @@ ssh-add "$HOME\.ssh\robotheca_hetzner"
    | UDP | 443 | HTTP/3 |
 
    No outbound rules (everything outbound allowed).
-
-#### 3b. While no 8 GB server is in stock: the daily check (you, once)
-
-On 2026-10-14 neither CX33 nor CAX21 could be ordered in Falkenstein,
-Nuremberg or Helsinki. The owner waits for one, and reconsiders on
-2026-10-28 if none came back. Until then, the GitHub Actions workflow
-`Hetzner stock` (`.github/workflows/hetzner-stock.yml`) asks Hetzner's API
-once a day (06:23 UTC) through `scripts/hetzner-stock.ts`. When either type
-can be ordered in one of the three places, it opens an issue in this
-repository, and GitHub emails you; it opens one more, once, on 2026-10-28
-if nothing came back. Hetzner calls its stock flag a hint, not a guarantee:
-the order is the real test.
-
-It needs a **read-only** API token, which can look at the project but
-change nothing:
-
-1. In the Cloud Console (<https://console.hetzner.com>), open the
-   **Robotheca** project, then **Security → API tokens → Generate API
-   token**.
-2. Description: `stock check (read-only)`. Permissions: **Read**. Generate.
-3. Copy the token now: Hetzner shows it only once. Don't paste it in a chat,
-   an issue or a file.
-4. Store it as the repository secret `HCLOUD_TOKEN`. In your terminal (or
-   in Claude Code, typed with `!` in front), run the command below; it asks
-   for the value without showing it:
-
-   ```sh
-   gh secret set HCLOUD_TOKEN --repo Klajdi00/robotheca
-   ```
-
-5. Try it once without waiting for the morning:
-   `gh workflow run "Hetzner stock" --repo Klajdi00/robotheca`, then
-   `gh run list --workflow "Hetzner stock" --repo Klajdi00/robotheca`. The
-   run's summary gives the day's answer.
-
-When the server exists: `gh workflow disable "Hetzner stock" --repo
-Klajdi00/robotheca`, then delete the token in **Security → API tokens**
-and the secret (`gh secret delete HCLOUD_TOKEN --repo Klajdi00/robotheca`).
-Locally, `HCLOUD_TOKEN=… npm run hetzner:stock` gives the same answer.
 
 #### 4. Create the server (you)
 

@@ -379,12 +379,10 @@ any revenue (docs/OPEN_QUESTIONS.md).
    the owner checks Brevo's free-plan limits for sign-in emails.
 9. **The Hetzner server** (1–2 days, deploy/README.md steps 4–8; the
    image, `compose.yaml` services and `.env` list ready and rehearsed
-   locally on 2026-10-14, waiting for the server). On 2026-10-14 neither
-   CX33 nor CAX21 could be ordered in Falkenstein, Nuremberg or Helsinki:
-   the owner waits for one, and reconsiders on 2026-10-28 if none came
-   back; a daily GitHub Actions check opens an issue when one can be
-   ordered (deploy/README.md, step 3b). Meanwhile Phase 10 starts (the
-   owner's decision, 2026-10-14). The
+   locally on 2026-10-14). The owner created robotheca-1 on 2026-10-15: a
+   CAX21 (Arm64, 8 GB) in Falkenstein, without Hetzner backups (the
+   nightly dump to Scaleway is the backup); CX33 had been out of stock.
+   Phase 10 started meanwhile (2026-10-14). The
    owner creates the server (CX33, or CAX21 if still out of stock), adds
    ICMP and UDP 443 to the firewall; cloud-init, then `compose.yaml` (app,
    worker, PostgreSQL, Caddy), secrets in one file on the server only;

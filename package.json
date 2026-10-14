@@ -32,7 +32,6 @@
     "preview:opt-out": "tsx scripts/preview-opt-out.ts",
     "data:check": "tsx scripts/data-check.ts",
     "release:db": "tsx scripts/release-db.ts",
-    "hetzner:stock": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/hetzner-stock.ts",
     "survey:load": "tsx scripts/survey-load.ts",
     "software:seed": "tsx scripts/software-seed.ts",
     "licenses:check": "tsx scripts/check-licenses.ts",
@@ -42,6 +41,7 @@
     "robots:order-links": "tsx scripts/order-links.ts",
     "robots:ai": "tsx scripts/ai-report.ts",
     "robots:photos": "tsx scripts/photo-report.ts",
+    "robots:photo-fix": "tsx scripts/photo-fix.ts",
     "robots:score": "tsx scripts/score.ts",
     "guide:permission": "tsx scripts/guide-permission.ts",
     "guide:opt-out": "tsx scripts/guide-opt-out.ts"

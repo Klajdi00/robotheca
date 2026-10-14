@@ -155,10 +155,11 @@ function photoPath(robot: {
   const path = (robot.files as RobotYaml["files"] | null)?.images?.[0];
   // Never an SVG, even if one got into the database (docs/SECURITY.md §1.4).
   if (!path || !isPhotoPath(path)) return null;
-  // (2026-10-14) A photo Robotheca picked by itself (a suggestion's) is not
-  // shown when its name says it is a drawing, a logo or a diagram: no photo
-  // is better than a diagram. A creator's or a seed's choice always stands.
-  if (robot.addedVia === "SUGGESTION" && notAPhoto(path)) return null;
+  // The stored photo is shown whoever chose it. Suggestions' photos are
+  // picked by rankPhotos, which leaves out what notAPhoto names; the ones
+  // stored before were re-chosen and checked by eye on 2026-10-15
+  // (docs/photos/photo-fix-2026-10-15.json), so a photo chosen by hand from
+  // a folder with a misleading name is shown too.
   return path;
 }
 

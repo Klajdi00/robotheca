@@ -34,6 +34,13 @@ corrects something.
 - 2026-10-14: Windows Python cannot open Git Bash paths (`/c/Users/…`): pass
   `cygpath -w` paths to it, and check a background loop's first output
   before waiting on it.
+- 2026-10-15: Git Bash's `ssh` cannot reach the Windows SSH agent: run `ssh`
+  and `scp` from PowerShell. A `cat >` with no input waits forever: write
+  files with the Write tool. Scratch `.mts` files ignore `NODE_PATH`: use
+  `.ts` with a `main()` function.
+- 2026-10-15: the photo fix would have overwritten four photos chosen by
+  hand earlier (combat-robot, el-a3, esp-drone, roboto-origin): check the
+  photo report's "chosen by hand?" flags before rewriting stored data.
 
 ## Data and licenses
 - GitHub's license badge was wrong for about a dozen projects: always read

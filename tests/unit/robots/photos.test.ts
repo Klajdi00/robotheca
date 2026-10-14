@@ -106,14 +106,13 @@ describe("a photo Robotheca picked by itself", () => {
     path: string,
   ) => ({ ...robot("YES", false, [path]), addedVia });
 
-  it("is not shown when its name says it is a diagram", () => {
-    const r = withPhoto("SUGGESTION", "docs/images/sesame-topdown.png");
-    expect(photoOf(r)).toBeNull();
-    // No photo at all, not "Photo on GitHub".
-    expect(photoWithheld({ ...r, commercialUse: "NO" })).toBe(false);
-    expect(
-      photoOf(withPhoto("SUGGESTION", "docs/build-guide/assets/done.png")),
-    ).not.toBeNull();
+  it("is shown as stored, even from a folder named like a diagram (chosen by hand, 2026-10-15)", () => {
+    // wheel-legged: a photo of the assembled robot in a "wiring diagram" folder.
+    const r = withPhoto("SUGGESTION", "打印件版/硬件接线图/实物图.jpg");
+    expect(photoOf(r)?.src).toMatch(
+      /%E5%AE%9E%E7%89%A9%E5%9B%BE\.jpg$|实物图\.jpg$/,
+    );
+    expect(photoWithheld({ ...r, commercialUse: "NO" })).toBe(true);
   });
 
   it("never overrides a creator's or a seed's choice", () => {

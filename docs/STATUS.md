@@ -40,9 +40,10 @@ a beta step is done.
   docs/PLAN.md). Done on 2026-10-14: steps 1–3, 3b, 5, 6 and 7, step 4's
   documents, and step 8's release copy and checks, without a legal review
   (the owner's decision; reconsidered before any revenue).
-- Left: the owner's Hetzner data processing agreement, the server (no 8 GB
-  server in stock on 2026-10-14: a daily check, deploy/README.md step 3b,
-  reconsidered on 2026-10-28) and the move (step 10). The beta opens with
+- The server robotheca-1 (CAX21, Falkenstein) was created by the owner on
+  2026-10-15; step 9 (the app, the worker and the database on it) is in
+  progress. Left: the owner's Hetzner data processing agreement, the
+  production secrets, and the move (step 10). The beta opens with
   the robots already published; import batches continue after it
   (the owner, 2026-10-14).
 - The Claude Console's spending limit has been set since 2026-10-11; the

@@ -9,14 +9,15 @@ otherwise. Robot links come from the development database (196 published
 robots on 2026-10-14). Method and limits: "How this list was made" at the
 end.
 
-**39 entries.** 31 are used by at least one robot on Robotheca, 3 have only
+**41 entries.** 33 are used by at least one robot on Robotheca, 3 have only
 candidate robots, 5 are beginner essentials no robot uses yet. 33 come
 from the survey's tables, all licensed and active or maintained (so all are
 in the plan's first 161). 6 are **not in the survey**, added by the owner
 on 2026-10-14: Arduino IDE, Arduino core for ESP32, PlatformIO, ESP-IDF and
 MicroPython, what most small robots here are built with (in the new ninth
 category, "Microcontrollers and firmware tools"), and ROS 1 (end of life),
-so the 14 robots that run it link somewhere.
+so the 14 robots that run it link somewhere. On 2026-10-15 the owner
+added MoveIt for ROS 1 and Gazebo Classic the same way (entries 40 and 41).
 
 Order: first the software that robots on Robotheca run on, by how many
 robots use it and how much a first-time builder needs it; then the beginner
@@ -70,6 +71,8 @@ candidates an editor must confirm (see the details).
 | 37 | MAVSDK | [mavlink/MAVSDK](https://github.com/mavlink/MAVSDK) | BSD-3-Clause | active | Drones and boats | 0 | — |
 | 38 | F1TENTH system | [f1tenth/f1tenth_system](https://github.com/f1tenth/f1tenth_system) | MIT | active (jazzy-devel branch) | Cars | 0 | — |
 | 39 | ROS 1 (end of life) | [ros/ros_comm](https://github.com/ros/ros_comm) | per package (not read yet) | end of life 2025-05-31 (added 2026-10-14) | Middleware | 14 | Discontinued, successor ROS 2 |
+| 40 | MoveIt for ROS 1 (end of life) | [moveit/moveit](https://github.com/moveit/moveit) | BSD-3-Clause (read 2026-10-15) | ROS 1 only (added 2026-10-15) | Robot arms and industry | 3 | Discontinued with ROS 1, successor MoveIt 2 |
+| 41 | Gazebo Classic (end of life) | [gazebosim/gazebo-classic](https://github.com/gazebosim/gazebo-classic) | Apache-2.0 (read 2026-10-15) | end of life, archived (added 2026-10-15) | Simulators | 0 +11 cand. | Discontinued, successor Gazebo |
 
 ## The owner's answers (2026-10-14)
 
@@ -753,15 +756,38 @@ How each robot link was found:
   (entry 2).
 - **Labels:** Discontinued, successor ROS 2 (entry 2).
 
+### 40. MoveIt for ROS 1 (end of life)
+- **Repository:** https://github.com/moveit/moveit
+- **License:** BSD-3-Clause (LICENSE.txt read on 2026-10-15 at commit
+  fdb79ac).
+- **Status:** runs on ROS 1 only; ROS 1's last release, Noetic, reached its
+  end of life on 2025-05-31. The repository is not archived and still
+  receives occasional changes (the last on 2026-07-20).
+- **Category:** Robot arms and industry; type: framework.
+- **Robots: 3:** humblearm, panther-robot-arm, yao (ROS 1 arms).
+- **Note shown on the entry:** "MoveIt for ROS 1 has reached its end of life
+  with ROS 1. For a new project, use MoveIt 2. The robots below were made
+  with it and still build with it."
+- **Labels:** Discontinued with ROS 1, successor MoveIt 2 (entry 11).
+
+### 41. Gazebo Classic (end of life)
+- **Repository:** https://github.com/gazebosim/gazebo-classic (archived).
+- **License:** Apache-2.0 (COPYING read on 2026-10-15 at commit b22c6e1);
+  bundled libraries keep their own licenses (folder notes).
+- **Status:** end of life, announced on 2025-02-03
+  ([announcement](https://discourse.openrobotics.org/t/gazebo-classic-11-has-reached-end-of-life-x-post-gazebo-sim-community/41852));
+  the repository's README had given January 2025.
+- **Category:** Simulators; type: simulator.
+- **Robots:** the 11 Gazebo candidates of entry 12 are mostly Classic-era
+  (hexapod-ros's notes say Gazebo 11); an editor confirms each.
+- **Note shown on the entry:** "Gazebo Classic has reached its end of life.
+  For a new project, use the new Gazebo. The robots below were made with
+  Gazebo Classic and still run in it."
+- **Labels:** Discontinued, successor Gazebo (entry 12).
+
 ## Considered but not first
 
 Robot software the robots here use, but not for the first import:
-- **MoveIt (ROS 1)**: humblearm, panther-robot-arm, yao; not in the survey.
-  An "(end of life)" entry like ROS 1's was asked on 2026-10-14, not
-  answered yet.
-- **Gazebo Classic**: the line behind most Gazebo files here (entry 12);
-  not in the survey; end of life January 2025 per the survey, not checked
-  on a page. Same open question as MoveIt (ROS 1).
 - **Cartographer**: stale (last commit 2024-01-05); t-robot and uni-wr2 use
   it. Second wave with "Stale".
 - **EGO-Planner**: GPL-3.0, stale (2025-03-08); fast-drone-250,

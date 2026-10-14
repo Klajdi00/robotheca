@@ -1,0 +1,251 @@
+{
+  "decided": "2026-10-15",
+  "rule": "A real photo of the assembled robot, otherwise a clean render of the whole robot, otherwise none: never a logo, a diagram, a circuit board alone, a screenshot or a single part (the owner, 2026-10-14). Robots added by their creators or the seed, and photos chosen by hand before (combat-robot, el-a3, esp-drone, roboto-origin), keep theirs.",
+  "changes": [
+    {
+      "slug": "6-dof-robotic-arm",
+      "photo": null,
+      "why": "only a sky texture for the simulator"
+    },
+    {
+      "slug": "aharobot",
+      "photo": null,
+      "why": "only the logo"
+    },
+    {
+      "slug": "airplane",
+      "photo": null,
+      "why": "a single part (a propeller guard)"
+    },
+    {
+      "slug": "alexbot",
+      "photo": "Alexbot.jpeg",
+      "why": "the owner's pick: a clean render of the whole robot"
+    },
+    {
+      "slug": "arduinobot",
+      "photo": null,
+      "why": "the owner's pick, media/BB3A0026.jpg, is 11.5 MB, above the 5 MB limit for photos"
+    },
+    {
+      "slug": "balancecar-2",
+      "photo": null,
+      "why": "circuit boards, a screenshot and charts"
+    },
+    {
+      "slug": "creative-mini-car-modification",
+      "photo": null,
+      "why": "the kit in its box, not the assembled robot"
+    },
+    {
+      "slug": "cube-solver",
+      "photo": "picture/Cube Solver.jpg",
+      "why": "automatic pick, checked by eye: the robot assembled"
+    },
+    {
+      "slug": "dengfoc-inverted-pendulum",
+      "photo": "pic/IP_cal.jpg",
+      "why": "automatic pick, checked by eye: the robot assembled"
+    },
+    {
+      "slug": "desktop-robot-arm",
+      "photo": "docs/assets/images/final-prototype.jpeg",
+      "why": "automatic pick, checked by eye: the robot assembled"
+    },
+    {
+      "slug": "dolphin-robot-arm",
+      "photo": "3D渲染图&实物图/桌面机械臂展示实物图.jpg",
+      "why": "automatic pick, checked by eye: the robot assembled"
+    },
+    {
+      "slug": "electronbot-2",
+      "photo": "5.Docs/Images/robot1.jpg",
+      "why": "automatic pick, checked by eye: the robot assembled"
+    },
+    {
+      "slug": "electronbot-voice",
+      "photo": null,
+      "why": "a circuit board and a speaker alone"
+    },
+    {
+      "slug": "esp-drone-2",
+      "photo": "ESP_Drone/docs/_static/espdrone_s2_v1_2_up.jpg",
+      "why": "automatic pick, checked by eye: the robot assembled"
+    },
+    {
+      "slug": "fast-drone-250",
+      "photo": null,
+      "why": "diagrams, screenshots and a library's dataset images"
+    },
+    {
+      "slug": "headneckcontrol",
+      "photo": null,
+      "why": "a screenshot of a shop page (rubber rings)"
+    },
+    {
+      "slug": "hexapod-robot",
+      "photo": null,
+      "why": "two analysis charts"
+    },
+    {
+      "slug": "hoverboard",
+      "photo": null,
+      "why": "spec sheets of one servo"
+    },
+    {
+      "slug": "humblearm",
+      "photo": "Images/实物图.jpg",
+      "why": "automatic pick, checked by eye: the robot assembled"
+    },
+    {
+      "slug": "hypercar",
+      "photo": null,
+      "why": "the board's silkscreen and dimensions"
+    },
+    {
+      "slug": "jetbot",
+      "photo": "docs/images/waveshare_jetbot_green.jpg",
+      "why": "automatic pick, checked by eye: the robot assembled"
+    },
+    {
+      "slug": "langpie",
+      "photo": null,
+      "why": "a circuit board alone"
+    },
+    {
+      "slug": "mcdgf-self-balancing-car",
+      "photo": null,
+      "why": "a render with a parts table beside it"
+    },
+    {
+      "slug": "microduck",
+      "photo": "images/microduck-physical-build.jpg",
+      "why": "automatic pick, checked by eye: the robot assembled"
+    },
+    {
+      "slug": "mockway-robot",
+      "photo": null,
+      "why": "a video cover with large text over a screen"
+    },
+    {
+      "slug": "moco-minitaur-lts",
+      "photo": null,
+      "why": "a render of the frame without its legs"
+    },
+    {
+      "slug": "nanoloong-bipedal",
+      "photo": "Home_Image/3.jpg",
+      "why": "automatic pick, checked by eye: the robot assembled"
+    },
+    {
+      "slug": "oldx-fc-open-source-multicopter-flight-controller",
+      "photo": "support_file/img_file/oldx.jpg",
+      "why": "automatic pick, checked by eye: the robot assembled"
+    },
+    {
+      "slug": "omninxt",
+      "photo": null,
+      "why": "a system diagram"
+    },
+    {
+      "slug": "openbot",
+      "photo": "docs/images/openbot_tank.jpg",
+      "why": "automatic pick, checked by eye: the robot assembled"
+    },
+    {
+      "slug": "openkidcar-ganbei-no-1",
+      "photo": "media/宣传物料/干杯一号效果图-hero-后.png",
+      "why": "automatic pick, checked by eye: the robot assembled"
+    },
+    {
+      "slug": "openmover",
+      "photo": "相关图片/1.0原型机/前视图.jpg",
+      "why": "automatic pick, checked by eye: the robot assembled"
+    },
+    {
+      "slug": "otto-diy-humanoid-robot",
+      "photo": "static/img/ottoRobot2.webp",
+      "why": "automatic pick, checked by eye: the robot assembled"
+    },
+    {
+      "slug": "otto-esp32",
+      "photo": null,
+      "why": "eye animations, a screenshot, library samples"
+    },
+    {
+      "slug": "papaya-pathfinder",
+      "photo": null,
+      "why": "a CAD render with the wheels apart"
+    },
+    {
+      "slug": "rc-wheelleg",
+      "photo": "06_assets/images/early_sim2real_preview.jpg",
+      "why": "automatic pick, checked by eye: the robot assembled"
+    },
+    {
+      "slug": "rush-mog",
+      "photo": "images/AGO.png",
+      "why": "automatic pick, checked by eye: the robot assembled"
+    },
+    {
+      "slug": "sesame-robot",
+      "photo": "docs/build-guide/assets/sesame-done.png",
+      "why": "automatic pick, checked by eye: the robot assembled"
+    },
+    {
+      "slug": "smart-dexterous-hand-gesture-recognition-music-control-system",
+      "photo": null,
+      "why": "an illustration, a wiring drawing, a background, a logo"
+    },
+    {
+      "slug": "spot-micro-quadruped-robot",
+      "photo": null,
+      "why": "a render with joint arrows (a diagram)"
+    },
+    {
+      "slug": "stm32-quadruped-robot",
+      "photo": null,
+      "why": "a schematic and a circuit board"
+    },
+    {
+      "slug": "tiny-drone",
+      "photo": "assets/TinyDrone/tiny-drone-photo-1.jpg",
+      "why": "automatic pick, checked by eye: the robot assembled"
+    },
+    {
+      "slug": "underwater-vehicle",
+      "photo": "docs/pictures/ROV3.jpg",
+      "why": "automatic pick, checked by eye: the robot assembled"
+    },
+    {
+      "slug": "uni-wr2",
+      "photo": null,
+      "why": "a screenshot of formulas"
+    },
+    {
+      "slug": "uniquad",
+      "photo": "img/Uni127C_front.jpg",
+      "why": "automatic pick, checked by eye: the robot assembled"
+    },
+    {
+      "slug": "wheel-legged",
+      "photo": "打印件版/硬件接线图/实物图.jpg",
+      "why": "the owner's pick: a photo of the assembled printed version"
+    },
+    {
+      "slug": "woodpecker-writing-machine",
+      "photo": null,
+      "why": "a drawing the machine made, not the machine"
+    },
+    {
+      "slug": "wuhu-takeoff-quadcopter",
+      "photo": null,
+      "why": "a circuit board alone"
+    },
+    {
+      "slug": "zgps-01",
+      "photo": "images/IMG_20250521_183855_compressed.jpg",
+      "why": "automatic pick, checked by eye: the robot assembled"
+    }
+  ]
+}

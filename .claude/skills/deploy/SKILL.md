@@ -51,7 +51,10 @@ If a migration fails: stop, report, and ask before restoring the backup.
 ## pages: the static pages (until the move)
 The public repository Klajdi00/robotheca-site (a clone in the scratchpad):
 copy the changed files of `site/`, never `CNAME`; commit with
-`111288974+Klajdi00@users.noreply.github.com`; push; check the live page.
+`111288974+Klajdi00@users.noreply.github.com`; push with
+`git -C <path to robotheca-site> push` (a command that names the folder, so
+the owner's "ask before pushing robotheca-site" rule sees it); check the
+live page.
 
 ## After
 - Home, Explore, a robot page, a robot's 3D, `/.well-known/security.txt`,

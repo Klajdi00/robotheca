@@ -592,5 +592,51 @@
     },
     "movedTo": "ros-2",
     "note": "ROS 1 has reached its end of life. For a new project, use ROS 2. The robots below were made with ROS 1 and still build with it."
+  },
+  {
+    "slug": "moveit-ros-1",
+    "name": "MoveIt (ROS 1)",
+    "sourceUrl": "https://github.com/moveit/moveit",
+    "platform": "GITHUB",
+    "category": "ARMS_INDUSTRY",
+    "type": "FRAMEWORK",
+    "aliases": [],
+    "survey": {
+      "license": "BSD-3-Clause",
+      "licenseFrom": "LICENSE.txt read on 2026-10-15 at commit fdb79ac",
+      "status": "runs on ROS 1 only; last commit 2026-07-20",
+      "statusFrom": "GitHub repository, read 2026-10-15"
+    },
+    "discontinued": {
+      "note": "MoveIt for ROS 1 runs only on ROS 1, whose last release (Noetic) reached its end of life on 2025-05-31. Its repository still receives occasional changes (the last on 2026-07-20).",
+      "source": "https://discourse.openrobotics.org/t/ros-noetic-end-of-life-may-31-2025/43160",
+      "date": "2025-05-31",
+      "readAt": "2026-10-15"
+    },
+    "movedTo": "moveit-2",
+    "note": "MoveIt for ROS 1 has reached its end of life with ROS 1. For a new project, use MoveIt 2. The robots below were made with it and still build with it."
+  },
+  {
+    "slug": "gazebo-classic",
+    "name": "Gazebo Classic",
+    "sourceUrl": "https://github.com/gazebosim/gazebo-classic",
+    "platform": "GITHUB",
+    "category": "SIMULATORS",
+    "type": "SIMULATOR",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (COPYING; folder licenses for bundled libraries)",
+      "licenseFrom": "COPYING read on 2026-10-15 at commit b22c6e1",
+      "status": "end of life; repository archived",
+      "statusFrom": "Gazebo's end-of-life announcement and the GitHub repository, read 2026-10-15"
+    },
+    "discontinued": {
+      "note": "Gazebo Classic reached its end of life: no more updates, bug fixes or security fixes. Its repository is archived.",
+      "source": "https://discourse.openrobotics.org/t/gazebo-classic-11-has-reached-end-of-life-x-post-gazebo-sim-community/41852",
+      "date": "2025-02-03",
+      "readAt": "2026-10-15"
+    },
+    "movedTo": "gazebo",
+    "note": "Gazebo Classic has reached its end of life. For a new project, use the new Gazebo. The robots below were made with Gazebo Classic and still run in it."
   }
 ]
