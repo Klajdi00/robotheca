@@ -1,0 +1,11 @@
+{
+  "owner": {
+    "login": "batch-org",
+    "id": 3001,
+    "type": "Organization"
+  },
+  "defaultBranch": "main",
+  "sha": "4444444444444444444444444444444444444444",
+  "description": "Fixture: the README names another license than the file",
+  "licenseSpdx": null
+}

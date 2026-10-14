@@ -42,21 +42,25 @@ For each repository:
   (`finished` | `wip` | `unclear`), `summary`, `notes` (why it is in, doubts).
   Without `platform: "github"` an entry is silently left out.
 
-## 2. Load and import
-1. `npm run survey:load -- docs/batches/<id>.json`: the candidates (status NEW).
-2. Queue them: /admin/survey "Import selected" (at most 200 per submit), as
-   Robotheca. Each becomes an ImportJob; the worker reads the repository in
-   the sandbox, reads the licenses from the files, builds the card from
-   robot.yaml or the README (AI, numbers checked against the README), and
-   ranks the photos.
-3. Results: card complete and no blocker = SUBMITTED ("Waiting for you");
-   incomplete card or unclear license = ANALYSED ("Needs attention"); errors =
-   FAILED (`not_found`, `tree_too_large`, `rate_limited`, `worker_timeout`…).
-4. Publish what passes **every** check (below); everything else stays for
-   the owner's review list. Today a person clicks Publish on /admin/survey;
-   automatic publishing for Robotheca's own imports is part of the Part 3
-   plan and is used only once built and approved.
-5. After publishing, the worker describes each robot (notes, translations of
+## 2. Load, import and publish: `npm run batch:import`
+1. Dry run first: `npm run batch:import -- docs/batches/<id>.json`. It
+   checks the worker answers, loads the candidates (survey = the batch id; a
+   project another survey holds stays there), queues the new ones as
+   Robotheca, waits for the worker (`--wait-minutes`, default 120), decides
+   each import (§3, `src/lib/import/batch.ts`) and writes
+   `docs/batches/<id>-report.md`. Nothing is published.
+2. Then the same with `--publish`: what passes every check is published as
+   Robotheca, through the admin's Publish path; the rest waits on
+   /admin/survey ("Waiting for you") with its reasons in the report (and in
+   the import's notes, `batchReview`); boards and modules get the label
+   `module`. Failures keep the worker's code (`not_found`,
+   `tree_too_large`, `rate_limited`, `worker_timeout`…).
+3. On the server: `docker compose exec worker npm run batch:import -- …`
+   (the worker's health check answers there), then copy the report out
+   (`docker compose cp worker:/app/docs/batches/<id>-report.md …`). Running
+   it again is safe: only new candidates are queued, every import is decided
+   again; `--seed N` repeats the owner's sample.
+4. After publishing, the worker describes each robot (notes, translations of
    zh/ja/ko guides when licensed) and scores it; STEP previews come later.
 
 ## 3. The checks a robot must pass to be published

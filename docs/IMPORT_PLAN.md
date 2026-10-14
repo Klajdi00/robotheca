@@ -1,7 +1,8 @@
 # 1,000 entries: the plan (a proposal, 2026-10-14)
 
-**Status: proposed, waiting for the owner's approval. Nothing here has
-started.** The owner's goal (2026-10-14): about 1,000 entries, robots and
+**Status: approved by the owner on 2026-10-15 (the plan and batch 1;
+items 1–4 of §3 built the same day). Batch 1 runs on the server after
+the deployment (§4b).** The owner's goal (2026-10-14): about 1,000 entries, robots and
 software, quality first: "if it's here, you can rebuild it". The beta is
 not blocked: it opens with the robots already published, and batches
 continue after it.
@@ -73,15 +74,30 @@ it.
    published, review, rejected and why, cost, and a random 10% sample
    (seeded, at least 5) for the owner. Automatic publishing goes live only
    after the terms page says so (§5).
+   **Built 2026-10-15**: `npm run batch:import -- docs/batches/<id>.json
+   [--publish] [--seed N]` (`src/lib/import/batch.ts`); without `--publish`
+   a dry run whose report lists what would be published. Besides the skill's
+   checks it sends to review a README that names another license than the
+   files, programs to install (`.exe`, `.apk`…) and a work in progress.
 2. **Robots, not modules**: a check that sends boards and modules (no
    mechanical parts, a PCB alone) to "Parts and modules" (kept as drafts
    with the label `module`, like the five set aside on 2026-10-11); a public
    "Parts and modules" section later.
+   **Built 2026-10-15** (`src/lib/import/module-check.ts`): from the file
+   names and the README's title, never downloaded; a board or module goes to
+   review with the label `module`, never published by the batch; when
+   unsure (only electronics but a robot's name, a board word beside printed
+   parts, an "archive"), review without the label. The public section is
+   still to come.
 3. **Featured rows**: Featured keeps its rule (a photo and a score of 70 or
-   more); the other home rows get a floor of 50.
+   more); the other home rows get a floor of 50. Built 2026-10-15 (a type
+   row needs 4 robots at 50 or more).
 4. **Collections by origin**: `/collections/from-japan` and
    `/collections/from-south-korea` beside `from-china`, for organisations
-   and labs (origin is never guessed for individuals).
+   and labs (origin is never guessed for individuals). Built 2026-10-15:
+   one per country `origin.ts` can name, plus "Guides in Chinese",
+   "Guides in Japanese" and "Guides in Korean" (shown, machine-translated
+   guides); each linked only from 4 robots.
 5. A list of every repository Robotheca knows (`data/known-repos.txt`),
    refreshed after each batch, so the weekly routine can leave them out
    without the database.

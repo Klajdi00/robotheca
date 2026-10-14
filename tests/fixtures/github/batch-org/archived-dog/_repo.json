@@ -1,0 +1,12 @@
+{
+  "owner": {
+    "login": "batch-org",
+    "id": 3001,
+    "type": "Organization"
+  },
+  "defaultBranch": "main",
+  "sha": "5555555555555555555555555555555555555555",
+  "description": "Fixture: an archived repository",
+  "licenseSpdx": "MIT",
+  "archived": true
+}

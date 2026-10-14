@@ -45,6 +45,9 @@ corrects something.
 - 2026-10-15: the photo fix would have overwritten four photos chosen by
   hand earlier (combat-robot, el-a3, esp-drone, roboto-origin): check the
   photo report's "chosen by hand?" flags before rewriting stored data.
+- 2026-10-15: two new seed entries broke a database test that counted 39,
+  because only the unit tests were run before pushing: after changing seed
+  data or anything the database tests read, run `npm run test:db` too.
 
 ## Data and licenses
 - GitHub's license badge was wrong for about a dozen projects: always read

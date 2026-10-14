@@ -22,6 +22,8 @@ export interface WaitingImport {
   analysis: Analysis | null;
   /** The license text the reader could not read, at the pinned commit. */
   licenseText: string | null;
+  /** Why `npm run batch:import` held it for review (ImportJob.errors). */
+  reviewReasons: string[];
 }
 
 const field =
@@ -77,6 +79,18 @@ export function WaitingImports({ items }: { items: WaitingImport[] }) {
                     </span>{" "}
                     · {licenseText(item.draft)}
                   </p>
+                  {item.reviewReasons.length > 0 && (
+                    <div className="mt-2 text-[14px] text-text-2">
+                      <p className="font-semibold text-warning">
+                        Held for review by the batch:
+                      </p>
+                      <ul className="list-disc pl-5">
+                        {item.reviewReasons.map((reason) => (
+                          <li key={reason}>{reason}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
                 <label className="flex flex-col gap-1 text-[14px] font-semibold">
                   Name

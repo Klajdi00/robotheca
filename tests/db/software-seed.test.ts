@@ -44,7 +44,8 @@ describe("loading the software seed", () => {
     const rows = await db.software.findMany({
       where: { slug: { in: slugs } },
     });
-    expect(rows).toHaveLength(39);
+    // The seed's own count is pinned by tests/unit/software/seed.test.ts.
+    expect(rows).toHaveLength(entries.length);
     expect(rows.every((r) => r.status === "DRAFT")).toBe(true);
     // Licenses and maintenance come from the source in later steps.
     expect(
@@ -85,7 +86,7 @@ describe("loading the software seed", () => {
       kept: slugs,
     });
     expect(await db.software.count({ where: { slug: { in: slugs } } })).toBe(
-      39,
+      entries.length,
     );
   });
 

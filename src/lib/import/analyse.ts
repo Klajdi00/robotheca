@@ -20,6 +20,7 @@ import {
   type Folder,
   rankPhotos,
 } from "./classify";
+import { type ReadmeClaims, readmeClaims } from "./readme-claims";
 import { readmeImages } from "./readme-images";
 import {
   assignLicenses,
@@ -97,6 +98,13 @@ export interface Analysis {
     bom: { lines: number; priced: number; linked: number } | null;
     readme: ReadmeFacts | null;
   };
+  /**
+   * The README's title and the licenses its license lines name (2026-10-15,
+   * for the batch's checks: a board's title, a README that names another
+   * license than the files). Never used as the license. Absent in analyses
+   * made before.
+   */
+  readmeClaims?: ReadmeClaims;
 }
 
 /** RepoSource (used by the seed's checks) over the import's GitHub reader. */
@@ -348,6 +356,7 @@ export async function analyseRepo(
             })
           : null,
       },
+      readmeClaims: readmeClaims(readmeText),
     },
     readmeText,
   };

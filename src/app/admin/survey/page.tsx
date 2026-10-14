@@ -128,6 +128,7 @@ export default async function SurveyPage({
           detectedFiles: true,
           repoUrl: true,
           commitSha: true,
+          errors: true,
         },
       })
     ).map((j) => [j.id, j]),
@@ -152,6 +153,9 @@ export default async function SurveyPage({
                 ? `${job.repoUrl}/blob/${job.commitSha}/${path.path}`
                 : null;
             })(),
+            reviewReasons:
+              (job.errors as { batchReview?: string[] } | null)?.batchReview ??
+              [],
           },
         ]
       : [];

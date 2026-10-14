@@ -1,0 +1,11 @@
+{
+  "owner": {
+    "login": "batch-org",
+    "id": 3001,
+    "type": "Organization"
+  },
+  "defaultBranch": "main",
+  "sha": "3333333333333333333333333333333333333333",
+  "description": "Fixture: a motor controller board, not a robot",
+  "licenseSpdx": null
+}

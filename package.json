@@ -33,6 +33,7 @@
     "data:check": "tsx scripts/data-check.ts",
     "release:db": "tsx scripts/release-db.ts",
     "survey:load": "tsx scripts/survey-load.ts",
+    "batch:import": "tsx scripts/batch-import.ts",
     "software:seed": "tsx scripts/software-seed.ts",
     "licenses:check": "tsx scripts/check-licenses.ts",
     "robots:describe": "tsx scripts/describe.ts",
@@ -42,6 +43,7 @@
     "robots:ai": "tsx scripts/ai-report.ts",
     "robots:photos": "tsx scripts/photo-report.ts",
     "robots:photo-fix": "tsx scripts/photo-fix.ts",
+    "known:export": "tsx scripts/known-repos.ts",
     "robots:score": "tsx scripts/score.ts",
     "guide:permission": "tsx scripts/guide-permission.ts",
     "guide:opt-out": "tsx scripts/guide-opt-out.ts"

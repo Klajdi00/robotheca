@@ -7,18 +7,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import "dotenv/config";
-
-interface SurveyEntry {
-  name: string;
-  url: string;
-  platform: string;
-  category?: string;
-  license?: string;
-  stars?: number | null;
-  status?: string;
-  summary?: string;
-  notes?: string;
-}
+import type { SurveyEntry } from "../src/lib/import/survey";
 
 async function main() {
   const file = process.argv[2];
@@ -28,38 +17,15 @@ async function main() {
   }
   const survey = path.basename(file).replace(/\.json$/, "");
   const entries = JSON.parse(await readFile(file, "utf8")) as SurveyEntry[];
-  const github = entries.filter(
-    (e) =>
-      e.platform === "github" &&
-      /^https:\/\/github\.com\/[^/]+\/[^/]+\/?$/.test(e.url),
-  );
 
   const { prisma } = await import("../src/lib/prisma-client");
+  const { loadSurvey } = await import("../src/lib/import/survey");
   try {
-    let added = 0;
-    for (const e of github) {
-      const facts = {
-        survey,
-        platform: e.platform,
-        name: e.name.slice(0, 200),
-        category: e.category ?? null,
-        license: e.license ?? null,
-        stars: typeof e.stars === "number" ? e.stars : null,
-        progress: e.status ?? null,
-        summary: e.summary?.slice(0, 500) ?? null,
-        notes: e.notes?.slice(0, 2000) ?? null,
-      };
-      const url = e.url.replace(/\/$/, "");
-      const existing = await prisma.candidate.findUnique({ where: { url } });
-      await prisma.candidate.upsert({
-        where: { url },
-        create: { url, ...facts },
-        update: facts,
-      });
-      if (!existing) added++;
-    }
+    const loaded = await loadSurvey(prisma, survey, entries, {
+      takeOver: true,
+    });
     console.log(
-      `${survey}: ${github.length} GitHub projects (${added} new), ${entries.length - github.length} on other platforms left out.`,
+      `${survey}: ${loaded.github} GitHub projects (${loaded.added} new), ${loaded.otherPlatforms} on other platforms left out.`,
     );
     return 0;
   } finally {

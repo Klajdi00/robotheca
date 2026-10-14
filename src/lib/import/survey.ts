@@ -23,6 +23,85 @@ import { parseRepoInput, repoUrl } from "./url";
 // import suggested by Robotheca, read by the worker like any other, then
 // published from the admin review list.
 
+/** One project of a survey file (docs/surveys/, docs/batches/). */
+export interface SurveyEntry {
+  name: string;
+  url: string;
+  platform: string;
+  category?: string;
+  license?: string;
+  stars?: number | null;
+  status?: string;
+  summary?: string;
+  notes?: string;
+}
+
+const GITHUB_REPO = /^https:\/\/github\.com\/[^/]+\/[^/]+\/?$/;
+
+export interface SurveyLoadResult {
+  /** The file's GitHub projects. */
+  github: number;
+  /** Candidates created now. */
+  added: number;
+  /** Projects only on other platforms, left out (their rules forbid automated access). */
+  otherPlatforms: number;
+  /** Already candidates of another survey: left as they are. */
+  elsewhere: Array<{ url: string; name: string; survey: string }>;
+}
+
+/**
+ * A survey's GitHub projects as candidates to import (/admin/survey).
+ * Loading again adds new projects and refreshes the survey facts, never the
+ * import status. `takeOver: false` (a batch) leaves a project another survey
+ * already holds as it is.
+ */
+export async function loadSurvey(
+  db: PrismaClient,
+  survey: string,
+  entries: SurveyEntry[],
+  options: { takeOver: boolean },
+): Promise<SurveyLoadResult> {
+  const github = entries.filter(
+    (e) => e.platform === "github" && GITHUB_REPO.test(e.url),
+  );
+  const result: SurveyLoadResult = {
+    github: github.length,
+    added: 0,
+    otherPlatforms: entries.length - github.length,
+    elsewhere: [],
+  };
+  for (const e of github) {
+    const facts = {
+      survey,
+      platform: e.platform,
+      name: e.name.slice(0, 200),
+      category: e.category ?? null,
+      license: e.license ?? null,
+      stars: typeof e.stars === "number" ? e.stars : null,
+      progress: e.status ?? null,
+      summary: e.summary?.slice(0, 500) ?? null,
+      notes: e.notes?.slice(0, 2000) ?? null,
+    };
+    const url = e.url.replace(/\/$/, "");
+    const existing = await db.candidate.findUnique({ where: { url } });
+    if (existing && existing.survey !== survey && !options.takeOver) {
+      result.elsewhere.push({
+        url,
+        name: existing.name,
+        survey: existing.survey,
+      });
+      continue;
+    }
+    await db.candidate.upsert({
+      where: { url },
+      create: { url, ...facts },
+      update: facts,
+    });
+    if (!existing) result.added++;
+  }
+  return result;
+}
+
 const COMPETITION =
   /robomaster|combat[- ]?robot|battle ?bot|对抗|机甲大师|步兵|英雄机器人|哨兵|工程机器人/i;
 
