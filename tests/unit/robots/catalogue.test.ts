@@ -22,12 +22,20 @@ import {
   collectionByName,
   collectionLinks,
   COLLECTIONS,
+  listedCollections,
+  MIN_ROBOTS,
   narrowLinks,
   scopeOf,
   scopeQuery,
   typeLinks,
 } from "@/lib/robots/collections";
-import { ROW_SIZE, themedRows, typeRows } from "@/lib/robots/home-rows";
+import { KNOWN_ORIGINS } from "@/lib/robots/origin";
+import {
+  HOME_FLOOR,
+  ROW_SIZE,
+  themedRows,
+  typeRows,
+} from "@/lib/robots/home-rows";
 
 // The catalogue redesign (docs/CATALOGUE_REDESIGN.md, the owner's
 // decisions of 2026-10-11).
@@ -53,6 +61,7 @@ const robot = (
   photoWithheld: false,
   openSource: true,
   englishGuide: true,
+  guideFrom: null,
   buildability: null,
   unfinished: false,
   origin: null,
@@ -421,13 +430,35 @@ describe("home rows", () => {
       category: "rover",
       difficulty: "beginner",
       image: photo,
-      buildability: 40,
+      buildability: 55,
       costEur: 150,
       createdAt: new Date("2026-01-01"),
     }),
-    robot("Cheap", { category: "drone", costEur: 90, difficulty: "advanced" }),
+    robot("Cheap", {
+      category: "drone",
+      costEur: 90,
+      difficulty: "advanced",
+      buildability: 60,
+    }),
+    // Under the floor, or not scored yet: never in a row but Featured,
+    // though they would come first in New, Easiest, Beginner and Under €200.
+    robot("Flimsy", {
+      category: "rover",
+      difficulty: "beginner",
+      image: photo,
+      buildability: 49,
+      costEur: 50,
+      createdAt: new Date("2026-12-01"),
+    }),
+    robot("Unscored", {
+      category: "rover",
+      difficulty: "beginner",
+      image: photo,
+      costEur: 20,
+      createdAt: new Date("2026-12-02"),
+    }),
     ...Array.from({ length: 3 }, (_, i) =>
-      robot(`Dog ${i + 1}`, { category: "quadruped" }),
+      robot(`Dog ${i + 1}`, { category: "quadruped", buildability: 60 }),
     ),
   ];
 
@@ -456,40 +487,88 @@ describe("home rows", () => {
       "Arm 14",
       "Arm 13",
     ]);
-    // New: the newest of the others.
+    // New: the newest of the others above the floor (not Flimsy, Unscored).
     expect(rows[1].robots[0].name).toBe("Arm 12");
     // Easiest to build: beginner first.
     expect(rows[2].robots[0].name).toBe("Kiwi");
     // Under €200: the cheapest first, photo or not.
     expect(names(rows[4].robots)).toEqual(["Cheap", "Kiwi"]);
     expect(rows[4].href).toBe("/collections/under-200");
-    expect(rows[3].note).toBe("Robots marked beginner (1 robot so far)");
+    expect(rows[3].note).toBe(
+      "Robots marked beginner with a buildability of 50 or more (1 robot so far)",
+    );
+    expect(names(rows[3].robots)).toEqual(["Kiwi"]);
+  });
+
+  it("every row but Featured has a floor of 50; Featured keeps 70 and a photo (2026-10-15)", () => {
+    const rows = [...themedRows(robots), ...typeRows(robots)];
+    const shown = rows.flatMap((r) => r.robots);
+    expect(shown.length).toBeGreaterThan(0);
+    for (const r of shown) {
+      expect(r.buildability).not.toBeNull();
+      expect(r.buildability!).toBeGreaterThanOrEqual(HOME_FLOOR);
+    }
+    expect(names(shown)).not.toContain("Flimsy");
+    expect(names(shown)).not.toContain("Unscored");
+    // A score of exactly 50 is in.
+    const fifty = robot("Fifty", { difficulty: "beginner", buildability: 50 });
+    expect(
+      themedRows([fifty]).find((r) => r.id === "beginner")?.robots,
+    ).toEqual([fifty]);
+    const featured = themedRows(robots).find((r) => r.id === "featured")!;
+    for (const r of featured.robots) {
+      expect(r.image).not.toBeNull();
+      expect(r.buildability!).toBeGreaterThanOrEqual(70);
+    }
   });
 
   it("empty rows are left out", () => {
-    const rows = themedRows([robot("Lonely")]);
-    expect(rows).toEqual([]);
+    expect(themedRows([robot("Lonely")])).toEqual([]);
+    // Robots only under the floor: no row at all.
+    expect(
+      themedRows([
+        robot("Low", { difficulty: "beginner", buildability: 30, costEur: 9 }),
+      ]),
+    ).toEqual([]);
   });
 
-  it("one row per type with 4 robots or more, the largest first", () => {
+  it("one row per type with 4 robots or more above the floor, the largest first", () => {
     const rows = typeRows(robots);
     expect(rows.map((r) => [r.title, r.note, r.href])).toEqual([
-      ["Robot arms", "20 robots", "/explore/robot-arms"],
+      [
+        "Robot arms",
+        "20 robots; shown here: buildability 50 or more",
+        "/explore/robot-arms",
+      ],
     ]);
     expect(rows[0].robots).toHaveLength(ROW_SIZE);
-    const more = [...robots, robot("Dog 4", { category: "quadruped" })];
-    expect(typeRows(more).map((r) => r.title)).toEqual([
+    const dog = (score: number | null) =>
+      robot("Dog 4", { category: "quadruped", buildability: score });
+    expect(typeRows([...robots, dog(60)]).map((r) => r.title)).toEqual([
       "Robot arms",
       "Quadrupeds",
     ]);
+    // Four quadrupeds, but only three at 50 or more: no row.
+    expect(typeRows([...robots, dog(30)]).map((r) => r.title)).toEqual([
+      "Robot arms",
+    ]);
+    expect(typeRows([...robots, dog(null)]).map((r) => r.title)).toEqual([
+      "Robot arms",
+    ]);
   });
 
-  it("collections show their real counts, empty ones hidden", () => {
+  it("collections are unchanged: every robot, with real counts, empty ones hidden", () => {
     const links = collectionLinks(robots);
+    // Under €200 lists Flimsy and Unscored too (the row does not).
     expect(links).toContainEqual({
       href: "/collections/under-200",
       label: "Under €200",
-      count: 2,
+      count: 4,
+    });
+    expect(links).toContainEqual({
+      href: "/collections/beginner",
+      label: "Beginner",
+      count: 3,
     });
     expect(links.find((l) => l.label === "From China")).toBeUndefined();
   });
@@ -531,6 +610,181 @@ describe("Works with AI", () => {
       collectionLinks([robot("Plain")]).find(
         (l) => l.label === "Works with AI",
       ),
+    ).toBeUndefined();
+  });
+});
+
+// Collections by origin and by guide language (the owner, 2026-10-15):
+// linked only from MIN_ROBOTS robots, the minimum of the type rows.
+describe("collections by origin", () => {
+  const from = (code: string, n: number) =>
+    Array.from({ length: n }, (_, i) =>
+      robot(`${code} robot ${i + 1}`, { origin: code }),
+    );
+  const hrefs = (robots: RobotSummary[]) =>
+    collectionLinks(robots).map((l) => l.href);
+
+  it("has the owner's addresses and honest wording", () => {
+    expect(MIN_ROBOTS).toBe(4);
+    expect(collectionByName("from-japan")).toMatchObject({
+      path: "/collections/from-japan",
+      short: "From Japan",
+      title: "Robots from Japan",
+      filters: { origins: ["JP"] },
+      min: 4,
+    });
+    expect(collectionByName("from-south-korea")?.filters).toEqual({
+      origins: ["KR"],
+    });
+    expect(collectionByName("from-united-states")).toMatchObject({
+      short: "From the United States",
+      title: "Robots from the United States",
+    });
+    expect(collectionByName("from-turkiye")?.filters).toEqual({
+      origins: ["TR"],
+    });
+    for (const name of ["from-china", "from-japan", "from-hong-kong"]) {
+      const description = collectionByName(name)!.description;
+      expect(description).toMatch(/organisations and labs based in/);
+      expect(description).toMatch(
+        /never guesses where an individual maker lives/,
+      );
+    }
+    // Only China has platforms of its own (origin.ts).
+    expect(collectionByName("from-china")!.description).toMatch(/Gitee/);
+    expect(collectionByName("from-japan")!.description).not.toMatch(/Gitee/);
+  });
+
+  it("covers every country origin.ts can name, once, China, Japan and South Korea first", () => {
+    const origins = COLLECTIONS.filter((c) => c.filters.origins).map(
+      (c) => c.filters.origins!,
+    );
+    expect(origins.every((o) => o.length === 1)).toBe(true);
+    expect(origins.map((o) => o[0]).sort()).toEqual([...KNOWN_ORIGINS].sort());
+    expect(origins.slice(0, 3).map((o) => o[0])).toEqual(["CN", "JP", "KR"]);
+  });
+
+  it("is linked only from 4 robots of that origin", () => {
+    expect(hrefs(from("JP", 3))).not.toContain("/collections/from-japan");
+    expect(collectionLinks(from("JP", 4))).toContainEqual({
+      href: "/collections/from-japan",
+      label: "From Japan",
+      count: 4,
+    });
+    const robots = [
+      ...from("CN", 6),
+      ...from("HK", 4),
+      ...from("KR", 1),
+      ...from("US", 3),
+      robot("Maker", { origin: null }),
+    ];
+    expect(hrefs(robots).filter((h) => h.includes("/from-"))).toEqual([
+      "/collections/from-china",
+      "/collections/from-hong-kong",
+    ]);
+    expect(
+      listedCollections(robots).map((l) => [l.collection.name, l.count]),
+    ).toContainEqual(["from-china", 6]);
+  });
+
+  it("an Origin filter alone still has its page, linked or not", () => {
+    expect(catalogueHref(parseExploreQuery({ origin: "jp" }))).toBe(
+      "/collections/from-japan",
+    );
+    expect(catalogueHref(parseExploreQuery({ origin: "ZZ" }))).toBe(
+      "/explore?origin=ZZ",
+    );
+  });
+});
+
+describe("collections by guide language", () => {
+  const guides = (language: "zh" | "ja" | "ko", n: number) =>
+    Array.from({ length: n }, (_, i) =>
+      robot(`${language} robot ${i + 1}`, { guideFrom: language }),
+    );
+  const hrefs = (robots: RobotSummary[]) =>
+    collectionLinks(robots).map((l) => l.href);
+
+  it("has the owner's addresses and says the guides were machine-translated", () => {
+    expect(
+      COLLECTIONS.filter((c) => c.filters.guideLanguages).map((c) => [
+        c.path,
+        c.title,
+        c.filters.guideLanguages,
+        c.min,
+      ]),
+    ).toEqual([
+      ["/collections/guides-in-chinese", "Guides in Chinese", ["zh"], 4],
+      ["/collections/guides-in-japanese", "Guides in Japanese", ["ja"], 4],
+      ["/collections/guides-in-korean", "Guides in Korean", ["ko"], 4],
+    ]);
+    expect(collectionByName("guides-in-japanese")!.description).toBe(
+      "Robots whose guide was written in Japanese, machine-translated into English by Robotheca, with a link to the original in Japanese on each robot page.",
+    );
+  });
+
+  it("is a filter with its chip and its page", () => {
+    const query = parseExploreQuery({ guide: ["ja", "fr", "ja"] });
+    expect(query.guideLanguages).toEqual(["ja"]);
+    expect(activeFilters(query).map((f) => f.label)).toEqual([
+      "Guide translated from Japanese",
+    ]);
+    expect(catalogueHref(query)).toBe("/collections/guides-in-japanese");
+    expect(
+      catalogueHref(parseExploreQuery({ guide: "zh", category: "arm" })),
+    ).toBe("/explore?category=arm&guide=zh");
+    const robots = [...guides("ja", 2), ...guides("zh", 1), robot("Plain")];
+    expect(names(exploreRobots(robots, query))).toEqual([
+      "ja robot 1",
+      "ja robot 2",
+    ]);
+  });
+
+  it("holds only robots whose translated guide is shown, linked from 4", () => {
+    // guideFrom is null for a guide without a license (never shown or
+    // translated), in English, or not translated yet: never listed.
+    const robots = [
+      ...guides("zh", 5),
+      ...guides("ja", 3),
+      robot("Hidden", { guideFrom: null, noLicense: true }),
+    ];
+    expect(hrefs(robots)).toContain("/collections/guides-in-chinese");
+    expect(hrefs(robots)).not.toContain("/collections/guides-in-japanese");
+    expect(hrefs(robots)).not.toContain("/collections/guides-in-korean");
+    expect(hrefs([...robots, ...guides("ja", 4).slice(3)])).toContain(
+      "/collections/guides-in-japanese",
+    );
+    expect(
+      collectionLinks(robots).find((l) => l.label === "Guides in Chinese")
+        ?.count,
+    ).toBe(5);
+  });
+
+  it("a collection below its minimum is not indexed; its page still answers", () => {
+    const japanese = collectionByName("guides-in-japanese")!;
+    const meta = (total: number) =>
+      catalogueMetadata({
+        query: scopeQuery(japanese),
+        scope: japanese,
+        title: japanese.title,
+        description: "d",
+        total,
+      });
+    expect(meta(3).robots).toEqual({ index: false, follow: true });
+    expect(meta(3).alternates).toEqual({
+      canonical: "/collections/guides-in-japanese",
+    });
+    expect(meta(4).robots).toBeUndefined();
+    // Collections of one robot and category pages as before.
+    const beginner = collectionByName("beginner")!;
+    expect(
+      catalogueMetadata({
+        query: scopeQuery(beginner),
+        scope: beginner,
+        title: beginner.title,
+        description: "d",
+        total: 1,
+      }).robots,
     ).toBeUndefined();
   });
 });

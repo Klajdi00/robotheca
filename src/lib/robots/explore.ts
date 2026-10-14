@@ -7,6 +7,7 @@ import {
 import { scoreLabel } from "@/lib/score/buildability";
 import { AI_LABEL } from "./ai";
 import type { DisplayedCost } from "./cost";
+import { LANGUAGE_NAMES, type SourceLanguage } from "./guide";
 import { originName } from "./origin";
 
 // Explore: filters come from the URL (a plain GET form, works without JS).
@@ -39,6 +40,12 @@ export interface RobotSummary {
   openSource: boolean;
   /** Its guide reads in English (as written or translated); null: not known yet. */
   englishGuide: boolean | null;
+  /**
+   * The language its guide was written in, when Robotheca shows it
+   * machine-translated into English (2026-10-15); null otherwise: written
+   * in English, not shown (no license, opted out) or not translated yet.
+   */
+  guideFrom: SourceLanguage | null;
   /** The buildability score (Phase 9); null: not measured yet. */
   buildability: number | null;
   /** An idea or a project in progress: never "Ready to build". */
@@ -77,6 +84,8 @@ export interface ExploreQuery {
   labels: string[];
   /** Origins, as ISO 3166-1 alpha-2 codes. */
   origins: string[];
+  /** Languages a shown guide was machine-translated from (guideFrom). */
+  guideLanguages: SourceLanguage[];
   photo: boolean;
   printable: boolean;
   commercial: boolean;
@@ -136,6 +145,11 @@ export function parseExploreQuery(params: Params): ExploreQuery {
         .map((o) => o.trim().toUpperCase())
         .filter((o) => /^[A-Z]{2}$/.test(o)),
     ),
+    guideLanguages: unique(
+      list(params.guide).filter(
+        oneOf<SourceLanguage>(Object.keys(LANGUAGE_NAMES)),
+      ),
+    ),
     photo: first(params.photo) === "1",
     printable: first(params.printable) === "1",
     commercial: first(params.commercial) === "1",
@@ -164,6 +178,7 @@ export function filterParams(query: ExploreQuery): URLSearchParams {
   for (const b of query.build) p.append("build", b);
   for (const l of query.labels) p.append("label", l);
   for (const o of query.origins) p.append("origin", o);
+  for (const g of query.guideLanguages) p.append("guide", g);
   if (query.photo) p.set("photo", "1");
   if (query.printable) p.set("printable", "1");
   if (query.urdf) p.set("urdf", "1");
@@ -253,6 +268,11 @@ export function activeFilters(
   for (const o of query.origins) {
     add(`From ${originName(o)}`, {
       origins: query.origins.filter((x) => x !== o),
+    });
+  }
+  for (const g of query.guideLanguages) {
+    add(`Guide translated from ${LANGUAGE_NAMES[g]}`, {
+      guideLanguages: query.guideLanguages.filter((x) => x !== g),
     });
   }
   if (query.maxEur !== null) {
@@ -346,6 +366,8 @@ export function matches(robot: RobotSummary, query: ExploreQuery): boolean {
       query.labels.some((l) => r.labels.includes(l))) &&
     (query.origins.length === 0 ||
       (r.origin !== null && query.origins.includes(r.origin))) &&
+    (query.guideLanguages.length === 0 ||
+      (r.guideFrom !== null && query.guideLanguages.includes(r.guideFrom))) &&
     (!query.photo || r.image !== null) &&
     (!query.printable || r.tools.some((t) => /3d printer/i.test(t))) &&
     (!query.commercial || r.commercialUse === "YES") &&

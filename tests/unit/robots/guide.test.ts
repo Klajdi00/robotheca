@@ -13,6 +13,7 @@ import {
   guideHidden,
   guideReuseAllowed,
   guideShown,
+  guideTranslatedFrom,
 } from "@/lib/robots/guide-rights";
 
 describe("the guide's files", () => {
@@ -397,5 +398,79 @@ describe("who may see the full guide", () => {
     expect(
       guideReuseAllowed({ ...robot("NONE", "NONE"), guidePermission: {} }),
     ).toBe(false);
+  });
+});
+
+// The "Guides in …" collections (2026-10-15): the language of the guide the
+// robot page shows machine-translated into English.
+describe("the language a shown guide was translated from", () => {
+  const robot = (extra: Record<string, unknown> = {}) => ({
+    hardwareLicense: "MIT",
+    softwareLicense: "MIT",
+    sourceRef: "abc123",
+    about: {
+      documents: [
+        { path: "README.md", language: "ja" },
+        { path: "docs/assembly.md", language: "ja" },
+      ],
+    },
+    translations: [
+      { path: "README.md", commitSha: "abc123", fromLanguage: "ja" },
+    ],
+    ...extra,
+  });
+
+  it("is the original's language when the translation is shown", () => {
+    expect(guideTranslatedFrom(robot())).toBe("ja");
+  });
+
+  it("is null when the guide is not shown: no license, or opted out", () => {
+    expect(
+      guideTranslatedFrom(
+        robot({ hardwareLicense: "NONE", softwareLicense: "NONE" }),
+      ),
+    ).toBeNull();
+    expect(guideTranslatedFrom(robot({ guideOptOut: true }))).toBeNull();
+  });
+
+  it("is null for a guide in English, or one not translated for the pinned commit", () => {
+    // An English README beside the original: the page shows that one.
+    expect(
+      guideTranslatedFrom(
+        robot({
+          about: {
+            documents: [
+              { path: "README_EN.md", language: null },
+              { path: "README.md", language: "ja" },
+            ],
+          },
+        }),
+      ),
+    ).toBeNull();
+    expect(
+      guideTranslatedFrom(
+        robot({
+          translations: [
+            { path: "README.md", commitSha: "old", fromLanguage: "ja" },
+          ],
+        }),
+      ),
+    ).toBeNull();
+    expect(guideTranslatedFrom(robot({ translations: [] }))).toBeNull();
+    // Only another file of the guide was translated.
+    expect(
+      guideTranslatedFrom(
+        robot({
+          translations: [
+            {
+              path: "docs/assembly.md",
+              commitSha: "abc123",
+              fromLanguage: "ja",
+            },
+          ],
+        }),
+      ),
+    ).toBeNull();
+    expect(guideTranslatedFrom(robot({ about: null }))).toBeNull();
   });
 });

@@ -130,12 +130,29 @@ Wheeled #E3EEFF/#1A4FB5 · Drone #ECEFF3/#475263 · 3D printable #EEE6FF/#5B35B0
   import call-to-action. Replaces the photo hero with the handwritten note,
   "Browse by category" and "How it works" of the first home mockup
   (removed 2026-10-11).
+  - Quality floor (built 2026-10-15): Featured keeps its rule (a photo and
+    a buildability of 70 or more); every other row holds only robots with a
+    buildability of 50 or more (never one not scored yet), and its note
+    says so; a type gets a row from 4 robots at 50 or more. "See all" still
+    leads to every robot of the list: Explore and collections are unchanged.
 - Explore, category pages and collections (`mockups/catalogue/explore.html`,
   `explore-list.html`, `category.html`): a dark page head (breadcrumb,
   title, introduction, "Narrow down" links with counts), then the filters
   column (a bottom sheet behind "Filters" on phones) beside the toolbar,
   the count with the page and sort, removable chips, 24 robots per page
   and the pager; "More to explore" links at the bottom.
+  - Collections by origin (`/collections/from-china`, `from-japan`,
+    `from-south-korea`… one per country `src/lib/robots/origin.ts` can
+    name) and by guide language (`guides-in-chinese`, `guides-in-japanese`,
+    `guides-in-korean`: guides shown machine-translated, never a guide
+    without a license), built 2026-10-15: linked (home band, Explore,
+    `/collections`, sitemap) only from 4 robots, like the type rows. Below
+    that, the address still answers (its robots, or the designed empty
+    state) and is not indexed. Their wording: robots by organisations and
+    labs based there, an individual maker's country never guessed; guides
+    machine-translated into English by Robotheca, with a link to the
+    original on each robot page. The filters column has "Guide translated
+    from" beside "Origin".
 - `robot.html`: top nav; left section menu (collapses into a horizontal scroll
   on phones); header with tags, Fork/Download (Star after login), licenses; viewer; specs row;
   parts list + build guide; right column with project info, quick links, community.

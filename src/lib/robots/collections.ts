@@ -15,11 +15,19 @@ import {
   type ExploreQuery,
   type RobotSummary,
 } from "./explore";
+import { LANGUAGE_NAMES, type SourceLanguage } from "./guide";
 
 // Category pages (/explore/<type>) and collections (/collections/<name>):
 // saved filters with their own address, title and introduction, indexable
 // by search engines (docs/CATALOGUE_REDESIGN.md, decisions of 2026-10-11).
 // Every other combination of filters lives on /explore and is not indexed.
+
+/**
+ * A home row per type, and a collection by origin or by guide language,
+ * need this many robots (the owner, 2026-10-11 and 2026-10-15): no
+ * near-empty row or page is linked.
+ */
+export const MIN_ROBOTS = 4;
 
 export interface Scope {
   /** The page's address, e.g. "/explore/robot-arms". */
@@ -35,7 +43,112 @@ export interface Collection extends Scope {
   name: string;
   /** Short name for links and chips. */
   short: string;
+  /**
+   * Robots it needs before it is linked anywhere (home, Explore,
+   * /collections, the sitemap) and indexed. Its page always answers, with
+   * the designed empty state when it has none.
+   */
+  min: number;
 }
+
+type Entry = Omit<Collection, "path" | "min"> & { min?: number };
+
+/**
+ * The countries origin.ts can name (KNOWN_ORIGINS), as a sentence says
+ * them: China, Japan and South Korea first (the owner, 2026-10-15), then
+ * by name.
+ */
+const COUNTRIES: Array<[code: string, name: string]> = [
+  ["CN", "China"],
+  ["JP", "Japan"],
+  ["KR", "South Korea"],
+  ["AU", "Australia"],
+  ["AT", "Austria"],
+  ["BE", "Belgium"],
+  ["BR", "Brazil"],
+  ["CA", "Canada"],
+  ["HR", "Croatia"],
+  ["CZ", "Czechia"],
+  ["DK", "Denmark"],
+  ["FI", "Finland"],
+  ["FR", "France"],
+  ["DE", "Germany"],
+  ["GR", "Greece"],
+  ["HK", "Hong Kong"],
+  ["HU", "Hungary"],
+  ["IN", "India"],
+  ["ID", "Indonesia"],
+  ["IE", "Ireland"],
+  ["IL", "Israel"],
+  ["IT", "Italy"],
+  ["MY", "Malaysia"],
+  ["MX", "Mexico"],
+  ["NL", "the Netherlands"],
+  ["NZ", "New Zealand"],
+  ["NO", "Norway"],
+  ["PL", "Poland"],
+  ["PT", "Portugal"],
+  ["RO", "Romania"],
+  ["RU", "Russia"],
+  ["SG", "Singapore"],
+  ["ES", "Spain"],
+  ["SE", "Sweden"],
+  ["CH", "Switzerland"],
+  ["TW", "Taiwan"],
+  ["TH", "Thailand"],
+  ["TR", "Türkiye"],
+  ["UA", "Ukraine"],
+  ["GB", "the United Kingdom"],
+  ["US", "the United States"],
+  ["VN", "Vietnam"],
+];
+
+/** "from-south-korea", "from-united-states", "from-turkiye". */
+function countrySlug(name: string): string {
+  return `from-${name
+    .replace(/^the /, "")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z]+/g, "-")}`;
+}
+
+/**
+ * Collections by origin (the owner, 2026-10-15): an origin is known for
+ * organisations and labs, from the location they state, and for platforms
+ * based in one country (Gitee: China); never guessed for an individual
+ * (origin.ts). Linked from MIN_ROBOTS robots.
+ */
+const ORIGIN_COLLECTIONS: Entry[] = COUNTRIES.map(([code, name]) => ({
+  name: countrySlug(name),
+  short: `From ${name}`,
+  title: `Robots from ${name}`,
+  description:
+    code === "CN"
+      ? "Robots published by organisations and labs based in China, from the location they state, or on a platform based there, such as Gitee. Robotheca never guesses where an individual maker lives."
+      : `Robots published by organisations and labs based in ${name}, from the location they state. Robotheca never guesses where an individual maker lives.`,
+  filters: { origins: [code] },
+  min: MIN_ROBOTS,
+}));
+
+/**
+ * Collections by guide language (the owner, 2026-10-15): robots whose
+ * guide Robotheca shows machine-translated into English (a guide without
+ * a license is never shown or translated). Linked from MIN_ROBOTS robots.
+ */
+const GUIDE_COLLECTIONS: Entry[] = (
+  Object.keys(LANGUAGE_NAMES) as SourceLanguage[]
+).map((language) => {
+  const name = LANGUAGE_NAMES[language];
+  return {
+    name: `guides-in-${name.toLowerCase()}`,
+    short: `Guides in ${name}`,
+    title: `Guides in ${name}`,
+    description: `Robots whose guide was written in ${name}, machine-translated into English by Robotheca, with a link to the original in ${name} on each robot page.`,
+    filters: { guideLanguages: [language] },
+    min: MIN_ROBOTS,
+  };
+});
 
 const CATEGORY_TEXT: Record<RobotCategory, string> = {
   arm: "Robot arms, from desk arms for learning to arms for robot learning and research.",
@@ -57,7 +170,7 @@ export function categoryScope(category: RobotCategory): Scope {
   };
 }
 
-const LIST: Array<Omit<Collection, "path">> = [
+const LIST: Entry[] = [
   {
     name: "ready-to-build",
     short: "Ready to build",
@@ -110,6 +223,7 @@ const LIST: Array<Omit<Collection, "path">> = [
       "Robots whose guide reads in English, as written or translated by Robotheca.",
     filters: { english: true },
   },
+  ...GUIDE_COLLECTIONS,
   {
     // Public beta step 3b (approved 2026-10-11, built 2026-10-14): the
     // label is worked out from the repository (src/lib/robots/ai.ts).
@@ -120,14 +234,7 @@ const LIST: Array<Omit<Collection, "path">> = [
       "Robots whose repository shows they work with AI: they run LeRobot, ship a trained model, use AI code for vision, voice or a language model, or Robotheca's notes on their documents say so. Each robot's page shows the proof, linked to its files.",
     filters: { labels: [AI_LABEL] },
   },
-  {
-    name: "from-china",
-    short: "From China",
-    title: "Robots from China",
-    description:
-      "Robots published from China: on a platform based there, such as Gitee, or by an organisation that states a location in China. Robotheca never guesses where a person lives: robots by individuals are listed only when their origin is known.",
-    filters: { origins: ["CN"] },
-  },
+  ...ORIGIN_COLLECTIONS,
   {
     name: "competition-robots",
     short: "Competition robots",
@@ -148,8 +255,13 @@ const LIST: Array<Omit<Collection, "path">> = [
 /** The collections, in the order of the home page band. */
 export const COLLECTIONS: Collection[] = LIST.map((c) => ({
   ...c,
+  min: c.min ?? 1,
   path: `/collections/${c.name}`,
 }));
+
+export function isCollection(scope: Scope): scope is Collection {
+  return "min" in scope;
+}
 
 export function collectionByName(name: string): Collection | null {
   return COLLECTIONS.find((c) => c.name === name) ?? null;
@@ -204,13 +316,31 @@ export function typeLinks(robots: RobotSummary[]): ScopeLink[] {
     .sort((a, b) => b.count - a.count);
 }
 
-/** Collections with at least one robot, with their real counts. */
+/** Whether a collection has enough robots to be linked and indexed. */
+export function isListed(collection: Collection, count: number): boolean {
+  return count >= collection.min;
+}
+
+/**
+ * The collections linked anywhere (home, Explore, /collections, the
+ * sitemap): those with their minimum of robots, with their real counts.
+ */
+export function listedCollections(
+  robots: RobotSummary[],
+): Array<{ collection: Collection; count: number }> {
+  return COLLECTIONS.map((collection) => ({
+    collection,
+    count: countOf(robots, scopeQuery(collection)),
+  })).filter(({ collection, count }) => isListed(collection, count));
+}
+
+/** Links to the listed collections, with their real counts. */
 export function collectionLinks(robots: RobotSummary[]): ScopeLink[] {
-  return COLLECTIONS.map((c) => ({
-    href: c.path,
-    label: c.short,
-    count: countOf(robots, scopeQuery(c)),
-  })).filter((c) => c.count > 0);
+  return listedCollections(robots).map(({ collection, count }) => ({
+    href: collection.path,
+    label: collection.short,
+    count,
+  }));
 }
 
 /**
@@ -251,7 +381,8 @@ export function narrowLinks(
  * Title, canonical address and indexing of a catalogue page: category and
  * collection pages (and Explore without filters) are indexed, page 2 and
  * later with their own address; sorted, list-view and filtered addresses
- * are not ("noindex, follow"), with a canonical to the closest page.
+ * are not ("noindex, follow"), with a canonical to the closest page, nor
+ * is a collection below its minimum of robots (linked nowhere).
  */
 export function catalogueMetadata({
   query,
@@ -275,6 +406,7 @@ export function catalogueMetadata({
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const indexed =
     clean &&
+    (!scope || !isCollection(scope) || isListed(scope, total)) &&
     query.sort === DEFAULT_SORT &&
     query.view === "grid" &&
     query.page <= pages;

@@ -22,6 +22,7 @@ import {
   guideHidden,
   guideReuseAllowed,
   guideShown,
+  guideTranslatedFrom,
 } from "@/lib/robots/guide-rights";
 import type { TreeEntry } from "@/lib/robots/repo-files";
 import {
@@ -136,7 +137,9 @@ async function loadRobotSummaries(): Promise<Summaries> {
       omit: { repoTree: true, robotYaml: true },
       include: {
         bomItems: { select: costLine },
-        translations: { select: { path: true, commitSha: true } },
+        translations: {
+          select: { path: true, commitSha: true, fromLanguage: true },
+        },
       },
       orderBy: { name: "asc" },
     }),
@@ -177,6 +180,7 @@ async function loadRobotSummaries(): Promise<Summaries> {
         classifyLicense(r.softwareLicense),
       ].every((c) => c.reason === "allowed"),
       englishGuide: englishGuide(r),
+      guideFrom: guideTranslatedFrom(r),
       buildability: currentScore(r)?.total ?? null,
       unfinished: facts.unfinished,
       origin: r.origin,

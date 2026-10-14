@@ -168,6 +168,7 @@ const robot = (
   photoWithheld: false,
   openSource: true,
   englishGuide: true,
+  guideFrom: null,
   buildability: null,
   unfinished: false,
   origin: null,

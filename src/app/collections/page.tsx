@@ -6,7 +6,7 @@ import { Icon } from "@/components/ui/icon";
 import { getRobotSummaries } from "@/lib/data/robots";
 import {
   categoryScope,
-  COLLECTIONS,
+  listedCollections,
   scopeQuery,
   type Scope,
 } from "@/lib/robots/collections";
@@ -68,7 +68,8 @@ export default async function CollectionsPage() {
   const types = CATEGORIES.map(categoryScope)
     .filter((s) => count(s) > 0)
     .sort((a, b) => count(b) - count(a));
-  const collections = COLLECTIONS.filter((c) => count(c) > 0);
+  // Only collections with their minimum of robots (never a near-empty page).
+  const collections = listedCollections(robots).map((l) => l.collection);
 
   return (
     <div className="flex-1 bg-bg-light text-text-dark">

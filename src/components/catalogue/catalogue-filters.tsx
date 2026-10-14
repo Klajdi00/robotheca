@@ -3,6 +3,7 @@ import { Icon } from "@/components/ui/icon";
 import type { EurRates } from "@/lib/money/ecb";
 import { formatRateDate } from "@/lib/money/format";
 import { CATEGORIES, DIFFICULTIES } from "@/lib/robot-yaml";
+import { LANGUAGE_NAMES, type SourceLanguage } from "@/lib/robots/guide";
 import { originName } from "@/lib/robots/origin";
 import {
   BUILD_BANDS,
@@ -100,6 +101,9 @@ export function CatalogueFilters({
   const labels = Object.keys(LABEL_NAMES).filter((l) =>
     robots.some((r) => r.labels.includes(l)),
   );
+  const guideLanguages = (
+    Object.keys(LANGUAGE_NAMES) as SourceLanguage[]
+  ).filter((g) => robots.some((r) => r.guideFrom === g));
   const priced = count((r) => r.cost !== null);
 
   return (
@@ -272,6 +276,29 @@ export function CatalogueFilters({
                 Where the project was published, known for{" "}
                 {count((r) => r.origin !== null)} of {robots.length} robots.
                 Never guessed.
+              </p>
+            </fieldset>
+          )}
+
+          {guideLanguages.length > 0 && (
+            <fieldset aria-describedby="filters-guide-help">
+              <legend className={legend}>Guide translated from</legend>
+              {guideLanguages.map((g) => (
+                <Check
+                  key={g}
+                  name="guide"
+                  value={g}
+                  checked={query.guideLanguages.includes(g)}
+                  label={LANGUAGE_NAMES[g]}
+                  count={count((r) => r.guideFrom === g)}
+                />
+              ))}
+              <p
+                id="filters-guide-help"
+                className="mt-1 text-[12px] leading-snug text-muted-dark"
+              >
+                Guides machine-translated into English by Robotheca, with a link
+                to the original on each robot page.
               </p>
             </fieldset>
           )}

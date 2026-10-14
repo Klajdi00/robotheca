@@ -3,6 +3,7 @@ import {
   catalogueHref,
   categoryScope,
   collectionByName,
+  MIN_ROBOTS,
   scopeQuery,
 } from "./collections";
 import {
@@ -17,11 +18,23 @@ import {
 // The home page's rows (docs/CATALOGUE_REDESIGN.md, decisions 2 and 3 of
 // 2026-10-11): themed rows, then one row per type with enough robots.
 // Each row shows at most ROW_SIZE robots and links to all of them.
+// A quality floor (the owner, 2026-10-15): Featured keeps its own rule (a
+// photo and FEATURED_MIN); every other row holds only robots scored
+// HOME_FLOOR or more (never one not scored yet). "See all" still leads to
+// every robot of the row's list.
 
 export const ROW_SIZE = 8;
-/** A type gets its own row from this many published robots. */
-export const TYPE_ROW_MIN = 4;
+/** Featured: a photo and a buildability of this much or more. */
+export const FEATURED_MIN = 70;
+/** Every other home row: a buildability of this much or more. */
+export const HOME_FLOOR = 50;
+/** A type gets its own row from this many robots at or above the floor. */
+export const TYPE_ROW_MIN = MIN_ROBOTS;
 const BUDGET_EUR = 200;
+
+/** Scored HOME_FLOOR or more (a robot not scored yet is not). */
+export const aboveFloor = (r: RobotSummary) =>
+  r.buildability !== null && r.buildability >= HOME_FLOOR;
 
 export interface HomeRow {
   id: string;
@@ -49,11 +62,12 @@ export function themedRows(robots: RobotSummary[]): HomeRow[] {
     for (const r of picked) used.add(r.slug);
     return picked;
   };
-  const withPhoto = robots.filter((r) => r.image !== null);
+  const good = robots.filter(aboveFloor);
+  const withPhoto = good.filter((r) => r.image !== null);
 
   const featured = take(
     withPhoto
-      .filter((r) => r.buildability !== null && r.buildability >= 70)
+      .filter((r) => (r.buildability ?? 0) >= FEATURED_MIN)
       .sort(byBuildability),
   );
   const newest = take(
@@ -71,9 +85,9 @@ export function themedRows(robots: RobotSummary[]): HomeRow[] {
   );
 
   const beginner = collectionByName("beginner")!;
-  const beginners = exploreRobots(robots, scopeQuery(beginner));
+  const beginners = exploreRobots(good, scopeQuery(beginner));
   const cheap = collectionByName("under-200")!;
-  const underBudget = exploreRobots(robots, {
+  const underBudget = exploreRobots(good, {
     ...scopeQuery(cheap),
     sort: "cost-asc",
   });
@@ -82,63 +96,67 @@ export function themedRows(robots: RobotSummary[]): HomeRow[] {
     {
       id: "featured",
       title: "Featured",
-      note: "Well documented, with a photo: buildability 70 or more",
+      note: `Well documented, with a photo: buildability ${FEATURED_MIN} or more`,
       href: catalogueHref(query({ photo: true })),
       robots: featured,
     },
     {
       id: "new",
       title: "New on Robotheca",
-      note: "The latest robots added, with a photo",
+      note: `The latest robots added, with a photo and a buildability of ${HOME_FLOOR} or more`,
       href: catalogueHref(query({ sort: "newest" })),
       robots: newest,
     },
     {
       id: "easiest",
       title: "Easiest to build",
-      note: "Beginner, then intermediate robots, the best documented first",
+      note: `Beginner, then intermediate robots with a buildability of ${HOME_FLOOR} or more, the best documented first`,
       href: catalogueHref(query({ levels: ["beginner", "intermediate"] })),
       robots: easiest,
     },
     {
       id: "beginner",
       title: "Beginner picks",
-      note: `Robots marked beginner (${plural(beginners.length, "robot", "robots")} so far)`,
+      note: `Robots marked beginner with a buildability of ${HOME_FLOOR} or more (${plural(beginners.length, "robot", "robots")} so far)`,
       href: beginner.path,
       robots: beginners.slice(0, ROW_SIZE),
     },
     {
       id: "under-200",
       title: `Under €${BUDGET_EUR}`,
-      note: `Stated cost of €${BUDGET_EUR} or less, cheapest first`,
+      note: `Stated cost of €${BUDGET_EUR} or less and a buildability of ${HOME_FLOOR} or more, cheapest first`,
       href: cheap.path,
       robots: underBudget.slice(0, ROW_SIZE),
     },
   ].filter((row) => row.robots.length > 0);
 }
 
-/** One row per type with TYPE_ROW_MIN robots or more, the largest first. */
+/**
+ * One row per type with TYPE_ROW_MIN robots or more at or above the floor,
+ * the largest type first. The note counts every robot of the type: "See
+ * all" leads to its page.
+ */
 export function typeRows(robots: RobotSummary[]): HomeRow[] {
-  return CATEGORIES.map((category) => ({
-    category,
-    robots: robots.filter((r) => r.category === category),
-  }))
-    .filter((t) => t.robots.length >= TYPE_ROW_MIN)
+  return CATEGORIES.map((category) => {
+    const all = robots.filter((r) => r.category === category);
+    return { category, all, good: all.filter(aboveFloor) };
+  })
+    .filter((t) => t.good.length >= TYPE_ROW_MIN)
     .sort(
       (a, b) =>
-        b.robots.length - a.robots.length ||
+        b.all.length - a.all.length ||
         CATEGORY_PLURALS[a.category].localeCompare(
           CATEGORY_PLURALS[b.category],
           "en",
         ),
     )
-    .map(({ category, robots: all }) => ({
+    .map(({ category, all, good }) => ({
       id: `type-${category}`,
       title: CATEGORY_PLURALS[category],
-      note: plural(all.length, "robot", "robots"),
+      note: `${plural(all.length, "robot", "robots")}; shown here: buildability ${HOME_FLOOR} or more`,
       href: categoryScope(category).path,
       // Photos first, then the best documented.
-      robots: [...all]
+      robots: [...good]
         .sort(
           (a, b) =>
             Number(b.image !== null) - Number(a.image !== null) ||

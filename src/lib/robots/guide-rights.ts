@@ -1,4 +1,6 @@
+import type { StoredAbout } from "@/lib/describe/job";
 import { classifyLicense, classifyRobotLicenses } from "@/lib/licenses";
+import { LANGUAGE_NAMES, type SourceLanguage } from "./guide";
 
 // A robot's full build guide, in English (docs/PLAN.md Phase 7, rules of the
 // owner of 2026-10-10 and 2026-10-11): guides are shown and translated, so
@@ -43,6 +45,36 @@ export function guideHidden(robot: GuideRights): GuideHidden | null {
 /** Whether Robotheca shows the guide and its English translation. */
 export function guideShown(robot: GuideRights): boolean {
   return guideHidden(robot) === null;
+}
+
+/**
+ * The language a robot's guide was written in, when Robotheca shows it
+ * machine-translated into English for the pinned commit (the "Guides in
+ * …" collections, 2026-10-15); null when it is written in English, not
+ * shown or not translated yet. The guide is the one the robot page shows
+ * first: an English README beside the original, else the README.
+ */
+export function guideTranslatedFrom(
+  robot: GuideRights & {
+    about: unknown;
+    sourceRef: string;
+    translations: Array<{
+      path: string;
+      commitSha: string;
+      fromLanguage: string;
+    }>;
+  },
+): SourceLanguage | null {
+  if (!guideShown(robot)) return null;
+  const about = robot.about as StoredAbout | null;
+  const main = about?.documents?.find((d) => !d.path.includes("/"));
+  if (!main?.language) return null;
+  const found = robot.translations.find(
+    (t) => t.path === main.path && t.commitSha === robot.sourceRef,
+  );
+  return found && Object.hasOwn(LANGUAGE_NAMES, found.fromLanguage)
+    ? (found.fromLanguage as SourceLanguage)
+    : null;
 }
 
 /** Whether the guide, and so its translation, may be reused by anyone. */

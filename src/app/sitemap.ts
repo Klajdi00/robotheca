@@ -8,7 +8,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getRobotSlugs(),
     getRobotSummaries(),
   ]);
-  // Category pages and collections with robots (docs/CATALOGUE_REDESIGN.md).
+  // Category pages with robots and collections with their minimum of
+  // robots (docs/CATALOGUE_REDESIGN.md; origin and guide-language
+  // collections from 4, 2026-10-15).
   const lists = [...typeLinks(summaries), ...collectionLinks(summaries)];
   return [
     { url: siteUrl, changeFrequency: "weekly", priority: 1 },

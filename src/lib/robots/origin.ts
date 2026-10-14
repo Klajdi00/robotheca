@@ -55,6 +55,11 @@ const PLACES: Array<[RegExp, string]> = [
   [/\b(new zealand|auckland)\b/i, "NZ"],
 ];
 
+/** Every country these rules can name (each has its collection page). */
+export const KNOWN_ORIGINS: string[] = [
+  ...new Set(PLACES.map(([, code]) => code)),
+];
+
 /** The country an organisation's stated location names; null if unclear. */
 export function originFromLocation(location: string | null): string | null {
   if (!location?.trim()) return null;

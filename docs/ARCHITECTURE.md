@@ -370,7 +370,20 @@ Built in Phase 9 (`src/lib/score`), measured from what Robotheca reads:
   documentation".
 - Home page "Featured robots": robots with a photo and a score of 70 or
   more, the best first (at most eight, `ROW_SIZE` in
-  `src/lib/robots/home-rows.ts`).
+  `src/lib/robots/home-rows.ts`). Every other home row has a floor of 50
+  (`HOME_FLOOR`, 2026-10-15): no robot under 50 or not scored yet; a type
+  row needs 4 robots at 50 or more (`TYPE_ROW_MIN` = `MIN_ROBOTS` in
+  `collections.ts`). Explore and collections list every robot.
+- Collections (`src/lib/robots/collections.ts`): each has a minimum of
+  robots (`Collection.min`) before it is linked anywhere (home band,
+  Explore, `/collections`, the sitemap, through `listedCollections`) and
+  indexed; its page always answers. 1 for the original collections;
+  `MIN_ROBOTS` (4) for those by origin (`from-<country>`, filter
+  `origin=XX`, one per country `KNOWN_ORIGINS` of `origin.ts`) and by guide
+  language (`guides-in-chinese|japanese|korean`, filter `guide=zh|ja|ko`
+  on `RobotSummary.guideFrom`: `guideTranslatedFrom` in `guide-rights.ts`,
+  the main guide's `Translation.fromLanguage` for the pinned commit, only
+  when the guide is shown), built 2026-10-15.
 - Measured when a robot is published: the sandboxed check measures the
   README (`Robot.readmeFacts`) and `saveRobot` stores the score
   (`Robot.buildability`, `Robot.buildabilityScore` for sorting), with the
