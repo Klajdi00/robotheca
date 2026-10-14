@@ -1,0 +1,49 @@
+# Where Robotheca stands
+
+The phase history and the dates, moved here from CLAUDE.md on 2026-10-14
+so CLAUDE.md keeps only the rules. The phases themselves, with their
+acceptance criteria, are in docs/PLAN.md. Update this file when a phase or
+a beta step is done.
+
+## Phases
+
+- **Phases 0–5** done by 2026-10-05: the robot.yaml standard, the robot
+  pages, 3D, parts and prices, GitHub import with sign-in.
+- **Phase 6** approved 2026-10-06: sign-in with GitHub, Google or an email
+  link, the account page, the privacy page.
+- **Phase 7** approved 2026-10-07: projects from China (survey robots
+  imported, described, English guides where licenses allow).
+- **Phase 8** accepted 2026-10-07 after the owner's phone test: /parts,
+  /robots/<slug>/try with MuJoCo, View in your room.
+- **Phase 9** approved 2026-10-07: the buildability score, moved ahead of
+  uploads by the owner, with labels and partial credit for linked code and
+  parts lists.
+- **Phase 10**, the software catalogue (docs/SOFTWARE_PLAN.md), approved
+  2026-10-11 as recommended; started 2026-10-14 while the beta waits for a
+  server. Step 1 (data and seed: 39 drafts) done 2026-10-14; the build
+  order is in docs/SOFTWARE_PLAN.md.
+- Later phases, renumbered on 2026-10-11: uploads 11 (approved 2026-10-07
+  with its decisions), dashboard 12, launch 13, Ask this robot 14,
+  Community and ecosystem 15.
+- Japan and South Korea: brought forward by the owner on 2026-10-14 (the
+  1,000-entry goal; plan to be approved, docs/PLAN.md when it is).
+
+## Before Phase 10, and the public beta
+
+- robotheca.org's static pages are online on GitHub Pages (2026-10-10);
+  the coming-soon page was updated on 2026-10-14.
+- The catalogue redesign and the pre-Phase 10 items of docs/PLAN.md. Still
+  to do from those: the `code` and `dataset` link types, the MuJoCo model
+  field, licenses for AI model weights and closed runtimes (Phase 10 step
+  4), and the freeze of spec v0.1.
+- The public beta (decided 2026-10-11; steps approved 2026-10-11 in
+  docs/PLAN.md). Done on 2026-10-14: steps 1–3, 3b, 5, 6 and 7, step 4's
+  documents, and step 8's release copy and checks, without a legal review
+  (the owner's decision; reconsidered before any revenue).
+- Left: the owner's Hetzner data processing agreement, the server (no 8 GB
+  server in stock on 2026-10-14: a daily check, deploy/README.md step 3b,
+  reconsidered on 2026-10-28) and the move (step 10). The beta opens with
+  the robots already published; import batches continue after it
+  (the owner, 2026-10-14).
+- The Claude Console's spending limit has been set since 2026-10-11; the
+  owner checks Brevo's sending limits.

@@ -1,0 +1,59 @@
+# Lessons from mistakes and corrections
+
+Loaded in every session. One line per lesson, newest last: what went wrong,
+then the rule. Add a line the same day a mistake happens or the owner
+corrects something.
+
+## Building and testing
+- Git Bash heredocs and `node -e` mangle backslashes in regular
+  expressions: write code that contains backslashes with the Write or Edit
+  tools.
+- Prisma 7's `migrate dev` does not run `generate` (`npm run db:migrate`
+  does both). Prisma refuses `migrate reset` without the owner's consent:
+  never work around it.
+- Stopping a task kills npm but not the children of `scripts/dev.mjs`, and
+  Playwright then reuses a stale server (bogus results). Before e2e, check
+  ports 3100 and 3199 and end leftover dev.mjs trees (`taskkill /T`); start
+  the dev server in its own console window.
+- Better Auth never copies `input: false` fields (githubId, login) from a
+  provider's profile: set them in `databaseHooks`.
+- Lighthouse CI reads every `LHCI_*` environment variable as its own
+  setting: give ours other names (`LIGHTHOUSE_FORM_FACTOR`).
+- E2E tests run in parallel: a test never unpublishes a seed robot that
+  other tests use.
+- 2026-10-14: `prisma format` rewrites `schema.prisma` with LF endings: put
+  the CRLF endings back before committing.
+- 2026-10-14: scratch scripts outside the repository need
+  `NODE_PATH=<repo>/node_modules` and `npx tsx --tsconfig tsconfig.json` to
+  import project modules.
+- 2026-10-14: commands that delete (`rm`) are refused even in the
+  scratchpad: write each run's output to a new folder instead of cleaning
+  up.
+- 2026-10-14: the dev server was assumed to be running and was not: check
+  (`netstat`, ports 3100/3199) before restarting it.
+
+## Data and licenses
+- GitHub's license badge was wrong for about a dozen projects: always read
+  the license file (`src/lib/licenses`), never `license.spdx_id`. A
+  repository without a root license is NONE, with folder licenses as
+  notes; a library's license never applies to the whole robot.
+- A robot without a license is never "Ready to build": it shows "Well
+  documented, no license".
+- Origin is the region of the platform or of the organisation, never
+  guessed for an individual.
+- 2026-10-14: diagrams, logos and schematics had been stored as robot
+  photos (37 robots changed, 16 lost their picture): choose photos by
+  content, and look at a sample by eye after any photo change.
+- 2026-10-14: Hetzner had dropped `datacenter.server_types` on 2026-10-01:
+  read an external API's current reference and changelog before coding
+  against it.
+
+## Working with the owner
+- The software catalogue was once only offered as a plan and never built:
+  when the owner asks for something, build it, or say plainly that it is
+  only a plan.
+- Certificates (Let's Encrypt through GitHub Pages): no repeated retries
+  (rate limits); agree on one retry, then change the approach.
+- 2026-10-14: a helper started Docker Desktop, which brought back the
+  unrelated `openbb` container: never start unrelated containers, and say
+  so before starting Docker Desktop.

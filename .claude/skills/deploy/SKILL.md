@@ -1,0 +1,62 @@
+---
+name: deploy
+description: Deploy Robotheca to the Hetzner server (website, worker, PostgreSQL, Caddy) or update the static pages on GitHub Pages, with the checks before and after. Only when the owner asks for a deployment.
+disable-model-invocation: true
+argument-hint: [first | app | pages]
+---
+
+# Deploy to the server
+
+A deployment publishes something public: the owner's go, in their own words,
+for this deployment. The full procedure and its reasons are in
+`deploy/README.md`; this is the checklist. The server is `ssh robotheca`
+(`/srv/robotheca`); its secrets are in `/srv/robotheca/.env` only.
+
+## Never
+- print `.env`, copy it off the server, or put a secret in the image or the repository;
+- restore a development dump over the production database after the first
+  deployment: from then on, production's data is the one that counts;
+- `docker compose down -v`, `docker volume rm` or `docker system prune` (they
+  delete data): deleting needs the owner's go;
+- touch the mail DNS records (MX, SPF, DKIM, DMARC, Brevo's);
+- start or stop anything on the server that is not in `compose.yaml`.
+
+## Before (every deployment)
+1. On `main`, clean tree, pushed; CI green for this commit
+   (`gh run list --branch main --limit 1`).
+2. `npm test` and `npm run test:db` pass locally; the migrations to ship are
+   committed (`npx prisma migrate status` against a test database).
+3. Note what changes for visitors and any new `.env` value (`deploy/env.example`).
+
+## first: the first deployment (public beta step 9)
+Follow `deploy/README.md`, "The app, the worker and the database": the release
+copy (`npm run release:db`, the data check must pass), `git archive`, `scp`
+with the newest `release/robotheca-<date>.dump`, `.env` filled by the owner
+on the server, `docker compose build migrate`, `up -d db`, `pg_restore`, the data
+check on the server ("No local test data"), `docker compose up -d`. Then the
+checks below through `ssh -L 3000:127.0.0.1:3000 robotheca` until the move.
+
+## app: an update
+1. On the server, a backup first:
+   `docker compose exec -T db pg_dump -U robotheca -Fc robotheca > backups/pre-<date>.dump`
+   (`mkdir -p backups` once).
+2. From the computer: `git archive --format=tar --prefix=app/ -o robotheca-app.tar HEAD`,
+   then `scp robotheca-app.tar deploy/compose.yaml deploy/Caddyfile robotheca:/srv/robotheca/`.
+3. On the server: keep the previous code (`mv app app.prev-<date>`), `tar -xf
+   robotheca-app.tar`, `docker compose build migrate && docker compose up -d`.
+4. `docker compose logs migrate` (migrations applied, no error),
+   `docker compose ps` (web and worker up).
+If a migration fails: stop, report, and ask before restoring the backup.
+
+## pages: the static pages (until the move)
+The public repository Klajdi00/robotheca-site (a clone in the scratchpad):
+copy the changed files of `site/`, never `CNAME`; commit with
+`111288974+Klajdi00@users.noreply.github.com`; push; check the live page.
+
+## After
+- Home, Explore, a robot page, a robot's 3D, `/.well-known/security.txt`,
+  `/terms`, `/privacy`, and a local test robot's address (404) answer as
+  expected; the worker's health answers; no errors in `docker compose logs`.
+- After the move: `https://robotheca.org` and `www` with Let's Encrypt
+  certificates, `http://` redirected, the security headers (`curl -sI`).
+- Update `docs/STATUS.md` and report: commit, what changed, checks, anything odd.
