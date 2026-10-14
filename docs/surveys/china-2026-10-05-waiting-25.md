@@ -9,6 +9,10 @@ analyses) and from GitHub's API on 2026-10-10.
 
 ## How to act in /admin/survey: today, you can't
 
+(Out of date since then: /admin/survey now has Publish, Skip, "Read the
+license by hand" and the full card for these imports; noted on
+2026-10-14.)
+
 - **The admin pages can't act on these 25:**
   - In /admin/survey the checkboxes of started projects are disabled.
   - **Skip selected** only works on projects still marked New.

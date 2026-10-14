@@ -369,7 +369,8 @@ Built in Phase 9 (`src/lib/score`), measured from what Robotheca reads:
   build", 50 to 79 "Buildable with some effort", under 50 "Incomplete
   documentation".
 - Home page "Featured robots": robots with a photo and a score of 70 or
-  more, the best first (at most six).
+  more, the best first (at most eight, `ROW_SIZE` in
+  `src/lib/robots/home-rows.ts`).
 - Measured when a robot is published: the sandboxed check measures the
   README (`Robot.readmeFacts`) and `saveRobot` stores the score
   (`Robot.buildability`, `Robot.buildabilityScore` for sorting), with the
