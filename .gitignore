@@ -17,6 +17,8 @@
 /.next/
 /.next-e2e/
 /.next-perf/
+# Release copies of the database (npm run release:db): never committed.
+/release/
 /out/
 
 # production

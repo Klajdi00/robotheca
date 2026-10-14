@@ -369,7 +369,8 @@ license or permission comes).
 7. **Beta label and feedback** (half a day; done 2026-10-14). "Beta" next to the logo, a
    feedback link (contact@robotheca.org), English only until Phase 13.
 8. **Ready to open** (half a day). `npm run data:check` passes (the 6 local
-   test robots stay out); the browser tests and Lighthouse pass on a
+   test robots stay out: done 2026-10-14 with the release copy,
+   `npm run release:db`, deploy/README.md); the browser tests and Lighthouse pass on a
    production build; the lawyer's review (docs/LAWYER_REVIEW.md) is done
    and its changes are made; spending caps: the owner sets a monthly spending
    limit for the import AI in the Claude Console, and Brevo's free-plan

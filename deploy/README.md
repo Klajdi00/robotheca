@@ -279,6 +279,20 @@ is from Let's Encrypt; the security headers are there
 To update the pages later: the same `scp` line (Caddy picks the files up;
 no restart).
 
+#### The first data: the release copy
+
+The production database starts from a clean copy of the development one,
+never from the development database itself: `npm run release:db` copies it
+into a temporary database in the same container, removes what local tests
+left (robots and imports marked `localOnly`, test accounts, every session
+and sign-in link, test reports, the job queue's history), runs
+`npm run data:check` on the copy and writes `release/robotheca-<date>.dump`
+(the `release/` folder is never committed). On 2026-10-14: 196 published
+robots, the Robotheca account and the owner's; restoring it into an empty
+database worked. Step 9 copies the newest dump to the server and restores it
+into the server's PostgreSQL (the exact command comes with the database
+service in `compose.yaml`), then runs `npm run data:check` there.
+
 #### 8. Later: database backups to Scaleway
 
 When PostgreSQL moves to the server (public beta or launch), a nightly job
