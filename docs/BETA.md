@@ -83,9 +83,9 @@ does not allow commercial use, load straight from GitHub too.
 - Nightly encrypted database dump to Scaleway, and one real restore tested.
 - An uptime check with an email alert, and disk and memory alerts on the
   server.
-- Spending caps checked: Anthropic (budget and daily limits exist; set a
-  spending limit in the Claude Console too), Brevo's
-  free plan limits for sign-in emails.
+- Spending caps checked: Anthropic (budget and daily limits exist; the
+  Claude Console spending limit is set, since 2026-10-11), Brevo's
+  free plan limits for sign-in emails (the owner checks them).
 - A "Beta" label and a feedback link; the interface is English only until
   Phase 13.
 - `/.well-known/security.txt` with the security contact.

@@ -1,20 +1,22 @@
 # Software catalogue: what to import first (Phase 10)
 
-Prepared on 2026-10-14 for the owner's review. Nothing has been imported:
-this is a proposal. Plan: `docs/SOFTWARE_PLAN.md` (approved 2026-10-11).
+Prepared on 2026-10-14 for the owner's review and **approved the same day**
+with the answers under "The owner's answers" below (five entries added, a
+ninth category, a ROS 1 entry). Nothing has been imported yet. Plan: `docs/SOFTWARE_PLAN.md` (approved 2026-10-11).
 Licenses and status come from the survey (`reports/Open source robotics
 software survey.md`, figures read on 2026-10-07) unless an entry says
 otherwise. Robot links come from the development database (196 published
 robots on 2026-10-14). Method and limits: "How this list was made" at the
 end.
 
-**38 entries.** 30 are used by at least one robot on Robotheca, 3 have only
+**39 entries.** 31 are used by at least one robot on Robotheca, 3 have only
 candidate robots, 5 are beginner essentials no robot uses yet. 33 come
 from the survey's tables, all licensed and active or maintained (so all are
-in the plan's first 161). 5 are **not in the survey** (Arduino IDE,
-Arduino core for ESP32, PlatformIO, ESP-IDF, MicroPython): they are what
-most small robots here are built with, but adding them goes beyond the
-approved scope (decision 1: the report's 258), so they need the owner's OK.
+in the plan's first 161). 6 are **not in the survey**, added by the owner
+on 2026-10-14: Arduino IDE, Arduino core for ESP32, PlatformIO, ESP-IDF and
+MicroPython, what most small robots here are built with (in the new ninth
+category, "Microcontrollers and firmware tools"), and ROS 1 (end of life),
+so the 14 robots that run it link somewhere.
 
 Order: first the software that robots on Robotheca run on, by how many
 robots use it and how much a first-time builder needs it; then the beginner
@@ -23,22 +25,22 @@ essentials no robot uses yet.
 ## Summary
 
 Status is the survey's (newest default-branch commit as of 2026-10-07:
-active = within 90 days, maintained = within 12 months). "Not in survey":
-status not checked yet. Robots: published robots that use it; "+N cand." =
+active = within 90 days, maintained = within 12 months). "Added
+2026-10-14": not in the survey, added by the owner; status not checked yet. Robots: published robots that use it; "+N cand." =
 candidates an editor must confirm (see the details).
 
 | # | Software | Repository | Code license | Status | Category | Robots on Robotheca | Labels |
 |---|---|---|---|---|---|---|---|
-| 1 | Arduino IDE | [arduino/arduino-ide](https://github.com/arduino/arduino-ide) | AGPL-3.0 (read 2026-10-14) | not in survey | none fits yet (see Q2) | 49 | — |
+| 1 | Arduino IDE | [arduino/arduino-ide](https://github.com/arduino/arduino-ide) | AGPL-3.0 (read 2026-10-14) | added 2026-10-14 | Microcontrollers and firmware tools | 49 | — |
 | 2 | ROS 2 | [ros2/ros2](https://github.com/ros2/ros2) | per package (rclcpp Apache-2.0) | active | Middleware | 21 | — |
 | 3 | LeRobot | [huggingface/lerobot](https://github.com/huggingface/lerobot) | Apache-2.0 | active | Humanoids and robot learning | 6 +2 cand. | Non-commercial weights (pi0/pi0.5 ports) |
-| 4 | PlatformIO Core | [platformio/platformio-core](https://github.com/platformio/platformio-core) | Apache-2.0 (read 2026-10-14) | not in survey | none fits yet (see Q2) | 16 | — |
+| 4 | PlatformIO Core | [platformio/platformio-core](https://github.com/platformio/platformio-core) | Apache-2.0 (read 2026-10-14) | added 2026-10-14 | Microcontrollers and firmware tools | 16 | — |
 | 5 | MuJoCo | [google-deepmind/mujoco](https://github.com/google-deepmind/mujoco) | Apache-2.0 | active | Simulators | 11 | — |
-| 6 | Arduino core for ESP32 | [espressif/arduino-esp32](https://github.com/espressif/arduino-esp32) | LGPL-2.1 (read 2026-10-14) | not in survey | none fits yet (see Q2) | 0 +20 cand. | — |
-| 7 | ESP-IDF | [espressif/esp-idf](https://github.com/espressif/esp-idf) | Apache-2.0 (read 2026-10-14) | not in survey | none fits yet (see Q2) | 11 | — |
+| 6 | Arduino core for ESP32 | [espressif/arduino-esp32](https://github.com/espressif/arduino-esp32) | LGPL-2.1 (read 2026-10-14) | added 2026-10-14 | Microcontrollers and firmware tools | 0 +20 cand. | — |
+| 7 | ESP-IDF | [espressif/esp-idf](https://github.com/espressif/esp-idf) | Apache-2.0 (read 2026-10-14) | added 2026-10-14 | Microcontrollers and firmware tools | 11 | — |
 | 8 | OpenCV | [opencv/opencv](https://github.com/opencv/opencv) | Apache-2.0 | active | Perception | 10 | — |
 | 9 | PX4 Autopilot | [PX4/PX4-Autopilot](https://github.com/PX4/PX4-Autopilot) | BSD-3-Clause | active | Drones and boats | 6 +1 cand. | — |
-| 10 | MicroPython | [micropython/micropython](https://github.com/micropython/micropython) | MIT, third-party parts listed (read 2026-10-14) | not in survey | none fits yet (see Q2) | 4 +1 cand. | — |
+| 10 | MicroPython | [micropython/micropython](https://github.com/micropython/micropython) | MIT, third-party parts listed (read 2026-10-14) | added 2026-10-14 | Microcontrollers and firmware tools | 4 +1 cand. | — |
 | 11 | MoveIt 2 | [moveit/moveit2](https://github.com/moveit/moveit2) | BSD-3-Clause | active | Robot arms and industry | 4 | — |
 | 12 | Gazebo (gz-sim) | [gazebosim/gz-sim](https://github.com/gazebosim/gz-sim) | Apache-2.0 | active | Simulators | 0 +11 cand. (Classic-era files) | — |
 | 13 | ros2_control + ros2_controllers | [ros-controls/ros2_control](https://github.com/ros-controls/ros2_control) | Apache-2.0 | active | Robot arms and industry | 4 | — |
@@ -67,25 +69,22 @@ candidates an editor must confirm (see the details).
 | 36 | Robotics Toolbox for Python | [petercorke/robotics-toolbox-python](https://github.com/petercorke/robotics-toolbox-python) | MIT | active | Robot arms and industry | 0 | — |
 | 37 | MAVSDK | [mavlink/MAVSDK](https://github.com/mavlink/MAVSDK) | BSD-3-Clause | active | Drones and boats | 0 | — |
 | 38 | F1TENTH system | [f1tenth/f1tenth_system](https://github.com/f1tenth/f1tenth_system) | MIT | active (jazzy-devel branch) | Cars | 0 | — |
+| 39 | ROS 1 (end of life) | [ros/ros_comm](https://github.com/ros/ros_comm) | per package (not read yet) | end of life 2025-05-31 (added 2026-10-14) | Middleware | 14 | Discontinued, successor ROS 2 |
 
-## Three questions before the import
+## The owner's answers (2026-10-14)
 
-- **Q1. The five entries outside the survey** (1, 4, 6, 7, 10). Together
-  they cover most small robots here (49 use the Arduino framework, 16
-  PlatformIO, 11 ESP-IDF). Their licenses were read from the LICENSE file
-  on the default branch on 2026-10-14, not yet at a pinned commit, and
-  their status was not checked. Add them to the seed (recommended), or keep
-  Phase 10 to the survey's 258?
-- **Q2. Their category.** None of the eight categories fits a
-  microcontroller IDE or toolchain. Options: put them under Middleware with
-  the type "tool" or "framework", or reopen decision 8 with a ninth
-  category such as "Microcontrollers and firmware tools".
-- **Q3. The 14 ROS 1 robots** (robot.yaml `framework: ros`). ROS 1 is not
-  in the survey's tables, and Noetic's end of life (May 2025) is from
-  general knowledge, not checked on a page (survey). A "ROS 1 (end of
-  life)" entry would give these robots a link; otherwise they show no
-  "Uses" line for their framework. Same question for MoveIt (ROS 1) and
-  Gazebo Classic (see "Considered but not first").
+The three questions asked with this list, and the owner's answers:
+
+- **Q1. The five entries outside the survey** (1, 4, 6, 7, 10): **added.**
+  Their licenses were read from the LICENSE file on the default branch on
+  2026-10-14, not yet at a pinned commit, and their status was not checked:
+  the import reads both, as for every entry.
+- **Q2. Their category:** **a ninth category, "Microcontrollers and firmware
+  tools"** (docs/SOFTWARE_PLAN.md, decision 8 as changed on 2026-10-14).
+- **Q3. The 14 ROS 1 robots** (robot.yaml `framework: ros`): **a "ROS 1
+  (end of life)" entry** (39), with a note recommending ROS 2 for new
+  projects. Asked with it and not answered yet: the same treatment for
+  MoveIt (ROS 1) and Gazebo Classic (see "Considered but not first").
 
 ## Details
 
@@ -108,8 +107,9 @@ How each robot link was found:
   branch; not in the survey). This is the IDE's license. What goes onto the
   robot is compiled with a board core, which has its own license (the
   ESP32 core is entry 6; the AVR core for Uno and Nano was not read).
-- **Status:** not in the survey; to be checked.
-- **Category:** none fits yet (Q2); type: tool.
+- **Status:** not in the survey (added by the owner on 2026-10-14); to be
+  checked at import.
+- **Category:** Microcontrollers and firmware tools; type: tool.
 - **Robots: 49** use the Arduino framework.
   - robot.yaml `framework: arduino` (41): 4dof-robot-arm,
     6-dof-articulated-robot-arm-v1, creative-mini-car-modification,
@@ -154,7 +154,7 @@ How each robot link was found:
     zifly-quadcopter-flight-controller. 12 of them also have a package.xml
     in their file list.
   - notes (1): parol6 ("Supports ROS2 and MoveIt simulation").
-  - 14 more robots state ROS 1 (Q3).
+  - 14 more robots state ROS 1 (entry 39).
 - **Why it matters for beginners:** the common language of bigger robots:
   drivers, arms, navigation and simulation all talk through it. A beginner
   installs a supported release on Ubuntu, does the tutorials, then runs a
@@ -187,8 +187,9 @@ How each robot link was found:
 - **Repository:** https://github.com/platformio/platformio-core
 - **License:** Apache-2.0 (LICENSE read on 2026-10-14 at the default
   branch; not in the survey).
-- **Status:** not in the survey; to be checked.
-- **Category:** none fits yet (Q2); type: tool.
+- **Status:** not in the survey (added by the owner on 2026-10-14); to be
+  checked at import.
+- **Category:** Microcontrollers and firmware tools; type: tool.
 - **Robots: 16.**
   - file list, `platformio.ini` (15): desktop-robot-arm, electronbot,
     electronbot-2, ezrover, foc-dual-wheel-legged-robot,
@@ -233,8 +234,9 @@ How each robot link was found:
 - **Repository:** https://github.com/espressif/arduino-esp32
 - **License:** LGPL-2.1 (LICENSE.md read on 2026-10-14 at the default
   branch; not in the survey).
-- **Status:** not in the survey; to be checked.
-- **Category:** none fits yet (Q2); type: framework.
+- **Status:** not in the survey (added by the owner on 2026-10-14); to be
+  checked at import.
+- **Category:** Microcontrollers and firmware tools; type: framework.
 - **Robots: 0 confirmed, 20 candidates**: robots with `framework: arduino`
   whose notes name an ESP32 board: desktop-robot-arm,
   easy-quadruped-robot, electronbot-3, ezrover, hand-exoskeleton, kunpeng,
@@ -255,8 +257,9 @@ How each robot link was found:
 - **Repository:** https://github.com/espressif/esp-idf
 - **License:** Apache-2.0 (LICENSE read on 2026-10-14 at the default
   branch; not in the survey).
-- **Status:** not in the survey; to be checked.
-- **Category:** none fits yet (Q2); type: framework.
+- **Status:** not in the survey (added by the owner on 2026-10-14); to be
+  checked at import.
+- **Category:** Microcontrollers and firmware tools; type: framework.
 - **Robots: 11.**
   - file list, `sdkconfig` or `idf_component.yml` (8): 4t-pom-x4,
     atlas-rover-mk-1 (notes: ESP-IDF v5.5.2), esp-drone (notes:
@@ -322,8 +325,9 @@ How each robot link was found:
   Zlib, ST's Liberty licence, one folder marked "NONE"; the (L)GPL parts
   are used only during the build, it says). Read on 2026-10-14 at the
   default branch; not in the survey.
-- **Status:** not in the survey; to be checked.
-- **Category:** none fits yet (Q2); type: firmware.
+- **Status:** not in the survey (added by the owner on 2026-10-14); to be
+  checked at import.
+- **Category:** Microcontrollers and firmware tools; type: firmware.
 - **Robots: 4, plus 1 candidate.**
   - robot.yaml `framework: micropython` (2): nodequad-v1, spider-robot.
   - notes (1): easy-quadruped-robot (flash MicroPython to the ESP32-CAM).
@@ -344,7 +348,8 @@ How each robot link was found:
   `arduinobot_moveit/`), el-a3 (`el_a3_moveit_config/`; notes: "For ROS2
   MoveIt"), mockway-robot (notes: "Install ROS2 Jazzy and MoveIt";
   `moveit_mockway_config/`), parol6 (notes: "Supports ROS2 and MoveIt
-  simulation"). Three ROS 1 arms use MoveIt 1 (Q3).
+  simulation"). Three ROS 1 arms use MoveIt 1 (see "Considered but not
+  first").
 - **Why it matters for beginners:** plans collision-free arm motions from
   the robot's URDF. Its Setup Assistant makes the `*_moveit_config`
   package that these arms ship.
@@ -725,15 +730,38 @@ How each robot link was found:
   lidar; the next step after Donkeycar for car builders.
 - **Labels:** none.
 
+### 39. ROS 1 (end of life)
+- **Repository:** https://github.com/ros/ros_comm (the core: roscpp, rospy,
+  the master). ROS 1 is many repositories; the entry links its core.
+- **License:** per package; ros_comm's license file not read yet (the
+  import reads it at a pinned commit).
+- **Status:** end of life. Noetic, the last ROS 1 release, reached its end
+  of life on 2025-05-31: no more updates, bug fixes or security fixes from
+  the ROS team ([announcement](https://discourse.openrobotics.org/t/ros-noetic-end-of-life-may-31-2025/43160),
+  read on 2026-10-14). Its packages stay downloadable.
+- **Category:** Middleware; type: framework.
+- **Robots: 14**, robot.yaml `framework: ros`: equicycle, fast-drone-250,
+  humblearm, omninxt, open-source-quadruped-robot-dog-with-manipulator,
+  openmover, panther-robot-arm, real-drone-400, spot-micro-quadruped-robot,
+  u-arm, underwater-vehicle, uni-wr2, wheel-legged, yao.
+- **Note shown on the entry (asked for by the owner on 2026-10-14):**
+  "ROS 1 has reached its end of life. For a new project, use ROS 2. The
+  robots below were made with ROS 1 and still build with it."
+- **Why it matters for beginners:** 14 robots here were made with it, so a
+  builder rebuilding one of them needs it, on Ubuntu 20.04, the last
+  system it was released for. Starting something new is a job for ROS 2
+  (entry 2).
+- **Labels:** Discontinued, successor ROS 2 (entry 2).
+
 ## Considered but not first
 
 Robot software the robots here use, but not for the first import:
-- **ROS 1 (Noetic)**: 14 robots state it; not in the survey; end of life
-  (Q3).
 - **MoveIt (ROS 1)**: humblearm, panther-robot-arm, yao; not in the survey.
+  An "(end of life)" entry like ROS 1's was asked on 2026-10-14, not
+  answered yet.
 - **Gazebo Classic**: the line behind most Gazebo files here (entry 12);
   not in the survey; end of life January 2025 per the survey, not checked
-  on a page.
+  on a page. Same open question as MoveIt (ROS 1).
 - **Cartographer**: stale (last commit 2024-01-05); t-robot and uni-wr2 use
   it. Second wave with "Stale".
 - **EGO-Planner**: GPL-3.0, stale (2025-03-08); fast-drone-250,
@@ -806,5 +834,8 @@ SDKs (LeRobot arms, micro-wheeled-leg-robot, miniloong).
     bounds.
   - Status, stars and releases are the survey's (2026-10-07); the weekly
     check refreshes them.
-  - The 5 entries outside the survey still need their status and a pinned
+  - The 6 entries outside the survey still need their status and a pinned
     license read.
+- **Added on 2026-10-14, after the owner's answers:** entry 39 (ROS 1), from
+  the same database (14 robots with `framework: ros`) and ROS's end-of-life
+  announcement.

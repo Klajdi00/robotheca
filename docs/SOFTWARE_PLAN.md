@@ -1,4 +1,4 @@
-# The Software catalogue: Phase 10 (approved 2026-10-11, as recommended)
+# The Software catalogue: Phase 10 (approved 2026-10-11, as recommended; started 2026-10-14)
 
 Approved by the owner on 2026-10-11 with every recommendation below; the
 phase is in docs/PLAN.md (Phase 10). The section below went into
@@ -53,7 +53,11 @@ links to its source; nothing is re-hosted and no code is ever run.
   and active or maintained; then the other 97 with their labels (no
   license, non-commercial, stale, archived, discontinued: those labels are
   the most useful warnings for builders). Notes-only projects come later,
-  on request, after the same checks. Why B: every entry needs its license
+  on request, after the same checks. Changed on 2026-10-14 (the owner's
+  answers on docs/software/first-import.md): the 39 entries of that list
+  are imported first, six of them outside the survey (Arduino IDE,
+  PlatformIO, the Arduino core for ESP32, ESP-IDF, MicroPython, and ROS 1
+  as "end of life", with a note recommending ROS 2 for new projects). Why B: every entry needs its license
   read from the file (GitHub's badge was wrong for about a dozen permissive
   projects and missed two non-commercial ones), and 161 entries prove the
   pipeline and the labels before the harder cases.
@@ -65,15 +69,20 @@ links to its source; nothing is re-hosted and no code is ever run.
   not buildable at home", with one line added to the brief; robots stay
   small-scale. The Cars category also holds small-scale stacks (Donkeycar,
   F1TENTH, DeepRacer for existing owners), driving simulators and modules.
-- **Categories.** Eight, one per entry: Middleware; Navigation and mapping;
+- **Categories.** Nine, one per entry: Middleware; Navigation and mapping;
   Perception; Simulators; Cars; Robot arms and industry; Humanoids and
-  robot learning; Drones and boats. Rule: software made for one kind of
+  robot learning; Drones and boats; Microcontrollers and firmware tools
+  (the ninth, added by the owner on 2026-10-14). Rule: software made for one kind of
   robot goes to that domain (CARLA → Cars, PX4 → Drones and boats,
   MoveIt 2 → Robot arms and industry, LeRobot → Humanoids and robot
   learning); general-purpose software goes to its kind (ROS 2 →
   Middleware, OpenCV → Perception, MuJoCo → Simulators). PLC, EtherCAT,
   CNC and motor-control firmware (OpenPLC, SOEM, LinuxCNC, SimpleFOC,
-  ODrive) go to Robot arms and industry. A second, filterable tag gives
+  ODrive) go to Robot arms and industry. Tools and runtimes for
+  programming microcontrollers in general (Arduino IDE, PlatformIO, the
+  Arduino core for ESP32, ESP-IDF, MicroPython) go to Microcontrollers and
+  firmware tools; firmware made for one kind of robot stays in its domain
+  (PX4 and Betaflight in Drones and boats). A second, filterable tag gives
   the type: framework, library, firmware, simulator, driver or SDK, AI
   model, tool. An editor can change both.
 - **Roles, from the report.** Optional, shown when set: "Runs on hardware
@@ -282,6 +291,38 @@ catalogue becomes Phase 10 and uploads move to 11 (dashboard 12, launch
 The other way round (uploads first) makes sense only if the owner wants
 uploads open soon after the server is created.
 
+## Build order (2026-10-14)
+
+Each step is committed with its tests; nothing is public before step 8.
+1. **Data and seed.** The Software and RobotSoftware models with the
+   fields under "Data" (nine categories); `seed/software.json`, the 39
+   entries of docs/software/first-import.md (name, repository, category,
+   type, role, aliases, the survey's license and status kept only for the
+   admin's comparison); `npm run software:seed` loads them as drafts and
+   never overwrites an editor's change.
+2. **Licenses and commercial use.** The code license read by
+   `src/lib/licenses` at a pinned commit; weights, assets and closed-core
+   fields; commercial use by ARCHITECTURE §6; the report's test cases
+   (Zenoh, AimRT, Crazyflie, DJI Payload SDK, AWSIM, GR00T N1.6, no
+   license file).
+3. **The weekly check.** The `software.check` worker job: repository
+   facts, newest commit, latest release, the status rule, ETags, the call
+   budget, the last good facts kept on failure.
+4. **robot.yaml.** The approved additions (licenses for AI model weights
+   and closed runtimes; the `code` and `dataset` link types; the MuJoCo
+   model field): the exact fields are shown to the owner before the spec
+   changes, since the standard is public.
+5. **Robot links.** robot.yaml's framework and the dependency files read
+   as text at the robot's pinned commit, matched to aliases; "Uses" on
+   robot pages with how each link was found.
+6. **/admin/software.** Review, publish, edit and flag; "checked by hand on
+   <date>" for Gitee and AtomGit.
+7. **Summaries.** Written with Claude from the README at sourceRef,
+   reviewed by an admin, in the spend ledger.
+8. **/software and /software/[slug]**, then "Software" in the menu, the
+   sitemap, browser tests and Lighthouse; BRIEF, ARCHITECTURE and DESIGN
+   updated. Then the rest of the 161, then the 97 others.
+
 ## Decisions (approved as recommended on 2026-10-11)
 
 1. **Scope**: B (recommended): the report's 258, the 161 licensed and
@@ -306,3 +347,9 @@ uploads open soon after the server is created.
    category for motors and industrial control.
 9. **Gitee and AtomGit entries**: included, written by hand and marked
    "checked by hand on <date>" (recommended); or GitHub only.
+
+Changed on 2026-10-14 (the owner's answers on the first-import list):
+decision 1 gains six entries outside the survey (above); decision 8 gains
+a ninth category, "Microcontrollers and firmware tools"; ROS 1 gets an
+"(end of life)" entry recommending ROS 2 for new projects. The phase
+starts before the beta is online, while the beta waits for a server.

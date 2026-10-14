@@ -374,12 +374,17 @@ any revenue (docs/OPEN_QUESTIONS.md).
    test robots stay out: done 2026-10-14 with the release copy,
    `npm run release:db`, deploy/README.md); the browser tests and Lighthouse pass on a
    production build (done 2026-10-14, CI); no legal review before the beta
-   (the owner's decision, 2026-10-14); spending caps: the owner sets a monthly spending
-   limit for the import AI in the Claude Console, and Brevo's free-plan
-   limits are checked for sign-in emails.
+   (the owner's decision, 2026-10-14); spending caps: the Claude Console's
+   monthly spending limit for the import AI is set (since 2026-10-11), and
+   the owner checks Brevo's free-plan limits for sign-in emails.
 9. **The Hetzner server** (1–2 days, deploy/README.md steps 4–8; the
    image, `compose.yaml` services and `.env` list ready and rehearsed
-   locally on 2026-10-14, waiting for the server). The
+   locally on 2026-10-14, waiting for the server). On 2026-10-14 neither
+   CX33 nor CAX21 could be ordered in Falkenstein, Nuremberg or Helsinki:
+   the owner waits for one, and reconsiders on 2026-10-28 if none came
+   back; a daily GitHub Actions check opens an issue when one can be
+   ordered (deploy/README.md, step 3b). Meanwhile Phase 10 starts (the
+   owner's decision, 2026-10-14). The
    owner creates the server (CX33, or CAX21 if still out of stock), adds
    ICMP and UDP 443 to the firewall; cloud-init, then `compose.yaml` (app,
    worker, PostgreSQL, Caddy), secrets in one file on the server only;
@@ -399,7 +404,7 @@ and statement of reasons by email; /terms, /legal, /privacy and
 /.well-known/security.txt answer; a database restore from Scaleway has
 worked once; the uptime alert has been seen once.
 
-### Phase 10: Software catalogue (approved 2026-10-11, as recommended; after the public beta)
+### Phase 10: Software catalogue (approved 2026-10-11, as recommended; started 2026-10-14 while the beta waits for a server)
 The open software robots run on, listed with the same honesty as robots:
 the real license read from the license file (code, AI model weights,
 assets), what is closed, whether it is still maintained, and which robots
@@ -421,9 +426,17 @@ docs/SOFTWARE_PLAN.md. The owner's decisions (all as recommended):
 7. AI model weights licenses entered by hand from the model card, with its
    link and date.
 8. Eight categories; PLC, EtherCAT, CNC and motor control under "Robot arms
-   and industry".
+   and industry". Changed on 2026-10-14: a ninth, "Microcontrollers and
+   firmware tools".
 9. Gitee and AtomGit entries written by hand, marked "checked by hand on
    <date>"; never fetched automatically.
+The owner's answers on the first-import list (docs/software/first-import.md,
+2026-10-14): the 39 entries there are imported first, including six
+outside the survey (Arduino IDE, PlatformIO, the Arduino core for ESP32,
+ESP-IDF and MicroPython, in the ninth category; and "ROS 1 (end of life)",
+with a note recommending ROS 2 for new projects). The phase starts before
+the beta is online, while no 8 GB server is in stock; the build order is in
+docs/SOFTWARE_PLAN.md.
 It needs the robot.yaml license changes still in the pre-Phase 10 items
 (licenses for AI model weights and closed runtimes).
 **Done when:** the checklist of docs/SOFTWARE_PLAN.md is met.

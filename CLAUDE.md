@@ -67,6 +67,9 @@ required items, "Order this board", the Hetzner server and the move; steps
 approved 2026-10-11 in docs/PLAN.md; done on 2026-10-14: steps 1–3, 3b,
 5, 6 and 7, and step 4's documents; step 8's release copy and checks on
 2026-10-14, without a legal review (the owner's decision); left: the
-owner's agreements and spending caps, the Hetzner server and the move). The
-software catalogue and uploads come after the beta. Japan and South Korea come later.
+owner's Hetzner agreement, the server (no 8 GB server in stock on
+2026-10-14: a daily check, reconsidered on 2026-10-28) and the move).
+Phase 10 started on 2026-10-14 while the beta waits for a server (build
+order in docs/SOFTWARE_PLAN.md); uploads come after the beta. Japan and
+South Korea come later.
 (Update this line as phases are completed.)
