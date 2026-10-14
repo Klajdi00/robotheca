@@ -85,7 +85,7 @@ once online) before the review.
 - **Providers' terms for a private individual.** Brevo's and Anthropic's
   terms are written for professional customers, and Robotheca's publisher
   is a private individual on a non-professional basis (docs/DPA.md, found
-  2026-10-14). Can he use them as he does, or does this wait for the
+  2026-10-14). Can the publisher use them as things stand, or does this wait for the
   micro-entreprise?
 - **Creators' names on robot pages.** Robot pages show the creator's
   public GitHub name and login, read from public repositories. Which legal
