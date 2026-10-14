@@ -34,6 +34,7 @@
     "release:db": "tsx scripts/release-db.ts",
     "hetzner:stock": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/hetzner-stock.ts",
     "survey:load": "tsx scripts/survey-load.ts",
+    "software:seed": "tsx scripts/software-seed.ts",
     "robots:describe": "tsx scripts/describe.ts",
     "robots:retranslate": "tsx scripts/retranslate.ts",
     "robots:origin": "tsx scripts/origin.ts",

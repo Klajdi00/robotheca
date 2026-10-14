@@ -1,0 +1,596 @@
+[
+  {
+    "slug": "arduino-ide",
+    "name": "Arduino IDE",
+    "sourceUrl": "https://github.com/arduino/arduino-ide",
+    "platform": "GITHUB",
+    "category": "MICROCONTROLLERS",
+    "type": "TOOL",
+    "aliases": [
+      "arduino"
+    ],
+    "survey": {
+      "license": "AGPL-3.0",
+      "licenseFrom": "read 2026-10-14 at the default branch",
+      "status": "not checked yet",
+      "statusFrom": "not in the survey: added by the owner on 2026-10-14"
+    }
+  },
+  {
+    "slug": "ros-2",
+    "name": "ROS 2",
+    "sourceUrl": "https://github.com/ros2/ros2",
+    "platform": "GITHUB",
+    "category": "MIDDLEWARE",
+    "type": "FRAMEWORK",
+    "aliases": [
+      "ros2",
+      "rclcpp"
+    ],
+    "survey": {
+      "license": "per package (rclcpp Apache-2.0)",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "lerobot",
+    "name": "LeRobot",
+    "sourceUrl": "https://github.com/huggingface/lerobot",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "FRAMEWORK",
+    "role": "BUILDABLE_HARDWARE",
+    "aliases": [
+      "lerobot"
+    ],
+    "survey": {
+      "license": "Apache-2.0",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "platformio",
+    "name": "PlatformIO Core",
+    "sourceUrl": "https://github.com/platformio/platformio-core",
+    "platform": "GITHUB",
+    "category": "MICROCONTROLLERS",
+    "type": "TOOL",
+    "survey": {
+      "license": "Apache-2.0",
+      "licenseFrom": "read 2026-10-14 at the default branch",
+      "status": "not checked yet",
+      "statusFrom": "not in the survey: added by the owner on 2026-10-14"
+    }
+  },
+  {
+    "slug": "mujoco",
+    "name": "MuJoCo",
+    "sourceUrl": "https://github.com/google-deepmind/mujoco",
+    "platform": "GITHUB",
+    "category": "SIMULATORS",
+    "type": "SIMULATOR",
+    "aliases": [
+      "mujoco"
+    ],
+    "survey": {
+      "license": "Apache-2.0",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "arduino-esp32",
+    "name": "Arduino core for ESP32",
+    "sourceUrl": "https://github.com/espressif/arduino-esp32",
+    "platform": "GITHUB",
+    "category": "MICROCONTROLLERS",
+    "type": "FRAMEWORK",
+    "survey": {
+      "license": "LGPL-2.1",
+      "licenseFrom": "read 2026-10-14 at the default branch",
+      "status": "not checked yet",
+      "statusFrom": "not in the survey: added by the owner on 2026-10-14"
+    }
+  },
+  {
+    "slug": "esp-idf",
+    "name": "ESP-IDF",
+    "sourceUrl": "https://github.com/espressif/esp-idf",
+    "platform": "GITHUB",
+    "category": "MICROCONTROLLERS",
+    "type": "FRAMEWORK",
+    "survey": {
+      "license": "Apache-2.0",
+      "licenseFrom": "read 2026-10-14 at the default branch",
+      "status": "not checked yet",
+      "statusFrom": "not in the survey: added by the owner on 2026-10-14"
+    }
+  },
+  {
+    "slug": "opencv",
+    "name": "OpenCV",
+    "sourceUrl": "https://github.com/opencv/opencv",
+    "platform": "GITHUB",
+    "category": "PERCEPTION",
+    "type": "LIBRARY",
+    "survey": {
+      "license": "Apache-2.0",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "px4-autopilot",
+    "name": "PX4 Autopilot",
+    "sourceUrl": "https://github.com/PX4/PX4-Autopilot",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "FIRMWARE",
+    "survey": {
+      "license": "BSD-3-Clause",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "micropython",
+    "name": "MicroPython",
+    "sourceUrl": "https://github.com/micropython/micropython",
+    "platform": "GITHUB",
+    "category": "MICROCONTROLLERS",
+    "type": "FIRMWARE",
+    "aliases": [
+      "micropython"
+    ],
+    "survey": {
+      "license": "MIT, third-party parts listed",
+      "licenseFrom": "read 2026-10-14 at the default branch",
+      "status": "not checked yet",
+      "statusFrom": "not in the survey: added by the owner on 2026-10-14"
+    }
+  },
+  {
+    "slug": "moveit-2",
+    "name": "MoveIt 2",
+    "sourceUrl": "https://github.com/moveit/moveit2",
+    "platform": "GITHUB",
+    "category": "ARMS_INDUSTRY",
+    "type": "FRAMEWORK",
+    "survey": {
+      "license": "BSD-3-Clause",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "gazebo",
+    "name": "Gazebo (gz-sim)",
+    "sourceUrl": "https://github.com/gazebosim/gz-sim",
+    "platform": "GITHUB",
+    "category": "SIMULATORS",
+    "type": "SIMULATOR",
+    "survey": {
+      "license": "Apache-2.0",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "ros2-control",
+    "name": "ros2_control + ros2_controllers",
+    "sourceUrl": "https://github.com/ros-controls/ros2_control",
+    "platform": "GITHUB",
+    "relatedRepos": [
+      {
+        "url": "https://github.com/ros-controls/ros2_controllers",
+        "note": "ros2_controllers"
+      }
+    ],
+    "category": "ARMS_INDUSTRY",
+    "type": "FRAMEWORK",
+    "survey": {
+      "license": "Apache-2.0",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "nav2",
+    "name": "Nav2",
+    "sourceUrl": "https://github.com/ros-navigation/navigation2",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "FRAMEWORK",
+    "aliases": [
+      "nav2_"
+    ],
+    "survey": {
+      "license": "mixed per package (Apache-2.0 default; LGPL-2.1-or-later; BSD-3-Clause)",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "simplefoc",
+    "name": "SimpleFOC",
+    "sourceUrl": "https://github.com/simplefoc/Arduino-FOC",
+    "platform": "GITHUB",
+    "category": "ARMS_INDUSTRY",
+    "type": "LIBRARY",
+    "aliases": [
+      "Simple FOC"
+    ],
+    "survey": {
+      "license": "MIT",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "micro-ros",
+    "name": "micro-ROS",
+    "sourceUrl": "https://github.com/micro-ROS/micro_ros_setup",
+    "platform": "GITHUB",
+    "relatedRepos": [
+      {
+        "url": "https://github.com/micro-ROS/micro-ROS-Agent",
+        "note": "micro-ROS Agent"
+      }
+    ],
+    "category": "MIDDLEWARE",
+    "type": "FRAMEWORK",
+    "survey": {
+      "license": "Apache-2.0",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "esp-drone",
+    "name": "ESP-Drone",
+    "sourceUrl": "https://github.com/espressif/esp-drone",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "FIRMWARE",
+    "survey": {
+      "license": "GPL-3.0",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "maintained",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "crazyflie-firmware",
+    "name": "Crazyflie firmware",
+    "sourceUrl": "https://github.com/bitcraze/crazyflie-firmware",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "FIRMWARE",
+    "survey": {
+      "license": "README LGPL-3.0 vs LICENSE.txt GPL-3.0",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "expresslrs",
+    "name": "ExpressLRS",
+    "sourceUrl": "https://github.com/ExpressLRS/ExpressLRS",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "FIRMWARE",
+    "survey": {
+      "license": "GPL-3.0",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "betaflight",
+    "name": "Betaflight",
+    "sourceUrl": "https://github.com/betaflight/betaflight",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "FIRMWARE",
+    "survey": {
+      "license": "GPL-3.0",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "qgroundcontrol",
+    "name": "QGroundControl",
+    "sourceUrl": "https://github.com/mavlink/qgroundcontrol",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "TOOL",
+    "survey": {
+      "license": "Apache-2.0 OR GPL-3.0",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "mavlink",
+    "name": "MAVLink",
+    "sourceUrl": "https://github.com/mavlink/mavlink",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "LIBRARY",
+    "survey": {
+      "license": "generator (L)GPL v3; generated code MIT",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "mavros",
+    "name": "MAVROS",
+    "sourceUrl": "https://github.com/mavlink/mavros",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "DRIVER_SDK",
+    "survey": {
+      "license": "triple BSD / GPLv3 / LGPLv3",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "ompl",
+    "name": "OMPL",
+    "sourceUrl": "https://github.com/ompl/ompl",
+    "platform": "GITHUB",
+    "category": "ARMS_INDUSTRY",
+    "type": "LIBRARY",
+    "survey": {
+      "license": "BSD-3-Clause text",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "pinocchio",
+    "name": "Pinocchio",
+    "sourceUrl": "https://github.com/stack-of-tasks/pinocchio",
+    "platform": "GITHUB",
+    "category": "ARMS_INDUSTRY",
+    "type": "LIBRARY",
+    "survey": {
+      "license": "BSD-2-Clause",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "rtab-map",
+    "name": "RTAB-Map",
+    "sourceUrl": "https://github.com/introlab/rtabmap",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "FRAMEWORK",
+    "survey": {
+      "license": "BSD-3-Clause text",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "odrive",
+    "name": "ODrive",
+    "sourceUrl": "https://github.com/odriverobotics/ODrive",
+    "platform": "GITHUB",
+    "category": "ARMS_INDUSTRY",
+    "type": "FIRMWARE",
+    "survey": {
+      "license": "MIT",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "maintained",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "ultralytics-yolo",
+    "name": "Ultralytics YOLO",
+    "sourceUrl": "https://github.com/ultralytics/ultralytics",
+    "platform": "GITHUB",
+    "category": "PERCEPTION",
+    "type": "LIBRARY",
+    "survey": {
+      "license": "AGPL-3.0 + paid Enterprise licence",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "rsl-rl",
+    "name": "rsl_rl",
+    "sourceUrl": "https://github.com/leggedrobotics/rsl_rl",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "LIBRARY",
+    "survey": {
+      "license": "BSD-3-Clause text",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "mjlab",
+    "name": "mjlab",
+    "sourceUrl": "https://github.com/mujocolab/mjlab",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "FRAMEWORK",
+    "survey": {
+      "license": "Apache-2.0",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "isaac-lab",
+    "name": "Isaac Lab",
+    "sourceUrl": "https://github.com/isaac-sim/IsaacLab",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "FRAMEWORK",
+    "survey": {
+      "license": "BSD-3-Clause",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "maniskill",
+    "name": "ManiSkill",
+    "sourceUrl": "https://github.com/mani-skill/ManiSkill",
+    "platform": "GITHUB",
+    "category": "SIMULATORS",
+    "type": "SIMULATOR",
+    "survey": {
+      "license": "Apache-2.0",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "donkeycar",
+    "name": "Donkeycar",
+    "sourceUrl": "https://github.com/autorope/donkeycar",
+    "platform": "GITHUB",
+    "category": "CARS",
+    "type": "FRAMEWORK",
+    "role": "BUILDABLE_HARDWARE",
+    "survey": {
+      "license": "MIT",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "ardupilot",
+    "name": "ArduPilot",
+    "sourceUrl": "https://github.com/ArduPilot/ardupilot",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "FIRMWARE",
+    "survey": {
+      "license": "GPL-3.0",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "webots",
+    "name": "Webots",
+    "sourceUrl": "https://github.com/cyberbotics/webots",
+    "platform": "GITHUB",
+    "category": "SIMULATORS",
+    "type": "SIMULATOR",
+    "survey": {
+      "license": "Apache-2.0",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active (release lag)",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "robotics-toolbox-python",
+    "name": "Robotics Toolbox for Python",
+    "sourceUrl": "https://github.com/petercorke/robotics-toolbox-python",
+    "platform": "GITHUB",
+    "category": "ARMS_INDUSTRY",
+    "type": "LIBRARY",
+    "survey": {
+      "license": "MIT",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "mavsdk",
+    "name": "MAVSDK",
+    "sourceUrl": "https://github.com/mavlink/MAVSDK",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "DRIVER_SDK",
+    "survey": {
+      "license": "BSD-3-Clause",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "f1tenth-system",
+    "name": "F1TENTH system",
+    "sourceUrl": "https://github.com/f1tenth/f1tenth_system",
+    "platform": "GITHUB",
+    "category": "CARS",
+    "type": "FRAMEWORK",
+    "role": "BUILDABLE_HARDWARE",
+    "survey": {
+      "license": "MIT",
+      "licenseFrom": "survey, 2026-10-07",
+      "status": "active (jazzy-devel branch)",
+      "statusFrom": "survey, 2026-10-07"
+    }
+  },
+  {
+    "slug": "ros-1",
+    "name": "ROS 1",
+    "sourceUrl": "https://github.com/ros/ros_comm",
+    "platform": "GITHUB",
+    "category": "MIDDLEWARE",
+    "type": "FRAMEWORK",
+    "aliases": [
+      "ros"
+    ],
+    "survey": {
+      "license": "per package (not read yet)",
+      "licenseFrom": "first-import list, 2026-10-14",
+      "status": "end of life 2025-05-31",
+      "statusFrom": "ROS Noetic end-of-life announcement, read 2026-10-14"
+    },
+    "discontinued": {
+      "note": "Noetic, the last ROS 1 release, reached its end of life on 2025-05-31: no more updates, bug fixes or security fixes from the ROS team. Its packages stay downloadable.",
+      "source": "https://discourse.openrobotics.org/t/ros-noetic-end-of-life-may-31-2025/43160",
+      "date": "2025-05-31",
+      "readAt": "2026-10-14"
+    },
+    "movedTo": "ros-2",
+    "note": "ROS 1 has reached its end of life. For a new project, use ROS 2. The robots below were made with ROS 1 and still build with it."
+  }
+]

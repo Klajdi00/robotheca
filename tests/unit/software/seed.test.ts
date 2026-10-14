@@ -1,0 +1,389 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import {
+  checkSoftwareSeed,
+  parseSoftwareSeed,
+  type SeedErrorCode,
+  type SoftwareSeedEntry,
+} from "@/lib/software/seed";
+
+// Phase 10, step 1: seed/software.json holds the 39 entries of
+// docs/software/first-import.md, checked offline.
+
+const root = path.resolve(import.meta.dirname, "../../..");
+const seed = parseSoftwareSeed(
+  readFileSync(path.join(root, "seed/software.json"), "utf8"),
+);
+const entries: SoftwareSeedEntry[] = seed.ok ? seed.entries : [];
+const bySlug = (slug: string) => entries.find((e) => e.slug === slug);
+
+describe("seed/software.json", () => {
+  it("is valid", () => {
+    expect(seed.ok ? [] : seed.errors.map((e) => e.message)).toEqual([]);
+  });
+
+  it("holds the 39 entries of the first-import list, in its order", () => {
+    expect(entries).toHaveLength(39);
+    expect(entries.slice(0, 5).map((e) => e.slug)).toEqual([
+      "arduino-ide",
+      "ros-2",
+      "lerobot",
+      "platformio",
+      "mujoco",
+    ]);
+    expect(entries.at(-1)?.slug).toBe("ros-1");
+  });
+
+  it("ROS 1 is discontinued, with ROS 2 as successor and the owner's note", () => {
+    const ros1 = bySlug("ros-1");
+    expect(ros1).toMatchObject({
+      name: "ROS 1",
+      sourceUrl: "https://github.com/ros/ros_comm",
+      category: "MIDDLEWARE",
+      movedTo: "ros-2",
+      discontinued: {
+        date: "2025-05-31",
+        source:
+          "https://discourse.openrobotics.org/t/ros-noetic-end-of-life-may-31-2025/43160",
+      },
+    });
+    expect(ros1?.note).toBe(
+      "ROS 1 has reached its end of life. For a new project, use ROS 2. The robots below were made with ROS 1 and still build with it.",
+    );
+    expect(bySlug("ros-2")?.discontinued).toBeUndefined();
+  });
+
+  it("puts the five microcontroller tools in the ninth category", () => {
+    expect(
+      entries
+        .filter((e) => e.category === "MICROCONTROLLERS")
+        .map((e) => e.slug),
+    ).toEqual([
+      "arduino-ide",
+      "platformio",
+      "arduino-esp32",
+      "esp-idf",
+      "micropython",
+    ]);
+  });
+
+  it("maps robot.yaml's frameworks to one entry each", () => {
+    const owner = (alias: string) =>
+      entries.filter((e) => e.aliases.includes(alias)).map((e) => e.slug);
+    expect(owner("arduino")).toEqual(["arduino-ide"]);
+    expect(owner("ros2")).toEqual(["ros-2"]);
+    expect(owner("ros")).toEqual(["ros-1"]);
+    expect(owner("lerobot")).toEqual(["lerobot"]);
+    expect(owner("micropython")).toEqual(["micropython"]);
+  });
+
+  it("keeps the survey's license and status with their source", () => {
+    for (const entry of entries) {
+      expect(entry.platform, entry.slug).toBe("GITHUB");
+      expect(entry.survey.licenseFrom, entry.slug).toMatch(/\d{4}-\d{2}-\d{2}/);
+    }
+    expect(bySlug("crazyflie-firmware")?.survey).toEqual({
+      license: "README LGPL-3.0 vs LICENSE.txt GPL-3.0",
+      licenseFrom: "survey, 2026-10-07",
+      status: "active",
+      statusFrom: "survey, 2026-10-07",
+    });
+    expect(bySlug("esp-idf")?.survey.licenseFrom).toBe(
+      "read 2026-10-14 at the default branch",
+    );
+  });
+
+  it("keeps micro-ROS's Agent beside its setup repository", () => {
+    expect(bySlug("micro-ros")).toMatchObject({
+      sourceUrl: "https://github.com/micro-ROS/micro_ros_setup",
+      relatedRepos: [{ url: "https://github.com/micro-ROS/micro-ROS-Agent" }],
+    });
+  });
+
+  it("sets a role only where the list states one", () => {
+    expect(entries.filter((e) => e.role).map((e) => [e.slug, e.role])).toEqual([
+      ["lerobot", "BUILDABLE_HARDWARE"],
+      ["donkeycar", "BUILDABLE_HARDWARE"],
+      ["f1tenth-system", "BUILDABLE_HARDWARE"],
+    ]);
+  });
+});
+
+// A valid entry; tests change one field at a time.
+const SURVEY = {
+  license: "MIT",
+  licenseFrom: "survey, 2026-10-07",
+  status: "active",
+  statusFrom: "survey, 2026-10-07",
+};
+const entry = (fields: Record<string, unknown> = {}) => ({
+  slug: "test-tool",
+  name: "Test Tool",
+  sourceUrl: "https://github.com/example/test-tool",
+  platform: "GITHUB",
+  category: "PERCEPTION",
+  type: "LIBRARY",
+  survey: SURVEY,
+  ...fields,
+});
+const other = (fields: Record<string, unknown> = {}) =>
+  entry({
+    slug: "other-tool",
+    sourceUrl: "https://github.com/example/other-tool",
+    ...fields,
+  });
+
+const errorsOf = (value: unknown) => {
+  const result = checkSoftwareSeed(value);
+  return result.ok ? [] : result.errors.map((e) => [e.code, e.field]);
+};
+
+describe("checking a seed", () => {
+  it("accepts a valid list, with a successor in it and defaults", () => {
+    const result = checkSoftwareSeed([
+      entry(),
+      other({
+        movedTo: "test-tool",
+        discontinued: {
+          note: "Ended.",
+          source: "https://example.org/news",
+          date: "2025-05-31",
+        },
+      }),
+    ]);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.entries[0].aliases).toEqual([]);
+    expect(result.entries[1]).toMatchObject({ movedTo: "test-tool" });
+  });
+
+  it("accepts a new home outside the seed and other platforms", () => {
+    expect(
+      errorsOf([
+        entry({ movedTo: "https://gitlab.com/example/test-tool" }),
+        other({
+          sourceUrl: "https://gitee.com/example/other-tool",
+          platform: "GITEE",
+        }),
+        entry({
+          slug: "third-tool",
+          sourceUrl: "https://example.org/third-tool",
+          platform: "OTHER",
+        }),
+      ]),
+    ).toEqual([]);
+  });
+
+  it("names the entry and field in each message", () => {
+    const result = checkSoftwareSeed([entry(), entry({ category: "ROBOTS" })]);
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.errors.map((e) => e.message)).toContain(
+      'Entry 2 (test-tool), slug: "test-tool" is already entry 1\'s.',
+    );
+    expect(result.errors.find((e) => e.code === "bad_value")).toMatchObject({
+      entry: 2,
+      field: "category",
+    });
+  });
+
+  it("is not JSON", () => {
+    const result = parseSoftwareSeed("[{ slug: ros-2 }]");
+    expect(result.ok ? [] : result.errors.map((e) => e.code)).toEqual([
+      "not_json",
+    ]);
+  });
+
+  const cases: Array<[string, unknown, Array<[SeedErrorCode, string | null]>]> =
+    [
+      ["not a list", { slug: "x" }, [["not_a_list", null]]],
+      ["an entry that is not an object", ["ros-2"], [["not_an_object", null]]],
+      [
+        "an unknown field",
+        [entry({ catgory: "PERCEPTION" })],
+        [["unknown_field", "catgory"]],
+      ],
+      [
+        "an unknown survey field",
+        [entry({ survey: { ...SURVEY, stars: 10 } })],
+        [["unknown_field", "survey.stars"]],
+      ],
+      ["a missing name", [entry({ name: undefined })], [["missing", "name"]]],
+      ["an empty name", [entry({ name: "  " })], [["missing", "name"]]],
+      [
+        "a missing survey",
+        [entry({ survey: undefined })],
+        [["missing", "survey"]],
+      ],
+      [
+        "a missing survey status",
+        [entry({ survey: { ...SURVEY, status: undefined } })],
+        [["missing", "survey.status"]],
+      ],
+      [
+        "a name that is not text",
+        [entry({ name: 3 })],
+        [["wrong_type", "name"]],
+      ],
+      [
+        "aliases that are not a list",
+        [entry({ aliases: "lerobot" })],
+        [["wrong_type", "aliases"]],
+      ],
+      [
+        "a slug with capitals",
+        [entry({ slug: "ROS-2" })],
+        [["bad_slug", "slug"]],
+      ],
+      [
+        "a slug with a double hyphen",
+        [entry({ slug: "ros--2" })],
+        [["bad_slug", "slug"]],
+      ],
+      [
+        "a duplicate slug",
+        [entry(), entry({ sourceUrl: "https://github.com/example/elsewhere" })],
+        [["duplicate_slug", "slug"]],
+      ],
+      [
+        "an unknown category",
+        [entry({ category: "Perception" })],
+        [["bad_value", "category"]],
+      ],
+      ["an unknown type", [entry({ type: "APP" })], [["bad_value", "type"]]],
+      ["an unknown role", [entry({ role: "KIT" })], [["bad_value", "role"]]],
+      [
+        "an unknown platform",
+        [entry({ platform: "BITBUCKET" })],
+        [["bad_value", "platform"]],
+      ],
+      [
+        "an http repository",
+        [entry({ sourceUrl: "http://github.com/example/test-tool" })],
+        [["bad_url", "sourceUrl"]],
+      ],
+      [
+        "a repository address ending in .git",
+        [entry({ sourceUrl: "https://github.com/example/test-tool.git" })],
+        [["bad_url", "sourceUrl"]],
+      ],
+      [
+        "an organisation page, not a repository",
+        [entry({ sourceUrl: "https://github.com/example" })],
+        [["bad_url", "sourceUrl"]],
+      ],
+      [
+        "a related repository that is not https",
+        [entry({ relatedRepos: [{ url: "ftp://example.org/x", note: "x" }] })],
+        [["bad_url", "relatedRepos[0].url"]],
+      ],
+      [
+        "a discontinued source that is not https",
+        [
+          entry({
+            discontinued: {
+              note: "Ended.",
+              source: "http://example.org/news",
+              date: "2025-05-31",
+            },
+          }),
+        ],
+        [["bad_url", "discontinued.source"]],
+      ],
+      [
+        "a new home that is not https",
+        [entry({ movedTo: "http://example.org/new-home" })],
+        [["bad_url", "movedTo"]],
+      ],
+      [
+        "a platform that is not the repository's",
+        [entry({ platform: "GITEE" })],
+        [["platform_mismatch", "platform"]],
+      ],
+      [
+        "a repository listed twice",
+        [entry(), other({ sourceUrl: "https://github.com/Example/Test-Tool" })],
+        [["duplicate_url", "sourceUrl"]],
+      ],
+      [
+        "a related repository that is another entry's",
+        [
+          entry(),
+          other({
+            relatedRepos: [
+              { url: "https://github.com/example/test-tool", note: "x" },
+            ],
+          }),
+        ],
+        [["duplicate_url", "relatedRepos[0].url"]],
+      ],
+      [
+        "an empty alias",
+        [entry({ aliases: [""] })],
+        [["bad_alias", "aliases[0]"]],
+      ],
+      [
+        "an alias with surrounding spaces",
+        [entry({ aliases: [" lerobot"] })],
+        [["bad_alias", "aliases[0]"]],
+      ],
+      [
+        "an alias that is not text",
+        [entry({ aliases: [42] })],
+        [["bad_alias", "aliases[0]"]],
+      ],
+      [
+        "an alias of two entries (case ignored)",
+        [entry({ aliases: ["lerobot"] }), other({ aliases: ["LeRobot"] })],
+        [["duplicate_alias", "aliases[0]"]],
+      ],
+      [
+        "an alias listed twice in one entry",
+        [entry({ aliases: ["mujoco", "mujoco"] })],
+        [["duplicate_alias", "aliases[1]"]],
+      ],
+      [
+        "a survey source without its date",
+        [entry({ survey: { ...SURVEY, licenseFrom: "survey" } })],
+        [["bad_date", "survey.licenseFrom"]],
+      ],
+      [
+        "a discontinued date that is not a day",
+        [
+          entry({
+            discontinued: {
+              note: "Ended.",
+              source: "https://example.org/news",
+              date: "2025-02-30",
+            },
+          }),
+        ],
+        [["bad_date", "discontinued.date"]],
+      ],
+      [
+        "a successor that is not in the seed",
+        [entry({ movedTo: "ros-3" })],
+        [["unknown_successor", "movedTo"]],
+      ],
+      [
+        "an entry that succeeds itself",
+        [entry({ movedTo: "test-tool" })],
+        [["unknown_successor", "movedTo"]],
+      ],
+    ];
+
+  it.each(cases)("refuses %s", (_name, value, expected) => {
+    expect(errorsOf(value)).toEqual(expected);
+  });
+
+  it("lists every error, not only the first", () => {
+    expect(
+      errorsOf([entry({ slug: "Bad Slug", type: "APP", survey: undefined })]),
+    ).toEqual([
+      ["bad_slug", "slug"],
+      ["bad_value", "type"],
+      ["missing", "survey"],
+    ]);
+  });
+});

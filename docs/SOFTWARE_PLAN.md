@@ -96,8 +96,12 @@ links to its source; nothing is re-hosted and no code is ever run.
   runs on and needs, as stated in its documents, with the document and
   commit), category, type, role?, organisation, country? (only when
   checked on a page, else empty), sourceUrl, platform (GitHub, Gitee,
-  GitLab, AtomGit, other), sourceRef (the commit the facts were read at),
-  status (DRAFT | PUBLISHED).
+  GitLab, AtomGit, other), relatedRepos? (a second repository that goes
+  with it, as micro-ROS's Agent), sourceRef (the commit the facts were read
+  at), status (DRAFT | PUBLISHED), note? (an editorial note shown on the
+  entry, as ROS 1's), survey? (the survey's or the first-import list's
+  license and status with their date, for the admin's comparison only,
+  never shown as a fact), checkedByHandAt? (Gitee and AtomGit).
 - **Licenses**: codeLicense (SPDX expression, from the license file at
   sourceRef, "NONE" when there is none), weightsLicense? and weightsSource?
   (the model card), assetsLicense? (AWSIM's assets are CC BY-NC while its
@@ -294,12 +298,13 @@ uploads open soon after the server is created.
 ## Build order (2026-10-14)
 
 Each step is committed with its tests; nothing is public before step 8.
-1. **Data and seed.** The Software and RobotSoftware models with the
+1. **Data and seed** (done 2026-10-14). The Software and RobotSoftware models with the
    fields under "Data" (nine categories); `seed/software.json`, the 39
    entries of docs/software/first-import.md (name, repository, category,
    type, role, aliases, the survey's license and status kept only for the
    admin's comparison); `npm run software:seed` loads them as drafts and
-   never overwrites an editor's change.
+   never overwrites an editor's change (an entry whose slug is already
+   there is kept as it is). The 39 drafts are in the development database.
 2. **Licenses and commercial use.** The code license read by
    `src/lib/licenses` at a pinned commit; weights, assets and closed-core
    fields; commercial use by ARCHITECTURE §6; the report's test cases
@@ -319,7 +324,8 @@ Each step is committed with its tests; nothing is public before step 8.
    <date>" for Gitee and AtomGit.
 7. **Summaries.** Written with Claude from the README at sourceRef,
    reviewed by an admin, in the spend ledger.
-8. **/software and /software/[slug]**, then "Software" in the menu, the
+8. **/software and /software/[slug]** (ROS 1 shown as "ROS 1 (end of
+   life)" with its note), then "Software" in the menu, the
    sitemap, browser tests and Lighthouse; BRIEF, ARCHITECTURE and DESIGN
    updated. Then the rest of the 161, then the 97 others.
 

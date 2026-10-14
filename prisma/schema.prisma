@@ -361,6 +361,8 @@ model Robot {
   builds                Build[]
   reports               Report[]
   decisions             ModerationDecision[]
+  /// The software catalogue's entries it uses (Phase 10).
+  softwareLinks         RobotSoftware[]
   createdAt             DateTime             @default(now())
   updatedAt             DateTime             @updatedAt
 
@@ -652,4 +654,182 @@ model ModerationDecision {
   reporterNotifiedAt DateTime?
 
   @@index([createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// The software catalogue (Phase 10, docs/SOFTWARE_PLAN.md): the open software
+// robots run on. A reference, not a download site: every entry links to its
+// source; nothing is re-hosted and no code is ever run.
+
+enum SoftwareStatus {
+  DRAFT
+  PUBLISHED
+}
+
+/// One per entry, chosen by the plan's rule; an editor can change it.
+enum SoftwareCategory {
+  MIDDLEWARE
+  NAVIGATION_MAPPING
+  PERCEPTION
+  SIMULATORS
+  CARS
+  ARMS_INDUSTRY
+  HUMANOIDS_LEARNING
+  DRONES_BOATS
+  /// Tools and runtimes for programming microcontrollers in general (the
+  /// ninth category, added by the owner on 2026-10-14).
+  MICROCONTROLLERS
+}
+
+/// The second, filterable tag; an editor can change it.
+enum SoftwareType {
+  FRAMEWORK
+  LIBRARY
+  FIRMWARE
+  SIMULATOR
+  /// A driver or an SDK.
+  DRIVER_SDK
+  AI_MODEL
+  TOOL
+}
+
+/// Optional, shown when set.
+enum SoftwareRole {
+  /// "Runs on hardware you can build" (Donkeycar, LeRobot on SO-101).
+  BUILDABLE_HARDWARE
+  /// "Reference stack": needs industrial or drive-by-wire hardware.
+  REFERENCE_STACK
+  /// "Module": plugs into a robot.
+  MODULE
+}
+
+/// Where the source is. GitHub entries are checked by the weekly job; Gitee
+/// and AtomGit entries only by hand (Software.checkedByHandAt).
+enum SoftwarePlatform {
+  GITHUB
+  GITEE
+  GITLAB
+  ATOMGIT
+  OTHER
+}
+
+/// How a robot's link to an entry was found.
+enum SoftwareLinkSource {
+  /// Stated by the creator in robot.yaml.
+  CREATOR
+  /// Found by Robotheca in a dependency file, read as text at the robot's
+  /// pinned commit.
+  FOUND
+  /// Linked by an admin.
+  EDITORIAL
+}
+
+/// An entry of the software catalogue. Loaded as a draft from
+/// seed/software.json (`npm run software:seed`, which never changes an
+/// existing entry), then checked, edited and published by an admin. Fields
+/// filled by later steps of the build order stay null until then.
+model Software {
+  id                    String           @id @default(cuid())
+  slug                  String           @unique
+  status                SoftwareStatus   @default(DRAFT)
+  /// As the project writes it.
+  name                  String
+  /// The name in its original script, when different.
+  originalName          String?
+  /// At most 200 characters, written by Robotheca from the README at
+  /// sourceRef and reviewed by an admin.
+  summary               String?
+  /// What it does, what it runs on and needs, as stated in its documents,
+  /// with the document and commit.
+  about                 Json?
+  category              SoftwareCategory
+  type                  SoftwareType
+  role                  SoftwareRole?
+  organisation          String?
+  /// ISO 3166-1 alpha-2, only when checked on a page; never guessed.
+  country               String?
+  /// The repository, e.g. https://github.com/owner/repo
+  sourceUrl             String
+  platform              SoftwarePlatform
+  /// Other repositories of the same software (micro-ROS's Agent): [{ url,
+  /// note }].
+  relatedRepos          Json?
+  /// Commit SHA the facts were read at.
+  sourceRef             String?
+  /// SPDX expression read from the license file at sourceRef ("NONE" when
+  /// there is none), never GitHub's badge.
+  codeLicense           String?
+  /// The trained model's license, from its model card (weightsSource).
+  weightsLicense        String?
+  weightsSource         String?
+  /// Assets under their own license (AWSIM's are CC BY-NC).
+  assetsLicense         String?
+  /// Proprietary parts it needs, as robot.yaml closed_parts: [{ name, note }].
+  closedParts           Json?
+  /// Where each license was read; `conflict` when the README and the
+  /// license file disagree.
+  licenseSources        Json?
+  /// Effective commercial use: commercialUseOverride if set, otherwise
+  /// derived from the code, weights and assets licenses and the closed
+  /// parts (ARCHITECTURE §6). Null until the licenses are read.
+  commercialUse         CommercialUse?
+  /// Editorial override, database only. Shown with the note.
+  commercialUseOverride CommercialUse?
+  commercialUseNote     String?
+  /// The newest commit on the default branch.
+  lastCommitAt          DateTime?
+  defaultBranch         String?
+  /// { name, date }
+  latestRelease         Json?
+  /// GitHub's flag.
+  archived              Boolean          @default(false)
+  /// Set by an editor: { note, source, date }. Some discontinued projects
+  /// are not archived (LGSVL, microsoft/AirSim).
+  discontinued          Json?
+  /// The successor (an entry's slug) or the new home (an https address).
+  movedTo               String?
+  /// Stars on GitHub on starsAt ("as shown on Gitee" for Gitee). Never
+  /// added across platforms.
+  stars                 Int?
+  starsAt               DateTime?
+  /// The last automatic check. A failed check keeps the last good facts and
+  /// leaves its error here, shown only in the admin page.
+  checkedAt             DateTime?
+  checkError            String?
+  /// Gitee and AtomGit entries: "checked by hand on <date>".
+  checkedByHandAt       DateTime?
+  /// The names that identify it in robot.yaml and dependency files (pip
+  /// names, ROS package prefixes, library names), matched exactly. Kept by
+  /// editors.
+  aliases               String[]         @default([])
+  /// The license and status as the survey or the first-import list gave
+  /// them, each with its source and date: { license, licenseFrom, status,
+  /// statusFrom }. For the admin's comparison only, never shown as a fact.
+  survey                Json?
+  /// An editorial note shown on the entry (ROS 1: use ROS 2 for a new
+  /// project).
+  note                  String?
+  robotLinks            RobotSoftware[]
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
+
+  @@index([status, category])
+}
+
+/// A robot that uses an entry of the software catalogue. Shown, never
+/// counted in the robot's own commercial-use verdict (decision 6).
+model RobotSoftware {
+  id         String             @id @default(cuid())
+  robotId    String
+  robot      Robot              @relation(fields: [robotId], references: [id], onDelete: Cascade)
+  softwareId String
+  software   Software           @relation(fields: [softwareId], references: [id], onDelete: Cascade)
+  source     SoftwareLinkSource
+  /// Where it was found: the file and line at the robot's pinned commit,
+  /// { path, line, commitSha }.
+  evidence   Json?
+  createdAt  DateTime           @default(now())
+
+  @@unique([robotId, softwareId])
+  @@index([softwareId])
 }
