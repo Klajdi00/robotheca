@@ -65,7 +65,8 @@ GitHub Pages, the catalogue redesign, the pre-Phase 10 items in
 docs/PLAN.md, then a public beta (decided 2026-10-11: docs/BETA.md's
 required items, "Order this board", the Hetzner server and the move; steps
 approved 2026-10-11 in docs/PLAN.md; done on 2026-10-14: steps 1–3, 3b,
-5, 6 and 7, and step 4's documents; left: the owner's agreements, step 8,
-the Hetzner server and the move). The
+5, 6 and 7, and step 4's documents; step 8's release copy and checks on
+2026-10-14, without a legal review (the owner's decision); left: the
+owner's agreements and spending caps, the Hetzner server and the move). The
 software catalogue and uploads come after the beta. Japan and South Korea come later.
 (Update this line as phases are completed.)

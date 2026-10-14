@@ -1,5 +1,10 @@
 # Robotheca: scope of a fixed-price legal review (for quotes)
 
+**Status (2026-10-14): not before the beta.** The owner decided to open the
+public beta without this review. The page is kept for later: a legal
+review is reconsidered before any revenue (affiliate links, the JLC
+partnership, paid plans; docs/OPEN_QUESTIONS.md).
+
 Prepared 2026-10-11, before the public beta (docs/PLAN.md, "Before Phase
 10: public beta"). Send this page to lawyers to ask for a fixed-price quote.
 It is not legal advice; it says what to review and what is out of scope.

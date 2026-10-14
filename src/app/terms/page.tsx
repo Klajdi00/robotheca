@@ -25,7 +25,8 @@ const mail = (
 // moderation works, including automated tools and human review). Written
 // to match the code: owners publish after the automatic checks, everyone
 // else's suggestions are reviewed by an admin; no automated tool removes
-// anything. A lawyer reviews this page before the public beta.
+// anything. No legal review before the beta (the owner's decision,
+// 2026-10-14); it is reconsidered before any revenue.
 export default function TermsPage() {
   return (
     <LegalPage title="Terms of use" updated="11 October 2026">

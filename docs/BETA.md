@@ -6,8 +6,9 @@ docs/PLAN.md ("Before Phase 10: public beta").
 
 What opening robotheca.org to everyone would need before Phase 11
 (uploads), so the owner can decide (asked 2026-10-07). This is a checklist,
-not legal advice: the legal pages get a lawyer's read before launch
-(Phase 13), and a beta is a launch in the eyes of the law.
+not legal advice. A beta is a launch in the eyes of the law; the owner
+decided on 2026-10-14 to open it without a lawyer's review, which is
+reconsidered before any revenue (docs/LAWYER_REVIEW.md, kept for then).
 
 **Short answer:** uploads don't change much legally. Robotheca already
 hosts what people submit (imported and suggested robot cards), so it is a

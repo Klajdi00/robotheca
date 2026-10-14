@@ -23,7 +23,14 @@ Add questions here instead of guessing. Remove them once answered.
       request. Changed on 2026-10-11: guides without any license show facts
       only (no guide text, no translation), so what is left is non-commercial
       and custom licenses (one translation today: microduck); it is in the
-      fixed-price review's scope (docs/LAWYER_REVIEW.md).
+      review's scope (docs/LAWYER_REVIEW.md), kept for the legal review
+      reconsidered before any revenue (below).
+- [ ] A legal review is reconsidered before any revenue: affiliate links,
+      the JLC partnership, paid plans. The owner decided on 2026-10-14 to
+      open the public beta without one; the scope prepared for quotes stays
+      in docs/LAWYER_REVIEW.md (terms, privacy, legal notice, reporting and
+      statements of reasons, and the questions in docs/ADMIN.md and
+      docs/DPA.md).
 - [ ] Before any paid feature or affiliate link goes live, the publisher
       changes from Klajdi Haka as a private individual to the owner's
       micro-entreprise (the owner's rule, 2026-10-10). The legal notice, the

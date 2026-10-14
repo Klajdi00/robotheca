@@ -4,8 +4,8 @@ For whoever runs Robotheca's admin tools. Today that is the owner, Klajdi
 Haka, the only admin. Written 2026-10-14 for public beta step 4
 (docs/PLAN.md, "Before Phase 10: public beta").
 
-This is not legal advice. The lawyer's review (docs/LAWYER_REVIEW.md) may
-change it. Every source was read on 2026-10-14; the list at the end gives
+This is not legal advice. A legal review (docs/LAWYER_REVIEW.md, reconsidered
+before any revenue) may change it. Every source was read on 2026-10-14; the list at the end gives
 each page's own date.
 
 The data processing agreements (Hetzner, Brevo, Anthropic, Scaleway,

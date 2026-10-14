@@ -281,12 +281,13 @@ not counted.
 
 The owner's decisions with the approval (2026-10-11): "Order this board"
 only for a project the creator shared themselves, never one shared by
-someone else; a limited fixed-price lawyer review (docs/LAWYER_REVIEW.md,
-the scope to ask for quotes); the uptime check is a scheduled GitHub
-Actions workflow; and, before the review, guides without a license show
-facts only: no guide text and no translation on Robotheca (done
+someone else; the uptime check is a scheduled GitHub Actions workflow;
+and guides without a license show facts only: no guide text and no translation on Robotheca (done
 2026-10-11; translations made earlier stay stored, unshown, in case a
-license or permission comes).
+license or permission comes). A limited fixed-price lawyer review was
+first planned; the owner dropped it from the beta on 2026-10-14: its scope
+(docs/LAWYER_REVIEW.md) is kept, and a legal review is reconsidered before
+any revenue (docs/OPEN_QUESTIONS.md).
 
 1. **Legal pages in the app, and the contact points** (1 day; done
    2026-10-11). `/terms`
@@ -298,7 +299,8 @@ license or permission comes).
    `/privacy` brought in line with site/privacy/ (Hetzner as host,
    Anthropic, Brevo, Scaleway; guide pictures and withheld photos load
    from GitHub since 2026-10-11, which sees the visitor's IP address).
-   Footer links on every page. Written by me, read by a lawyer (decision 2).
+   Footer links on every page. Written by me (no legal review before the
+   beta: the owner's decision, 2026-10-14).
 2. **"Report" on every robot page** (1.5 days; done 2026-10-11). A form anyone can use,
    signed in or not, with the elements of DSA Art. 16(2): what and where
    (the page's address filled in, plus a part or file if needed), why (a
@@ -340,7 +342,7 @@ license or permission comes).
    processing) and docs/DPA.md (per provider: only Hetzner's agreement needs
    the owner's click, at server creation; the others come with the terms).
    Open: France's Art. 18 contact point (ask Arcom); Brevo's and Anthropic's
-   terms are written for professionals (for the lawyer).
+   terms are written for professionals (for a later legal review).
 5. **security.txt** (an hour; done 2026-10-14, without a policy link: the
    repository is private). `/.well-known/security.txt` (RFC 9116:
    contact, expiry date, languages, canonical address, a link to the
@@ -371,8 +373,8 @@ license or permission comes).
 8. **Ready to open** (half a day). `npm run data:check` passes (the 6 local
    test robots stay out: done 2026-10-14 with the release copy,
    `npm run release:db`, deploy/README.md); the browser tests and Lighthouse pass on a
-   production build; the lawyer's review (docs/LAWYER_REVIEW.md) is done
-   and its changes are made; spending caps: the owner sets a monthly spending
+   production build (done 2026-10-14, CI); no legal review before the beta
+   (the owner's decision, 2026-10-14); spending caps: the owner sets a monthly spending
    limit for the import AI in the Claude Console, and Brevo's free-plan
    limits are checked for sign-in emails.
 9. **The Hetzner server** (1–2 days, deploy/README.md steps 4–8). The
