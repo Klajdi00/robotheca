@@ -1,4 +1,8 @@
-import { AdminEditForm } from "@/components/robots/admin-edit-form";
+import {
+  AdminEditForm,
+  AdminOrderLinksForm,
+} from "@/components/robots/admin-edit-form";
+import { readOrderLinks } from "@/lib/robots/order-links";
 import { adminEditable, type RelatedRepo } from "@/lib/robots/admin-edit";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -36,6 +40,7 @@ export default async function ManagePage({
       category: true,
       difficulty: true,
       relatedRepos: true,
+      orderLinks: true,
       origin: true,
       suggestedById: true,
       sourceRepo: true,
@@ -132,6 +137,12 @@ export default async function ManagePage({
               }}
             />
           )}
+          {/* "Order this board" (beta step 6): any robot, after checking
+              the project's author on PCBWay or Elecrow is its creator. */}
+          <AdminOrderLinksForm
+            slug={slug}
+            links={readOrderLinks(robot.orderLinks)}
+          />
           <RemoveForm slug={slug} name={robot.name} />
         </Container>
       </div>

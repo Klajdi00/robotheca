@@ -11,8 +11,19 @@ export async function SiteHeader() {
 
   return (
     <header className="border-b border-border bg-bg text-text">
-      <div className="mx-auto flex w-full max-w-page flex-wrap items-center gap-x-8 gap-y-1 px-4 py-3 sm:px-10">
-        <Logo />
+      {/* Below lg the menu has its own row, so the first row only needs a
+          small gap: with "Beta" it still fits beside search and Log in on a
+          390px phone (2026-10-14). */}
+      <div className="mx-auto flex w-full max-w-page flex-wrap items-center gap-x-2 gap-y-1 px-4 py-3 sm:px-10 lg:gap-x-8">
+        {/* "Beta" next to the logo for the public beta (step 7, 2026-10-14).
+            Plain text outside the logo's link, so the link keeps its name
+            and its 44px height; the footer has the feedback link. */}
+        <div className="flex items-center gap-1.5">
+          <Logo />
+          <span className="rounded-chip border border-border-strong bg-selected px-1.5 py-0.5 text-[12px] leading-none font-bold text-link-hover">
+            Beta
+          </span>
+        </div>
 
         {mainNav.length > 0 && (
           <nav

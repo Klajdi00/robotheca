@@ -17,7 +17,7 @@ export function statusTone(label: string): StatusTone {
   if (label === "Ready to build") return "ok";
   if (label === "Incomplete documentation" || label === "Part or module")
     return "off";
-  if (label === "Competition robot") return "info";
+  if (label === "Competition robot" || label === "Works with AI") return "info";
   return "warn";
 }
 

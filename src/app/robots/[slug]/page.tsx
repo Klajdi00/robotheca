@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { type BomRow, BomTable } from "@/components/robots/bom-table";
 import { ExecutablesNote } from "@/components/robots/executables-note";
 import { Abilities } from "@/components/robots/sections/abilities";
+import { WorksWithAi } from "@/components/robots/sections/works-with-ai";
 import { BuildGuide } from "@/components/robots/sections/build-guide";
 import {
   Buildability,
@@ -49,6 +50,7 @@ import type { CustomLicenses } from "@/lib/licenses/custom";
 import type { RelatedRepo } from "@/lib/robots/admin-edit";
 import { formatSpecs } from "@/lib/robots/specs";
 import { categoryScope } from "@/lib/robots/collections";
+import { OrderBoard } from "@/components/robots/order-board";
 
 export async function generateMetadata({
   params,
@@ -363,6 +365,7 @@ export default async function RobotPage({
     ...(data.about?.capabilities.length
       ? [{ id: "abilities", label: "What it can do" }]
       : []),
+    ...(data.ai.length ? [{ id: "ai", label: "Works with AI" }] : []),
     { id: "bom", label: "Bill of materials" },
     { id: "guide", label: "Build guide" },
     ...(hasElectronics(data)
@@ -457,6 +460,11 @@ export default async function RobotPage({
                 {robot.labels.includes("competition") && (
                   <li className="rounded-chip border border-border-strong px-2.5 py-1 font-semibold text-text-2">
                     Competition robot
+                  </li>
+                )}
+                {data.ai.length > 0 && (
+                  <li className="rounded-chip border border-border-strong px-2.5 py-1 font-semibold text-text-2">
+                    Works with AI
                   </li>
                 )}
                 {framework && (
@@ -790,6 +798,7 @@ export default async function RobotPage({
               )}
 
               <Abilities data={data} />
+              <WorksWithAi data={data} />
 
               <section
                 id="bom"
@@ -951,6 +960,8 @@ export default async function RobotPage({
                   )}
                 </dl>
               </section>
+
+              <OrderBoard orderLinks={robot.orderLinks} />
 
               <Buildability
                 score={data.buildability}

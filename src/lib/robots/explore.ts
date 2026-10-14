@@ -5,6 +5,7 @@ import {
   type RobotDifficulty,
 } from "@/lib/robot-yaml";
 import { scoreLabel } from "@/lib/score/buildability";
+import { AI_LABEL } from "./ai";
 import type { DisplayedCost } from "./cost";
 import { originName } from "./origin";
 
@@ -24,7 +25,11 @@ export interface RobotSummary {
   costEur: number | null;
   image: { src: string; alt: string } | null;
   createdAt: Date;
-  /** Editorial labels: "work_in_progress", "competition" (Phase 7). */
+  /**
+   * Editorial labels: "work_in_progress", "competition" (Phase 7), and
+   * "works_with_ai" when the repository proves it (src/lib/robots/ai.ts,
+   * 2026-10-14): one list, so cards, filters and chips treat them alike.
+   */
   labels: string[];
   /** Hardware or software license NONE: all rights reserved. */
   noLicense: boolean;
@@ -466,6 +471,9 @@ export const LABEL_NAMES: Record<string, string> = {
   work_in_progress: "Work in progress",
   competition: "Competition robot",
   module: "Part or module",
+  // Worked out from the repository, never stored (2026-10-14): Explore's
+  // filter is label=works_with_ai, its collection /collections/works-with-ai.
+  [AI_LABEL]: "Works with AI",
 };
 
 /** The query of a page without filters: every default. */

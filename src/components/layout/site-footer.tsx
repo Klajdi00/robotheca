@@ -9,6 +9,12 @@ const legalLinks = [
   { href: "/privacy", label: "Privacy" },
 ];
 
+// Beta feedback by email (public beta step 7, 2026-10-14): no form and no
+// tracking, the subject only sorts the messages. English only until Phase 13.
+const feedbackHref = `mailto:${contactEmail}?subject=${encodeURIComponent(
+  "Robotheca beta feedback",
+)}`;
+
 export function SiteFooter() {
   return (
     <footer className="border-t border-border bg-bg text-text-2">
@@ -62,6 +68,14 @@ export function SiteFooter() {
                 className="inline-flex min-h-11 items-center hover:text-text"
               >
                 Contact
+              </a>
+            </li>
+            <li>
+              <a
+                href={feedbackHref}
+                className="inline-flex min-h-11 items-center hover:text-text"
+              >
+                Send feedback
               </a>
             </li>
           </ul>

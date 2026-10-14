@@ -1,0 +1,102 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { db } from "@/lib/db";
+import { mailer } from "@/lib/mail";
+import {
+  decideReport,
+  type DecisionErrors,
+  type DecisionInput,
+  restoreRobot,
+} from "@/lib/reports/decide";
+import { getUser, isAdmin } from "@/lib/session";
+import { siteUrl } from "@/lib/site";
+
+// An admin decides a report, or publishes a robot again after a review.
+// Each action checks the admin list again.
+
+export interface DecideState {
+  errors?: DecisionErrors;
+  values?: DecisionInput;
+  error?: string;
+  done?: { statementSent: boolean; reporterNotified: boolean };
+}
+
+const ERRORS = {
+  not_allowed: "Only an admin can decide reports.",
+  not_found: "This report no longer exists.",
+  decided: "Someone already decided this report.",
+} as const;
+
+async function adminActor() {
+  const user = await getUser();
+  return user && isAdmin(user) ? { id: user.id, admin: true } : null;
+}
+
+export async function decideAction(
+  reportId: string,
+  _previous: DecideState,
+  form: FormData,
+): Promise<DecideState> {
+  const actor = await adminActor();
+  if (!actor) return { error: ERRORS.not_allowed };
+  const text = (key: string, max: number) =>
+    String(form.get(key) ?? "").slice(0, max);
+  const input: DecisionInput = {
+    action: text("action", 20),
+    change: text("change", 500),
+    ground: text("ground", 20),
+    groundDetail: text("groundDetail", 1000),
+    facts: text("facts", 4000),
+  };
+  const result = await decideReport(
+    { db, mailer: mailer(), siteUrl },
+    actor,
+    reportId,
+    input,
+  );
+  if (!result.ok) {
+    return "errors" in result
+      ? { errors: result.errors, values: input }
+      : { error: ERRORS[result.error], values: input };
+  }
+  revalidatePath("/admin/reports");
+  return {
+    done: {
+      statementSent: result.statementSent,
+      reporterNotified: result.reporterNotified,
+    },
+  };
+}
+
+export interface RestoreState {
+  error?: string;
+  done?: { told: boolean };
+}
+
+export async function restoreAction(
+  decisionId: string,
+  _previous: RestoreState,
+  form: FormData,
+): Promise<RestoreState> {
+  const actor = await adminActor();
+  if (!actor) return { error: ERRORS.not_allowed };
+  const result = await restoreRobot(
+    { db, mailer: mailer(), siteUrl },
+    actor,
+    decisionId,
+    String(form.get("facts") ?? "").slice(0, 4000),
+  );
+  if (!result.ok) {
+    return {
+      error:
+        result.error === "facts"
+          ? "Write why it is published again (20 characters or more)."
+          : result.error === "not_found"
+            ? "This decision did not unpublish a robot."
+            : ERRORS.not_allowed,
+    };
+  }
+  revalidatePath("/admin/reports");
+  return { done: { told: result.told } };
+}

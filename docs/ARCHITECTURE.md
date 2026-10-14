@@ -97,6 +97,17 @@ page) and `IMPORT_ANY_OWNER=1` (refused when NODE_ENV is production).
   (`/robots/<slug>/report`, `src/lib/reports`), read on `/admin/reports`.
   Ten reports an hour per IP address, counted in memory only
   (`src/lib/rate-limit.ts`); the address is never stored.
+- **ModerationDecision** (DSA Art. 16(5)-(6), 17; beta step 3): robotId?,
+  robotSlug, reportId? (unique; none for an admin's own review),
+  decidedById?, action (NO_ACTION | UNPUBLISH | OTHER | RESTORE), change?
+  (what OTHER changed), ground? (ILLEGAL | TERMS) and groundDetail? (the law
+  or rule, and why), facts, recipientEmail? and statementSentAt? (the
+  statement of reasons to the owner, or to whoever suggested the robot; none
+  when Robotheca suggested it), reporterNotifiedAt? (the outcome to the
+  person who reported). Decided on `/admin/reports` (`src/lib/reports/
+  decide.ts`): a person decides, UNPUBLISH sets the robot to DRAFT, "Publish
+  it again" (RESTORE) after a review. Reports and decisions are deleted two
+  years after the decision by the worker's hourly cleanup.
 
 Rule: `robotYaml` is the source of truth. Other columns are derived from it on
 save (so the format stays the standard, not the database):
@@ -372,6 +383,11 @@ Built in Phase 9 (`src/lib/score`), measured from what Robotheca reads:
   (the score the robot will get, from the analysis and the card).
 
 ## 6. Licenses
+- One exception to "no buy actions without commercial use" (the owner's
+  decision, 2026-10-11): "Order this board" (`Robot.orderLinks`,
+  src/lib/robots/order-links.ts) links only to the creator's own shared
+  project on PCBWay or Elecrow, where the creator offers their board, so it
+  shows whatever the license. No affiliate or referral code, ever.
 - Store SPDX identifiers. Classify commercial use by rules (decided
   2026-10-04), checked in this order:
   - NO: any CC-BY-NC* variant.

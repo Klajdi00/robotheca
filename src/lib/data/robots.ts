@@ -9,6 +9,7 @@ import { toEur } from "@/lib/money/ecb";
 import { getEurRates } from "@/lib/money/rates";
 import { classifyLicense } from "@/lib/licenses";
 import type { RobotYaml } from "@/lib/robot-yaml";
+import { aiEvidence, aiFiles, withAiLabel } from "@/lib/robots/ai";
 import { displayedCost, type DisplayedCost } from "@/lib/robots/cost";
 import type { RobotSummary } from "@/lib/robots/explore";
 import { photoOf, photoWithheld } from "@/lib/robots/photos";
@@ -92,6 +93,41 @@ const summaries = freshCache({
   maxAgeMs: 60_000,
 });
 
+// The files of each robot that may show it works with AI (aiFiles, a few
+// dozen at most), kept between loads of the robot list (2026-10-14): the
+// whole file lists (thousands of entries per robot, a few megabytes in
+// all) are read once, then only for robots changed since. A row's
+// updatedAt moves whenever it is saved, its file list included. In test
+// mode they are read every time: browser tests change file lists with SQL,
+// which leaves updatedAt as it was.
+const aiFilesKept = new Map<string, { key: string; files: TreeEntry[] }>();
+
+async function aiFilesOf(
+  rows: Array<{ id: string; sourceRef: string; updatedAt: Date }>,
+): Promise<Map<string, TreeEntry[]>> {
+  const key = (r: (typeof rows)[number]) =>
+    `${r.sourceRef}|${r.updatedAt.toISOString()}`;
+  const stale = testMode()
+    ? rows
+    : rows.filter((r) => aiFilesKept.get(r.id)?.key !== key(r));
+  if (stale.length > 0) {
+    const trees = await db.robot.findMany({
+      where: publicRobots({ id: { in: stale.map((r) => r.id) } }),
+      select: { id: true, repoTree: true },
+    });
+    const byId = new Map(trees.map((t) => [t.id, t.repoTree]));
+    for (const r of stale) {
+      const tree = (byId.get(r.id) as TreeEntry[] | null | undefined) ?? null;
+      aiFilesKept.set(r.id, { key: key(r), files: aiFiles(tree) });
+    }
+  }
+  const ids = new Set(rows.map((r) => r.id));
+  for (const id of aiFilesKept.keys()) {
+    if (!ids.has(id)) aiFilesKept.delete(id);
+  }
+  return new Map(rows.map((r) => [r.id, aiFilesKept.get(r.id)?.files ?? []]));
+}
+
 async function loadRobotSummaries(): Promise<Summaries> {
   const [rows, rates] = await Promise.all([
     db.robot.findMany({
@@ -106,11 +142,19 @@ async function loadRobotSummaries(): Promise<Summaries> {
     }),
     getEurRates(),
   ]);
+  const aiFilesById = await aiFilesOf(rows);
 
   const robots = rows.map((r): RobotSummary => {
     const cost = displayedCost(readmeCost(r), r.bomItems);
     const photo = photoOf(r);
     const facts = labelFacts(r);
+    const ai = aiEvidence({
+      tree: aiFilesById.get(r.id) ?? null,
+      software: r.software,
+      aiModels: r.aiModels,
+      about: r.about,
+      labels: r.labels,
+    });
     return {
       slug: r.slug,
       name: r.name,
@@ -124,7 +168,8 @@ async function loadRobotSummaries(): Promise<Summaries> {
       costEur: cost ? toEur(cost.amount, cost.currency, rates) : null,
       image: photo && { src: photo.src, alt: photo.alt },
       createdAt: r.createdAt,
-      labels: r.labels,
+      // "Works with AI" only with its proof (src/lib/robots/ai.ts).
+      labels: withAiLabel(r.labels, ai),
       noLicense: facts.noLicense,
       photoWithheld: photoWithheld(r),
       openSource: [
@@ -258,6 +303,17 @@ export const getRobotPage = cache(async (slug: string) => {
     ) as Record<string, number>,
     languages: codeLanguages(tree),
     codeFolders: codeFolders(tree),
+    /**
+     * "Works with AI" (public beta step 3b, 2026-10-14): each reason with
+     * its proof, as the robot list's label has them; empty: no label.
+     */
+    ai: aiEvidence({
+      tree,
+      software: robot.software,
+      aiModels: robot.aiModels,
+      about: robot.about,
+      labels: robot.labels,
+    }),
     electronics: electronicsFiles(tree),
     cables: robot.bomItems.filter((i) => isCablePart(i.name)),
   };

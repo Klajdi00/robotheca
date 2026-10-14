@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { isPhotoPath, photoOf, photoWithheld } from "@/lib/robots/photos";
+import {
+  isPhotoPath,
+  notAPhoto,
+  photoOf,
+  photoWithheld,
+} from "@/lib/robots/photos";
 
 // A robot's photo (2026-10-11): shown, and re-encoded by Robotheca, only
 // under the 3D preview rule (commercial use allowed, no opt-out); otherwise
@@ -38,5 +43,84 @@ describe("a robot's photo", () => {
   it("is not withheld when there is none", () => {
     expect(photoWithheld(robot("UNKNOWN", false, []))).toBe(false);
     expect(isPhotoPath("logo.svg")).toBe(false);
+  });
+});
+
+// 2026-10-14: sesame-robot showed a line drawing ("sesame-topdown.png"),
+// others a logo, a schematic, a QR code or a library's documentation.
+describe("pictures that are not a photo of the robot", () => {
+  it.each([
+    // Seen in published robots, 2026-10-14.
+    "docs/images/sesame-topdown.png",
+    "assets/logo.png",
+    "doc/img/icon.png",
+    "docs/images/banner.jpg",
+    "hardware/images/schematic.png",
+    "images/system-arch.png",
+    "software/architechture.png",
+    "misc/system_overview.png",
+    "tools/rr_analysis.png",
+    "06_assets/images/qq.jpg",
+    "QQ群/QQ群.png",
+    "pictures/微信捐赠.png",
+    "support_file/img_file/pay.png",
+    "image/PCB/PCB2D.png",
+    "Image/2DPCB.png",
+    "Doc/核心板资料/硬件资料/丝印.png",
+    "接线图&原理图/原理图.png",
+    "media/宣传物料/干杯一号三视图.png",
+    "assets/images/构思.jpg",
+    "images/角度参考/角度参考.jpg",
+    "UnityArkit/Assets/Textures/sloth_all_1001_AlbedoTransparency.png",
+    "Firmware/Otto-ESP32-fw/lib/lvgl/docs/misc/anim-timeline.png",
+    "catkin_ws/src/third/pigpio-master/DOC/HTML/images/LDR-photo.jpg",
+    "android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
+    "Bot/Hardware/WiringPower.png",
+    "Doc/imgs/MiniPupperSize.jpg",
+    "media/screen_video.png",
+    "上位机/OmniBotHmi/robot.jpg",
+    "image_draw.jpg",
+  ])("%s", (path) => {
+    expect(notAPhoto(path)).toBe(true);
+  });
+
+  it.each([
+    "docs/build-guide/assets/sesame-done.png",
+    "media/photos/top-view.jpg",
+    "images/IMG_20250521_183855_compressed.jpg",
+    "photos/WechatIMG12.jpeg",
+    "3、无人机架构/无人机二代支架/效果图/QQ图片20180321143831.jpg",
+    "3D渲染图&实物图/桌面机械臂展示实物图.jpg",
+    "docs/build/robot.jpg",
+    "images/turntable.jpg",
+    "media/lekiwi_real.jpg",
+    "README.assets/三维渲染图2.jpg",
+  ])("%s is kept", (path) => {
+    expect(notAPhoto(path)).toBe(false);
+  });
+});
+
+describe("a photo Robotheca picked by itself", () => {
+  const withPhoto = (
+    addedVia: "SEED" | "OWNER" | "SUGGESTION" | undefined,
+    path: string,
+  ) => ({ ...robot("YES", false, [path]), addedVia });
+
+  it("is not shown when its name says it is a diagram", () => {
+    const r = withPhoto("SUGGESTION", "docs/images/sesame-topdown.png");
+    expect(photoOf(r)).toBeNull();
+    // No photo at all, not "Photo on GitHub".
+    expect(photoWithheld({ ...r, commercialUse: "NO" })).toBe(false);
+    expect(
+      photoOf(withPhoto("SUGGESTION", "docs/build-guide/assets/done.png")),
+    ).not.toBeNull();
+  });
+
+  it("never overrides a creator's or a seed's choice", () => {
+    for (const addedVia of ["OWNER", "SEED", undefined] as const) {
+      expect(
+        photoOf(withPhoto(addedVia, "docs/images/sesame-topdown.png"))?.src,
+      ).toMatch(/sesame-topdown\.png$/);
+    }
   });
 });

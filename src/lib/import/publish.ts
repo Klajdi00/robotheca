@@ -143,6 +143,9 @@ export async function publishDraft(options: {
   const saved = await saveRobot(prisma, check, model ?? null, {
     ...options.meta,
     ...customMeta,
+    // "Order this board" (2026-10-14): only what the repository links to at
+    // this commit; an older analysis without them leaves the stored ones.
+    orderLinks: analysis.orderLinks,
     licenseSources: {
       hardware: licenseSource("hardware", license.hardware, analysis),
       software: licenseSource("software", license.software, analysis),

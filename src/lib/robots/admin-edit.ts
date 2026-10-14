@@ -10,6 +10,12 @@ import {
   type RobotYaml,
 } from "@/lib/robot-yaml";
 import { parseGitHubRepo } from "./from-yaml";
+import {
+  MAX_ORDER_LINKS,
+  normaliseOrderLink,
+  type OrderLink,
+  readOrderLinks,
+} from "./order-links";
 
 // An admin corrects a robot Robotheca suggested from a survey (the owner,
 // 2026-10-10): its name, summary, category and level, and the other
@@ -138,5 +144,131 @@ export async function editRobothecaRobot(
         }),
     },
   });
+  return { ok: true };
+}
+
+// "Order this board" (public beta step 6, 2026-10-14): an admin adds the
+// creator's own PCBWay or Elecrow project when the repository does not link
+// to it, after checking on the project page that its author is the robot's
+// creator (a required checkbox): never a project shared by someone else,
+// whose share would go to them. Or removes one: a link found in the
+// repository is then refused, so the next refresh does not bring it back.
+// For any robot, claimed or not: a creator links theirs in the repository.
+
+export type OrderLinkError =
+  | "not_allowed"
+  | "not_found"
+  | "not_a_project"
+  | "confirm"
+  | "already"
+  | "too_many"
+  | "not_listed";
+
+export type OrderLinkResult =
+  { ok: true } | { ok: false; error: OrderLinkError };
+
+export const ORDER_LINK_ERRORS: Record<OrderLinkError, string> = {
+  not_allowed: "Only an admin can do this.",
+  not_found: "This robot does not exist any more.",
+  not_a_project:
+    "Not a project page. Use https://www.pcbway.com/project/shareproject/<name>.html or https://www.elecrow.com/sharepj/<name>-<number>.html, not a profile, a list or a sponsor page.",
+  confirm:
+    "Tick the box once you have checked that the project's author on PCBWay or Elecrow is the robot's creator.",
+  already: "This project is already linked.",
+  too_many: `At most ${MAX_ORDER_LINKS} projects per robot.`,
+  not_listed: "This link is not on the robot any more.",
+};
+
+async function storeOrderLinks(
+  db: PrismaClient,
+  robotId: string,
+  links: OrderLink[],
+) {
+  await db.robot.update({
+    where: { id: robotId },
+    data: {
+      orderLinks:
+        links.length > 0
+          ? (links as unknown as Prisma.InputJsonValue)
+          : Prisma.DbNull,
+    },
+  });
+}
+
+export async function addOrderLink(
+  db: PrismaClient,
+  actor: Actor,
+  slug: string,
+  input: { url: string; creatorChecked: boolean },
+  now: Date = new Date(),
+): Promise<OrderLinkResult> {
+  if (!actor.admin) return { ok: false, error: "not_allowed" };
+  const robot = await db.robot.findUnique({
+    where: { slug },
+    select: { id: true, orderLinks: true },
+  });
+  if (!robot) return { ok: false, error: "not_found" };
+  const link = normaliseOrderLink(input.url);
+  if (!link) return { ok: false, error: "not_a_project" };
+  if (!input.creatorChecked) return { ok: false, error: "confirm" };
+
+  const stored = readOrderLinks(robot.orderLinks);
+  const same = stored.find((l) => l.url === link.url);
+  if (same && !same.refused) return { ok: false, error: "already" };
+  // A refused project the admin now confirms: the refusal gives way.
+  const others = stored.filter((l) => l.url !== link.url);
+  if (others.filter((l) => !l.refused).length >= MAX_ORDER_LINKS)
+    return { ok: false, error: "too_many" };
+  await storeOrderLinks(db, robot.id, [
+    ...others,
+    {
+      ...link,
+      source: "admin",
+      checkedAt: now.toISOString(),
+      by: actor.id,
+    },
+  ]);
+  return { ok: true };
+}
+
+/**
+ * Removes a link from the robot page. One found in the repository becomes a
+ * refusal (kept, never shown); an admin's link or a refusal is deleted.
+ */
+export async function removeOrderLink(
+  db: PrismaClient,
+  actor: Actor,
+  slug: string,
+  url: string,
+  now: Date = new Date(),
+): Promise<OrderLinkResult> {
+  if (!actor.admin) return { ok: false, error: "not_allowed" };
+  const robot = await db.robot.findUnique({
+    where: { slug },
+    select: { id: true, orderLinks: true },
+  });
+  if (!robot) return { ok: false, error: "not_found" };
+  const target = normaliseOrderLink(url);
+  const stored = readOrderLinks(robot.orderLinks);
+  const entry = target && stored.find((l) => l.url === target.url);
+  if (!entry) return { ok: false, error: "not_listed" };
+  const rest = stored.filter((l) => l !== entry);
+  await storeOrderLinks(
+    db,
+    robot.id,
+    entry.source === "repository"
+      ? [
+          ...rest,
+          {
+            maker: entry.maker,
+            url: entry.url,
+            source: "admin",
+            checkedAt: now.toISOString(),
+            by: actor.id,
+            refused: true,
+          },
+        ]
+      : rest,
+  );
   return { ok: true };
 }

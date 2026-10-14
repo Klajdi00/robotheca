@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CATEGORIES, DIFFICULTIES, type RobotCategory } from "@/lib/robot-yaml";
+import { AI_LABEL } from "./ai";
 import {
   CATEGORY_PLURALS,
   CATEGORY_SLUGS,
@@ -108,6 +109,16 @@ const LIST: Array<Omit<Collection, "path">> = [
     description:
       "Robots whose guide reads in English, as written or translated by Robotheca.",
     filters: { english: true },
+  },
+  {
+    // Public beta step 3b (approved 2026-10-11, built 2026-10-14): the
+    // label is worked out from the repository (src/lib/robots/ai.ts).
+    name: "works-with-ai",
+    short: "Works with AI",
+    title: "Robots that work with AI",
+    description:
+      "Robots whose repository shows they work with AI: they run LeRobot, ship a trained model, use AI code for vision, voice or a language model, or Robotheca's notes on their documents say so. Each robot's page shows the proof, linked to its files.",
+    filters: { labels: [AI_LABEL] },
   },
   {
     name: "from-china",

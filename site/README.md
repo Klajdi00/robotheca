@@ -12,6 +12,11 @@ published:
   `src/app/privacy/page.tsx`;
 - `legal/index.html`: the legal notice (publisher, host), English and
   French;
+- `robots/*.webp`: the photos of the three example robots on the home
+  page, re-encoded small (their licenses allow commercial use, 2026-10-11);
+- `.well-known/security.txt`: the security contact (RFC 9116), the same
+  file as the app's `public/.well-known/security.txt`; renew its Expires
+  date before it passes (a unit test starts failing a month before);
 - `404.html`, `style.css` (the app's colours, light and dark; no fonts,
   scripts or cookies), `CNAME` (the domain, for GitHub Pages) and the empty
   `.nojekyll` (GitHub Pages serves the files as they are).

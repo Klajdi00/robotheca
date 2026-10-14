@@ -306,7 +306,7 @@ license or permission comes).
    only for child sexual abuse material, as Art. 16(2)(c) allows), and the
    good-faith statement. An email confirms receipt (Art. 16(4)); reports go
    to a new admin queue, /admin/reports; rate-limited, no tracking.
-3. **Decisions and statements of reasons** (1 day). From /admin/reports
+3. **Decisions and statements of reasons** (1 day; done 2026-10-14). From /admin/reports
    (and when an admin unpublishes a robot for another reason): the admin
    chooses the action (unpublish, hide a file, a label, nothing) and the
    ground (illegal content and which law, or which term), and writes the
@@ -317,23 +317,35 @@ license or permission comes).
    or the courts). Every decision is kept; a report is deleted two years
    after its decision (as /privacy says).
 3b. **"Works with AI"** (1.5–2 days; asked by the owner and approved
-   2026-10-11). A label on robots whose repository proves they work with
+   2026-10-11; done 2026-10-14). A label on robots whose repository proves they work with
    AI, with the proof shown and linked: runs LeRobot (or `software.framework`
    says so), ships a trained model file, uses AI code (vision, voice, a
    language model). Taken only from the files and Robotheca's notes, never
    guessed; an admin can correct it. An Explore filter and a collection.
    On 2026-10-11, 29 of 196 published robots show such evidence in their
    files. Links between robots and the AI software they run come with
-   Phase 10 (the software catalogue stays after the beta).
+   Phase 10 (the software catalogue stays after the beta). Done 2026-10-14:
+   taken from the files at the pinned commit, robot.yaml and Robotheca's
+   notes (src/lib/robots/ai.ts), each proof linked on the robot page;
+   Explore filter `label=works_with_ai`, collection /collections/works-with-ai;
+   an admin hides a wrong label with the label `not_ai`. 29 of 196
+   published robots qualify (three only from Robotheca's notes, to check:
+   6-dof-robotic-arm, nodehexa, mini-pupper).
 4. **Internal procedures** (half a day). In docs/ADMIN.md: telling the
    authorities about a threat to life or safety (Art. 18), the data-breach
    procedure (GDPR Art. 33–34, 72 hours to the CNIL), the record of
    processing activities (Art. 30). The owner accepts the data processing
    agreements of Hetzner, Brevo, Anthropic and Scaleway in their consoles.
-5. **security.txt** (an hour). `/.well-known/security.txt` (RFC 9116:
+   Written 2026-10-14: docs/ADMIN.md (the procedures and the record of
+   processing) and docs/DPA.md (per provider: only Hetzner's agreement needs
+   the owner's click, at server creation; the others come with the terms).
+   Open: France's Art. 18 contact point (ask Arcom); Brevo's and Anthropic's
+   terms are written for professionals (for the lawyer).
+5. **security.txt** (an hour; done 2026-10-14, without a policy link: the
+   repository is private). `/.well-known/security.txt` (RFC 9116:
    contact, expiry date, languages, canonical address, a link to the
    security policy) in the app and on the GitHub Pages site until the move.
-6. **"Order this board"** (1–2 days; the simple version of Phase 15's
+6. **"Order this board"** (1–2 days; done 2026-10-14; the simple version of Phase 15's
    priority-1 item). On a robot page, when the creator shares the board on
    PCBWay (Shared Projects) or Elecrow (Project Community), a button links
    to that project page; the maker pays the creator directly (PCBWay: 10%
@@ -347,8 +359,14 @@ license or permission comes).
    (the 10% would go to them). Only exact project addresses are
    accepted (docs/surveys/creator-rewards-2026-10-11.md §3); Elecrow's `?r=`
    parameter is removed. On 2026-10-11 none of the 183 published robots
-   links to one in its README, so the button starts on few robots.
-7. **Beta label and feedback** (half a day). "Beta" next to the logo, a
+   links to one in its README, so the button starts on few robots. Done
+   2026-10-14: `Robot.orderLinks`, found at import and by
+   `npm run robots:order-links` (dry run: 0 links in 190 READMEs), added or
+   refused by an admin on the robot's manage page. Shown whatever the
+   robot's license (the owner's decision: only the creator's own projects);
+   a fork's README gives none (it is usually the upstream's); an admin's
+   refusal sticks through refreshes; at most 5 links per robot.
+7. **Beta label and feedback** (half a day; done 2026-10-14). "Beta" next to the logo, a
    feedback link (contact@robotheca.org), English only until Phase 13.
 8. **Ready to open** (half a day). `npm run data:check` passes (the 6 local
    test robots stay out); the browser tests and Lighthouse pass on a

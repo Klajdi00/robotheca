@@ -13,6 +13,28 @@ test("home page shows the layout shell", async ({ page }) => {
   await expect(page.getByRole("contentinfo")).toBeVisible();
 });
 
+// Public beta steps 5 and 7 (2026-10-14): the Beta label, a feedback link,
+// and the security contact (RFC 9116).
+test("the beta says so, takes feedback, and has a security contact", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/explore");
+  await expect(
+    page.getByRole("banner").getByText("Beta", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("contentinfo").getByRole("link", { name: "Send feedback" }),
+  ).toHaveAttribute(
+    "href",
+    "mailto:contact@robotheca.org?subject=Robotheca%20beta%20feedback",
+  );
+  const res = await request.get("/.well-known/security.txt");
+  expect(res.status()).toBe(200);
+  expect(res.headers()["content-type"]).toMatch(/^text\/plain/i);
+  expect(await res.text()).toContain("Contact: mailto:contact@robotheca.org");
+});
+
 test("the menu lists only pages that exist", async ({ page }) => {
   await page.goto("/");
   const links = page

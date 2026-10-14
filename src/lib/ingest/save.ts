@@ -1,4 +1,9 @@
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
+import {
+  mergeOrderLinks,
+  type OrderLink,
+  readOrderLinks,
+} from "@/lib/robots/order-links";
 import { refreshBuildability, type StoredReadmeFacts } from "@/lib/score/store";
 import type { RobotCheck } from "./check";
 import { type ModelRecord, modelData } from "./model";
@@ -21,6 +26,12 @@ export interface SaveMeta {
   customLicenses?: Record<string, unknown> | null;
   /** Commercial use as an admin read a custom license, with its note. */
   commercialUse?: { value: "YES" | "NO" | "UNKNOWN"; note: string };
+  /**
+   * PCBWay or Elecrow project pages found in the repository at this commit
+   * (Robot.orderLinks, 2026-10-14). They replace the ones found before; an
+   * admin's entries stay. Undefined (seeds): the stored ones stay as they are.
+   */
+  orderLinks?: OrderLink[];
 }
 
 /**
@@ -50,6 +61,7 @@ export async function saveRobot(
         commercialUseOverride: true,
         commercialUseNote: true,
         robothecaPartLinks: true,
+        orderLinks: true,
       },
     });
     if (
@@ -69,6 +81,9 @@ export async function saveRobot(
             note: existing.commercialUseNote ?? "",
           }
         : undefined);
+    const orderLinks =
+      meta.orderLinks &&
+      mergeOrderLinks(readOrderLinks(existing?.orderLinks), meta.orderLinks);
 
     const data = {
       ...robot,
@@ -101,6 +116,12 @@ export async function saveRobot(
         } satisfies StoredReadmeFacts as unknown as Prisma.InputJsonValue,
       }),
       externalLinks: json(robot.externalLinks),
+      ...(orderLinks && {
+        orderLinks:
+          orderLinks.length > 0
+            ? (orderLinks as unknown as Prisma.InputJsonValue)
+            : Prisma.DbNull,
+      }),
       // Only what the caller sets: a reseed keeps a claimed robot's owner.
       ...(meta.ownerId !== undefined && { ownerId: meta.ownerId }),
       ...(meta.addedVia && { addedVia: meta.addedVia }),

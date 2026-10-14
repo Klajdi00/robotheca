@@ -1,4 +1,4 @@
-import { isPhotoPath } from "@/lib/robots/photos";
+import { isPhotoPath, notAPhoto, pathWords } from "@/lib/robots/photos";
 
 // Sort a repository's files by what they are for (docs/ARCHITECTURE.md §3),
 // from paths and sizes only: nothing is downloaded here.
@@ -35,9 +35,6 @@ const SOFTWARE =
   /(^|\/)(package\.xml|CMakeLists\.txt|setup\.py|pyproject\.toml|platformio\.ini|requirements\.txt)$|\.(ino)$/i;
 const BOM_NAME =
   /(^|[/_ -])(bom|bill[_ -]?of[_ -]?materials|parts[_ -]?list|parts|components)([_ -][^/]*)?\.(csv|tsv|md)$|(^|\/)[^/]*清单[^/]*\.(csv|tsv|md)$|(^|[/_ -])bom[㐀-鿿][^/]*\.(csv|tsv|md)$/i;
-const NOT_A_PHOTO =
-  /(logo|icon|badge|banner|favicon|screenshot|diagram|schematic|wiring|qr)/i;
-const PHOTO_DIR = /(^|\/)(media|images?|img|photos?|pictures?|docs?|assets)\//i;
 /** LICENSE, COPYING, LICENSE-MIT…, and a role first: HARDWARE-LICENSE.txt. */
 const LICENSE =
   /(^|\/)((hardware|hw|software|sw|firmware|code|docs?|documentation|cad|mechanical|electronics|pcb)[-_.])?(LICEN[CS]E|COPYING)([-_.][A-Za-z0-9._-]*)?(\.(md|txt|rst))?$/i;
@@ -55,6 +52,271 @@ export const MIN_IMAGE_BYTES = 20 * 1024;
 
 const dirOf = (path: string) => path.split("/").slice(0, -1).join("/");
 const depth = (path: string) => (path ? path.split("/").length : 0);
+
+// The robot's photo, best first (2026-10-14). Until then the README's
+// pictures came first whatever they were, then the biggest pictures near
+// the root: sesame-robot got a line drawing (its README's first picture,
+// "sesame-topdown.png") and other robots a logo, a schematic or a QR code.
+// Now each picture gets points from its name, its folders, its format and
+// its place in the README; pictures whose names say they are not a photo
+// (notAPhoto) or that end below zero are left out: no photo is better than
+// a diagram. Names and sizes only, nothing is downloaded. A creator's
+// robot.yaml photo never goes through this: it is the creator's choice.
+
+/** Whole words, letters on neither side (in pathWords' lower case). */
+const words = (...list: string[]) =>
+  new RegExp(`(?<![a-z])(?:${list.join("|")})(?![a-z])`);
+
+/** Photos of the robot built: "real", "assembled", 实物 (the real thing)… */
+const REAL = words(
+  "photos?",
+  "real",
+  "actual",
+  "irl",
+  "physical",
+  "assembled",
+  "built",
+  "finished",
+  "done",
+  "completed?",
+  "final",
+  "prototypes?",
+);
+const REAL_ZH = /实物|实拍|照片|成品|整机|样机|原型机|真机|合影|全家福/;
+/** Names cameras and phones give: IMG_1234, DSC00001, PXL_…, 微信图片… */
+const CAMERA =
+  /^(img|dsc[nf]?|pxl|mvimg|vid|dji|gopr|wechat[-_ ]?img|mmexport|photo)[-_ ]?\d|^p\d{7}|^\d{8}[-_ ]\d{6}|微信图片|qq图片|tim图片/;
+/** Pictures made to present the robot. */
+const PRESENT = words(
+  "hero",
+  "cover",
+  "main",
+  "intro",
+  "showcase",
+  "header",
+  "gallery",
+);
+const PRESENT_ZH = /外观|展示|封面|宣传/;
+/** A view, or a 3D render, of the whole robot. */
+const VIEW = words(
+  "robots?",
+  "bots?",
+  "overview",
+  "front",
+  "side",
+  "back",
+  "rear",
+  "perspective",
+  "views?",
+  "renders?",
+  "rendering",
+);
+const VIEW_ZH = /机器人|正面|侧面|背面|视图|整体|渲染|效果图/;
+/** A circuit board: a picture of the electronics, rarely of the robot. */
+const BOARD = words("pcbs?", "pcba");
+/** One part, a step of the build, a setting: rarely the robot itself. */
+const DETAIL = words(
+  "boards?",
+  "mainboard",
+  "motherboard",
+  "mcu",
+  "chips?",
+  "modules?",
+  "sensors?",
+  "servos?",
+  "motors?",
+  "batter(?:y|ies)",
+  "esp32",
+  "stm32",
+  "arduino",
+  "raspberry",
+  "rpi",
+  "jetson",
+  "cameras?",
+  "remote",
+  "guide",
+  "tutorial",
+  "steps?",
+  "install(?:ation)?",
+  "setup",
+  "calib(?:ration)?",
+  "config(?:uration)?",
+  "wires?",
+  "cables?",
+  "links?",
+  "pins?",
+  "connections?",
+  "connectors?",
+  "system",
+  "structure",
+  "sim",
+  "simulation",
+  "gazebo",
+  "rviz",
+  "mujoco",
+  "isaac",
+  "unity",
+  "parts?",
+  "components?",
+  "bom",
+  "print(?:ing|s)?",
+  "3dprint",
+  "plates?",
+);
+const DETAIL_ZH =
+  /核心板|驱动板|主控|控制板|扩展板|模块|芯片|传感器|舵机|电机|电池|动力|遥控|教程|说明|安装|焊接|结构|零件|配件|物料|打印|拼版/;
+/** Drawings of the robot and screens of programs. */
+const GRAPHIC = words(
+  "stickers?",
+  "emblem",
+  "mascot",
+  "avatar",
+  "patch",
+  "cartoon",
+  "illustration",
+  "poster",
+  "error",
+  "download",
+  "terminal",
+  "desktop",
+  "ssh",
+  "console",
+  "shell",
+  "cmd",
+  "keil",
+  "ide",
+  "code",
+  "pdf",
+  "pages?",
+  "examples?",
+  "samples?",
+);
+/** Not the robot as a whole: an exploded view, a CAD screen, a test. */
+const PARTIAL = words(
+  "explode[ds]?",
+  "explosion",
+  "cad",
+  "solidworks",
+  "sw",
+  "fusion",
+  "freecad",
+  "onshape",
+  "test(?:ing)?",
+  "debug",
+);
+const PARTIAL_ZH = /爆炸/;
+
+/** Folders of photos of the real robot. */
+const REAL_FOLDER = /(^|[^a-z])photos?$|照片|实物|原型机|样机|成品/i;
+/** Folders of pictures (the README's pictures often sit in one). */
+const PICTURE_FOLDER =
+  /^(pics?|pictures?|images?|imgs?|media|gallery|renders?|readme[-_.]?(assets|imgs?|images?)|readmeimages?)$|图片|渲染|效果图|宣传/i;
+/** Folders of programs, tools and reference documents. */
+const CODE_FOLDER =
+  /^(src|source|software|firmware|code|android|ios|web|website|frontend|tools|scripts|examples?|demos?|samples?|tests?|components|modules|references?|datasheets?|manuals?|bom|[\w-]+_ws)$|代码|程序|软件|固件|教程/i;
+
+/** Words of a robot's name worth finding in a file name ("sesame"). */
+const GENERIC =
+  /^(robot|robots|robotic|robotics|open|source|opensource|hardware|software|project|mini|micro|small|simple|smart|version|release|master|main|desktop|based|with|from|design|home)$/;
+
+export function nameWords(names: string[]): string[] {
+  const found = names.flatMap((n) =>
+    pathWords(n)
+      .split(/[^a-z]+/)
+      .filter((w) => w.length >= 4 && !GENERIC.test(w)),
+  );
+  return [...new Set(found)];
+}
+
+export interface PhotoOptions {
+  /** Pictures the README shows, in order (readmeImages). */
+  shown?: string[];
+  /** The robot's or the repository's name, to find it in file names. */
+  names?: string[];
+}
+
+/**
+ * Points of one picture as the robot's photo (higher is better), or null
+ * when it is not one: its name says so, or it ends below zero.
+ */
+export function photoPoints(
+  path: string,
+  options: PhotoOptions = {},
+): number | null {
+  if (!isPhotoPath(path) || notAPhoto(path)) return null;
+  const parts = path.split("/");
+  const folders = parts.slice(0, -1);
+  const own = nameWords(options.names ?? []);
+  const name = pathWords(parts[parts.length - 1].replace(/\.[a-z0-9]+$/i, ""));
+  // The robot's own name says nothing about the picture ("Real-Drone-400").
+  const rest = own.reduce((n, w) => n.split(w).join(" "), name);
+  const has = (re: RegExp, zh?: RegExp) => re.test(rest) || !!zh?.test(rest);
+  const readme = options.shown?.indexOf(path) ?? -1;
+
+  let points = 0;
+  // What the creator puts in the README is what they want people to see,
+  // the first picture most of all.
+  if (readme === 0) points += 3;
+  else if (readme > 0) points += 2;
+  if (has(REAL, REAL_ZH)) points += 3;
+  if (CAMERA.test(rest)) points += 2;
+  if (has(PRESENT, PRESENT_ZH)) points += 2;
+  if (has(VIEW, VIEW_ZH)) points += 1;
+  if (own.some((w) => name.includes(w))) points += 1;
+  if (has(BOARD)) points -= 4;
+  if (has(DETAIL, DETAIL_ZH)) points -= 2;
+  if (has(GRAPHIC)) points -= 3;
+  if (has(PARTIAL, PARTIAL_ZH)) points -= 1;
+  // Cameras save JPEG (or WebP); drawings and screens are mostly PNG, and
+  // GIFs are animations of a program or a simulation as often as not,
+  // unless the README shows them.
+  if (/\.(jpe?g|webp)$/i.test(path)) points += 1;
+  else if (/\.gif$/i.test(path) && readme < 0) points -= 1;
+  if (folders.some((f) => REAL_FOLDER.test(f))) points += 2;
+  else if (folders.some((f) => PICTURE_FOLDER.test(f))) points += 1;
+  if (folders.some((f) => CODE_FOLDER.test(f))) points -= 2;
+  if (SIMULATION.test(path)) points -= 3;
+  if (depth(path) <= 2) points += 1;
+  else if (depth(path) >= 5) points -= 1;
+  return points >= 0 ? points : null;
+}
+
+/**
+ * Possible photos of the robot, best first (at most 8): by points, then
+ * README order, then size (a bigger picture is more often a photo).
+ */
+export function rankPhotos(
+  tree: Iterable<[string, number]>,
+  options: PhotoOptions & {
+    /** Folders holding the URDF's meshes: their pictures are textures. */
+    meshFolders?: string[];
+  } = {},
+): string[] {
+  const meshFolders = options.meshFolders ?? [];
+  const inMeshFolder = (p: string) =>
+    meshFolders.some((f) => f !== "" && (p === f || p.startsWith(`${f}/`)));
+  const readme = (p: string) => {
+    const i = options.shown?.indexOf(p) ?? -1;
+    return i < 0 ? Infinity : i;
+  };
+  const scored: Array<{ path: string; size: number; points: number }> = [];
+  for (const [path, size] of tree) {
+    if (SKIP.test(path) || inMeshFolder(path)) continue;
+    if (size < MIN_IMAGE_BYTES || size > MAX_IMAGE_BYTES) continue;
+    const points = photoPoints(path, options);
+    if (points !== null) scored.push({ path, size, points });
+  }
+  return scored
+    .sort(
+      (a, b) =>
+        b.points - a.points ||
+        readme(a.path) - readme(b.path) ||
+        b.size - a.size ||
+        a.path.localeCompare(b.path),
+    )
+    .slice(0, 8)
+    .map((c) => c.path);
+}
 
 /** Every folder (and the root, "") with how many matching files it holds. */
 function folders(files: Array<[string, number]>): Folder[] {
@@ -126,22 +388,9 @@ export function classifyTree(
   const root = (re: RegExp) =>
     files.find(([p]) => !p.includes("/") && re.test(p))?.[0] ?? null;
 
-  const images = files
-    .filter(([p]) => isPhotoPath(p))
-    .filter(
-      ([p, size]) =>
-        size >= MIN_IMAGE_BYTES &&
-        size <= MAX_IMAGE_BYTES &&
-        !NOT_A_PHOTO.test(p) &&
-        !inMeshFolder(p),
-    )
-    .sort(([a, sa], [b, sb]) => {
-      const score = (p: string) =>
-        (depth(p) <= 1 ? 2 : 0) + (PHOTO_DIR.test(p) ? 1 : 0);
-      return score(b) - score(a) || sb - sa;
-    })
-    .slice(0, 8)
-    .map(([p]) => p);
+  // The README's pictures are not known here: once the README is read,
+  // rankPhotos with `shown` ranks them in.
+  const images = rankPhotos(files, { meshFolders });
 
   const docs =
     ["docs", "doc", "documentation", "Docs", "Documentation"].find((d) =>

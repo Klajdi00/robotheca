@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/layout/section";
+import { DecisionForm, RestoreForm } from "@/components/reports/decision-forms";
 import { db } from "@/lib/db";
+import { ROBOTHECA_USER } from "@/lib/import/robotheca-user";
 import { reasonLabel } from "@/lib/reports/reasons";
 import { getUser, isAdmin } from "@/lib/session";
 
@@ -12,6 +14,12 @@ export const metadata: Metadata = {
 };
 
 const link = "text-link underline underline-offset-4 hover:text-link-hover";
+const DECISION_LABELS = {
+  NO_ACTION: "No action",
+  UNPUBLISH: "Unpublished",
+  OTHER: "Changed",
+  RESTORE: "Published again",
+} as const;
 const dateTime = new Intl.DateTimeFormat("en-GB", {
   dateStyle: "medium",
   timeStyle: "short",
@@ -19,8 +27,9 @@ const dateTime = new Intl.DateTimeFormat("en-GB", {
 });
 
 // The admins' queue of reports (DSA Art. 16, public beta step 2): new ones
-// first, oldest first. Deciding, with the statement of reasons, comes with
-// step 3.
+// first, oldest first, each with its decision form (step 3: the outcome to
+// the person who reported, the statement of reasons to whoever added the
+// robot); decided ones show what was decided and sent.
 export default async function ReportsPage() {
   const user = await getUser();
   if (!user || !isAdmin(user)) notFound();
@@ -28,8 +37,17 @@ export default async function ReportsPage() {
     orderBy: [{ status: "asc" }, { createdAt: "asc" }],
     take: 200,
     include: {
-      robot: { select: { slug: true, name: true } },
+      robot: {
+        select: {
+          slug: true,
+          name: true,
+          status: true,
+          owner: { select: { email: true } },
+          suggestedBy: { select: { id: true, email: true } },
+        },
+      },
       user: { select: { login: true, name: true } },
+      decision: true,
     },
   });
   const waiting = reports.filter((r) => r.status === "NEW").length;
@@ -44,8 +62,9 @@ export default async function ReportsPage() {
           {waiting === 0
             ? "No report is waiting."
             : `${waiting} ${waiting === 1 ? "report is" : "reports are"} waiting for a decision.`}{" "}
-          A person decides each one: read it, check the page, and act from the
-          admin tools. Tell the person who reported what you decided.
+          A person decides each one: read it, check the page, then Decide.
+          Saving sends the emails (the outcome, and the statement of reasons
+          when a robot is restricted): docs/ADMIN.md.
         </p>
         <ul className="flex flex-col gap-4">
           {reports.map((r) => (
@@ -93,6 +112,62 @@ export default async function ReportsPage() {
                     : "no email to confirm"}
                 {" · "}Reference: {r.id}
               </p>
+              {r.status === "NEW" ? (
+                <details className="rounded-card border border-border-strong bg-bg p-4">
+                  <summary className="min-h-11 cursor-pointer content-center font-bold">
+                    Decide
+                  </summary>
+                  <div className="mt-3">
+                    <DecisionForm
+                      reportId={r.id}
+                      reporter={r.email}
+                      recipient={
+                        r.robot?.owner?.email ??
+                        (r.robot?.suggestedBy &&
+                        r.robot.suggestedBy.id !== ROBOTHECA_USER.id
+                          ? r.robot.suggestedBy.email
+                          : null)
+                      }
+                    />
+                  </div>
+                </details>
+              ) : (
+                r.decision && (
+                  <div className="flex flex-col gap-2 rounded-card bg-bg p-4 text-[14px]">
+                    <p>
+                      <strong className="text-text">
+                        {DECISION_LABELS[r.decision.action]}
+                      </strong>
+                      {r.decision.change && `: ${r.decision.change}`} ·{" "}
+                      {dateTime.format(r.decision.createdAt)}
+                    </p>
+                    {r.decision.groundDetail && (
+                      <p>
+                        {r.decision.ground === "ILLEGAL"
+                          ? "Illegal content"
+                          : "Against the terms"}
+                        : {r.decision.groundDetail}
+                      </p>
+                    )}
+                    <p className="whitespace-pre-wrap text-text-2">
+                      {r.decision.facts}
+                    </p>
+                    <p className="text-muted">
+                      {r.decision.reporterNotifiedAt
+                        ? "Outcome sent to the person who reported"
+                        : "Outcome not sent"}
+                      {" · "}
+                      {r.decision.statementSentAt
+                        ? `statement of reasons sent to ${r.decision.recipientEmail}`
+                        : "no statement of reasons sent"}
+                    </p>
+                    {r.decision.action === "UNPUBLISH" &&
+                      r.robot?.status === "DRAFT" && (
+                        <RestoreForm decisionId={r.decision.id} />
+                      )}
+                  </div>
+                )
+              )}
             </li>
           ))}
         </ul>

@@ -494,3 +494,43 @@ describe("home rows", () => {
     expect(links.find((l) => l.label === "From China")).toBeUndefined();
   });
 });
+
+// Public beta step 3b (2026-10-14): the label is worked out from the
+// repository (src/lib/robots/ai.ts) and joins the labels of the summary.
+describe("Works with AI", () => {
+  const robots = [
+    robot("Duck", { labels: ["works_with_ai"] }),
+    robot("Arm", { labels: ["competition", "works_with_ai"] }),
+    robot("Plain"),
+  ];
+
+  it("is a label filter with its chip, and its own collection page", () => {
+    const query = parseExploreQuery({ label: "works_with_ai" });
+    expect(query.labels).toEqual(["works_with_ai"]);
+    expect(activeFilters(query).map((f) => f.label)).toEqual(["Works with AI"]);
+    expect(names(exploreRobots(robots, query))).toEqual(["Arm", "Duck"]);
+    expect(catalogueHref(query)).toBe("/collections/works-with-ai");
+    expect(collectionByName("works-with-ai")).toMatchObject({
+      title: "Robots that work with AI",
+      filters: { labels: ["works_with_ai"] },
+    });
+    expect(
+      catalogueHref(
+        parseExploreQuery({ label: "works_with_ai", level: "beginner" }),
+      ),
+    ).toBe("/explore?level=beginner&label=works_with_ai");
+  });
+
+  it("its collection is shown only when a robot has the label", () => {
+    expect(collectionLinks(robots)).toContainEqual({
+      href: "/collections/works-with-ai",
+      label: "Works with AI",
+      count: 2,
+    });
+    expect(
+      collectionLinks([robot("Plain")]).find(
+        (l) => l.label === "Works with AI",
+      ),
+    ).toBeUndefined();
+  });
+});

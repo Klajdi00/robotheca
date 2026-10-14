@@ -117,7 +117,7 @@ hour.
 ### Updating the pages
 
 Edit `site/` here, then copy it into a clone of `Klajdi00/robotheca-site`
-(without `README.md`, with `.nojekyll`), commit with the noreply address
+(without `README.md`, with `.nojekyll` and `.well-known/`), commit with the noreply address
 (`git config user.email <id>+Klajdi00@users.noreply.github.com` in that
 clone) and push: GitHub publishes within a minute or two.
 

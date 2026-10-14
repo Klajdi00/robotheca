@@ -13,24 +13,25 @@ datasource db {
 }
 
 model User {
-  id              String      @id
+  id              String               @id
   name            String
   email           String
-  emailVerified   Boolean     @default(false)
+  emailVerified   Boolean              @default(false)
   image           String?
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
   githubId        String?
   login           String?
   sessions        Session[]
   accounts        Account[]
-  robots          Robot[]     @relation("OwnedRobots")
-  suggestedRobots Robot[]     @relation("SuggestedRobots")
+  robots          Robot[]              @relation("OwnedRobots")
+  suggestedRobots Robot[]              @relation("SuggestedRobots")
   stars           Star[]
   builds          Build[]
   importJobs      ImportJob[]
   ownedParts      OwnedParts?
   reports         Report[]
+  decisions       ModerationDecision[]
 
   @@unique([email])
   @@map("user")
@@ -225,9 +226,9 @@ enum RobotOrigin {
 }
 
 model Robot {
-  id                    String          @id @default(cuid())
-  slug                  String          @unique
-  status                RobotStatus     @default(DRAFT)
+  id                    String               @id @default(cuid())
+  slug                  String               @unique
+  status                RobotStatus          @default(DRAFT)
   /// The robot.yaml text: source of truth for every column below.
   robotYaml             String
   name                  String
@@ -283,8 +284,8 @@ model Robot {
   /// Programs, scripts and firmware in the repository at the pinned commit:
   /// { count, byKind, paths } (docs/SECURITY.md §1.1). Null when none.
   executables           Json?
-  testedOnHardware      Boolean         @default(false)
-  lastTestedAt          DateTime?       @db.Date
+  testedOnHardware      Boolean              @default(false)
+  lastTestedAt          DateTime?            @db.Date
   /// Buildability score (Phase 9, src/lib/score): { version, total,
   /// components, closedParts, commitSha, measuredAt }. Null until measured.
   buildability          Json?
@@ -295,21 +296,21 @@ model Robot {
   readmeFacts           Json?
   /// Null until the creator claims the robot ("This is my robot").
   ownerId               String?
-  owner                 User?           @relation("OwnedRobots", fields: [ownerId], references: [id], onDelete: SetNull)
-  addedVia              RobotOrigin     @default(SEED)
+  owner                 User?                @relation("OwnedRobots", fields: [ownerId], references: [id], onDelete: SetNull)
+  addedVia              RobotOrigin          @default(SEED)
   /// The user who suggested it (addedVia SUGGESTION): "Suggested by @user".
   suggestedById         String?
-  suggestedBy           User?           @relation("SuggestedRobots", fields: [suggestedById], references: [id], onDelete: SetNull)
+  suggestedBy           User?                @relation("SuggestedRobots", fields: [suggestedById], references: [id], onDelete: SetNull)
   /// Published in a local test where someone stood in for the owner or the
   /// admin (IMPORT_ANY_OWNER, local test accounts): never shown in
   /// production, and `npm run data:check` reports it. Never set back to false.
-  localOnly             Boolean         @default(false)
+  localOnly             Boolean              @default(false)
   /// Every file at the pinned commit, [path, size] (up to 5000), for the
   /// project files browser. Null until the robot is checked again.
   repoTree              Json?
   /// Editorial labels, database only (Phase 7): "work_in_progress",
   /// "competition". "No license" comes from the licenses (NONE).
-  labels                String[]        @default([])
+  labels                String[]             @default([])
   /// Facts written by Robotheca from the repository's documents (Phase 7,
   /// src/lib/describe/about.ts): { capabilities, electronics, wiring,
   /// howToRun, dropped, commitSha, usage }. Null until described.
@@ -327,14 +328,25 @@ model Robot {
   importJobs            ImportJob[]
   /// The creator asked us not to store a 3D preview: the viewer uses the
   /// original files from GitHub. Database only.
-  previewOptOut         Boolean         @default(false)
+  previewOptOut         Boolean              @default(false)
   /// The creator asked us not to show their guide or its English
   /// translation (`npm run guide:opt-out`). Every other guide is shown in
   /// English (the owner's rule, 2026-10-10). Database only.
-  guideOptOut           Boolean         @default(false)
+  guideOptOut           Boolean              @default(false)
   /// Other repositories of this robot, added by an admin (a variant, the
   /// main repository of a CAD-only one…): [{ url, note }]. Database only.
   relatedRepos          Json?
+  /// "Order this board" (public beta step 6, 2026-10-14): the creator's own
+  /// project pages on PCBWay (Shared Projects) or Elecrow (Project
+  /// Community), whose maker pays the creator a share of each order:
+  /// [{ maker: "pcbway" | "elecrow", url, source: "repository" | "admin",
+  /// checkedAt, by?, foundIn?, refused? }] (src/lib/robots/order-links.ts).
+  /// "repository": found in the creator's README or robot.yaml
+  /// external_links, replaced on each publish; "admin": added by an admin
+  /// who checked that the project's author is the robot's creator, or
+  /// refused (never shown, never taken from the repository again). Exact
+  /// project addresses, no query string, no affiliate code. Database only.
+  orderLinks            Json?
   /// Where the project was published (the owner, 2026-10-11): the region of
   /// its platform or of the organisation that publishes it, as an ISO
   /// 3166-1 alpha-2 code; never guessed for individuals; null if unknown.
@@ -348,8 +360,9 @@ model Robot {
   stars                 Star[]
   builds                Build[]
   reports               Report[]
-  createdAt             DateTime        @default(now())
-  updatedAt             DateTime        @updatedAt
+  decisions             ModerationDecision[]
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
 
   @@index([status, category])
   @@index([ownerId])
@@ -571,11 +584,11 @@ enum ReportStatus {
 /// the terms of use. A person reads it and decides (Art. 16(6)); the
 /// decision and the statement of reasons come with beta step 3.
 model Report {
-  id            String       @id @default(cuid())
-  createdAt     DateTime     @default(now())
+  id            String              @id @default(cuid())
+  createdAt     DateTime            @default(now())
   /// The robot reported, while it exists; its slug and address stay.
   robotId       String?
-  robot         Robot?       @relation(fields: [robotId], references: [id], onDelete: SetNull)
+  robot         Robot?              @relation(fields: [robotId], references: [id], onDelete: SetNull)
   robotSlug     String
   url           String
   /// A part, file or section of the page, when the report is about one.
@@ -587,10 +600,56 @@ model Report {
   email         String?
   /// The signed-in person who reported, if any.
   userId        String?
-  user          User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  user          User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
   /// When the confirmation of receipt was sent (Art. 16(4)).
   receiptSentAt DateTime?
-  status        ReportStatus @default(NEW)
+  status        ReportStatus        @default(NEW)
+  decision      ModerationDecision?
 
   @@index([status, createdAt])
+}
+
+/// What an admin did about a robot (public beta step 3, 2026-10-11).
+enum ModerationAction {
+  NO_ACTION
+  UNPUBLISH
+  OTHER
+  RESTORE
+}
+
+/// Why: the robot is illegal, or against the terms of use (DSA Art. 17(3)).
+enum ModerationGround {
+  ILLEGAL
+  TERMS
+}
+
+/// A decision about a robot, taken by a person (DSA Art. 16(5)-(6), 17): on
+/// a report, or on the admin's own initiative (no report). The person who
+/// reported hears the outcome; whoever added the robot gets the statement
+/// of reasons, when Robotheca has their email address. Deleted two years
+/// after it was taken, with its report (the privacy page).
+model ModerationDecision {
+  id                 String            @id @default(cuid())
+  createdAt          DateTime          @default(now())
+  robotId            String?
+  robot              Robot?            @relation(fields: [robotId], references: [id], onDelete: SetNull)
+  robotSlug          String
+  reportId           String?           @unique
+  report             Report?           @relation(fields: [reportId], references: [id], onDelete: SetNull)
+  decidedById        String?
+  decidedBy          User?             @relation(fields: [decidedById], references: [id], onDelete: SetNull)
+  action             ModerationAction
+  /// What changed, for OTHER (e.g. "photo removed from the card").
+  change             String?
+  ground             ModerationGround?
+  /// The law, or the rule of the terms, and why it applies.
+  groundDetail       String?
+  /// The facts and circumstances the decision rests on.
+  facts              String
+  /// Where the statement of reasons went, and when.
+  recipientEmail     String?
+  statementSentAt    DateTime?
+  reporterNotifiedAt DateTime?
+
+  @@index([createdAt])
 }

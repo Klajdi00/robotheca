@@ -13,7 +13,13 @@ import {
   type ExecutableFiles,
   findExecutables,
 } from "@/lib/robots/executables";
-import { type Classified, classifyTree, type Folder } from "./classify";
+import { type OrderLink, orderLinksIn } from "@/lib/robots/order-links";
+import {
+  type Classified,
+  classifyTree,
+  type Folder,
+  rankPhotos,
+} from "./classify";
 import { readmeImages } from "./readme-images";
 import {
   assignLicenses,
@@ -76,6 +82,12 @@ export interface Analysis {
   readme: { path: string; chars: number } | null;
   /** Programs, scripts and firmware (docs/SECURITY.md §1.1). */
   executables: ExecutableFiles | null;
+  /**
+   * "Order this board" (2026-10-14): the creator's own PCBWay or Elecrow
+   * project pages linked in the README or robot.yaml's external_links.
+   * Absent in analyses made before.
+   */
+  orderLinks?: OrderLink[];
   /**
    * What the buildability score measures (Phase 9), so the review shows the
    * score the robot will get. Absent in analyses made before.
@@ -262,17 +274,20 @@ export async function analyseRepo(
     }
   }
 
-  // The pictures the README shows make the best photos.
+  // The photo (2026-10-14): pictures the README shows rank first, but each is
+  // scored like the others, so a drawing, a diagram or a logo at the top of
+  // a README is no longer taken as the robot's photo (rankPhotos).
   const { urdfs: _urdfs, ...classifiedRest } = classified;
   const shown = classified.readme
     ? readmeImages(readmeText, classified.readme, tree, { owner, name })
     : [];
   const found = {
     ...classifiedRest,
-    images: [
-      ...shown,
-      ...classified.images.filter((p) => !shown.includes(p)),
-    ].slice(0, 8),
+    images: rankPhotos(tree, {
+      shown,
+      names: [name],
+      meshFolders: [...meshFolders],
+    }).slice(0, 8),
   };
   return {
     analysis: {
@@ -300,6 +315,29 @@ export async function analyseRepo(
         ? { path: classified.readme, chars: readmeText.length }
         : null,
       executables: findExecutables(tree),
+      // A fork's README is usually its upstream's: a project page linked
+      // there was shared by someone else, so a fork gives none (an admin
+      // can add the creator's own after checking).
+      orderLinks: repo.fork
+        ? []
+        : orderLinksIn(
+            [
+              ...(classified.robotYaml && robotYaml?.ok
+                ? [
+                    {
+                      path: classified.robotYaml,
+                      text: (robotYaml.robot.external_links ?? [])
+                        .map((l) => l.url)
+                        .join("\n"),
+                    },
+                  ]
+                : []),
+              ...(classified.readme
+                ? [{ path: classified.readme, text: readmeText }]
+                : []),
+            ],
+            new Date().toISOString(),
+          ),
       score: {
         tree: treeFacts([...tree], urdfMeshes),
         bom: bomCounts,

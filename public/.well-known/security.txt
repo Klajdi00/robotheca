@@ -1,0 +1,6 @@
+# Robotheca's security contact (RFC 9116).
+# Write in English or French; a person reads every report.
+Contact: mailto:contact@robotheca.org
+Expires: 2027-10-01T00:00:00.000Z
+Preferred-Languages: en, fr
+Canonical: https://robotheca.org/.well-known/security.txt

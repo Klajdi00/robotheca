@@ -33,6 +33,7 @@ export async function getPartsIndex(): Promise<PartsIndex> {
       hardwareLicense: true,
       commercialUse: true,
       previewOptOut: true,
+      addedVia: true,
       tools: true,
       bomItems: {
         orderBy: { position: "asc" },

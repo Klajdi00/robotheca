@@ -14,12 +14,13 @@ import type { WorkerDeps } from "../src/lib/import/jobs";
 import { claimNext, requeueJob } from "../src/lib/jobs/queue";
 import { llmProvider } from "../src/lib/llm";
 import { importAnyOwner, testMode } from "../src/lib/test-mode";
+import { deleteOldModeration } from "../src/lib/reports/decide";
 import { recover, runJob } from "../src/worker/loop";
 import { childRunner } from "../src/worker/runner";
 
 const POLL_MS = 1000;
 const RECOVER_EVERY_MS = 60_000;
-/** Expired sessions and sign-in states (privacy page). */
+/** Expired sessions and sign-in states, old reports (privacy page). */
 const CLEAN_EVERY_MS = 60 * 60_000;
 
 const positive = (value: string | undefined, fallback: number) => {
@@ -77,6 +78,8 @@ async function main() {
       }
       if (Date.now() - cleaned > CLEAN_EVERY_MS) {
         await deleteExpired(prisma);
+        // Reports and decisions, two years after the decision.
+        await deleteOldModeration(prisma);
         cleaned = Date.now();
       }
       while (running.size < concurrency && !stopping) {

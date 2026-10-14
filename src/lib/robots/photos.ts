@@ -13,6 +13,130 @@ export function isPhotoPath(path: string): boolean {
   return PHOTO.test(path) && !/\.svgz?$/i.test(path);
 }
 
+// Pictures whose names say they are not a photo (or a 3D render) of the
+// robot (2026-10-14: sesame-robot showed a line drawing named
+// "sesame-topdown", others a logo, a schematic, a QR code, a Unity texture or
+// a page of a library's documentation). Names and folders only: nothing is
+// downloaded, so this costs nothing when a page is rendered.
+
+/** Lower-case words, camelCase split: "WiringPower" → "wiring-power". */
+export function pathWords(path: string): string {
+  return path.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
+}
+
+/** Distinctive strings, wherever they appear in a file or folder name. */
+const NOT_A_PHOTO_TEXT =
+  /qrcode|favicon|screenshot|snipaste|schematic|diagram|pinout|flowchart|wiring|top[-_ ]?down|albedo|texture|star-history|logo|pcb[-_ ]?2d|2d[-_ ]?pcb|datasheet|length|system[-_ ]?(overview|arch|diagram|design|block)|arch[ie]te[a-z]*/;
+
+/** Whole words (letters on neither side) in a file or folder name. */
+const NOT_A_PHOTO_WORD = new RegExp(
+  "(?<![a-z])(?:" +
+    [
+      // Graphics, not pictures of the robot.
+      "icons?",
+      "badges?",
+      "banners?",
+      "backgrounds?",
+      "gradient",
+      "sprites?",
+      "launcher",
+      "uv",
+      "ao",
+      "metall?ic",
+      "roughness",
+      // Contacts and donations: QR codes, mostly.
+      "qr",
+      // Not WeChat's own photo exports ("WechatIMG12.jpeg").
+      "wechat(?![-_ ]?img)",
+      "weixin",
+      "wx",
+      "donate",
+      "donation",
+      "pay",
+      "alipay",
+      "sponsor",
+      // Screens of programs.
+      "screens?",
+      "capture",
+      "ui",
+      "gui",
+      "hmi",
+      "apps?",
+      "interfaces?",
+      // Drawings, plans and charts.
+      "sch",
+      "circuits?",
+      "flow",
+      "workflow",
+      "pipeline",
+      "topology",
+      "topo",
+      "arch",
+      "layout",
+      "gerber",
+      "silkscreen",
+      "plots?",
+      "charts?",
+      "graphs?",
+      "curves?",
+      "analysis",
+      "results?",
+      "kinematics?",
+      "simulink",
+      "kalman",
+      "pid",
+      "formulas?",
+      "equations?",
+      "spreadsheets?",
+      "specs?",
+      "specification",
+      "draw",
+      "drawings?",
+      "sketch(?:es)?",
+      "blueprints?",
+      "dimensions?",
+      "dims?",
+      "size",
+    ].join("|") +
+    ")(?![a-z])",
+);
+
+/**
+ * The same in Chinese (no spaces between words: anywhere in a name). Not
+ * 架构 after 机: "无人机架构" is a drone's frame (机架), not an architecture.
+ */
+const NOT_A_PHOTO_ZH =
+  /原理|接线|线路|电路|布线|走线|框图|流程|(?<!机)架构|拓扑|示意|结构图|尺寸|[直内外]径|剖面|剖视|方向|参考|丝印|引脚|管脚|封装|二维码|(qq|微信|交流|技术|粉丝)群|群(号|聊)|公众号|捐赠|赞赏|打赏|截图|捕获|界面|曲线|公式|算法|参数|表格|草图|构思|图纸|三视图|工程图|仿真|上位机|抖音|小红书|微博|b站/;
+
+/**
+ * Folders that hold other projects' files (libraries, build output) or
+ * program resources (Unity, Android, iOS): their pictures are never the
+ * robot's. Not "build" or "install": a hardware project's build/ folder
+ * may well hold photos of the build.
+ */
+const NOT_A_PHOTO_FOLDER =
+  /^(lib|libs|library|libraries|vendors?|third|third[-_ ]?party|thirdparty|3rd[-_ ]?party|external|middlewares?|node_modules|site-packages|_internal|dist|build_isolated|devel|\.pio|packages|textures|materials|prefabs|sprites|plugins|mipmap(-[\w]+)?|drawable(-[\w]+)?|[\w-]*\.xcassets|_htmresc|html|sample_data|mpl-data|icons?|logos?|badges?|cache)$/i;
+
+/**
+ * Whether a repository picture is, by its name or its folder, something
+ * other than a photo or render of the robot: a logo, a diagram, a
+ * schematic, a chart, a screen of a program, a QR code, a texture, or a
+ * picture from a library bundled in the repository.
+ */
+export function notAPhoto(path: string): boolean {
+  const parts = path.split("/");
+  if (parts.slice(0, -1).some((folder) => NOT_A_PHOTO_FOLDER.test(folder)))
+    return true;
+  const words = pathWords(path.replace(/\.[a-z0-9]+$/i, ""));
+  return (
+    NOT_A_PHOTO_TEXT.test(words) ||
+    NOT_A_PHOTO_WORD.test(words) ||
+    NOT_A_PHOTO_ZH.test(words) ||
+    // QQ groups (QR codes), but not QQ's own photo exports ("QQ图片…").
+    /(?<![a-z])qq(?![a-z]|图片)/.test(words)
+  );
+}
+
 export interface Photo {
   src: string;
   alt: string;
@@ -20,11 +144,22 @@ export interface Photo {
   credit: { owner: string | null; license: string; fileUrl: string };
 }
 
+/** Who chose the photo: suggestions get Robotheca's automatic choice. */
+type AddedVia = "SEED" | "OWNER" | "SUGGESTION";
+
 /** The repository's photo of the robot, when it has one Robotheca may show. */
-function photoPath(robot: { files: unknown }): string | null {
+function photoPath(robot: {
+  files: unknown;
+  addedVia?: AddedVia;
+}): string | null {
   const path = (robot.files as RobotYaml["files"] | null)?.images?.[0];
   // Never an SVG, even if one got into the database (docs/SECURITY.md §1.4).
-  return path && isPhotoPath(path) ? path : null;
+  if (!path || !isPhotoPath(path)) return null;
+  // (2026-10-14) A photo Robotheca picked by itself (a suggestion's) is not
+  // shown when its name says it is a drawing, a logo or a diagram: no photo
+  // is better than a diagram. A creator's or a seed's choice always stands.
+  if (robot.addedVia === "SUGGESTION" && notAPhoto(path)) return null;
+  return path;
 }
 
 /**
@@ -35,6 +170,7 @@ function photoPath(robot: { files: unknown }): string | null {
  */
 export function photoWithheld(robot: {
   files: unknown;
+  addedVia?: AddedVia;
   commercialUse: "YES" | "NO" | "UNKNOWN";
   previewOptOut: boolean;
 }): boolean {
@@ -44,6 +180,7 @@ export function photoWithheld(robot: {
 export function photoOf(robot: {
   name: string;
   files: unknown;
+  addedVia?: AddedVia;
   sourceRepo: string;
   sourceRef: string;
   sourceOwner: string | null;

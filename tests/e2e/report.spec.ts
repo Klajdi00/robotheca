@@ -46,6 +46,8 @@ test("anyone can report a robot, gets a receipt, and the admins see it", async (
   page,
   browser,
 }, info) => {
+  // Report, receipt, and the admin's decision: a long journey.
+  test.setTimeout(90_000);
   const email = `e2e-report-${info.project.name}@example.com`;
   const explanation = `${MARK} ${info.project.name}: these photos are mine and were copied without permission.`;
   explanations.push(explanation);
@@ -97,6 +99,36 @@ test("anyone can report a robot, gets a receipt, and the admins see it", async (
   await expect(card).toContainText("Waiting");
   await expect(card).toContainText(`Ana, ${email}`);
   await expect(card).toContainText("receipt sent");
+
+  // A person decides (beta step 3): here no action, so no statement of
+  // reasons; the person who reported hears the outcome (DSA Art. 16(5)).
+  await card.getByText("Decide", { exact: true }).click();
+  await card.getByRole("radio", { name: /^No action/ }).check();
+  await card
+    .getByLabel(/The facts the decision rests on/)
+    .fill(
+      "The photos come from the creator's own repository, under Apache-2.0.",
+    );
+  await card
+    .getByRole("button", { name: "Save the decision and send the emails" })
+    .click();
+  // Saved: the card now shows the decision instead of the form.
+  await expect(card).toContainText(
+    "Outcome sent to the person who reported",
+    SLOW,
+  );
+  await expect.poll(async () => (await emailsTo(email)).length).toBe(2);
+  const outcome = (await emailsTo(email)).find((e) =>
+    e.subject.includes("our decision"),
+  );
+  expect(outcome?.text).toContain("We took no action");
+  expect(outcome?.text).toContain("reply to this email within six months");
+
+  // Still decided after a reload: it is stored.
+  await queue.reload();
+  const decided = queue.getByRole("listitem").filter({ hasText: explanation });
+  await expect(decided).toContainText("Decided", SLOW);
+  await expect(decided).toContainText("No action");
   await admin.close();
 });
 

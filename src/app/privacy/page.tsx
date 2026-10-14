@@ -122,9 +122,15 @@ export default function PrivacyPage() {
         (GDPR Art. 6(1)(c), a legal obligation). Only the people who run
         Robotheca see them; we do not show your name or address to the creator,
         unless the law requires it. Your connection&apos;s IP address is counted
-        in the server&apos;s memory to limit abuse, never stored. Reports are
-        deleted two years after our decision, whether or not you still have an
-        account.
+        in the server&apos;s memory to limit abuse, never stored.
+      </p>
+      <p>
+        A person decides each report, and we keep the decision: what we did,
+        why, and to whom we wrote. If we remove or limit a robot you added, we
+        email you the reasons (the statement of reasons of the Digital Services
+        Act) at the address of your account, and keep that address with the
+        decision. Reports and decisions are deleted two years after the
+        decision, whether or not you still have an account.
       </p>
 
       <h2 className={h2}>When you write to us</h2>
