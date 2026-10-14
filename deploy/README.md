@@ -336,6 +336,14 @@ move (step 10), when the Caddyfile proxies robotheca.org to `web:3000`.
 To update the app later: a new archive, then `tar -xf` and
 `docker compose build migrate && docker compose up -d`.
 
+Done on robotheca-1 on 2026-10-15 (commit 2d45d1a, release copy
+`robotheca-202610142131.dump`): restored into the empty database, data
+check "No local test data", no pending migration, web and worker up
+(Caddy not started); the home page, Explore, robot pages, /terms and
+security.txt answer on the server, a local test robot gives 404. The
+`.env` was made on the server with new random database and session
+secrets (never shown); the owner fills the keys left empty.
+
 Rehearsed on 2026-10-14 on the owner's computer with the same files (a
 local project with its own database and dummy settings): the release copy
 loaded, the data check passed, no migration was pending, the pages

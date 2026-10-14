@@ -41,9 +41,14 @@ a beta step is done.
   documents, and step 8's release copy and checks, without a legal review
   (the owner's decision; reconsidered before any revenue).
 - The server robotheca-1 (CAX21, Falkenstein) was created by the owner on
-  2026-10-15; step 9 (the app, the worker and the database on it) is in
-  progress. Left: the owner's Hetzner data processing agreement, the
-  production secrets, and the move (step 10). The beta opens with
+  2026-10-15. Step 9 done the same day: the release copy (196 published
+  robots, 41 software drafts, the photo fix) restored, the data check
+  passed, the website and the worker running on the server only (port
+  3000 on 127.0.0.1; Caddy still off). From then on the server's database
+  is the real one (docs/IMPORT_PLAN.md, "Where imports run"). Left: the
+  production keys in the server's .env (sign-in, email, AI, GitHub), the
+  backups to Scaleway, the uptime check, the owner's Hetzner data
+  processing agreement, and the move (step 10). The beta opens with
   the robots already published; import batches continue after it
   (the owner, 2026-10-14).
 - The Claude Console's spending limit has been set since 2026-10-11; the

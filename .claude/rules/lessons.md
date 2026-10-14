@@ -38,6 +38,10 @@ corrects something.
   and `scp` from PowerShell. A `cat >` with no input waits forever: write
   files with the Write tool. Scratch `.mts` files ignore `NODE_PATH`: use
   `.ts` with a `main()` function.
+- 2026-10-15: Windows PowerShell strips the double quotes out of a command
+  passed to `ssh`, so pipes and redirections inside it run on their own:
+  for anything with quotes, write a script, `scp` it with LF line endings,
+  and run `sh script.sh` on the server.
 - 2026-10-15: the photo fix would have overwritten four photos chosen by
   hand earlier (combat-robot, el-a3, esp-drone, roboto-origin): check the
   photo report's "chosen by hand?" flags before rewriting stored data.

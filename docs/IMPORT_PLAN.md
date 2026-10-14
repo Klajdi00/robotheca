@@ -108,6 +108,33 @@ it.
   the lead runs the batch. It cannot reach the database on the owner's
   computer, hence the known-repositories file.
 
+## 4b. Where imports run once the beta is live (proposed 2026-10-15)
+
+Since 2026-10-15 the server's database is the real one: it was restored
+from the last release copy, and nothing from the development database is
+ever copied over it again. To keep the two from drifting apart:
+
+- **Imports run on the server**, never on the owner's computer: the batch
+  command runs in the app's container
+  (`docker compose run --rm web npm run batch:import -- docs/batches/<id>.json --publish`)
+  and the server's worker does the jobs, with the server's keys. Visitors'
+  suggestions and admin decisions happen on the live site anyway.
+- **Code goes one way**: commit, CI, then the `/deploy` skill (archive,
+  build, migrations run by the `migrate` service). Database changes are
+  Prisma migrations, never edits by hand.
+- **Data fixes are committed scripts with a reviewed input file**, run on
+  the server (as `npm run robots:photo-fix -- docs/photos/<file>.json`, or
+  the software seed, which never overwrites an editor's change). A dry run
+  first; the output goes in the batch or fix report.
+- **The development database becomes a sandbox**: tests and local work
+  only. When it needs real data, a new command (`npm run db:pull`, to
+  build) copies the server's database down without personal data (no
+  accounts' emails, sessions, reports or sign-in links). Nothing flows the
+  other way: `release:db` was for the first restore only, and /deploy
+  forbids restoring a development copy over production.
+- **The weekly routine** reads `data/known-repos.txt`, exported on the
+  server after each batch (`npm run known:export`) and committed.
+
 ## 5. Needs the owner
 
 - **The terms of use** (a legal page): the "Publishing" paragraph changes
