@@ -1,0 +1,18 @@
+# What never goes into the image (Dockerfile): secrets, local builds and
+# test output, and the owner's research and release copies.
+.env
+.env.*
+.git
+node_modules
+.next
+.next-*
+release
+reports
+research_notes
+test-results
+playwright-report
+blob-report
+.test-outbox
+.lighthouseci
+coverage
+*.log

@@ -377,7 +377,9 @@ any revenue (docs/OPEN_QUESTIONS.md).
    (the owner's decision, 2026-10-14); spending caps: the owner sets a monthly spending
    limit for the import AI in the Claude Console, and Brevo's free-plan
    limits are checked for sign-in emails.
-9. **The Hetzner server** (1–2 days, deploy/README.md steps 4–8). The
+9. **The Hetzner server** (1–2 days, deploy/README.md steps 4–8; the
+   image, `compose.yaml` services and `.env` list ready and rehearsed
+   locally on 2026-10-14, waiting for the server). The
    owner creates the server (CX33, or CAX21 if still out of stock), adds
    ICMP and UDP 443 to the firewall; cloud-init, then `compose.yaml` (app,
    worker, PostgreSQL, Caddy), secrets in one file on the server only;

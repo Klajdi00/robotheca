@@ -293,6 +293,51 @@ database worked. Step 9 copies the newest dump to the server and restores it
 into the server's PostgreSQL (the exact command comes with the database
 service in `compose.yaml`), then runs `npm run data:check` there.
 
+#### The app, the worker and the database (public beta step 9)
+
+`compose.yaml` runs, beside Caddy: PostgreSQL (`db`, no port published),
+the migrations (`migrate`, once), the website (`web`, on the server only
+until the move) and the worker. The app is one image built on the server
+from `./app`, a copy of the committed code (`Dockerfile`): no credentials
+for GitHub on the server, nothing secret in the image. Secrets are in
+`/srv/robotheca/.env` only (`env.example` lists them, with no values).
+
+From the repository folder on your computer (PowerShell), after the last
+commit and `npm run release:db`:
+
+```powershell
+git archive --format=tar --prefix=app/ -o robotheca-app.tar HEAD
+scp robotheca-app.tar deploy/compose.yaml deploy/Caddyfile deploy/env.example robotheca:/srv/robotheca/
+scp release/robotheca-<date>.dump robotheca:/srv/robotheca/
+```
+
+On the server (`ssh robotheca`, then `cd /srv/robotheca`):
+
+```sh
+tar -xf robotheca-app.tar           # the code, in ./app
+cp env.example .env && chmod 600 .env && nano .env   # fill in every value
+docker compose build migrate        # builds robotheca-app (5-10 minutes)
+docker compose up -d db
+docker compose exec -T db pg_restore -U robotheca -d robotheca --no-owner < robotheca-<date>.dump
+docker compose run --rm --no-deps web npx tsx scripts/data-check.ts
+docker compose up -d                # migrations, then the website and the worker
+```
+
+The data check must say "No local test data". Then, from your computer,
+`ssh -L 3000:127.0.0.1:3000 robotheca` and open `http://localhost:3000`:
+the robots are there (signing in waits for the move: the GitHub and Google
+callbacks point to robotheca.org). Caddy keeps serving `site/` until the
+move (step 10), when the Caddyfile proxies robotheca.org to `web:3000`.
+
+To update the app later: a new archive, then `tar -xf` and
+`docker compose build migrate && docker compose up -d`.
+
+Rehearsed on 2026-10-14 on the owner's computer with the same files (a
+local project with its own database and dummy settings): the release copy
+loaded, the data check passed, no migration was pending, the pages
+answered (Explore in 0.05 s, a robot in 0.1 s), a local test robot gave
+404, and the worker started.
+
 #### 8. Later: database backups to Scaleway
 
 When PostgreSQL moves to the server (public beta or launch), a nightly job

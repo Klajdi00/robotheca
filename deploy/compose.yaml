@@ -1,6 +1,8 @@
 # The Robotheca server (Hetzner Cloud, Germany), in /srv/robotheca.
-# Until launch: Caddy serving site/ over HTTPS. The app, the worker,
-# PostgreSQL and the nightly encrypted backup join here at launch (Phase 12).
+# Caddy serves site/ over HTTPS until the move (public beta step 10), then
+# proxies robotheca.org to the website. The app (website and worker, one
+# image built from ./app, a copy of the repository) and PostgreSQL run here
+# from step 9. Secrets live in /srv/robotheca/.env only (env.example).
 name: robotheca
 
 services:
@@ -17,6 +19,64 @@ services:
       - caddy-data:/data
       - caddy-config:/config
 
+  # PostgreSQL: no port published, only the app and the worker reach it.
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: robotheca
+      POSTGRES_DB: robotheca
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U robotheca -d robotheca"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # The database migrations, run once before the website and the worker.
+  migrate:
+    image: robotheca-app
+    # Built here, never pulled: a public image could have the same name.
+    pull_policy: build
+    build:
+      context: ./app
+      args:
+        NEXT_PUBLIC_SITE_URL: https://robotheca.org
+    command: ["npx", "prisma", "migrate", "deploy"]
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  # The website. Until the move it answers on the server only (an SSH
+  # tunnel shows it: deploy/README.md); then Caddy proxies to web:3000.
+  web:
+    image: robotheca-app
+    pull_policy: never
+    command: ["npx", "next", "start", "-p", "3000"]
+    env_file: .env
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # The worker: reads repositories, publishes robots, writes notes.
+  worker:
+    image: robotheca-app
+    pull_policy: never
+    command: ["npx", "tsx", "scripts/worker.ts"]
+    env_file: .env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
 volumes:
   caddy-data:
   caddy-config:
+  db-data:
