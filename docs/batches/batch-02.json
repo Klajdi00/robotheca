@@ -141,7 +141,8 @@
     "stars": 1,
     "status": "finished",
     "summary": "Research humanoid platform for navigation and gaze control: a 7-DOF arm, 3-DOF waist (roll, pitch, lift) on a mecanum base, and a pan-tilt head carrying Kinect 2, ZED and lidar. Complete SolidWorks 2017 CAD (main assembly WholeRobot_SIMPLE_TOTAL).",
-    "notes": "Group KR. Origin as stated: South Korea (HRVL, Human-centered Robotics and Vision Lab, Daejeon University; funded by the National Research Foundation of Korea). Why in: a lab robot whose full CAD is published under GPL-3.0. Doubts: SolidWorks files only (no STL/STEP, no BOM, no guide); many bought parts (Dynamixel actuators, sensors) are named only in the CAD; last push 2019. Licenses read at commit 7a8c737 on 2026-10-15. B/C/G: ·Y·. Type set to rover by the lead (2026-10-16): one arm, a waist and a head on a mecanum base, a mobile manipulator like the batch's other ones, not a humanoid body."
+    "notes": "Group KR. Origin as stated: South Korea (HRVL, Human-centered Robotics and Vision Lab, Daejeon University; funded by the National Research Foundation of Korea). Why in: a lab robot whose full CAD is published under GPL-3.0. Doubts: SolidWorks files only (no STL/STEP, no BOM, no guide); many bought parts (Dynamixel actuators, sensors) are named only in the CAD; last push 2019. Licenses read at commit 7a8c737 on 2026-10-15. B/C/G: ·Y·. Type set to rover by the lead (2026-10-16): one arm, a waist and a head on a mecanum base, a mobile manipulator like the batch's other ones, not a humanoid body.",
+    "review": "SolidWorks files only (no STL or STEP, no parts list, no guide), last changed in 2019: not rebuildable from what is published"
   },
   {
     "name": "THING Tendon-Driven Hand",
@@ -261,7 +262,8 @@
     "stars": 81,
     "status": "finished",
     "summary": "Miniature, fully 3D-printed desk-dusting robot that avoids objects and table edges and dusts as it drives. STL and Fusion 360 files, Fritzing schematic, Arduino code; featured on the Arduino blog.",
-    "notes": "Group World (individual, origin not set). Why in: a small, complete home robot under MIT. Doubts: built on the SMARS robot from Thingiverse (its license not checked; Thingiverse is not accessed); no BOM file. Licenses read at commit 44728b1 on 2026-10-15. B/C/G: ·Y·."
+    "notes": "Group World (individual, origin not set). Why in: a small, complete home robot under MIT. Doubts: built on the SMARS robot from Thingiverse (its license not checked; Thingiverse is not accessed); no BOM file. Licenses read at commit 44728b1 on 2026-10-15. B/C/G: ·Y·.",
+    "review": "built on a Thingiverse design whose license could not be checked (Thingiverse is not accessed)"
   },
   {
     "name": "Zippy Balancing Robot",
@@ -441,7 +443,8 @@
     "stars": 10,
     "status": "finished",
     "summary": "Collaborative cooking robot that automates pan cooking: a Raspberry Pi 4 with a wide-angle and a thermal camera above an induction hob, and a servo-driven stirrer. This repository holds the 3D-printed parts.",
-    "notes": "Group World (individual, origin not set). Why in: an unusual home robot with open hardware files. Doubts: only 8 STL here; software, electronics and the build are in other OnionBot repositories and the video; no BOM. Licenses read at commit 355eee3 on 2026-10-15. B/C/G: ·Y·."
+    "notes": "Group World (individual, origin not set). Why in: an unusual home robot with open hardware files. Doubts: only 8 STL here; software, electronics and the build are in other OnionBot repositories and the video; no BOM. Licenses read at commit 355eee3 on 2026-10-15. B/C/G: ·Y·.",
+    "review": "8 STL files only; the electronics, software and build are in other repositories; no parts list"
   },
   {
     "name": "OmniRobot",
@@ -465,7 +468,8 @@
     "stars": 3,
     "status": "unclear",
     "summary": "Autonomous lawn-mowing robot in two sections, a mower and a drive section joined by a coupler that lets the mower tilt up to 15 degrees with the ground. 34 STL parts and Fusion 360 sources.",
-    "notes": "Group World (individual, origin not set). Why in: one of very few open, licensed robot mowers (OpenMower is non-commercial, Ardumower has no license). Doubts: the design is based on the Arctic X concept from Thingiverse (not accessed); no BOM or guide; last push 2022. Licenses read at commit 9d29b42 on 2026-10-15. B/C/G: ·Y·."
+    "notes": "Group World (individual, origin not set). Why in: one of very few open, licensed robot mowers (OpenMower is non-commercial, Ardumower has no license). Doubts: the design is based on the Arctic X concept from Thingiverse (not accessed); no BOM or guide; last push 2022. Licenses read at commit 9d29b42 on 2026-10-15. B/C/G: ·Y·.",
+    "review": "based on the Arctic X design from Thingiverse, whose license could not be checked (Thingiverse is not accessed)"
   },
   {
     "name": "FORRC Robot Car",

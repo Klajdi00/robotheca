@@ -186,6 +186,32 @@ describe("a batch import", { timeout: 120_000 }, () => {
     ).toMatchObject({ survey: OTHER, status: "NEW" });
   });
 
+  it("a robot the batch file sends to review is never published", async () => {
+    // Batch 2 (2026-10-16): the lead held four robots that pass every check.
+    const held = entries.map((e) =>
+      e.url === repo("desk-arm")
+        ? { ...e, review: "SolidWorks files only, no parts list" }
+        : e,
+    );
+    const report = await runBatch(deps, {
+      id: ID,
+      entries: held,
+      publish: false,
+      seed: 7,
+      wait: drain,
+    });
+    expect(report.wouldPublish.map((r) => r.repo)).toEqual([
+      "batch-org/nc-rover",
+    ]);
+    expect(
+      report.review.find((r) => r.repo === "batch-org/desk-arm"),
+    ).toMatchObject({
+      reasons: [
+        "held for review by the batch file: SolidWorks files only, no parts list",
+      ],
+    });
+  });
+
   it("--publish publishes what passes every check, as Robotheca", async () => {
     const report = await runBatch(deps, {
       id: ID,

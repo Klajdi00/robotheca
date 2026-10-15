@@ -222,6 +222,16 @@ describe("the batch's decision", () => {
     return d.reasons;
   };
 
+  it("holds a robot the batch file sends to review, whatever its checks", () => {
+    // Batch 2: HRVL-Gbot passes every check but has SolidWorks files only.
+    expect(
+      review(job({ batchReview: "SolidWorks files only, no parts list" })),
+    ).toEqual([
+      "held for review by the batch file: SolidWorks files only, no parts list",
+    ]);
+    expect(decideJob(job({ batchReview: null })).outcome).toBe("publish");
+  });
+
   it("no license file", () => {
     const none = analysis({
       licenses: {

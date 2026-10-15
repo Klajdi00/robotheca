@@ -44,7 +44,10 @@ For each repository:
   run, give `card_name` to every robot whose card name reads like a file or
   repository name (`pib-stls`, `Forge_1`): it wins over the AI's, and the
   slug comes from it. Published robots are renamed with
-  `npm run robots:name-fix` (docs/names/).
+  `npm run robots:name-fix` (docs/names/). To hold a robot that passes
+  every check but should not go out (too thin to rebuild, possibly not its
+  maker's design), give it `review: "<why>"`: the batch never publishes
+  it, and it waits on /admin/survey with that reason (batch 2, 2026-10-16).
 
 ## 2. Load, import and publish: `npm run batch:import`
 1. Dry run first: `npm run batch:import -- docs/batches/<id>.json`. It

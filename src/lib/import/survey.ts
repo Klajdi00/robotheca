@@ -39,6 +39,12 @@ export interface SurveyEntry {
    * reads like a file or repository name ("pib-stls"). Wins over the card's.
    */
   card_name?: string;
+  /**
+   * Batches only: why the lead holds the robot for an admin's look even when
+   * every check passes ("SolidWorks files only, no parts list"). The batch
+   * never publishes it; it waits on /admin/survey with this reason.
+   */
+  review?: string;
 }
 
 const GITHUB_REPO = /^https:\/\/github\.com\/[^/]+\/[^/]+\/?$/;

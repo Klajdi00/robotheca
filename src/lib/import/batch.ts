@@ -85,6 +85,8 @@ export interface DecisionJob {
   detectedFiles: unknown;
   prefill: unknown;
   errors: unknown;
+  /** The batch file's reason to hold it for a person (SurveyEntry.review). */
+  batchReview?: string | null;
 }
 
 /** ImportJob.errors of Robotheca's imports, with the batch's reasons. */
@@ -320,6 +322,9 @@ export function decideJob(job: DecisionJob): JobDecision {
   ) {
     reasons.push("a work in progress (the survey or robot.yaml says so)");
   }
+  if (job.batchReview) {
+    reasons.push(`held for review by the batch file: ${job.batchReview}`);
+  }
   if (analysis.robotYaml && !analysis.robotYaml.ok) {
     reasons.push(
       `robot.yaml has errors: ${analysis.robotYaml.errors[0] ?? "unreadable"}`,
@@ -497,20 +502,32 @@ export function withBatchCard<J extends { prefill: unknown }>(
   };
 }
 
-/** The batch file's tidied names, by repository address. */
-const cardNames = (entries: SurveyEntry[]) =>
+/** The batch file's tidied names and review reasons, by repository address. */
+interface BatchFileFields {
+  names: Map<string, string>;
+  reviews: Map<string, string>;
+}
+
+const byUrl = (entries: SurveyEntry[], field: "card_name" | "review") =>
   new Map(
-    entries.flatMap((e) =>
-      e.card_name
-        ? [[e.url.replace(/\/$/, "").toLowerCase(), e.card_name]]
-        : [],
-    ),
+    entries.flatMap((e) => {
+      const value = e[field]?.trim();
+      return value ? [[e.url.replace(/\/$/, "").toLowerCase(), value]] : [];
+    }),
   );
+
+const batchFileFields = (entries: SurveyEntry[]): BatchFileFields => ({
+  names: byUrl(entries, "card_name"),
+  reviews: byUrl(entries, "review"),
+});
 
 async function batchCandidates(
   db: PrismaClient,
   id: string,
-  names: Map<string, string> = new Map(),
+  { names, reviews }: BatchFileFields = {
+    names: new Map(),
+    reviews: new Map(),
+  },
 ) {
   const candidates = await db.candidate.findMany({
     where: { survey: id },
@@ -529,10 +546,13 @@ async function batchCandidates(
     return {
       candidate: c,
       job: job
-        ? withBatchCard(job, {
-            category: c.category,
-            name: names.get(c.url.toLowerCase()),
-          })
+        ? {
+            ...withBatchCard(job, {
+              category: c.category,
+              name: names.get(c.url.toLowerCase()),
+            }),
+            batchReview: reviews.get(c.url.toLowerCase()) ?? null,
+          }
         : null,
     };
   });
@@ -596,7 +616,7 @@ export async function runBatch(
   const { db } = deps;
   const now = run.now ?? (() => new Date());
   const startedAt = now();
-  const names = cardNames(run.entries);
+  const fileFields = batchFileFields(run.entries);
   const notes: string[] = [];
 
   // 1. The candidates; a project another survey holds stays there.
@@ -623,7 +643,7 @@ export async function runBatch(
   // failed are read again.
   let readAgain = 0;
   if (run.readAgain) {
-    const stale = (await batchCandidates(db, run.id, names)).flatMap(
+    const stale = (await batchCandidates(db, run.id, fileFields)).flatMap(
       ({ candidate, job }) =>
         job && (job.status === "ANALYSED" || job.status === "FAILED")
           ? [candidate.id]
@@ -641,7 +661,7 @@ export async function runBatch(
   }
 
   // 3. The worker reads them.
-  const reading = (await batchCandidates(db, run.id, names)).flatMap(
+  const reading = (await batchCandidates(db, run.id, fileFields)).flatMap(
     ({ job }) => (job?.status === "PENDING" ? [job.id] : []),
   );
   if (reading.length > 0) {
@@ -653,7 +673,7 @@ export async function runBatch(
   const refused = new Map<string, string[]>();
   if (run.publish) {
     const publishing: string[] = [];
-    for (const { job } of await batchCandidates(db, run.id, names)) {
+    for (const { job } of await batchCandidates(db, run.id, fileFields)) {
       if (!job) continue;
       const decision = decideJob(job);
       if (decision.outcome === "publish") {
@@ -703,7 +723,11 @@ export async function runBatch(
     notes,
   };
   const publishedJobs: Array<{ robotId: string; automatic: boolean }> = [];
-  for (const { candidate, job } of await batchCandidates(db, run.id, names)) {
+  for (const { candidate, job } of await batchCandidates(
+    db,
+    run.id,
+    fileFields,
+  )) {
     const row = { repo: short(candidate.url), name: candidate.name };
     if (!job) {
       if (candidate.status === "IMPORTED") {
