@@ -11,6 +11,7 @@ import {
   parseSpdx,
 } from "@/lib/licenses";
 import { batchBudgetUsd, batchSpentUsd } from "@/lib/llm/spend";
+import { CATEGORIES } from "@/lib/robot-yaml";
 import { photoOf, photoWithheld } from "@/lib/robots/photos";
 import { labelFacts, scoreLabel } from "@/lib/score/buildability";
 import { siteUrl } from "@/lib/site";
@@ -415,6 +416,9 @@ export interface ReportRow {
   module?: boolean;
   error?: string;
   commercialUse?: CommercialUse;
+  /** Dry run: the card's type and level, for the owner to check. */
+  category?: string;
+  level?: string;
 }
 
 export interface PublishedRow {
@@ -462,6 +466,29 @@ export interface BatchReport {
 
 const short = (url: string) => url.replace(/^https:\/\/github\.com\//, "");
 
+/**
+ * The batch file's type wins over the AI's (batch 1's dry run: the model
+ * called hexapods "humanoid" and small self-driving cars "rover"; the
+ * file's types were right in about 15 of 18 differences). Only the batch
+ * reads it; an admin on /admin/survey still checks the card's own type.
+ */
+export function withSurveyCategory<J extends { prefill: unknown }>(
+  job: J,
+  category: string | null,
+): J {
+  const prefill = job.prefill;
+  if (
+    !category ||
+    !(CATEGORIES as readonly string[]).includes(category) ||
+    !prefill ||
+    typeof prefill !== "object" ||
+    Array.isArray(prefill)
+  ) {
+    return job;
+  }
+  return { ...job, prefill: { ...prefill, category } };
+}
+
 async function batchCandidates(db: PrismaClient, id: string) {
   const candidates = await db.candidate.findMany({
     where: { survey: id },
@@ -475,10 +502,13 @@ async function batchCandidates(db: PrismaClient, id: string) {
     },
   });
   const byId = new Map(jobs.map((j) => [j.id, j]));
-  return candidates.map((c) => ({
-    candidate: c,
-    job: c.importJobId ? (byId.get(c.importJobId) ?? null) : null,
-  }));
+  return candidates.map((c) => {
+    const job = c.importJobId ? byId.get(c.importJobId) : undefined;
+    return {
+      candidate: c,
+      job: job ? withSurveyCategory(job, c.category) : null,
+    };
+  });
 }
 
 /** The review reasons on the import, for the admin, and the label `module`. */
@@ -670,13 +700,17 @@ export async function runBatch(
             automatic: job.reviewedById === ROBOTHECA_USER.id,
           });
         break;
-      case "publish":
+      case "publish": {
+        const draft = (job.prefill ?? {}) as Draft;
         report.wouldPublish.push({
           ...row,
           reasons: [],
           commercialUse: decision.commercialUse,
+          category: draft.category,
+          level: draft.difficulty,
         });
         break;
+      }
       case "review": {
         // A refused publish (this run or an earlier one) says why itself.
         const stored =
@@ -929,11 +963,11 @@ export function renderReport(
     lines.push(
       ...(report.wouldPublish.length > 0
         ? [
-            "| Robot | Repository | Commercial use |",
-            "|---|---|---|",
+            "| Robot | Type | Level | Repository | Commercial use |",
+            "|---|---|---|---|---|",
             ...report.wouldPublish.map(
               (r) =>
-                `| ${md(r.name)} | ${repoLink(r.repo)} | ${r.commercialUse ? COMMERCIAL[r.commercialUse] : ""} |`,
+                `| ${md(r.name)} | ${md(r.category ?? "")} | ${md(r.level ?? "")} | ${repoLink(r.repo)} | ${r.commercialUse ? COMMERCIAL[r.commercialUse] : ""} |`,
             ),
           ]
         : ["None."]),

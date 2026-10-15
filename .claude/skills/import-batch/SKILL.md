@@ -67,7 +67,9 @@ For each repository:
 - Both licenses read from files at the pinned commit; no `license_unclear`
   blocker; folder licenses only as notes.
 - A real robot (above); the category fits (arm, rover, humanoid, quadruped,
-  drone, self_driving_scale, home, other).
+  drone, self_driving_scale, home, other). The batch file's `category` wins
+  over the AI's, so choose it with care (hexapods and bipeds without a
+  human body are `other`; small self-driving cars `self_driving_scale`).
 - The card: name, summary, category, difficulty; no number that the README
   does not state.
 - The photo is a real photo of the assembled robot, or a clean render of the

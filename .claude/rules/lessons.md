@@ -69,6 +69,9 @@ corrects something.
   the prompt said "null when the README does not state it", and READMEs
   rarely state a level: judgements (level, category) are always chosen;
   the "only if stated" rule is for numbers and facts.
+- 2026-10-15: the batch published the AI's robot type although the batch
+  file had a better one (hexapods as "humanoid"): the batch file's type
+  wins; compare the AI's card with the batch file before publishing.
 - 2026-10-14: Hetzner had dropped `datacenter.server_types` on 2026-10-01:
   read an external API's current reference and changelog before coding
   against it.

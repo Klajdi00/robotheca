@@ -42,7 +42,8 @@ const entries: SurveyEntry[] = [
   name: `Batch ${name}`,
   url: repo(name),
   platform: "github",
-  category: "arm",
+  // The fake AI says "arm" for every robot: the batch file's type wins.
+  category: name === "nc-rover" ? "rover" : "arm",
   status: "unclear",
 }));
 entries.push({
@@ -135,7 +136,7 @@ describe("a batch import", { timeout: 120_000 }, () => {
     ]);
     expect(
       report.wouldPublish.find((r) => r.repo === "batch-org/nc-rover"),
-    ).toMatchObject({ commercialUse: "NO" });
+    ).toMatchObject({ commercialUse: "NO", category: "rover" });
     expect(Object.fromEntries(report.review.map((r) => [r.repo, r]))).toEqual({
       "batch-org/esc-board": expect.objectContaining({
         module: true,
@@ -233,6 +234,13 @@ describe("a batch import", { timeout: 120_000 }, () => {
         where: { repoUrl: repo("desk-arm") },
       }),
     ).toMatchObject({ status: "PUBLISHED", reviewedById: ROBOTHECA_USER.id });
+    // The batch file's type, not the AI's.
+    expect(
+      await db.robot.findFirstOrThrow({
+        where: { sourceRepo: repo("nc-rover") },
+      }),
+    ).toMatchObject({ category: "rover" });
+    expect(robot.category).toBe("arm");
     expect(
       await db.candidate.findUniqueOrThrow({
         where: { url: repo("desk-arm") },

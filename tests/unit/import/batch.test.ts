@@ -10,6 +10,7 @@ import {
   renderReport,
   sampleSize,
   waitForImports,
+  withSurveyCategory,
 } from "@/lib/import/batch";
 import { classifyTree } from "@/lib/import/classify";
 import type { Draft } from "@/lib/import/draft";
@@ -465,6 +466,26 @@ describe("the batch's decision", () => {
   });
 });
 
+describe("the batch file's type", () => {
+  const job = { id: "j", prefill: { name: "Hexapod", category: "humanoid" } };
+
+  it("wins over the AI's", () => {
+    expect(withSurveyCategory(job, "other").prefill).toEqual({
+      name: "Hexapod",
+      category: "other",
+    });
+    // The stored job is not changed.
+    expect(job.prefill.category).toBe("humanoid");
+  });
+
+  it("is ignored when missing, unknown, or when there is no card", () => {
+    expect(withSurveyCategory(job, null)).toBe(job);
+    expect(withSurveyCategory(job, "hexapod")).toBe(job);
+    const failed = { id: "f", prefill: null };
+    expect(withSurveyCategory(failed, "arm")).toBe(failed);
+  });
+});
+
 describe("the owner's sample", () => {
   const slugs = Array.from({ length: 89 }, (_, i) => `robot-${i}`);
 
@@ -579,6 +600,8 @@ describe("the report", () => {
             name: "Desk Arm",
             reasons: [],
             commercialUse: "NO",
+            category: "arm",
+            level: "beginner",
           },
         ],
         review: [],
@@ -592,7 +615,7 @@ describe("the report", () => {
     expect(text).toContain("Mode: **dry run**");
     expect(text).toContain("| Would be published | 1 |");
     expect(text).toContain(
-      "| Desk Arm | [maker/desk-arm](https://github.com/maker/desk-arm) | no (non-commercial) |",
+      "| Desk Arm | arm | beginner | [maker/desk-arm](https://github.com/maker/desk-arm) | no (non-commercial) |",
     );
     expect(text).toContain("GitHub: not measured.");
     expect(text).not.toContain("More than 20%");
