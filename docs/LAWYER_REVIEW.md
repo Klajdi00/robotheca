@@ -56,7 +56,8 @@ once online) before the review.
    - No cookie banner: only the sign-in session cookie (strictly
      necessary) and a parts list kept in the visitor's browser.
 3. **Legal notice** (`/legal`, English and French).
-   - LCEN art. 6 III and the non-professional exception of art. 1-1, II.
+   - LCEN art. 1-1 (art. 6 III before the SREN law of 21 May 2024) and its
+     non-professional exception, art. 1-1, II (docs/LEGAL_MINIMUM.md).
    - The DSA contact points for authorities (Art. 11) and users (Art. 12).
 4. **The "Report" form and its emails** (DSA Art. 16).
    - The form's fields against Art. 16(2) (explanation, exact location,
