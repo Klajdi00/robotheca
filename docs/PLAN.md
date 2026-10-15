@@ -28,6 +28,13 @@ enough), automatic pull requests to creators' repos, imports from Gitee/OSHWHub.
 
 ## Phases
 
+**Order changed by the owner on 2026-10-16** (docs/AI_ASSISTANT.md, §4):
+after Phase 10 (with "AI models" and the first 50 flagship entries) comes
+the build assistant (Phase 14, brought forward), then the Workbench's
+levels 1 and 2 (level 2 merged with Phase 12), then uploads (Phase 11) and
+launch (Phase 13), photo diagnosis, and the Workbench's level 3 last. The
+phase numbers stay as they are.
+
 ### Phase 0: Setup
 - Next.js + TypeScript + Tailwind + ESLint/Prettier, Prisma + Postgres,
   Vitest, Playwright, GitHub Actions CI (lint, typecheck, tests).

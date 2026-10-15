@@ -77,3 +77,8 @@ a beta step is done.
   RobothecaBot, as /bot and the letters say. The robotheca-site repository
   was made private by the owner; the legal-page minimum is a proposal
   (docs/LEGAL_MINIMUM.md).
+- 2026-10-16: the plan for the build assistant, the Workbench and the
+  flagship software (docs/AI_ASSISTANT.md): the owner approved the order,
+  "AI models" as a kind, the first 50 entries, and the Scaleway AI test
+  once the backup works. Batch 2's dry run (40 candidates: 37 would be
+  published, 3 in review); the owner chose to publish 33 and hold 4.

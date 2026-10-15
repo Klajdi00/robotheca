@@ -7,6 +7,11 @@ repositories run; listed under "Sources"). Every price, date and figure
 below comes from those notes or from Robotheca's own files. Where a number
 is my own estimate, it says so. "Not verified" means exactly that.
 
+**Decided by the owner on 2026-10-16:** decision 1 (the order, yes);
+decision 2 (the Scaleway AI test, yes, once the nightly backup works);
+decision 12 ("AI models" as a kind, yes); decision 16 (the 50 entries
+with their license labels, yes). The others wait.
+
 ## Summary (one screen)
 
 **What each part is**
