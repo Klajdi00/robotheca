@@ -1,0 +1,56 @@
+{
+  "decided": "2026-10-16",
+  "rule": "A real photo of the assembled robot, otherwise a clean render of the whole robot, otherwise none: never a logo, a diagram, a circuit board alone, a screenshot or a single part (the owner, 2026-10-14). Batch 2's photos were looked at by eye after the dry run (docs/batches/batch-02-report-dry.md); these 10 published robots broke the rule. Desk Roomba, the eleventh, waits in review.",
+  "changes": [
+    {
+      "slug": "open-mobile-robotic-manipulator",
+      "photo": "Pictures/IMG_1571.JPG",
+      "why": "was the bare aluminium frame; a photo of the whole robot, its arm on the wheeled base"
+    },
+    {
+      "slug": "zippy",
+      "photo": "images/20170430-0002.jpg",
+      "why": "was the circuit board alone; a photo of the finished robot"
+    },
+    {
+      "slug": "physical-ant",
+      "photo": null,
+      "why": "a diagram of the test setup; no photo of the robot among the pictures found"
+    },
+    {
+      "slug": "really-useful-robot",
+      "photo": null,
+      "why": "a mapping screenshot; the repository's pictures are screenshots and renders with axes"
+    },
+    {
+      "slug": "lerobot-humanoid-biped",
+      "photo": null,
+      "why": "one part (the thighs); the pictures found are assembly steps, none of the whole robot"
+    },
+    {
+      "slug": "alohascorpion",
+      "photo": null,
+      "why": "one part (a chassis module); the others are parts, a banner with a logo and video frames"
+    },
+    {
+      "slug": "fcs-4-dof-robot-hand",
+      "photo": null,
+      "why": "a servo in its box; the pictures found are parts only"
+    },
+    {
+      "slug": "orca-hand",
+      "photo": null,
+      "why": "one part of the hand; the pictures found are assembly details only"
+    },
+    {
+      "slug": "smabo",
+      "photo": null,
+      "why": "a plot of a cover's shape; the pictures found are plots"
+    },
+    {
+      "slug": "langostino",
+      "photo": null,
+      "why": "a configurator screenshot; the only other picture is a screenshot too"
+    }
+  ]
+}

@@ -82,3 +82,7 @@ a beta step is done.
   "AI models" as a kind, the first 50 entries, and the Scaleway AI test
   once the backup works. Batch 2's dry run (40 candidates: 37 would be
   published, 3 in review); the owner chose to publish 33 and hold 4.
+- 2026-10-16: batch 2 PUBLISHED on the server (the owner's option (a),
+  code 41d42bf): 33 robots, 7 in review (4 held by the batch file's new
+  `review` reason, 3 works in progress); 10 photos fixed by eye
+  (docs/batches/batch-02-report.md). The site has 303 published robots.
