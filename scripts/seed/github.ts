@@ -1,6 +1,7 @@
 import type { GitHubRepo } from "../../src/lib/robots/from-yaml";
 import type { RepoSource } from "../../src/lib/ingest/check";
 import { repoTree } from "../../src/lib/robots/executables";
+import { BOT_USER_AGENT } from "../../src/lib/bot";
 
 // Read-only access to public repositories at a pinned commit.
 // GITHUB_TOKEN is optional (raises the API rate limit).
@@ -13,7 +14,7 @@ function headers(): HeadersInit {
   const token = process.env.GITHUB_TOKEN;
   return {
     Accept: "application/vnd.github+json",
-    "User-Agent": "robotheca-seed",
+    "User-Agent": BOT_USER_AGENT,
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
 }
@@ -43,7 +44,7 @@ export const githubSource: RepoSource = {
   async file(repo: GitHubRepo, sha: string, path: string, maxBytes = MAX_DOWNLOAD) {
     const url = `https://raw.githubusercontent.com/${repo.owner}/${repo.repo}/${sha}/${encodePath(path)}`;
     const response = await fetch(url, {
-      headers: { "User-Agent": "robotheca-seed" },
+      headers: { "User-Agent": BOT_USER_AGENT },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);

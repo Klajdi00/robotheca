@@ -7,6 +7,7 @@
 // Usage: npm run robots:origin [-- --dry-run]
 
 import "dotenv/config";
+import { BOT_USER_AGENT } from "../src/lib/bot";
 
 async function main() {
   const dryRun = process.argv.includes("--dry-run");
@@ -21,7 +22,7 @@ async function main() {
       headers: {
         accept: "application/vnd.github+json",
         ...(token && { authorization: `Bearer ${token}` }),
-        "user-agent": "RobothecaBot/1.0 (+https://robotheca.org/bot)",
+        "user-agent": BOT_USER_AGENT,
       },
     });
     if (!res.ok) throw new Error(`GitHub answered ${res.status} for ${login}`);

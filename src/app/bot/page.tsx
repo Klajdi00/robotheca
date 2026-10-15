@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { h2, LegalPage, link, list } from "@/components/legal/legal-page";
+import { BOT_USER_AGENT } from "@/lib/bot";
 import { contactEmail } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
     "What RobothecaBot reads, where, and how to reach us. RobothecaBot 读取什么、从哪里读取，以及如何联系我们。",
 };
 
-const USER_AGENT = "RobothecaBot/1.0 (+https://robotheca.org/bot)";
+const USER_AGENT = BOT_USER_AGENT;
 
 const mail = (
   <a href={`mailto:${contactEmail}`} className={link}>

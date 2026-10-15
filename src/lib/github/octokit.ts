@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { Octokit } from "@octokit/rest";
+import { BOT_USER_AGENT } from "@/lib/bot";
 import { repoTree } from "@/lib/robots/executables";
 import { lfsMediaUrl, MAX_POINTER_BYTES, parseLfsPointer } from "./lfs";
 import { GitHubError, type GitHubReader, type RepoInfo } from "./types";
@@ -38,7 +39,7 @@ async function download(
   let response: Response;
   try {
     response = await fetch(url, {
-      headers: { "User-Agent": "robotheca-import" },
+      headers: { "User-Agent": BOT_USER_AGENT },
       signal,
     });
   } catch {
@@ -75,7 +76,7 @@ async function download(
 export function octokitReader(token = process.env.GITHUB_TOKEN): GitHubReader {
   const octokit = new Octokit({
     auth: token || undefined,
-    userAgent: "robotheca-import",
+    userAgent: BOT_USER_AGENT,
     request: { timeout: TIMEOUT_MS },
   });
   const signal = () => AbortSignal.timeout(TIMEOUT_MS);

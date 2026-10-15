@@ -52,9 +52,10 @@ async function githubCounter(): Promise<{
   if (testMode() || !process.env.GITHUB_TOKEN) return null;
   try {
     const { Octokit } = await import("@octokit/rest");
+    const { BOT_USER_AGENT } = await import("../src/lib/bot");
     const octokit = new Octokit({
       auth: process.env.GITHUB_TOKEN,
-      userAgent: "robotheca-import",
+      userAgent: BOT_USER_AGENT,
       request: { timeout: 20_000 },
     });
     const { data } = await octokit.rest.rateLimit.get();

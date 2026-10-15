@@ -13,11 +13,12 @@
 import "dotenv/config";
 import type { Prisma as PrismaTypes } from "../src/generated/prisma/client";
 import type { OrderLink } from "../src/lib/robots/order-links";
+import { BOT_USER_AGENT } from "../src/lib/bot";
 
 const MAX_FILE_BYTES = 512 * 1024;
 const TIMEOUT_MS = 30_000;
 const PARALLEL = 4;
-const USER_AGENT = "RobothecaBot/1.0 (+https://robotheca.org/bot)";
+const USER_AGENT = BOT_USER_AGENT;
 
 // The root files the import reads (src/lib/import/classify.ts).
 const README = /^README(\.(md|markdown|rst|txt))?$/i;
