@@ -31,7 +31,7 @@ const mail = (
 // owner's decision, 2026-10-14); it is reconsidered before any revenue.
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of use" updated="15 October 2026">
+    <LegalPage title="Terms of use" updated="16 October 2026">
       <p>
         These terms apply when you use robotheca.org. By using the site or
         creating an account, you accept them. They are written to be read:
@@ -40,10 +40,14 @@ export default function TermsPage() {
 
       <h2 className={h2}>What Robotheca is</h2>
       <p>
-        Robotheca is a free library of open-source physical robots, run by
-        Klajdi Haka (see the{" "}
+        Robotheca is a free library of open-source physical robots, run by a
+        private individual in France (see the{" "}
         <Link href="/legal" className={link}>
           legal notice
+        </Link>{" "}
+        and the{" "}
+        <Link href="/privacy" className={link}>
+          privacy page
         </Link>
         ). Each robot page describes a project whose files stay in its
         creator&apos;s repository on GitHub: Robotheca links to them at a fixed

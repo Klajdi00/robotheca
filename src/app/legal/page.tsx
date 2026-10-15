@@ -15,23 +15,22 @@ const mail = (
   </a>
 );
 
-// The legal notice (French LCEN art. 6 III and 1-1) and the DSA contact
-// points (Art. 11 for authorities, Art. 12 for users), in English with a
-// French version. Same publisher as site/legal/; the host is the server's.
+// The legal notice (French LCEN art. 1-1, formerly art. 6 III) and the DSA
+// contact points (Art. 11 for authorities, Art. 12 for users), in English
+// with a French version. Since 2026-10-16 the minimum the law allows a
+// non-professional publisher (the owner's choice, docs/LEGAL_MINIMUM.md):
+// no name, address or phone here; the host holds them.
 export default function LegalNoticePage() {
   return (
-    <LegalPage title="Legal notice" updated="11 October 2026">
+    <LegalPage title="Legal notice" updated="16 October 2026">
       <h2 className={h2}>Publisher</h2>
       <p>
-        Klajdi Haka, a private individual publishing robotheca.org on a
-        non-professional basis. Director of publication: Klajdi Haka. Contact:{" "}
-        {mail}.
-      </p>
-      <p>
-        As French law allows for non-professional publishers (article 1-1, II of
-        law no. 2004-575 of 21 June 2004), the publisher&apos;s postal address
-        and phone number are not published here: they have been given to the
-        host.
+        robotheca.org is published by a private individual on a non-professional
+        basis. As French law allows for non-professional publishers (article
+        1-1, II of law no. 2004-575 of 21 June 2004), the publisher&apos;s
+        identity, postal address and phone number are not published here: they
+        have been given to the host. Contact, including a right of reply: {mail}
+        .
       </p>
 
       <h2 className={h2}>Host</h2>
@@ -80,14 +79,12 @@ export default function LegalNoticePage() {
       >
         <h2 className={h2}>Mentions légales</h2>
         <p>
-          Éditeur : Klajdi Haka, particulier, éditeur à titre non professionnel.
-          Directeur de la publication : Klajdi Haka. Contact : {mail}.
-        </p>
-        <p>
+          Éditeur : un particulier, éditeur à titre non professionnel.
           Conformément à l&apos;article 1-1, II de la loi n° 2004-575 du 21 juin
-          2004 pour la confiance dans l&apos;économie numérique, l&apos;adresse
-          et le numéro de téléphone de l&apos;éditeur ne sont pas publiés : ils
-          ont été communiqués à l&apos;hébergeur.
+          2004 pour la confiance dans l&apos;économie numérique, son identité,
+          son adresse et son numéro de téléphone ne sont pas publiés : ils ont
+          été communiqués à l&apos;hébergeur. Contact, y compris pour un droit
+          de réponse : {mail}.
         </p>
         <p>
           Hébergeur : Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen,
