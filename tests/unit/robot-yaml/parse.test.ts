@@ -68,7 +68,8 @@ describe("robot.yaml is untrusted input", () => {
     expectError(source, "unknown_field", 'software["<<"]');
   });
 
-  it("rejects deep nesting without crashing", () => {
+  // Heavy: up to 5 s when the whole unit run shares the CPU (2026-10-15).
+  it("rejects deep nesting without crashing", { timeout: 20_000 }, () => {
     const source =
       minimal +
       "specs:\n  x: " +

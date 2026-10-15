@@ -1,9 +1,27 @@
 name: CI
 
+# GitHub Actions minutes are limited (2,000 a month; the owner set a $0
+# budget on 2026-10-15). The run on the owner's computer before every push
+# and deploy is the CI result (`npm run check:all`, CLAUDE.md). Here, as a
+# safety net only:
+# - each push to main: lint, type check, format and unit tests (~2 min),
+#   skipped when only documentation or data changed;
+# - every Sunday, or by hand (Actions → CI → Run workflow): also the
+#   database and browser tests and Lighthouse (~16 min).
+# Until 2026-10-15 every push ran everything: 2,048 minutes in two weeks,
+# three quarters of them browser tests.
 on:
   push:
     branches: [main]
-  pull_request:
+    paths-ignore:
+      - "docs/**"
+      - "data/**"
+      - "**/*.md"
+      - ".claude/**"
+      - "mockups/**"
+  schedule:
+    - cron: "0 3 * * 0"
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -16,6 +34,7 @@ jobs:
   checks:
     name: Lint, typecheck, unit tests
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -30,7 +49,10 @@ jobs:
 
   database:
     name: Database tests
+    # Weekly and by hand only (see the top of this file).
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     services:
       postgres:
         image: postgres:17-alpine
@@ -55,7 +77,10 @@ jobs:
 
   e2e:
     name: End-to-end tests
+    # Weekly and by hand only (see the top of this file).
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     services:
       postgres:
         image: postgres:17-alpine

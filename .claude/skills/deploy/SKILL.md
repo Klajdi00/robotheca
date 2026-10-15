@@ -22,9 +22,10 @@ for this deployment. The full procedure and its reasons are in
 - start or stop anything on the server that is not in `compose.yaml`.
 
 ## Before (every deployment)
-1. On `main`, clean tree, pushed; CI green for this commit
-   (`gh run list --branch main --limit 1`).
-2. `npm test` and `npm run test:db` pass locally; the migrations to ship are
+1. On `main`, clean tree, pushed.
+2. The local run is the CI result (GitHub Actions minutes are limited; never
+   wait for GitHub CI): `npm run check:all` passes for this commit (lint,
+   type check, unit, database and browser tests); the migrations to ship are
    committed (`npx prisma migrate status` against a test database).
 3. Note what changes for visitors and any new `.env` value (`deploy/env.example`).
 

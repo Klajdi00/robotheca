@@ -10,10 +10,14 @@ import { exampleYaml, root } from "./helpers";
 // The same module must run on the server, in the browser and in the CLI.
 
 describe("browser", () => {
-  it("bundles for the browser and runs without any Node.js API", async () => {
-    const result = await build({
-      stdin: {
-        contents: `
+  // esbuild bundles: over 5 s when the whole unit run shares the CPU (2026-10-15).
+  it(
+    "bundles for the browser and runs without any Node.js API",
+    { timeout: 20_000 },
+    async () => {
+      const result = await build({
+        stdin: {
+          contents: `
           import { parseRobotYaml, generateRobotYaml } from "./src/lib/robot-yaml";
           import { classifyRobotLicenses } from "./src/lib/licenses";
           globalThis.run = (source) => {
@@ -25,27 +29,31 @@ describe("browser", () => {
               yaml: generateRobotYaml(parsed.robot),
             };
           };`,
-        resolveDir: root,
-        loader: "ts",
-      },
-      bundle: true,
-      platform: "browser", // Node built-ins cannot be resolved here
-      format: "iife",
-      write: false,
-      logLevel: "silent",
-    });
+          resolveDir: root,
+          loader: "ts",
+        },
+        bundle: true,
+        platform: "browser", // Node built-ins cannot be resolved here
+        format: "iife",
+        write: false,
+        logLevel: "silent",
+      });
 
-    // A sandbox with browser globals only: no process, Buffer, require or fs.
-    const sandbox: Record<string, unknown> = { TextEncoder, URL, console };
-    vm.createContext(sandbox);
-    vm.runInContext(result.outputFiles[0].text, sandbox);
-    const run = sandbox.run as (source: string) => Record<string, unknown>;
+      // A sandbox with browser globals only: no process, Buffer, require or fs.
+      const sandbox: Record<string, unknown> = { TextEncoder, URL, console };
+      vm.createContext(sandbox);
+      vm.runInContext(result.outputFiles[0].text, sandbox);
+      const run = sandbox.run as (source: string) => Record<string, unknown>;
 
-    const output = run(exampleYaml);
-    expect(output).toMatchObject({ name: "Desk Arm 01", commercialUse: "YES" });
-    expect(output.yaml).toContain('format_version: "0.1"');
-    expect(run("name: [").errors).toBeDefined();
-  });
+      const output = run(exampleYaml);
+      expect(output).toMatchObject({
+        name: "Desk Arm 01",
+        commercialUse: "YES",
+      });
+      expect(output.yaml).toContain('format_version: "0.1"');
+      expect(run("name: [").errors).toBeDefined();
+    },
+  );
 });
 
 describe("CLI: npm run robot:validate", () => {

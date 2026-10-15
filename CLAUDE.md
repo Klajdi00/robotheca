@@ -62,6 +62,10 @@ Everything else is routine: do it without waiting for approval, then report
 ## Working style
 - Work from `docs/PLAN.md`. Write a phase's plan in docs/ and start; at the end of
   a phase, check every acceptance criterion.
+- GitHub Actions minutes are limited (budget $0, the owner, 2026-10-15):
+  never wait for GitHub CI. Before every push and every deploy, run here
+  lint, type check, unit, database and browser tests (`npm run check:all`);
+  that local run is the CI result. No test runner on the production server.
 - Small commits with clear messages, pushed to main. Keep `docs/` up to date when
   decisions change, and `docs/STATUS.md` when a step is done.
 - Put open questions in `docs/OPEN_QUESTIONS.md` instead of guessing.

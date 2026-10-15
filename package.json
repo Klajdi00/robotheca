@@ -17,6 +17,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "check:all": "npm run lint && npm run typecheck && npm run format:check && npm test && npm run test:db && npm run test:e2e -- --workers=3",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "tsx scripts/e2e-db.ts && playwright test",

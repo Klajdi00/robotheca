@@ -53,6 +53,12 @@ corrects something.
   fill-in failed silently. After putting new keys on a server, make one
   tiny test request with each before running anything that depends on it.
 
+- 2026-10-15: CI ran every job, browser tests included, on every push:
+  2,048 GitHub Actions minutes in two weeks, the month's free 2,000 gone.
+  `npm run check:all` on this computer is the CI result; GitHub runs only
+  light checks on push and the full suite weekly. Count minutes before
+  adding any workflow.
+
 ## Data and licenses
 - GitHub's license badge was wrong for about a dozen projects: always read
   the license file (`src/lib/licenses`), never `license.spdx_id`. A
