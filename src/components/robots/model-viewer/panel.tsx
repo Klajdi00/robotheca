@@ -321,7 +321,7 @@ export function ModelPanel({
       {active && (
         <div className="relative">
           <div
-            className={`relative bg-[radial-gradient(ellipse_at_50%_40%,#16263D_0%,#0B1424_70%)] ${
+            className={`relative stage ${
               fullscreen ? "h-[100dvh]" : "h-[clamp(380px,52vw,520px)]"
             }`}
           >

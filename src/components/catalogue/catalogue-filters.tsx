@@ -317,7 +317,7 @@ export function CatalogueFilters({
               placeholder="e.g. 200"
               defaultValue={query.maxEur ?? ""}
               aria-describedby="filters-max-help"
-              className="mt-1.5 h-11 w-full rounded-input border border-border-light bg-white px-3 font-mono text-[15px]"
+              className="mt-1.5 h-11 w-full rounded-input border border-border-light bg-card-light px-3 font-mono text-[15px]"
             />
             <p
               id="filters-max-help"

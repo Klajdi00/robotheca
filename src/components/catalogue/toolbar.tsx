@@ -42,7 +42,7 @@ export function CatalogueToolbar({
             type="search"
             defaultValue={query.q}
             placeholder="Search by name or description"
-            className="h-11 w-full rounded-input border border-border-light bg-white pr-3 pl-10 text-[15px] text-text-dark placeholder:text-muted-dark"
+            className="h-11 w-full rounded-input border border-border-light bg-card-light pr-3 pl-10 text-[15px] text-text-dark placeholder:text-muted-dark"
           />
         </div>
         <button
@@ -60,7 +60,7 @@ export function CatalogueToolbar({
         <button
           type="button"
           popoverTarget={FILTERS_PANEL}
-          className="inline-flex h-11 flex-none items-center gap-2 rounded-button border border-border-light bg-white px-3 text-[15px] font-bold lg:hidden"
+          className="inline-flex h-11 flex-none items-center gap-2 rounded-button border border-border-light bg-card-light px-3 text-[15px] font-bold lg:hidden"
         >
           <Icon name="filters" className="size-[18px]" />
           Filters
@@ -82,7 +82,7 @@ export function CatalogueToolbar({
 function SortMenu({ query }: { query: ExploreQuery }) {
   return (
     <details className="group relative min-w-0 flex-1 lg:ml-auto lg:flex-none">
-      <summary className="flex h-11 cursor-pointer list-none items-center gap-2 rounded-button border border-border-light bg-white px-3 text-[14px] font-semibold select-none hover:border-accent [&::-webkit-details-marker]:hidden">
+      <summary className="flex h-11 cursor-pointer list-none items-center gap-2 rounded-button border border-border-light bg-card-light px-3 text-[14px] font-semibold select-none hover:border-accent [&::-webkit-details-marker]:hidden">
         <Icon name="sort" className="size-4 text-muted-dark max-sm:hidden" />
         <span className="max-sm:sr-only">Sort:</span>
         <span className="min-w-0 flex-1 truncate">{SORTS[query.sort]}</span>
@@ -91,7 +91,7 @@ function SortMenu({ query }: { query: ExploreQuery }) {
           className="size-4 text-muted-dark group-open:rotate-180 motion-safe:transition-transform max-sm:hidden"
         />
       </summary>
-      <ul className="absolute right-0 z-20 mt-1.5 w-60 rounded-card border border-border-light bg-white p-1.5 shadow-xl">
+      <ul className="absolute right-0 z-20 mt-1.5 w-60 rounded-card border border-border-light bg-card-light p-1.5 shadow-xl">
         {(Object.keys(SORTS) as Sort[]).map((sort) => (
           <li key={sort}>
             <Link
@@ -119,7 +119,7 @@ function ViewSwitch({ query }: { query: ExploreQuery }) {
     <div
       role="group"
       aria-label="View"
-      className="inline-flex flex-none overflow-hidden rounded-button border border-border-light bg-white"
+      className="inline-flex flex-none overflow-hidden rounded-button border border-border-light bg-card-light"
     >
       {(Object.keys(VIEWS) as View[]).map((view) => (
         <Link

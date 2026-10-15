@@ -121,7 +121,7 @@ export function ArButton({
       <div
         ref={overlayRef}
         hidden={state.status !== "ar"}
-        className="fixed inset-x-0 bottom-0 z-50 flex flex-col gap-3 bg-[#0B1424]/80 p-4 text-[15px] text-white"
+        className="fixed inset-x-0 bottom-0 z-50 flex flex-col gap-3 bg-bg/80 p-4 text-[15px] text-white"
       >
         <p>
           {!size

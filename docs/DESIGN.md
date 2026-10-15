@@ -9,48 +9,63 @@ names in them are **examples**, never ship them as real data.
   six options): the letter R drawn as a robot arm, its strokes in the text
   color, a base, two hollow joints and a tool in the accent color, followed
   by the word "Robotheca" (weight 800). The browser-tab icon is the same
-  drawing on a dark tile (`src/app/icon.svg`). The mockups keep the first
+  drawing on a black tile (`src/app/icon.svg`). The mockups keep the first
   placeholder (a rounded rectangle with two "eyes").
 - Tone: confident, friendly, plain words. Sentence case. No jargon on the home page.
 - Images: robots shown on neutral backgrounds. Never put our logo on a robot.
 
 ## Colors
-### Dark surfaces (hero, robot page, dashboard, import)
+The black theme, chosen by the owner on 2026-10-16 from a side-by-side
+preview (near-black like GitHub's and Hugging Face's dark themes, neutral
+grey borders, white text, one blue accent); before it, navy chrome with
+white catalogue areas. Every text colour below passes WCAG AA (4.5:1) on
+its background; axe-core found no contrast failure on the home page,
+Explore and a robot page at computer and phone width.
+
+### Chrome surfaces (header, hero, robot page, dashboard, import)
 | Token | Hex | Use |
 |---|---|---|
-| bg | #0A1220 | page background |
-| panel | #0F1A2B | cards and panels |
-| panel-2 | #111C2E | inputs, tool rails |
-| chip | #1A2638 | tags, chips |
-| border | #1E2C42 | panel borders, dividers |
-| border-strong | #2A3B55 | outline buttons |
-| text | #F1F5FA | main text |
-| text-2 | #C9D3E0 | secondary text |
-| muted | #9AA8BA | labels |
-| link | #6EA8FF (hover #A9CBFF) | links on dark |
-| selected | #13284A | active nav item |
-| success | bg #12321F / text #9BE3B5 | "Public", "Tested", commercial OK |
-| warning | bg #2A1D12 / text #FFB37A | missing files, license needed |
+| bg | #0B0B0C | page background |
+| panel | #131315 | cards and panels |
+| panel-2 | #18181B | inputs, tool rails |
+| chip | #1F1F23 | tags, chips |
+| border | #2A2A2F | panel borders, dividers |
+| border-strong | #3A3A41 | outline buttons |
+| text | #F5F5F6 | main text |
+| text-2 | #D4D4D8 | secondary text |
+| muted | #A1A1AA | labels |
+| link | #58A6FF (hover #8CC4FF) | links |
+| selected | #16233A | active nav item |
+| success | bg #0F2A1B / text #86E0AA | "Public", "Tested", commercial OK |
+| warning | bg #2C1E0F / text #F5B47A | missing files, license needed |
 
-### Light surfaces (home page below the hero)
+### Catalogue surfaces (cards, Explore, the home rows)
+Named "light" from the earlier theme; black since 2026-10-16.
 | Token | Hex |
 |---|---|
-| bg-light | #F4F6FA |
-| card-light | #FFFFFF |
-| border-light | #E3E8EF |
-| text-dark | #0E1726 |
-| muted-dark | #5A6678 |
-| link-light | #1A5FD0 |
-| image-bg | #EEF1F5 |
-| band | #E9EDF3 |
+| bg-light | #0B0B0C |
+| card-light | #131315 |
+| border-light | #2A2A2F |
+| text-dark | #F5F5F6 |
+| muted-dark | #A1A1AA |
+| link-light | #58A6FF |
+| image-bg | #1C1C20 |
+| band | #111113 |
+
+### Stage (behind a robot's photo, its 3D view and the simulator)
+A radial gradient, the `stage` utility in globals.css.
+| Token | Hex |
+|---|---|
+| stage | #1D1D22 |
+| stage-edge | #0B0B0C |
 
 ### Accent
-- **accent: #1A6FE0** (primary buttons, active tabs, progress). White text on it
-  passes WCAG AA.
+- **accent: #1F6FEB** (primary buttons, active tabs, progress). White text on it
+  passes WCAG AA (4.6:1).
 
-### Category pills (light background)
-Humanoid #E3EEFF/#1A4FB5 · Quadruped #DFF5E8/#1B6B3E · Robot arm #FFEBD6/#8A4A0C ·
-Wheeled #E3EEFF/#1A4FB5 · Drone #ECEFF3/#475263 · 3D printable #EEE6FF/#5B35B0
+### Category pills
+Humanoid #12233F/#9CC3FF · Quadruped #0D2A1A/#8EE3AE · Robot arm #33200B/#F7BD84 ·
+Wheeled #12233F/#9CC3FF · Drone #24242A/#D4D4D8 · 3D printable #241640/#C9B5FF
 (first value background, second text).
 
 ## Typography

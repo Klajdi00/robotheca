@@ -115,7 +115,7 @@ export default async function HomePage() {
           <form
             action="/explore"
             role="search"
-            className="flex max-w-[640px] rounded-[10px] border border-border-strong bg-white p-1.5 focus-within:glow-accent"
+            className="flex max-w-[640px] rounded-[10px] border border-border-strong bg-card-light p-1.5 focus-within:glow-accent"
           >
             <label htmlFor="search-home" className="sr-only">
               Search robots

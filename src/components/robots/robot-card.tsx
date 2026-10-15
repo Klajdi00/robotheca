@@ -32,7 +32,7 @@ export function LabelChips({
       {labels.map((label) => (
         <li
           key={label}
-          className="inline-flex items-center gap-1.5 rounded-chip border border-border-light bg-white px-1.5 py-0.5 text-[12px] font-semibold text-text-dark"
+          className="inline-flex items-center gap-1.5 rounded-chip border border-border-light bg-card-light px-1.5 py-0.5 text-[12px] font-semibold text-text-dark"
         >
           <StatusDot tone={statusTone(label)} />
           {label}

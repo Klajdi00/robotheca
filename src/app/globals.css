@@ -5,50 +5,58 @@
  * tests/unit/design-tokens.test.ts fails when a value drifts.
  */
 @theme {
-  /* Dark surfaces (hero, robot page, dashboard, import) */
-  --color-bg: #0a1220;
-  --color-panel: #0f1a2b;
-  --color-panel-2: #111c2e;
-  --color-chip: #1a2638;
-  --color-border: #1e2c42;
-  --color-border-strong: #2a3b55;
-  --color-text: #f1f5fa;
-  --color-text-2: #c9d3e0;
-  --color-muted: #9aa8ba;
-  --color-link: #6ea8ff;
-  --color-link-hover: #a9cbff;
-  --color-selected: #13284a;
-  --color-success-bg: #12321f;
-  --color-success: #9be3b5;
-  --color-warning-bg: #2a1d12;
-  --color-warning: #ffb37a;
+  /* The black theme (2026-10-16): near-black, neutral grey borders, white
+     text, one blue accent. Chrome surfaces (header, hero, robot page,
+     dashboard, import) */
+  --color-bg: #0b0b0c;
+  --color-panel: #131315;
+  --color-panel-2: #18181b;
+  --color-chip: #1f1f23;
+  --color-border: #2a2a2f;
+  --color-border-strong: #3a3a41;
+  --color-text: #f5f5f6;
+  --color-text-2: #d4d4d8;
+  --color-muted: #a1a1aa;
+  --color-link: #58a6ff;
+  --color-link-hover: #8cc4ff;
+  --color-selected: #16233a;
+  --color-success-bg: #0f2a1b;
+  --color-success: #86e0aa;
+  --color-warning-bg: #2c1e0f;
+  --color-warning: #f5b47a;
 
-  /* Light surfaces (home page below the hero) */
-  --color-bg-light: #f4f6fa;
-  --color-card-light: #ffffff;
-  --color-border-light: #e3e8ef;
-  --color-text-dark: #0e1726;
-  --color-muted-dark: #5a6678;
-  --color-link-light: #1a5fd0;
-  --color-image-bg: #eef1f5;
-  --color-band: #e9edf3;
+  /* Catalogue surfaces (cards, Explore, the home rows). Named "light" from
+     the earlier blue-and-white theme; black since 2026-10-16. */
+  --color-bg-light: #0b0b0c;
+  --color-card-light: #131315;
+  --color-border-light: #2a2a2f;
+  --color-text-dark: #f5f5f6;
+  --color-muted-dark: #a1a1aa;
+  --color-link-light: #58a6ff;
+  --color-image-bg: #1c1c20;
+  --color-band: #111113;
+
+  /* The stage behind photos, 3D and the simulator (a radial gradient,
+     the `stage` utility below) */
+  --color-stage: #1d1d22;
+  --color-stage-edge: #0b0b0c;
 
   /* Accent */
-  --color-accent: #1a6fe0;
+  --color-accent: #1f6feb;
 
-  /* Category pills (light background): -bg is the background, plain is the text */
-  --color-pill-humanoid-bg: #e3eeff;
-  --color-pill-humanoid: #1a4fb5;
-  --color-pill-quadruped-bg: #dff5e8;
-  --color-pill-quadruped: #1b6b3e;
-  --color-pill-arm-bg: #ffebd6;
-  --color-pill-arm: #8a4a0c;
-  --color-pill-wheeled-bg: #e3eeff;
-  --color-pill-wheeled: #1a4fb5;
-  --color-pill-drone-bg: #eceff3;
-  --color-pill-drone: #475263;
-  --color-pill-printable-bg: #eee6ff;
-  --color-pill-printable: #5b35b0;
+  /* Category pills: -bg is the background, plain is the text */
+  --color-pill-humanoid-bg: #12233f;
+  --color-pill-humanoid: #9cc3ff;
+  --color-pill-quadruped-bg: #0d2a1a;
+  --color-pill-quadruped: #8ee3ae;
+  --color-pill-arm-bg: #33200b;
+  --color-pill-arm: #f7bd84;
+  --color-pill-wheeled-bg: #12233f;
+  --color-pill-wheeled: #9cc3ff;
+  --color-pill-drone-bg: #24242a;
+  --color-pill-drone: #d4d4d8;
+  --color-pill-printable-bg: #241640;
+  --color-pill-printable: #c9b5ff;
 
   /* Shape */
   --radius-chip: 6px;
@@ -71,6 +79,8 @@
   html {
     background-color: var(--color-bg);
     color: var(--color-text);
+    /* Native controls and scrollbars drawn dark too */
+    color-scheme: dark;
   }
 
   :focus-visible {
@@ -102,6 +112,15 @@
     linear-gradient(to bottom, var(--color-border-light) 1px, transparent 1px);
   background-size: 16px 16px;
   background-position: -1px -1px;
+}
+
+/* The stage behind a robot's photo, its 3D view and the simulator. */
+@utility stage {
+  background-image: radial-gradient(
+    ellipse at 50% 40%,
+    var(--color-stage) 0%,
+    var(--color-stage-edge) 70%
+  );
 }
 
 @utility glow-accent {

@@ -648,7 +648,7 @@ export default async function RobotPage({
                     }
                   >
                     <figure>
-                      <div className="relative h-[clamp(260px,42vw,440px)] bg-[radial-gradient(ellipse_at_50%_40%,#16263D_0%,#0B1424_70%)]">
+                      <div className="relative h-[clamp(260px,42vw,440px)] stage">
                         {photo ? (
                           <RobotImage
                             src={photo.src}
@@ -707,7 +707,7 @@ export default async function RobotPage({
                   </ModelPanel>
                 ) : (
                   <figure>
-                    <div className="relative h-[clamp(260px,42vw,440px)] bg-[radial-gradient(ellipse_at_50%_40%,#16263D_0%,#0B1424_70%)]">
+                    <div className="relative h-[clamp(260px,42vw,440px)] stage">
                       {photo ? (
                         <RobotImage
                           src={photo.src}

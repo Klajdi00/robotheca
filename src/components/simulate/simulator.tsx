@@ -202,7 +202,7 @@ export function Simulator({ plan }: { plan: SimulationPlan }) {
             : undefined
         }
       >
-        <div className="sticky top-0 z-10 overflow-hidden rounded-panel border border-border bg-[radial-gradient(ellipse_at_50%_40%,#16263D_0%,#0B1424_70%)] lg:top-4">
+        <div className="sticky top-0 z-10 overflow-hidden rounded-panel border border-border stage lg:top-4">
           <div
             className={`relative h-[clamp(300px,56vw,560px)] max-h-[45dvh] ${
               ready
