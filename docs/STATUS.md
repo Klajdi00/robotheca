@@ -45,11 +45,15 @@ a beta step is done.
   robots, 41 software drafts, the photo fix) restored, the data check
   passed, the website and the worker running on the server only (port
   3000 on 127.0.0.1; Caddy still off). From then on the server's database
-  is the real one (docs/IMPORT_PLAN.md, "Where imports run"). Left: the
-  production keys in the server's .env (sign-in, email, AI, GitHub), the
-  backups to Scaleway, the uptime check, the owner's Hetzner data
-  processing agreement, and the move (step 10). The beta opens with
-  the robots already published; import batches continue after it
-  (the owner, 2026-10-14).
+  is the real one (docs/IMPORT_PLAN.md, "Where imports run"). The
+  production keys are in the server's .env and answer (GitHub, Brevo, and
+  an Anthropic key inside a workspace); sign-in can only be tried after the
+  move. The Hetzner data processing agreement is accepted. Left: the
+  backups to Scaleway, the uptime check, and the move (step 10). The beta
+  opens with the robots already published; import batches continue after
+  it (the owner, 2026-10-14).
+- Batch 1 (2026-10-15), dry run on the server, code 5336e8d: 89
+  candidates, 74 would be published, 15 sent to review, $0.06 of AI
+  (docs/batches/batch-01-report-dry.md). Publishing waits for the owner.
 - The Claude Console's spending limit has been set since 2026-10-11; the
   owner checks Brevo's sending limits.
