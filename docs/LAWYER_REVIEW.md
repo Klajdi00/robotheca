@@ -96,6 +96,15 @@ once online) before the review.
   public GitHub name and login, read from public repositories. Which legal
   basis should /privacy give for that (legitimate interest?), and what
   must it say to the creators?
+- **Publishing through a company or an association named Robotheca?**
+  (the owner, 2026-10-15) Today the publisher is a private individual whose
+  name is on /legal, /privacy and /terms. Should robotheca.org be published
+  by an association (loi 1901) or a company named Robotheca instead, so
+  that the legal person's name and address appear rather than the owner's?
+  Which form fits a free site that may later earn affiliate commissions;
+  must a natural person still be named as director of publication; can the
+  registered address be a domiciliation address; and what changes for
+  liability, the GDPR controller and the providers' terms above?
 
 ## Out of scope
 
