@@ -48,10 +48,9 @@ a beta step is done.
   is the real one (docs/IMPORT_PLAN.md, "Where imports run"). The
   production keys are in the server's .env and answer (GitHub, Brevo, and
   an Anthropic key inside a workspace); sign-in can only be tried after the
-  move. The Hetzner data processing agreement is accepted. Left: the
-  backups to Scaleway, the uptime check, and the move (step 10). The beta
-  opens with the robots already published; import batches continue after
-  it (the owner, 2026-10-14).
+  move. The Hetzner data processing agreement is accepted. The beta opens
+  with the robots already published; import batches continue after it
+  (the owner, 2026-10-14).
 - Batch 1 (2026-10-15) PUBLISHED on the server (the owner's go, code
   9a02c81): 74 robots, 15 waiting for review until after the move; names
   tidied, 10 photos fixed by eye, 17 older file-like names tidied
@@ -59,3 +58,13 @@ a beta step is done.
   RR1's plain-text README is not read by the guide reader.
 - The Claude Console's spending limit has been set since 2026-10-11; the
   owner checks Brevo's sending limits.
+- THE MOVE (step 10) done on 2026-10-15 with the owner's go: code 8f23803
+  deployed (backup first; a copy checked on the owner's computer), DNS
+  changed by the owner at 13:59 Paris time, Caddy started at 15:00 and got
+  Let's Encrypt certificates for robotheca.org and www at the first try.
+  https://robotheca.org serves the app (270 robots); http and www redirect;
+  access logs kept 7 days at most. Left: the owner's sign-in tests
+  (GitHub, Google, email link), UptimeRobot (the owner's free account, two
+  monitors), the nightly encrypted backup to Scaleway with a restore test,
+  publishing the Google sign-in app, unpublishing GitHub Pages after a
+  week, and the rest of step 10's "done when".
