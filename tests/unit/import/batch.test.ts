@@ -10,7 +10,7 @@ import {
   renderReport,
   sampleSize,
   waitForImports,
-  withSurveyCategory,
+  withBatchCard,
 } from "@/lib/import/batch";
 import { classifyTree } from "@/lib/import/classify";
 import type { Draft } from "@/lib/import/draft";
@@ -466,23 +466,26 @@ describe("the batch's decision", () => {
   });
 });
 
-describe("the batch file's type", () => {
-  const job = { id: "j", prefill: { name: "Hexapod", category: "humanoid" } };
+describe("the batch file's type and tidied name", () => {
+  const job = { id: "j", prefill: { name: "pib-stls", category: "arm" } };
 
-  it("wins over the AI's", () => {
-    expect(withSurveyCategory(job, "other").prefill).toEqual({
-      name: "Hexapod",
-      category: "other",
+  it("win over the AI's", () => {
+    expect(withBatchCard(job, { category: "humanoid" }).prefill).toEqual({
+      name: "pib-stls",
+      category: "humanoid",
     });
+    expect(
+      withBatchCard(job, { category: "humanoid", name: "  pib " }).prefill,
+    ).toEqual({ name: "pib", category: "humanoid" });
     // The stored job is not changed.
-    expect(job.prefill.category).toBe("humanoid");
+    expect(job.prefill).toEqual({ name: "pib-stls", category: "arm" });
   });
 
-  it("is ignored when missing, unknown, or when there is no card", () => {
-    expect(withSurveyCategory(job, null)).toBe(job);
-    expect(withSurveyCategory(job, "hexapod")).toBe(job);
+  it("are ignored when missing, unknown, or when there is no card", () => {
+    expect(withBatchCard(job, { category: null })).toBe(job);
+    expect(withBatchCard(job, { category: "hexapod", name: " " })).toBe(job);
     const failed = { id: "f", prefill: null };
-    expect(withSurveyCategory(failed, "arm")).toBe(failed);
+    expect(withBatchCard(failed, { category: "arm", name: "X" })).toBe(failed);
   });
 });
 

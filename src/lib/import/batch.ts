@@ -467,29 +467,51 @@ export interface BatchReport {
 const short = (url: string) => url.replace(/^https:\/\/github\.com\//, "");
 
 /**
- * The batch file's type wins over the AI's (batch 1's dry run: the model
- * called hexapods "humanoid" and small self-driving cars "rover"; the
- * file's types were right in about 15 of 18 differences). Only the batch
- * reads it; an admin on /admin/survey still checks the card's own type.
+ * The batch file's type and tidied name (`card_name`) win over the AI's
+ * (batch 1's dry run: the model called hexapods "humanoid" and small
+ * self-driving cars "rover", the file's types were right in about 15 of 18
+ * differences; and it kept names like "pib-stls"). Only the batch reads
+ * them; an admin on /admin/survey still checks the card's own fields.
  */
-export function withSurveyCategory<J extends { prefill: unknown }>(
+export function withBatchCard<J extends { prefill: unknown }>(
   job: J,
-  category: string | null,
+  file: { category?: string | null; name?: string | null },
 ): J {
   const prefill = job.prefill;
-  if (
-    !category ||
-    !(CATEGORIES as readonly string[]).includes(category) ||
-    !prefill ||
-    typeof prefill !== "object" ||
-    Array.isArray(prefill)
-  ) {
+  if (!prefill || typeof prefill !== "object" || Array.isArray(prefill)) {
     return job;
   }
-  return { ...job, prefill: { ...prefill, category } };
+  const category =
+    file.category && (CATEGORIES as readonly string[]).includes(file.category)
+      ? file.category
+      : null;
+  const name = file.name?.replace(/\s+/g, " ").trim().slice(0, 80) || null;
+  if (!category && !name) return job;
+  return {
+    ...job,
+    prefill: {
+      ...prefill,
+      ...(category && { category }),
+      ...(name && { name }),
+    },
+  };
 }
 
-async function batchCandidates(db: PrismaClient, id: string) {
+/** The batch file's tidied names, by repository address. */
+const cardNames = (entries: SurveyEntry[]) =>
+  new Map(
+    entries.flatMap((e) =>
+      e.card_name
+        ? [[e.url.replace(/\/$/, "").toLowerCase(), e.card_name]]
+        : [],
+    ),
+  );
+
+async function batchCandidates(
+  db: PrismaClient,
+  id: string,
+  names: Map<string, string> = new Map(),
+) {
   const candidates = await db.candidate.findMany({
     where: { survey: id },
     orderBy: { name: "asc" },
@@ -506,7 +528,12 @@ async function batchCandidates(db: PrismaClient, id: string) {
     const job = c.importJobId ? byId.get(c.importJobId) : undefined;
     return {
       candidate: c,
-      job: job ? withSurveyCategory(job, c.category) : null,
+      job: job
+        ? withBatchCard(job, {
+            category: c.category,
+            name: names.get(c.url.toLowerCase()),
+          })
+        : null,
     };
   });
 }
@@ -569,6 +596,7 @@ export async function runBatch(
   const { db } = deps;
   const now = run.now ?? (() => new Date());
   const startedAt = now();
+  const names = cardNames(run.entries);
   const notes: string[] = [];
 
   // 1. The candidates; a project another survey holds stays there.
@@ -595,7 +623,7 @@ export async function runBatch(
   // failed are read again.
   let readAgain = 0;
   if (run.readAgain) {
-    const stale = (await batchCandidates(db, run.id)).flatMap(
+    const stale = (await batchCandidates(db, run.id, names)).flatMap(
       ({ candidate, job }) =>
         job && (job.status === "ANALYSED" || job.status === "FAILED")
           ? [candidate.id]
@@ -613,8 +641,8 @@ export async function runBatch(
   }
 
   // 3. The worker reads them.
-  const reading = (await batchCandidates(db, run.id)).flatMap(({ job }) =>
-    job?.status === "PENDING" ? [job.id] : [],
+  const reading = (await batchCandidates(db, run.id, names)).flatMap(
+    ({ job }) => (job?.status === "PENDING" ? [job.id] : []),
   );
   if (reading.length > 0) {
     const waited = await run.wait("reading", reading);
@@ -625,7 +653,7 @@ export async function runBatch(
   const refused = new Map<string, string[]>();
   if (run.publish) {
     const publishing: string[] = [];
-    for (const { job } of await batchCandidates(db, run.id)) {
+    for (const { job } of await batchCandidates(db, run.id, names)) {
       if (!job) continue;
       const decision = decideJob(job);
       if (decision.outcome === "publish") {
@@ -675,7 +703,7 @@ export async function runBatch(
     notes,
   };
   const publishedJobs: Array<{ robotId: string; automatic: boolean }> = [];
-  for (const { candidate, job } of await batchCandidates(db, run.id)) {
+  for (const { candidate, job } of await batchCandidates(db, run.id, names)) {
     const row = { repo: short(candidate.url), name: candidate.name };
     if (!job) {
       if (candidate.status === "IMPORTED") {

@@ -162,7 +162,8 @@
     "stars": 511,
     "status": "unclear",
     "summary": "3D-printed 12-DOF quadruped; STL+STEP body parts, gerbers, BOM in README. Last push 2024.",
-    "notes": "Group A; 3D-printed 12-DOF quadruped; STL+STEP body parts, gerbers, BOM in README. Last push 2024."
+    "notes": "Group A; 3D-printed 12-DOF quadruped; STL+STEP body parts, gerbers, BOM in README. Last push 2024.",
+    "card_name": "Open Quadruped"
   },
   {
     "name": "modular-biped",
@@ -184,7 +185,8 @@
     "stars": 489,
     "status": "unclear",
     "summary": "Quadruped from James Bruton's XRobots series; BOM.ods + STEP CAD + code; build explained in videos, no written guide. Earlier openDog v1 (GPL-3.0) and V2 (MIT) are separate repos.",
-    "notes": "Group A; Quadruped from James Bruton's XRobots series; BOM.ods + STEP CAD + code; build explained in videos, no written guide. Earlier openDog v1 (GPL-3.0) and V2 (MIT) are separate repos."
+    "notes": "Group A; Quadruped from James Bruton's XRobots series; BOM.ods + STEP CAD + code; build explained in videos, no written guide. Earlier openDog v1 (GPL-3.0) and V2 (MIT) are separate repos.",
+    "card_name": "openDog V3"
   },
   {
     "name": "Upkie wheeled biped",
@@ -206,7 +208,8 @@
     "stars": 427,
     "status": "unclear",
     "summary": "Support-free printable SpotMicro variant; STL + STEP + FreeCAD + illustrated assembly/ folder; BOM in README.",
-    "notes": "Group A; Support-free printable SpotMicro variant; STL + STEP + FreeCAD + illustrated assembly/ folder; BOM in README."
+    "notes": "Group A; Support-free printable SpotMicro variant; STL + STEP + FreeCAD + illustrated assembly/ folder; BOM in README.",
+    "card_name": "SpotMicro ESP32"
   },
   {
     "name": "watney",
@@ -250,7 +253,8 @@
     "stars": 272,
     "status": "unclear",
     "summary": "SimpleFOC two-wheel balancing robot with gimbal BLDC motors: 5 printed parts (STL) + SolidWorks/STEP; parts listed in README.",
-    "notes": "SimpleFOC two-wheel balancing robot with gimbal BLDC motors: 5 printed parts (STL) + SolidWorks/STEP; parts listed in README."
+    "notes": "SimpleFOC two-wheel balancing robot with gimbal BLDC motors: 5 printed parts (STL) + SolidWorks/STEP; parts listed in README.",
+    "card_name": "Arduino SimpleFOC Balancer"
   },
   {
     "name": "roomi",
@@ -404,18 +408,19 @@
     "stars": 66,
     "status": "unclear",
     "summary": "Servo quadruped with foot sensors: STL/STP + assembly STEP + PCB. Last push 2022.",
-    "notes": "Servo quadruped with foot sensors: STL/STP + assembly STEP + PCB. Last push 2022."
+    "notes": "Servo quadruped with foot sensors: STL/STP + assembly STEP + PCB. Last push 2022.",
+    "card_name": "Quadruped Bai Servo v1"
   },
   {
     "name": "TipTap",
     "url": "https://github.com/DarrenLevine/TipTap",
     "platform": "github",
-    "category": "humanoid",
+    "category": "other",
     "license": "MIT / MIT",
     "stars": 65,
     "status": "unclear",
     "summary": "TipTap 3D-printed semi-direct-drive biped: STL parts list with quantities in README, URDF. Last push 2020.",
-    "notes": "TipTap 3D-printed semi-direct-drive biped: STL parts list with quantities in README, URDF. Last push 2020."
+    "notes": "TipTap 3D-printed semi-direct-drive biped: STL parts list with quantities in README, URDF. Last push 2020. Type: other, not humanoid: a pair of walking legs, no human body (README; the owner, 2026-10-15)."
   },
   {
     "name": "makerspet_loki",
@@ -558,7 +563,8 @@
     "stars": 37,
     "status": "unclear",
     "summary": "FDM-printable remix of ODRI Bolt biped; STL + Fusion 360 files + instructions/. Last push 2021.",
-    "notes": "Group A; FDM-printable remix of ODRI Bolt biped; STL + Fusion 360 files + instructions/. Last push 2021."
+    "notes": "Group A; FDM-printable remix of ODRI Bolt biped; STL + Fusion 360 files + instructions/. Last push 2021.",
+    "card_name": "Dagor Biped"
   },
   {
     "name": "penny",
@@ -591,7 +597,8 @@
     "stars": 34,
     "status": "unclear",
     "summary": "Mars Rover 2020 reproduction: very large CAD set (850+ F3D/STEP/STL), 3D parts list. 34 stars.",
-    "notes": "Mars Rover 2020 reproduction: very large CAD set (850+ F3D/STEP/STL), 3D parts list. 34 stars."
+    "notes": "Mars Rover 2020 reproduction: very large CAD set (850+ F3D/STEP/STL), 3D parts list. 34 stars.",
+    "card_name": "Mars Rover 2020"
   },
   {
     "name": "alaris_hand",
@@ -635,7 +642,8 @@
     "stars": 32,
     "status": "unclear",
     "summary": "HeRoSwarm v2 swarm robot from the HeRoLab, University of Georgia (README): STL + code; no BOM file.",
-    "notes": "HeRoSwarm v2 swarm robot from the HeRoLab, University of Georgia (README): STL + code; no BOM file."
+    "notes": "HeRoSwarm v2 swarm robot from the HeRoLab, University of Georgia (README): STL + code; no BOM file.",
+    "card_name": "HeRoSwarm v2"
   },
   {
     "name": "balancio-kit",
@@ -657,7 +665,8 @@
     "stars": 31,
     "status": "unclear",
     "summary": "Small 3D-printable robot hand; STL + STEP only, no BOM or guide in repo.",
-    "notes": "Group A; Small 3D-printable robot hand; STL + STEP only, no BOM or guide in repo."
+    "notes": "Group A; Small 3D-printable robot hand; STL + STEP only, no BOM or guide in repo.",
+    "card_name": "Robot Nano Hand"
   },
   {
     "name": "Foldable-Rover",
@@ -756,7 +765,8 @@
     "stars": 15,
     "status": "unclear",
     "summary": "Printable humanoid 'pib' (pib.rocks) - 114 STLs for head/body/arm/hand; no BOM or guide in this repo. Low stars (15).",
-    "notes": "Group A; Printable humanoid 'pib' (pib.rocks) - 114 STLs for head/body/arm/hand; no BOM or guide in this repo. Low stars (15)."
+    "notes": "Group A; Printable humanoid 'pib' (pib.rocks) - 114 STLs for head/body/arm/hand; no BOM or guide in this repo. Low stars (15).",
+    "card_name": "pib"
   },
   {
     "name": "cambot",
@@ -921,7 +931,8 @@
     "stars": 2,
     "status": "unclear",
     "summary": "Line-tracer education robot: STEP/IGES + printable STL + circuits; V2 hardware in rt-net/TrainingTracer_V2_Hardware.",
-    "notes": "Group C; Line-tracer education robot: STEP/IGES + printable STL + circuits; V2 hardware in rt-net/TrainingTracer_V2_Hardware."
+    "notes": "Group C; Line-tracer education robot: STEP/IGES + printable STL + circuits; V2 hardware in rt-net/TrainingTracer_V2_Hardware.",
+    "card_name": "Training Tracer Ver.3"
   },
   {
     "name": "RAVEN 3-DOF QDD arm",
@@ -965,7 +976,8 @@
     "stars": 0,
     "status": "unclear",
     "summary": "Nucleo + stepper two-wheel inverted pendulum: STL + KiCad PCB. 0 stars.",
-    "notes": "Group C; Nucleo + stepper two-wheel inverted pendulum: STL + KiCad PCB. 0 stars."
+    "notes": "Group C; Nucleo + stepper two-wheel inverted pendulum: STL + KiCad PCB. 0 stars.",
+    "card_name": "Stepping Balancer"
   },
   {
     "name": "Gifu Kosen educational rover",

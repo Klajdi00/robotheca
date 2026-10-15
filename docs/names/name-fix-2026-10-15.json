@@ -1,0 +1,108 @@
+{
+  "decided": "2026-10-15",
+  "rule": "Before the move (step 10), every name that reads like a file or repository name is tidied (the owner, 2026-10-15): underscores, words joined like a repository name. The new name follows the creator's own README title or description; product names the creator uses as they are (ElectronBot, RoverLite32, Fast-Drone-250) stay. The slugs do not change. Batch 1's robots get theirs from docs/batches/batch-01.json (card_name) before they are published.",
+  "changes": [
+    {
+      "slug": "forge-1",
+      "from": "Forge_1",
+      "to": "Forge 1",
+      "why": "underscore; README title Forge_1, a 6-DOF desktop arm"
+    },
+    {
+      "slug": "lzu-ascento",
+      "from": "LZU_ASCENTO",
+      "to": "LZU Ascento",
+      "why": "underscore and capitals; a thesis project after the Ascento robot"
+    },
+    {
+      "slug": "quadruped-robot",
+      "from": "Quadruped_robot",
+      "to": "12-DOF Quadruped Robot",
+      "why": "underscore; the creator's description \"a 12-DOF quadruped robot design\", and another robot is already called Quadruped Robot"
+    },
+    {
+      "slug": "real-drone-400",
+      "from": "REAL_DRONE_400",
+      "to": "REAL Drone 400",
+      "why": "underscores and capitals; from the REAL lab (Northeastern University)"
+    },
+    {
+      "slug": "robochassis-f427",
+      "from": "RoboChassis_F427",
+      "to": "RoboChassis F427",
+      "why": "underscore; README title RoboChassis_F427: Robocon 2024 R1"
+    },
+    {
+      "slug": "ugv-lidar-platform",
+      "from": "UGV_LiDAR_platform",
+      "to": "UGV LiDAR Platform",
+      "why": "underscores"
+    },
+    {
+      "slug": "uni-wr2",
+      "from": "Uni_Wr2",
+      "to": "Uni Wr2",
+      "why": "underscore"
+    },
+    {
+      "slug": "wheel-legged-robot-balance-leg-v2",
+      "from": "Wheel-legged robot (Balance_leg_V2)",
+      "to": "Wheel-legged Robot (Balance Leg V2)",
+      "why": "underscores"
+    },
+    {
+      "slug": "roboticarm-of-ur5-like",
+      "from": "RoboticArm-of-UR5-like",
+      "to": "UR5-like Robotic Arm",
+      "why": "the repository's name, words joined"
+    },
+    {
+      "slug": "balancecar",
+      "from": "BalanceCar",
+      "to": "Balance Car",
+      "why": "words joined like a repository name"
+    },
+    {
+      "slug": "balancecar-2",
+      "from": "BalanceCar",
+      "to": "PID Self-Balancing Car",
+      "why": "words joined; its README title 基于PID算法的自平衡小车 (a self-balancing car with PID control) tells it apart from the other Balance Car"
+    },
+    {
+      "slug": "balancecar2",
+      "from": "BalanceCar2",
+      "to": "Balance Car 2",
+      "why": "words joined like a repository name"
+    },
+    {
+      "slug": "mybalancecar",
+      "from": "MyBalanceCar",
+      "to": "My Balance Car",
+      "why": "words joined like a repository name"
+    },
+    {
+      "slug": "balanceball",
+      "from": "BalanceBall",
+      "to": "Balance Ball",
+      "why": "words joined like a repository name"
+    },
+    {
+      "slug": "headneckcontrol",
+      "from": "HeadNeckControl",
+      "to": "Head-Neck Control",
+      "why": "words joined; a robot head and neck (README)"
+    },
+    {
+      "slug": "little-doggy-run",
+      "from": "Little-Doggy-Run",
+      "to": "Little Doggy Run",
+      "why": "the repository's name, words joined by hyphens"
+    },
+    {
+      "slug": "nanoloong-bipedal",
+      "from": "NanoLoong-Bipedal",
+      "to": "NanoLoong Bipedal",
+      "why": "the repository's name, words joined by a hyphen"
+    }
+  ]
+}

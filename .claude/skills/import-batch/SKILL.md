@@ -40,7 +40,11 @@ For each repository:
   (`https://github.com/<owner>/<repo>` exactly), `platform: "github"`,
   `category`, `license` (as read), `stars` (a signal only), `status`
   (`finished` | `wip` | `unclear`), `summary`, `notes` (why it is in, doubts).
-  Without `platform: "github"` an entry is silently left out.
+  Without `platform: "github"` an entry is silently left out. After the dry
+  run, give `card_name` to every robot whose card name reads like a file or
+  repository name (`pib-stls`, `Forge_1`): it wins over the AI's, and the
+  slug comes from it. Published robots are renamed with
+  `npm run robots:name-fix` (docs/names/).
 
 ## 2. Load, import and publish: `npm run batch:import`
 1. Dry run first: `npm run batch:import -- docs/batches/<id>.json`. It

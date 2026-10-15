@@ -34,6 +34,11 @@ export interface SurveyEntry {
   status?: string;
   summary?: string;
   notes?: string;
+  /**
+   * Batches only: the name the robot is published under, when the AI's
+   * reads like a file or repository name ("pib-stls"). Wins over the card's.
+   */
+  card_name?: string;
 }
 
 const GITHUB_REPO = /^https:\/\/github\.com\/[^/]+\/[^/]+\/?$/;

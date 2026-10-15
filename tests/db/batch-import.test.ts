@@ -42,8 +42,10 @@ const entries: SurveyEntry[] = [
   name: `Batch ${name}`,
   url: repo(name),
   platform: "github",
-  // The fake AI says "arm" for every robot: the batch file's type wins.
+  // The fake AI says "arm" and "Readme Arm" for every robot: the batch
+  // file's type and tidied name win.
   category: name === "nc-rover" ? "rover" : "arm",
+  ...(name === "nc-rover" && { card_name: "NC Rover" }),
   status: "unclear",
 }));
 entries.push({
@@ -234,12 +236,12 @@ describe("a batch import", { timeout: 120_000 }, () => {
         where: { repoUrl: repo("desk-arm") },
       }),
     ).toMatchObject({ status: "PUBLISHED", reviewedById: ROBOTHECA_USER.id });
-    // The batch file's type, not the AI's.
+    // The batch file's type and tidied name, not the AI's.
     expect(
       await db.robot.findFirstOrThrow({
         where: { sourceRepo: repo("nc-rover") },
       }),
-    ).toMatchObject({ category: "rover" });
+    ).toMatchObject({ category: "rover", name: "NC Rover", slug: "nc-rover" });
     expect(robot.category).toBe("arm");
     expect(
       await db.candidate.findUniqueOrThrow({
