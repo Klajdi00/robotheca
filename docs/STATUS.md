@@ -52,8 +52,10 @@ a beta step is done.
   backups to Scaleway, the uptime check, and the move (step 10). The beta
   opens with the robots already published; import batches continue after
   it (the owner, 2026-10-14).
-- Batch 1 (2026-10-15), dry run on the server, code 5336e8d: 89
-  candidates, 74 would be published, 15 sent to review, $0.06 of AI
-  (docs/batches/batch-01-report-dry.md). Publishing waits for the owner.
+- Batch 1 (2026-10-15) PUBLISHED on the server (the owner's go, code
+  9a02c81): 74 robots, 15 waiting for review until after the move; names
+  tidied, 10 photos fixed by eye, 17 older file-like names tidied
+  (docs/batches/batch-01-report.md). Server: 270 published robots. Left:
+  RR1's plain-text README is not read by the guide reader.
 - The Claude Console's spending limit has been set since 2026-10-11; the
   owner checks Brevo's sending limits.

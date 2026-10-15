@@ -72,6 +72,10 @@ corrects something.
 - 2026-10-15: the batch published the AI's robot type although the batch
   file had a better one (hexapods as "humanoid"): the batch file's type
   wins; compare the AI's card with the batch file before publishing.
+- 2026-10-15: the owner, not I, caught TipTap typed "humanoid" (legs only)
+  and names like "pib-stls" in the dry run: before showing a dry run, check
+  every card's type against what the robot is and every name for file-like
+  spelling, and look at every photo by eye (10 of 52 broke the rule).
 - 2026-10-14: Hetzner had dropped `datacenter.server_types` on 2026-10-01:
   read an external API's current reference and changelog before coding
   against it.

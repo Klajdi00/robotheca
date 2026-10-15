@@ -1,0 +1,56 @@
+{
+  "decided": "2026-10-15",
+  "rule": "A real photo of the assembled robot, otherwise a clean render of the whole robot, otherwise none: never a logo, a diagram, a circuit board alone, a screenshot or a single part (the owner, 2026-10-14). Batch 1's 52 photos were looked at by eye after publishing; these 10 broke the rule. Kayra keeps its picture: the creator's own render of the robot as assembled today.",
+  "changes": [
+    {
+      "slug": "betabots-robot-arm",
+      "photo": null,
+      "why": "a circuit board layout; no picture of the arm in the repository"
+    },
+    {
+      "slug": "dingo",
+      "photo": null,
+      "why": "a Raspberry Pi board; the robot's own photos (assets/, Git LFS) are 12.8 MB, over the 5 MB limit"
+    },
+    {
+      "slug": "heroswarm-v2",
+      "photo": "images/heroswarmv2-white.png",
+      "why": "was a labelled exploded diagram; a photo of the assembled robot"
+    },
+    {
+      "slug": "mars-rover-2020",
+      "photo": "Photos/085_MarsRover_Fredj21.jpg",
+      "why": "was a single wheel part; a photo of the whole rover"
+    },
+    {
+      "slug": "par6-collaborative-robot-arm",
+      "photo": "PAR6 Description/PAR6_MSG_image.png",
+      "why": "was a cut-off wireframe drawing; a render of the whole arm"
+    },
+    {
+      "slug": "penny-3",
+      "photo": "doc/penny-body-model.jpg",
+      "why": "was a photo of a child playing, the robot tiny in a corner; a render of the whole robot"
+    },
+    {
+      "slug": "quadruped-bai-servo-v1",
+      "photo": "pic/quad_servo.jpg",
+      "why": "was a labelled diagram of a leg; a photo of the assembled robot"
+    },
+    {
+      "slug": "sawppy-the-rover",
+      "photo": "modifications/kevin_nickels/rover_ortho.jpg",
+      "why": "was two loose printed parts; a photo of an assembled Sawppy from the repository's builds (modifications/)"
+    },
+    {
+      "slug": "upkie",
+      "photo": null,
+      "why": "parts on a workbench; no picture of the assembled robot in the repository"
+    },
+    {
+      "slug": "yertle",
+      "photo": null,
+      "why": "a text title card; no picture of the robot itself in the repository"
+    }
+  ]
+}
