@@ -65,6 +65,10 @@ corrects something.
 - 2026-10-14: diagrams, logos and schematics had been stored as robot
   photos (37 robots changed, 16 lost their picture): choose photos by
   content, and look at a sample by eye after any photo change.
+- 2026-10-15: the AI left the level blank on 27 of 89 batch robots because
+  the prompt said "null when the README does not state it", and READMEs
+  rarely state a level: judgements (level, category) are always chosen;
+  the "only if stated" rule is for numbers and facts.
 - 2026-10-14: Hetzner had dropped `datacenter.server_types` on 2026-10-01:
   read an external API's current reference and changelog before coding
   against it.

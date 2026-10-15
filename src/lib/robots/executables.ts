@@ -19,7 +19,7 @@ export const MAX_LISTED = 20;
 export interface ExecutableFiles {
   count: number;
   byKind: Partial<Record<ExecutableKind, number>>;
-  /** The first MAX_LISTED, in path order. */
+  /** The first MAX_LISTED, programs first, then scripts, firmware and marked files, each in path order. */
   paths: string[];
 }
 
@@ -56,7 +56,12 @@ export function findExecutables(tree: RepoTree): ExecutableFiles | null {
     if (kind) found.push([path, kind]);
   }
   if (found.length === 0) return null;
-  found.sort(([a], [b]) => a.localeCompare(b));
+  // Programs first: past the first MAX_LISTED, the riskiest files stay named.
+  const order: ExecutableKind[] = ["program", "script", "firmware", "marked"];
+  found.sort(
+    ([a, ka], [b, kb]) =>
+      order.indexOf(ka) - order.indexOf(kb) || a.localeCompare(b),
+  );
   const byKind: ExecutableFiles["byKind"] = {};
   for (const [, kind] of found) byKind[kind] = (byKind[kind] ?? 0) + 1;
   return {

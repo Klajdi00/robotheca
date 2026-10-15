@@ -204,7 +204,7 @@ describe("the owner imports a repository with a robot.yaml", () => {
     expect(robot.executables).toEqual({
       count: 2,
       byKind: { marked: 1, script: 1 },
-      paths: ["scripts/run", "tools/flash.sh"],
+      paths: ["tools/flash.sh", "scripts/run"],
     });
     // The buildability score, measured at publish (Phase 9).
     expect(robot.readmeFacts).toMatchObject({

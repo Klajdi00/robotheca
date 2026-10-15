@@ -35,13 +35,14 @@ describe("executable files", () => {
     expect(found).toEqual({
       count: 6,
       byKind: { program: 2, script: 2, firmware: 2 },
+      // Programs first, then scripts and firmware, each in path order.
       paths: [
-        "experiments/get_last.sh",
-        "firmware/board.hex",
-        "firmware/board.uf2",
-        "scripts/flash.ps1",
         "software/koriobot_server/koriobot_server_installer.exe",
         "tools/setup.MSI",
+        "experiments/get_last.sh",
+        "scripts/flash.ps1",
+        "firmware/board.hex",
+        "firmware/board.uf2",
       ],
     });
   });
@@ -82,5 +83,19 @@ describe("executable files", () => {
     const found = findExecutables(tree(files))!;
     expect(found.count).toBe(25);
     expect(found.paths).toHaveLength(MAX_LISTED);
+  });
+
+  it("keeps a program named when more than 20 files are found", () => {
+    // pogobot (batch 1): its one .apk came after 20 firmware files.
+    const files = [
+      ...Array.from(
+        { length: 25 },
+        (_, i) => `firmware/robot${String(i).padStart(2, "0")}.bin`,
+      ),
+      "tools/zz/app.apk",
+    ];
+    const found = findExecutables(tree(files))!;
+    expect(found.byKind).toEqual({ firmware: 25, program: 1 });
+    expect(found.paths[0]).toBe("tools/zz/app.apk");
   });
 });
