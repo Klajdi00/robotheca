@@ -70,3 +70,10 @@ a beta step is done.
   production, External, no logo so no verification). Left: the nightly
   encrypted backup to Scaleway with a restore test, unpublishing GitHub
   Pages after a week, and the rest of step 10's "done when".
+- 2026-10-16 (night of 15–16 Oct UTC), with the owner's go: code f31dfb9
+  deployed (backup pre-deploy-20261015-2005 first, read back; the full
+  local test run passed): the black theme the owner chose from a preview
+  (docs/DESIGN.md), and every request to GitHub now identifies itself as
+  RobothecaBot, as /bot and the letters say. The robotheca-site repository
+  was made private by the owner; the legal-page minimum is a proposal
+  (docs/LEGAL_MINIMUM.md).
