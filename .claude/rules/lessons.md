@@ -62,6 +62,13 @@ corrects something.
   agent "RobothecaBot/1.0", but the GitHub reader sent "robotheca-import":
   a public claim about what the code does reads its value from the code
   (src/lib/bot.ts) and gets a test.
+- 2026-10-16: a push went out while `check:all` had failed (one browser
+  test): the background run reported the exit code of the `echo` after it,
+  and the log was read in the same command as the push. Read the log's
+  `EXIT` line on its own first; push only after it says 0.
+- 2026-10-16: with about 4 GB free, browser tests at three workers failed
+  at random (a slow navigation, a dropped connection to the dev server);
+  at two workers all passed, and faster: `check:all` runs them with two.
 
 ## Data and licenses
 - GitHub's license badge was wrong for about a dozen projects: always read
