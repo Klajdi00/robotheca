@@ -58,6 +58,10 @@ corrects something.
   `npm run check:all` on this computer is the CI result; GitHub runs only
   light checks on push and the full suite weekly. Count minutes before
   adding any workflow.
+- 2026-10-15: /bot and the letters to Gitee and OSHWHub promised the user
+  agent "RobothecaBot/1.0", but the GitHub reader sent "robotheca-import":
+  a public claim about what the code does reads its value from the code
+  (src/lib/bot.ts) and gets a test.
 
 ## Data and licenses
 - GitHub's license badge was wrong for about a dozen projects: always read
