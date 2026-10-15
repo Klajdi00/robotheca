@@ -106,6 +106,13 @@ once online) before the review.
   must a natural person still be named as director of publication; can the
   registered address be a domiciliation address; and what changes for
   liability, the GDPR controller and the providers' terms above?
+- **"A private individual" on /legal ends with the first revenue.** (the
+  owner, 2026-10-16) Since 2026-10-16 /legal says robotheca.org is
+  published "by a private individual on a non-professional basis", without
+  a name (LCEN art. 1-1, II). That wording must change before any revenue:
+  affiliate links, the JLC partnership (docs/outreach/), paid plans. What
+  exactly must /legal then show (art. 1-1, I, and the e-commerce duties of
+  LCEN art. 19), and from which moment?
 
 ## Out of scope
 

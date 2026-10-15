@@ -1,7 +1,13 @@
 # The owner's details on the legal pages: today and the minimum (a proposal)
 
-**Status: a proposal, 2026-10-16. Nothing on /legal, /privacy or /terms is
-changed until the owner chooses.** Research by a helper on 2026-10-15 from
+**Status: decided by the owner on 2026-10-16.** Applied: item 1 (/legal
+without a name; the owner checked that the Hetzner account holds their full
+name, home address and phone) and item 3 (/terms). Item 2: /privacy keeps
+the providers' names (the owner's choice; the controller's name stays, as
+the GDPR requires). Before any revenue, /legal's "private individual"
+wording changes (docs/LAWYER_REVIEW.md).
+
+Originally: a proposal, 2026-10-16. Research by a helper on 2026-10-15 from
 primary sources (French law as adopted, EUR-Lex texts, CNIL, EDPB/WP29);
 Légifrance refused automated reading, so the consolidated LCEN text was not
 read there (the adopted text and service-public.gouv.fr were). Not legal

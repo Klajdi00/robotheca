@@ -7,10 +7,19 @@ repositories run; listed under "Sources"). Every price, date and figure
 below comes from those notes or from Robotheca's own files. Where a number
 is my own estimate, it says so. "Not verified" means exactly that.
 
-**Decided by the owner on 2026-10-16:** decision 1 (the order, yes);
-decision 2 (the Scaleway AI test, yes, once the nightly backup works);
-decision 12 ("AI models" as a kind, yes); decision 16 (the 50 entries
-with their license labels, yes). The others wait.
+**Decided by the owner on 2026-10-16, every decision below:**
+- 1 the order: yes. 2 the Scaleway AI test: yes, once the nightly backup
+  works. 12 "AI models" as a kind: yes. 16 the 50 entries with their
+  license labels: yes. 13 the "Custom weights terms" label and the pi0 /
+  pi0.5 correction: yes.
+- 4 limits: **20 questions per person per day** and a **€20 monthly AI
+  budget** to start.
+- 6 chat records kept 30 days, photos never kept: yes in principle; the
+  exact privacy wording is shown to the owner before it goes live.
+- 7 the move to pgvector: yes, only after the first restore test of the
+  Scaleway backup. 8 robot.yaml v0.2 (`part_links`): yes, but the spec
+  change is shown to the owner before it is merged.
+- 3, 5, 9, 10, 11, 14, 15, 17: yes, as recommended.
 
 ## Summary (one screen)
 
