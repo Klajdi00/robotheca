@@ -254,34 +254,48 @@ and asks to trust it. Checks:
 
 **Web Cloud → Domain names → robotheca.org → DNS zone**:
 
+robotheca-1's addresses: IPv4 `5.75.255.4`, IPv6 `2a01:4f8:c012:2a65::1`.
+
 | Record | On GitHub Pages | Change to |
 |---|---|---|
-| `robotheca.org` A | GitHub's four addresses | the server's IPv4 only |
-| `robotheca.org` AAAA | GitHub's four addresses | the server's IPv6 only (Hetzner shows a /64; the server is its `::1`) |
-| `www.robotheca.org` | CNAME `klajdi00.github.io.` | delete the CNAME; A: the server's IPv4, AAAA: the same IPv6 |
+| `robotheca.org` A | GitHub's four `185.199.10x.153` | one A: `5.75.255.4` |
+| `robotheca.org` AAAA | GitHub's four `2606:50c0:800x::153` | one AAAA: `2a01:4f8:c012:2a65::1` |
+| `www.robotheca.org` | CNAME `klajdi00.github.io.` | delete the CNAME first; then A `5.75.255.4` and AAAA `2a01:4f8:c012:2a65::1` |
 | `robotheca.org` CAA | `0 issue "letsencrypt.org"` | unchanged: only Let's Encrypt may issue certificates |
 
-Leave every mail record as it is: MX (mx0–mx3.mail.ovh.net), the TXT records
-(SPF, DKIM, `brevo-code`, `_dmarc`) and the `brevo1`/`brevo2._domainkey`
-CNAMEs (docs/EMAIL_DNS.md). The old records have a TTL of one hour, so the
-change can take up to an hour to reach everyone.
+Leave every other record as it is: MX (mx0–mx3.mail.ovh.net), the TXT
+records (SPF, `brevo-code`, `google-site-verification`, OVH's `1|www…`),
+`_dmarc`, the `brevo1`/`brevo2._domainkey` CNAMEs (docs/EMAIL_DNS.md) and
+`_github-pages-challenge-klajdi00`. The old records have a TTL of one hour,
+so the change can take up to an hour to reach everyone.
 
-#### 7. Put the pages online
+#### 7. The move (public beta step 10, 2026-10-15)
 
-From the repository folder on your computer, once DNS points to the server:
+The app serves every page (the static pages of site/ became app pages;
+/bot says what the bot does today). Order, so that Let's Encrypt is never
+asked while the old addresses are still cached (failed checks count
+against its limits):
+1. With the owner's go: deploy the app, `deploy/compose.yaml` and the
+   new `deploy/Caddyfile` (`update.sh`); Caddy stays off.
+2. The owner changes the DNS at OVHcloud (6. above).
+3. Check that OVHcloud's servers (`dns111.ovh.net`) and public resolvers
+   (`dns.google`) give only the new addresses; wait one hour after the
+   change (the old TTL).
+4. `docker compose up -d caddy`, once: Caddy gets the certificates for
+   robotheca.org and www. If it fails, read `docker compose logs caddy`
+   and fix the cause; no repeated restarts.
 
-```powershell
-scp -r site deploy/compose.yaml deploy/Caddyfile robotheca:/srv/robotheca/
-ssh robotheca "cd /srv/robotheca && docker compose up -d"
-```
+Checks: `https://robotheca.org/` and `/bot` load; `http://` and `www.`
+redirect to `https://robotheca.org`; the certificate is from Let's
+Encrypt; the headers are there (`curl -sI https://robotheca.org/`); the
+access log is written (`/data/logs/access.log` in the caddy-data volume,
+kept 7 days); mail to contact@robotheca.org still arrives; GitHub, Google
+and email sign-in work.
 
-Checks: `https://robotheca.org/` and `https://robotheca.org/bot/` load;
-`http://` and `www.` redirect to `https://robotheca.org`; the certificate
-is from Let's Encrypt; the security headers are there
-(`curl -sI https://robotheca.org/`).
-
-To update the pages later: the same `scp` line (Caddy picks the files up;
-no restart).
+GitHub Pages: robotheca-site stays published with its custom domain
+until the move has run for a week; the owner then unpublishes it
+(Settings → Pages). The `_github-pages-challenge` record stays, so no
+other GitHub account can claim the domain.
 
 #### The first data: the release copy
 

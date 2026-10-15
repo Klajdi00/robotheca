@@ -52,6 +52,7 @@ for (const start of [
   "/import",
   "/login",
   "/privacy",
+  "/bot",
   "/this-page-does-not-exist",
 ]) {
   test(`no link on ${start} leads to a 404`, async ({ page, request }) => {
@@ -83,6 +84,7 @@ for (const path of [
   "/import",
   "/login",
   "/privacy",
+  "/bot",
 ]) {
   test(`no horizontal scroll on ${path}`, async ({ page }) => {
     await page.goto(path);

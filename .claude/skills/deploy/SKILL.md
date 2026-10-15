@@ -37,15 +37,17 @@ check on the server ("No local test data"), `docker compose up -d`. Then the
 checks below through `ssh -L 3000:127.0.0.1:3000 robotheca` until the move.
 
 ## app: an update
-1. On the server, a backup first:
-   `docker compose exec -T db pg_dump -U robotheca -Fc robotheca > backups/pre-<date>.dump`
-   (`mkdir -p backups` once).
-2. From the computer: `git archive --format=tar --prefix=app/ -o robotheca-app.tar HEAD`,
-   then `scp robotheca-app.tar deploy/compose.yaml deploy/Caddyfile robotheca:/srv/robotheca/`.
-3. On the server: keep the previous code (`mv app app.prev-<date>`), `tar -xf
-   robotheca-app.tar`, `docker compose build migrate && docker compose up -d`.
-4. `docker compose logs migrate` (migrations applied, no error),
-   `docker compose ps` (web and worker up).
+Ask the owner before EACH production deployment, even right after another
+one (the owner, 2026-10-15): say what changes and that a backup comes
+first; deploy only on their "yes" for this one.
+1. From the computer, in PowerShell (Git Bash's ssh cannot reach the key):
+   `git archive --format=tar --prefix=app/ -o <scratch>/robotheca-app.tar <commit>`,
+   then `scp -i ~/.ssh/robotheca_hetzner <scratch>/robotheca-app.tar deploy/update.sh robotheca@5.75.255.4:/srv/robotheca/`
+   (add `deploy/compose.yaml` and `deploy/Caddyfile` when they changed).
+2. `ssh -i ~/.ssh/robotheca_hetzner robotheca@5.75.255.4 "sh /srv/robotheca/update.sh <commit>"`:
+   a backup that must read back, the previous code kept, the image rebuilt,
+   migrations, web and worker restarted, pages and worker checked, a line in
+   `deploys.log`. It ends with `DEPLOY-DONE`.
 If a migration fails: stop, report, and ask before restoring the backup.
 
 ## pages: the static pages (until the move)

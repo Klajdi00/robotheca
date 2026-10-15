@@ -1,8 +1,8 @@
 # The Robotheca server (Hetzner Cloud, Germany), in /srv/robotheca.
-# Caddy serves site/ over HTTPS until the move (public beta step 10), then
-# proxies robotheca.org to the website. The app (website and worker, one
-# image built from ./app, a copy of the repository) and PostgreSQL run here
-# from step 9. Secrets live in /srv/robotheca/.env only (env.example).
+# Caddy proxies robotheca.org to the website over HTTPS (from the move,
+# public beta step 10). The app (website and worker, one image built from
+# ./app, a copy of the repository) and PostgreSQL run here from step 9.
+# Secrets live in /srv/robotheca/.env only (env.example).
 name: robotheca
 
 services:
@@ -15,9 +15,11 @@ services:
       - "443:443/udp"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./site:/srv/site:ro
+      # Certificates and the access logs (7 days, the Caddyfile).
       - caddy-data:/data
       - caddy-config:/config
+    depends_on:
+      - web
 
   # PostgreSQL: no port published, only the app and the worker reach it.
   db:
@@ -51,8 +53,8 @@ services:
         condition: service_healthy
     restart: "no"
 
-  # The website. Until the move it answers on the server only (an SSH
-  # tunnel shows it: deploy/README.md); then Caddy proxies to web:3000.
+  # The website: Caddy proxies to web:3000. Port 3000 also answers on the
+  # server itself, for the deploy checks and an SSH tunnel (deploy/README.md).
   web:
     image: robotheca-app
     pull_policy: never
