@@ -86,3 +86,8 @@ a beta step is done.
   code 41d42bf): 33 robots, 7 in review (4 held by the batch file's new
   `review` reason, 3 works in progress); 10 photos fixed by eye
   (docs/batches/batch-02-report.md). The site has 303 published robots.
+- 2026-10-16, with the owner's go: code b279b86 deployed (backup
+  pre-deploy-20261015-2215 first, read back; full local checks green):
+  /legal and /terms no longer show the owner's name (checked live);
+  /privacy keeps the name and the providers' names. All 17 decisions of
+  docs/AI_ASSISTANT.md taken.
