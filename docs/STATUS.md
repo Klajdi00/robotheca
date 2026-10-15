@@ -63,8 +63,9 @@ a beta step is done.
   changed by the owner at 13:59 Paris time, Caddy started at 15:00 and got
   Let's Encrypt certificates for robotheca.org and www at the first try.
   https://robotheca.org serves the app (270 robots); http and www redirect;
-  access logs kept 7 days at most. Left: the owner's sign-in tests
-  (GitHub, Google, email link), UptimeRobot (the owner's free account, two
-  monitors), the nightly encrypted backup to Scaleway with a restore test,
+  access logs kept 7 days at most. UptimeRobot (the owner's free account)
+  checks the home page and Explore every 5 minutes since 18:54 UTC
+  (deploy/README.md). Left: the owner's sign-in tests (GitHub, Google,
+  email link), the nightly encrypted backup to Scaleway with a restore test,
   publishing the Google sign-in app, unpublishing GitHub Pages after a
   week, and the rest of step 10's "done when".

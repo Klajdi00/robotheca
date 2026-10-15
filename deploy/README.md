@@ -297,6 +297,17 @@ until the move has run for a week; the owner then unpublishes it
 (Settings → Pages). The `_github-pages-challenge` record stays, so no
 other GitHub account can claim the domain.
 
+#### Uptime check (2026-10-15)
+
+UptimeRobot's free plan, on the owner's account: two HTTP(s) monitors,
+"Robotheca home" (`https://robotheca.org/`) and "Robotheca explore"
+(`https://robotheca.org/explore`), every 5 minutes, alerts by email to the
+owner's personal address (outside robotheca.org, so alerts still arrive
+when the domain itself is broken). No status page, no integrations. Its
+checks are `HEAD` requests with "UptimeRobot" in the user agent and show
+in the access log; the first ones answered 200 at 18:54 UTC. Left: see
+one alert once (stop `web` for 10 minutes on a day that suits the owner).
+
 #### The first data: the release copy
 
 The production database starts from a clean copy of the development one,
