@@ -103,8 +103,9 @@ read as names; `card_name` (set on every entry) wins at publishing.
 **Photos, all looked at by eye** (contact sheets in the session's
 scratchpad, `batch-02-dry/sheets`). 31 of the 40 imports chose a photo,
 9 found none. Of the 31:
-- right (an assembled robot or a clean render of the whole robot): 18
-  of the robots that would be published, plus the 3 in review;
+- right (an assembled robot or a clean render of the whole robot): 17
+  of the 28 that would be published (of the 3 in review, KOROBO and Zuko
+  show parts, to fix when they are decided);
 - wrong, for 11 that would be published, fixed after publishing with a
   photo-fix file like batch 1's:
 
@@ -122,7 +123,7 @@ scratchpad, `batch-02-dry/sheets`). 31 of the 40 imports chose a photo,
 | smabo Smartphone Robot | …/cover_back_depth_5_template.jpg | a plot | none |
 | Langostino Drone | assets/inav-configurator-map.png | a screenshot | none (two screenshots) |
 
-With the fixes, 20 of the 37 show a photo and 17 the placeholder.
+With the fixes, 19 of the 37 show a photo and 18 the placeholder.
 
 **Recommended before publishing: send 4 to review instead.**
 - HRVL-Gbot: SolidWorks files only (no STL or STEP, no parts list, no
