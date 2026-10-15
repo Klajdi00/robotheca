@@ -69,6 +69,9 @@ corrects something.
 - 2026-10-16: with about 4 GB free, browser tests at three workers failed
   at random (a slow navigation, a dropped connection to the dev server);
   at two workers all passed, and faster: `check:all` runs them with two.
+- 2026-10-16: a `! cmd /c …` command given to the owner only opened cmd:
+  the owner's `!` commands run in Git Bash, which turns `/c` into a path.
+  Write `cmd //c`, and forward slashes in paths.
 
 ## Data and licenses
 - GitHub's license badge was wrong for about a dozen projects: always read
