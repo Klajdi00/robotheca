@@ -92,8 +92,7 @@ export default async function SoftwareEntryPage({ params }: Props) {
     : { robots: [], rates: null };
   const bySlug = new Map(robots.map((r) => [r.slug, r]));
   const rateDate = rates?.date ?? null;
-  const usesShown = shownCount(data.uses, bySlug);
-  const canRunShown = shownCount(data.canRun, bySlug);
+  const robotsShown = shownCount([...data.uses, ...data.canRun], bySlug);
 
   const tabPath = KIND_PATHS[entry.kind];
   const categoryHref = softwareHref(entry.kind, {
@@ -534,12 +533,18 @@ export default async function SoftwareEntryPage({ params }: Props) {
           </section>
         </div>
 
-        <section aria-labelledby="uses-title" className="flex flex-col gap-3">
-          <h2 id="uses-title" className="text-[22px] font-extrabold">
-            Robots on Robotheca that use it
+        {/* One list (the owner, 2026-10-16): the robots that use it, then
+            those Robotheca linked with a reason; each says how. */}
+        <section aria-labelledby="robots-title" className="flex flex-col gap-3">
+          <h2 id="robots-title" className="text-[22px] font-extrabold">
+            Robots that can run it
           </h2>
-          {usesShown > 0 ? (
-            <RobotLinks links={data.uses} robots={bySlug} rateDate={rateDate} />
+          {robotsShown > 0 ? (
+            <RobotLinks
+              links={[...data.uses, ...data.canRun]}
+              robots={bySlug}
+              rateDate={rateDate}
+            />
           ) : (
             <p className="rounded-card border border-dashed border-muted/40 p-6 text-[15px] text-muted">
               No robot on Robotheca is linked to it yet. Links come from a
@@ -548,25 +553,6 @@ export default async function SoftwareEntryPage({ params }: Props) {
             </p>
           )}
         </section>
-
-        {canRunShown > 0 && (
-          <section
-            aria-labelledby="can-run-title"
-            className="flex flex-col gap-3"
-          >
-            <h2 id="can-run-title" className="text-[22px] font-extrabold">
-              Robots that can run it
-            </h2>
-            <p className="text-[14px] text-muted">
-              Linked by Robotheca, each with its reason.
-            </p>
-            <RobotLinks
-              links={data.canRun}
-              robots={bySlug}
-              rateDate={rateDate}
-            />
-          </section>
-        )}
 
         <p className="text-[13px] text-muted">
           Robotheca lists {KIND_IN_SENTENCE[entry.kind]} as a reference: nothing

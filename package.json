@@ -48,6 +48,7 @@
     "robots:ai": "tsx scripts/ai-report.ts",
     "robots:photos": "tsx scripts/photo-report.ts",
     "robots:photo-fix": "tsx scripts/photo-fix.ts",
+    "robots:links": "tsx scripts/robot-links.ts",
     "robots:name-fix": "tsx scripts/name-fix.ts",
     "known:export": "tsx scripts/known-repos.ts",
     "robots:score": "tsx scripts/score.ts",

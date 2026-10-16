@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { permanentRedirect, redirect } from "next/navigation";
 import { Catalogue } from "@/components/catalogue/catalogue";
+import { ExploreTabs } from "@/components/catalogue/explore-tabs";
+import { getExploreCounts } from "@/lib/data/explore-counts";
 import { getRobotSummaries } from "@/lib/data/robots";
 import {
   catalogueHref,
@@ -43,10 +45,14 @@ export default async function ExplorePage({
   // The form's address, tidied: no empty fields, the usual order.
   const href = catalogueHref(query);
   if (href !== requestHref("/explore", params)) redirect(href);
-  const { robots, rates } = await getRobotSummaries();
+  const [{ robots, rates }, counts] = await Promise.all([
+    getRobotSummaries(),
+    getExploreCounts(),
+  ]);
 
   return (
     <Catalogue
+      tabs={<ExploreTabs current="ROBOTS" counts={counts} />}
       robots={robots}
       rates={rates}
       query={query}

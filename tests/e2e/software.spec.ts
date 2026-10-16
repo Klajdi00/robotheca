@@ -164,11 +164,17 @@ test("the Software tab lists published software only", async ({ page }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "Software" }),
   ).toBeVisible();
-  const tabs = page.getByRole("navigation", { name: "Catalogue" });
+  // Explore's three tabs (2026-10-16); the menu's Explore stays current.
+  const tabs = page.getByRole("navigation", { name: "Explore" });
   await expect(tabs.getByRole("link", { name: /^Software/ })).toHaveAttribute(
     "aria-current",
     "page",
   );
+  await expect(
+    page
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("link", { name: "Explore" }),
+  ).toHaveAttribute("aria-current", "page");
   await expect(card(page, tool.name)).toBeVisible();
   // Drafts and the other tab's entries are not listed.
   await expect(card(page, draft.name)).toHaveCount(0);
@@ -179,6 +185,38 @@ test("the Software tab lists published software only", async ({ page }) => {
   await expect(page).toHaveURL(/\/ai-models$/, FIRST_VISIT);
   await expect(card(page, model.name)).toBeVisible();
   await expect(card(page, tool.name)).toHaveCount(0);
+  await expectNoAxeErrors(page);
+
+  await tabs.getByRole("link", { name: /^Robots/ }).click();
+  await expect(page).toHaveURL(/\/explore$/, FIRST_VISIT);
+  await expect(
+    page
+      .getByRole("navigation", { name: "Explore" })
+      .getByRole("link", { name: /^Robots/ }),
+  ).toHaveAttribute("aria-current", "page");
+});
+
+test("one search finds robots, software and AI models", async ({ page }) => {
+  const { tool, model } = mine();
+  await page.goto("/");
+  await page
+    .getByRole("searchbox", { name: "Search robots, software and AI models" })
+    .fill("e2e");
+  await page.getByRole("button", { name: "Search" }).click();
+  await expect(page).toHaveURL(/\/search\?q=e2e$/, FIRST_VISIT);
+  await expect(
+    page.getByRole("region", { name: /^Software/ }).getByRole("link", {
+      name: tool.name,
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: /^AI models/ }).getByRole("link", {
+      name: model.name,
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(page.getByRole("region", { name: /^Robots/ })).toBeVisible();
   await expectNoAxeErrors(page);
 });
 
@@ -228,9 +266,7 @@ test("an entry's page shows its licenses, its robots and nothing to buy", async 
     page.getByText("Plans paths for small mobile robots."),
   ).toBeVisible();
 
-  const uses = page.getByRole("region", {
-    name: "Robots on Robotheca that use it",
-  });
+  const uses = page.getByRole("region", { name: "Robots that can run it" });
   await expect(
     uses.getByRole("link", { name: /SO-101/ }).first(),
   ).toHaveAttribute("href", "/robots/so-101");
@@ -239,6 +275,21 @@ test("an entry's page shows its licenses, its robots and nothing to buy", async 
   await expect(page.getByRole("link", { name: selling })).toHaveCount(0);
   await expect(page.getByRole("button", { name: selling })).toHaveCount(0);
   await expectNoAxeErrors(page);
+});
+
+test("a robot's page shows the software that runs on it", async ({ page }) => {
+  const { tool, model } = mine();
+  await page.goto("/robots/so-101");
+  const software = page.getByRole("region", { name: "Software" });
+  await expect(
+    software.getByRole("heading", { name: "Software that runs on this robot" }),
+  ).toBeVisible();
+  await expect(
+    software.getByRole("link", { name: tool.name, exact: true }),
+  ).toHaveAttribute("href", `/software/${tool.slug}`);
+  await expect(
+    software.getByText(`${model.name} runs on the SO-101 arm.`),
+  ).toBeVisible();
 });
 
 test("an AI model's page shows the weights license and the robots that can run it", async ({

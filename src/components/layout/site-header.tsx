@@ -31,7 +31,12 @@ export async function SiteHeader() {
             className="order-3 flex w-full flex-wrap gap-x-7 gap-y-1 lg:order-2 lg:w-auto lg:flex-1"
           >
             {mainNav.map((item) => (
-              <NavLink key={item.href} href={item.href} label={item.label} />
+              <NavLink
+                key={item.href}
+                href={item.href}
+                label={item.label}
+                also={item.also}
+              />
             ))}
           </nav>
         )}
@@ -40,8 +45,8 @@ export async function SiteHeader() {
           <div className="order-2 ml-auto flex items-center gap-2 lg:order-3">
             {searchLive && (
               <Link
-                href="/explore"
-                aria-label="Search robots"
+                href="/search"
+                aria-label="Search robots, software and AI models"
                 className="inline-flex size-11 items-center justify-center rounded-button text-text hover:bg-panel"
               >
                 <svg

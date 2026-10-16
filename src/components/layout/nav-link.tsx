@@ -4,9 +4,20 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cx } from "@/lib/cx";
 
-export function NavLink({ href, label }: { href: string; label: string }) {
+export function NavLink({
+  href,
+  label,
+  also = [],
+}: {
+  href: string;
+  label: string;
+  /** Other addresses where this item is the current one (Explore's tabs). */
+  also?: string[];
+}) {
   const pathname = usePathname();
-  const active = pathname === href || pathname.startsWith(`${href}/`);
+  const active = [href, ...also].some(
+    (h) => pathname === h || pathname.startsWith(`${h}/`),
+  );
 
   return (
     <Link

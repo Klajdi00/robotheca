@@ -14,6 +14,7 @@ import { displayedCost, type DisplayedCost } from "@/lib/robots/cost";
 import type { RobotSummary } from "@/lib/robots/explore";
 import { photoOf, photoWithheld } from "@/lib/robots/photos";
 import { recentSnapshots, starGains } from "@/lib/robots/repo-stats";
+import { publicSoftware, toRobotLink } from "@/lib/software/public";
 import type { StoredAbout } from "@/lib/describe/job";
 import type { TranslatedSection } from "@/lib/describe/translate";
 import { guideFiles } from "@/lib/robots/guide";
@@ -232,6 +233,19 @@ export const getRobotPage = cache(async (slug: string) => {
         // Everything but the preview itself (served by preview.glb).
         model: { omit: { previewGlb: true } },
         suggestedBy: { select: { login: true, name: true } },
+        // "Software that runs on this robot" (2026-10-16): published
+        // entries only, with how each link was found.
+        softwareLinks: {
+          where: { software: publicSoftware() },
+          select: {
+            source: true,
+            relation: true,
+            reason: true,
+            evidence: true,
+            software: { select: { slug: true, name: true, kind: true } },
+          },
+          orderBy: { createdAt: "asc" },
+        },
         translations: {
           select: {
             path: true,
@@ -247,7 +261,7 @@ export const getRobotPage = cache(async (slug: string) => {
   ]);
   if (!found) return null;
   // The file list is read here, not shown: the project files browser has it.
-  const { repoTree, translations, ...robot } = found;
+  const { repoTree, translations, softwareLinks, ...robot } = found;
   const tree = (repoTree as TreeEntry[] | null) ?? [];
   const shown = guideShown(robot);
   const guide = guideFiles(tree);
@@ -326,6 +340,15 @@ export const getRobotPage = cache(async (slug: string) => {
     }),
     electronics: electronicsFiles(tree),
     cables: robot.bomItems.filter((i) => isCablePart(i.name)),
+    /** The catalogue entries it runs, each with how the link was found. */
+    softwareLinks: softwareLinks.map((link) => ({
+      // How it was found, with the file at the robot's commit…
+      ...toRobotLink({ ...link, robot }),
+      // …on the entry's own name and address.
+      slug: link.software.slug,
+      name: link.software.name,
+      kind: link.software.kind,
+    })),
   };
 });
 

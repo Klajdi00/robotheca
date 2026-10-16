@@ -94,12 +94,20 @@ test.describe("home", () => {
     ).toHaveText(/Robot arms\s*4/);
   });
 
-  test("search goes to Explore", async ({ page }) => {
+  test("search covers robots, software and AI models (2026-10-16)", async ({
+    page,
+  }) => {
     await page.goto("/");
-    await page.getByRole("searchbox", { name: "Search robots" }).fill("kiwi");
+    await page
+      .getByRole("searchbox", { name: "Search robots, software and AI models" })
+      .fill("kiwi");
     await page.getByRole("button", { name: "Search" }).click();
-    await expect(page).toHaveURL(/\/explore\?q=kiwi/);
-    await expect(page.getByRole("link", { name: "LeKiwi" })).toBeVisible();
+    await expect(page).toHaveURL(/\/search\?q=kiwi/);
+    await expect(
+      page
+        .getByRole("region", { name: /^Robots/ })
+        .getByRole("link", { name: "LeKiwi" }),
+    ).toBeVisible();
   });
 });
 

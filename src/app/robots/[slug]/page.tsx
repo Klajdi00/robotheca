@@ -52,6 +52,7 @@ import type { RelatedRepo } from "@/lib/robots/admin-edit";
 import { formatSpecs } from "@/lib/robots/specs";
 import { categoryScope } from "@/lib/robots/collections";
 import { OrderBoard } from "@/components/robots/order-board";
+import { entryHref } from "@/lib/software/public";
 
 export async function generateMetadata({
   params,
@@ -1006,6 +1007,48 @@ export default async function RobotPage({
                   <dt className="text-muted">License</dt>
                   <dd className="font-mono">{robot.softwareLicense}</dd>
                 </dl>
+                <h3 className="mt-4 text-[15px] font-bold">
+                  Software that runs on this robot
+                </h3>
+                {data.softwareLinks.length > 0 ? (
+                  <ul className="mt-1 flex flex-col gap-1.5">
+                    {data.softwareLinks.map((s) => (
+                      <li key={s.slug} className="text-[14px] leading-snug">
+                        <Link
+                          href={entryHref(s.slug)}
+                          className={`inline-flex min-h-11 items-center gap-2 font-semibold ${linkStyle}`}
+                        >
+                          {s.name}
+                          {s.kind === "AI_MODEL" && (
+                            <span className="rounded-chip border border-border-strong px-1.5 py-0.5 text-[11px] font-semibold text-text-2">
+                              AI model
+                            </span>
+                          )}
+                        </Link>
+                        <p className="text-[12px] text-muted">
+                          {s.relation === "CAN_RUN" && s.reason ? (
+                            s.reason
+                          ) : s.evidence?.href ? (
+                            <External
+                              href={s.evidence.href}
+                              className={`break-all ${inlineLink}`}
+                            >
+                              {s.how}
+                            </External>
+                          ) : (
+                            s.how
+                          )}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-1 text-[13px] leading-snug text-muted">
+                    No software from Robotheca&apos;s catalogue found in this
+                    robot&apos;s files yet. Links come from its robot.yaml, its
+                    dependency files read as text, or Robotheca&apos;s editors.
+                  </p>
+                )}
                 {data.codeFolders.length > 0 && (
                   <>
                     <h3 className="mt-4 text-[15px] font-bold">The code</h3>

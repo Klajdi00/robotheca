@@ -5,9 +5,15 @@ import { ScopeLinks } from "@/components/catalogue/scope-links";
 import { Container } from "@/components/layout/section";
 import { Icon } from "@/components/ui/icon";
 import { EmptyState } from "@/components/ui/empty-state";
+import { SiteSearchForm } from "@/components/search/site-search-form";
+import { getExploreCounts } from "@/lib/data/explore-counts";
 import { getRobotSummaries } from "@/lib/data/robots";
-import { collectionLinks, typeLinks } from "@/lib/robots/collections";
-import { isReadyToBuild } from "@/lib/robots/explore";
+import {
+  catalogueHref,
+  collectionLinks,
+  typeLinks,
+} from "@/lib/robots/collections";
+import { isReadyToBuild, NO_FILTERS } from "@/lib/robots/explore";
 import { themedRows, typeRows } from "@/lib/robots/home-rows";
 
 export const metadata: Metadata = {
@@ -64,17 +70,25 @@ function CircuitTraces({ className }: { className?: string }) {
 }
 
 export default async function HomePage() {
-  const { robots, rates } = await getRobotSummaries();
+  const [{ robots, rates }, counts] = await Promise.all([
+    getRobotSummaries(),
+    getExploreCounts(),
+  ]);
   const rateDate = rates?.date ?? null;
   const rows = themedRows(robots);
   const types = typeRows(robots);
   const collections = collectionLinks(robots);
   const typeChips = typeLinks(robots);
+  // Everything Explore holds (the owner, 2026-10-16), each a link to its tab.
   const stats = [
-    { label: "Robots", value: robots.length },
-    { label: "Types", value: typeChips.length },
-    { label: "Ready to build", value: robots.filter(isReadyToBuild).length },
-    { label: "With a photo", value: robots.filter((r) => r.image).length },
+    { label: "Robots", value: counts.ROBOTS, href: "/explore" },
+    { label: "Software", value: counts.SOFTWARE, href: "/software" },
+    { label: "AI models", value: counts.AI_MODEL, href: "/ai-models" },
+    {
+      label: "Ready to build",
+      value: robots.filter(isReadyToBuild).length,
+      href: catalogueHref({ ...NO_FILTERS, build: ["ready"] }),
+    },
   ];
 
   return (
@@ -112,35 +126,7 @@ export default async function HomePage() {
             its creators publish them.
           </p>
 
-          <form
-            action="/explore"
-            role="search"
-            className="flex max-w-[640px] rounded-[10px] border border-border-strong bg-card-light p-1.5 focus-within:glow-accent"
-          >
-            <label htmlFor="search-home" className="sr-only">
-              Search robots
-            </label>
-            <div className="flex min-w-0 flex-1 items-center gap-2.5 px-2.5 text-muted-dark">
-              <Icon name="search" />
-              <input
-                id="search-home"
-                name="q"
-                type="search"
-                placeholder={
-                  robots.length > 0
-                    ? `Search ${robots.length} robots…`
-                    : "Search robots…"
-                }
-                className="h-12 min-w-0 flex-1 bg-transparent text-[16px] text-text-dark placeholder:text-muted-dark focus-visible:outline-offset-4"
-              />
-            </div>
-            <button
-              type="submit"
-              className="h-12 flex-none rounded-button bg-accent px-5 text-[16px] font-bold text-white hover:brightness-110 sm:px-7"
-            >
-              Search
-            </button>
-          </form>
+          <SiteSearchForm id="search-home" />
 
           <ScopeLinks
             links={typeChips}
@@ -156,8 +142,14 @@ export default async function HomePage() {
                   <dt className="font-mono text-[11px] tracking-[0.14em] text-muted uppercase">
                     {s.label}
                   </dt>
-                  <dd className="mt-0.5 font-mono text-[22px] leading-tight text-text">
-                    {s.value}
+                  <dd className="font-mono text-[22px] leading-tight text-text">
+                    <Link
+                      href={s.href}
+                      className="inline-flex min-h-11 items-center underline-offset-4 hover:text-link-hover hover:underline"
+                    >
+                      {s.value}
+                      <span className="sr-only"> {s.label}</span>
+                    </Link>
                   </dd>
                 </div>
               ))}

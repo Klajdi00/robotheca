@@ -50,7 +50,10 @@ export function Catalogue({
   narrow = [],
   more = [],
   emptyMessage,
+  tabs,
 }: {
+  /** Explore's Robots | Software | AI models tabs, on /explore. */
+  tabs?: React.ReactNode;
   /** Every public robot (for the counts). */
   robots: RobotSummary[];
   rates: EurRates | null;
@@ -88,6 +91,7 @@ export function Catalogue({
       )}
 
       <PageHead title={title} intro={intro} crumbs={crumbs}>
+        {tabs}
         <ScopeLinks
           links={narrow}
           label="Narrow down"

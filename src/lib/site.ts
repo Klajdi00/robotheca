@@ -8,10 +8,22 @@ export const siteUrl =
 
 // Menu decision (2026-10-04): only link to pages that exist, never to the 404.
 // Set `live: true` in the same change that builds the page.
-const navItems = [
-  { href: "/explore", label: "Explore", live: true },
-  // The software catalogue and its "AI models" tab (Phase 10, 2026-10-16).
-  { href: "/software", label: "Software", live: true },
+// Explore holds three tabs, Robots, Software and AI models, like Hugging
+// Face (the owner, 2026-10-16): it is the current item on all of them and
+// on search results.
+const navItems: Array<{
+  href: string;
+  label: string;
+  live: boolean;
+  /** Other addresses where this item is the current one. */
+  also?: string[];
+}> = [
+  {
+    href: "/explore",
+    label: "Explore",
+    live: true,
+    also: ["/software", "/ai-models", "/search"],
+  },
   { href: "/parts", label: "What can I build?", live: true },
   { href: "/import", label: "Import from GitHub", live: true },
   { href: "/docs", label: "Docs", live: false },

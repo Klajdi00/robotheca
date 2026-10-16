@@ -23,7 +23,8 @@ import {
   softwareListMetadata,
   SORT_NOTES,
 } from "@/lib/software/public";
-import { KindTabs } from "./kind-tabs";
+import { ExploreTabs } from "@/components/catalogue/explore-tabs";
+import { getExploreCounts } from "@/lib/data/explore-counts";
 import { SoftwareCard } from "./software-card";
 import {
   SOFTWARE_FILTERS_FORM,
@@ -87,12 +88,11 @@ export async function SoftwareCatalogue({
   const here = softwareHref(kind, query);
   if (here !== requestHref(KIND_PATHS[kind], params)) redirect(here);
 
-  const all = await getPublishedSoftware();
+  const [all, counts] = await Promise.all([
+    getPublishedSoftware(),
+    getExploreCounts(),
+  ]);
   const entries = all.filter((e) => e.kind === kind);
-  const counts: Record<SoftwareKind, number> = {
-    SOFTWARE: all.filter((e) => e.kind === "SOFTWARE").length,
-    AI_MODEL: all.filter((e) => e.kind === "AI_MODEL").length,
-  };
   const results = filterSoftware(all, kind, query);
   const page = paginate(results, query.page);
   const filtered = isSoftwareFiltered(query);
@@ -110,7 +110,7 @@ export async function SoftwareCatalogue({
       )}
 
       <PageHead title={KIND_TITLES[kind]} intro={INTROS[kind]}>
-        <KindTabs current={kind} counts={counts} />
+        <ExploreTabs current={kind} counts={counts} />
       </PageHead>
 
       <Container className="py-6 lg:py-8">
