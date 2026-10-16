@@ -20,9 +20,11 @@ const seed = parseSoftwareSeed(
 );
 const entries: SoftwareSeedEntry[] = seed.ok ? seed.entries : [];
 const bySlug = (slug: string) => entries.find((e) => e.slug === slug);
-/** The first-import list and the flagships, before the weekend wave. */
+/** The first-import list and the flagships, before the weekend waves. */
 const firstWaves = entries.slice(0, 78);
+/** The weekend's waves (2026-10-16): the first 321, then 475 more. */
 const weekend = entries.slice(78);
+const secondWave = entries.slice(399);
 
 describe("seed/software.json", () => {
   it("is valid", () => {
@@ -71,9 +73,13 @@ describe("seed/software.json", () => {
     expect(bySlug("carla")?.closedParts?.[0].name).toBe("Unreal Engine 5");
   });
 
-  it("the weekend wave: 321 entries, judgements chosen, no custom reading by a helper", () => {
-    expect(weekend).toHaveLength(321);
-    expect(weekend.filter((e) => e.kind === "AI_MODEL")).toHaveLength(42);
+  it("the weekend waves: judgements chosen, no custom reading by a helper", () => {
+    expect(entries.slice(78, 399)).toHaveLength(321);
+    expect(secondWave).toHaveLength(475);
+    expect(
+      entries.slice(78, 399).filter((e) => e.kind === "AI_MODEL"),
+    ).toHaveLength(42);
+    expect(secondWave.filter((e) => e.kind === "AI_MODEL")).toHaveLength(50);
     expect(weekend.filter((e) => !e.difficulty)).toEqual([]);
     expect(weekend.filter((e) => e.country && !e.countrySource)).toEqual([]);
     // Custom weights terms and commercial-use readings wait for the owner:
@@ -165,6 +171,9 @@ describe("seed/software.json", () => {
       "lerobot-diffusion-pusht",
       "lerobot-vq-bet-pusht",
       "fast-action-tokenizer",
+      "vla-jepa-lerobot",
+      "openpilot-driving-models",
+      "miril-drone",
     ]);
     expect(bySlug("crazyflie-firmware")?.survey).toEqual({
       license: "README LGPL-3.0 vs LICENSE.txt GPL-3.0",
