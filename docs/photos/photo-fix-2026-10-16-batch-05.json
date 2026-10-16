@@ -1,0 +1,96 @@
+{
+  "decided": "2026-10-16",
+  "rule": "A real photo of the assembled robot, otherwise a clean render of the whole robot, otherwise none: never a logo, a diagram, a circuit board alone, a screenshot or a single part (the owner, 2026-10-14). Batch 5's 38 published robots were looked at by eye on the live pages right after publishing (contact sheets), and each replacement was looked at before choosing it; these 18 broke the rule. Photos over 5 MB cannot be chosen (the publish check's limit).",
+  "changes": [
+    {
+      "slug": "micro-racer-car",
+      "photo": "project_pictures/242A1274.png",
+      "why": "was bare circuit boards; a photo of the finished car in a hand"
+    },
+    {
+      "slug": "playbot",
+      "photo": "images/Robot_Front.jpeg",
+      "why": "was a video thumbnail; a photo of the robot on a desk"
+    },
+    {
+      "slug": "balance-tech-self-balancing-bike",
+      "photo": "pics/bike1.png",
+      "why": "was a CAD view; a photo of the built bike"
+    },
+    {
+      "slug": "robart",
+      "photo": "docs/Readme/Images/grocery_cover.jpg",
+      "why": "was a video cover showing the maker's face; a photo of the robot in a shop"
+    },
+    {
+      "slug": "seven-3-dof-robotic-arm",
+      "photo": "photos/robotic_arm(seven).jpg",
+      "why": "was a box of screws; a photo of the built arm"
+    },
+    {
+      "slug": "r-o-b-i-n-ornithopter",
+      "photo": "robin_source/docs/figures/IMG_6206.jpg",
+      "why": "was the flapping mechanism alone; a photo of the whole ornithopter"
+    },
+    {
+      "slug": "kmids-gfm-self-driving-car-wro-2025",
+      "photo": "v-photos/leftview.jpg",
+      "why": "was a team photo; a side view of the car"
+    },
+    {
+      "slug": "hsiwu-bat-flapping-wing-robot",
+      "photo": "media/photos/project/test1.JPG",
+      "why": "was a line drawing; a photo of the built robot on a bench (never the cartoon hsiwu.png)"
+    },
+    {
+      "slug": "pegasus-robot-dog",
+      "photo": null,
+      "why": "was a CAD screenshot; its only photo (Photo.png, 8.2 MB) is over the 5 MB limit"
+    },
+    {
+      "slug": "agipix-quadrotor",
+      "photo": "assets/images/real/results/expandability_.jpeg",
+      "why": "was a title graphic; a photo of the built drone (real.jpg is over 5 MB)"
+    },
+    {
+      "slug": "slef-self-driving-car-wro-2025",
+      "photo": "v-photos/front.jpg",
+      "why": "was a team member at work; a front view of the car"
+    },
+    {
+      "slug": "digiarm-prosthetic-hand",
+      "photo": "mechanical_design/imgs/IMG_6259.JPEG",
+      "why": "was loose parts on a mat; a photo of the assembled hands"
+    },
+    {
+      "slug": "kmids-veloz-self-driving-car-wro-2026",
+      "photo": "assets/robot_views/front_view.jpg",
+      "why": "was one sub-assembly in CAD; a front view of the car"
+    },
+    {
+      "slug": "remi-3-micromouse",
+      "photo": "CAD/Remi_3_CAD.png",
+      "why": "was a render of the board alone; a clean render of the whole robot"
+    },
+    {
+      "slug": "3d-printed-arduino-rover",
+      "photo": "images/Full_Assembly.JPG",
+      "why": "was a CAD render of the bare chassis; a photo of the built rover"
+    },
+    {
+      "slug": "ce2t-6-dof-robotic-arm",
+      "photo": "Images/realthing.jpg",
+      "why": "was a CAD drawing; a photo of the built arm"
+    },
+    {
+      "slug": "delta-bot",
+      "photo": "docs/images/hero.jpg",
+      "why": "was the robot held in a hand; a photo of the robot standing"
+    },
+    {
+      "slug": "open-yta-hand",
+      "photo": "docs/images/grasping-objects.jpeg",
+      "why": "was half a chart; photos of the hand grasping objects"
+    }
+  ]
+}
