@@ -1,0 +1,21 @@
+{
+  "decided": "2026-10-16",
+  "rule": "A real photo of the assembled robot, otherwise a clean render of the whole robot, otherwise none: never a logo, a diagram, a circuit board alone, a screenshot or a single part (the owner, 2026-10-14). Batch 3's and batch 4's published robots were looked at by eye on the live pages right after publishing; these 3 broke the rule.",
+  "changes": [
+    {
+      "slug": "tatamiracer",
+      "photo": "img/TatamiRacerBuild.jpg",
+      "why": "was a 3D view of the printed parts in a slicer; a photo of two finished cars"
+    },
+    {
+      "slug": "tiny-engineer",
+      "photo": "docs/tiny-engineer-preview.jpg",
+      "why": "was an animation half made of a terminal screenshot; a photo of the finished robot on a desk"
+    },
+    {
+      "slug": "roboparty-rp1",
+      "photo": null,
+      "why": "an annotated drawing with callouts of materials; the repository has no photo of the robot"
+    }
+  ]
+}
