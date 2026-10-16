@@ -4,6 +4,8 @@ import {
   type StepPreviewJobInput,
 } from "@/lib/ingest/step-job";
 import { runScoreJob, type ScoreJobInput } from "@/lib/score/job";
+import { checkSoftware } from "@/lib/software/check";
+import { softwareSource } from "@/lib/software/source";
 import {
   abandonImportJob,
   type AnalyseJobInput,
@@ -49,6 +51,16 @@ export async function runJob(deps: WorkerDeps, job: ClaimedJob) {
         const input = job.input as ScoreJobInput;
         const outcome = await runScoreJob(deps, input);
         console.log(`Robot ${input.robotId} buildability: ${outcome}`);
+        break;
+      }
+      case "software.check": {
+        const input = job.input as { softwareId: string };
+        const outcome = await checkSoftware(
+          deps.db,
+          softwareSource(),
+          input.softwareId,
+        );
+        console.log(`Software ${input.softwareId} check: ${outcome}`);
         break;
       }
       default:

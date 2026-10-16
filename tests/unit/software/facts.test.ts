@@ -1,0 +1,202 @@
+import { describe, expect, it } from "vitest";
+import {
+  codeLicenseFrom,
+  maintenanceStatus,
+  softwareCommercialUse,
+  softwareLabels,
+} from "@/lib/software/facts";
+
+// Phase 10, steps 2 and 3: the code license from the root license files,
+// the maintenance status, commercial use by ARCHITECTURE §6 and the labels
+// (docs/SOFTWARE_PLAN.md; "Custom weights terms" added on 2026-10-16).
+
+const NOW = new Date("2026-10-16T12:00:00Z");
+const daysAgo = (days: number) =>
+  new Date(NOW.getTime() - days * 24 * 60 * 60 * 1000);
+
+const licenses = (fields: Record<string, unknown> = {}) => ({
+  codeLicense: "Apache-2.0" as string | null,
+  weightsLicense: null as string | null,
+  assetsLicense: null as string | null,
+  closedParts: null as unknown,
+  commercialUseOverride: null as "YES" | "NO" | "UNKNOWN" | null,
+  ...fields,
+});
+
+const entry = (fields: Record<string, unknown> = {}) => ({
+  ...licenses(),
+  licenseSources: null as unknown,
+  archived: false,
+  discontinued: null as unknown,
+  lastCommitAt: daysAgo(10) as Date | null,
+  movedTo: null as string | null,
+  ...fields,
+});
+
+describe("the code license", () => {
+  it("is the license every root file says", () => {
+    expect(
+      codeLicenseFrom([
+        { path: "LICENSE", id: "MIT" },
+        { path: "COPYING", id: "MIT" },
+      ]),
+    ).toEqual({ expression: "MIT", problem: null });
+  });
+
+  it("is NONE when the repository has no license file", () => {
+    expect(codeLicenseFrom([])).toEqual({ expression: "NONE", problem: null });
+  });
+
+  it("is left for an editor when the files name several licenses (AND or OR?)", () => {
+    // Rust-style LICENSE-MIT + LICENSE-APACHE usually means "or": never guessed.
+    expect(
+      codeLicenseFrom([
+        { path: "LICENSE-MIT", id: "MIT" },
+        { path: "LICENSE-APACHE", id: "Apache-2.0" },
+      ]),
+    ).toEqual({ expression: null, problem: "several_licenses" });
+  });
+
+  it("is left for an editor when a text is not recognised", () => {
+    expect(codeLicenseFrom([{ path: "LICENSE", id: null }])).toEqual({
+      expression: null,
+      problem: "not_recognised",
+    });
+  });
+});
+
+describe("the maintenance status", () => {
+  it.each([
+    [10, "active"],
+    [90, "active"],
+    [91, "maintained"],
+    [365, "maintained"],
+    [366, "stale"],
+  ] as const)("a newest commit %i days old is %s", (days, status) => {
+    expect(maintenanceStatus(entry({ lastCommitAt: daysAgo(days) }), NOW)).toBe(
+      status,
+    );
+  });
+
+  it("archived and discontinued come first; unknown before the first check", () => {
+    expect(maintenanceStatus(entry({ archived: true }), NOW)).toBe("archived");
+    expect(
+      maintenanceStatus(
+        entry({ archived: true, discontinued: { note: "x" } }),
+        NOW,
+      ),
+    ).toBe("discontinued");
+    expect(maintenanceStatus(entry({ lastCommitAt: null }), NOW)).toBeNull();
+  });
+});
+
+describe("commercial use (ARCHITECTURE §6)", () => {
+  it("is yes for permissive and copyleft code", () => {
+    expect(softwareCommercialUse(licenses())).toBe("YES");
+    expect(
+      softwareCommercialUse(licenses({ codeLicense: "GPL-3.0-only" })),
+    ).toBe("YES");
+  });
+
+  it("any non-commercial part makes it no, even with a closed core", () => {
+    // AWSIM: Apache-2.0 code, CC BY-NC assets.
+    expect(
+      softwareCommercialUse(
+        licenses({
+          assetsLicense: "CC-BY-NC-4.0",
+          closedParts: [{ name: "x", note: "y" }],
+        }),
+      ),
+    ).toBe("NO");
+    expect(
+      softwareCommercialUse(licenses({ weightsLicense: "CC-BY-NC-SA-4.0" })),
+    ).toBe("NO");
+  });
+
+  it("a closed core, no license or custom weights terms make it unknown", () => {
+    expect(
+      softwareCommercialUse(
+        licenses({ closedParts: [{ name: "Unreal Engine 5", note: "" }] }),
+      ),
+    ).toBe("UNKNOWN");
+    expect(softwareCommercialUse(licenses({ codeLicense: "NONE" }))).toBe(
+      "UNKNOWN",
+    );
+    expect(
+      softwareCommercialUse(
+        licenses({ weightsLicense: "LicenseRef-Gemma-Terms-of-Use" }),
+      ),
+    ).toBe("UNKNOWN");
+  });
+
+  it("the editor's override wins; nothing before the code license is read", () => {
+    expect(
+      softwareCommercialUse(
+        licenses({
+          weightsLicense: "LicenseRef-Gemma-Terms-of-Use",
+          commercialUseOverride: "YES",
+        }),
+      ),
+    ).toBe("YES");
+    expect(softwareCommercialUse(licenses({ codeLicense: null }))).toBeNull();
+  });
+});
+
+describe("the labels", () => {
+  it("none for a maintained permissive entry", () => {
+    expect(softwareLabels(entry(), NOW)).toEqual([]);
+  });
+
+  it("custom weights terms, or non-commercial weights when the editor says no", () => {
+    // openpi's pi0/pi0.5 under the Gemma terms: allowed with conditions.
+    expect(
+      softwareLabels(
+        entry({
+          weightsLicense: "LicenseRef-Gemma-Terms-of-Use",
+          commercialUseOverride: "YES",
+        }),
+        NOW,
+      ),
+    ).toEqual(["custom_weights_terms"]);
+    // GR00T N1.6: NVIDIA's non-commercial license.
+    expect(
+      softwareLabels(
+        entry({
+          weightsLicense: "LicenseRef-NVIDIA-Non-Commercial",
+          commercialUseOverride: "NO",
+        }),
+        NOW,
+      ),
+    ).toEqual(["non_commercial_weights"]);
+    expect(
+      softwareLabels(entry({ weightsLicense: "CC-BY-NC-SA-4.0" }), NOW),
+    ).toEqual(["non_commercial_weights"]);
+  });
+
+  it("each other label from its data", () => {
+    expect(
+      softwareLabels(
+        entry({
+          codeLicense: "NONE",
+          closedParts: [{ name: "Isaac Sim", note: "" }],
+          licenseSources: { conflict: ["MIT"] },
+          lastCommitAt: daysAgo(400),
+          movedTo: "ros-2",
+        }),
+        NOW,
+      ),
+    ).toEqual([
+      "no_license",
+      "closed_core",
+      "conflicting_licenses",
+      "stale",
+      "moved",
+    ]);
+    expect(
+      softwareLabels(
+        entry({ assetsLicense: "CC-BY-NC-4.0", archived: true }),
+        NOW,
+      ),
+    ).toEqual(["non_commercial", "archived"]);
+  });
+});

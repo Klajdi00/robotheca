@@ -11,10 +11,11 @@ import "dotenv/config";
 import { deleteExpired } from "../src/lib/account/expired";
 import { githubReader } from "../src/lib/github";
 import type { WorkerDeps } from "../src/lib/import/jobs";
-import { claimNext, requeueJob } from "../src/lib/jobs/queue";
+import { claimNext, enqueue, requeueJob } from "../src/lib/jobs/queue";
 import { llmProvider } from "../src/lib/llm";
 import { importAnyOwner, testMode } from "../src/lib/test-mode";
 import { deleteOldModeration } from "../src/lib/reports/decide";
+import { dueSoftwareIds } from "../src/lib/software/check";
 import { recover, runJob } from "../src/worker/loop";
 import { childRunner } from "../src/worker/runner";
 
@@ -22,6 +23,11 @@ const POLL_MS = 1000;
 const RECOVER_EVERY_MS = 60_000;
 /** Expired sessions and sign-in states, old reports (privacy page). */
 const CLEAN_EVERY_MS = 60 * 60_000;
+/**
+ * The software catalogue's weekly check (Phase 10): each hour, the entries
+ * due are queued, at most this many (about 4 GitHub calls each).
+ */
+const SOFTWARE_CHECKS_PER_HOUR = 25;
 
 const positive = (value: string | undefined, fallback: number) => {
   const n = Number(value);
@@ -80,6 +86,13 @@ async function main() {
         await deleteExpired(prisma);
         // Reports and decisions, two years after the decision.
         await deleteOldModeration(prisma);
+        for (const softwareId of await dueSoftwareIds(
+          prisma,
+          new Date(),
+          SOFTWARE_CHECKS_PER_HOUR,
+        )) {
+          await enqueue(prisma, "software.check", { softwareId });
+        }
         cleaned = Date.now();
       }
       while (running.size < concurrency && !stopping) {

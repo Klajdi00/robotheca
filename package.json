@@ -36,6 +36,7 @@
     "survey:load": "tsx scripts/survey-load.ts",
     "batch:import": "tsx scripts/batch-import.ts",
     "software:seed": "tsx scripts/software-seed.ts",
+    "software:check": "tsx scripts/software-check.ts",
     "licenses:check": "tsx scripts/check-licenses.ts",
     "robots:describe": "tsx scripts/describe.ts",
     "robots:retranslate": "tsx scripts/retranslate.ts",
