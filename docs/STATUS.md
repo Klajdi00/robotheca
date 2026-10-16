@@ -103,6 +103,10 @@ a beta step is done.
   the owner's "No action" decision at /admin/reports, the decision email
   with its statement of reasons). Left: the UptimeRobot alert test,
   scheduled on the server for 20:00–20:10 UTC that evening.
+- 2026-10-16: the UptimeRobot alert test passed: web stopped at 20:00 UTC,
+  the "down" email (HTTP 502, detected 20:04:10 UTC from Falkenstein)
+  and the "up" email after web restarted at 20:10 both reached the owner.
+  Step 10's "done when" is complete.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses
