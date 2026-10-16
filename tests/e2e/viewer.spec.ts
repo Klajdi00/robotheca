@@ -242,10 +242,12 @@ test.describe("3D viewer", () => {
     page,
   }, testInfo) => {
     test.skip(testInfo.project.name === "phone", "desktop is enough");
-    test.setTimeout(240_000);
+    // Software rendering: LeKiwi took over 60 s twice in full runs on a
+    // busy computer (2026-10-16), and well under it alone.
+    test.setTimeout(480_000);
     for (const slug of ["koriobots", "lekiwi", "open-duck-mini-v2", "parol6"]) {
       await open3d(page, slug);
-      await expect(page.locator(READY), slug).toBeVisible({ timeout: 60_000 });
+      await expect(page.locator(READY), slug).toBeVisible({ timeout: 120_000 });
       await expect(
         page.getByText(/Parts in the 3D model \(\d+\)/),
       ).toBeVisible();
