@@ -14,6 +14,8 @@ import {
   softwareLabels,
 } from "@/lib/software/facts";
 import { CATEGORY_NAMES, KIND_NAMES } from "@/lib/software/names";
+import { publishBlockers } from "@/lib/software/publish";
+import { PublishButtons } from "@/components/software/publish-buttons";
 import {
   type Recommendation,
   softwareRecommendations,
@@ -46,6 +48,7 @@ export default async function SoftwareAdminPage() {
     softwareRecommendations(),
   ]);
   const now = new Date();
+  const waitingForOwner = new Set(recommendations.keys());
 
   const problem = (e: (typeof entries)[number]) =>
     (e.licenseSources as { problem?: string | null } | null)?.problem ?? null;
@@ -98,6 +101,7 @@ export default async function SoftwareAdminPage() {
     const status = maintenanceStatus(e, now);
     const labels = softwareLabels(e, now);
     const review = e.review as { at?: string } | null;
+    const blockers = publishBlockers(e, waitingForOwner);
     return (
       <li
         key={e.id}
@@ -162,7 +166,26 @@ export default async function SoftwareAdminPage() {
           {status && ` · ${status}`}
           {e.lastCommitAt && ` (newest commit ${date.format(e.lastCommitAt)})`}
           {review?.at && ` · reviewed ${date.format(new Date(review.at))}`}
+          {e.publishedAt &&
+            ` · published ${date.format(e.publishedAt)}${e.publishedBy === "review-agent" ? " by the review agent" : ""}`}
         </p>
+        {e.summary ? (
+          <p className="text-text-2">{e.summary}</p>
+        ) : (
+          <p className="text-muted">No description yet.</p>
+        )}
+        <div className="flex flex-wrap items-start gap-4">
+          <PublishButtons
+            slug={e.slug}
+            published={e.status === "PUBLISHED"}
+            ready={blockers.length === 0}
+          />
+          {e.status !== "PUBLISHED" && blockers.length > 0 && (
+            <p className="text-[14px] text-muted">
+              Not ready: {blockers.join("; ")}.
+            </p>
+          )}
+        </div>
         {r && (
           <div className="flex flex-col gap-2 rounded-card border border-border-strong bg-bg p-4 text-[14px]">
             <p className="text-[15px]">

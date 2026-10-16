@@ -5,6 +5,7 @@ import {
 } from "@/lib/ingest/step-job";
 import { runScoreJob, type ScoreJobInput } from "@/lib/score/job";
 import { checkSoftware } from "@/lib/software/check";
+import { describeSoftware } from "@/lib/software/describe";
 import { softwareSource } from "@/lib/software/source";
 import {
   abandonImportJob,
@@ -61,6 +62,16 @@ export async function runJob(deps: WorkerDeps, job: ClaimedJob) {
           input.softwareId,
         );
         console.log(`Software ${input.softwareId} check: ${outcome}`);
+        break;
+      }
+      case "software.describe": {
+        const input = job.input as { softwareId: string; force?: boolean };
+        const outcome = await describeSoftware(
+          { db: deps.db, source: softwareSource(), llm: deps.llm },
+          input.softwareId,
+          { force: input.force },
+        );
+        console.log(`Software ${input.softwareId} description: ${outcome}`);
         break;
       }
       default:

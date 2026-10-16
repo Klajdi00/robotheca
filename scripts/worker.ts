@@ -16,6 +16,7 @@ import { llmProvider } from "../src/lib/llm";
 import { importAnyOwner, testMode } from "../src/lib/test-mode";
 import { deleteOldModeration } from "../src/lib/reports/decide";
 import { dueSoftwareIds } from "../src/lib/software/check";
+import { undescribedSoftwareIds } from "../src/lib/software/describe";
 import { recover, runJob } from "../src/worker/loop";
 import { childRunner } from "../src/worker/runner";
 
@@ -92,6 +93,27 @@ async function main() {
           SOFTWARE_CHECKS_PER_HOUR,
         )) {
           await enqueue(prisma, "software.check", { softwareId });
+        }
+        // Checked entries still without a description (Claude, in the
+        // batch's ledger and budget; a person reviews before publishing).
+        const describing = new Set(
+          (
+            await prisma.processingJob.findMany({
+              where: {
+                kind: "software.describe",
+                status: { in: ["QUEUED", "RUNNING"] },
+              },
+              select: { input: true },
+            })
+          ).map((j) => (j.input as { softwareId?: string }).softwareId),
+        );
+        for (const softwareId of await undescribedSoftwareIds(
+          prisma,
+          SOFTWARE_CHECKS_PER_HOUR,
+        )) {
+          if (!describing.has(softwareId)) {
+            await enqueue(prisma, "software.describe", { softwareId });
+          }
         }
         cleaned = Date.now();
       }

@@ -755,6 +755,10 @@ model Software {
   id                    String           @id @default(cuid())
   slug                  String           @unique
   status                SoftwareStatus   @default(DRAFT)
+  /// When it was published, and by whom: a user's id, or "review-agent"
+  /// (the rules of docs/SOFTWARE_PLAN.md, the owner's go of 2026-10-16).
+  publishedAt           DateTime?
+  publishedBy           String?
   /// As the project writes it.
   name                  String
   /// The name in its original script, when different.

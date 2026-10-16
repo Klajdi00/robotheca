@@ -31,6 +31,7 @@ function fakeSource(repo: FakeRepo) {
         archived: repo.archived ?? false,
         defaultBranch: "main",
         stars: 1234,
+        homepage: null,
       };
     },
     async head() {

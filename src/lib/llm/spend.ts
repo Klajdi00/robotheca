@@ -8,7 +8,8 @@ import type { LlmUsage } from "./types";
 // batch's. Every paid call is recorded in LlmSpend.
 
 export type SpendScope = "batch" | "public";
-export type SpendKind = "import.prefill" | "robot.facts" | "robot.translation";
+export type SpendKind =
+  "import.prefill" | "robot.facts" | "robot.translation" | "software.summary";
 
 const DAY = 24 * 60 * 60 * 1000;
 

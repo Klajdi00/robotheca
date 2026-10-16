@@ -9,6 +9,8 @@ import {
   saveReview,
 } from "@/lib/software/review";
 import { getUser, isAdmin } from "@/lib/session";
+import { publishSoftware, unpublishSoftware } from "@/lib/software/publish";
+import { softwareRecommendations } from "@/lib/software/recommendations";
 
 // An admin reviews a catalogue entry (Phase 10, step 6): the licenses
 // settled by hand, closed parts, a reading of custom terms, the difficulty.
@@ -53,4 +55,44 @@ export async function reviewAction(
   }
   revalidatePath("/admin/software");
   return { saved: true };
+}
+
+export interface PublishState {
+  error?: string;
+  blockers?: string[];
+  done?: "published" | "unpublished";
+}
+
+/** Publishes one entry when it is ready (an admin's click). */
+export async function publishAction(
+  slug: string,
+  _previous: PublishState,
+): Promise<PublishState> {
+  const user = await getUser();
+  if (!user || !isAdmin(user)) {
+    return { error: "Only an admin can publish." };
+  }
+  const waiting = new Set((await softwareRecommendations()).keys());
+  const result = await publishSoftware(db, slug, user.id, waiting);
+  if (!result.published) return { blockers: result.blockers };
+  revalidatePath("/admin/software");
+  revalidatePath("/software");
+  revalidatePath("/ai-models");
+  return { done: "published" };
+}
+
+/** Back to draft (an admin's click). */
+export async function unpublishAction(
+  slug: string,
+  _previous: PublishState,
+): Promise<PublishState> {
+  const user = await getUser();
+  if (!user || !isAdmin(user)) {
+    return { error: "Only an admin can unpublish." };
+  }
+  await unpublishSoftware(db, slug);
+  revalidatePath("/admin/software");
+  revalidatePath("/software");
+  revalidatePath("/ai-models");
+  return { done: "unpublished" };
 }

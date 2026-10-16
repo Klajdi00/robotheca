@@ -10,7 +10,8 @@ export type JobKind =
   | "robot.describe"
   | "robot.preview"
   | "robot.score"
-  | "software.check";
+  | "software.check"
+  | "software.describe";
 
 export interface ClaimedJob {
   id: string;

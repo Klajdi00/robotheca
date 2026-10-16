@@ -18,6 +18,8 @@ export interface RepoFacts {
   defaultBranch: string;
   /** GitHub's count on the day it was read; a signal, never added up. */
   stars: number | null;
+  /** The website the project gives on GitHub (https only), or null. */
+  homepage: string | null;
 }
 
 export interface HeadCommit {
@@ -48,6 +50,10 @@ export interface SoftwareSource {
 }
 
 const TIMEOUT_MS = 20_000;
+
+/** A project's website when it is an https address, else null. */
+const httpsOnly = (url: string | null | undefined) =>
+  url && /^https:\/\/\S+$/.test(url.trim()) ? url.trim() : null;
 
 const status = (e: unknown) =>
   typeof e === "object" && e !== null && "status" in e
@@ -90,6 +96,7 @@ export function octokitSoftwareSource(
           archived: data.archived,
           defaultBranch: data.default_branch,
           stars: data.stargazers_count ?? null,
+          homepage: httpsOnly(data.homepage),
         };
       } catch (e) {
         throw failure(e, "Repository");
@@ -133,6 +140,7 @@ const FIXTURES = path.join(process.cwd(), "tests", "fixtures", "github");
 
 interface FixtureFacts {
   stars?: number;
+  homepage?: string;
   headDate?: string;
   latestRelease?: Release;
 }
@@ -160,6 +168,7 @@ export function fixtureSoftwareSource(
         archived: repo.archived,
         defaultBranch: repo.defaultBranch,
         stars: (await extra(owner, name)).stars ?? null,
+        homepage: httpsOnly((await extra(owner, name)).homepage),
       };
     },
     async head(owner, name, branch) {
