@@ -123,6 +123,25 @@ export const LABEL_NAMES: Record<SoftwareLabel, string> = {
   moved: "Moved",
 };
 
+/**
+ * The licenses the README names that the files do not, less those a
+ * person found are not the code's (Software.review.dismissedConflicts).
+ */
+export function openConflicts(entry: {
+  licenseSources: unknown;
+  review?: unknown;
+}): string[] {
+  const sources = entry.licenseSources as { conflict?: unknown } | null;
+  const conflict = Array.isArray(sources?.conflict)
+    ? (sources.conflict as string[])
+    : [];
+  const review = entry.review as { dismissedConflicts?: unknown } | null;
+  const dismissed = Array.isArray(review?.dismissedConflicts)
+    ? (review.dismissedConflicts as string[])
+    : [];
+  return conflict.filter((name) => !dismissed.includes(name));
+}
+
 const isNo = (license: string | null) =>
   Boolean(license) && classifyLicense(license).commercialUse === "NO";
 
@@ -135,6 +154,8 @@ const isNo = (license: string | null) =>
 export function softwareLabels(
   entry: LicenseFields & {
     licenseSources: unknown;
+    /** A person's review: the README conflicts it explained away. */
+    review?: unknown;
     archived: boolean;
     discontinued: unknown;
     lastCommitAt: Date | null;
@@ -157,8 +178,7 @@ export function softwareLabels(
     }
   }
   if (hasClosedParts(entry.closedParts)) labels.push("closed_core");
-  const sources = entry.licenseSources as { conflict?: unknown } | null;
-  if (sources && sources.conflict) labels.push("conflicting_licenses");
+  if (openConflicts(entry).length > 0) labels.push("conflicting_licenses");
   const status = maintenanceStatus(entry, now);
   if (
     status === "archived" ||

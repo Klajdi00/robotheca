@@ -831,6 +831,11 @@ model Software {
   checkError            String?
   /// Gitee and AtomGit entries: "checked by hand on <date>".
   checkedByHandAt       DateTime?
+  /// A person's review on /admin/software: { at, by, dismissedConflicts }.
+  /// dismissedConflicts: licenses the README names that the reviewer found
+  /// are not the code's (docs, assets, dependencies); they stay dismissed
+  /// after later checks.
+  review                Json?
   /// The names that identify it in robot.yaml and dependency files (pip
   /// names, ROS package prefixes, library names), matched exactly. Kept by
   /// editors.

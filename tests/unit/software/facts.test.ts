@@ -199,4 +199,26 @@ describe("the labels", () => {
       ),
     ).toEqual(["non_commercial", "archived"]);
   });
+
+  it("a conflict a person explained away no longer shows; a new one does", () => {
+    const sources = { conflict: ["CC-BY-4.0", "EPL-2.0"] };
+    expect(
+      softwareLabels(
+        entry({
+          licenseSources: sources,
+          review: { dismissedConflicts: ["CC-BY-4.0", "EPL-2.0"] },
+        }),
+        NOW,
+      ),
+    ).toEqual([]);
+    expect(
+      softwareLabels(
+        entry({
+          licenseSources: sources,
+          review: { dismissedConflicts: ["CC-BY-4.0"] },
+        }),
+        NOW,
+      ),
+    ).toEqual(["conflicting_licenses"]);
+  });
 });
