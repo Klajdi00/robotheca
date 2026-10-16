@@ -11,6 +11,9 @@ import {
 // never reused, so tests never write to the development database. Prepare
 // the test database with `npm run test:e2e` (scripts/e2e-db.ts).
 const ci = !!process.env.CI;
+// Against a production build (`npm run test:e2e:prod`, which builds first):
+// CI, and the local full check since 2026-10-16.
+const production = ci || !!process.env.E2E_PROD;
 // The import tests publish robots: they run alone, after the others.
 const importTests = /import\.spec\.ts/;
 // The website and the worker run with the same settings.
@@ -68,8 +71,9 @@ export default defineConfig({
   ],
   webServer: [
     {
-      // CI runs `npm run build` first and tests the production server.
-      command: `npx next ${ci ? "start" : "dev"} -p ${E2E_PORT}`,
+      // CI and `npm run test:e2e:prod` build first and test the production
+      // server.
+      command: `npx next ${production ? "start" : "dev"} -p ${E2E_PORT}`,
       url: E2E_BASE_URL,
       reuseExistingServer: false,
       env: testEnv,

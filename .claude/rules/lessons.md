@@ -79,6 +79,11 @@ corrects something.
 - 2026-10-16 (evening): with about 3.5 GB free, two workers failed 2 to 4
   random browser tests per run (11-13 min); one worker passed all 229 in
   6.5 min. `check:all` runs them with one worker.
+- 2026-10-16 (night): the 3D viewer tests failed in four full runs on the
+  development server (a stored preview stalled at "1 KB of 1.3 MB"), and
+  passed alone; on a production build all 229 passed in 2.8 min. A test
+  that fails only in full runs on `next dev` is checked on a build first;
+  `check:all` now tests a production build.
 - 2026-10-16: a `node -e` replace wrote a whole file's text into itself:
   in `String.replace`, a replacement holding `` $` `` or `$'` inserts the
   text around the match. Edit code with the Edit tool; a script that
