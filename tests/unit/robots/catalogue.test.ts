@@ -70,6 +70,8 @@ const robot = (
 
 const photo = { src: "/p.jpg", alt: "" };
 const names = (robots: RobotSummary[]) => robots.map((r) => r.name);
+/** Long after every test robot was added: no "this week" row. */
+const LATER = new Date("2027-06-01");
 
 describe("the address of Explore", () => {
   it("reads the new filters, the view and the default sort", () => {
@@ -463,7 +465,7 @@ describe("home rows", () => {
   ];
 
   it("themed rows hold at most 8 robots, and no robot twice in the first three", () => {
-    const rows = themedRows(robots);
+    const rows = themedRows(robots, LATER);
     expect(rows.map((r) => r.title)).toEqual([
       "Featured",
       "New on Robotheca",
@@ -501,7 +503,7 @@ describe("home rows", () => {
   });
 
   it("every row but Featured has a floor of 50; Featured keeps 70 and a photo (2026-10-15)", () => {
-    const rows = [...themedRows(robots), ...typeRows(robots)];
+    const rows = [...themedRows(robots, LATER), ...typeRows(robots)];
     const shown = rows.flatMap((r) => r.robots);
     expect(shown.length).toBeGreaterThan(0);
     for (const r of shown) {
@@ -513,9 +515,11 @@ describe("home rows", () => {
     // A score of exactly 50 is in.
     const fifty = robot("Fifty", { difficulty: "beginner", buildability: 50 });
     expect(
-      themedRows([fifty]).find((r) => r.id === "beginner")?.robots,
+      themedRows([fifty], LATER).find((r) => r.id === "beginner")?.robots,
     ).toEqual([fifty]);
-    const featured = themedRows(robots).find((r) => r.id === "featured")!;
+    const featured = themedRows(robots, LATER).find(
+      (r) => r.id === "featured",
+    )!;
     for (const r of featured.robots) {
       expect(r.image).not.toBeNull();
       expect(r.buildability!).toBeGreaterThanOrEqual(70);
@@ -523,13 +527,95 @@ describe("home rows", () => {
   });
 
   it("empty rows are left out", () => {
-    expect(themedRows([robot("Lonely")])).toEqual([]);
+    expect(themedRows([robot("Lonely")], LATER)).toEqual([]);
     // Robots only under the floor: no row at all.
     expect(
-      themedRows([
-        robot("Low", { difficulty: "beginner", buildability: 30, costEur: 9 }),
-      ]),
+      themedRows(
+        [
+          robot("Low", {
+            difficulty: "beginner",
+            buildability: 30,
+            costEur: 9,
+          }),
+        ],
+        LATER,
+      ),
     ).toEqual([]);
+  });
+
+  describe("the dated rows (2026-10-16)", () => {
+    const NOW = new Date("2026-10-16T12:00:00Z");
+    const day = (n: number) => new Date(NOW.getTime() - n * 86_400_000);
+    const good = (name: string, extra: Partial<RobotSummary> = {}) =>
+      robot(name, {
+        image: photo,
+        buildability: 60,
+        createdAt: day(30),
+        ...extra,
+      });
+
+    it("Trending this week: the most new GitHub stars, with no count shown", () => {
+      const rows = themedRows(
+        [
+          good("Calm", { starsThisWeek: 0 }),
+          good("Hot", { starsThisWeek: 120 }),
+          good("Warm", { starsThisWeek: 15 }),
+          good("Mild", { starsThisWeek: 3 }),
+          good("Unknown", { starsThisWeek: null }),
+        ],
+        NOW,
+      );
+      const trending = rows.find((r) => r.id === "trending")!;
+      expect(names(trending.robots)).toEqual(["Hot", "Warm", "Mild"]);
+      expect(trending.href).toBeUndefined();
+      expect(trending.note).not.toMatch(/\d+ stars/);
+    });
+
+    it("a dated row with fewer than 3 robots is left out", () => {
+      const rows = themedRows(
+        [
+          good("Hot", { starsThisWeek: 120 }),
+          good("Warm", { starsThisWeek: 15 }),
+        ],
+        NOW,
+      );
+      expect(rows.map((r) => r.id)).not.toContain("trending");
+    });
+
+    it("New this week when 3 robots or more were added in the last 7 days", () => {
+      const week = [
+        good("Monday", { createdAt: day(4) }),
+        good("Tuesday", { createdAt: day(3) }),
+        good("Today", { createdAt: day(0) }),
+        good("Old", { createdAt: day(20) }),
+      ];
+      const fresh = themedRows(week, NOW).find((r) => r.id === "new")!;
+      expect(fresh.title).toBe("New this week");
+      expect(names(fresh.robots)).toEqual(["Today", "Tuesday", "Monday"]);
+      // Otherwise the latest robots added, as before.
+      const quiet = themedRows(
+        [good("Today", { createdAt: day(0) }), good("Old")],
+        NOW,
+      ).find((r) => r.id === "new")!;
+      expect(quiet.title).toBe("New on Robotheca");
+      expect(names(quiet.robots)).toEqual(["Today", "Old"]);
+    });
+
+    it("Just open-sourced: repositories created on GitHub in the last 6 months", () => {
+      const rows = themedRows(
+        [
+          good("Fresh", { repoCreatedAt: day(10) }),
+          good("Spring", { repoCreatedAt: day(150) }),
+          good("Summer", { repoCreatedAt: day(60) }),
+          good("Ancient", { repoCreatedAt: day(900) }),
+          good("Unread", { repoCreatedAt: null }),
+        ],
+        NOW,
+      );
+      const open = rows.find((r) => r.id === "open-sourced")!;
+      expect(names(open.robots)).toEqual(["Fresh", "Summer", "Spring"]);
+      expect(open.title).toBe("Just open-sourced");
+    });
   });
 
   it("one row per type with 4 robots or more above the floor, the largest first", () => {

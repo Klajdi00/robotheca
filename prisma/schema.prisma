@@ -358,6 +358,10 @@ model Robot {
   bomItems              BomItem[]
   buildSteps            BuildStep[]
   stars                 Star[]
+  /// When the repository was created on GitHub, read by the daily repo
+  /// stats job (the home page's "Just open-sourced", 2026-10-16).
+  repoCreatedAt         DateTime?
+  repoSnapshots         RepoSnapshot[]
   builds                Build[]
   reports               Report[]
   decisions             ModerationDecision[]
@@ -451,6 +455,24 @@ model BuildStep {
   url      String?
 
   @@unique([robotId, position])
+}
+
+/// GitHub's public counts for a robot's repository, read once a day (the
+/// home page's "Trending this week", 2026-10-16). Used to order rows,
+/// never shown as a number.
+model RepoSnapshot {
+  id        String    @id @default(cuid())
+  robotId   String
+  robot     Robot     @relation(fields: [robotId], references: [id], onDelete: Cascade)
+  /// The UTC day it was read.
+  day       DateTime  @db.Date
+  stars     Int
+  /// GitHub's pushed_at: the newest push to any branch.
+  pushedAt  DateTime?
+  createdAt DateTime  @default(now())
+
+  @@unique([robotId, day])
+  @@index([day])
 }
 
 model Star {

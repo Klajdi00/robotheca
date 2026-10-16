@@ -66,6 +66,9 @@ export function fixtureReader(): GitHubReader {
         licenseSpdx: repo.licenseSpdx ?? null,
         fork: repo.fork ?? false,
         archived: repo.archived ?? false,
+        createdAt: repo.createdAt ?? null,
+        pushedAt: repo.pushedAt ?? null,
+        stars: repo.stars ?? null,
       };
     },
     async commit(owner, name, ref) {

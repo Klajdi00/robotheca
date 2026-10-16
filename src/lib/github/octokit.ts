@@ -108,6 +108,9 @@ export function octokitReader(token = process.env.GITHUB_TOKEN): GitHubReader {
               : null,
           fork: data.fork,
           archived: data.archived,
+          createdAt: data.created_at ?? null,
+          pushedAt: data.pushed_at ?? null,
+          stars: data.stargazers_count ?? null,
         };
         return info;
       } catch (e) {

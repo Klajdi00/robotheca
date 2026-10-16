@@ -15,6 +15,7 @@ import { claimNext, enqueue, requeueJob } from "../src/lib/jobs/queue";
 import { llmProvider } from "../src/lib/llm";
 import { importAnyOwner, testMode } from "../src/lib/test-mode";
 import { deleteOldModeration } from "../src/lib/reports/decide";
+import { dueRepoStatsIds } from "../src/lib/robots/repo-stats";
 import { dueSoftwareIds } from "../src/lib/software/check";
 import { undescribedSoftwareIds } from "../src/lib/software/describe";
 import { recover, runJob } from "../src/worker/loop";
@@ -29,6 +30,11 @@ const CLEAN_EVERY_MS = 60 * 60_000;
  * due are queued, at most this many (about 4 GitHub calls each).
  */
 const SOFTWARE_CHECKS_PER_HOUR = 25;
+/**
+ * The robots' GitHub counts, once a day each (home page rows, 2026-10-16):
+ * each hour, at most this many robots without today's (one call each).
+ */
+const ROBOT_STATS_PER_HOUR = 60;
 
 const positive = (value: string | undefined, fallback: number) => {
   const n = Number(value);
@@ -113,6 +119,27 @@ async function main() {
         )) {
           if (!describing.has(softwareId)) {
             await enqueue(prisma, "software.describe", { softwareId });
+          }
+        }
+        // Robots without today's GitHub counts, not already queued.
+        const counting = new Set(
+          (
+            await prisma.processingJob.findMany({
+              where: {
+                kind: "robot.stats",
+                status: { in: ["QUEUED", "RUNNING"] },
+              },
+              select: { input: true },
+            })
+          ).map((j) => (j.input as { robotId?: string }).robotId),
+        );
+        for (const robotId of await dueRepoStatsIds(
+          prisma,
+          new Date(),
+          ROBOT_STATS_PER_HOUR,
+        )) {
+          if (!counting.has(robotId)) {
+            await enqueue(prisma, "robot.stats", { robotId });
           }
         }
         cleaned = Date.now();

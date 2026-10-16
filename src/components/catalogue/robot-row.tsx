@@ -33,13 +33,15 @@ export function RobotRow({
             {row.note}
           </p>
         </div>
-        <Link
-          href={row.href}
-          className="inline-flex min-h-11 flex-none items-center gap-1.5 text-[15px] font-semibold text-link-light underline-offset-4 hover:underline"
-        >
-          See all<span className="sr-only"> {row.title}</span>
-          <Icon name="arrowRight" className="size-4" />
-        </Link>
+        {row.href && (
+          <Link
+            href={row.href}
+            className="inline-flex min-h-11 flex-none items-center gap-1.5 text-[15px] font-semibold text-link-light underline-offset-4 hover:underline"
+          >
+            See all<span className="sr-only"> {row.title}</span>
+            <Icon name="arrowRight" className="size-4" />
+          </Link>
+        )}
       </div>
       <ul className="-mx-4 mt-2 grid snap-x snap-mandatory [scroll-padding-inline:1rem] auto-cols-[158px] grid-flow-col gap-3 overflow-x-auto overscroll-x-contain px-4 pt-1.5 pb-4 sm:-mx-10 sm:[scroll-padding-inline:2.5rem] sm:auto-cols-[220px] sm:gap-4 sm:px-10">
         {row.robots.map((robot, i) => (

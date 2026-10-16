@@ -13,6 +13,7 @@ import { aiEvidence, aiFiles, withAiLabel } from "@/lib/robots/ai";
 import { displayedCost, type DisplayedCost } from "@/lib/robots/cost";
 import type { RobotSummary } from "@/lib/robots/explore";
 import { photoOf, photoWithheld } from "@/lib/robots/photos";
+import { recentSnapshots, starGains } from "@/lib/robots/repo-stats";
 import type { StoredAbout } from "@/lib/describe/job";
 import type { TranslatedSection } from "@/lib/describe/translate";
 import { guideFiles } from "@/lib/robots/guide";
@@ -130,7 +131,8 @@ async function aiFilesOf(
 }
 
 async function loadRobotSummaries(): Promise<Summaries> {
-  const [rows, rates] = await Promise.all([
+  const now = new Date();
+  const [rows, rates, snapshots] = await Promise.all([
     db.robot.findMany({
       where: publicRobots(),
       // Not the file list: thousands of entries per robot.
@@ -144,8 +146,10 @@ async function loadRobotSummaries(): Promise<Summaries> {
       orderBy: { name: "asc" },
     }),
     getEurRates(),
+    recentSnapshots(db, now),
   ]);
   const aiFilesById = await aiFilesOf(rows);
+  const gains = starGains(snapshots, now);
 
   const robots = rows.map((r): RobotSummary => {
     const cost = displayedCost(readmeCost(r), r.bomItems);
@@ -184,6 +188,8 @@ async function loadRobotSummaries(): Promise<Summaries> {
       buildability: currentScore(r)?.total ?? null,
       unfinished: facts.unfinished,
       origin: r.origin,
+      repoCreatedAt: r.repoCreatedAt,
+      starsThisWeek: gains.get(r.id) ?? null,
     };
   });
   return { robots, rates };

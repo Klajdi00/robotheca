@@ -15,6 +15,12 @@ export interface RepoInfo {
   licenseSpdx: string | null;
   fork: boolean;
   archived: boolean;
+  /** When the repository was created (ISO), for "Just open-sourced". */
+  createdAt: string | null;
+  /** The newest push to any branch (ISO). */
+  pushedAt: string | null;
+  /** Its stars on GitHub now: orders "Trending this week", never shown. */
+  stars: number | null;
 }
 
 export class GitHubError extends Error {

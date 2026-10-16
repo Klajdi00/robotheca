@@ -1,0 +1,14 @@
+{
+  "owner": {
+    "login": "stats-org",
+    "id": 3101,
+    "type": "Organization"
+  },
+  "defaultBranch": "main",
+  "sha": "6666666666666666666666666666666666666666",
+  "description": "Fixture: a repository with its GitHub counts (home page rows)",
+  "licenseSpdx": "MIT",
+  "createdAt": "2026-07-01T09:00:00Z",
+  "pushedAt": "2026-10-15T20:00:00Z",
+  "stars": 321
+}

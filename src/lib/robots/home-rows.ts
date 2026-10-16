@@ -41,10 +41,17 @@ export interface HomeRow {
   title: string;
   /** What the row holds, from real data. */
   note: string;
-  /** "See all": the page with every robot of the row. */
-  href: string;
+  /** "See all": the page with every robot of the row; none when the row is all. */
+  href?: string;
   robots: RobotSummary[];
 }
+
+/** "New this week", "Trending this week", "Just open-sourced" (2026-10-16). */
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+/** A repository created this recently is "just open-sourced" (6 months). */
+export const OPEN_SOURCED_MS = 183 * 24 * 60 * 60 * 1000;
+/** A dated row shows from this many robots; otherwise it is left out. */
+export const DATED_ROW_MIN = 3;
 
 const query = (q: Partial<ExploreQuery>): ExploreQuery => ({
   ...NO_FILTERS,
@@ -54,29 +61,68 @@ const query = (q: Partial<ExploreQuery>): ExploreQuery => ({
 const plural = (n: number, one: string, many: string) =>
   `${n} ${n === 1 ? one : many}`;
 
-/** The themed rows; a robot shows in only one of the first three. */
-export function themedRows(robots: RobotSummary[]): HomeRow[] {
+/**
+ * The themed rows; a robot shows in only one of the rows before "Beginner
+ * picks". The dated rows (trending, new this week, just open-sourced) show
+ * only with DATED_ROW_MIN robots or more.
+ */
+export function themedRows(
+  robots: RobotSummary[],
+  now = new Date(),
+): HomeRow[] {
   const used = new Set<string>();
   const take = (list: RobotSummary[]) => {
     const picked = list.filter((r) => !used.has(r.slug)).slice(0, ROW_SIZE);
     for (const r of picked) used.add(r.slug);
     return picked;
   };
+  /** A dated row's robots: enough of them, or none (the row is left out). */
+  const takeDated = (list: RobotSummary[]) =>
+    list.filter((r) => !used.has(r.slug)).length >= DATED_ROW_MIN
+      ? take(list)
+      : [];
   const good = robots.filter(aboveFloor);
   const withPhoto = good.filter((r) => r.image !== null);
+  const byName = (a: RobotSummary, b: RobotSummary) =>
+    a.name.localeCompare(b.name, "en");
 
   const featured = take(
     withPhoto
       .filter((r) => (r.buildability ?? 0) >= FEATURED_MIN)
       .sort(byBuildability),
   );
-  const newest = take(
-    [...withPhoto].sort(
-      (a, b) =>
-        b.createdAt.getTime() - a.createdAt.getTime() ||
-        a.name.localeCompare(b.name, "en"),
-    ),
+  const trending = takeDated(
+    withPhoto
+      .filter((r) => (r.starsThisWeek ?? 0) > 0)
+      .sort(
+        (a, b) =>
+          (b.starsThisWeek ?? 0) - (a.starsThisWeek ?? 0) || byName(a, b),
+      ),
   );
+  const newestFirst = (a: RobotSummary, b: RobotSummary) =>
+    b.createdAt.getTime() - a.createdAt.getTime() || byName(a, b);
+  const thisWeek = takeDated(
+    withPhoto
+      .filter((r) => now.getTime() - r.createdAt.getTime() <= WEEK_MS)
+      .sort(newestFirst),
+  );
+  const openSourced = takeDated(
+    withPhoto
+      .filter(
+        (r) =>
+          r.repoCreatedAt &&
+          now.getTime() - r.repoCreatedAt.getTime() <= OPEN_SOURCED_MS,
+      )
+      .sort(
+        (a, b) =>
+          b.repoCreatedAt!.getTime() - a.repoCreatedAt!.getTime() ||
+          byName(a, b),
+      ),
+  );
+  // Without "New this week", the latest robots added, after the dated rows
+  // have taken theirs.
+  const newest =
+    thisWeek.length > 0 ? thisWeek : take([...withPhoto].sort(newestFirst));
   const level = (r: RobotSummary) => DIFFICULTIES.indexOf(r.difficulty);
   const easiest = take(
     withPhoto
@@ -101,11 +147,31 @@ export function themedRows(robots: RobotSummary[]): HomeRow[] {
       robots: featured,
     },
     {
-      id: "new",
-      title: "New on Robotheca",
-      note: `The latest robots added, with a photo and a buildability of ${HOME_FLOOR} or more`,
-      href: catalogueHref(query({ sort: "newest" })),
-      robots: newest,
+      id: "trending",
+      title: "Trending this week",
+      note: `The most new stars on GitHub over the last 7 days, among robots with a photo and a buildability of ${HOME_FLOOR} or more`,
+      robots: trending,
+    },
+    thisWeek.length > 0
+      ? {
+          id: "new",
+          title: "New this week",
+          note: `Added to Robotheca in the last 7 days, with a photo and a buildability of ${HOME_FLOOR} or more`,
+          href: catalogueHref(query({ sort: "newest" })),
+          robots: newest,
+        }
+      : {
+          id: "new",
+          title: "New on Robotheca",
+          note: `The latest robots added, with a photo and a buildability of ${HOME_FLOOR} or more`,
+          href: catalogueHref(query({ sort: "newest" })),
+          robots: newest,
+        },
+    {
+      id: "open-sourced",
+      title: "Just open-sourced",
+      note: `Repositories first published on GitHub in the last 6 months, with a photo and a buildability of ${HOME_FLOOR} or more`,
+      robots: openSourced,
     },
     {
       id: "easiest",

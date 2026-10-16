@@ -10,6 +10,7 @@ export type JobKind =
   | "robot.describe"
   | "robot.preview"
   | "robot.score"
+  | "robot.stats"
   | "software.check"
   | "software.describe";
 

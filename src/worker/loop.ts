@@ -3,6 +3,7 @@ import {
   runStepPreviewJob,
   type StepPreviewJobInput,
 } from "@/lib/ingest/step-job";
+import { recordRepoStats } from "@/lib/robots/repo-stats";
 import { runScoreJob, type ScoreJobInput } from "@/lib/score/job";
 import { checkSoftware } from "@/lib/software/check";
 import { describeSoftware } from "@/lib/software/describe";
@@ -52,6 +53,18 @@ export async function runJob(deps: WorkerDeps, job: ClaimedJob) {
         const input = job.input as ScoreJobInput;
         const outcome = await runScoreJob(deps, input);
         console.log(`Robot ${input.robotId} buildability: ${outcome}`);
+        break;
+      }
+      case "robot.stats": {
+        const input = job.input as { robotId: string };
+        const outcome = await recordRepoStats(
+          deps.db,
+          deps.reader,
+          input.robotId,
+        );
+        if (outcome !== "recorded") {
+          console.log(`Robot ${input.robotId} GitHub counts: ${outcome}`);
+        }
         break;
       }
       case "software.check": {

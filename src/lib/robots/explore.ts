@@ -52,6 +52,17 @@ export interface RobotSummary {
   unfinished: boolean;
   /** Where the project was published (ISO 3166-1 alpha-2); null: unknown. */
   origin: string | null;
+  /**
+   * When its repository was created on GitHub (the daily repo stats job);
+   * absent or null: not read yet. Orders "Just open-sourced".
+   */
+  repoCreatedAt?: Date | null;
+  /**
+   * Stars gained on GitHub over about a week (src/lib/robots/repo-stats.ts);
+   * absent or null: not a week of counts yet. Orders "Trending this week",
+   * never shown.
+   */
+  starsThisWeek?: number | null;
 }
 
 /** The first sort is the default (the owner, 2026-10-11). */
