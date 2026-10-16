@@ -422,7 +422,8 @@ pasted by the owner into `backup.env`. On the server: age 1.2.1 from
 Ubuntu, rclone 1.75.2 from rclone.org (signature by the release key
 FBF737EC…FF3B54FA and checksum verified). The first run by hand: 106 MiB
 uploaded in 38 s; the timer was then enabled (next run 02:31 UTC). The
-owner keeps a copy of the decryption key outside the computer.
+owner said on 2026-10-16 they would keep a copy of the decryption key
+in their password manager (not confirmed yet).
 
 A restore (the test before step 10 counts as done, then whenever needed):
 the owner downloads a copy in the Scaleway console (bucket → the file →
