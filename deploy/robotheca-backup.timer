@@ -1,0 +1,13 @@
+# Runs the backup every night at about 02:30 UTC (04:30 in Paris in
+# summer). Persistent: a night missed while the server was off runs at the
+# next start. Installed in /etc/systemd/system/.
+[Unit]
+Description=Robotheca nightly encrypted database backup
+
+[Timer]
+OnCalendar=*-*-* 02:30:00 UTC
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

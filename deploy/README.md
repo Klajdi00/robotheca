@@ -375,10 +375,60 @@ loaded, the data check passed, no migration was pending, the pages
 answered (Explore in 0.05 s, a robot in 0.1 s), a local test robot gave
 404, and the worker started.
 
-#### 8. Later: database backups to Scaleway
+#### 8. Nightly database backups to Scaleway (set up from 2026-10-15)
 
-When PostgreSQL moves to the server (public beta or launch), a nightly job
-dumps the database, encrypts the dump with a key that stays off the server,
-and sends it to a Scaleway Object Storage bucket (Paris) that keeps 30 days.
-Hetzner's disk backups are taken while the database runs, so the dump is
-the one to restore from; a restore is tested before launch.
+Every night at about 02:30 UTC, `backup.sh` (run by
+`robotheca-backup.timer`) dumps the database, checks the dump reads back,
+encrypts it with `age` to the owner's public key, and uploads it to a
+private Scaleway Object Storage bucket in Paris that deletes each copy
+after 30 days. The private key stays on the owner's computer, with a copy
+in their password manager: without it the backups cannot be read (made on
+2026-10-15 with age 1.3.2, a classic key that Ubuntu's age 1.2 can encrypt
+to; public key
+`age1mz70twk9l904qdek7n3avajs7j9n7arnry3g4uxzgku6vpyq4aesgw8d9c`). robotheca-1
+has no Hetzner backups, so these copies are the only ones off the server.
+
+Scaleway (the owner's account, checked against Scaleway's documentation on
+2026-10-15):
+- a Project of its own, `robotheca-backups`, holding only the bucket;
+- the bucket in Paris (fr-par): private, no versioning, no object lock, no
+  bucket encryption (age encrypts); lifecycle rule "expire after 30 days,
+  abort incomplete uploads after 1 day" (rules run daily, so 30-31 days);
+- an IAM application `robotheca-1-backup` whose only policy is
+  `ObjectStorageObjectsWrite` on that Project: it can add files, but not
+  list, read or delete them. It could overwrite a file whose name it
+  knows, so names end with a random part written nowhere on the server;
+- its API key (preferred Project `robotheca-backups`), only in
+  `/srv/robotheca/backup.env` (chmod 600), never in `.env`, which the app
+  containers read.
+- Cost: Standard Multi-AZ about €0.016 per GB-month, requests and uploads
+  free, 75 GB of downloads free per month. A copy was 106 MiB on
+  2026-10-16 (3D previews and translations are in the database), so 30
+  copies are about 3.2 GB, about €0.05 a month; Scaleway's 90-day free
+  trial (750 GB) switched itself on and ends on 14 January 2027.
+
+On the server: `age` from Ubuntu, `rclone` from the official arm64 `.deb`
+(downloads.rclone.org, checked against its signed checksums; Ubuntu's own
+package is years old), no test tools. `backups.log` gets one line per night
+with the size and the sha256 of the encrypted file.
+
+Set up on 2026-10-16 with the owner (their go for the server): the
+owner's Scaleway account (two-factor on), project `robotheca-backups`,
+bucket `robotheca-db-backups` (Paris, private, lifecycle rule
+`delete-after-30-days`), application `robotheca-1-backup` with the policy
+`robotheca-1-backup-write` (`ObjectStorageObjectsWrite` on that project
+only) and its API key (no expiry, preferred project `robotheca-backups`),
+pasted by the owner into `backup.env`. On the server: age 1.2.1 from
+Ubuntu, rclone 1.75.2 from rclone.org (signature by the release key
+FBF737EC…FF3B54FA and checksum verified). The first run by hand: 106 MiB
+uploaded in 38 s; the timer was then enabled (next run 02:31 UTC). The
+owner keeps a copy of the decryption key outside the computer.
+
+A restore (the test before step 10 counts as done, then whenever needed):
+the owner downloads a copy in the Scaleway console (bucket → the file →
+Download), then on their computer `age -d -i <key file> -o restore.dump
+<file>.age` and `pg_restore` into an empty database whose name contains
+"test"; the counts are compared with the live site.
+
+Possible later hardening, not set up: a bucket policy that only accepts
+uploads of new names (`s3:if-none-match`, Scaleway 2026-05-26).
