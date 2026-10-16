@@ -53,7 +53,8 @@ Rules:
 - points: at most 6 short plain sentences (at most 160 characters each) about what it does, most important first.
 - hardware: what it needs to run (computer, GPU and memory, operating system, boards, robots), only as the README states it; an empty string when it says nothing.
 - Only state what the README says. Never guess a number: write numbers only as the README writes them. No links, no Markdown.
-- Never mention the license or the terms of use: Robotheca reads them from the license files and shows them on its own.`;
+- Never mention the license or the terms of use: Robotheca reads them from the license files and shows them on its own.
+- Describe the project, never the README itself: when it says little, write less.`;
 
 export interface SoftwareAbout {
   points: string[];
@@ -91,10 +92,21 @@ function holds(text: string, source: string): boolean {
 const clean = (text: unknown) =>
   typeof text === "string" ? text.replace(/\s+/g, " ").trim() : "";
 
-/** The text without its sentences about the license, and how many went. */
-function withoutLicense(text: string): { text: string; dropped: number } {
+/**
+ * A remark about the README itself, not the project (FLIR's summary once
+ * said "The README provided here contains no content beyond file names").
+ */
+const REMARK = /\bREADME\b|\bnot (?:state|mention|specif)/i;
+
+/**
+ * The text without its sentences about the license or about the README,
+ * and how many went.
+ */
+function withoutAsides(text: string): { text: string; dropped: number } {
   const sentences = text.split(/(?<=[.!?])\s+/).filter(Boolean);
-  const kept = sentences.filter((s) => !LICENSE_TALK.test(s));
+  const kept = sentences.filter(
+    (s) => !LICENSE_TALK.test(s) && !REMARK.test(s),
+  );
   return {
     text: kept.join(" ").trim(),
     dropped: sentences.length - kept.length,
@@ -113,14 +125,6 @@ export function fitSummary(text: string): string {
   return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:]$/, "")}…`;
 }
 
-/** The hardware line without remarks about the README itself. */
-const withoutRemarks = (text: string) =>
-  text
-    .split(/(?<=[.!?])\s+/)
-    .filter((s) => !/\bREADME\b|\bnot (?:state|mention|specif)/i.test(s))
-    .join(" ")
-    .trim();
-
 /** The model's answer, checked against the README. */
 export function checkSummary(
   answer: unknown,
@@ -134,7 +138,7 @@ export function checkSummary(
   const a = (answer ?? {}) as Record<string, unknown>;
   let dropped = 0;
   const strip = (raw: unknown) => {
-    const kept = withoutLicense(clean(raw));
+    const kept = withoutAsides(clean(raw));
     dropped += kept.dropped;
     return kept.text;
   };
@@ -154,7 +158,7 @@ export function checkSummary(
     if (!points.includes(sentence)) points.push(sentence);
     if (points.length === MAX_POINTS) break;
   }
-  const hardwareText = withoutRemarks(strip(a.hardware)).slice(0, 300);
+  const hardwareText = strip(a.hardware).slice(0, 300);
   let hardware: string | null = null;
   if (hardwareText) {
     if (holds(hardwareText, source)) hardware = hardwareText;

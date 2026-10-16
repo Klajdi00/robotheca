@@ -97,6 +97,29 @@ describe("checking the model's answer", () => {
     });
   });
 
+  it("drops remarks about the README from the summary and the points", () => {
+    // FLIR's summary once ended with one (2026-10-16).
+    expect(
+      checkSummary(
+        {
+          summary:
+            "MuJoCo is a physics engine. The README provided here contains no content beyond file names, so details are limited.",
+          points: [
+            "Runs on Linux, Windows and macOS.",
+            "The README does not state the supported versions.",
+          ],
+          hardware: "",
+        },
+        README,
+      ),
+    ).toEqual({
+      summary: "MuJoCo is a physics engine.",
+      points: ["Runs on Linux, Windows and macOS."],
+      hardware: null,
+      dropped: 2,
+    });
+  });
+
   it("keeps BSD the system and MIT the university", () => {
     expect(
       checkSummary(
