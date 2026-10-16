@@ -221,4 +221,16 @@ describe("the labels", () => {
       ),
     ).toEqual(["conflicting_licenses"]);
   });
+
+  it("a collection of packages checked by a person is licensed per package, not unlicensed", () => {
+    expect(softwareLabels(entry({ codeLicense: "NONE" }), NOW)).toEqual([
+      "no_license",
+    ]);
+    expect(
+      softwareLabels(
+        entry({ codeLicense: "NONE", review: { perPackage: true } }),
+        NOW,
+      ),
+    ).toEqual(["licensed_per_package"]);
+  });
 });

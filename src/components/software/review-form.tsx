@@ -216,6 +216,19 @@ export function ReviewForm({
           </span>
         </label>
       )}
+      <label className="flex min-h-11 items-start gap-3 text-[15px]">
+        <input
+          type="checkbox"
+          name="perPackage"
+          defaultChecked={values.perPackage}
+          className="mt-1 size-5"
+        />
+        <span>
+          No license at the root, but each package carries its own (a collection
+          of packages such as ROS 2): show &ldquo;Licensed per package&rdquo;,
+          not &ldquo;No license&rdquo;.
+        </span>
+      </label>
       <div>
         <button type="submit" disabled={pending} className={primary}>
           {pending

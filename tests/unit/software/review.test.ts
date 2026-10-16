@@ -1,4 +1,7 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
+import type { Recommendation } from "@/lib/software/recommendations";
 import { checkReview, type ReviewInput } from "@/lib/software/review";
 
 // Phase 10, step 6: a person's review on /admin/software. The values are
@@ -15,6 +18,7 @@ const input = (fields: Partial<ReviewInput> = {}): ReviewInput => ({
   difficulty: "INTERMEDIATE",
   note: "",
   dismissConflicts: false,
+  perPackage: false,
   ...fields,
 });
 
@@ -48,12 +52,16 @@ describe("checking a review", () => {
         difficulty: "INTERMEDIATE",
         note: null,
         dismissConflicts: false,
+        perPackage: false,
       },
     });
   });
 
-  it("accepts NONE for a project without a license", () => {
+  it("accepts NONE for a project without a license, or licensed per package", () => {
     expect(checkReview(input({ codeLicense: "NONE" })).ok).toBe(true);
+    expect(
+      checkReview(input({ codeLicense: "NONE", perPackage: true })).ok,
+    ).toBe(true);
   });
 
   it.each([
@@ -90,7 +98,58 @@ describe("checking a review", () => {
       "commercialUseOverride",
     ],
     ["no difficulty", { difficulty: "" }, "difficulty"],
+    [
+      "per package with a root license",
+      { codeLicense: "Apache-2.0", perPackage: true },
+      "codeLicense",
+    ],
   ] as const)("refuses %s", (_name, fields, field) => {
     expect(Object.keys(errorsOf(fields))).toEqual([field]);
+  });
+});
+
+describe("seed/software-review.json (the lead's recommendations, 2026-10-16)", () => {
+  const root = path.resolve(import.meta.dirname, "../../..");
+  const recommendations = JSON.parse(
+    readFileSync(path.join(root, "seed/software-review.json"), "utf8"),
+  ) as Recommendation[];
+  const seed = new Map(
+    (
+      JSON.parse(
+        readFileSync(path.join(root, "seed/software.json"), "utf8"),
+      ) as Array<{ slug: string; difficulty?: string }>
+    ).map((e) => [e.slug, e]),
+  );
+
+  it("has the 21 entries the weekly check left for a person", () => {
+    expect(recommendations).toHaveLength(21);
+    for (const r of recommendations) {
+      expect(seed.has(r.slug), r.slug).toBe(true);
+      expect(r.reason, r.slug).toBeTruthy();
+      expect(r.evidence.length, r.slug).toBeGreaterThan(0);
+    }
+  });
+
+  it("every recommendation can be confirmed as it is", () => {
+    for (const r of recommendations) {
+      const result = checkReview({
+        codeLicense: r.codeLicense,
+        weightsLicense: r.weightsLicense ?? "",
+        weightsSource: r.weightsSource ?? "",
+        assetsLicense: r.assetsLicense ?? "",
+        closedParts: (r.closedParts ?? [])
+          .map((p) => `${p.name} | ${p.note}`)
+          .join("\n"),
+        commercialUseOverride: r.commercialUseOverride,
+        commercialUseNote: r.commercialUseNote ?? "",
+        difficulty: r.difficulty ?? seed.get(r.slug)?.difficulty ?? "",
+        note: "",
+        dismissConflicts: r.dismissConflicts,
+        perPackage: Boolean(r.perPackage),
+      });
+      expect(result.ok ? [] : Object.entries(result.errors), r.slug).toEqual(
+        [],
+      );
+    }
   });
 });

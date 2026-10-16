@@ -99,6 +99,7 @@ export function softwareCommercialUse(
 
 export type SoftwareLabel =
   | "no_license"
+  | "licensed_per_package"
   | "non_commercial"
   | "non_commercial_weights"
   | "custom_weights_terms"
@@ -112,6 +113,7 @@ export type SoftwareLabel =
 /** The words shown for each label (docs/SOFTWARE_PLAN.md, "Labels"). */
 export const LABEL_NAMES: Record<SoftwareLabel, string> = {
   no_license: "No license",
+  licensed_per_package: "Licensed per package",
   non_commercial: "Non-commercial",
   non_commercial_weights: "Non-commercial weights",
   custom_weights_terms: "Custom weights terms",
@@ -164,7 +166,15 @@ export function softwareLabels(
   now: Date,
 ): SoftwareLabel[] {
   const labels: SoftwareLabel[] = [];
-  if (entry.codeLicense === "NONE") labels.push("no_license");
+  // A meta-repository (ROS 2, Space ROS) has no root license but each of
+  // its packages carries one: "Licensed per package", once a person has
+  // checked it, never the false "No license".
+  const perPackage = Boolean(
+    (entry.review as { perPackage?: unknown } | null)?.perPackage,
+  );
+  if (entry.codeLicense === "NONE") {
+    labels.push(perPackage ? "licensed_per_package" : "no_license");
+  }
   if (isNo(entry.codeLicense) || isNo(entry.assetsLicense)) {
     labels.push("non_commercial");
   }

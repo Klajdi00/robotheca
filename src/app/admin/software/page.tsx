@@ -84,6 +84,9 @@ export default async function SoftwareAdminPage() {
       difficulty: e.difficulty ?? r?.difficulty ?? "",
       note: e.note ?? "",
       dismissConflicts: r ? r.dismissConflicts : false,
+      perPackage: r
+        ? Boolean(r.perPackage)
+        : Boolean((e.review as { perPackage?: unknown } | null)?.perPackage),
       conflicts: Array.isArray(sources?.conflict)
         ? (sources.conflict as string[])
         : [],
@@ -168,12 +171,17 @@ export default async function SoftwareAdminPage() {
             <ul className="flex flex-col gap-1 text-text-2">
               {r.evidence.map((ev) => (
                 <li key={`${ev.path}-${ev.commit}`}>
-                  <a
-                    href={`${e.sourceUrl}/blob/${ev.commit}/${ev.path}`}
-                    className={link}
-                  >
-                    {ev.path}
-                  </a>{" "}
+                  {/^[0-9a-f]{7,40}$/.test(ev.commit) &&
+                  !/[s:]/.test(ev.path) ? (
+                    <a
+                      href={`${e.sourceUrl}/blob/${ev.commit}/${ev.path}`}
+                      className={link}
+                    >
+                      {ev.path}
+                    </a>
+                  ) : (
+                    <span className="text-text">{ev.path}</span>
+                  )}{" "}
                   @ {ev.commit.slice(0, 7)}: &ldquo;{ev.quote}&rdquo;
                 </li>
               ))}

@@ -57,6 +57,7 @@ describe("saving a review", () => {
       difficulty: "INTERMEDIATE",
       note: "",
       dismissConflicts: true,
+      perPackage: false,
     });
     if (!checked.ok) throw new Error("the review should be valid");
     expect(await saveReview(db, id, checked.data, "owner-id", NOW)).toBe(
@@ -89,6 +90,7 @@ describe("saving a review", () => {
       difficulty: "ADVANCED",
       note: "",
       dismissConflicts: false,
+      perPackage: false,
     });
     if (!checked.ok) throw new Error("the review should be valid");
     await saveReview(db, id, checked.data, "owner-id", NOW);
@@ -116,6 +118,7 @@ describe("saving a review", () => {
       difficulty: "BEGINNER",
       note: "",
       dismissConflicts: false,
+      perPackage: false,
     });
     if (!checked.ok) throw new Error("the review should be valid");
     expect(await saveReview(db, "no-such-id", checked.data, "x", NOW)).toBe(

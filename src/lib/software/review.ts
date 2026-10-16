@@ -31,6 +31,11 @@ export interface ReviewInput {
   note: string;
   /** The README's other licenses are not the code's (docs, dependencies…). */
   dismissConflicts: boolean;
+  /**
+   * A meta-repository without a root license whose packages each carry
+   * their own (ROS 2): "Licensed per package" instead of "No license".
+   */
+  perPackage: boolean;
 }
 
 export type ReviewField = keyof ReviewInput;
@@ -56,6 +61,7 @@ export interface ReviewData {
   difficulty: SoftwareDifficulty;
   note: string | null;
   dismissConflicts: boolean;
+  perPackage: boolean;
 }
 
 /** The review's values checked; every error is listed with its field. */
@@ -122,6 +128,11 @@ export function checkReview(
       "A note goes with your reading: choose yes, no or unknown, or clear it.";
   }
 
+  if (input.perPackage && codeLicense !== "NONE") {
+    errors.codeLicense =
+      "Licensed per package goes with NONE: the repository itself has no license.";
+  }
+
   const difficulty = input.difficulty.trim();
   if (!(difficulty in DIFFICULTY_NAMES)) {
     errors.difficulty = "Choose how hard it is to get running.";
@@ -141,6 +152,7 @@ export function checkReview(
       difficulty: difficulty as SoftwareDifficulty,
       note: blank(input.note) ? null : input.note.trim(),
       dismissConflicts: input.dismissConflicts,
+      perPackage: input.perPackage,
     },
   };
 }
@@ -182,6 +194,7 @@ export async function saveReview(
         at: now.toISOString(),
         by: reviewerId,
         dismissedConflicts: data.dismissConflicts ? conflicts : [],
+        perPackage: data.perPackage,
       }),
     },
   });

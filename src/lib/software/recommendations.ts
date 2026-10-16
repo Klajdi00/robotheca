@@ -25,6 +25,8 @@ export interface Recommendation {
   commercialUseNote: string | null;
   /** The README's other licenses are not the code's. */
   dismissConflicts: boolean;
+  /** A meta-repository whose packages each carry their own license. */
+  perPackage?: boolean;
   /** For an entry without one: the lead's judgement, to confirm. */
   difficulty?: "BEGINNER" | "INTERMEDIATE" | "ADVANCED" | "REFERENCE_STACK";
   /** The labels the entry will show once confirmed. */

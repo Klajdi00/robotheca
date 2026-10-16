@@ -43,6 +43,7 @@ export async function reviewAction(
     difficulty: text("difficulty", 30),
     note: text("note", 600),
     dismissConflicts: form.get("dismissConflicts") === "on",
+    perPackage: form.get("perPackage") === "on",
   };
   const checked = checkReview(input);
   if (!checked.ok) return { errors: checked.errors, values: input };

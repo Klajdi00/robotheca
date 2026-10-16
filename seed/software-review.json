@@ -1,0 +1,791 @@
+[
+  {
+    "slug": "awsim",
+    "codeLicense": "Apache-2.0",
+    "weightsLicense": null,
+    "weightsSource": null,
+    "assetsLicense": "CC-BY-NC-4.0",
+    "closedParts": [
+      {
+        "name": "Unity",
+        "note": "AWSIM is a Unity project (Unity 6000.0.61f1): editing or building it needs the Unity Editor, and the ready-built binaries include Unity's runtime, under Unity's own terms."
+      }
+    ],
+    "commercialUseOverride": "",
+    "commercialUseNote": null,
+    "dismissConflicts": true,
+    "labels": [
+      "Non-commercial",
+      "Closed core"
+    ],
+    "reason": "Code is Apache-2.0, but assets and ready-built binaries are CC BY-NC 4.0, so no commercial use. It also needs Unity.",
+    "evidence": [
+      {
+        "path": "LICENSE",
+        "commit": "46a6852",
+        "quote": "AWSIM specific code is distributed under Apache2.0 License."
+      },
+      {
+        "path": "LICENSE",
+        "commit": "46a6852",
+        "quote": "AWSIM specific assets are distributed under CC BY-NC License. The following extensions are included (*.fbx *.pcd *.osm *.png *.anim *.unitypackage *.x86_64)"
+      },
+      {
+        "path": "LICENSE (line 220, the appended text)",
+        "commit": "46a6852",
+        "quote": "Attribution-NonCommercial 4.0 International"
+      },
+      {
+        "path": "LICENSE",
+        "commit": "46a6852",
+        "quote": "Hosting and publishing of AWSIM documents (docs/) is not permitted except for this web site."
+      },
+      {
+        "path": "README.md",
+        "commit": "46a6852",
+        "quote": "Unity version 6000.0.61f1"
+      }
+    ],
+    "unverified": "The Unity closed part is a new addition (read from the README, not in the earlier research); Unity's own terms were not read. Commercial use is NO either way. The existing override NO may be cleared (the rule now gives NO by itself) or kept: same result."
+  },
+  {
+    "slug": "carla",
+    "codeLicense": "MIT",
+    "weightsLicense": null,
+    "weightsSource": null,
+    "assetsLicense": null,
+    "closedParts": [
+      {
+        "name": "Unreal Engine 5",
+        "note": "CARLA runs on Epic Games' Unreal Engine, under Epic's own terms."
+      }
+    ],
+    "commercialUseOverride": "",
+    "commercialUseNote": null,
+    "dismissConflicts": true,
+    "labels": [
+      "Closed core"
+    ],
+    "reason": "Code is MIT. The README's CC-BY covers assets and its Apache-2.0 a dependency (Xerces-C). Unreal Engine 5 keeps commercial use unknown.",
+    "evidence": [
+      {
+        "path": "LICENSE",
+        "commit": "5fae331",
+        "quote": "MIT License"
+      },
+      {
+        "path": "README.md",
+        "commit": "5fae331",
+        "quote": "CARLA specific code is distributed under the MIT License. CARLA specific assets are distributed under the CC-BY License."
+      },
+      {
+        "path": "README.md",
+        "commit": "5fae331",
+        "quote": "Unreal Engine 5 follows its own license terms."
+      },
+      {
+        "path": "README.md",
+        "commit": "5fae331",
+        "quote": "Xerces-C, a validating XML parser, which is made available under the Apache Software License, Version 2.0."
+      }
+    ],
+    "unverified": "The assets' CC-BY license appears only in the README, with no version and no license file, so assetsLicense is left empty; recording it would not change commercial use (the closed core already makes it UNKNOWN)."
+  },
+  {
+    "slug": "cosmos",
+    "codeLicense": "LicenseRef-OpenMDW-1.1",
+    "weightsLicense": "LicenseRef-OpenMDW-1.1",
+    "weightsSource": "https://huggingface.co/nvidia/Cosmos3-Edge",
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "YES",
+    "commercialUseNote": "Code and weights are under OpenMDW-1.1, which allows commercial use. Running it needs NVIDIA's gated Cosmos-1.0-Guardrail model, under the NVIDIA Open Model License (commercial use allowed; revocable).",
+    "dismissConflicts": false,
+    "labels": [
+      "Custom weights terms"
+    ],
+    "reason": "The root LICENSE is OpenMDW-1.1, a permissive model license (not yet an SPDX id). The required guardrail model is under NVIDIA's Open Model License.",
+    "evidence": [
+      {
+        "path": "LICENSE",
+        "commit": "dd9e991",
+        "quote": "OpenMDW License Agreement, version 1.1 (OpenMDW-1.1)"
+      },
+      {
+        "path": "LICENSE",
+        "commit": "dd9e991",
+        "quote": "permission is hereby granted, free of charge, to deal in the Model Materials without restriction"
+      },
+      {
+        "path": "README.md",
+        "commit": "dd9e991",
+        "quote": "Source code and models are released under OpenMDW-1.1."
+      },
+      {
+        "path": "README.md",
+        "commit": "dd9e991",
+        "quote": "Before running the code, request access to nvidia/Cosmos-1.0-Guardrail and accept its access conditions."
+      },
+      {
+        "path": "huggingface.co/api/models/nvidia/Cosmos-1.0-Guardrail (read 2026-10-16)",
+        "commit": "n/a (card metadata)",
+        "quote": "license: other; license_name: nvidia-open-model-license; gated: auto"
+      }
+    ],
+    "unverified": "The guardrail model's license is from its Hugging Face card metadata only, not the full card text. 'Custom weights terms' shows only because OpenMDW-1.1 is not in Robotheca's SPDX list 3.29.0 (only OpenMDW-1.0 is). Update the entry note: the guardrail's license is now read."
+  },
+  {
+    "slug": "crazyflie-firmware",
+    "codeLicense": "GPL-3.0-only",
+    "weightsLicense": null,
+    "weightsSource": null,
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "",
+    "commercialUseNote": null,
+    "dismissConflicts": false,
+    "difficulty": "INTERMEDIATE",
+    "labels": [
+      "Conflicting license statements"
+    ],
+    "reason": "License file and source headers say GPL-3.0; the README says LGPL-3.0. The file governs, but the project itself contradicts itself.",
+    "evidence": [
+      {
+        "path": "LICENSE.txt",
+        "commit": "9912584",
+        "quote": "GNU GENERAL PUBLIC LICENSE Version 3, 29 June 2007"
+      },
+      {
+        "path": "src/modules/src/stabilizer.c",
+        "commit": "9912584",
+        "quote": "it under the terms of the GNU General Public License as published by the Free Software Foundation, in version 3."
+      },
+      {
+        "path": "README.md",
+        "commit": "9912584",
+        "quote": "The code is licensed under LGPL-3.0"
+      }
+    ],
+    "unverified": "Only one source file header checked (stabilizer.c)."
+  },
+  {
+    "slug": "gazebo-classic",
+    "codeLicense": "Apache-2.0",
+    "weightsLicense": null,
+    "weightsSource": null,
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "",
+    "commercialUseNote": null,
+    "dismissConflicts": false,
+    "difficulty": "INTERMEDIATE",
+    "labels": [
+      "Archived"
+    ],
+    "reason": "COPYING is the Apache-2.0 text and LICENSE its short Apache notice, which the reader did not recognise. Repository archived at end of life.",
+    "evidence": [
+      {
+        "path": "LICENSE",
+        "commit": "b22c6e1",
+        "quote": "Software License Agreement (Apache License) ... Licensed under the Apache License, Version 2.0"
+      },
+      {
+        "path": "COPYING",
+        "commit": "b22c6e1",
+        "quote": "Apache License Version 2.0, January 2004"
+      },
+      {
+        "path": "GitHub API (GraphQL, read 2026-10-16)",
+        "commit": "b22c6e1",
+        "quote": "isArchived: true; newest commit on gazebo11: 2024-12-03"
+      }
+    ],
+    "unverified": null
+  },
+  {
+    "slug": "gr00t-whole-body-control",
+    "codeLicense": "Apache-2.0",
+    "weightsLicense": "LicenseRef-NVIDIA-Open-Model-License",
+    "weightsSource": "https://huggingface.co/nvidia/GEAR-SONIC",
+    "assetsLicense": null,
+    "closedParts": [
+      {
+        "name": "NVIDIA Isaac Sim components (training)",
+        "note": "Training goes through Isaac Lab, which needs Isaac Sim's closed components."
+      },
+      {
+        "name": "NVIDIA TensorRT (deployment)",
+        "note": "Running the controller on a robot needs NVIDIA's closed TensorRT at an exact version (10.7 or 10.13), under NVIDIA's own terms."
+      }
+    ],
+    "commercialUseOverride": "",
+    "commercialUseNote": null,
+    "dismissConflicts": false,
+    "labels": [
+      "Custom weights terms",
+      "Closed core"
+    ],
+    "reason": "Code Apache-2.0, weights NVIDIA Open Model License. Deploying needs closed TensorRT, training closed Isaac Sim: commercial use unknown rather than yes.",
+    "evidence": [
+      {
+        "path": "LICENSE",
+        "commit": "45c03fa",
+        "quote": "1. SOURCE CODE - Apache License 2.0 / All source code, scripts, and software components. 2. MODEL WEIGHTS - NVIDIA Open Model License"
+      },
+      {
+        "path": "LICENSE",
+        "commit": "45c03fa",
+        "quote": "revocable license to publicly perform, publicly display, reproduce, use, create derivative works of, make, have made, sell, offer for sale, distribute and import the Model."
+      },
+      {
+        "path": "LICENSE",
+        "commit": "45c03fa",
+        "quote": "If You circumvent any safety guardrails or safety measures built in to the Model without providing comparable alternatives, Your rights under this Agreement shall terminate. NVIDIA may update this Agreement at any time"
+      },
+      {
+        "path": "README.md",
+        "commit": "45c03fa",
+        "quote": "Training is the only one that requires Isaac Lab (installed separately)."
+      },
+      {
+        "path": "docs/source/getting_started/installation_deploy.md",
+        "commit": "45c03fa",
+        "quote": "Required for all setups: ... TensorRT (for inference optimization) — Install this first!"
+      }
+    ],
+    "unverified": "TensorRT's own license terms were not read. This changes the earlier editor's YES (made when the only closed part was for training): clear the YES override. If the owner treats TensorRT as a platform library like CUDA rather than a closed core, keep YES with the existing note instead."
+  },
+  {
+    "slug": "isaac-lab",
+    "codeLicense": "BSD-3-Clause AND Apache-2.0",
+    "weightsLicense": null,
+    "weightsSource": null,
+    "assetsLicense": null,
+    "closedParts": [
+      {
+        "name": "Isaac Sim's NVIDIA components",
+        "note": "Workflows that use Isaac Sim include components under proprietary terms (Kit-less Newton workflows do not need Isaac Sim); assets not listed in docs/licenses fall under the Isaac Sim license."
+      },
+      {
+        "name": "cuRobo",
+        "note": "Needed by the isaaclab_mimic extension; NVIDIA's proprietary license allows its use only together with Isaac Lab."
+      }
+    ],
+    "commercialUseOverride": "",
+    "commercialUseNote": null,
+    "dismissConflicts": false,
+    "difficulty": "ADVANCED",
+    "labels": [
+      "Closed core"
+    ],
+    "reason": "Framework BSD-3-Clause, mimic extension Apache-2.0 (both apply: AND). Isaac Sim workflows and cuRobo are proprietary, so commercial use stays unknown.",
+    "evidence": [
+      {
+        "path": "LICENSE",
+        "commit": "9b6d2d8",
+        "quote": "SPDX-License-Identifier: BSD-3-Clause"
+      },
+      {
+        "path": "LICENSE-mimic",
+        "commit": "9b6d2d8",
+        "quote": "Apache License Version 2.0, January 2004"
+      },
+      {
+        "path": "README.md",
+        "commit": "9b6d2d8",
+        "quote": "The Isaac Lab framework is released under BSD-3 License. The isaaclab_mimic extension and its corresponding standalone scripts are released under Apache 2.0."
+      },
+      {
+        "path": "README.md",
+        "commit": "9b6d2d8",
+        "quote": "for some workflows that require Isaac Sim, it includes components under proprietary licensing terms. Kit-less Newton workflows do not require Isaac Sim."
+      },
+      {
+        "path": "README.md",
+        "commit": "9b6d2d8",
+        "quote": "the isaaclab_mimic extension requires cuRobo, which has proprietary licensing terms"
+      },
+      {
+        "path": "docs/licenses/dependencies/cuRobo-license.txt",
+        "commit": "9b6d2d8",
+        "quote": "license to install and use copies of the Software together with NVIDIA Isaac Lab in systems with NVIDIA GPUs"
+      }
+    ],
+    "unverified": "The Isaac Sim license text (docs/licenses/dependencies/isaacsim-license.txt) was not read; the README's statement is used."
+  },
+  {
+    "slug": "maniskill",
+    "codeLicense": "Apache-2.0",
+    "weightsLicense": null,
+    "weightsSource": null,
+    "assetsLicense": "CC-BY-NC-4.0",
+    "closedParts": null,
+    "commercialUseOverride": "",
+    "commercialUseNote": null,
+    "dismissConflicts": true,
+    "difficulty": "ADVANCED",
+    "labels": [
+      "Non-commercial"
+    ],
+    "reason": "Code Apache-2.0; the README puts ManiSkill's assets under CC BY-NC 4.0, so no commercial use. LICENSE-3RD-PARTY is only PyTorch3D's notice.",
+    "evidence": [
+      {
+        "path": "LICENSE",
+        "commit": "62ff3a5",
+        "quote": "Apache License Version 2.0, January 2004"
+      },
+      {
+        "path": "LICENSE-3RD-PARTY",
+        "commit": "62ff3a5",
+        "quote": "Pytorch3D license ( https://github.com/facebookresearch/pytorch3d/ ): BSD License"
+      },
+      {
+        "path": "README.md",
+        "commit": "62ff3a5",
+        "quote": "All rigid body environments in ManiSkill are licensed under fully permissive licenses (e.g., Apache-2.0). The assets are licensed under CC BY-NC 4.0."
+      }
+    ],
+    "unverified": "The assets' license is from the README only (the assets are downloaded separately); their own license files were not read."
+  },
+  {
+    "slug": "mavros",
+    "codeLicense": "BSD-3-Clause OR GPL-3.0-only OR LGPL-3.0-only",
+    "weightsLicense": null,
+    "weightsSource": null,
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "",
+    "commercialUseNote": null,
+    "dismissConflicts": false,
+    "difficulty": "INTERMEDIATE",
+    "labels": [],
+    "reason": "LICENSE.md: triple-licensed BSD, GPLv3 and LGPLv3, usable under any one of them. Commercial use yes.",
+    "evidence": [
+      {
+        "path": "LICENSE.md",
+        "commit": "5c68b90",
+        "quote": "Mavros is available triple-licensed as BSD, GPLv3 and LGPLv3. Its use is compatible with any of these licenses."
+      },
+      {
+        "path": "mavros/package.xml",
+        "commit": "5c68b90",
+        "quote": "<license>GPLv3</license> <license>LGPLv3</license> <license>BSD</license>"
+      }
+    ],
+    "unverified": null
+  },
+  {
+    "slug": "mjlab",
+    "codeLicense": "Apache-2.0",
+    "weightsLicense": null,
+    "weightsSource": null,
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "",
+    "commercialUseNote": null,
+    "dismissConflicts": true,
+    "difficulty": "ADVANCED",
+    "labels": [],
+    "reason": "Apache-2.0. The README's BSD-3-Clause covers only one folder forked from Isaac Lab, so there is no real conflict.",
+    "evidence": [
+      {
+        "path": "LICENSE",
+        "commit": "45b1e26",
+        "quote": "Apache License Version 2.0, January 2004"
+      },
+      {
+        "path": "README.md",
+        "commit": "45b1e26",
+        "quote": "mjlab is licensed under the Apache License, Version 2.0."
+      },
+      {
+        "path": "README.md",
+        "commit": "45b1e26",
+        "quote": "src/mjlab/utils/lab_api/ — Utilities forked from NVIDIA Isaac Lab (BSD-3-Clause license, see file headers)"
+      }
+    ],
+    "unverified": null
+  },
+  {
+    "slug": "mujoco",
+    "codeLicense": "Apache-2.0",
+    "weightsLicense": null,
+    "weightsSource": null,
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "",
+    "commercialUseNote": null,
+    "dismissConflicts": true,
+    "difficulty": "INTERMEDIATE",
+    "labels": [],
+    "reason": "Code is Apache-2.0; the README's CC BY 4.0 covers only the documentation, images and videos in doc/.",
+    "evidence": [
+      {
+        "path": "LICENSE",
+        "commit": "cc2654d",
+        "quote": "Apache License Version 2.0, January 2004"
+      },
+      {
+        "path": "README.md",
+        "commit": "cc2654d",
+        "quote": "ReStructuredText documents, images, and videos in the doc directory are made available under the terms of the Creative Commons Attribution 4.0 (CC BY 4.0) license."
+      },
+      {
+        "path": "README.md",
+        "commit": "cc2654d",
+        "quote": "Source code is licensed under the Apache License, Version 2.0."
+      }
+    ],
+    "unverified": null
+  },
+  {
+    "slug": "nav2",
+    "codeLicense": "Apache-2.0 AND BSD-3-Clause AND LGPL-2.1-or-later",
+    "weightsLicense": null,
+    "weightsSource": null,
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "",
+    "commercialUseNote": null,
+    "dismissConflicts": false,
+    "difficulty": "INTERMEDIATE",
+    "labels": [],
+    "reason": "The LICENSE file lists per-package licenses: Apache-2.0 by default, plus BSD-3-Clause and LGPL-2.1-or-later parts. All allow commercial use.",
+    "evidence": [
+      {
+        "path": "LICENSE",
+        "commit": "640b6be",
+        "quote": "Portions of this repository are available under one of the following licenses SPDX-ID: LGPL-2.1-or-later, Apache-2.0, BSD-3-Clause, Apache-2.0 AND BSD-3-Clause"
+      },
+      {
+        "path": "LICENSE",
+        "commit": "640b6be",
+        "quote": "For files that are not otherwise marked, they are provided under the Apache-2.0 license."
+      }
+    ],
+    "unverified": "Which packages are LGPL-2.1-or-later was not checked; the LICENSE file's list is used."
+  },
+  {
+    "slug": "openpi",
+    "codeLicense": "Apache-2.0",
+    "weightsLicense": "LicenseRef-Gemma-Terms-of-Use",
+    "weightsSource": "https://github.com/Physical-Intelligence/openpi/blob/main/LICENSE_GEMMA.txt",
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "YES",
+    "commercialUseNote": "The π0/π0.5 weights are under the Gemma Terms of Use: commercial use allowed, with use restrictions passed on to every user, and Google reserves the right to restrict usage.",
+    "dismissConflicts": false,
+    "labels": [
+      "Custom weights terms"
+    ],
+    "reason": "Code is Apache-2.0. Weights fall under the Gemma Terms of Use: commercial use allowed with conditions. The editor's YES stays.",
+    "evidence": [
+      {
+        "path": "LICENSE",
+        "commit": "215abfb",
+        "quote": "Apache License Version 2.0, January 2004"
+      },
+      {
+        "path": "LICENSE_GEMMA.txt",
+        "commit": "215abfb",
+        "quote": "You must include the use restrictions referenced in Section 3.2 as an enforceable provision in any agreement"
+      },
+      {
+        "path": "LICENSE_GEMMA.txt",
+        "commit": "215abfb",
+        "quote": "Google reserves the right to restrict (remotely or otherwise) usage of any of the Gemma Services that Google reasonably believes are in violation of this Agreement."
+      }
+    ],
+    "unverified": "No file at this commit says in words that LICENSE_GEMMA.txt covers the checkpoints (hosted on gs://openpi-assets); the README states no license for them and does not mention PaliGemma. The link rests on the earlier research."
+  },
+  {
+    "slug": "px4-autopilot",
+    "codeLicense": "BSD-3-Clause",
+    "weightsLicense": null,
+    "weightsSource": null,
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "",
+    "commercialUseNote": null,
+    "dismissConflicts": true,
+    "difficulty": "INTERMEDIATE",
+    "labels": [],
+    "reason": "BSD-3-Clause. The README's 'Apache' is only the NuttX website link (nuttx.apache.org): Robotheca's README reader misread it.",
+    "evidence": [
+      {
+        "path": "LICENSE",
+        "commit": "33109cd",
+        "quote": "BSD 3-Clause License"
+      },
+      {
+        "path": "README.md",
+        "commit": "33109cd",
+        "quote": "It runs on [NuttX](https://nuttx.apache.org/), Linux, and macOS. Licensed under [BSD 3-Clause](LICENSE)."
+      }
+    ],
+    "unverified": null
+  },
+  {
+    "slug": "qgroundcontrol",
+    "codeLicense": "Apache-2.0 OR GPL-3.0-only",
+    "weightsLicense": null,
+    "weightsSource": null,
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "",
+    "commercialUseNote": null,
+    "dismissConflicts": false,
+    "difficulty": "BEGINNER",
+    "labels": [],
+    "reason": "Dual license, user's choice: Apache-2.0 or GPL-3.0. The Apache route needs a commercial Qt license; the GPL route works with open-source Qt.",
+    "evidence": [
+      {
+        "path": ".github/COPYING.md",
+        "commit": "9568021",
+        "quote": "QGroundControl is dual-licensed under Apache 2.0 and GPL v3. You may choose either license."
+      },
+      {
+        "path": ".github/COPYING.md",
+        "commit": "9568021",
+        "quote": "Requires a commercial Qt license."
+      },
+      {
+        "path": "LICENSE-GPL",
+        "commit": "9568021",
+        "quote": "GNU GENERAL PUBLIC LICENSE Version 3, 29 June 2007"
+      }
+    ],
+    "unverified": null
+  },
+  {
+    "slug": "ros-1",
+    "codeLicense": "NONE",
+    "weightsLicense": null,
+    "weightsSource": null,
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "YES",
+    "commercialUseNote": "No single license: each ROS 1 package declares its own. The core packages read (roscpp, rospy, rosmaster) are BSD-3-Clause, which allows commercial use.",
+    "dismissConflicts": false,
+    "perPackage": true,
+    "difficulty": "INTERMEDIATE",
+    "labels": [
+      "Licensed per package",
+      "Archived"
+    ],
+    "reason": "No root license by design: each package declares its own; core packages read are BSD. Shown as “Licensed per package”.",
+    "evidence": [
+      {
+        "path": "clients/roscpp/package.xml",
+        "commit": "30483a9",
+        "quote": "<license>BSD</license>"
+      },
+      {
+        "path": "clients/rospy/package.xml, tools/rosmaster/package.xml, ros_comm/package.xml",
+        "commit": "30483a9",
+        "quote": "<license>BSD</license>"
+      },
+      {
+        "path": "clients/roscpp/src/libros/node_handle.cpp",
+        "commit": "30483a9",
+        "quote": "Neither the names of Stanford University or Willow Garage, Inc. nor the names of its contributors may be used to endorse or promote products derived from this software (three-clause BSD header)"
+      },
+      {
+        "path": "README.md",
+        "commit": "30483a9",
+        "quote": "Archived - ROS 1 End-of-life ... ROS Noetic, officially reached end of life on May 31st, 2025."
+      },
+      {
+        "path": "GitHub API (GraphQL, read 2026-10-16)",
+        "commit": "30483a9",
+        "quote": "isArchived: true"
+      }
+    ],
+    "unverified": "Only 4 of ros_comm's packages were read. With today's code, codeLicense NONE always shows 'No license' ('all rights reserved'), which is false here: the lead should add an exception for per-package repositories, or the owner accepts the label."
+  },
+  {
+    "slug": "ros-2",
+    "codeLicense": "NONE",
+    "weightsLicense": null,
+    "weightsSource": null,
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "YES",
+    "commercialUseNote": "No single license: each of the 103 repositories in ros2.repos carries its own. The core packages read (rclcpp, rclpy, rcl, rmw) are Apache-2.0, which allows commercial use.",
+    "dismissConflicts": false,
+    "perPackage": true,
+    "difficulty": "INTERMEDIATE",
+    "labels": [
+      "Licensed per package"
+    ],
+    "reason": "A list of 103 repositories, each licensed on its own; the core ones read are Apache-2.0. Shown as “Licensed per package”.",
+    "evidence": [
+      {
+        "path": "ros2.repos",
+        "commit": "eb184ca",
+        "quote": "ros2/rclcpp: ... version: rolling (103 repositories listed)"
+      },
+      {
+        "path": "ros2/rclcpp: LICENSE",
+        "commit": "0e5589a (rolling)",
+        "quote": "Apache License Version 2.0, January 2004"
+      },
+      {
+        "path": "ros2/rcl: LICENSE",
+        "commit": "e5754f0 (rolling)",
+        "quote": "Apache License Version 2.0, January 2004"
+      },
+      {
+        "path": "ros2/rclpy: LICENSE",
+        "commit": "81329af (rolling)",
+        "quote": "Apache License Version 2.0, January 2004"
+      },
+      {
+        "path": "ros2/rmw: LICENSE",
+        "commit": "4158e1e (rolling)",
+        "quote": "Apache License Version 2.0, January 2004"
+      }
+    ],
+    "unverified": "Only 4 of 103 repositories were read."
+  },
+  {
+    "slug": "space-ros",
+    "codeLicense": "NONE",
+    "weightsLicense": null,
+    "weightsSource": null,
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "YES",
+    "commercialUseNote": "No single license: each package carries its own. The core packages read (rclcpp, rcl, rmw at Space ROS's pinned versions, and process_sarif) are Apache-2.0, which allows commercial use.",
+    "dismissConflicts": false,
+    "perPackage": true,
+    "labels": [
+      "Licensed per package"
+    ],
+    "reason": "Build files plus repository lists; each package is licensed on its own, and the core ones read are Apache-2.0. Shown as “Licensed per package”.",
+    "evidence": [
+      {
+        "path": "ros2.repos",
+        "commit": "ceb16d1",
+        "quote": "rclcpp: ... version: 28.1.21; rcl: ... version: 9.2.11; rmw: ... version: 7.3.3"
+      },
+      {
+        "path": "spaceros.repos",
+        "commit": "ceb16d1",
+        "quote": "This repos file should contain _overrides_ for ros2.repos only. (ament_cobra, ament_ikos, ament_lint, iceoryx, process_sarif)"
+      },
+      {
+        "path": "ros2/rclcpp: LICENSE",
+        "commit": "28.1.21 (tag)",
+        "quote": "Apache License Version 2.0, January 2004"
+      },
+      {
+        "path": "ros2/rcl: LICENSE",
+        "commit": "9.2.11 (tag)",
+        "quote": "Apache License Version 2.0, January 2004"
+      },
+      {
+        "path": "ros2/rmw: LICENSE",
+        "commit": "7.3.3 (tag)",
+        "quote": "Apache License Version 2.0, January 2004"
+      },
+      {
+        "path": "space-ros/process_sarif: LICENSE",
+        "commit": "main (read 2026-10-16)",
+        "quote": "Apache License Version 2.0, January 2004"
+      }
+    ],
+    "unverified": "Only 4 repositories were read; the space-specific ament_cobra, ament_ikos and iceoryx were not."
+  },
+  {
+    "slug": "unifolm-vla-0",
+    "codeLicense": "NONE",
+    "weightsLicense": "CC-BY-NC-SA-4.0",
+    "weightsSource": "https://huggingface.co/unitreerobotics/UnifoLM-VLA-Base",
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "NO",
+    "commercialUseNote": "The weights are under CC BY-NC-SA 4.0 (non-commercial). The code has no license file; its pyproject.toml only declares BSD-3-Clause.",
+    "dismissConflicts": false,
+    "labels": [
+      "No license",
+      "Non-commercial weights"
+    ],
+    "reason": "No license file for the code (only pyproject metadata says BSD-3-Clause); the weights are CC BY-NC-SA 4.0, so commercial use is no.",
+    "evidence": [
+      {
+        "path": "repository root listing",
+        "commit": "ff6c39a",
+        "quote": ".gitignore, README.md, README_cn.md, pyproject.toml and folders: no license file"
+      },
+      {
+        "path": "pyproject.toml",
+        "commit": "ff6c39a",
+        "quote": "license = { text = \"BSD-3-Clause\" }"
+      },
+      {
+        "path": "huggingface.co/unitreerobotics/UnifoLM-VLA-Base: README.md and LICENSE (read 2026-10-16)",
+        "commit": "main",
+        "quote": "The model is released under the CC BY-NC-SA 4.0 license as found in the LICENSE / Attribution-NonCommercial-ShareAlike 4.0 International"
+      }
+    ],
+    "unverified": "Override needed because today's rule returns UNKNOWN as soon as the code has no license, before it looks at the weights' NO."
+  },
+  {
+    "slug": "v-jepa-2",
+    "codeLicense": "MIT AND Apache-2.0",
+    "weightsLicense": "Apache-2.0",
+    "weightsSource": "https://huggingface.co/facebook/vjepa2-vitg-fpc64-256",
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "",
+    "commercialUseNote": null,
+    "dismissConflicts": true,
+    "labels": [],
+    "reason": "Mostly MIT; three files are Apache-2.0 (a second root file, APACHE-LICENSE). Weights Apache-2.0. Commercial use yes, and no real conflict.",
+    "evidence": [
+      {
+        "path": "LICENSE",
+        "commit": "204698b",
+        "quote": "MIT License"
+      },
+      {
+        "path": "APACHE-LICENSE",
+        "commit": "204698b",
+        "quote": "Apache License Version 2.0, January 2004"
+      },
+      {
+        "path": "README.md",
+        "commit": "204698b",
+        "quote": "The majority of V-JEPA 2 is licensed under MIT, however portions of the project are available under separate license terms: ... are licensed under the Apache 2.0 license."
+      }
+    ],
+    "unverified": "The weights license (Apache-2.0) is from the Hugging Face card per the earlier research, not re-read; the V-JEPA 2-AC checkpoint still has no separate statement (keep the existing note)."
+  },
+  {
+    "slug": "zenoh",
+    "codeLicense": "EPL-2.0 OR Apache-2.0",
+    "weightsLicense": null,
+    "weightsSource": null,
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "",
+    "commercialUseNote": null,
+    "dismissConflicts": true,
+    "labels": [],
+    "reason": "LICENSE holds both texts; NOTICE.md offers EPL-2.0 or Apache-2.0 at the user's choice, so it is an OR expression. Commercial use yes.",
+    "evidence": [
+      {
+        "path": "LICENSE",
+        "commit": "467f138",
+        "quote": "apache-2.0 / epl-2.0 (followed by both full texts)"
+      },
+      {
+        "path": "NOTICE.md",
+        "commit": "467f138",
+        "quote": "made available under the terms of the Eclipse Public License 2.0 ..., or the Apache License, Version 2.0 ... SPDX-License-Identifier: EPL-2.0 OR Apache-2.0"
+      }
+    ],
+    "unverified": null
+  }
+]
