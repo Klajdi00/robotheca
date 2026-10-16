@@ -29,6 +29,8 @@ import {
   softwareLabels,
 } from "./facts";
 import { CATEGORY_NAMES, DIFFICULTY_NAMES, PLATFORM_NAMES } from "./names";
+import { starGains } from "@/lib/robots/repo-stats";
+import { recentSoftwareSnapshots } from "./stats";
 
 // The software catalogue's public side (Phase 10, step 8; docs/
 // SOFTWARE_PLAN.md "Pages", "Labels", "Software and robots"; docs/
@@ -508,9 +510,18 @@ export interface SoftwareSummary {
   labels: SoftwareLabel[];
   status: MaintenanceStatus | null;
   lastCommitAt: Date | null;
+  /** When it was published on Robotheca ("New this week"). */
+  publishedAt?: Date | null;
+  /** When its repository was created on GitHub ("Just open-sourced"). */
+  repoCreatedAt?: Date | null;
+  /** Stars gained on GitHub over about a week ("Trending"), never shown. */
+  starsThisWeek?: number | null;
 }
 
 const SUMMARY_SELECT = {
+  id: true,
+  publishedAt: true,
+  repoCreatedAt: true,
   slug: true,
   name: true,
   originalName: true,
@@ -564,6 +575,8 @@ export function toSummary(row: SummaryRow, now: Date): SoftwareSummary {
     labels: softwareLabels(row, now),
     status: maintenanceStatus(row, now),
     lastCommitAt: row.lastCommitAt,
+    publishedAt: row.publishedAt,
+    repoCreatedAt: row.repoCreatedAt,
   };
 }
 
@@ -571,13 +584,20 @@ export function toSummary(row: SummaryRow, now: Date): SoftwareSummary {
 export const getPublishedSoftware = cache(
   async (): Promise<SoftwareSummary[]> => {
     await connection();
-    const rows = await db.software.findMany({
-      where: publicSoftware(),
-      select: SUMMARY_SELECT,
-      orderBy: { name: "asc" },
-    });
     const now = new Date();
-    return rows.map((row) => toSummary(row, now));
+    const [rows, snapshots] = await Promise.all([
+      db.software.findMany({
+        where: publicSoftware(),
+        select: SUMMARY_SELECT,
+        orderBy: { name: "asc" },
+      }),
+      recentSoftwareSnapshots(db, now),
+    ]);
+    const gains = starGains(snapshots, now);
+    return rows.map((row) => ({
+      ...toSummary(row, now),
+      starsThisWeek: gains.get(row.id) ?? null,
+    }));
   },
 );
 

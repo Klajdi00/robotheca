@@ -18,6 +18,7 @@ import { deleteOldModeration } from "../src/lib/reports/decide";
 import { dueRepoStatsIds } from "../src/lib/robots/repo-stats";
 import { dueSoftwareIds } from "../src/lib/software/check";
 import { undescribedSoftwareIds } from "../src/lib/software/describe";
+import { dueSoftwareStatsIds } from "../src/lib/software/stats";
 import { recover, runJob } from "../src/worker/loop";
 import { childRunner } from "../src/worker/runner";
 
@@ -35,6 +36,8 @@ const SOFTWARE_CHECKS_PER_HOUR = 25;
  * each hour, at most this many robots without today's (one call each).
  */
 const ROBOT_STATS_PER_HOUR = 60;
+/** The same for the catalogue's entries (mixed home rows, 2026-10-16). */
+const SOFTWARE_STATS_PER_HOUR = 100;
 
 const positive = (value: string | undefined, fallback: number) => {
   const n = Number(value);
@@ -140,6 +143,26 @@ async function main() {
         )) {
           if (!counting.has(robotId)) {
             await enqueue(prisma, "robot.stats", { robotId });
+          }
+        }
+        const countingSoftware = new Set(
+          (
+            await prisma.processingJob.findMany({
+              where: {
+                kind: "software.stats",
+                status: { in: ["QUEUED", "RUNNING"] },
+              },
+              select: { input: true },
+            })
+          ).map((j) => (j.input as { softwareId?: string }).softwareId),
+        );
+        for (const softwareId of await dueSoftwareStatsIds(
+          prisma,
+          new Date(),
+          SOFTWARE_STATS_PER_HOUR,
+        )) {
+          if (!countingSoftware.has(softwareId)) {
+            await enqueue(prisma, "software.stats", { softwareId });
           }
         }
         cleaned = Date.now();

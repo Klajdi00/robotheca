@@ -10,7 +10,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const findMany = vi.fn();
 const findFirst = vi.fn();
-vi.mock("@/lib/db", () => ({ db: { software: { findMany, findFirst } } }));
+vi.mock("@/lib/db", () => ({
+  db: {
+    software: { findMany, findFirst },
+    // The daily GitHub counts (mixed home rows): none here.
+    softwareSnapshot: { findMany: async () => [] },
+  },
+}));
 vi.mock("next/server", () => ({ connection: async () => {} }));
 
 const {

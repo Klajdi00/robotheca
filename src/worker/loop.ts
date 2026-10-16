@@ -8,6 +8,7 @@ import { runScoreJob, type ScoreJobInput } from "@/lib/score/job";
 import { checkSoftware } from "@/lib/software/check";
 import { describeSoftware } from "@/lib/software/describe";
 import { softwareSource } from "@/lib/software/source";
+import { recordSoftwareStats } from "@/lib/software/stats";
 import {
   abandonImportJob,
   type AnalyseJobInput,
@@ -64,6 +65,18 @@ export async function runJob(deps: WorkerDeps, job: ClaimedJob) {
         );
         if (outcome !== "recorded") {
           console.log(`Robot ${input.robotId} GitHub counts: ${outcome}`);
+        }
+        break;
+      }
+      case "software.stats": {
+        const input = job.input as { softwareId: string };
+        const outcome = await recordSoftwareStats(
+          deps.db,
+          deps.reader,
+          input.softwareId,
+        );
+        if (outcome !== "recorded") {
+          console.log(`Software ${input.softwareId} GitHub counts: ${outcome}`);
         }
         break;
       }

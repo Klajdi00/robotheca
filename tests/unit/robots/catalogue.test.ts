@@ -32,10 +32,12 @@ import {
 import { KNOWN_ORIGINS } from "@/lib/robots/origin";
 import {
   HOME_FLOOR,
+  type HomeItem,
   ROW_SIZE,
   themedRows,
   typeRows,
 } from "@/lib/robots/home-rows";
+import type { SoftwareSummary } from "@/lib/software/public";
 
 // The catalogue redesign (docs/CATALOGUE_REDESIGN.md, the owner's
 // decisions of 2026-10-11).
@@ -599,6 +601,69 @@ describe("home rows", () => {
       ).find((r) => r.id === "new")!;
       expect(quiet.title).toBe("New on Robotheca");
       expect(names(quiet.robots)).toEqual(["Today", "Old"]);
+    });
+
+    it("the dated rows mix robots and software, in turn, each in its own order", () => {
+      const entry = (
+        name: string,
+        extra: Partial<SoftwareSummary>,
+      ): SoftwareSummary => ({
+        slug: name.toLowerCase(),
+        name,
+        originalName: null,
+        summary: null,
+        kind: "SOFTWARE",
+        category: "MIDDLEWARE",
+        type: "LIBRARY",
+        role: null,
+        difficulty: "BEGINNER",
+        organisation: null,
+        codeLicense: "MIT",
+        weightsLicense: null,
+        assetsLicense: null,
+        perPackage: false,
+        commercialUse: "YES",
+        labels: [],
+        status: "active",
+        lastCommitAt: null,
+        ...extra,
+      });
+      const cards = (row: { items?: HomeItem[] }) =>
+        (row.items ?? []).map((i) =>
+          i.kind === "robot"
+            ? `robot:${i.robot.name}`
+            : `software:${i.entry.name}`,
+        );
+      const rows = themedRows(
+        [
+          good("Hot", { starsThisWeek: 50 }),
+          good("Warm", { starsThisWeek: 5 }),
+        ],
+        NOW,
+        [
+          entry("Nav2", { starsThisWeek: 900, publishedAt: day(1) }),
+          entry("Zenoh", { starsThisWeek: 40, publishedAt: day(2) }),
+          entry("Quiet", { starsThisWeek: 0, publishedAt: day(30) }),
+          entry("Fresh", { publishedAt: day(0) }),
+        ],
+      );
+      const trending = rows.find((r) => r.id === "trending")!;
+      // Software's many more stars never push the robots out.
+      expect(cards(trending)).toEqual([
+        "robot:Hot",
+        "software:Nav2",
+        "robot:Warm",
+        "software:Zenoh",
+      ]);
+      expect(names(trending.robots)).toEqual(["Hot", "Warm"]);
+      // New this week: the software published in the last 7 days.
+      const fresh = rows.find((r) => r.id === "new")!;
+      expect(fresh.title).toBe("New this week");
+      expect(cards(fresh)).toEqual([
+        "software:Fresh",
+        "software:Nav2",
+        "software:Zenoh",
+      ]);
     });
 
     it("Just open-sourced: repositories created on GitHub in the last 6 months", () => {

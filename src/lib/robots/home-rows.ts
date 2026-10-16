@@ -1,4 +1,5 @@
 import { CATEGORIES, DIFFICULTIES } from "@/lib/robot-yaml";
+import type { SoftwareSummary } from "@/lib/software/public";
 import {
   catalogueHref,
   categoryScope,
@@ -36,6 +37,11 @@ const BUDGET_EUR = 200;
 export const aboveFloor = (r: RobotSummary) =>
   r.buildability !== null && r.buildability >= HOME_FLOOR;
 
+/** One card of a mixed row: a robot, or a software entry or AI model. */
+export type HomeItem =
+  | { kind: "robot"; robot: RobotSummary }
+  | { kind: "software"; entry: SoftwareSummary };
+
 export interface HomeRow {
   id: string;
   title: string;
@@ -43,7 +49,13 @@ export interface HomeRow {
   note: string;
   /** "See all": the page with every robot of the row; none when the row is all. */
   href?: string;
+  /** The row's robots (in a mixed row, those among its items). */
   robots: RobotSummary[];
+  /**
+   * A mixed row's cards in order, robots and software alternating (the
+   * dated rows, the owner, 2026-10-16); absent: the row is `robots`.
+   */
+  items?: HomeItem[];
 }
 
 /** "New this week", "Trending this week", "Just open-sourced" (2026-10-16). */
@@ -63,12 +75,15 @@ const plural = (n: number, one: string, many: string) =>
 
 /**
  * The themed rows; a robot shows in only one of the rows before "Beginner
- * picks". The dated rows (trending, new this week, just open-sourced) show
- * only with DATED_ROW_MIN robots or more.
+ * picks". The dated rows (trending, new this week, just open-sourced) mix
+ * robots and published software, alternating, each kind in its own order,
+ * so neither crowds the other out; they show only with DATED_ROW_MIN cards
+ * or more.
  */
 export function themedRows(
   robots: RobotSummary[],
   now = new Date(),
+  software: SoftwareSummary[] = [],
 ): HomeRow[] {
   const used = new Set<string>();
   const take = (list: RobotSummary[]) => {
@@ -76,53 +91,81 @@ export function themedRows(
     for (const r of picked) used.add(r.slug);
     return picked;
   };
-  /** A dated row's robots: enough of them, or none (the row is left out). */
-  const takeDated = (list: RobotSummary[]) =>
-    list.filter((r) => !used.has(r.slug)).length >= DATED_ROW_MIN
-      ? take(list)
-      : [];
+  /** A dated row's cards, robots first, alternating; none if too few. */
+  const mixed = (
+    robotList: RobotSummary[],
+    softwareList: SoftwareSummary[],
+  ): HomeItem[] => {
+    const free = robotList.filter((r) => !used.has(r.slug));
+    if (free.length + softwareList.length < DATED_ROW_MIN) return [];
+    const items: HomeItem[] = [];
+    let r = 0;
+    let s = 0;
+    while (
+      items.length < ROW_SIZE &&
+      (r < free.length || s < softwareList.length)
+    ) {
+      const robotTurn = items.length % 2 === 0;
+      if (r < free.length && (robotTurn || s >= softwareList.length)) {
+        items.push({ kind: "robot", robot: free[r++] });
+      } else {
+        items.push({ kind: "software", entry: softwareList[s++] });
+      }
+    }
+    for (const item of items) {
+      if (item.kind === "robot") used.add(item.robot.slug);
+    }
+    return items;
+  };
+  const robotsOf = (items: HomeItem[]) =>
+    items.flatMap((i) => (i.kind === "robot" ? [i.robot] : []));
   const good = robots.filter(aboveFloor);
   const withPhoto = good.filter((r) => r.image !== null);
-  const byName = (a: RobotSummary, b: RobotSummary) =>
+  const byName = (a: { name: string }, b: { name: string }) =>
     a.name.localeCompare(b.name, "en");
+  const recent = (date: Date | null | undefined, ms: number) =>
+    !!date && now.getTime() - date.getTime() <= ms;
+  const newer = (a: Date | null | undefined, b: Date | null | undefined) =>
+    (b?.getTime() ?? 0) - (a?.getTime() ?? 0);
+  const byGain = (
+    a: { starsThisWeek?: number | null; name: string },
+    b: { starsThisWeek?: number | null; name: string },
+  ) => (b.starsThisWeek ?? 0) - (a.starsThisWeek ?? 0) || byName(a, b);
 
   const featured = take(
     withPhoto
       .filter((r) => (r.buildability ?? 0) >= FEATURED_MIN)
       .sort(byBuildability),
   );
-  const trending = takeDated(
-    withPhoto
-      .filter((r) => (r.starsThisWeek ?? 0) > 0)
-      .sort(
-        (a, b) =>
-          (b.starsThisWeek ?? 0) - (a.starsThisWeek ?? 0) || byName(a, b),
-      ),
+  const trendingItems = mixed(
+    withPhoto.filter((r) => (r.starsThisWeek ?? 0) > 0).sort(byGain),
+    software.filter((e) => (e.starsThisWeek ?? 0) > 0).sort(byGain),
   );
+  const trending = robotsOf(trendingItems);
   const newestFirst = (a: RobotSummary, b: RobotSummary) =>
-    b.createdAt.getTime() - a.createdAt.getTime() || byName(a, b);
-  const thisWeek = takeDated(
-    withPhoto
-      .filter((r) => now.getTime() - r.createdAt.getTime() <= WEEK_MS)
-      .sort(newestFirst),
+    newer(a.createdAt, b.createdAt) || byName(a, b);
+  const thisWeekItems = mixed(
+    withPhoto.filter((r) => recent(r.createdAt, WEEK_MS)).sort(newestFirst),
+    software
+      .filter((e) => recent(e.publishedAt, WEEK_MS))
+      .sort((a, b) => newer(a.publishedAt, b.publishedAt) || byName(a, b)),
   );
-  const openSourced = takeDated(
+  const thisWeek = robotsOf(thisWeekItems);
+  const openSourcedItems = mixed(
     withPhoto
-      .filter(
-        (r) =>
-          r.repoCreatedAt &&
-          now.getTime() - r.repoCreatedAt.getTime() <= OPEN_SOURCED_MS,
-      )
-      .sort(
-        (a, b) =>
-          b.repoCreatedAt!.getTime() - a.repoCreatedAt!.getTime() ||
-          byName(a, b),
-      ),
+      .filter((r) => recent(r.repoCreatedAt, OPEN_SOURCED_MS))
+      .sort((a, b) => newer(a.repoCreatedAt, b.repoCreatedAt) || byName(a, b)),
+    software
+      .filter((e) => recent(e.repoCreatedAt, OPEN_SOURCED_MS))
+      .sort((a, b) => newer(a.repoCreatedAt, b.repoCreatedAt) || byName(a, b)),
   );
+  const openSourced = robotsOf(openSourcedItems);
   // Without "New this week", the latest robots added, after the dated rows
   // have taken theirs.
   const newest =
-    thisWeek.length > 0 ? thisWeek : take([...withPhoto].sort(newestFirst));
+    thisWeekItems.length > 0
+      ? thisWeek
+      : take([...withPhoto].sort(newestFirst));
   const level = (r: RobotSummary) => DIFFICULTIES.indexOf(r.difficulty);
   const easiest = take(
     withPhoto
@@ -149,16 +192,18 @@ export function themedRows(
     {
       id: "trending",
       title: "Trending this week",
-      note: `The most new stars on GitHub over the last 7 days, among robots with a photo and a buildability of ${HOME_FLOOR} or more`,
+      note: `The most new stars on GitHub over the last 7 days, robots and software in turn (robots with a photo and a buildability of ${HOME_FLOOR} or more)`,
       robots: trending,
+      items: trendingItems,
     },
-    thisWeek.length > 0
+    thisWeekItems.length > 0
       ? {
           id: "new",
           title: "New this week",
-          note: `Added to Robotheca in the last 7 days, with a photo and a buildability of ${HOME_FLOOR} or more`,
+          note: `Robots and software added to Robotheca in the last 7 days (robots with a photo and a buildability of ${HOME_FLOOR} or more)`,
           href: catalogueHref(query({ sort: "newest" })),
           robots: newest,
+          items: thisWeekItems,
         }
       : {
           id: "new",
@@ -170,8 +215,9 @@ export function themedRows(
     {
       id: "open-sourced",
       title: "Just open-sourced",
-      note: `Repositories first published on GitHub in the last 6 months, with a photo and a buildability of ${HOME_FLOOR} or more`,
+      note: `Robots and software whose repositories were first published on GitHub in the last 6 months (robots with a photo and a buildability of ${HOME_FLOOR} or more)`,
       robots: openSourced,
+      items: openSourcedItems,
     },
     {
       id: "easiest",
@@ -194,7 +240,7 @@ export function themedRows(
       href: cheap.path,
       robots: underBudget.slice(0, ROW_SIZE),
     },
-  ].filter((row) => row.robots.length > 0);
+  ].filter((row) => (row.items ?? row.robots).length > 0);
 }
 
 /**

@@ -12,6 +12,7 @@ export type JobKind =
   | "robot.score"
   | "robot.stats"
   | "software.check"
+  | "software.stats"
   | "software.describe";
 
 export interface ClaimedJob {

@@ -15,6 +15,7 @@ import {
 } from "@/lib/robots/collections";
 import { isReadyToBuild, NO_FILTERS } from "@/lib/robots/explore";
 import { themedRows, typeRows } from "@/lib/robots/home-rows";
+import { getPublishedSoftware } from "@/lib/software/public";
 
 export const metadata: Metadata = {
   title: { absolute: "Robotheca: the open-source robot library" },
@@ -70,12 +71,14 @@ function CircuitTraces({ className }: { className?: string }) {
 }
 
 export default async function HomePage() {
-  const [{ robots, rates }, counts] = await Promise.all([
+  const [{ robots, rates }, counts, software] = await Promise.all([
     getRobotSummaries(),
     getExploreCounts(),
+    getPublishedSoftware(),
   ]);
   const rateDate = rates?.date ?? null;
-  const rows = themedRows(robots);
+  // The dated rows mix robots and software (the owner, 2026-10-16).
+  const rows = themedRows(robots, new Date(), software);
   const types = typeRows(robots);
   const collections = collectionLinks(robots);
   const typeChips = typeLinks(robots);

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { RobotCard } from "@/components/robots/robot-card";
+import { SoftwareCard } from "@/components/software/catalogue/software-card";
 import { Icon } from "@/components/ui/icon";
 import type { HomeRow } from "@/lib/robots/home-rows";
 
@@ -44,11 +45,24 @@ export function RobotRow({
         )}
       </div>
       <ul className="-mx-4 mt-2 grid snap-x snap-mandatory [scroll-padding-inline:1rem] auto-cols-[158px] grid-flow-col gap-3 overflow-x-auto overscroll-x-contain px-4 pt-1.5 pb-4 sm:-mx-10 sm:[scroll-padding-inline:2.5rem] sm:auto-cols-[220px] sm:gap-4 sm:px-10">
-        {row.robots.map((robot, i) => (
-          <li key={robot.slug} className="flex snap-start">
-            <RobotCard robot={robot} rateDate={rateDate} eager={i < eager} />
-          </li>
-        ))}
+        {(
+          row.items ??
+          row.robots.map((robot) => ({ kind: "robot" as const, robot }))
+        ).map((item, i) =>
+          item.kind === "robot" ? (
+            <li key={`robot-${item.robot.slug}`} className="flex snap-start">
+              <RobotCard
+                robot={item.robot}
+                rateDate={rateDate}
+                eager={i < eager}
+              />
+            </li>
+          ) : (
+            <li key={`software-${item.entry.slug}`} className="flex snap-start">
+              <SoftwareCard entry={item.entry} />
+            </li>
+          ),
+        )}
       </ul>
     </section>
   );

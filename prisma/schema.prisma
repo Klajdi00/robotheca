@@ -874,6 +874,10 @@ model Software {
   /// project).
   note                  String?
   robotLinks            RobotSoftware[]
+  /// When the repository was created on GitHub, read by the daily stats
+  /// job (the home page's "Just open-sourced", 2026-10-16).
+  repoCreatedAt         DateTime?
+  snapshots             SoftwareSnapshot[]
   createdAt             DateTime         @default(now())
   updatedAt             DateTime         @updatedAt
 
@@ -882,6 +886,23 @@ model Software {
 
 /// A robot that uses an entry of the software catalogue. Shown, never
 /// counted in the robot's own commercial-use verdict (decision 6).
+/// GitHub's public counts for an entry's repository, read once a day (the
+/// home page's mixed "Trending this week", 2026-10-16). Used to order
+/// rows, never shown as a number.
+model SoftwareSnapshot {
+  id         String    @id @default(cuid())
+  softwareId String
+  software   Software  @relation(fields: [softwareId], references: [id], onDelete: Cascade)
+  /// The UTC day it was read.
+  day        DateTime  @db.Date
+  stars      Int
+  pushedAt   DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@unique([softwareId, day])
+  @@index([day])
+}
+
 model RobotSoftware {
   id         String             @id @default(cuid())
   robotId    String
