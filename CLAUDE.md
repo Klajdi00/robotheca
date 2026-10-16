@@ -44,6 +44,9 @@ this file). Procedures are skills: `/import-batch`, `/check-licenses`,
   Printables, Thingiverse, Hackaday.io and ProtoPedia: only with the owner's
   and the site's permission.
 - **Neutral and global.** Robots from every country. No robot or image carries our logo.
+- **A person decides every report.** No AI, agent, routine or script ever
+  decides a report or sends a statement of reasons: every report goes to the
+  owner (the receipt promises that a person reads it; the owner, 2026-10-16).
 - **Accessible by default.** Real `<button>`/`<a>`/`<label>`, 44px touch targets,
   WCAG AA contrast, keyboard focus visible, works at phone width.
 

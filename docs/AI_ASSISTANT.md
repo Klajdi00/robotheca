@@ -21,6 +21,11 @@ is my own estimate, it says so. "Not verified" means exactly that.
   change is shown to the owner before it is merged.
 - 3, 5, 9, 10, 11, 14, 15, 17: yes, as recommended.
 
+**Rule for every plan here (the owner, 2026-10-16):** no AI or agent,
+including any future review agent, ever decides a report or sends a
+statement of reasons. Reports always go to the owner: the receipt promises
+that a person reads them.
+
 ## Summary (one screen)
 
 **What each part is**
