@@ -97,3 +97,9 @@ a beta step is done.
   restore from Scaleway worked on the owner's computer (303 published
   robots, as live). Step 10's "a restore from Scaleway has worked once" is
   done; the pgvector move's condition is met.
+- 2026-10-16: step 10's "done when", by the owner: the site checked on a
+  phone (OK) and on the computer; a test report on LeKiwi went through
+  end to end (receipt to the reporter, notice to contact@robotheca.org,
+  the owner's "No action" decision at /admin/reports, the decision email
+  with its statement of reasons). Left: the UptimeRobot alert test,
+  scheduled on the server for 20:00–20:10 UTC that evening.
