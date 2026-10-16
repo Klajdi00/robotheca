@@ -30,6 +30,7 @@ import { arScale } from "@/lib/model/ar";
 import { formatMoney } from "@/lib/money/format";
 import { classifyRobotLicenses, type LicenseReason } from "@/lib/licenses";
 import { filesHref } from "@/lib/robots/repo-files";
+import { chosenOnRobotheca } from "@/lib/robots/chosen-licenses";
 import type { ExternalLinkType } from "@/lib/robot-yaml";
 import {
   CATEGORY_LABELS,
@@ -126,9 +127,7 @@ function Licenses({ data }: { data: RobotPageData }) {
     "hardware" | "software",
     { from?: string } | undefined
   > | null;
-  const chosenHere = (["hardware", "software"] as const).filter(
-    (role) => sources?.[role]?.from === "creator",
-  );
+  const chosenHere = chosenOnRobotheca(robot);
   // Sub-folders under their own license: the robot's licenses above come
   // from the root LICENSE (decided 2026-10-06).
   const folders =
