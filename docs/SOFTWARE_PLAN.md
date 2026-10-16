@@ -305,6 +305,20 @@ Each step is committed with its tests; nothing is public before step 8.
    admin's comparison); `npm run software:seed` loads them as drafts and
    never overwrites an editor's change (an entry whose slug is already
    there is kept as it is). The 39 drafts are in the development database.
+1b. **The owner's additions of 2026-10-16** (docs/AI_ASSISTANT.md, Part 3,
+   decisions 12, 13, 14, 15, 16). Data: `kind` (SOFTWARE | AI_MODEL, the
+   two tabs; existing entries take it from their type), `difficulty`
+   (beginner, intermediate, advanced, reference stack, always chosen by an
+   editor or the reviewed seed), and a link's relation (USES, found or
+   stated; CAN_RUN, linked by an editor with its reason). The seed may also
+   carry the organisation, the country with the page it was checked on,
+   and the weights license with its source; loading fills only empty
+   fields, never an editor's. Labels: "Custom weights terms" (weights under
+   terms that allow commercial use with conditions; pi0 and pi0.5 move
+   there from "Non-commercial weights"). Space software gets a collection,
+   not a category.
+1c. **The flagship wave**: the 50 entries of AI_ASSISTANT.md §3.8 (37 new,
+   13 already in the seed) as drafts, before the survey's 161.
 2. **Licenses and commercial use.** The code license read by
    `src/lib/licenses` at a pinned commit; weights, assets and closed-core
    fields; commercial use by ARCHITECTURE §6; the report's test cases

@@ -2,9 +2,10 @@
 //   npm run software:seed -- --dry-run   check the seed and list what would be created; writes nothing
 //   npm run software:seed                create the new entries as drafts
 // The software catalogue's seed (Phase 10, step 1): seed/software.json, the
-// entries of docs/software/first-import.md. An entry whose slug is already in
-// the database is kept as it is (an editor may have edited it): the seed
-// never overwrites, publishes or removes anything.
+// entries of docs/software/first-import.md, then the flagship wave of
+// docs/AI_ASSISTANT.md. An entry whose slug is already in the database keeps
+// every value it has (an editor may have edited it); only its empty fields
+// may be filled. The seed never overwrites, publishes or removes anything.
 
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -31,10 +32,15 @@ async function main() {
     for (const slug of result.created) {
       console.log(`  ${dryRun ? "would create" : "created"}: ${slug}`);
     }
+    for (const { slug, fields } of result.filled) {
+      console.log(
+        `  ${dryRun ? "would fill" : "filled"} (empty until now): ${slug}: ${fields.join(", ")}`,
+      );
+    }
     console.log(
       `${seed.entries.length} entries in seed/software.json: ` +
         `${result.created.length} ${dryRun ? "to create" : "created"} as drafts, ` +
-        `${result.kept.length} kept (already in the database, left as they are).`,
+        `${result.kept.length} kept (already in the database: nothing overwritten, ${result.filled.length} with empty fields filled).`,
     );
     if (dryRun) console.log("Dry run: nothing written.");
     return 0;

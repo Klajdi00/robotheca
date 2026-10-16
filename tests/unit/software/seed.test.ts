@@ -7,6 +7,7 @@ import {
   type SeedErrorCode,
   type SoftwareSeedEntry,
 } from "@/lib/software/seed";
+import { fillableData, seedEntryData } from "@/lib/software/load";
 
 // Phase 10, step 1: seed/software.json holds the 41 entries of
 // docs/software/first-import.md, checked offline.
@@ -402,5 +403,121 @@ describe("checking a seed", () => {
       ["bad_value", "type"],
       ["missing", "survey"],
     ]);
+  });
+});
+
+describe("the flagship wave's fields (2026-10-16)", () => {
+  const model = (fields: Record<string, unknown> = {}) =>
+    entry({
+      slug: "test-model",
+      sourceUrl: "https://github.com/example/test-model",
+      category: "HUMANOIDS_LEARNING",
+      type: "AI_MODEL",
+      ...fields,
+    });
+
+  it("accepts the kind, difficulty, maker, a checked country and a model's weights license", () => {
+    const result = checkSoftwareSeed([
+      model({
+        difficulty: "ADVANCED",
+        organisation: "Example Lab",
+        country: "FR",
+        countrySource: "https://github.com/example",
+        weightsLicense: "LicenseRef-Gemma-Terms-of-Use",
+        weightsSource: "https://huggingface.co/example/test-model",
+      }),
+      entry({ kind: "SOFTWARE", difficulty: "REFERENCE_STACK" }),
+    ]);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.entries[0]).toMatchObject({
+      difficulty: "ADVANCED",
+      country: "FR",
+      weightsLicense: "LicenseRef-Gemma-Terms-of-Use",
+    });
+    // The kind comes from the type when not given.
+    expect(seedEntryData(result.entries[0]).kind).toBe("AI_MODEL");
+    expect(seedEntryData(result.entries[1]).kind).toBe("SOFTWARE");
+  });
+
+  const cases: Array<[string, unknown[], Array<[SeedErrorCode, string]>]> = [
+    ["an unknown kind", [entry({ kind: "ROBOT" })], [["bad_value", "kind"]]],
+    [
+      "an unknown difficulty",
+      [entry({ difficulty: "EASY" })],
+      [["bad_value", "difficulty"]],
+    ],
+    [
+      "a country written as a name",
+      [entry({ country: "France", countrySource: "https://example.org" })],
+      [["bad_value", "country"]],
+    ],
+    [
+      "a country without the page it was checked on",
+      [entry({ country: "FR" })],
+      [["missing", "countrySource"]],
+    ],
+    [
+      "a page without a country",
+      [entry({ countrySource: "https://example.org" })],
+      [["missing", "country"]],
+    ],
+    [
+      "a weights license without its source",
+      [model({ weightsLicense: "Apache-2.0" })],
+      [["missing", "weightsSource"]],
+    ],
+    [
+      "a weights license on software that is not an AI model",
+      [
+        entry({
+          weightsLicense: "Apache-2.0",
+          weightsSource: "https://example.org/card",
+        }),
+      ],
+      [["bad_value", "weightsLicense"]],
+    ],
+  ];
+
+  it.each(cases)("refuses %s", (_name, value, expected) => {
+    expect(errorsOf(value)).toEqual(expected);
+  });
+
+  it("fills only empty fields, and a pair only when both halves are empty", () => {
+    const parsed = checkSoftwareSeed([
+      model({
+        difficulty: "ADVANCED",
+        organisation: "Example Lab",
+        country: "FR",
+        countrySource: "https://github.com/example",
+        weightsLicense: "Apache-2.0",
+        weightsSource: "https://huggingface.co/example/test-model",
+      }),
+    ]);
+    if (!parsed.ok) throw new Error("the seed should be valid");
+    const empty = {
+      difficulty: null,
+      organisation: null,
+      country: null,
+      countrySource: null,
+      weightsLicense: null,
+      weightsSource: null,
+    };
+    expect(Object.keys(fillableData(parsed.entries[0], empty))).toEqual([
+      "difficulty",
+      "organisation",
+      "country",
+      "countrySource",
+      "weightsLicense",
+      "weightsSource",
+    ]);
+    expect(
+      fillableData(parsed.entries[0], {
+        ...empty,
+        difficulty: "BEGINNER",
+        country: "DE",
+        weightsSource: "https://example.org/edited",
+      }),
+    ).toEqual({ organisation: "Example Lab" });
   });
 });

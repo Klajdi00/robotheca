@@ -1,5 +1,7 @@
 import type {
   SoftwareCategory,
+  SoftwareDifficulty,
+  SoftwareKind,
   SoftwarePlatform,
   SoftwareRole,
   SoftwareType,
@@ -36,6 +38,19 @@ export const ROLE_NAMES: Record<SoftwareRole, string> = {
   BUILDABLE_HARDWARE: "Runs on hardware you can build",
   REFERENCE_STACK: "Reference stack",
   MODULE: "Module",
+};
+
+/** The catalogue's two tabs (the owner, 2026-10-16). */
+export const KIND_NAMES: Record<SoftwareKind, string> = {
+  SOFTWARE: "Software",
+  AI_MODEL: "AI model",
+};
+
+export const DIFFICULTY_NAMES: Record<SoftwareDifficulty, string> = {
+  BEGINNER: "Beginner",
+  INTERMEDIATE: "Intermediate",
+  ADVANCED: "Advanced",
+  REFERENCE_STACK: "Reference stack: not buildable at home",
 };
 
 export const PLATFORM_NAMES: Record<SoftwarePlatform, string> = {

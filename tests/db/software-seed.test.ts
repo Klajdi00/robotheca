@@ -32,6 +32,7 @@ describe("loading the software seed", () => {
     expect(await loadSoftwareSeed(db, entries, { dryRun: true })).toEqual({
       created: slugs,
       kept: [],
+      filled: [],
     });
     expect(await db.software.count({ where: { slug: { in: slugs } } })).toBe(0);
   });
@@ -40,6 +41,7 @@ describe("loading the software seed", () => {
     expect(await loadSoftwareSeed(db, entries)).toEqual({
       created: slugs,
       kept: [],
+      filled: [],
     });
     const rows = await db.software.findMany({
       where: { slug: { in: slugs } },
@@ -84,6 +86,7 @@ describe("loading the software seed", () => {
     expect(await loadSoftwareSeed(db, entries)).toEqual({
       created: [],
       kept: slugs,
+      filled: [],
     });
     expect(await db.software.count({ where: { slug: { in: slugs } } })).toBe(
       entries.length,
@@ -104,6 +107,7 @@ describe("loading the software seed", () => {
     expect(await loadSoftwareSeed(db, entries)).toEqual({
       created: [],
       kept: slugs,
+      filled: [],
     });
     expect(
       await db.software.findUniqueOrThrow({
@@ -123,5 +127,49 @@ describe("loading the software seed", () => {
       status: "PUBLISHED",
       note: "An editor's note.",
     });
+  });
+
+  it("fills only the fields an entry already there still has empty", async () => {
+    // The flagship wave (2026-10-16): the seed may now state a difficulty,
+    // the organisation and a country with its page.
+    await db.software.update({
+      where: { slug: "ros-2" },
+      data: { organisation: "An editor's choice" },
+    });
+    const ros2 = entries.find((e) => e.slug === "ros-2")!;
+    const withFacts = {
+      ...ros2,
+      difficulty: "INTERMEDIATE" as const,
+      organisation: "Open Robotics",
+      country: "US",
+      countrySource: "https://github.com/ros2/ros2",
+    };
+    expect(await loadSoftwareSeed(db, [withFacts])).toEqual({
+      created: [],
+      kept: ["ros-2"],
+      filled: [
+        { slug: "ros-2", fields: ["difficulty", "country", "countrySource"] },
+      ],
+    });
+    expect(
+      await db.software.findUniqueOrThrow({
+        where: { slug: "ros-2" },
+        select: {
+          name: true,
+          difficulty: true,
+          organisation: true,
+          country: true,
+          countrySource: true,
+        },
+      }),
+    ).toEqual({
+      name: "ROS 2 (edited)",
+      difficulty: "INTERMEDIATE",
+      organisation: "An editor's choice",
+      country: "US",
+      countrySource: "https://github.com/ros2/ros2",
+    });
+    // Nothing left to fill the second time.
+    expect((await loadSoftwareSeed(db, [withFacts])).filled).toEqual([]);
   });
 });

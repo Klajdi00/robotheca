@@ -714,6 +714,29 @@ enum SoftwarePlatform {
 }
 
 /// How a robot's link to an entry was found.
+/// The catalogue's two tabs (the owner, 2026-10-16).
+enum SoftwareKind {
+  SOFTWARE
+  AI_MODEL
+}
+
+/// How hard an entry is to get running, chosen by an editor.
+enum SoftwareDifficulty {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  /// Needs industrial or drive-by-wire hardware (Autoware, Apollo).
+  REFERENCE_STACK
+}
+
+/// What a robot's link to an entry says.
+enum SoftwareLinkRelation {
+  /// The robot uses it: stated by the creator or found in its files.
+  USES
+  /// The robot can run it: linked by an editor, with the reason.
+  CAN_RUN
+}
+
 enum SoftwareLinkSource {
   /// Stated by the creator in robot.yaml.
   CREATOR
@@ -745,9 +768,19 @@ model Software {
   category              SoftwareCategory
   type                  SoftwareType
   role                  SoftwareRole?
+  /// "Software" or "AI models", the catalogue's two tabs (the owner,
+  /// 2026-10-16). An AI model's weights are the product; its training code
+  /// is still sourceUrl.
+  kind                  SoftwareKind        @default(SOFTWARE)
+  /// How hard it is to get running. Chosen by an editor or the reviewed
+  /// seed, never guessed (lessons: judgements are always chosen).
+  difficulty            SoftwareDifficulty?
   organisation          String?
   /// ISO 3166-1 alpha-2, only when checked on a page; never guessed.
   country               String?
+  /// The page the country was checked on (a README, a license, the
+  /// organisation's profile).
+  countrySource         String?
   /// The repository, e.g. https://github.com/owner/repo
   sourceUrl             String
   platform              SoftwarePlatform
@@ -825,6 +858,12 @@ model RobotSoftware {
   softwareId String
   software   Software           @relation(fields: [softwareId], references: [id], onDelete: Cascade)
   source     SoftwareLinkSource
+  /// USES (stated by the creator or found in the robot's files) or CAN_RUN
+  /// (linked by an editor, with the reason).
+  relation   SoftwareLinkRelation @default(USES)
+  /// CAN_RUN: why, in the editor's words ("SmolVLA runs on the LeRobot
+  /// arms").
+  reason     String?
   /// Where it was found: the file and line at the robot's pinned commit,
   /// { path, line, commitSha }.
   evidence   Json?

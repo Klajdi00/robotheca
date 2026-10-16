@@ -1,11 +1,15 @@
 import type {
   SoftwareCategory,
+  SoftwareDifficulty,
+  SoftwareKind,
   SoftwarePlatform,
   SoftwareRole,
   SoftwareType,
 } from "@/generated/prisma/client";
 import {
   CATEGORY_NAMES,
+  DIFFICULTY_NAMES,
+  KIND_NAMES,
   PLATFORM_NAMES,
   ROLE_NAMES,
   TYPE_NAMES,
@@ -15,8 +19,11 @@ import {
 // reviewed list made from docs/software/first-import.md, loaded as drafts by
 // `npm run software:seed` (./load.ts). It holds only what the list states:
 // name, repository, category, type, role, aliases, and the survey's license
-// and status, kept for the admin's comparison. Licenses, maintenance,
-// organisation and summaries are read from the source by later steps.
+// and status, kept for the admin's comparison; since 2026-10-16 (the
+// flagship wave) also the kind, the difficulty, the organisation, a country
+// with the page it was checked on, and an AI model's weights license with
+// its source, all from a reviewed research note. Code licenses, maintenance
+// and summaries are read from the source by later steps.
 // Pure functions: no database, no network.
 
 /** The license and status as the survey or the first-import list gave them. */
@@ -64,6 +71,17 @@ export interface SoftwareSeedEntry {
   movedTo?: string;
   /** The editorial note shown on the entry. */
   note?: string;
+  /** Software or AI model; from the type when not given. */
+  kind?: SoftwareKind;
+  difficulty?: SoftwareDifficulty;
+  /** The maker as it writes itself; never for an individual. */
+  organisation?: string;
+  /** ISO 3166-1 alpha-2, only with the page it was checked on. */
+  country?: string;
+  countrySource?: string;
+  /** AI models: the weights license as read by hand, with where. */
+  weightsLicense?: string;
+  weightsSource?: string;
 }
 
 export type SeedErrorCode =
@@ -112,6 +130,13 @@ const ENTRY_FIELDS = [
   "discontinued",
   "movedTo",
   "note",
+  "kind",
+  "difficulty",
+  "organisation",
+  "country",
+  "countrySource",
+  "weightsLicense",
+  "weightsSource",
 ];
 const SURVEY_FIELDS = ["license", "licenseFrom", "status", "statusFrom"];
 const DISCONTINUED_FIELDS = ["note", "source", "date", "readAt"];
@@ -124,6 +149,7 @@ const MAX_ALIAS_CHARS = 100;
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const DATE_IN_TEXT = /\b\d{4}-\d{2}-\d{2}\b/;
 const LOOKS_LIKE_URL = /^[a-z][a-z0-9+.-]*:/i;
+const COUNTRY = /^[A-Z]{2}$/;
 // owner/repo, or a group path on GitLab; no trailing slash.
 const REPO_PATH = /^\/[^/]+\/[^/]+(?:\/[^/]+)*$/;
 
@@ -552,6 +578,61 @@ function checkEntry(
     }
   }
 
+  const kind = choice("kind", KIND_NAMES, false);
+  const difficulty = choice("difficulty", DIFFICULTY_NAMES, false);
+  const organisation = text(raw, "organisation", false);
+
+  // A country only with the page it was checked on, and the other way round.
+  const country = text(raw, "country", false);
+  const countrySource = text(raw, "countrySource", false);
+  if (country !== undefined && !COUNTRY.test(country)) {
+    error(
+      "bad_value",
+      "country",
+      `"${country}" must be an ISO 3166-1 alpha-2 code ("FR").`,
+    );
+  }
+  if (countrySource !== undefined && !httpsUrl(countrySource)) {
+    error(
+      "bad_url",
+      "countrySource",
+      `"${countrySource}" must be an https address.`,
+    );
+  }
+  if ((country === undefined) !== (countrySource === undefined)) {
+    error(
+      "missing",
+      country === undefined ? "country" : "countrySource",
+      "goes with countrySource: a country only with the page it was checked on.",
+    );
+  }
+
+  // An AI model's weights license, with where it was read.
+  const weightsLicense = text(raw, "weightsLicense", false);
+  const weightsSource = text(raw, "weightsSource", false);
+  if (weightsSource !== undefined && !httpsUrl(weightsSource)) {
+    error(
+      "bad_url",
+      "weightsSource",
+      `"${weightsSource}" must be an https address.`,
+    );
+  }
+  if ((weightsLicense === undefined) !== (weightsSource === undefined)) {
+    error(
+      "missing",
+      weightsLicense === undefined ? "weightsLicense" : "weightsSource",
+      "goes with the other: a weights license only with where it was read.",
+    );
+  }
+  const effectiveKind = kind ?? (type === "AI_MODEL" ? "AI_MODEL" : "SOFTWARE");
+  if (weightsLicense !== undefined && effectiveKind !== "AI_MODEL") {
+    error(
+      "bad_value",
+      "weightsLicense",
+      "is for AI models only (kind AI_MODEL).",
+    );
+  }
+
   const movedTo = text(raw, "movedTo", false);
   if (
     movedTo !== undefined &&
@@ -592,5 +673,12 @@ function checkEntry(
     ...(discontinued ? { discontinued } : {}),
     ...(movedTo ? { movedTo } : {}),
     ...(note ? { note } : {}),
+    ...(kind ? { kind } : {}),
+    ...(difficulty ? { difficulty } : {}),
+    ...(organisation ? { organisation } : {}),
+    ...(country && countrySource ? { country, countrySource } : {}),
+    ...(weightsLicense && weightsSource
+      ? { weightsLicense, weightsSource }
+      : {}),
   };
 }
