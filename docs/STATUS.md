@@ -91,3 +91,9 @@ a beta step is done.
   /legal and /terms no longer show the owner's name (checked live);
   /privacy keeps the name and the providers' names. All 17 decisions of
   docs/AI_ASSISTANT.md taken.
+- 2026-10-16: the nightly encrypted backup to Scaleway runs (set up with
+  the owner: account, project, bucket with a 30-day rule, an upload-only
+  key; age and verified rclone on the server; timer at 02:30 UTC), and a
+  restore from Scaleway worked on the owner's computer (303 published
+  robots, as live). Step 10's "a restore from Scaleway has worked once" is
+  done; the pgvector move's condition is met.

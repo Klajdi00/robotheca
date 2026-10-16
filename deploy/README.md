@@ -431,5 +431,14 @@ Download), then on their computer `age -d -i <key file> -o restore.dump
 <file>.age` and `pg_restore` into an empty database whose name contains
 "test"; the counts are compared with the live site.
 
+**Restore tested on 2026-10-16:** the first copy
+(`robotheca-20261016-1245-….dump.age`, 111,289,140 bytes) downloaded by
+the owner from the console; its sha256 matched the server's
+`backups.log`; decrypted on the owner's computer with age 1.3.2 and the
+private key; `pg_restore` into an empty local database
+`robotheca_restore_test` in 16 s with no error: 21 tables, 303 published
+robots (as on the live site), 41 software entries, 3 accounts, 26
+migrations, that day's photo fixes present.
+
 Possible later hardening, not set up: a bucket policy that only accepts
 uploads of new names (`s3:if-none-match`, Scaleway 2026-05-26).
