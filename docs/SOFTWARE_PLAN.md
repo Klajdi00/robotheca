@@ -317,8 +317,14 @@ Each step is committed with its tests; nothing is public before step 8.
    terms that allow commercial use with conditions; pi0 and pi0.5 move
    there from "Non-commercial weights"). Space software gets a collection,
    not a category.
+   Done 2026-10-16 (24b129e): two migrations, the seed's new fields
+   (also the assets license, closed parts and an editor's commercial-use
+   reading with its note), loading that fills only empty fields.
 1c. **The flagship wave**: the 50 entries of AI_ASSISTANT.md §3.8 (37 new,
-   13 already in the seed) as drafts, before the survey's 161.
+   13 already in the seed) as drafts, before the survey's 161. Done
+   2026-10-16 (252726d): 78 entries in the seed, 26 software and 11 AI
+   models among the new ones; countries only where GitHub's organisation
+   profile or a file states one.
 2. **Licenses and commercial use.** The code license read by
    `src/lib/licenses` at a pinned commit; weights, assets and closed-core
    fields; commercial use by ARCHITECTURE §6; the report's test cases
@@ -327,6 +333,16 @@ Each step is committed with its tests; nothing is public before step 8.
 3. **The weekly check.** The `software.check` worker job: repository
    facts, newest commit, latest release, the status rule, ETags, the call
    budget, the last good facts kept on failure.
+   Steps 2 and 3 done 2026-10-16 (ac6fef7): one job, queued hourly by the
+   worker for the entries due (25 an hour at most), `npm run
+   software:check` by hand; license files read only when the newest commit
+   changed (an unchanged repository costs three calls, so no ETags yet);
+   several licenses or an unknown text left for an editor, whose license
+   is kept; the README compared. A local run on 2026-10-16 over the 77
+   GitHub entries: 64 code licenses read, 4 without a root license (ROS 2,
+   ROS 1, Space ROS: per-package licenses; UnifoLM-VLA's code), 9 left for
+   an editor, 9 README conflicts flagged (Zenoh's "EPL-2.0 OR Apache-2.0"
+   among them), no failure. These 21 are the admin page's first list.
 4. **robot.yaml.** The approved additions (licenses for AI model weights
    and closed runtimes; the `code` and `dataset` link types; the MuJoCo
    model field): the exact fields are shown to the owner before the spec

@@ -103,3 +103,8 @@ a beta step is done.
   the owner's "No action" decision at /admin/reports, the decision email
   with its statement of reasons). Left: the UptimeRobot alert test,
   scheduled on the server for 20:00–20:10 UTC that evening.
+- 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
+  steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
+  entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses
+  from the files, maintenance, commercial use, labels); 21 entries wait
+  for an editor (docs/SOFTWARE_PLAN.md). Next: the admin page (step 6).
