@@ -5,14 +5,20 @@ import { pool, signInAs } from "./support/session";
 // weekly check could not settle waits there, and a person's review settles
 // it (here a dual license and a README conflict explained away).
 
-const ID = "e2e-software-review";
-const SLUG = "e2e-software-review";
+// The desktop and phone projects run at the same time: each has its own
+// entry, and one worker per project runs this file in order.
+test.describe.configure({ mode: "default" });
 
-test.beforeAll(async () => {
+const slugOf = (project: string) => `e2e-software-review-${project}`;
+const nameOf = (project: string) => `E2E Zenoh ${project}`;
+
+test.beforeAll(async ({}, info) => {
+  const SLUG = slugOf(info.project.name);
+  const ID = SLUG;
   await pool.query(`DELETE FROM "Software" WHERE slug = $1`, [SLUG]);
   await pool.query(
     `INSERT INTO "Software" (id, slug, name, category, type, "sourceUrl", platform, "codeLicense", "commercialUse", "licenseSources", "updatedAt")
-     VALUES ($1, $2, 'E2E Zenoh', 'MIDDLEWARE', 'LIBRARY', 'https://github.com/example/e2e-zenoh', 'GITHUB', 'Apache-2.0', 'YES', $3, now())`,
+     VALUES ($1, $2, $4, 'MIDDLEWARE', 'LIBRARY', $5, 'GITHUB', 'Apache-2.0', 'YES', $3, now())`,
     [
       ID,
       SLUG,
@@ -23,12 +29,16 @@ test.beforeAll(async () => {
         readme: { path: "README.md", named: ["EPL-2.0", "Apache-2.0"] },
         conflict: ["EPL-2.0"],
       }),
+      nameOf(info.project.name),
+      `https://github.com/example/${SLUG}`,
     ],
   );
 });
 
-test.afterAll(async () => {
-  await pool.query(`DELETE FROM "Software" WHERE slug = $1`, [SLUG]);
+test.afterAll(async ({}, info) => {
+  await pool.query(`DELETE FROM "Software" WHERE slug = $1`, [
+    slugOf(info.project.name),
+  ]);
 });
 
 test("only admins see the software catalogue's admin page", async ({
@@ -48,6 +58,8 @@ test("only admins see the software catalogue's admin page", async ({
 });
 
 test("an admin settles an entry the check could not", async ({ browser }) => {
+  const SLUG = slugOf(test.info().project.name);
+  const NAME = nameOf(test.info().project.name);
   const admin = await browser.newContext();
   await signInAs(admin, "admin");
   const page = await admin.newPage();
@@ -59,7 +71,7 @@ test("an admin settles an entry the check could not", async ({ browser }) => {
   const waiting = page
     .getByRole("region", { name: "Waiting for you" })
     .or(page.locator("section", { hasText: "Waiting for you" }));
-  const entry = waiting.getByRole("listitem").filter({ hasText: "E2E Zenoh" });
+  const entry = waiting.getByRole("listitem").filter({ hasText: NAME });
   await expect(entry).toBeVisible();
   await expect(
     entry.getByText("Conflicting license statements", { exact: true }),
@@ -68,7 +80,9 @@ test("an admin settles an entry the check could not", async ({ browser }) => {
   await entry.getByText("Review", { exact: true }).click();
   await entry.getByLabel(/^Code license/).fill("EPL-2.0 OR Apache-2.0");
   await entry.getByLabel(/^Difficulty/).selectOption("INTERMEDIATE");
-  await entry.getByRole("checkbox").check();
+  await entry
+    .getByRole("checkbox", { name: /^The README's other licenses/ })
+    .check();
   await entry.getByRole("button", { name: "Save the review" }).click();
 
   // Saved: the page is refreshed and the settled entry leaves the queue.
@@ -95,9 +109,9 @@ test("an admin settles an entry the check could not", async ({ browser }) => {
     page
       .locator("section", { hasText: "Waiting for you" })
       .getByRole("listitem")
-      .filter({ hasText: "E2E Zenoh" }),
+      .filter({ hasText: NAME }),
   ).toHaveCount(0);
-  const settled = page.getByRole("listitem").filter({ hasText: "E2E Zenoh" });
+  const settled = page.getByRole("listitem").filter({ hasText: NAME });
   await expect(settled).toBeVisible();
   await expect(
     settled.getByText("Conflicting license statements", { exact: true }),

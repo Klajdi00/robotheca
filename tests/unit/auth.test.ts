@@ -23,8 +23,9 @@ async function google() {
     { enabled?: boolean; mapProfileToUser?: (p: never) => unknown } | undefined;
 }
 
-// Loading Better Auth takes a few seconds while other test files run.
-describe("auth options", { timeout: 30_000 }, () => {
+// Loading Better Auth takes a few seconds while other test files run, and
+// once took 39 seconds with about 3.5 GB free (2026-10-16).
+describe("auth options", { timeout: 60_000 }, () => {
   it("links accounts only on verified email addresses", async () => {
     const linking = (await options()).account?.accountLinking;
     expect(linking?.enabled).toBe(true);

@@ -83,8 +83,8 @@ Everything else is routine: do it without waiting for approval, then report
   `npm run preview`: a production build on 3120.
 - PostgreSQL runs in Docker (`robotheca-db`, 127.0.0.1:5433). Tests refuse any
   database whose name lacks "test". E2E use their own servers (3110, 3198),
-  `robotheca_e2e_test` and `.next-e2e`; run them with `--workers=2` (memory is
-  tight).
+  `robotheca_e2e_test` and `.next-e2e`; run them with `--workers=1` (memory is
+  tight: one worker is faster and steadier here).
 - Never start, stop or remove containers unrelated to Robotheca (e.g. `openbb`,
   which comes back whenever Docker Desktop starts: say so before starting it).
 - Never print `.env` values. Never commit `scripts/_check-auth.ts`.

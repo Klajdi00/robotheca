@@ -3,6 +3,7 @@ import type { PrismaClient } from "@/generated/prisma/client";
 import type { Analysis } from "@/lib/import/analyse";
 import {
   type BatchReport,
+  agentDecision,
   decideJob,
   type DecisionJob,
   drawSample,
@@ -221,6 +222,34 @@ describe("the batch's decision", () => {
     expect(d.outcome).toBe("review");
     return d.reasons;
   };
+
+  it("the review agent publishes what only waits for being unfinished or archived", () => {
+    const archived = analysis({ repo: { ...analysis().repo, archived: true } });
+    const wip = job({ labels: ["work_in_progress"] }, archived);
+    const decision = agentDecision(wip, decideJob(wip));
+    expect(decision).toMatchObject({
+      outcome: "publish",
+      reasons: [],
+      addLabels: ["end_of_life", "work_in_progress"].filter((l) =>
+        decision.addLabels?.includes(l),
+      ),
+    });
+    expect([...(decision.addLabels ?? [])].sort()).toEqual([
+      "end_of_life",
+      "work_in_progress",
+    ]);
+  });
+
+  it("the review agent leaves every other reason to a person", () => {
+    const held = job({
+      batchReview: "built on a Thingiverse design",
+      labels: ["work_in_progress"],
+    });
+    expect(agentDecision(held, decideJob(held)).outcome).toBe("review");
+    const ready = job();
+    expect(agentDecision(ready, decideJob(ready)).outcome).toBe("publish");
+    expect(agentDecision(ready, decideJob(ready)).addLabels).toBeUndefined();
+  });
 
   it("holds a robot the batch file sends to review, whatever its checks", () => {
     // Batch 2: HRVL-Gbot passes every check but has SolidWorks files only.

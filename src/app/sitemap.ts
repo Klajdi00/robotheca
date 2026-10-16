@@ -1,12 +1,14 @@
 import type { MetadataRoute } from "next";
 import { getRobotSlugs, getRobotSummaries } from "@/lib/data/robots";
 import { collectionLinks, typeLinks } from "@/lib/robots/collections";
+import { getSoftwareSlugs } from "@/lib/software/public";
 import { siteUrl } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [robots, { robots: summaries }] = await Promise.all([
+  const [robots, { robots: summaries }, software] = await Promise.all([
     getRobotSlugs(),
     getRobotSummaries(),
+    getSoftwareSlugs(),
   ]);
   // Category pages with robots and collections with their minimum of
   // robots (docs/CATALOGUE_REDESIGN.md; origin and guide-language
@@ -22,6 +24,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     { url: `${siteUrl}/collections`, changeFrequency: "weekly", priority: 0.6 },
     { url: `${siteUrl}/parts`, changeFrequency: "weekly", priority: 0.6 },
+    // The software catalogue (Phase 10), once it has published entries.
+    ...(software.length > 0
+      ? [
+          {
+            url: `${siteUrl}/software`,
+            changeFrequency: "daily" as const,
+            priority: 0.8,
+          },
+          {
+            url: `${siteUrl}/ai-models`,
+            changeFrequency: "daily" as const,
+            priority: 0.7,
+          },
+        ]
+      : []),
+    ...software.map((s) => ({
+      url: `${siteUrl}/software/${s.slug}`,
+      lastModified: s.updatedAt,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    })),
     { url: `${siteUrl}/privacy`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${siteUrl}/terms`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${siteUrl}/legal`, changeFrequency: "yearly", priority: 0.2 },

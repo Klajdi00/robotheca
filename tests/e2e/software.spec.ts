@@ -1,0 +1,272 @@
+import { readFileSync } from "node:fs";
+import { expect, type Page, test } from "@playwright/test";
+import { pool } from "./support/session";
+
+// Phase 10, step 8: the public catalogue, /software and /ai-models, and an
+// entry's page. Published entries only, the licenses read from the files,
+// the robots linked to it, nothing to buy, and no accessibility errors.
+// The desktop and phone projects run at the same time: each has its own
+// entries, named after the project.
+
+const COMMIT = "b".repeat(40);
+const AXE = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
+// The development server builds a page on its first visit.
+const FIRST_VISIT = { timeout: 30_000 };
+
+/** This project's entries: a tool, an AI model and a draft. */
+function entries(project: string) {
+  return {
+    tool: {
+      slug: `e2e-pathfinder-${project}`,
+      name: `E2E Pathfinder ${project}`,
+    },
+    model: { slug: `e2e-policy-${project}`, name: `E2E Policy ${project}` },
+    draft: { slug: `e2e-drafty-${project}`, name: `E2E Drafty ${project}` },
+  };
+}
+const mine = () => entries(test.info().project.name);
+
+// One worker per project runs this file in order: the entries are created
+// once for it (beforeAll runs in every worker).
+test.describe.configure({ mode: "default" });
+
+async function clean(project: string) {
+  // The robot links go with their entries (onDelete: Cascade).
+  await pool.query(`DELETE FROM "Software" WHERE slug = ANY($1)`, [
+    Object.values(entries(project)).map((e) => e.slug),
+  ]);
+}
+
+test.beforeAll(async ({}, info) => {
+  const project = info.project.name;
+  const { tool, model, draft } = entries(project);
+  await clean(project);
+  const insert = (values: Record<string, unknown>) => {
+    const columns = Object.keys(values);
+    return pool.query(
+      `INSERT INTO "Software" (${columns.map((c) => `"${c}"`).join(", ")}, "updatedAt")
+       VALUES (${columns.map((_, i) => `$${i + 1}`).join(", ")}, now())`,
+      Object.values(values),
+    );
+  };
+  const recent = new Date(Date.now() - 10 * 24 * 3600 * 1000);
+  await insert({
+    id: tool.slug,
+    slug: tool.slug,
+    status: "PUBLISHED",
+    publishedAt: recent,
+    publishedBy: "review-agent",
+    name: tool.name,
+    summary: "A navigation library for small mobile robots.",
+    about: JSON.stringify({
+      points: ["Plans paths for small mobile robots."],
+      hardware: "A Raspberry Pi 4 or a laptop.",
+      howToStart: {
+        url: `https://github.com/example/${tool.slug}#start`,
+        label: "Getting started",
+      },
+      from: { path: "README.md", commit: COMMIT },
+    }),
+    category: "NAVIGATION_MAPPING",
+    type: "LIBRARY",
+    kind: "SOFTWARE",
+    difficulty: "BEGINNER",
+    sourceUrl: `https://github.com/example/${tool.slug}`,
+    platform: "GITHUB",
+    sourceRef: COMMIT,
+    codeLicense: "Apache-2.0",
+    commercialUse: "YES",
+    licenseSources: JSON.stringify({
+      commit: COMMIT,
+      files: [{ path: "LICENSE", id: "Apache-2.0" }],
+      problem: null,
+    }),
+    lastCommitAt: recent,
+    defaultBranch: "main",
+    checkedAt: recent,
+  });
+  await insert({
+    id: model.slug,
+    slug: model.slug,
+    status: "PUBLISHED",
+    publishedAt: recent,
+    publishedBy: "review-agent",
+    name: model.name,
+    summary: "A small robot policy trained on arm demonstrations.",
+    category: "HUMANOIDS_LEARNING",
+    type: "AI_MODEL",
+    kind: "AI_MODEL",
+    difficulty: "INTERMEDIATE",
+    sourceUrl: `https://github.com/example/${model.slug}`,
+    platform: "GITHUB",
+    sourceRef: COMMIT,
+    codeLicense: "MIT",
+    weightsLicense: "CC-BY-NC-4.0",
+    weightsSource: `https://huggingface.co/example/${model.slug}`,
+    commercialUse: "NO",
+    licenseSources: JSON.stringify({
+      commit: COMMIT,
+      files: [{ path: "LICENSE", id: "MIT" }],
+      problem: null,
+    }),
+    lastCommitAt: recent,
+    checkedAt: recent,
+  });
+  await insert({
+    id: draft.slug,
+    slug: draft.slug,
+    name: draft.name,
+    category: "NAVIGATION_MAPPING",
+    type: "LIBRARY",
+    sourceUrl: `https://github.com/example/${draft.slug}`,
+    platform: "GITHUB",
+  });
+  const robot = await pool.query(`SELECT id FROM "Robot" WHERE slug = $1`, [
+    "so-101",
+  ]);
+  const robotId = robot.rows[0].id as string;
+  await pool.query(
+    `INSERT INTO "RobotSoftware" (id, "robotId", "softwareId", source, relation, reason)
+     VALUES ($1, $2, $3, 'CREATOR', 'USES', NULL),
+            ($4, $2, $5, 'EDITORIAL', 'CAN_RUN', $6)`,
+    [
+      `${tool.slug}-uses`,
+      robotId,
+      tool.slug,
+      `${model.slug}-can-run`,
+      model.slug,
+      `${model.name} runs on the SO-101 arm.`,
+    ],
+  );
+});
+
+test.afterAll(async ({}, info) => clean(info.project.name));
+
+/** The catalogue's cards, by the entry's name. */
+const card = (page: Page, name: string) =>
+  page.getByRole("link", { name, exact: true });
+
+async function expectNoAxeErrors(page: Page) {
+  await page.addScriptTag({ content: AXE });
+  const violations = await page.evaluate(async () => {
+    const axe = (window as unknown as { axe: typeof import("axe-core") }).axe;
+    const result = await axe.run(document, {
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] },
+    });
+    return result.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`);
+  });
+  expect(violations).toEqual([]);
+}
+
+test("the Software tab lists published software only", async ({ page }) => {
+  const { tool, model, draft } = mine();
+  await page.goto("/software");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Software" }),
+  ).toBeVisible();
+  const tabs = page.getByRole("navigation", { name: "Catalogue" });
+  await expect(tabs.getByRole("link", { name: /^Software/ })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(card(page, tool.name)).toBeVisible();
+  // Drafts and the other tab's entries are not listed.
+  await expect(card(page, draft.name)).toHaveCount(0);
+  await expect(card(page, model.name)).toHaveCount(0);
+  await expectNoAxeErrors(page);
+
+  await tabs.getByRole("link", { name: /^AI models/ }).click();
+  await expect(page).toHaveURL(/\/ai-models$/, FIRST_VISIT);
+  await expect(card(page, model.name)).toBeVisible();
+  await expect(card(page, tool.name)).toHaveCount(0);
+  await expectNoAxeErrors(page);
+});
+
+test("the filters narrow the list and can be removed", async ({ page }) => {
+  const { tool, model } = mine();
+  const q = (name: string) => encodeURIComponent(name.toLowerCase());
+  await page.goto(`/software?q=${q(tool.name)}&difficulty=beginner`);
+  await expect(card(page, tool.name)).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: /^1 project/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("list", { name: "Filters on" }).getByRole("link"),
+  ).not.toHaveCount(0);
+
+  // Commercial use allowed: the non-commercial weights leave the list.
+  await page.goto(`/ai-models?q=${q(model.name)}`);
+  await expect(card(page, model.name)).toBeVisible();
+  await page.goto(`/ai-models?q=${q(model.name)}&commercial=1`);
+  await expect(card(page, model.name)).toHaveCount(0);
+  await expect(
+    page.getByText("No AI model matches these filters."),
+  ).toBeVisible();
+  // The empty list's own link, after the filters column's.
+  await page.getByRole("link", { name: "Clear filters" }).last().click();
+  await expect(page).toHaveURL(/\/ai-models$/, FIRST_VISIT);
+});
+
+test("an entry's page shows its licenses, its robots and nothing to buy", async ({
+  page,
+}) => {
+  const { tool } = mine();
+  await page.goto(`/software?q=${encodeURIComponent(tool.name)}`);
+  await card(page, tool.name).click();
+  await expect(page).toHaveURL(
+    new RegExp(`/software/${tool.slug}$`),
+    FIRST_VISIT,
+  );
+  await expect(
+    page.getByRole("heading", { level: 1, name: tool.name }),
+  ).toBeVisible();
+
+  const licenses = page.getByRole("region", { name: "Licenses" });
+  await expect(licenses.getByText("Apache-2.0").first()).toBeVisible();
+  await expect(licenses.getByText("Yes", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("Plans paths for small mobile robots."),
+  ).toBeVisible();
+
+  const uses = page.getByRole("region", {
+    name: "Robots on Robotheca that use it",
+  });
+  await expect(
+    uses.getByRole("link", { name: /SO-101/ }).first(),
+  ).toHaveAttribute("href", "/robots/so-101");
+  // A reference, not a shop.
+  const selling = /\bbuy\b|\bkits?\b|\bshop\b|\border\b/i;
+  await expect(page.getByRole("link", { name: selling })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: selling })).toHaveCount(0);
+  await expectNoAxeErrors(page);
+});
+
+test("an AI model's page shows the weights license and the robots that can run it", async ({
+  page,
+}) => {
+  const { model } = mine();
+  await page.goto(`/software/${model.slug}`);
+  const licenses = page.getByRole("region", { name: "Licenses" });
+  await expect(licenses.getByText("CC-BY-NC-4.0").first()).toBeVisible();
+  await expect(
+    licenses.getByRole("link", {
+      name: `huggingface.co/example/${model.slug}`,
+    }),
+  ).toHaveAttribute("href", `https://huggingface.co/example/${model.slug}`);
+  await expect(licenses.getByText("No", { exact: true })).toBeVisible();
+
+  const canRun = page.getByRole("region", { name: "Robots that can run it" });
+  await expect(
+    canRun.getByText(`${model.name} runs on the SO-101 arm.`),
+  ).toBeVisible();
+  await expectNoAxeErrors(page);
+});
+
+test("a draft has no page and is not in the sitemap", async ({ page }) => {
+  const { tool, draft } = mine();
+  const answer = await page.goto(`/software/${draft.slug}`);
+  expect(answer?.status()).toBe(404);
+  const sitemap = await (await page.request.get("/sitemap.xml")).text();
+  expect(sitemap).toContain(`/software/${tool.slug}<`);
+  expect(sitemap).not.toContain(`/software/${draft.slug}<`);
+});

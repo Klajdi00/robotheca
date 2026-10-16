@@ -68,6 +68,8 @@ export type Outcome =
 
 export interface JobDecision {
   outcome: Outcome;
+  /** Labels the review agent adds when it publishes (agentDecision). */
+  addLabels?: string[];
   /** Why it was not published, in plain words. */
   reasons: string[];
   /** A board or module: the import gets the label `module`. */
@@ -199,6 +201,44 @@ function commercialUseOf(analysis: Analysis): {
  * check must pass for Robotheca to publish it; anything doubtful goes to a
  * person with the reason. Read from the stored analysis and card only.
  */
+export const WIP_REASON =
+  "a work in progress (the survey or robot.yaml says so)";
+export const ARCHIVED_REASON = "archived on GitHub";
+
+/** The reasons the review agent may settle, and the label each gets. */
+const AGENT_LABELS: Record<string, string> = {
+  [WIP_REASON]: "work_in_progress",
+  [ARCHIVED_REASON]: "end_of_life",
+};
+
+/**
+ * Robotheca's review agent (the owner's go of 2026-10-16): a robot that
+ * passes every check but is a work in progress or archived is published
+ * with the label "In development" or "End of life". Any other reason (a
+ * license, a module, the batch file's own review reason, a fork…) still
+ * waits for a person. It never touches reports.
+ */
+export function agentDecision(
+  job: DecisionJob,
+  decision: JobDecision,
+): JobDecision {
+  if (
+    decision.outcome !== "review" ||
+    decision.module ||
+    job.status !== "SUBMITTED" ||
+    decision.reasons.length === 0 ||
+    !decision.reasons.every((r) => r in AGENT_LABELS)
+  ) {
+    return decision;
+  }
+  return {
+    ...decision,
+    outcome: "publish",
+    reasons: [],
+    addLabels: decision.reasons.map((r) => AGENT_LABELS[r]),
+  };
+}
+
 export function decideJob(job: DecisionJob): JobDecision {
   const none = { reasons: [], module: false };
   switch (job.status) {
@@ -264,7 +304,7 @@ export function decideJob(job: DecisionJob): JobDecision {
       "a fork of another repository: check it is the maker's own work",
     );
   }
-  if (analysis.repo.archived) reasons.push("archived on GitHub");
+  if (analysis.repo.archived) reasons.push(ARCHIVED_REASON);
 
   const claims = analysis.readmeClaims;
   if (!claims) {
@@ -320,7 +360,7 @@ export function decideJob(job: DecisionJob): JobDecision {
     draft.status === "idea" ||
     draft.status === "in_progress"
   ) {
-    reasons.push("a work in progress (the survey or robot.yaml says so)");
+    reasons.push(WIP_REASON);
   }
   if (job.batchReview) {
     reasons.push(`held for review by the batch file: ${job.batchReview}`);
@@ -406,6 +446,11 @@ export interface BatchRun {
    * a working AI key.
    */
   readAgain?: boolean;
+  /**
+   * Robotheca's review agent decides what only waits for being unfinished
+   * or archived (agentDecision).
+   */
+  agent?: boolean;
   /** Waits until the worker has finished these imports (or gives up). */
   wait: (
     stage: "reading" | "publishing",
@@ -618,6 +663,8 @@ export async function runBatch(
   const startedAt = now();
   const fileFields = batchFileFields(run.entries);
   const notes: string[] = [];
+  const decide = (job: DecisionJob) =>
+    run.agent ? agentDecision(job, decideJob(job)) : decideJob(job);
 
   // 1. The candidates; a project another survey holds stays there.
   const loaded = await loadSurvey(db, run.id, run.entries, {
@@ -673,10 +720,19 @@ export async function runBatch(
   const refused = new Map<string, string[]>();
   if (run.publish) {
     const publishing: string[] = [];
-    for (const { job } of await batchCandidates(db, run.id, fileFields)) {
+    for (const found of await batchCandidates(db, run.id, fileFields)) {
+      let job = found.job;
       if (!job) continue;
-      const decision = decideJob(job);
+      const decision = decide(job);
       if (decision.outcome === "publish") {
+        if (decision.addLabels?.length) {
+          const labels = [...new Set([...job.labels, ...decision.addLabels])];
+          await db.importJob.update({
+            where: { id: job.id },
+            data: { labels },
+          });
+          job = { ...job, labels };
+        }
         const problems = await publishAsRobotheca(deps, job);
         if (problems.length === 0) {
           publishing.push(job.id);
@@ -743,7 +799,7 @@ export async function runBatch(
       }
       continue;
     }
-    const decision = decideJob(job);
+    const decision = decide(job);
     switch (decision.outcome) {
       case "published":
         if (job.robotId)

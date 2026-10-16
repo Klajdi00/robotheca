@@ -186,6 +186,27 @@ describe("a batch import", { timeout: 120_000 }, () => {
     ).toMatchObject({ survey: OTHER, status: "NEW" });
   });
 
+  it("with the review agent, an archived robot would be published as end of life", async () => {
+    const report = await runBatch(deps, {
+      id: ID,
+      entries,
+      publish: false,
+      agent: true,
+      seed: 7,
+      wait: drain,
+    });
+    expect(report.wouldPublish.map((r) => r.repo).sort()).toEqual([
+      "batch-org/archived-dog",
+      "batch-org/desk-arm",
+      "batch-org/nc-rover",
+    ]);
+    // Everything else still waits for a person.
+    expect(report.review.map((r) => r.repo).sort()).toEqual([
+      "batch-org/esc-board",
+      "batch-org/readme-mit",
+    ]);
+  });
+
   it("a robot the batch file sends to review is never published", async () => {
     // Batch 2 (2026-10-16): the lead held four robots that pass every check.
     const held = entries.map((e) =>

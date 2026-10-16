@@ -52,7 +52,8 @@ Rules:
 - summary: one or two plain sentences, at most 200 characters, saying what it is and what it is for. No marketing words ("revolutionary", "state-of-the-art"), no links.
 - points: at most 6 short plain sentences (at most 160 characters each) about what it does, most important first.
 - hardware: what it needs to run (computer, GPU and memory, operating system, boards, robots), only as the README states it; an empty string when it says nothing.
-- Only state what the README says. Never guess a number: write numbers only as the README writes them. No links, no Markdown.`;
+- Only state what the README says. Never guess a number: write numbers only as the README writes them. No links, no Markdown.
+- Never mention the license or the terms of use: Robotheca reads them from the license files and shows them on its own.`;
 
 export interface SoftwareAbout {
   points: string[];
@@ -67,10 +68,19 @@ export interface SoftwareAbout {
 const NUMBER = /\d+(?:[.,]\d+)?/g;
 const LINK =
   /https?:|www\.|\b[a-z0-9-]+\.(com|net|org|io|cn|cc|me|xyz|top|ai)\b/i;
+/**
+ * A license is read from the license files, never from a README (GR00T's
+ * points once said "Released under Apache 2.0"): a sentence about it goes.
+ */
+const LICENSE_TALK =
+  /licen[cs]|released under|terms of use|commercial use|creative commons|\bunder (?:the )?(?:GNU|Apache|MIT|BSD|MPL|[LA]?GPL|CC)\b|\b[LA]?GPL-?v?\d|\bapache[- ]?2|\bBSD[- ]\d|\bCC[- ]BY\b/i;
 
-/** A sentence that holds: plain text, no link, numbers from the README. */
+/**
+ * A sentence that holds: plain text, no link, no license, numbers from the
+ * README.
+ */
 function holds(text: string, source: string): boolean {
-  if (!text || LINK.test(text)) return false;
+  if (!text || LINK.test(text) || LICENSE_TALK.test(text)) return false;
   return (text.match(NUMBER) ?? []).every(
     (n) =>
       statedIn(Number(n.replace(",", ".")), source) ||
@@ -80,6 +90,16 @@ function holds(text: string, source: string): boolean {
 
 const clean = (text: unknown) =>
   typeof text === "string" ? text.replace(/\s+/g, " ").trim() : "";
+
+/** The text without its sentences about the license, and how many went. */
+function withoutLicense(text: string): { text: string; dropped: number } {
+  const sentences = text.split(/(?<=[.!?])\s+/).filter(Boolean);
+  const kept = sentences.filter((s) => !LICENSE_TALK.test(s));
+  return {
+    text: kept.join(" ").trim(),
+    dropped: sentences.length - kept.length,
+  };
+}
 
 /**
  * A summary within 200 characters: as written when it fits; else its first
@@ -113,13 +133,18 @@ export function checkSummary(
 } {
   const a = (answer ?? {}) as Record<string, unknown>;
   let dropped = 0;
-  const summaryText = fitSummary(clean(a.summary));
+  const strip = (raw: unknown) => {
+    const kept = withoutLicense(clean(raw));
+    dropped += kept.dropped;
+    return kept.text;
+  };
+  const summaryText = fitSummary(strip(a.summary));
   const summary =
     summaryText.length > 0 && holds(summaryText, source) ? summaryText : null;
   if (summaryText && !summary) dropped++;
   const points: string[] = [];
   for (const item of Array.isArray(a.points) ? a.points : []) {
-    const text = clean(item).slice(0, 200);
+    const text = strip(item).slice(0, 200);
     if (!text) continue;
     if (!holds(text, source)) {
       dropped++;
@@ -129,7 +154,7 @@ export function checkSummary(
     if (!points.includes(sentence)) points.push(sentence);
     if (points.length === MAX_POINTS) break;
   }
-  const hardwareText = withoutRemarks(clean(a.hardware)).slice(0, 300);
+  const hardwareText = withoutRemarks(strip(a.hardware)).slice(0, 300);
   let hardware: string | null = null;
   if (hardwareText) {
     if (holds(hardwareText, source)) hardware = hardwareText;

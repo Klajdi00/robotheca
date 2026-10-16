@@ -71,6 +71,49 @@ describe("checking the model's answer", () => {
     ).toBeNull();
   });
 
+  it("never states a license: those sentences go, the rest stays", () => {
+    // GR00T's points once said "Released under Apache 2.0": a license is
+    // read from the license files only.
+    expect(
+      checkSummary(
+        {
+          summary:
+            "MuJoCo is a physics engine for robotics. It is released under the Apache 2.0 license.",
+          points: [
+            "Released under Apache 2.0.",
+            "Runs on Linux, Windows and macOS.",
+            "Model weights follow NVIDIA's open model license.",
+            "Free for commercial use under the MIT terms.",
+          ],
+          hardware: "No GPU needed. Licensed for research only.",
+        },
+        README,
+      ),
+    ).toEqual({
+      summary: "MuJoCo is a physics engine for robotics.",
+      points: ["Runs on Linux, Windows and macOS."],
+      hardware: "No GPU needed.",
+      dropped: 5,
+    });
+  });
+
+  it("keeps BSD the system and MIT the university", () => {
+    expect(
+      checkSummary(
+        {
+          summary: "Robot software for MIT Biomimetics' Cheetah robots.",
+          points: ["Runs on Linux, BSD, macOS and Windows."],
+          hardware: "",
+        },
+        "Cheetah robots from MIT. Linux, BSD, macOS and Windows.",
+      ),
+    ).toMatchObject({
+      summary: "Robot software for MIT Biomimetics' Cheetah robots.",
+      points: ["Runs on Linux, BSD, macOS and Windows."],
+      dropped: 0,
+    });
+  });
+
   it("drops remarks about the README from the hardware line", () => {
     expect(
       checkSummary(

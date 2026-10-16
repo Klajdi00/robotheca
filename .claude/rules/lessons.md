@@ -72,6 +72,17 @@ corrects something.
 - 2026-10-16: a `! cmd /c …` command given to the owner only opened cmd:
   the owner's `!` commands run in Git Bash, which turns `/c` into a path.
   Write `cmd //c`, and forward slashes in paths.
+- 2026-10-16: a new browser test deleted its own rows while another worker
+  of the same project was using them: with `fullyParallel`, `beforeAll`
+  runs in every worker. A spec that creates and deletes rows names them
+  after the project and uses `test.describe.configure({ mode: "default" })`.
+- 2026-10-16 (evening): with about 3.5 GB free, two workers failed 2 to 4
+  random browser tests per run (11-13 min); one worker passed all 229 in
+  6.5 min. `check:all` runs them with one worker.
+- 2026-10-16: a `node -e` replace wrote a whole file's text into itself:
+  in `String.replace`, a replacement holding `` $` `` or `$'` inserts the
+  text around the match. Edit code with the Edit tool; a script that
+  replaces text passes a function (`s.replace(a, () => b)`).
 
 ## Data and licenses
 - GitHub's license badge was wrong for about a dozen projects: always read
