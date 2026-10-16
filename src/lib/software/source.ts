@@ -73,6 +73,14 @@ export function octokitSoftwareSource(
     auth: token || undefined,
     userAgent: BOT_USER_AGENT,
     request: { timeout: TIMEOUT_MS },
+    // Octokit logs every failed request; a project without releases answers
+    // 404 by design, and the check records its own errors (checkError).
+    log: {
+      debug: () => {},
+      info: () => {},
+      warn: console.warn,
+      error: () => {},
+    },
   });
   return {
     async repo(owner, name) {

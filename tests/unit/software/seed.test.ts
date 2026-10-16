@@ -10,7 +10,8 @@ import {
 import { fillableData, seedEntryData } from "@/lib/software/load";
 
 // Phase 10, step 1: seed/software.json holds the 41 entries of
-// docs/software/first-import.md, checked offline.
+// docs/software/first-import.md, then the 37 new flagship entries of
+// docs/AI_ASSISTANT.md §3.8 (2026-10-16), checked offline.
 
 const root = path.resolve(import.meta.dirname, "../../..");
 const seed = parseSoftwareSeed(
@@ -24,8 +25,8 @@ describe("seed/software.json", () => {
     expect(seed.ok ? [] : seed.errors.map((e) => e.message)).toEqual([]);
   });
 
-  it("holds the 41 entries of the first-import list, in its order", () => {
-    expect(entries).toHaveLength(41);
+  it("holds the 41 entries of the first-import list, in its order, then the flagships", () => {
+    expect(entries).toHaveLength(78);
     expect(entries.slice(0, 5).map((e) => e.slug)).toEqual([
       "arduino-ide",
       "ros-2",
@@ -33,11 +34,37 @@ describe("seed/software.json", () => {
       "platformio",
       "mujoco",
     ]);
-    expect(entries.slice(-3).map((e) => e.slug)).toEqual([
+    expect(entries.slice(38, 41).map((e) => e.slug)).toEqual([
       "ros-1",
       "moveit-ros-1",
       "gazebo-classic",
     ]);
+    expect(entries.slice(41, 44).map((e) => e.slug)).toEqual([
+      "apollo",
+      "autoware",
+      "openpilot",
+    ]);
+  });
+
+  it("the flagships: AI models, checked countries, readings of custom terms (2026-10-16)", () => {
+    const flagships = entries.slice(41);
+    expect(flagships.filter((e) => e.kind === "AI_MODEL")).toHaveLength(11);
+    // Every judgement is chosen, never left blank.
+    expect(flagships.filter((e) => !e.difficulty)).toEqual([]);
+    // A country only with its page; Apollo's organisation states none.
+    expect(flagships.filter((e) => e.country && !e.countrySource)).toEqual([]);
+    expect(bySlug("apollo")?.country).toBeUndefined();
+    // Weights under custom terms carry an editor's reading with its note.
+    for (const e of flagships.filter((f) =>
+      f.weightsLicense?.startsWith("LicenseRef-"),
+    )) {
+      expect(e.commercialUseNote, e.slug).toBeTruthy();
+    }
+    expect(bySlug("isaac-gr00t")).toMatchObject({
+      commercialUseOverride: "UNKNOWN",
+    });
+    expect(bySlug("awsim")).toMatchObject({ commercialUseOverride: "NO" });
+    expect(bySlug("carla")?.closedParts?.[0].name).toBe("Unreal Engine 5");
   });
 
   it("MoveIt for ROS 1 and Gazebo Classic are end of life, with their successors (the owner, 2026-10-15)", () => {
@@ -97,7 +124,9 @@ describe("seed/software.json", () => {
   });
 
   it("keeps the survey's license and status with their source", () => {
-    for (const entry of entries) {
+    // Every repository is on GitHub, except SmolVLA's model page on Hugging
+    // Face (its training code is LeRobot's repository, already an entry).
+    for (const entry of entries.filter((e) => e.slug !== "smolvla")) {
       expect(entry.platform, entry.slug).toBe("GITHUB");
       expect(entry.survey.licenseFrom, entry.slug).toMatch(/\d{4}-\d{2}-\d{2}/);
     }
@@ -120,11 +149,18 @@ describe("seed/software.json", () => {
   });
 
   it("sets a role only where the list states one", () => {
-    expect(entries.filter((e) => e.role).map((e) => [e.slug, e.role])).toEqual([
+    const firstImport = entries.slice(0, 41);
+    expect(
+      firstImport.filter((e) => e.role).map((e) => [e.slug, e.role]),
+    ).toEqual([
       ["lerobot", "BUILDABLE_HARDWARE"],
       ["donkeycar", "BUILDABLE_HARDWARE"],
       ["f1tenth-system", "BUILDABLE_HARDWARE"],
     ]);
+    expect(bySlug("smolvla")).toMatchObject({
+      platform: "OTHER",
+      sourceUrl: "https://huggingface.co/lerobot/smolvla_base",
+    });
   });
 });
 
@@ -483,6 +519,58 @@ describe("the flagship wave's fields (2026-10-16)", () => {
     expect(errorsOf(value)).toEqual(expected);
   });
 
+  it("accepts closed parts, an assets license and an editor's reading with its note", () => {
+    const result = checkSoftwareSeed([
+      entry({
+        assetsLicense: "LicenseRef-AWSIM-Assets",
+        closedParts: [{ name: "Unreal Engine 5", note: "Epic Games' terms" }],
+        commercialUseOverride: "NO",
+        commercialUseNote: "The assets are non-commercial.",
+      }),
+    ]);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(seedEntryData(result.entries[0])).toMatchObject({
+      assetsLicense: "LicenseRef-AWSIM-Assets",
+      closedParts: [{ name: "Unreal Engine 5", note: "Epic Games' terms" }],
+      commercialUseOverride: "NO",
+      commercialUseNote: "The assets are non-commercial.",
+    });
+  });
+
+  it.each([
+    [
+      "an override without its note",
+      [entry({ commercialUseOverride: "YES" })],
+      [["missing", "commercialUseNote"]],
+    ],
+    [
+      "a note without an override",
+      [entry({ commercialUseNote: "Because." })],
+      [["missing", "commercialUseOverride"]],
+    ],
+    [
+      "an unknown commercial use",
+      [entry({ commercialUseOverride: "MAYBE", commercialUseNote: "x" })],
+      [["bad_value", "commercialUseOverride"]],
+    ],
+    [
+      "a closed part without a note",
+      [entry({ closedParts: [{ name: "Isaac Gym" }] })],
+      [["missing", "closedParts[0].note"]],
+    ],
+    [
+      "an empty list of closed parts",
+      [entry({ closedParts: [] })],
+      [["wrong_type", "closedParts"]],
+    ],
+  ] as Array<[string, unknown[], Array<[SeedErrorCode, string]>]>)(
+    "refuses %s",
+    (_name, value, expected) => {
+      expect(errorsOf(value)).toEqual(expected);
+    },
+  );
+
   it("fills only empty fields, and a pair only when both halves are empty", () => {
     const parsed = checkSoftwareSeed([
       model({
@@ -502,6 +590,10 @@ describe("the flagship wave's fields (2026-10-16)", () => {
       countrySource: null,
       weightsLicense: null,
       weightsSource: null,
+      assetsLicense: null,
+      closedParts: null,
+      commercialUseOverride: null,
+      commercialUseNote: null,
     };
     expect(Object.keys(fillableData(parsed.entries[0], empty))).toEqual([
       "difficulty",

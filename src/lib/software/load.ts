@@ -6,8 +6,9 @@ import type { SoftwareSeedEntry } from "./seed";
 // An entry already there keeps every value it has, whatever the seed says
 // now: an editor may have edited it. Since 2026-10-16 the seed may fill the
 // fields such an entry still has empty (difficulty, organisation, the
-// country with its page, the weights license with its source), never one
-// that has a value. Nothing is published or removed here.
+// country with its page, the weights license with its source, the assets
+// license, closed parts, an editor's commercial-use reading with its note),
+// never one that has a value. Nothing is published or removed here.
 
 export interface SeedLoadResult {
   /** Slugs created as drafts (in a dry run: that would be created). */
@@ -39,6 +40,10 @@ export function seedEntryData(
     countrySource: entry.countrySource ?? null,
     weightsLicense: entry.weightsLicense ?? null,
     weightsSource: entry.weightsSource ?? null,
+    assetsLicense: entry.assetsLicense ?? null,
+    closedParts: entry.closedParts ? json(entry.closedParts) : undefined,
+    commercialUseOverride: entry.commercialUseOverride ?? null,
+    commercialUseNote: entry.commercialUseNote ?? null,
     sourceUrl: entry.sourceUrl,
     platform: entry.platform,
     relatedRepos: entry.relatedRepos ? json(entry.relatedRepos) : undefined,
@@ -57,6 +62,10 @@ interface Present {
   countrySource: string | null;
   weightsLicense: string | null;
   weightsSource: string | null;
+  assetsLicense: string | null;
+  closedParts: unknown;
+  commercialUseOverride: string | null;
+  commercialUseNote: string | null;
 }
 
 /**
@@ -93,6 +102,21 @@ export function fillableData(
     data.weightsLicense = entry.weightsLicense;
     data.weightsSource = entry.weightsSource;
   }
+  if (entry.assetsLicense && present.assetsLicense === null) {
+    data.assetsLicense = entry.assetsLicense;
+  }
+  if (entry.closedParts && present.closedParts === null) {
+    data.closedParts = json(entry.closedParts);
+  }
+  if (
+    entry.commercialUseOverride &&
+    entry.commercialUseNote &&
+    present.commercialUseOverride === null &&
+    present.commercialUseNote === null
+  ) {
+    data.commercialUseOverride = entry.commercialUseOverride;
+    data.commercialUseNote = entry.commercialUseNote;
+  }
   return data;
 }
 
@@ -112,6 +136,10 @@ export async function loadSoftwareSeed(
       countrySource: true,
       weightsLicense: true,
       weightsSource: true,
+      assetsLicense: true,
+      closedParts: true,
+      commercialUseOverride: true,
+      commercialUseNote: true,
     },
   });
   const existing = new Map(rows.map((r) => [r.slug, r]));

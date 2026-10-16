@@ -82,6 +82,19 @@ export interface SoftwareSeedEntry {
   /** AI models: the weights license as read by hand, with where. */
   weightsLicense?: string;
   weightsSource?: string;
+  /** Assets under their own license (AWSIM's are CC BY-NC). */
+  assetsLicense?: string;
+  /** Proprietary parts it needs (Software.closedParts). */
+  closedParts?: SeedClosedPart[];
+  /** An editor's reading of custom terms, always with its note. */
+  commercialUseOverride?: "YES" | "NO" | "UNKNOWN";
+  commercialUseNote?: string;
+}
+
+/** A proprietary part an entry needs, named (robot.yaml closed_parts). */
+export interface SeedClosedPart {
+  name: string;
+  note: string;
 }
 
 export type SeedErrorCode =
@@ -137,7 +150,13 @@ const ENTRY_FIELDS = [
   "countrySource",
   "weightsLicense",
   "weightsSource",
+  "assetsLicense",
+  "closedParts",
+  "commercialUseOverride",
+  "commercialUseNote",
 ];
+const CLOSED_PART_FIELDS = ["name", "note"];
+const COMMERCIAL_USE = { YES: "Yes", NO: "No", UNKNOWN: "Unknown" } as const;
 const SURVEY_FIELDS = ["license", "licenseFrom", "status", "statusFrom"];
 const DISCONTINUED_FIELDS = ["note", "source", "date", "readAt"];
 const RELATED_FIELDS = ["url", "note"];
@@ -633,6 +652,51 @@ function checkEntry(
     );
   }
 
+  const assetsLicense = text(raw, "assetsLicense", false);
+
+  let closedParts: SeedClosedPart[] | undefined;
+  if (raw.closedParts !== undefined && raw.closedParts !== null) {
+    if (!Array.isArray(raw.closedParts) || raw.closedParts.length === 0) {
+      error("wrong_type", "closedParts", "must be a list of { name, note }.");
+    } else {
+      const parts: SeedClosedPart[] = [];
+      closedParts = parts;
+      raw.closedParts.forEach((part: unknown, i: number) => {
+        const field = `closedParts[${i}]`;
+        if (!isObject(part)) {
+          error("wrong_type", field, "must be { name, note }.");
+          return;
+        }
+        unknownFields(part, CLOSED_PART_FIELDS, `${field}.`);
+        const partName = text(part, "name", true, `${field}.name`);
+        const partNote = text(part, "note", true, `${field}.note`);
+        if (partName && partNote)
+          parts.push({ name: partName, note: partNote });
+      });
+    }
+  }
+
+  // An editor's override always says why.
+  const commercialUseOverride = choice(
+    "commercialUseOverride",
+    COMMERCIAL_USE,
+    false,
+  );
+  const commercialUseNote = text(raw, "commercialUseNote", false);
+  const hasOverride =
+    raw.commercialUseOverride !== undefined &&
+    raw.commercialUseOverride !== null;
+  if (hasOverride && commercialUseNote === undefined) {
+    error(
+      "missing",
+      "commercialUseNote",
+      "goes with commercialUseOverride: say why.",
+    );
+  }
+  if (commercialUseNote !== undefined && !hasOverride) {
+    error("missing", "commercialUseOverride", "goes with commercialUseNote.");
+  }
+
   const movedTo = text(raw, "movedTo", false);
   if (
     movedTo !== undefined &&
@@ -679,6 +743,11 @@ function checkEntry(
     ...(country && countrySource ? { country, countrySource } : {}),
     ...(weightsLicense && weightsSource
       ? { weightsLicense, weightsSource }
+      : {}),
+    ...(assetsLicense ? { assetsLicense } : {}),
+    ...(closedParts ? { closedParts } : {}),
+    ...(commercialUseOverride && commercialUseNote
+      ? { commercialUseOverride, commercialUseNote }
       : {}),
   };
 }
