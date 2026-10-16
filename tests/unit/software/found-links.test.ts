@@ -21,6 +21,18 @@ describe("which files are read", () => {
     expect(isDependencyFile("firmware/platformio.ini")).toBe(true);
     expect(isDependencyFile("CMakeLists.txt")).toBe(true);
     expect(isDependencyFile("web/node_modules/x/package.xml")).toBe(false);
+    // Build outputs and vendored code are other projects' files (UNI-WR2,
+    // 2026-10-16).
+    expect(
+      isDependencyFile(
+        "cartographer_ws/install_isolated/share/cartographer_ros/package.xml",
+      ),
+    ).toBe(false);
+    expect(isDependencyFile("ws/build/foo/package.xml")).toBe(false);
+    expect(
+      isDependencyFile("firmware/third_party/lib/library.properties"),
+    ).toBe(false);
+    expect(isDependencyFile("catkin_ws/src/device/package.xml")).toBe(true);
     expect(isDependencyFile("README.md")).toBe(false);
     expect(isDependencyFile("docs/requirements.md")).toBe(false);
   });

@@ -17,7 +17,16 @@ export interface DeclaredName {
  * manifests, CMake projects and conda environments.
  */
 export function isDependencyFile(path: string): boolean {
-  if (/(^|\/)(node_modules|\.git)\//.test(path)) return false;
+  // Never other projects' files: installed packages, build outputs (a ROS
+  // workspace's install/ once linked UNI-WR2 to Cartographer's own
+  // dependencies) and vendored code.
+  if (
+    /(^|\/)(node_modules|\.git|build|install|install_isolated|devel|devel_isolated|log|third_party|thirdparty|3rdparty|vendor)\//i.test(
+      path,
+    )
+  ) {
+    return false;
+  }
   const base = path.slice(path.lastIndexOf("/") + 1).toLowerCase();
   return (
     base === "package.xml" ||
