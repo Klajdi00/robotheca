@@ -11,7 +11,8 @@ import { fillableData, seedEntryData } from "@/lib/software/load";
 
 // Phase 10, step 1: seed/software.json holds the 41 entries of
 // docs/software/first-import.md, then the 37 new flagship entries of
-// docs/AI_ASSISTANT.md §3.8 (2026-10-16), checked offline.
+// docs/AI_ASSISTANT.md §3.8 (2026-10-16), then the weekend wave of ROS 2
+// packages, libraries and AI models (2026-10-16), checked offline.
 
 const root = path.resolve(import.meta.dirname, "../../..");
 const seed = parseSoftwareSeed(
@@ -19,6 +20,9 @@ const seed = parseSoftwareSeed(
 );
 const entries: SoftwareSeedEntry[] = seed.ok ? seed.entries : [];
 const bySlug = (slug: string) => entries.find((e) => e.slug === slug);
+/** The first-import list and the flagships, before the weekend wave. */
+const firstWaves = entries.slice(0, 78);
+const weekend = entries.slice(78);
 
 describe("seed/software.json", () => {
   it("is valid", () => {
@@ -26,7 +30,7 @@ describe("seed/software.json", () => {
   });
 
   it("holds the 41 entries of the first-import list, in its order, then the flagships", () => {
-    expect(entries).toHaveLength(78);
+    expect(firstWaves.at(-1)?.slug).toBe("zenoh");
     expect(entries.slice(0, 5).map((e) => e.slug)).toEqual([
       "arduino-ide",
       "ros-2",
@@ -47,7 +51,7 @@ describe("seed/software.json", () => {
   });
 
   it("the flagships: AI models, checked countries, readings of custom terms (2026-10-16)", () => {
-    const flagships = entries.slice(41);
+    const flagships = entries.slice(41, 78);
     expect(flagships.filter((e) => e.kind === "AI_MODEL")).toHaveLength(11);
     // Every judgement is chosen, never left blank.
     expect(flagships.filter((e) => !e.difficulty)).toEqual([]);
@@ -65,6 +69,24 @@ describe("seed/software.json", () => {
     });
     expect(bySlug("awsim")).toMatchObject({ commercialUseOverride: "NO" });
     expect(bySlug("carla")?.closedParts?.[0].name).toBe("Unreal Engine 5");
+  });
+
+  it("the weekend wave: 321 entries, judgements chosen, no custom reading by a helper", () => {
+    expect(weekend).toHaveLength(321);
+    expect(weekend.filter((e) => e.kind === "AI_MODEL")).toHaveLength(42);
+    expect(weekend.filter((e) => !e.difficulty)).toEqual([]);
+    expect(weekend.filter((e) => e.country && !e.countrySource)).toEqual([]);
+    // Custom weights terms and commercial-use readings wait for the owner:
+    // none of them is in the seed yet.
+    expect(
+      weekend.filter(
+        (e) =>
+          e.weightsLicense?.startsWith("LicenseRef-") ||
+          e.commercialUseOverride,
+      ),
+    ).toEqual([]);
+    // The collection's rule is not repeated on each entry.
+    expect(weekend.filter((e) => /weapons/i.test(e.note ?? ""))).toEqual([]);
   });
 
   it("MoveIt for ROS 1 and Gazebo Classic are end of life, with their successors (the owner, 2026-10-15)", () => {
@@ -101,7 +123,7 @@ describe("seed/software.json", () => {
 
   it("puts the five microcontroller tools in the ninth category", () => {
     expect(
-      entries
+      firstWaves
         .filter((e) => e.category === "MICROCONTROLLERS")
         .map((e) => e.slug),
     ).toEqual([
@@ -124,12 +146,26 @@ describe("seed/software.json", () => {
   });
 
   it("keeps the survey's license and status with their source", () => {
-    // Every repository is on GitHub, except SmolVLA's model page on Hugging
-    // Face (its training code is LeRobot's repository, already an entry).
-    for (const entry of entries.filter((e) => e.slug !== "smolvla")) {
-      expect(entry.platform, entry.slug).toBe("GITHUB");
+    // Every repository is on GitHub, except model pages on Hugging Face
+    // (SmolVLA, LeRobot's checkpoints: their training code is LeRobot's
+    // repository, already an entry). Those wait for a person's check.
+    for (const entry of entries) {
+      if (entry.sourceUrl.startsWith("https://huggingface.co/")) {
+        expect(entry.platform, entry.slug).toBe("OTHER");
+      } else {
+        expect(entry.platform, entry.slug).toBe("GITHUB");
+      }
       expect(entry.survey.licenseFrom, entry.slug).toMatch(/\d{4}-\d{2}-\d{2}/);
     }
+    expect(
+      entries.filter((e) => e.platform !== "GITHUB").map((e) => e.slug),
+    ).toEqual([
+      "smolvla",
+      "lerobot-act-aloha-sim",
+      "lerobot-diffusion-pusht",
+      "lerobot-vq-bet-pusht",
+      "fast-action-tokenizer",
+    ]);
     expect(bySlug("crazyflie-firmware")?.survey).toEqual({
       license: "README LGPL-3.0 vs LICENSE.txt GPL-3.0",
       licenseFrom: "survey, 2026-10-07",
