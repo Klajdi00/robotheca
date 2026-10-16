@@ -22,15 +22,18 @@ services:
       - web
 
   # PostgreSQL: no port published, only the app and the worker reach it.
+  # With pgvector for the assistant's search (docs/AI_ASSISTANT.md), since
+  # 2026-10-16: a Debian image, so a new volume (an Alpine data directory
+  # does not carry over); the data moved by dump and restore.
   db:
-    image: postgres:17-alpine
+    image: pgvector/pgvector:0.8.7-pg17-bookworm
     restart: unless-stopped
     environment:
       POSTGRES_USER: robotheca
       POSTGRES_DB: robotheca
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
     volumes:
-      - db-data:/var/lib/postgresql/data
+      - db-pgvector:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U robotheca -d robotheca"]
       interval: 5s
@@ -81,4 +84,7 @@ services:
 volumes:
   caddy-data:
   caddy-config:
+  # The PostgreSQL 17 Alpine data until 2026-10-16, no longer mounted: the
+  # way back if the move goes wrong. Removed only with the owner's go.
   db-data:
+  db-pgvector:
