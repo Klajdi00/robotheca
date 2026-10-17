@@ -5,6 +5,7 @@ import { ScopeLinks } from "@/components/catalogue/scope-links";
 import { Container } from "@/components/layout/section";
 import { Icon } from "@/components/ui/icon";
 import { EmptyState } from "@/components/ui/empty-state";
+import { KindCards } from "@/components/learn/kind-cards";
 import { SiteSearchForm } from "@/components/search/site-search-form";
 import { getExploreCounts } from "@/lib/data/explore-counts";
 import { getRobotSummaries } from "@/lib/data/robots";
@@ -130,6 +131,8 @@ export default async function HomePage() {
           </p>
 
           <SiteSearchForm id="search-home" />
+
+          <KindCards />
 
           <ScopeLinks
             links={typeChips}

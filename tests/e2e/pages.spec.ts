@@ -94,6 +94,38 @@ test.describe("home", () => {
     ).toHaveText(/Robot arms\s*4/);
   });
 
+  test("beginners learn the body, the tools and the brain (2026-10-17)", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    for (const [name, href] of [
+      [/^🤖 Robots/, "/explore"],
+      [/^💻 Software/, "/software"],
+      [/^🧠 AI models/, "/ai-models"],
+    ] as const) {
+      await expect(page.getByRole("link", { name })).toHaveAttribute(
+        "href",
+        href,
+      );
+    }
+    await page.getByRole("link", { name: /^New here\? Start here/ }).click();
+    await expect(page).toHaveURL(/\/start$/);
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: "Robots, software and AI models: what's the difference?",
+      }),
+    ).toBeVisible();
+    for (const name of [/^Robots/, /^Software/, /^AI models/]) {
+      await expect(page.getByRole("region", { name })).toBeVisible();
+    }
+    // Each Explore tab says in one line what it holds.
+    await page.goto("/explore");
+    await expect(
+      page.getByRole("link", { name: "What's the difference?" }),
+    ).toHaveAttribute("href", "/start");
+  });
+
   test("search covers robots, software and AI models (2026-10-16)", async ({
     page,
   }) => {

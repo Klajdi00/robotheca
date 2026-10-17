@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LogoMark } from "@/components/brand/logo";
+import { START_HREF } from "@/lib/learn/kinds";
 import { contactEmail, mainNav, siteName } from "@/lib/site";
 
 // Terms (DSA Art. 14), legal notice with the contact points (Art. 11, 12).
@@ -32,16 +33,19 @@ export function SiteFooter() {
         {mainNav.length > 0 && (
           <nav aria-label="Footer">
             <ul className="flex flex-wrap gap-x-7">
-              {mainNav.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="inline-flex min-h-11 items-center text-[15px] hover:text-text"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
+              {/* "Start here" for beginners (the owner, 2026-10-17). */}
+              {[{ href: START_HREF, label: "Start here" }, ...mainNav].map(
+                (item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className="inline-flex min-h-11 items-center text-[15px] hover:text-text"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ),
+              )}
             </ul>
           </nav>
         )}
