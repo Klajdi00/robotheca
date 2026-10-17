@@ -107,6 +107,17 @@ a beta step is done.
   the "down" email (HTTP 502, detected 20:04:10 UTC from Falkenstein)
   and the "up" email after web restarted at 20:10 both reached the owner.
   Step 10's "done when" is complete.
+- 2026-10-16/17, the weekend sprint: 1,000 published entries reached on
+  Friday night (1,091: 374 robots, 646 software, 71 AI models). The
+  software catalogue is live (/software, /ai-models), batches 3, 4 and 5
+  are published (photos looked at by eye), the database runs on pgvector.
+- 2026-10-17: the navigation like Hugging Face is live (fea9282, backup
+  pre-deploy-20261017-0823), after a private preview the owner approved:
+  one Explore with tabs Robots | Software | AI models, one search
+  (/search), the hero counting all three, "Software that runs on this
+  robot" and "Robots that can run it" (299 links found in 70 robots'
+  dependency files), and home rows mixing robots and software. The
+  preview's database copy and its dump were deleted with the owner's go.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses
