@@ -1,0 +1,87 @@
+[
+  {
+    "name": "LibreRover",
+    "card_name": "LibreRover",
+    "url": "https://github.com/buchbergerd/LibreRover",
+    "platform": "github",
+    "category": "rover",
+    "license": "CERN-OHL-P-2.0 / MIT",
+    "stars": 0,
+    "status": "finished",
+    "summary": "A small 3D-printed educational robot for Arduino workshops, built from cheap breakout boards and TT gear motors, with printed mounts for optional sensors (line, distance, wheel encoders).",
+    "notes": "Beginner: README calls it an educational robot 'designed for Arduino and robotics workshops'; Arduino Nano or ESP32, an L298N-type driver and breakout boards, no custom board needed. Cost: README.md states 'Estimated Total Cost: ~17 to 27 € (depending on your setup; excluding 3D printer)'. Parts list README.md read with parseBom: 9 lines, 7 with a quantity, 9 with a price, 7 with both, 0 shop links, EUR. Guide: 7 numbered assembly steps in README.md ('Hardware assembly') and docs/Arduino-Robo-Workhop.pdf; Arduino library with examples (drive, line follow, distance). Files: 19 STEP parts in hardware/mechanical, Fusion 360 assembly Rover.f3z, optional KiCad Nano breakout; no STL (the STEP files open in most slicers). Photo checked by eye: docs/images/rover_cad_render.PNG, a clean render of the whole robot (the only image, the import's pick). Licenses read by npm run licenses:check at commit 2534241 on 2026-10-21: LICENSE-HARDWARE = CERN-OHL-P-2.0 (hardware), LICENSE = MIT (software); commercial use YES; no other license in the README. Not a fork, not archived. 0 stars; last push 2026-05-05."
+  },
+  {
+    "name": "LogoBot",
+    "card_name": "LogoBot",
+    "url": "https://github.com/swindonmakers/LogoBot",
+    "platform": "github",
+    "category": "rover",
+    "license": "MIT / MIT",
+    "stars": 6,
+    "status": "finished",
+    "summary": "A cheap 3D-printed turtle robot from the Swindon Makerspace, with stepper-driven wheels, bump switches and an Arduino Pro Mini, whose printed parts fix to the base plate with printed pins; variants add a pen lift, line following or an IR seeker.",
+    "notes": "Beginner: README 'Suitable for ages 6 - 100', 'Solderless (where practical)', 'Simplicity is key'. Cost: README.md states 'Cheap (Total BOM <£20)'. Parts list: hardware/docs/LogoBotSourcingGuide.md gives a unit cost and a shop link for each part, but as one small table per part under a heading, which parseBom does not read (no_parts_table); the import only tries README.md, so the score will see no parts list. Guides: hardware/docs/LogoBotAssemblyGuide.md (step by step with rendered views), LogoBotPrintingGuide.md, and guides for the Scribbler, LineFollower, IRSeeker and PolarGraph variants. Files: 25 STL in hardware/printedparts/stl and the OpenSCAD sources. Photo checked by eye: hardware/images/LogoBot_view.png, a clean render of the whole robot. Photo warning: the import's photo filter drops that file because its name contains 'logo' and would pick hardware/images/OptionalExtras_view.png, which shows loose parts (shells and plates): set hardware/images/LogoBot_view.png by hand. Licenses read by npm run licenses:check at commit 20b7c8b on 2026-10-21: LICENSE = MIT; commercial use YES; folder licenses only for bundled Arduino libraries. Not a fork, not archived. Last push 2020-02-19."
+  },
+  {
+    "name": "DirtCheapRobot",
+    "card_name": "Dirt Cheap Robot",
+    "url": "https://github.com/paulemccabe1/DirtCheapRobot",
+    "platform": "github",
+    "category": "rover",
+    "license": "Apache-2.0 / Apache-2.0",
+    "stars": 38,
+    "status": "finished",
+    "summary": "A simple ESP32 robot car built on a cardboard base with hot glue and breadboard wiring, driven with a Bluetooth game controller, with no soldering.",
+    "notes": "Beginner: README 'A simple $25 Robot based on the ESP32 and assembled using cardboard and hot glue. No Soldering required.' Cost: README states $25; DirtCheapRobot_BOM.csv states TOTAL $22.13. Parts list DirtCheapRobot_BOM.csv read with parseBom: 9 lines, 9 with a quantity and a price, 0 shop links, USD. Guide: DirtCheapRobot_Instructions.pdf (6.9 MB), DirtCheapRobot_Schematic.pdf/png, DirtCheapRobot_Code.ino; the README itself is short (519 characters). No 3D-printed parts and no CAD (cardboard body): nothing to print for the beginner's printer. Photo checked by eye: IMG_2322-min.jpeg, a real photo of the assembled robot next to its controller. Photo warning: the import's first pick IMG_2293-min.jpg shows only the breadboard: set IMG_2322-min.jpeg by hand. Licenses read by npm run licenses:check at commit 4c59dcb on 2026-10-21: LICENSE = Apache-2.0; commercial use YES. Not a fork, not archived. Last push 2025-10-21."
+  },
+  {
+    "name": "Four-Legged Robot",
+    "card_name": "Four-Legged Robot",
+    "url": "https://github.com/one-for-all/four-legged",
+    "platform": "github",
+    "category": "quadruped",
+    "license": "MIT / MIT",
+    "stars": 1,
+    "status": "finished",
+    "summary": "A small walking quadruped with one hip servo per leg, an Arduino Nano on a breadboard and a 3D-printed body, with a URDF so the same firmware can be tried in a browser simulator before buying parts.",
+    "notes": "Beginner: four MG90S servos, an Arduino Nano, breadboard power rails, a step-down converter; tools listed are a soldering iron and a screwdriver. Cost: not stated. Parts list README.md read with parseBom: 13 lines, 12 with a quantity, 0 prices, 0 shop links; a fuller sheet is linked (Google Sheets). Guide: README sections 'Wiring', 'Assembly, in order', 'Firmware', 'Tuning', plus calibrate/calibrate.ino. Print files: from the linked Onshape document; README says the .obj meshes in urdf/meshes are visual exports, not print sources, so there is no STL in the repository. URDF: urdf/four_legged.urdf. Photo checked by eye: real.png, a real photo of the assembled robot (the import's first pick). Licenses read by npm run licenses:check at commit 2335804 on 2026-10-21: LICENSE = MIT; commercial use YES. Not a fork, not archived. 1 star; last push 2026-08-30; the README points to the sim.aperobotics.io simulator."
+  },
+  {
+    "name": "Pico Mars Rover",
+    "card_name": "Pico Mars Rover",
+    "url": "https://github.com/NikodemBartnik/Mini-Mars-Rover",
+    "platform": "github",
+    "category": "rover",
+    "license": "MIT / MIT",
+    "stars": 142,
+    "status": "finished",
+    "summary": "An educational mini Mars rover on a Raspberry Pi Pico W programmed in MicroPython, with omniwheels, a 3D-printed micro-servo arm and an FPV camera.",
+    "notes": "Beginner: README says it was built as an educational platform to inspire kids (but not only) to learn about programming, electronics, technology and space; programmed in MicroPython. Cost: not stated. Parts list: README 'Parts' is a list of 8 parts with shop links (Amazon affiliate links), without quantities or prices: parseBom reads none. Guide: none in the repository (a YouTube video is linked). Files: 38 STL (arm, holders, body parts); README says a bought robot chassis can replace the motors and wheels. Photo checked by eye: docs/mini.JPG, a real photo of the assembled rover with its arm (the import's first pick). Licenses read by npm run licenses:check at commit 39eb5c2 on 2026-10-21: LICENSE = MIT; commercial use YES. Not a fork, not archived. 142 stars; last push 2023-01-10. Weakest documentation of the proposed robots (no quantities, no written guide)."
+  },
+  {
+    "name": "Robotling 2",
+    "card_name": "Robotling 2",
+    "url": "https://github.com/teuler/robotling2",
+    "platform": "github",
+    "category": "other",
+    "license": "MIT / MIT",
+    "stars": 9,
+    "status": "finished",
+    "summary": "A small 3D-printed six-legged walking robot with a simplified tripod gait, driven by a Raspberry Pi Pico on its own carrier board and programmed in MicroPython or MMBasic.",
+    "notes": "Level: beginner to intermediate (through-hole soldering of the carrier board; Fritzing files and Gerbers in boards/). Cost: not stated. Parts list: boards/robotling2_BOM_v3.pdf and _v4.pdf (PDF, not read by parseBom) and the wiki page 'Electronics, PCB and parts'; the import finds none. Guide: building instructions on the GitHub wiki (German and English) and videos; README says the robot was featured in Make magazine. Files: 31 STL and FreeCAD sources. Photo checked by eye: pictures/IMG_7990.png, a real photo of the assembled robot (the import's first pick). Licenses read by npm run licenses:check at commit a3dff8d on 2026-10-21: LICENSE = MIT; commercial use YES. Not a fork, not archived. Last push 2023-04-10."
+  },
+  {
+    "name": "openDecabot",
+    "card_name": "Open Decabot",
+    "url": "https://github.com/triwaca/openDecabot",
+    "platform": "github",
+    "category": "rover",
+    "license": "CC-BY-NC-4.0 / CC-BY-NC-4.0",
+    "stars": 29,
+    "status": "finished",
+    "summary": "A small cube-shaped 3D-printed robot with an ESP8266 Wemos D1 Mini, two 360-degree servos for wheels and an LED matrix face, powered by AA batteries and programmed with the Arduino IDE.",
+    "notes": "Beginner: README 'The easiest 3D printed robot you can assemble and program'; 8 printed pieces and a few screws for the basic chassis; servos plug straight into the board. Cost: not stated. Parts list: the README 'Bill of Materials' is a bullet list of 9 items with quantities, not a table: parseBom reads none. Guide: assembly instructions on the GitHub wiki (not in the repository); lessons/ holds Arduino lessons in Portuguese. Files: 18 STL in 3dPrint/ (body and accessories), Tinkercad source linked; a homemade board or the maker's Decabot Mini Shield. Photo checked by eye: images/openDecabot_onTable.jpg, a real photo of the assembled robot (the import's first pick). Licenses read by npm run licenses:check at commit 19cbfcf on 2026-10-21: LICENSE.md = CC-BY-NC-4.0 for both; commercial use NO (label it, never a kit). README: 'Decabot' is a registered trademark of Decano Kits. Not a fork, not archived. Last push 2026-10-11.",
+    "review": "License statements differ: LICENSE.md is CC BY-NC 4.0, the README says CC BY-NC-SA 4.0 (non-commercial either way). Ask the maker which applies, or publish with the file's license and a note."
+  }
+]
