@@ -86,6 +86,24 @@ describe("file classification", () => {
     expect(c.licenseFiles).toEqual(["LICENSE", "hardware/LICENSE-CERN-OHL-S"]);
   });
 
+  // The JPL Open Source Rover keeps its parts tables in parts_list/README.md
+  // (2026-10-21): a parts folder's README is a candidate before the root's.
+  it("reads a README inside a parts folder as a parts list", () => {
+    const c = classifyTree(
+      new Map([
+        ["README.md", 4000],
+        ["parts_list/README.md", 30_000],
+        ["parts_list/digikey_bom.csv", 2000],
+        ["docs/README.md", 1000],
+      ]),
+    );
+    expect(c.bomCandidates).toEqual([
+      "parts_list/digikey_bom.csv",
+      "parts_list/README.md",
+      "README.md",
+    ]);
+  });
+
   // Thor: 49 parts in stl/ and 23 in mods/stl/; no folder holds 80 %.
   it("points to the folder with the most parts, never to the whole repository", () => {
     const split = new Map<string, number>([

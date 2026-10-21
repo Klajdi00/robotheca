@@ -16,6 +16,8 @@ export interface KindExplainer {
   /** "The body", "The tools", "The brain". */
   role: string;
   title: string;
+  /** In a sentence: "See the 71 AI models". */
+  noun: string;
   /** One line: the top of the Explore tab and the home card. */
   line: string;
   /** The longer explanation on /start. */
@@ -30,6 +32,7 @@ export const KIND_EXPLAINERS: Record<ExploreTab, KindExplainer> = {
     emoji: "🤖",
     role: "The body",
     title: "Robots",
+    noun: "robots",
     line: "The machines you build: 3D-printed parts, motors and electronics.",
     text: "The physical machine you build: 3D-printed parts, motors and electronics, with the parts list, the files and the guide to put them together.",
     examples: [
@@ -45,6 +48,7 @@ export const KIND_EXPLAINERS: Record<ExploreTab, KindExplainer> = {
     emoji: "💻",
     role: "The nervous system and the tools",
     title: "Software",
+    noun: "software projects",
     line: "Programs you install to control a robot: move its motors, plan a path, map a room, simulate it.",
     text: "Programs written by people that you install to control a robot: drive its motors, plan a path, map a room, or try it all in a simulator before you build.",
     examples: [
@@ -57,6 +61,7 @@ export const KIND_EXPLAINERS: Record<ExploreTab, KindExplainer> = {
     emoji: "🧠",
     role: "The learned skills",
     title: "AI models",
+    noun: "AI models",
     line: "Trained brains: nobody writes them line by line, they learn from thousands of examples. You download one and give it to your robot.",
     text: "A trained brain: nobody writes it line by line, it learns from thousands of examples. You download it and give it to your robot.",
     examples: [{ name: "OpenVLA", slug: "openvla", kind: "software" }],

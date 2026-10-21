@@ -114,7 +114,7 @@ export default async function StartPage() {
                     href={EXPLORE_TABS[tab].href}
                     className="mt-auto inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-link-light underline-offset-4 hover:underline"
                   >
-                    See the {counts[tab]} {k.title.toLowerCase()}
+                    See the {counts[tab]} {k.noun}
                     <Icon name="arrowRight" className="size-4" />
                   </Link>
                 </section>

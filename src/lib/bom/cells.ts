@@ -32,17 +32,35 @@ export function cellLink(raw: string): string | undefined {
 
 export type Currency = "EUR" | "USD" | "GBP" | "CNY" | "JPY";
 
-/** Currency named in a column header: "Unit Cost (EU)", "Price (USD)", "Cost €". */
-export function headerCurrency(header: string): Currency | undefined {
+/**
+ * Every currency a column header names: "Unit Cost (EU)" one, "Unit Cost
+ * (US/EU)" two.
+ */
+export function headerCurrencies(header: string): Currency[] {
   const h = header.toUpperCase();
-  if (/\bEUR?\b|€/.test(h)) return "EUR";
-  if (/\bUSD?\b|\$/.test(h)) return "USD";
-  if (/\bGBP\b|\bUK\b|£/.test(h)) return "GBP";
-  if (/\bRMB\b|\bCNY\b|\bCN\b|人民币|(?<!单)元(?![件器])/.test(h)) return "CNY";
-  // "¥" means yuan or yen; in a Chinese header it is yuan.
-  if (/[¥￥]/.test(h) && /[㐀-鿿]/.test(h)) return "CNY";
-  if (/\bJPY\b|\bJP\b/.test(h)) return "JPY";
-  return undefined;
+  const found: Currency[] = [];
+  if (/\bEUR?\b|€/.test(h)) found.push("EUR");
+  if (/\bUSD?\b|\$/.test(h)) found.push("USD");
+  if (/\bGBP\b|\bUK\b|£/.test(h)) found.push("GBP");
+  if (
+    /\bRMB\b|\bCNY\b|\bCN\b|人民币|(?<!单)元(?![件器])/.test(h) ||
+    // "¥" means yuan or yen; in a Chinese header it is yuan.
+    (/[¥￥]/.test(h) && /[㐀-鿿]/.test(h))
+  ) {
+    found.push("CNY");
+  }
+  if (/\bJPY\b|\bJP\b/.test(h)) found.push("JPY");
+  return found;
+}
+
+/**
+ * The currency a column header names, when it names exactly one: "Unit
+ * Cost (US/EU)" decides nothing, and "$15.97" in it is USD (AM-ARM200's
+ * prices showed as euros until 2026-10-21).
+ */
+export function headerCurrency(header: string): Currency | undefined {
+  const found = headerCurrencies(header);
+  return found.length === 1 ? found[0] : undefined;
 }
 
 /** Currency shown in a value. "¥" is left out: it can mean yuan or yen. */

@@ -5,6 +5,7 @@ import {
   cellText,
   cellUnit,
   type Currency,
+  headerCurrencies,
   headerCurrency,
   valueCurrency,
 } from "./cells";
@@ -163,13 +164,19 @@ function roleOf(header: string): Role | undefined {
   if (/^(line )?total( cost| price)?$|^subtotal$|^extended/.test(h))
     return "totalPrice";
   if (
-    /^unit (cost|price)|^((reference|ref|estimated|est|approx|approximate|typical) )?(cost|price)( each| per unit| usd| eur)?$|^(cost|price) [a-z]{2,3}$/.test(
+    /^unit (cost|price)|^((reference|ref|estimated|est|approx|approximate|typical) )?(cost|price)( each| per (unit|part|item|piece)| usd| eur)?$|^(cost|price) [a-z]{2,3}$/.test(
       h,
     )
   ) {
     return "unitPrice";
   }
-  if (/^(qty|quantity|amount|count|pcs|number|no|#|units needed)$/.test(h))
+  // "total # req" and "qty required": the JPL Open Source Rover's 94 parts
+  // were missed until 2026-10-21.
+  if (
+    /^(qty|quantity|amount|count|pcs|number|no|#|units needed|needed|required|(total )?(# ?req|# ?required|qty req(uired)?|quantity required|# needed|qty needed)|total qty|qty total)$/.test(
+      h,
+    )
+  )
     return "quantity";
   if (
     /^(buy|link|links|url|purchase|where to buy|reference|shop|store|product link|buy link|purchase link)( [a-z]{2})?$/.test(
@@ -180,7 +187,7 @@ function roleOf(header: string): Role | undefined {
   }
   if (/^(supplier|vendor|seller|distributor)$/.test(h)) return "supplier";
   if (
-    /^(part|part name|parts|name|item|items|component|components|article|product|part description)$/.test(
+    /^(part|part name|parts|name|short name|item|item name|items|component|components|article|product|part description)$/.test(
       h,
     )
   ) {
@@ -197,27 +204,32 @@ interface Columns {
   /** Columns joined to form the part name. */
   name: number[];
   quantity: number;
-  unitPrice?: number;
-  totalPrice?: number;
+  /**
+   * The price and shop columns of a role, preferred first: a line takes the
+   * first one that has a value (AM-ARM200 gives a China price and Taobao
+   * link where its US/EU ones are empty).
+   */
+  unitPrices: number[];
+  totalPrices: number[];
   supplier?: number;
-  supplierLink?: number;
+  supplierLinks: number[];
   euLink?: number;
   file?: number;
   unit?: number;
 }
 
 /**
- * Pick one column of a role: EUR first, then USD, then any column whose
- * currency is known, then the first one.
+ * The columns of a role in order of preference: those naming EUR first,
+ * then USD, then any other currency, then the rest, in table order.
  */
-function pick(indexes: number[], headers: string[]) {
-  const currency = (i: number) => headerCurrency(headers[i]);
-  return (
-    indexes.find((i) => currency(i) === "EUR") ??
-    indexes.find((i) => currency(i) === "USD") ??
-    indexes.find((i) => currency(i) !== undefined) ??
-    indexes[0]
-  );
+function ordered(indexes: number[], headers: string[]): number[] {
+  const rank = (i: number) => {
+    const named = headerCurrencies(headers[i]);
+    if (named.includes("EUR")) return 0;
+    if (named.includes("USD")) return 1;
+    return named.length > 0 ? 2 : 3;
+  };
+  return [...indexes].sort((a, b) => rank(a) - rank(b) || a - b);
 }
 
 function columnsOf(headers: string[]): Columns | undefined {
@@ -251,10 +263,10 @@ function columnsOf(headers: string[]): Columns | undefined {
   return {
     name,
     quantity,
-    unitPrice: pick(byRole.get("unitPrice") ?? [], headers),
-    totalPrice: pick(byRole.get("totalPrice") ?? [], headers),
+    unitPrices: ordered(byRole.get("unitPrice") ?? [], headers),
+    totalPrices: ordered(byRole.get("totalPrice") ?? [], headers),
     supplier: byRole.get("supplier")?.[0],
-    supplierLink: pick(otherLinks, headers),
+    supplierLinks: ordered(otherLinks, headers),
     euLink,
     file: byRole.get("file")?.[0],
     unit: byRole.get("unit")?.[0],
@@ -328,37 +340,47 @@ function linesOf(table: Table, columns: Columns): Omit<BomLine, "position">[] {
       cellUnit(quantityCell) ?? (cellText(at(row, columns.unit)) || undefined);
     if (unit) line.unit = unit;
 
-    for (const [key, index] of [
-      ["unitPrice", columns.unitPrice],
-      ["totalPrice", columns.totalPrice],
-    ] as const) {
-      const cell = at(row, index);
-      const value = cellNumber(cell);
-      if (value === undefined || index === undefined) continue;
-      line[key] = value;
-      line.currency ??=
-        headerCurrency(table.headers[index]) ??
-        valueCurrency(cell) ??
-        // "¥12" in a table with Chinese column names: yuan.
-        (/[¥￥]/.test(cell) && CJK.test(table.headers.join(""))
-          ? "CNY"
-          : undefined);
-    }
-    // Every price carries its currency. When the file does not say which
-    // (a bare number, or "¥" for yuan or yen), the price is left out.
-    if (!line.currency) {
-      delete line.unitPrice;
-      delete line.totalPrice;
-      delete line.currency;
-    }
+    // A price with its currency, from the first column of the role that has
+    // one; every price carries its currency, and when the file does not say
+    // which (a bare number, or "¥" for yuan or yen) the price is left out.
+    const priceIn = (
+      indexes: number[],
+      currency?: Currency,
+    ): { value: number; currency: Currency } | undefined => {
+      for (const index of indexes) {
+        const cell = at(row, index);
+        const value = cellNumber(cell);
+        if (value === undefined) continue;
+        const found =
+          headerCurrency(table.headers[index]) ??
+          valueCurrency(cell) ??
+          // "¥12" in a table with Chinese column names: yuan.
+          (/[¥￥]/.test(cell) && CJK.test(table.headers.join(""))
+            ? "CNY"
+            : undefined);
+        if (!found || (currency && found !== currency)) continue;
+        return { value, currency: found };
+      }
+      return undefined;
+    };
+    const unitPrice = priceIn(columns.unitPrices);
+    // The line total in the same currency as the unit price.
+    const totalPrice = priceIn(columns.totalPrices, unitPrice?.currency);
+    if (unitPrice) line.unitPrice = unitPrice.value;
+    if (totalPrice) line.totalPrice = totalPrice.value;
+    const currency = unitPrice?.currency ?? totalPrice?.currency;
+    if (currency) line.currency = currency;
 
     const supplierCell = at(row, columns.supplier);
     // No link column: use the first link elsewhere in the row (e.g. "Notes").
+    // Otherwise the first link column with a link on this line.
     const linkCell =
-      columns.supplierLink === undefined && columns.euLink === undefined
+      columns.supplierLinks.length === 0 && columns.euLink === undefined
         ? (row.find((cell, i) => !columns.name.includes(i) && cellLink(cell)) ??
           "")
-        : at(row, columns.supplierLink);
+        : (columns.supplierLinks
+            .map((i) => at(row, i))
+            .find((cell) => cellLink(cell)) ?? "");
     const supplierUrl = cellLink(linkCell) ?? cellLink(supplierCell);
     if (supplierUrl) line.supplierUrl = supplierUrl;
     const euSupplierUrl = cellLink(at(row, columns.euLink));

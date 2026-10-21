@@ -426,3 +426,52 @@ describe("Chinese parts lists", () => {
     });
   });
 });
+
+describe("tables Robotheca once misread (2026-10-21)", () => {
+  it("a header naming two currencies leaves the price's own symbol to decide", () => {
+    // AM-ARM200: "$15.97" under "Unit Cost (US/EU)" showed as euros.
+    const { lines } = read(
+      md(
+        "| Item | Model / Notes | Qty | Unit Cost (US/EU) | Buy (US) | Unit Cost (CN) | Buy (CN) |",
+        "|------|---------------|----:|-------------------|----------|----------------|----------|",
+        "| Servo motor | Feetech STS3215 | 4 | $15.97 | [Alibaba](https://www.alibaba.com/a) | ¥110 | [Taobao](https://e.tb.cn/a) |",
+        "| Bus board | Waveshare | 1 | | | ¥32 | [Taobao](https://e.tb.cn/b) |",
+      ),
+    );
+    expect(lines[0]).toMatchObject({
+      name: "Servo motor",
+      quantity: 4,
+      unitPrice: 15.97,
+      currency: "USD",
+      supplierUrl: "https://www.alibaba.com/a",
+    });
+    // Where the first price and shop columns are empty, the next ones count,
+    // in their own currency.
+    expect(lines[1]).toMatchObject({
+      quantity: 1,
+      unitPrice: 32,
+      currency: "CNY",
+      supplierUrl: "https://e.tb.cn/b",
+    });
+  });
+
+  it("reads the JPL Open Source Rover's columns", () => {
+    const { lines } = read(
+      md(
+        "| short name | link | cost per part | total # req | total cost |",
+        "|---|---|---|---|---|",
+        "| wheel | [Wasteland Wheel](https://www.gobilda.com/wheel/) | $24.99 | 6 | $149.94 |",
+        "| joint 8mm shaft | [Round Shaft](https://www.gobilda.com/shaft/) | $1.49 | 2 | $2.98 |",
+      ),
+    );
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toMatchObject({
+      name: "wheel",
+      quantity: 6,
+      unitPrice: 24.99,
+      totalPrice: 149.94,
+      currency: "USD",
+      supplierUrl: "https://www.gobilda.com/wheel/",
+    });
+  });
+});

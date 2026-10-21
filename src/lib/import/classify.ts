@@ -35,6 +35,8 @@ const SOFTWARE =
   /(^|\/)(package\.xml|CMakeLists\.txt|setup\.py|pyproject\.toml|platformio\.ini|requirements\.txt)$|\.(ino)$/i;
 const BOM_NAME =
   /(^|[/_ -])(bom|bill[_ -]?of[_ -]?materials|parts[_ -]?list|parts|components)([_ -][^/]*)?\.(csv|tsv|md)$|(^|\/)[^/]*清单[^/]*\.(csv|tsv|md)$|(^|[/_ -])bom[㐀-鿿][^/]*\.(csv|tsv|md)$/i;
+const BOM_FOLDER_README =
+  /(^|\/)(bom|bill[_ -]?of[_ -]?materials|parts[_ -]?list|parts|components)\/README\.md$/i;
 /** LICENSE, COPYING, LICENSE-MIT…, and a role first: HARDWARE-LICENSE.txt. */
 const LICENSE =
   /(^|\/)((hardware|hw|software|sw|firmware|code|docs?|documentation|cad|mechanical|electronics|pcb)[-_.])?(LICEN[CS]E|COPYING)([-_.][A-Za-z0-9._-]*)?(\.(md|txt|rst))?$/i;
@@ -399,9 +401,13 @@ export function classifyTree(
 
   const readme = root(/^README(\.(md|markdown|rst|txt))?$/i);
   const bomFiles = find(BOM_NAME).map(([p]) => p);
+  // A README inside a parts folder: the JPL Open Source Rover keeps its
+  // parts tables in parts_list/README.md (2026-10-21).
+  const folderReadmes = find(BOM_FOLDER_README).map(([p]) => p);
   // The README comes last: many READMEs carry the parts list as a table.
   const bomCandidates = [
     ...bomFiles.sort((a, b) => depth(a) - depth(b)),
+    ...folderReadmes.sort((a, b) => depth(a) - depth(b)),
     ...(readme && /\.md$/i.test(readme) ? [readme] : []),
   ];
 
