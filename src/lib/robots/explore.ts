@@ -5,6 +5,7 @@ import {
   type RobotDifficulty,
 } from "@/lib/robot-yaml";
 import { scoreLabel } from "@/lib/score/buildability";
+import { matchesWords, queryWords } from "@/lib/search/words";
 import { AI_LABEL } from "./ai";
 import type { DisplayedCost } from "./cost";
 import { LANGUAGE_NAMES, type SourceLanguage } from "./guide";
@@ -360,15 +361,29 @@ const COMPARE: Record<Sort, (a: RobotSummary, b: RobotSummary) => number> = {
   "cost-desc": byCost(-1),
 };
 
+/**
+ * What a search reads of a robot: its name and summary, and the words for
+ * its type, level, tools and labels ("beginner", "quadruped", "3D printer").
+ */
+function searchText(r: RobotSummary): string {
+  return [
+    r.name,
+    r.summary,
+    CATEGORY_LABELS[r.category],
+    CATEGORY_PLURALS[r.category],
+    LEVEL_LABELS[r.difficulty],
+    ...r.tools,
+    ...r.labels.map((l) => LABEL_NAMES[l] ?? l),
+  ].join(" \n ");
+}
+
 /** Whether a robot passes the filters of a query (sorting aside). */
 export function matches(robot: RobotSummary, query: ExploreQuery): boolean {
-  const q = query.q.toLowerCase();
+  const words = queryWords(query.q);
   const r = robot;
   const band = buildBand(r);
   return (
-    (!q ||
-      r.name.toLowerCase().includes(q) ||
-      r.summary.toLowerCase().includes(q)) &&
+    (words.length === 0 || matchesWords(searchText(r), words)) &&
     (query.categories.length === 0 || query.categories.includes(r.category)) &&
     (query.levels.length === 0 || query.levels.includes(r.difficulty)) &&
     (query.build.length === 0 ||

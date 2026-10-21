@@ -81,10 +81,26 @@ services:
         condition: service_completed_successfully
     restart: unless-stopped
 
+  # Visits counted once a day from Caddy's access log, totals only
+  # (scripts/visits.ts, /privacy "Counting visits"): run by a daily timer
+  # (`docker compose run --rm visits`), never started by `up`. It reads the
+  # log read-only and refuses to count unless .env has VISITS_ENABLED=1.
+  visits:
+    image: robotheca-app
+    pull_policy: never
+    profiles: ["jobs"]
+    command: ["npx", "tsx", "scripts/visits.ts"]
+    env_file: .env
+    environment:
+      CADDY_LOG_DIR: /caddy/logs
+    volumes:
+      - caddy-data:/caddy:ro
+    depends_on:
+      - db
+
 volumes:
   caddy-data:
   caddy-config:
-  # The PostgreSQL 17 Alpine data until 2026-10-16, no longer mounted: the
-  # way back if the move goes wrong. Removed only with the owner's go.
-  db-data:
+  # The PostgreSQL 17 Alpine volume (db-data) was deleted on 2026-10-21 with
+  # the owner's go (docs/CATALOGUE_PLAN.md decision 1).
   db-pgvector:

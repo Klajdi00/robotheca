@@ -53,6 +53,7 @@
     "robots:name-fix": "tsx scripts/name-fix.ts",
     "known:export": "tsx scripts/known-repos.ts",
     "robots:score": "tsx scripts/score.ts",
+    "visits:count": "tsx scripts/visits.ts",
     "guide:permission": "tsx scripts/guide-permission.ts",
     "guide:opt-out": "tsx scripts/guide-opt-out.ts"
   },

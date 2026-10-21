@@ -212,7 +212,7 @@ export function displayedCost(
     ) {
       return {
         ...shown(creator),
-        note: `The parts list adds up to ${parts$}; it may count packs, spares or prices per line`,
+        note: `The parts list adds up to ${parts$}; it may cover only part of the robot, or count packs, spares or prices per line`,
       };
     }
     const differs =

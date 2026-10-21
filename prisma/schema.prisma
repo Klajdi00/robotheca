@@ -380,6 +380,30 @@ model Robot {
   @@index([ownerId])
 }
 
+/// Sign-ins per day, for the admins' stats page (the owner, 2026-10-21): a
+/// number only, never who signed in, from where or with what browser.
+model SignInDay {
+  /// The UTC day.
+  day   DateTime @id @db.Date
+  count Int      @default(0)
+}
+
+/// One day's visits, counted from the access log (src/lib/admin/visits.ts,
+/// /privacy "Counting visits", the owner, 2026-10-21): the totals only.
+model VisitDay {
+  /// The UTC day.
+  day       DateTime @id @db.Date
+  pageViews Int
+  visitors  Int
+  /// The most viewed pages: { path: views }.
+  pages     Json
+  /// Sites that linked to us, by name only: { host: views }.
+  referrers Json
+  /// { phone, tablet, computer }: visitors by kind of device.
+  devices   Json
+  countedAt DateTime @default(now())
+}
+
 /// Every paid LLM call (Phase 7): what Robotheca's survey batch spends
 /// against its budget (BATCH_BUDGET_USD) and what public imports spend.
 /// No relations: the record stays when a robot or an import goes.

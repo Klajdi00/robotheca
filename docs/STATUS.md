@@ -149,6 +149,20 @@ a beta step is done.
   tests. First missions run (baseline: 3 of 4 "would start", two only
   after checking GitHub); the plan waits for the owner's go
   (docs/CATALOGUE_PLAN.md, docs/routines/weekly-missions.md).
+- 2026-10-21 (evening): the owner approved the plan. Disk cleaned (77% →
+  23%; the 5 newest local dumps kept; update.sh now keeps the build cache
+  at 5 GB and the 5 newest dumps after each good deploy). Costs you can
+  trust deployed (07e76f2, then 1963659 after the dry run's checks; backups
+  pre-deploy-20261021-1627 and -1700): parts lists keep their sections
+  (optional, tools, options per choice), price cells read "each", packs
+  and whole lines, the creator's stated cost in prose is read
+  (Robot.statedCost). Re-read applied with the owner's go (backup
+  pre-reread-20261021-1709): 64 robots, 8 shown costs changed as approved
+  (Microban $7,442 → $567.35, Roboto Origin ¥49,713, Sesame $50-60…), no
+  score changed. 20 framework links added (SO-101 and 11 more to LeRobot,
+  6 to MicroPython). Hackaday.io and Thingiverse letters ready (owner
+  sends). Next: search words, admin stats, /numbers, visit counting (off
+  until /privacy is updated; the CNIL page could not be read: 503).
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses

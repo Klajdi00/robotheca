@@ -39,6 +39,7 @@ export function SiteFooter() {
                 { href: START_HREF, label: "Start here" },
                 ...mainNav,
                 { href: "/score", label: "How we score" },
+                { href: "/numbers", label: "In numbers" },
               ].map((item) => (
                 <li key={item.href}>
                   <Link

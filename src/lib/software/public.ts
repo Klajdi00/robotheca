@@ -19,6 +19,7 @@ import { PAGE_SIZE } from "@/lib/robots/explore";
 import { spdxUrl } from "@/lib/robots/links";
 import { originName } from "@/lib/robots/origin";
 import { publicRobots } from "@/lib/robots/visibility";
+import { matchesWords, queryWords } from "@/lib/search/words";
 import {
   LABEL_NAMES,
   type MaintenanceStatus,
@@ -601,24 +602,23 @@ export const getPublishedSoftware = cache(
   },
 );
 
-const fold = (s: string) =>
-  s
-    .normalize("NFKD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
-
 export function matchesSoftware(
   entry: SoftwareSummary,
   query: SoftwareQuery,
 ): boolean {
-  if (query.q) {
-    const haystack = fold(
-      [entry.name, entry.originalName, entry.organisation, entry.summary]
-        .filter(Boolean)
-        .join(" "),
-    );
-    const words = fold(query.q).split(/\s+/).filter(Boolean);
-    if (!words.every((w) => haystack.includes(w))) return false;
+  // Every word, in any order, with the words for the same thing and model
+  // names without dashes (src/lib/search/words.ts, 2026-10-21).
+  const words = queryWords(query.q);
+  if (words.length > 0) {
+    const text = [
+      entry.name,
+      entry.originalName,
+      entry.organisation,
+      entry.summary,
+    ]
+      .filter(Boolean)
+      .join(" \n ");
+    if (!matchesWords(text, words)) return false;
   }
   if (
     query.categories.length > 0 &&

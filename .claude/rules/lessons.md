@@ -145,6 +145,15 @@ corrects something.
   quantities were row numbers), unnoticed for days: a computed total
   that differs a lot from the stated one is never shown alone, and the
   weekly missions check costs on the live site.
+- 2026-10-21: checking each changed cost of a dry run against the
+  creator's own sentence found two reader mistakes before the owner saw
+  them (oomwoo's 'for example "$15-$25"', JetBot's separate option
+  choices): read the source line behind every changed figure before
+  showing a dry run.
+- 2026-10-21: a node script fed by a heredoc mangled the backslashes of
+  regular expressions again, and the Write tool turned "\u0300" into raw
+  characters: write regex-heavy code with Write or Edit, and prefer
+  Unicode properties (\p{M}) to \u escapes.
 
 ## Working with the owner
 - The software catalogue was once only offered as a plan and never built:

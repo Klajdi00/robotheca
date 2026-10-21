@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { bomToCsv } from "@/lib/bom/csv";
 import { displayedCost, partsTotal } from "@/lib/robots/cost";
+import { libraryNumbers, percent } from "@/lib/robots/numbers";
 import {
   exploreRobots,
   parseExploreQuery,
@@ -49,7 +50,7 @@ describe("displayed cost", () => {
       amount: 545.8,
       currency: "EUR",
       source: "readme",
-      note: "The parts list adds up to €281.56; it may count packs, spares or prices per line",
+      note: "The parts list adds up to €281.56; it may cover only part of the robot, or count packs, spares or prices per line",
     });
   });
 
@@ -183,7 +184,7 @@ describe("displayed cost", () => {
     expect(displayedCost(null, wrong, stated)).toMatchObject({
       amount: 567,
       source: "stated",
-      note: "The parts list adds up to $3,454.10; it may count packs, spares or prices per line",
+      note: "The parts list adds up to $3,454.10; it may cover only part of the robot, or count packs, spares or prices per line",
     });
     // Inside a stated range: no note.
     const range = { min: 40, max: 55, currency: "USD", path: "docs/bom.md" };
@@ -463,5 +464,39 @@ describe("BOM CSV export", () => {
       `1,"'=HYPERLINK(""x"") servo, ""fast""",motors,2,,12.2,,EUR,Alibaba,https://alibaba.com/a,,,,needed`,
     );
     expect(header.endsWith("Part file,Section,Kind")).toBe(true);
+  });
+});
+
+describe("the Monday numbers (/numbers)", () => {
+  const cost = (amount: number, partial = false) => ({
+    amount,
+    currency: "EUR",
+    source: "parts" as const,
+    ...(partial && { partial: true }),
+  });
+  const photo = { src: "x.jpg", alt: "x" };
+
+  it("counts ready robots, those under €200, photos and costs", () => {
+    const n = libraryNumbers([
+      robot("Cheap", {
+        buildability: 90,
+        cost: cost(64),
+        costEur: 64,
+        image: photo,
+      }),
+      robot("Dear", { buildability: 95, cost: cost(500), costEur: 500 }),
+      // A "from" total is a lower bound: not under €200, not a known cost.
+      robot("Partial", { buildability: 85, cost: cost(41, true), costEur: 41 }),
+      robot("Thin", { buildability: 40, image: photo }),
+    ]);
+    expect(n).toEqual({
+      robots: 4,
+      ready: 3,
+      readyUnder200: 1,
+      withPhoto: 2,
+      withCost: 2,
+    });
+    expect(percent(217, 409)).toBe(53);
+    expect(percent(0, 0)).toBe(0);
   });
 });

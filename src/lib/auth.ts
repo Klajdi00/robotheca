@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { magicLink } from "better-auth/plugins";
+import { countSignIn } from "./admin/stats";
 import { githubReader } from "./github";
 import { syncGitHubIdentity } from "./github-identity";
 import { mailer } from "./mail";
@@ -68,6 +69,19 @@ export const auth = betterAuth({
   // The GitHub ID and login, from the GitHub sign-in itself: at sign-up, at
   // linking, and at every GitHub sign-in (which updates the account).
   databaseHooks: {
+    // Sign-ins per day for the admins' stats (2026-10-21): a number only.
+    // A failure never stops anyone signing in.
+    session: {
+      create: {
+        after: async () => {
+          try {
+            await countSignIn(prisma);
+          } catch (e) {
+            console.error("sign-in count failed", e);
+          }
+        },
+      },
+    },
     account: {
       create: {
         after: (account) =>
