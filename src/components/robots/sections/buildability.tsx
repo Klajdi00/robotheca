@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { panel, sourceNote } from "@/components/robots/page-ui";
 import { cx } from "@/lib/cx";
 import {
@@ -55,10 +56,39 @@ export function Buildability({
       >
         {scoreLabel(score.total, facts)}
       </p>
-      <p className={sourceNote}>{note}</p>
+      <p className={sourceNote}>
+        {note}
+        {score.outOf !== undefined && score.outOf < 100 && (
+          <>
+            {" "}
+            Counted out of {score.outOf} points and scaled to 100: the parts
+            that don&apos;t apply to this robot are left out.
+          </>
+        )}{" "}
+        <Link
+          href="/score"
+          className="underline underline-offset-4 hover:no-underline"
+        >
+          How we score
+        </Link>
+      </p>
       <ul className="mt-3 flex flex-col gap-3">
         {score.components.map((c) => {
           const highlight = worst?.key === c.key;
+          if (c.counted === false) {
+            return (
+              <li key={c.key} className="text-[14px]">
+                <p className="flex items-baseline justify-between gap-2">
+                  <span className="font-semibold">{c.label}</span>
+                  <span className="text-muted">Not counted</span>
+                </p>
+                <p className="mt-1 text-[13px] text-text-2">{c.reason}</p>
+                {c.hint && (
+                  <p className="mt-0.5 text-[13px] text-text-2">{c.hint}</p>
+                )}
+              </li>
+            );
+          }
           return (
             <li
               key={c.key}

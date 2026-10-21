@@ -228,6 +228,52 @@ describe("buildabilityScore", () => {
     ).toBe(true);
   });
 
+  // v2 (the owner, 2026-10-21): no URDF or no simulation is left out, and
+  // the score is counted out of the parts that apply, scaled to 100.
+  it("leaves out a missing URDF and missing simulation, and scales to 100", () => {
+    const noModel = { ...complete, urdf: null, simulationFiles: 0 };
+    const full = buildabilityScore(noModel);
+    expect(full.total).toBe(100);
+    expect(full.outOf).toBe(80);
+    expect(
+      full.components
+        .filter((c) => c.counted === false)
+        .map((c) => [c.key, c.reason]),
+    ).toEqual([
+      [
+        "description",
+        "No URDF. Not counted: the score is made of the parts that apply.",
+      ],
+      [
+        "simulation",
+        "No simulation files. Not counted: the score is made of the parts that apply.",
+      ],
+    ]);
+    // The /score page's example: 72 of 80 gives 90 (docs 10, parts 17).
+    const example = buildabilityScore({
+      ...noModel,
+      readme: { chars: 4000, pictures: 0 },
+      bom: { lines: 10, priced: 10, linked: 4 },
+    });
+    expect(example.outOf).toBe(80);
+    expect(example.total).toBe(90);
+    // A URDF but no simulation: out of 95.
+    const urdfOnly = buildabilityScore({ ...complete, simulationFiles: 0 });
+    expect([urdfOnly.outOf, urdfOnly.total]).toEqual([95, 100]);
+    // A URDF with missing meshes still counts, with its 10 of 15.
+    expect(buildabilityScore({ ...complete, urdf: { missing: 1 } }).total).toBe(
+      95,
+    );
+  });
+
+  it("never names a part that is not counted as the one to work on", () => {
+    expect(
+      weakest(
+        buildabilityScore({ ...complete, urdf: null, simulationFiles: 0 }),
+      ),
+    ).toBeNull();
+  });
+
   it("is deterministic", () => {
     expect(buildabilityScore(complete)).toEqual(buildabilityScore(complete));
   });

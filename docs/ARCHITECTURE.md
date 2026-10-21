@@ -338,8 +338,17 @@ Never clone or execute repository code. Fetch raw files via
 | Closed parts | −10 each, at most −20 | parts listed in robot.yaml `closed_parts` (design not open) |
 
 The total never goes below 0. Store total, breakdown and hints (e.g. "Add a
-wiring diagram", "Publish the design of the control board"). Later (v2):
+wiring diagram", "Publish the design of the control board"). Later:
 parts availability by checking supplier links periodically.
+
+**v2 (the owner's option B, 2026-10-21):** a robot without a URDF, or
+without simulation files, is not scored down for it. That part is marked
+`counted: false` ("Not counted" on the page, its hint marked optional), the
+score is the counted parts' points out of their maximum (`outOf`, 80 with
+neither), scaled to 100, then closed parts are taken off. A URDF with
+missing meshes still counts (10 of 15). Labels and thresholds are
+unchanged. Explained in public at `/score` ("How we score", with the
+changes and their dates); change that page with the code.
 
 Built in Phase 9 (`src/lib/score`), measured from what Robotheca reads:
 - `facts.ts`: from the file list at the pinned commit, printable parts (STL,

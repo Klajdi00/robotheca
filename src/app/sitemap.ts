@@ -19,6 +19,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/explore`, changeFrequency: "daily", priority: 0.9 },
     // "Start here": robots, software and AI models explained (2026-10-17).
     { url: `${siteUrl}/start`, changeFrequency: "monthly", priority: 0.6 },
+    // "How we score" (2026-10-21).
+    { url: `${siteUrl}/score`, changeFrequency: "monthly", priority: 0.5 },
     ...lists.map((l) => ({
       url: `${siteUrl}${l.href}`,
       changeFrequency: "daily" as const,

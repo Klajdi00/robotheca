@@ -3,8 +3,15 @@
 // it. Deterministic: the same facts always give the same score. Each part
 // says why it has its points and, when some are missing, what would add
 // them. It measures what is published, not how good the robot is.
+//
+// v2 (the owner, 2026-10-21): a robot without a robot description (URDF)
+// or without simulation files is no longer scored down for it. Those parts
+// are left out, and the score is counted out of the parts that apply, then
+// scaled to 100. Explained in public at /score.
 
-export const SCORE_VERSION = 1;
+export const SCORE_VERSION = 2;
+/** When parts that don't apply stopped counting (shown on /score). */
+export const NOT_COUNTED_SINCE = "2026-10-21";
 
 export interface ScoreFacts {
   /** STL and 3MF files that are not the URDF's meshes. */
@@ -52,11 +59,18 @@ export interface ScoreComponent {
   reason: string;
   /** What would add the missing points; null when none are missing. */
   hint: string | null;
+  /**
+   * false: the part does not apply to this robot (no URDF, no simulation)
+   * and is left out of the total (v2). Absent in scores stored before v2.
+   */
+  counted?: boolean;
 }
 
 export interface Buildability {
-  version: typeof SCORE_VERSION;
+  version: 1 | typeof SCORE_VERSION;
   total: number;
+  /** The points the counted parts are worth (100 when all count); v2. */
+  outOf?: number;
   components: ScoreComponent[];
   closedParts: { names: string[]; points: number; hint: string | null };
 }
@@ -146,21 +160,30 @@ function cad(f: ScoreFacts): ScoreComponent {
   };
 }
 
+const NOT_COUNTED = "Not counted: the score is made of the parts that apply.";
+
 function description(f: ScoreFacts): ScoreComponent {
-  const points = !f.urdf ? 0 : f.urdf.missing > 0 ? 10 : 15;
+  const base = { key: "description" as const, label: "Robot description" };
+  if (!f.urdf) {
+    return {
+      ...base,
+      points: 0,
+      max: 15,
+      counted: false,
+      reason: `No URDF. ${NOT_COUNTED}`,
+      hint: "Optional: add a URDF, and the robot can be seen in 3D and tried in the browser.",
+    };
+  }
   return {
-    key: "description",
-    label: "Robot description",
-    points,
+    ...base,
+    points: f.urdf.missing > 0 ? 10 : 15,
     max: 15,
-    reason: !f.urdf
-      ? "No URDF."
-      : f.urdf.missing > 0
+    reason:
+      f.urdf.missing > 0
         ? `A URDF, but ${plural(f.urdf.missing, "mesh file it names is", "mesh files it names are")} not in the repository.`
         : "A URDF with all its mesh files.",
-    hint: !f.urdf
-      ? "Add a URDF: the robot can then be seen in 3D and tried in the browser."
-      : f.urdf.missing > 0
+    hint:
+      f.urdf.missing > 0
         ? "Add the missing mesh files of the URDF to the repository."
         : null,
   };
@@ -270,18 +293,21 @@ function docs(f: ScoreFacts): ScoreComponent {
 }
 
 function simulation(f: ScoreFacts): ScoreComponent {
-  const points = f.simulationFiles > 0 ? 5 : 0;
+  const base = { key: "simulation" as const, label: "Simulation", max: 5 };
+  if (f.simulationFiles === 0) {
+    return {
+      ...base,
+      points: 0,
+      counted: false,
+      reason: `No simulation files. ${NOT_COUNTED}`,
+      hint: "Optional: add a simulation model (MuJoCo, Gazebo, Webots or Isaac).",
+    };
+  }
   return {
-    key: "simulation",
-    label: "Simulation",
-    points,
-    max: 5,
-    reason: points
-      ? `${plural(f.simulationFiles, "simulation file", "simulation files")} (MuJoCo, Gazebo, Webots or Isaac).`
-      : "No simulation files.",
-    hint: points
-      ? null
-      : "Add a simulation model (MuJoCo, Gazebo, Webots or Isaac).",
+    ...base,
+    points: 5,
+    reason: `${plural(f.simulationFiles, "simulation file", "simulation files")} (MuJoCo, Gazebo, Webots or Isaac).`,
+    hint: null,
   };
 }
 
@@ -316,10 +342,14 @@ export function buildabilityScore(f: ScoreFacts): Buildability {
     CLOSED_PARTS_MAX,
     CLOSED_PART_POINTS * f.closedParts.length,
   );
-  const sum = components.reduce((n, c) => n + c.points, 0);
+  const counted = components.filter((c) => c.counted !== false);
+  const sum = counted.reduce((n, c) => n + c.points, 0);
+  const outOf = counted.reduce((n, c) => n + c.max, 0);
+  const scaled = outOf === 100 ? sum : Math.round((100 * sum) / outOf);
   return {
     version: SCORE_VERSION,
-    total: Math.max(0, sum - closed),
+    total: Math.max(0, scaled - closed),
+    outOf,
     components,
     closedParts: {
       names: f.closedParts,
@@ -336,6 +366,7 @@ export function weakest(score: Buildability): ScoreComponent | null {
   let worst: ScoreComponent | null = null;
   for (const c of score.components) {
     if (
+      c.counted !== false &&
       c.points < c.max &&
       (!worst || c.max - c.points > worst.max - worst.points)
     ) {

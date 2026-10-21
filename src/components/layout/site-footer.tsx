@@ -33,19 +33,22 @@ export function SiteFooter() {
         {mainNav.length > 0 && (
           <nav aria-label="Footer">
             <ul className="flex flex-wrap gap-x-7">
-              {/* "Start here" for beginners (the owner, 2026-10-17). */}
-              {[{ href: START_HREF, label: "Start here" }, ...mainNav].map(
-                (item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className="inline-flex min-h-11 items-center text-[15px] hover:text-text"
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ),
-              )}
+              {/* "Start here" for beginners (the owner, 2026-10-17) and
+                  "How we score" (2026-10-21). */}
+              {[
+                { href: START_HREF, label: "Start here" },
+                ...mainNav,
+                { href: "/score", label: "How we score" },
+              ].map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className="inline-flex min-h-11 items-center text-[15px] hover:text-text"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </nav>
         )}

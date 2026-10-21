@@ -150,7 +150,11 @@ export default async function StartPage() {
           <p className="mt-2 max-w-[75ch] text-[15px] leading-relaxed text-text-2">
             Start with a beginner robot whose parts list and guide are complete.
             Each robot shows a buildability score: how complete its published
-            files are for rebuilding it.
+            files are for rebuilding it (
+            <Link href="/score" className={textLink}>
+              how we score
+            </Link>
+            ).
           </p>
           <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-[15px]">
             <li>

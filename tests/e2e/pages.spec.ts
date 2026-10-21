@@ -1,4 +1,20 @@
-import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { expect, type Page, test } from "@playwright/test";
+
+const AXE = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
+
+/** No WCAG A/AA errors found by axe on the page as it is. */
+async function expectNoA11yViolations(page: Page) {
+  await page.addScriptTag({ content: AXE });
+  const violations = await page.evaluate(async () => {
+    const axe = (window as unknown as { axe: typeof import("axe-core") }).axe;
+    const result = await axe.run(document, {
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] },
+    });
+    return result.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`);
+  });
+  expect(violations).toEqual([]);
+}
 
 // Runs against the seeded robots (npm run seed). Exchange rates come from the
 // ECB fixture when the test server sets EXCHANGE_RATES_FIXTURE.
@@ -478,6 +494,30 @@ test.describe("robot page", () => {
       .getByRole("link", { name: /^\d+\/100$/ })
       .click();
     await expect(page).toHaveURL(/#buildability$/);
+  });
+
+  test("How we score explains the score and its changes (2026-10-21)", async ({
+    page,
+  }) => {
+    await page.goto("/robots/parol6");
+    await page
+      .getByRole("region", { name: /^Buildability/ })
+      .getByRole("link", { name: "How we score" })
+      .click();
+    await expect(page).toHaveURL(/\/score$/);
+    await expect(
+      page.getByRole("heading", { level: 1, name: "How we score" }),
+    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Changes" })).toBeVisible();
+    await expect(page.locator("article")).toContainText(
+      "21 October 2026: a robot without a URDF or without simulation files is no longer scored down for it.",
+    );
+    await expect(
+      page
+        .getByRole("navigation", { name: "Footer" })
+        .getByRole("link", { name: "How we score" }),
+    ).toHaveAttribute("href", "/score");
+    await expectNoA11yViolations(page);
   });
 
   test("every photo is credited under it", async ({ page }) => {
