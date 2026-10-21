@@ -135,6 +135,15 @@ a beta step is done.
   none with a stated cost under €200). Live: 402 robots, 646 software, 71
   AI models (1,119). Printables and Instructables letters ready for the
   owner (docs/outreach/).
+- 2026-10-21: deployed 6ad9e99 (backup pre-deploy-20261021-1017, owner's
+  go): the parts reader prefers a named quantity column over a `#` row
+  number, and reads "Qnty"/"Qtd". No published robot's parts list
+  changes.
+- 2026-10-21: after the owner's Anthropic credit top-up, the 28 robots
+  published that morning were described, and batch 6 was published
+  (backup pre-batch6-20261021-1237): 5 robots, 3 waiting on
+  /admin/survey (docs/batches/batch-06-report.md). Live: 407 robots, 646
+  software, 71 AI models (1,124).
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses

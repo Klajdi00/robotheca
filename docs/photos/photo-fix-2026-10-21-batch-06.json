@@ -1,0 +1,11 @@
+{
+  "decided": "2026-10-21",
+  "rule": "A real photo of the assembled robot, otherwise a clean render of the whole robot, otherwise none: never a logo, a diagram, a circuit board alone, a screenshot or a single part (the owner, 2026-10-14). Batch 6's photos were looked at by eye in the repositories before the batch (docs/batches/batch-06.json notes); for LogoBot the import's pick breaks the rule. Dirt Cheap Robot (IMG_2322-min.jpeg instead of the breadboard alone) waits on /admin/survey: its photo is set if it is published.",
+  "changes": [
+    {
+      "slug": "logobot",
+      "photo": "hardware/images/LogoBot_view.png",
+      "why": "the import's photo filter drops this file because its name holds 'logo', and picked loose printed parts (OptionalExtras_view.png); a clean render of the whole robot"
+    }
+  ]
+}

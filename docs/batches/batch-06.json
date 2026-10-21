@@ -83,5 +83,17 @@
     "summary": "A small cube-shaped 3D-printed robot with an ESP8266 Wemos D1 Mini, two 360-degree servos for wheels and an LED matrix face, powered by AA batteries and programmed with the Arduino IDE.",
     "notes": "Beginner: README 'The easiest 3D printed robot you can assemble and program'; 8 printed pieces and a few screws for the basic chassis; servos plug straight into the board. Cost: not stated. Parts list: the README 'Bill of Materials' is a bullet list of 9 items with quantities, not a table: parseBom reads none. Guide: assembly instructions on the GitHub wiki (not in the repository); lessons/ holds Arduino lessons in Portuguese. Files: 18 STL in 3dPrint/ (body and accessories), Tinkercad source linked; a homemade board or the maker's Decabot Mini Shield. Photo checked by eye: images/openDecabot_onTable.jpg, a real photo of the assembled robot (the import's first pick). Licenses read by npm run licenses:check at commit 19cbfcf on 2026-10-21: LICENSE.md = CC-BY-NC-4.0 for both; commercial use NO (label it, never a kit). README: 'Decabot' is a registered trademark of Decano Kits. Not a fork, not archived. Last push 2026-10-11.",
     "review": "License statements differ: LICENSE.md is CC BY-NC 4.0, the README says CC BY-NC-SA 4.0 (non-commercial either way). Ask the maker which applies, or publish with the file's license and a note."
+  },
+  {
+    "name": "MARPY",
+    "card_name": "MARPY",
+    "url": "https://github.com/LevinTamir/MARPY",
+    "platform": "github",
+    "category": "rover",
+    "license": "MIT / MIT",
+    "stars": 31,
+    "status": "finished",
+    "summary": "A cheap 3D-printed two-wheel robot with an ESP32 running micro-ROS, an IMU and encoder motors, made for beginners who want to learn ROS 2 on real hardware, with a matching simulation.",
+    "notes": "Beginner for ROS 2: README 'designed for beginners who want to learn ROS2 with real hardware'; needs a PC with Ubuntu 24.04 and ROS 2 Jazzy (or Docker). Cost: docs/bom.md states 'Total cost is approximately $40-55 USD'; the README says '< 50$'. Parts list docs/bom.md read with parseBom: 30 lines, 29 with a quantity, 22 with a price, 21 with both, 14 with a shop link, USD; since the parser fix (6ad9e99) the quantities come from the 'Qty' column, not the '#' row numbers. Guides: docs/assembly.md, docs/wiring.md, docs/firmware-setup.md, docs/ros2-setup.md, docs/simulation.md. Print files: docs/bom.md points to MakerWorld for the STL; the 5 STL in the repository are the robot description meshes (src/marpy_description/meshes). Photo checked by eye: docs/images/final_assembly1.jpeg, a real photo of the assembled robot (the import's first pick). Licenses read by npm run licenses:check at commit 79edbec on 2026-10-21: LICENSE = MIT; commercial use YES. Not a fork, not archived. Last push 2026-05-05."
   }
 ]

@@ -9,6 +9,10 @@ and **ESP Line Follower** (no photo, no steps). `batch-06.json` now holds
 the 7; the helper's 10 entries are kept in the scratchpad
 (`sprint/batch-06/batch-06-helper-10.json`).
 
+**Published 2026-10-21 12:38 UTC** with MARPY added after the parser fix
+(6ad9e99): 5 published, 3 on /admin/survey (MARPY, Dirt Cheap Robot, Open
+Decabot). See `batch-06-report.md`.
+
 Helper's status line: PROPOSED, not imported (10 robots, survey format,
 `card_name` on every entry, 4 with `review`).
 

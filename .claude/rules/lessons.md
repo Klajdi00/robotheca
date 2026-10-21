@@ -135,6 +135,11 @@ corrects something.
   (a table with US/EU and CN prices) and missed the JPL rover's "# Req"
   column: a price is read only from a column whose currency is known, and
   every new parts-table shape gets a unit test before a re-read.
+- 2026-10-21: MARPY was promised for batch 6 once the parser was fixed,
+  but its dry run found two more problems (print files only on
+  MakerWorld; a price column per line, not per piece): before promising
+  a held robot, run it through a dry run and read its parts total
+  against the stated cost.
 
 ## Working with the owner
 - The software catalogue was once only offered as a plan and never built:
