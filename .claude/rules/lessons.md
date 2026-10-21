@@ -97,6 +97,10 @@ corrects something.
   database-copy preview on the night of 10-16). A container on
   robotheca_default never takes a live service's name; after starting
   anything there, `sh web-check.sh` must say "web is <live IP> only".
+- 2026-10-21: the "Start here" browser test (4b0c0fa) looked for a link
+  named "🤖 Robots", but the emoji is hidden from screen readers; it was
+  committed without ever passing. Run a new browser test on its own
+  (`npx playwright test <file> -g <name>`) before committing it.
 - 2026-10-21: Windows PowerShell's `Get-Content -Raw` reads UTF-8 files as
   ANSI ("…" became "â€¦"): pass `-Encoding UTF8` when converting files
   to LF before `scp`.

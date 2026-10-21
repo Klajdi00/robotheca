@@ -114,10 +114,11 @@ test.describe("home", () => {
     page,
   }) => {
     await page.goto("/");
+    // The emoji are hidden from screen readers: the names start with words.
     for (const [name, href] of [
-      [/^🤖 Robots/, "/explore"],
-      [/^💻 Software/, "/software"],
-      [/^🧠 AI models/, "/ai-models"],
+      [/^Robots The body/, "/explore"],
+      [/^Software The nervous system/, "/software"],
+      [/^AI models The learned skills/, "/ai-models"],
     ] as const) {
       await expect(page.getByRole("link", { name })).toHaveAttribute(
         "href",
