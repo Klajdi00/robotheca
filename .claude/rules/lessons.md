@@ -91,6 +91,15 @@ corrects something.
 - 2026-10-21: a `git commit -m @'…'@` from Windows PowerShell lost its
   double quotes and git read the words as file names: write the message
   to a file with the Write tool and commit with `git commit -F <file>`.
+- 2026-10-21: the server preview's service was named "web" on the live
+  network, so Caddy sent robotheca.org to it: the unapproved preview was
+  the live site from 2026-10-17 10:16 to 2026-10-21 08:45 UTC (and the
+  database-copy preview on the night of 10-16). A container on
+  robotheca_default never takes a live service's name; after starting
+  anything there, `sh web-check.sh` must say "web is <live IP> only".
+- 2026-10-21: Windows PowerShell's `Get-Content -Raw` reads UTF-8 files as
+  ANSI ("…" became "â€¦"): pass `-Encoding UTF8` when converting files
+  to LF before `scp`.
 
 ## Data and licenses
 - GitHub's license badge was wrong for about a dozen projects: always read
