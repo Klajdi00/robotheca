@@ -183,8 +183,14 @@ a beta step is done.
   Poppy, RoboPrime kept with its AnimHelper.exe note: a person published
   it with the program shown) and /news/phonebot; the reader keeps
   "under $X" as stated ("under $400, as stated by its creator"), the
-  budget filter uses the upper bound. After the deploy: the re-read dry
-  run (Open Duck Mini v2 gets "under $400").
+  budget filter uses the upper bound. DEPLOYED 7295c79 with the owner's
+  go (backup pre-deploy-20261021-1949; full check green, e2e 245). Then,
+  approved after the dry run (backup pre-under-20261021-2001): NanoLoong
+  "under ¥15,000", Niko "under $10", Thor "under €350", RhinoV2 the note
+  "under $200" (its ¥1,000 kept); Open Duck Mini v2 "under $400" by a
+  one-off (a seed robot: the re-read leaves it alone), back to Ready to
+  build: 21. EzRover left out: its README prices another robot. The dry
+  run's 25 unchanged costs were a comparison bug, fixed locally.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses

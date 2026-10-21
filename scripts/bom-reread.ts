@@ -118,6 +118,21 @@ function costText(
   return `${cost.partial ? "from " : ""}${range}${formatMoney(cost.amount, cost.currency)} (${cost.source})`;
 }
 
+/**
+ * Field by field: PostgreSQL stores JSON with its keys in another order, so
+ * comparing JSON text listed 25 unchanged costs as changes (2026-10-21).
+ */
+function sameStated(a: StatedCost | null, b: StatedCost | null): boolean {
+  if (!a || !b) return a === b;
+  return (
+    a.min === b.min &&
+    a.max === b.max &&
+    a.currency === b.currency &&
+    a.path === b.path &&
+    Boolean(a.under) === Boolean(b.under)
+  );
+}
+
 function statedText(s: StatedCost): string {
   const high = formatMoney(s.max, s.currency);
   if (s.under) return `under ${high} (${s.path})`;
@@ -302,8 +317,7 @@ async function main() {
       }
       const storedStated = (robot.statedCost as StatedCost | null) ?? null;
       const statedChange =
-        stated !== undefined &&
-        JSON.stringify(stated) !== JSON.stringify(storedStated);
+        stated !== undefined && !sameStated(stated, storedStated);
       if (!chosen && !statedChange) continue;
       better++;
 

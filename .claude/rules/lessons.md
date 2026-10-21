@@ -155,6 +155,15 @@ corrects something.
   them (oomwoo's 'for example "$15-$25"', JetBot's separate option
   choices): read the source line behind every changed figure before
   showing a dry run.
+- 2026-10-21: the "under $X" dry run listed 25 unchanged costs (PostgreSQL
+  stores JSON keys in its own order, and the script compared JSON text),
+  and expected Open Duck Mini v2, which the re-read never touches (a seed
+  robot): compare stored JSON field by field, and check which robots a
+  script skips before promising a result for one.
+- 2026-10-21: EzRover's README prices another robot ("a Minimum Viable
+  Racer would cost a little under $100"); the reader cannot tell whose
+  cost a sentence gives: read each changed figure's sentence, and leave
+  out what the reader got wrong.
 - 2026-10-21: a node script fed by a heredoc mangled the backslashes of
   regular expressions again, and the Write tool turned "\u0300" into raw
   characters: write regex-heavy code with Write or Edit, and prefer
