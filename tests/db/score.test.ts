@@ -73,8 +73,11 @@ describe("the robot.score job", () => {
       commitSha: SHA,
       readme: { path: "README.md" },
     });
+    // v2 (2026-10-21): the fixture has no URDF and no simulation files,
+    // so it is counted out of 80 and scaled to 100.
     expect(robot.buildability).toMatchObject({
-      version: 1,
+      version: 2,
+      outOf: 80,
       commitSha: SHA,
       total: robot.buildabilityScore,
     });
@@ -94,9 +97,10 @@ describe("the robot.score job", () => {
 
     expect(await runDescribeJob(deps, { robotId: id })).toBe("described");
     const after = await db.robot.findUniqueOrThrow({ where: { id } });
-    // The fixture's README says how to flash and run it: 5 more points.
+    // The fixture's README says how to flash and run it: 5 more points,
+    // 15 then 20 of 80, scaled to 100 (19 then 25).
     expect(part(after.buildability, "software").points).toBe(10);
-    expect(after.buildabilityScore).toBe(before + 5);
+    expect([before, after.buildabilityScore]).toEqual([19, 25]);
   });
 
   it("a robot without a README is scored without one", async () => {
