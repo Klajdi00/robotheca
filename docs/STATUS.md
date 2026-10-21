@@ -118,6 +118,23 @@ a beta step is done.
   robot" and "Robots that can run it" (299 links found in 70 robots'
   dependency files), and home rows mixing robots and software. The
   preview's database copy and its dump were deleted with the owner's go.
+- 2026-10-21, incident: the server preview's service was named "web" on
+  the live network, so robotheca.org was partly served by unapproved
+  previews (the database-copy preview on the night of 10-16, then 4b0c0fa
+  from 10-17 10:16 to 10-21 08:45 UTC; five admin clicks failed and were
+  redone). The live database shows no sign-up, session or report on the
+  copy's night or the night before. Fixed: preview stopped then removed
+  (owner's go), the service renamed `preview`, `web-check.sh` after any
+  start on that network (lessons.md).
+- 2026-10-21: deployed af45c0a (backup pre-deploy-20261021-0945, owner's
+  go): "Start here" and the beginner cards, the parts reader (prices in
+  their own currency, parts-folder READMEs), score v2 (the owner's option
+  B: no URDF or no simulation is not counted; public at /score with its
+  date). Parts lists re-read for 10 robots (backup pre-reread-20261021-0950)
+  and all 402 robots scored again: "Ready to build" 8 → 25 (3 beginner;
+  none with a stated cost under €200). Live: 402 robots, 646 software, 71
+  AI models (1,119). Printables and Instructables letters ready for the
+  owner (docs/outreach/).
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses
