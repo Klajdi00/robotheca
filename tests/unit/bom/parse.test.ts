@@ -474,4 +474,44 @@ describe("tables Robotheca once misread (2026-10-21)", () => {
       supplierUrl: "https://www.gobilda.com/wheel/",
     });
   });
+
+  it("takes the Qty column, not a '#' row number, as the quantity", () => {
+    // MARPY (batch 6): the row numbers 1 to 30 were read as quantities.
+    const { lines } = read(
+      md(
+        "| # | Component | Qty | Est. Price | Link |",
+        "|---|-----------|-----|-----------|------|",
+        "| 1 | ESP32 DevKit V1 | 1 | ~$10 | [Amazon](https://www.amazon.com/dp/a) |",
+        "| 3 | TT Encoder Motor | 2 | ~$12 | [Amazon](https://www.amazon.com/dp/b) |",
+      ),
+    );
+    expect(lines.map((l) => [l.name, l.quantity])).toEqual([
+      ["ESP32 DevKit V1", 1],
+      ["TT Encoder Motor", 2],
+    ]);
+    // A '#' column alone is still read, as before.
+    expect(
+      read(md("| Part | # |", "|---|---|", "| Servo | 4 |")).lines[0],
+    ).toMatchObject({ name: "Servo", quantity: 4 });
+  });
+
+  it("reads 'Qnty' and 'Qtd' as the quantity", () => {
+    // ESP Line Follower (OSHWA US002057, batch 6).
+    for (const header of ["Qnty", "Qtd"]) {
+      const { lines } = read(
+        md(
+          `${header} | Part | Cost | Buy`,
+          "--- | - | - | -",
+          "1 | ESP8266 NodeMCU (CP2102) | $5.00 | [eBay](https://www.ebay.com/itm/1)",
+        ),
+      );
+      expect(lines[0]).toMatchObject({
+        name: "ESP8266 NodeMCU (CP2102)",
+        quantity: 1,
+        unitPrice: 5,
+        currency: "USD",
+        supplierUrl: "https://www.ebay.com/itm/1",
+      });
+    }
+  });
 });

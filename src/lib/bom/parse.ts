@@ -150,17 +150,28 @@ function chineseRoleOf(header: string): Role | undefined {
   return undefined;
 }
 
-function roleOf(header: string): Role | undefined {
-  if (CJK.test(header)) {
-    const role = chineseRoleOf(header);
-    if (role) return role;
-  }
-  const h = cellText(header)
+/** A header as roleOf compares it: lower case, letters, "#" and "/". */
+function normalHeader(header: string): string {
+  return cellText(header)
     .toLowerCase()
     .replace(/\(.*?\)/g, "")
     .replace(/[^a-z#/ ]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+/**
+ * Headers that may only number the rows: a quantity column with another
+ * name wins over them (MARPY's "# | Component | Qty", batch 6, 2026-10-21).
+ */
+const ROW_NUMBER = /^(#|no|nr|number)$/;
+
+function roleOf(header: string): Role | undefined {
+  if (CJK.test(header)) {
+    const role = chineseRoleOf(header);
+    if (role) return role;
+  }
+  const h = normalHeader(header);
   if (/^(line )?total( cost| price)?$|^subtotal$|^extended/.test(h))
     return "totalPrice";
   if (
@@ -171,9 +182,9 @@ function roleOf(header: string): Role | undefined {
     return "unitPrice";
   }
   // "total # req" and "qty required": the JPL Open Source Rover's 94 parts
-  // were missed until 2026-10-21.
+  // were missed until 2026-10-21; "qnty" and "qtd" (Portuguese) too.
   if (
-    /^(qty|quantity|amount|count|pcs|number|no|#|units needed|needed|required|(total )?(# ?req|# ?required|qty req(uired)?|quantity required|# needed|qty needed)|total qty|qty total)$/.test(
+    /^(qty|qnty|qtd|quantity|quantidade|cantidad|amount|count|pcs|number|nr|no|#|units needed|needed|required|(total )?(# ?req|# ?required|qty req(uired)?|quantity required|# needed|qty needed)|total qty|qty total)$/.test(
       h,
     )
   )
@@ -238,7 +249,10 @@ function columnsOf(headers: string[]): Columns | undefined {
     const role = roleOf(header);
     if (role) byRole.set(role, [...(byRole.get(role) ?? []), i]);
   });
-  const quantity = byRole.get("quantity")?.[0];
+  const quantities = byRole.get("quantity") ?? [];
+  const quantity =
+    quantities.find((i) => !ROW_NUMBER.test(normalHeader(headers[i]))) ??
+    quantities[0];
   const nameColumn = byRole.get("name")?.[0];
   const description = byRole.get("description")?.[0];
   // A parts table needs a part name and a quantity. Without a name column,
