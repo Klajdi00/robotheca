@@ -163,6 +163,19 @@ a beta step is done.
   6 to MicroPython). Hackaday.io and Thingiverse letters ready (owner
   sends). Next: search words, admin stats, /numbers, visit counting (off
   until /privacy is updated; the CNIL page could not be read: 503).
+- 2026-10-21 (night), with the owner's go: 6b0d518 (search by every word,
+  /admin/stats, /numbers, visit counting built but off) and b0e2c25
+  ("Ready to build" needs a known cost, dated on /score; MuJoCo models
+  under more names; the 3D-printable tag from the STL/3MF files; "Robots
+  to build" on parts lists; a Dashboard link for admins), each after the
+  full local test run, backups pre-deploy-20261021-1756 and -1913. SmolVLA
+  published (licenses read: Apache-2.0 card, base model and code; linked
+  to SO-101; backup pre-smolvla-20261021-1844). The type fix moved 7
+  hexapods and Hyun from Quadrupeds to Other (backup
+  pre-typefix-20261021-1918). Live: 410 robots; Ready to build 20 (26
+  before the cost rule), 3 under €200. Later: read public Google Sheets
+  parts lists (Open Duck Mini v2), swap Hyun's video-frame photo, the CNIL
+  page before /privacy and visit counting.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses
