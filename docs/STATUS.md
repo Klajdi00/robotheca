@@ -143,7 +143,12 @@ a beta step is done.
   published that morning were described, and batch 6 was published
   (backup pre-batch6-20261021-1237): 5 robots, 3 waiting on
   /admin/survey (docs/batches/batch-06-report.md). Live: 407 robots, 646
-  software, 71 AI models (1,124).
+  software, 71 AI models (1,124). Then, with the owner's go, Dirt Cheap
+  Robot and Open Decabot published (MARPY waits): 409 robots, 1,126.
+- 2026-10-21: the owner's new goal, 5,000+ good entries, and weekly mission
+  tests. First missions run (baseline: 3 of 4 "would start", two only
+  after checking GitHub); the plan waits for the owner's go
+  (docs/CATALOGUE_PLAN.md, docs/routines/weekly-missions.md).
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses

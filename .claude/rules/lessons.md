@@ -140,6 +140,11 @@ corrects something.
   MakerWorld; a price column per line, not per piece): before promising
   a held robot, run it through a dry run and read its parts total
   against the stated cost.
+- 2026-10-21: the first mission tests found live parts totals far from
+  the creator's own (Microban $7,442 shown, README $600; Roboto Origin's
+  quantities were row numbers), unnoticed for days: a computed total
+  that differs a lot from the stated one is never shown alone, and the
+  weekly missions check costs on the live site.
 
 ## Working with the owner
 - The software catalogue was once only offered as a plan and never built:

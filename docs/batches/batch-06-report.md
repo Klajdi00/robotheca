@@ -100,3 +100,13 @@ Seed **1199443583**: 5 of 5 published robots (10%, at least 5), drawn at random.
 - AI: $1.6575 before the top-up, $1.6962 after the 28 descriptions and
   this batch, of the $20.80 budget.
 - Live after the batch: 407 robots, 646 software, 71 AI models (1,124).
+- The owner's decisions (2026-10-21, 13:19 UTC, backup
+  `pre-held6-20261021-1319.dump` first, read back): **Dirt Cheap Robot**
+  published, its photo set to `IMG_2322-min.jpeg` (photo-fix file, dry run
+  then applied; checked by eye on the live page); **Open Decabot**
+  published under its license file's terms (CC BY-NC 4.0), with the note
+  "The license file (LICENSE.md) says CC BY-NC 4.0; the README says CC
+  BY-NC-SA 4.0" in its license box (photo withheld: non-commercial);
+  **MARPY** waits (later: the parts reader checks a "price per line"
+  column against the stated total). Live: 409 robots, 1,126 entries;
+  Beginner 24.
