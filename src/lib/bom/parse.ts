@@ -45,6 +45,12 @@ export interface BomLine {
   /** The creator's heading above the line's table (Markdown only). */
   section?: string;
   group?: BomGroup;
+  /**
+   * For an option: the heading above it. Options under one heading are
+   * alternatives to each other (JetBot: Camera, Wi-Fi and Wheels are three
+   * separate choices).
+   */
+  choice?: string;
 }
 
 export type BomFormat = "csv" | "markdown";
@@ -79,6 +85,7 @@ type Table = {
   rows: string[][];
   section?: string;
   group?: BomGroup;
+  choice?: string;
   /** The table's lines in the text (0-based, end excluded). */
   from?: number;
   to?: number;
@@ -147,11 +154,13 @@ function markdownTables(text: string): Table[] {
       if (!SEPARATOR.test(lines[j])) rows.push(splitRow(lines[j]));
     }
     const named = headings.filter(Boolean);
+    const group = groupOf(named);
     tables.push({
       headers,
       rows,
       ...(named.length > 0 && { section: named[named.length - 1] }),
-      ...(groupOf(named) && { group: groupOf(named) }),
+      ...(group && { group }),
+      ...(group === "option" && { choice: named[named.length - 2] ?? "" }),
       from: i,
       to: j,
     });
@@ -164,7 +173,10 @@ function markdownTables(text: string): Table[] {
 // "Total cost is approximately $40-55 USD", "TOTAL:49713CNY"): a sentence
 // with a word about the whole cost, then an amount with its currency.
 const TOTAL_WORDS =
-  /\b(total|costs?|budget|approximately|approx|roughly|in (hardware|parts|components)|bom)\b|合计|总计|总价|成本|预算/i;
+  /\b(total|costs?|budget|approximately|approx|roughly|in (hardware|parts|components))\b|合计|总计|总价|成本|预算/i;
+// 'for example "$15-$25"' shows how prices are written, not a total (oomwoo,
+// 2026-10-21).
+const EXAMPLE = /\b(for example|for instance|e\.g\.|such as)|例如|比如/i;
 const NUMBER = String.raw`\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?`;
 const MONEY = new RegExp(
   String.raw`(US\$|\$|€|£|¥|￥)\s?(${NUMBER})(?:\s?(?:-|–|~|to)\s?(?:US\$|\$|€|£|¥|￥)?\s?(${NUMBER}))?(?:\s?(USD|EUR|GBP|CNY|RMB|JPY))?` +
@@ -204,7 +216,7 @@ export function statedTotalIn(
   for (let i = 0; i < lines.length; i++) {
     if (skip.some((s) => i >= s.from && i < s.to)) continue;
     const line = lines[i].replace(/\*\*|__|`/g, "");
-    if (!TOTAL_WORDS.test(line)) continue;
+    if (!TOTAL_WORDS.test(line) || EXAMPLE.test(line)) continue;
     const saysTotal = /\btotal\b|合计|总计|总价/i.test(line);
     for (const m of line.matchAll(MONEY)) {
       if (PER_PIECE.test(line.slice((m.index ?? 0) + m[0].length))) continue;
@@ -605,6 +617,7 @@ function linesOf(table: Table, columns: Columns): ReadLine[] {
     if (file) line.partFile = file;
     if (table.section) line.section = table.section;
     if (table.group) line.group = table.group;
+    if (table.choice !== undefined) line.choice = table.choice;
 
     out.push(line);
   }

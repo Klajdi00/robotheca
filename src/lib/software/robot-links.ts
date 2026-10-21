@@ -1,8 +1,12 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { GitHubReader } from "@/lib/github/types";
+import { guideFiles } from "@/lib/robots/guide";
+import type { TreeEntry } from "@/lib/robots/repo-files";
 import {
   aliasIndex,
+  FRAMEWORK_ENTRIES,
   type FoundLink,
+  frameworkLine,
   isDependencyFile,
   matchLinks,
 } from "./found-links";
@@ -12,6 +16,8 @@ import {
 // the links Robotheca found. It only adds: a link already there, stated by
 // the creator or set by an editor, is never changed, and nothing is
 // removed. Files are read through the GitHub reader, as text, never run.
+// The framework robot.yaml names (LeRobot, MicroPython) is linked too when
+// the README names it (src/lib/software/found-links.ts FRAMEWORK_ENTRIES).
 
 const GITHUB_REPO = /^https:\/\/github\.com\/([^/]+)\/([^/]+)$/;
 /** At most this many dependency files per robot, each at most this big. */
@@ -45,7 +51,12 @@ export async function findRobotLinks(
 ): Promise<RobotLinksOutcome> {
   const robot = await db.robot.findUnique({
     where: { id: robotId },
-    select: { sourceRepo: true, sourceRef: true, repoTree: true },
+    select: {
+      sourceRepo: true,
+      sourceRef: true,
+      repoTree: true,
+      software: true,
+    },
   });
   const match = robot && GITHUB_REPO.exec(robot.sourceRepo);
   if (!robot || !match) return { outcome: "not_github" };
@@ -55,7 +66,19 @@ export async function findRobotLinks(
     .map(([path]) => path)
     .sort((a, b) => depth(a) - depth(b) || a.localeCompare(b))
     .slice(0, MAX_FILES);
-  if (paths.length === 0) return { outcome: "no_files" };
+  // The framework robot.yaml names, when it is one catalogue entry.
+  const framework = (robot.software as { framework?: string } | null)
+    ?.framework;
+  const frameworkEntry = framework ? FRAMEWORK_ENTRIES[framework] : undefined;
+  const frameworkId = frameworkEntry
+    ? [...catalogue.sourceUrls].find(
+        ([, url]) => url === frameworkEntry.repo.toLowerCase(),
+      )?.[0]
+    : undefined;
+  const readmePath = frameworkId
+    ? guideFiles(tree as TreeEntry[]).readme
+    : null;
+  if (paths.length === 0 && !readmePath) return { outcome: "no_files" };
 
   const files: Array<{ path: string; text: string }> = [];
   for (const path of paths) {
@@ -77,6 +100,25 @@ export async function findRobotLinks(
   const found = matchLinks(files, catalogue.index).filter(
     (l) => catalogue.sourceUrls.get(l.softwareId) !== own,
   );
+  if (framework && frameworkId && readmePath) {
+    try {
+      const readme = decode(
+        await reader.file(
+          match[1],
+          match[2],
+          robot.sourceRef,
+          readmePath,
+          MAX_BYTES,
+        ),
+      );
+      const line = frameworkLine(framework, readme);
+      if (line !== null && !found.some((l) => l.softwareId === frameworkId)) {
+        found.push({ softwareId: frameworkId, path: readmePath, line });
+      }
+    } catch {
+      // An unreadable README adds no link.
+    }
+  }
   const existing = new Set(
     (
       await db.robotSoftware.findMany({

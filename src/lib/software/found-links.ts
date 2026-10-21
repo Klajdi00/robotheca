@@ -245,3 +245,36 @@ export function aliasIndex(
   }
   return index;
 }
+
+/**
+ * Frameworks robot.yaml can name (`software.framework`) that are one
+ * catalogue entry, found by its repository. A robot whose robot.yaml names
+ * one and whose README names it too is linked to it: SO-101 said "Framework
+ * LeRobot" but linked no software (the missions, 2026-10-21). "arduino"
+ * (the IDE, the CLI or PlatformIO?) and "ros"/"ros2" (many packages) are not
+ * one entry, so they are left out.
+ */
+export const FRAMEWORK_ENTRIES: Record<
+  string,
+  { repo: string; named: RegExp }
+> = {
+  lerobot: {
+    repo: "https://github.com/huggingface/lerobot",
+    named: /\blerobot\b/i,
+  },
+  micropython: {
+    repo: "https://github.com/micropython/micropython",
+    named: /\bmicro ?python\b/i,
+  },
+};
+
+/** The first README line (1-based) that names the framework, or null. */
+export function frameworkLine(
+  framework: string,
+  readme: string,
+): number | null {
+  const entry = FRAMEWORK_ENTRIES[framework];
+  if (!entry) return null;
+  const index = readme.split(/\r?\n/).findIndex((l) => entry.named.test(l));
+  return index < 0 ? null : index + 1;
+}

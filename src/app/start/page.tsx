@@ -134,9 +134,10 @@ export default async function StartPage() {
             On Robotheca the three are linked: the body (
             {link("robot", "so-101", "the SO-101 arm")}), the tools (
             {link("software", "lerobot", "LeRobot")}) and the brain (an AI model
-            trained for the SO-101 with LeRobot). Each robot&apos;s page lists
-            the software that runs on it, and each software or AI model page
-            lists the robots that can run it.
+            trained for that robot). Each robot&apos;s page lists the software
+            that runs on it, and each software or AI model page lists the robots
+            that can run it. Few AI models say yet which robot they were trained
+            on: read a model&apos;s card before you rely on it.
           </p>
         </section>
 

@@ -70,7 +70,37 @@ describe("displayed cost", () => {
       amount: 28,
       currency: "EUR",
       source: "parts",
-      note: "With the cheapest option: Option A – S2 Mini",
+      note: "With the cheapest options: Option A – S2 Mini",
+    });
+  });
+
+  it("counts the cheapest option of each separate choice", () => {
+    // JetBot: the camera and the Wi-Fi are two choices, each with options.
+    const jetbot = [
+      { ...line(1, 99), group: null },
+      {
+        ...line(1, 29),
+        group: "option",
+        section: "Option 1 - Leopard camera",
+        choice: "Camera",
+      },
+      {
+        ...line(1, 25),
+        group: "option",
+        section: "Option 1 - M.2 card",
+        choice: "WiFi",
+      },
+      {
+        ...line(1, 38),
+        group: "option",
+        section: "Option 2 - USB dongle",
+        choice: "WiFi",
+      },
+    ];
+    expect(partsTotal(jetbot)).toEqual({
+      amount: 153,
+      currency: "EUR",
+      option: "Option 1 - M.2 card",
     });
   });
 

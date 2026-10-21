@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   aliasIndex,
+  frameworkLine,
   declaredNames,
   isDependencyFile,
   matchLinks,
@@ -159,5 +160,22 @@ describe("matching the catalogue", () => {
       { softwareId: "ros-2", path: "ws/package.xml", line: 1 },
       { softwareId: "moveit", path: "ws/package.xml", line: 2 },
     ]);
+  });
+});
+
+describe("the framework robot.yaml names (2026-10-21)", () => {
+  it("is linked when the README names it too", () => {
+    const readme = [
+      "# SO-101",
+      "The arm runs with [LeRobot](https://github.com/huggingface/lerobot).",
+    ].join("\n");
+    expect(frameworkLine("lerobot", readme)).toBe(2);
+    expect(frameworkLine("micropython", "Programmed in MicroPython.")).toBe(1);
+  });
+
+  it("is not linked when the README never names it, or it is not one entry", () => {
+    expect(frameworkLine("lerobot", "# An arm\nPython scripts.")).toBeNull();
+    expect(frameworkLine("arduino", "Built with Arduino.")).toBeNull();
+    expect(frameworkLine("ros2", "A ROS 2 robot.")).toBeNull();
   });
 });

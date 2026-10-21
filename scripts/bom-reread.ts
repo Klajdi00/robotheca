@@ -90,6 +90,7 @@ const FIELDS = [
   "currency",
   "section",
   "group",
+  "choice",
 ] as const;
 
 function differs(
@@ -126,6 +127,7 @@ const asCostLine = (l: BomLine): CostLine => ({
   currency: l.currency ?? null,
   group: l.group ?? null,
   section: l.section ?? null,
+  choice: l.choice ?? null,
 });
 
 function withBom<T extends { files?: Files | null }>(owner: T, path: string) {
@@ -176,6 +178,7 @@ async function main() {
             currency: true,
             section: true,
             group: true,
+            choice: true,
             quantity: true,
             unitPrice: true,
             totalPrice: true,
@@ -362,6 +365,7 @@ async function main() {
             partFile: l.partFile ?? null,
             section: l.section ?? null,
             group: l.group ?? null,
+            choice: l.choice ?? null,
           })),
         }),
         prisma.robot.update({

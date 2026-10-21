@@ -63,6 +63,7 @@ const costLine = {
   currency: true,
   group: true,
   section: true,
+  choice: true,
 } as const;
 
 function readmeCost(robot: {

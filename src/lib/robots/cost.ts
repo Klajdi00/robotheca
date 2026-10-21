@@ -29,6 +29,8 @@ export interface CostLine {
   /** BomLine.group: "optional", "tools", "option"; null: a needed part. */
   group?: string | null;
   section?: string | null;
+  /** For an option: the heading above it; one choice per heading. */
+  choice?: string | null;
 }
 
 export interface Money {
@@ -39,7 +41,7 @@ export interface Money {
 export interface PartsTotal extends Money {
   /** Some needed parts have no price: the total of those that have one. */
   partial?: { priced: number; of: number };
-  /** The creator's option counted (the cheapest), when there are several. */
+  /** The creator's options counted (the cheapest of each choice). */
   option?: string;
 }
 
@@ -86,15 +88,21 @@ function linePrice(line: CostLine): number | null {
  */
 export function partsTotal(lines: CostLine[]): PartsTotal | null {
   const needed = lines.filter((l) => !l.group);
-  const options = new Map<string, CostLine[]>();
+  // Options by choice (the heading above them), then by option (section).
+  const choices = new Map<string, Map<string, CostLine[]>>();
   for (const line of lines) {
     if (line.group !== "option") continue;
+    const choice = choices.get(line.choice ?? "") ?? new Map();
     const key = line.section ?? "";
-    options.set(key, [...(options.get(key) ?? []), line]);
+    choice.set(key, [...(choice.get(key) ?? []), line]);
+    choices.set(line.choice ?? "", choice);
   }
-  if (needed.length === 0 && options.size === 0) return null;
+  if (needed.length === 0 && choices.size === 0) return null;
 
-  const counted = [...needed, ...[...options.values()].flat()];
+  const counted = [
+    ...needed,
+    ...[...choices.values()].flatMap((c) => [...c.values()].flat()),
+  ];
   const currencies = new Set(
     counted.filter((l) => linePrice(l) !== null).map((l) => l.currency),
   );
@@ -111,25 +119,28 @@ export function partsTotal(lines: CostLine[]): PartsTotal | null {
     priced++;
   }
 
-  // The cheapest option whose lines are all priced.
-  let option: { name: string; total: number } | null = null;
-  for (const [name, optionLines] of options) {
-    const prices = optionLines.map(linePrice);
-    if (prices.some((p) => p === null)) continue;
-    const sum = prices.reduce<number>((n, p) => n + (p ?? 0), 0);
-    if (!option || sum < option.total) option = { name, total: sum };
-  }
-  const of = needed.length + (options.size > 0 ? 1 : 0);
-  if (option) {
-    total += option.total;
+  // Each choice counts once: its cheapest option whose lines are all priced.
+  const chosen: string[] = [];
+  for (const options of choices.values()) {
+    let best: { name: string; total: number } | null = null;
+    for (const [name, optionLines] of options) {
+      const prices = optionLines.map(linePrice);
+      if (prices.some((p) => p === null)) continue;
+      const sum = prices.reduce<number>((n, p) => n + (p ?? 0), 0);
+      if (!best || sum < best.total) best = { name, total: sum };
+    }
+    if (!best) continue;
+    total += best.total;
     priced++;
+    if (options.size > 1 && best.name) chosen.push(best.name);
   }
+  const of = needed.length + choices.size;
 
   if (priced === of) {
     return {
       amount: cents(total),
       currency,
-      ...(option && options.size > 1 && option.name && { option: option.name }),
+      ...(chosen.length > 0 && { option: chosen.join("; ") }),
     };
   }
   if (priced >= 3 && priced * 4 >= of * 3) {
@@ -210,7 +221,7 @@ export function displayedCost(
         parts.amount < creator.min - 0.005 ||
         parts.amount > creator.max + 0.005);
     const notes = [
-      parts.option && `With the cheapest option: ${parts.option}`,
+      parts.option && `With the cheapest options: ${parts.option}`,
       differs &&
         (creator.source === "readme"
           ? `The README states ${creatorText(creator)}`

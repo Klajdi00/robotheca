@@ -450,6 +450,10 @@ model BomItem {
   /// a part the robot needs. Only needed parts and the cheapest option count
   /// in the parts total (2026-10-21).
   group         String?
+  /// For an option: the heading above it. Options under one heading are
+  /// alternatives to each other (JetBot: Camera, Wi-Fi and Wheels are three
+  /// separate choices); the total takes the cheapest of each.
+  choice        String?
 
   @@unique([robotId, position])
 }

@@ -654,6 +654,12 @@ describe("sections, price cells and stated totals (the missions, 2026-10-21)", (
     });
     expect(statedTotalIn("The servos cost $4 each.")).toBeUndefined();
     expect(statedTotalIn("A $25 robot, no soldering.")).toBeUndefined();
+    // oomwoo: an example of how prices are written, not a total.
+    expect(
+      statedTotalIn(
+        'I record two prices for each part in the BoM table, for example "$15-$25".',
+      ),
+    ).toBeUndefined();
     expect(
       statedTotalIn("You will need $50-60 in hardware components."),
     ).toEqual({ min: 50, max: 60, currency: "USD" });

@@ -1,6 +1,6 @@
 # Thingiverse: letter draft (NOT SENT)
 
-**STATUS: DRAFT 2026-10-21: the owner reviews and sends.** Nothing has been
+**STATUS: READY TO SEND 2026-10-21: the owner sends it.** The owner asked (2026-10-21) to say plainly that the short descriptions are written with AI help and checked. Nothing has been
 sent, no account or app was created and no API access was requested.
 
 - **To:** **legal@thingiverse.com**. This is the address Thingiverse's own API
@@ -34,7 +34,7 @@ I am Klajdi Haka, and I run Robotheca (https://robotheca.org), an open-source li
 If you agree, this is what we would do:
 
 - Read designs only in the way you approve (your API), at the rate you set, with an honest user agent: RobothecaBot/1.0 (+https://robotheca.org/bot).
-- Store only facts: the design's name, its Thingiverse address, the designer's name as shown, the license as stated on Thingiverse, and the date read. Robotheca writes its own short description and links clearly to the Thingiverse page.
+- Store only facts: the design's name, its Thingiverse address, the designer's name as shown, the license as stated on Thingiverse, and the date read. Robotheca's short descriptions are written with AI help and checked, and each links clearly to the Thingiverse page.
 - Never re-host the designers' files: downloads stay on Thingiverse. Show a photo or translate a designer's text only when the designer's license allows it (for a photo, commercial use), or with the designer's permission.
 - Show "Source: Thingiverse" with a link, in the wording you prefer.
 - Remove a design at once if its designer or Thingiverse asks, at contact@robotheca.org.
@@ -146,11 +146,10 @@ so it was read rendered in the owner's Chrome (one tab, closed afterwards).
   them outside an app, a library that may look like a competitor). Only an
   explicit written exception allows it; the letter asks for exactly that.
 - **Thingiverse now presents itself as "no-AI, human-first"** (banner on every
-  page, 2026-10-21). Robotheca's descriptions are written with an AI's help
-  (Claude), and the letter says "Robotheca writes its own short description",
-  as the earlier letters do. They may ask; consider saying so openly, and you
-  could add that Robotheca never uses designs to train AI (true today, but a
-  new promise, so your call).
+  page, 2026-10-21). The letter now says it openly, as the owner asked:
+  "Robotheca's short descriptions are written with AI help and checked". The
+  owner could add that Robotheca never uses designs to train AI (true today,
+  but a new promise, so the owner's call).
 - **Who the operator is, legally, is unclear.** The Terms of Use (2023) still
   name "Thingiverse Industries, LLC and its affiliates" under New York law
   (12.2), but their 12.4 says "Copyright ©2026 Additive Content Ltd."; the API
