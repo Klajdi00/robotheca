@@ -17,6 +17,15 @@ import {
 export type BomCategory =
   "MOTORS" | "ELECTRONICS" | "MECHANICAL" | "SENSORS" | "OTHER";
 
+/**
+ * What the creator's heading above a table says its parts are for
+ * (2026-10-21): "optional" (extras, spares), "tools" (configuration tools,
+ * consumables) or "option" (one of several alternatives: "Wiring Option A").
+ * None: parts the robot needs. Only needed parts and the cheapest option
+ * count in a total.
+ */
+export type BomGroup = "optional" | "tools" | "option";
+
 export interface BomLine {
   /** 1-based, in reading order; robot.yaml part_links point to it. */
   position: number;
@@ -33,6 +42,9 @@ export interface BomLine {
   supplierUrl?: string;
   euSupplierUrl?: string;
   partFile?: string;
+  /** The creator's heading above the line's table (Markdown only). */
+  section?: string;
+  group?: BomGroup;
 }
 
 export type BomFormat = "csv" | "markdown";
@@ -47,6 +59,8 @@ export type BomResult =
       /** Parts tables found, and which of them (1-based) were read. */
       partsTables: number;
       tablesUsed: number[];
+      /** The total the document states in its text, if any. */
+      statedTotal?: StatedTotal;
     }
   | { ok: false; reason: BomFailure };
 
@@ -60,7 +74,22 @@ export function bomFormatOf(path: string): BomFormat | undefined {
   return undefined;
 }
 
-type Table = { headers: string[]; rows: string[][] };
+type Table = {
+  headers: string[];
+  rows: string[][];
+  section?: string;
+  group?: BomGroup;
+  /** The table's lines in the text (0-based, end excluded). */
+  from?: number;
+  to?: number;
+};
+
+/** A total written in the text: "costs approximately $567", "$40-55 USD". */
+export interface StatedTotal {
+  min: number;
+  max: number;
+  currency: Currency;
+}
 
 // --- Finding tables ---------------------------------------------------------
 
@@ -77,10 +106,39 @@ function splitRow(line: string): string[] {
   return cells.map((c) => c.replace(/\\\|/g, "|").trim().slice(0, MAX_CELL));
 }
 
+/** "## Optional Components", or a line in bold alone: "**Electronics**". */
+const HEADING =
+  /^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$|^\s*\*\*([^*|]{2,80})\*\*:?\s*$/;
+
+const OPTIONAL_SECTION =
+  /\b(optional|extras?|spares?|spare parts|upgrades?|add-?ons?|nice[- ]to[- ]have|accessor(y|ies))\b|可选|选配|备用/i;
+const TOOLS_SECTION = /\b(tools?|tooling|consumables|equipment)\b|工具|耗材/i;
+const OPTION_SECTION =
+  /\b([Oo]ption|[Vv]ariant|[Aa]lternative|[Cc]hoice|[Bb]uild)\s+([A-Z]|\d{1,2})\b|方案\s*[一二三四A-Z0-9]/;
+
+/** What a heading path says its parts are for; the deepest heading wins. */
+function groupOf(headings: string[]): BomGroup | undefined {
+  for (const heading of [...headings].reverse()) {
+    if (OPTIONAL_SECTION.test(heading)) return "optional";
+    if (TOOLS_SECTION.test(heading)) return "tools";
+    if (OPTION_SECTION.test(heading)) return "option";
+  }
+  return undefined;
+}
+
 function markdownTables(text: string): Table[] {
   const lines = text.split(/\r?\n/);
   const tables: Table[] = [];
+  // The headings above the current line, by level ("##" is level 2).
+  let headings: string[] = [];
   for (let i = 0; i + 1 < lines.length; i++) {
+    const heading = lines[i].match(HEADING);
+    if (heading) {
+      const level = heading[1]?.length ?? 6;
+      const title = cellText(heading[2] ?? heading[3]).slice(0, 120);
+      headings = [...headings.slice(0, level - 1), title];
+      continue;
+    }
     if (!lines[i].includes("|") || !SEPARATOR.test(lines[i + 1])) continue;
     const headers = splitRow(lines[i]);
     const rows: string[][] = [];
@@ -88,10 +146,93 @@ function markdownTables(text: string): Table[] {
     for (; j < lines.length && lines[j].includes("|"); j++) {
       if (!SEPARATOR.test(lines[j])) rows.push(splitRow(lines[j]));
     }
-    tables.push({ headers, rows });
+    const named = headings.filter(Boolean);
+    tables.push({
+      headers,
+      rows,
+      ...(named.length > 0 && { section: named[named.length - 1] }),
+      ...(groupOf(named) && { group: groupOf(named) }),
+      from: i,
+      to: j,
+    });
     i = j - 1;
   }
   return tables;
+}
+
+// A total written in prose ("a Microban robot costs approximately $567",
+// "Total cost is approximately $40-55 USD", "TOTAL:49713CNY"): a sentence
+// with a word about the whole cost, then an amount with its currency.
+const TOTAL_WORDS =
+  /\b(total|costs?|budget|approximately|approx|roughly|in (hardware|parts|components)|bom)\b|合计|总计|总价|成本|预算/i;
+const NUMBER = String.raw`\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?`;
+const MONEY = new RegExp(
+  String.raw`(US\$|\$|€|£|¥|￥)\s?(${NUMBER})(?:\s?(?:-|–|~|to)\s?(?:US\$|\$|€|£|¥|￥)?\s?(${NUMBER}))?(?:\s?(USD|EUR|GBP|CNY|RMB|JPY))?` +
+    String.raw`|(${NUMBER})(?:\s?(?:-|–|~|to)\s?(${NUMBER}))?\s?(USD|EUR|GBP|CNY|RMB|JPY|元|\$|€|£)`,
+  "gi",
+);
+const PER_PIECE = /^\s*(each|per\b|\/\s*(pc|pcs|piece|unit|ea)\b|a piece)/i;
+
+function currencyOf(mark: string, cjk: boolean): Currency | undefined {
+  const code = mark.toUpperCase();
+  if (code === "RMB" || mark === "元") return "CNY";
+  if (["USD", "EUR", "GBP", "CNY", "JPY"].includes(code))
+    return code as Currency;
+  if (mark === "€") return "EUR";
+  if (mark === "£") return "GBP";
+  if (mark === "$" || code === "US$") return "USD";
+  // "¥" alone: yuan in Chinese text, otherwise unknown (yuan or yen).
+  if (mark === "¥" || mark === "￥") return cjk ? "CNY" : undefined;
+  return undefined;
+}
+
+/**
+ * The first total the text states outside its tables, as a range (one value:
+ * min = max). Amounts followed by "each" or "per …" are prices, not totals.
+ */
+export function statedTotalIn(
+  text: string,
+  skip: Array<{ from: number; to: number }> = [],
+  /**
+   * For a README, where prose names many prices: only a range ("$50-60 in
+   * hardware components") or a sentence that says "total".
+   */
+  strict = false,
+): StatedTotal | undefined {
+  const lines = text.split(/\r?\n/);
+  const cjk = CJK.test(text);
+  for (let i = 0; i < lines.length; i++) {
+    if (skip.some((s) => i >= s.from && i < s.to)) continue;
+    const line = lines[i].replace(/\*\*|__|`/g, "");
+    if (!TOTAL_WORDS.test(line)) continue;
+    const saysTotal = /\btotal\b|合计|总计|总价/i.test(line);
+    for (const m of line.matchAll(MONEY)) {
+      if (PER_PIECE.test(line.slice((m.index ?? 0) + m[0].length))) continue;
+      const [low, high, mark] = m[2]
+        ? [m[2], m[3], m[4] ?? m[1]]
+        : [m[5], m[6], m[7]];
+      const currency = currencyOf(mark, cjk);
+      const min = cellNumber(low);
+      const max = high ? cellNumber(high) : min;
+      if (!currency || min === undefined || max === undefined) continue;
+      if (min <= 0) continue;
+      if (strict && min === max && !saysTotal) continue;
+      return { min: Math.min(min, max), max: Math.max(min, max), currency };
+    }
+  }
+  return undefined;
+}
+
+/** The total a Markdown file states in its prose, its tables left out. */
+export function proseTotal(
+  text: string,
+  strict = false,
+): StatedTotal | undefined {
+  const spans = markdownTables(text).map((t) => ({
+    from: t.from ?? 0,
+    to: t.to ?? 0,
+  }));
+  return statedTotalIn(text, spans, strict);
 }
 
 function csvTable(text: string): Table[] {
@@ -211,6 +352,10 @@ function roleOf(header: string): Role | undefined {
   return undefined;
 }
 
+/** A price header that says "per piece": "Unit price", "Price each", "单价". */
+const PER_UNIT_HEADER =
+  /unit\s*(cost|price)|(cost|price)\s*(each|per\s*(unit|part|item|piece|pc))|^\W*each\W*$|单价/i;
+
 interface Columns {
   /** Columns joined to form the part name. */
   name: number[];
@@ -221,6 +366,12 @@ interface Columns {
    * link where its US/EU ones are empty).
    */
   unitPrices: number[];
+  /**
+   * Price columns whose header does not say "per piece" ("Price", "Est.
+   * price", "Cost"): the price of one piece or of the whole line, decided
+   * per cell ("each", "for 20") or by the document's stated total.
+   */
+  genericPrices: number[];
   totalPrices: number[];
   supplier?: number;
   supplierLinks: number[];
@@ -274,10 +425,12 @@ function columnsOf(headers: string[]): Columns | undefined {
   const links = byRole.get("link") ?? [];
   const euLink = links.find((i) => headerCurrency(headers[i]) === "EUR");
   const otherLinks = links.filter((i) => i !== euLink);
+  const unitPrices = ordered(byRole.get("unitPrice") ?? [], headers);
   return {
     name,
     quantity,
-    unitPrices: ordered(byRole.get("unitPrice") ?? [], headers),
+    unitPrices,
+    genericPrices: unitPrices.filter((i) => !PER_UNIT_HEADER.test(headers[i])),
     totalPrices: ordered(byRole.get("totalPrice") ?? [], headers),
     supplier: byRole.get("supplier")?.[0],
     supplierLinks: ordered(otherLinks, headers),
@@ -331,10 +484,34 @@ function categoryOf(name: string): BomCategory {
 
 const TOTAL_ROW = /^(grand )?(total|sum|subtotal)\b|^(合计|总计|小计|总价)/i;
 
-function linesOf(table: Table, columns: Columns): Omit<BomLine, "position">[] {
+// What a price cell says about itself (Microban, 2026-10-21): "$23.90 each"
+// is the price of one piece, "~$2.50 for 20" the price of a pack, "~$3
+// (depends on quantity)" the price of the whole line.
+const PER_PIECE_CELL =
+  /\beach\b|\bea\b|\/\s*(pc|pcs|piece|unit|ea)\b|\bper\s+(piece|unit|item|pc|part)\b|\bapiece\b|\/\s*个|每个/i;
+const WHOLE_LINE_CELL =
+  /depends on (the )?quantit|\b(in )?total\b|\bfor (all|the lot|everything)\b|\bper (lot|line)\b/i;
+const PACK_CELL =
+  /\bfor\s+(\d{1,5})\b|\b(?:pack|bag|set|box|lot|kit|roll)\s+of\s+(\d{1,5})\b|\((\d{1,5})\s*(?:pcs|pieces|pc)\)|\/\s*(\d{1,5})\s*(?:pcs|pieces|pc)\b/i;
+
+function packSize(cell: string): number | undefined {
+  const m = cell.match(PACK_CELL);
+  const n = Number(m?.slice(1).find(Boolean));
+  return Number.isInteger(n) && n >= 2 ? n : undefined;
+}
+
+/** A line as read, before the document's stated total settles its prices. */
+type ReadLine = Omit<BomLine, "position"> & {
+  /** A "Price" cell on a line of several pieces: per piece or per line? */
+  ambiguous?: true;
+};
+
+const cents = (n: number) => Math.round(n * 100) / 100;
+
+function linesOf(table: Table, columns: Columns): ReadLine[] {
   const at = (row: string[], i?: number) =>
     i === undefined ? "" : (row[i] ?? "");
-  const out: Omit<BomLine, "position">[] = [];
+  const out: ReadLine[] = [];
 
   for (const row of table.rows) {
     const name = columns.name
@@ -343,7 +520,7 @@ function linesOf(table: Table, columns: Columns): Omit<BomLine, "position">[] {
       .join(" ");
     if (!name || TOTAL_ROW.test(name)) continue;
 
-    const line: Omit<BomLine, "position"> = {
+    const line: ReadLine = {
       name,
       category: categoryOf(name),
     };
@@ -360,7 +537,7 @@ function linesOf(table: Table, columns: Columns): Omit<BomLine, "position">[] {
     const priceIn = (
       indexes: number[],
       currency?: Currency,
-    ): { value: number; currency: Currency } | undefined => {
+    ): { value: number; currency: Currency; index: number } | undefined => {
       for (const index of indexes) {
         const cell = at(row, index);
         const value = cellNumber(cell);
@@ -373,15 +550,36 @@ function linesOf(table: Table, columns: Columns): Omit<BomLine, "position">[] {
             ? "CNY"
             : undefined);
         if (!found || (currency && found !== currency)) continue;
-        return { value, currency: found };
+        return { value, currency: found, index };
       }
       return undefined;
     };
     const unitPrice = priceIn(columns.unitPrices);
     // The line total in the same currency as the unit price.
     const totalPrice = priceIn(columns.totalPrices, unitPrice?.currency);
-    if (unitPrice) line.unitPrice = unitPrice.value;
     if (totalPrice) line.totalPrice = totalPrice.value;
+    if (unitPrice) {
+      const cell = cellText(at(row, unitPrice.index));
+      const pack = packSize(cell);
+      if (totalPrice || PER_PIECE_CELL.test(cell)) {
+        line.unitPrice = unitPrice.value;
+      } else if (pack) {
+        // Whole packs: 4 shims from packs of 20 cost one pack.
+        line.totalPrice = cents(
+          unitPrice.value * Math.ceil((quantity ?? 1) / pack),
+        );
+      } else if (WHOLE_LINE_CELL.test(cell)) {
+        line.totalPrice = unitPrice.value;
+      } else {
+        line.unitPrice = unitPrice.value;
+        if (
+          (quantity ?? 1) > 1 &&
+          columns.genericPrices.includes(unitPrice.index)
+        ) {
+          line.ambiguous = true;
+        }
+      }
+    }
     const currency = unitPrice?.currency ?? totalPrice?.currency;
     if (currency) line.currency = currency;
 
@@ -405,10 +603,72 @@ function linesOf(table: Table, columns: Columns): Omit<BomLine, "position">[] {
     }
     const file = cellText(at(row, columns.file));
     if (file) line.partFile = file;
+    if (table.section) line.section = table.section;
+    if (table.group) line.group = table.group;
 
     out.push(line);
   }
+
+  // Quantities the prices contradict (Roboto Origin's row numbers, 2026-10-21):
+  // when, on most lines with a unit price and a line total, the quantity
+  // does not make them agree but the total is a whole number of unit prices,
+  // that number is the quantity.
+  const checkable = out.filter(
+    (l) =>
+      l.quantity !== undefined && !!l.unitPrice && l.totalPrice !== undefined,
+  );
+  const contradicted = checkable.filter((l) => {
+    const pieces = l.totalPrice! / l.unitPrice!;
+    return (
+      Math.abs(l.quantity! * l.unitPrice! - l.totalPrice!) >
+        Math.max(0.01, l.totalPrice! * 0.005) &&
+      Math.round(pieces) >= 1 &&
+      Math.abs(pieces - Math.round(pieces)) < 0.01
+    );
+  });
+  if (contradicted.length >= 2 && contradicted.length * 2 >= checkable.length) {
+    for (const l of contradicted) {
+      l.quantity = Math.round(l.totalPrice! / l.unitPrice!);
+    }
+  }
   return out;
+}
+
+/**
+ * Settles the ambiguous "Price" cells with the document's stated total: per
+ * piece or per line, whichever makes the parts the robot needs add up
+ * closer to it (MARPY's "Est. Price", 2026-10-21). Without a stated total
+ * they stay per piece, as before.
+ */
+function settlePrices(lines: ReadLine[], stated: StatedTotal): void {
+  if (!lines.some((l) => l.ambiguous)) return;
+  const needed = lines.filter(
+    (l) =>
+      !l.group &&
+      l.currency === stated.currency &&
+      (l.unitPrice !== undefined || l.totalPrice !== undefined),
+  );
+  if (!needed.some((l) => l.ambiguous)) return;
+  const sum = (perLine: boolean) =>
+    needed.reduce(
+      (n, l) =>
+        n +
+        (l.totalPrice ??
+          (perLine && l.ambiguous
+            ? l.unitPrice!
+            : l.unitPrice! * (l.quantity ?? 1))),
+      0,
+    );
+  const off = (x: number) =>
+    x >= stated.min && x <= stated.max
+      ? 0
+      : Math.abs(Math.log(x / (x < stated.min ? stated.min : stated.max)));
+  if (off(sum(true)) >= off(sum(false))) return;
+  for (const l of lines) {
+    if (!l.ambiguous) continue;
+    l.totalPrice = l.unitPrice;
+    delete l.unitPrice;
+  }
 }
 
 export interface BomOptions {
@@ -454,12 +714,12 @@ export function parseBom(
   if (text.length > MAX_BOM_BYTES) return { ok: false, reason: "too_large" };
 
   const tables = format === "csv" ? csvTable(text) : markdownTables(text);
-  const lines: Omit<BomLine, "position">[] = [];
+  const lines: ReadLine[] = [];
   const seen = new Set<string>();
   const used: number[] = [];
   let partsTables = 0;
   // The last table read: where its lines start.
-  let last: { start: number; lines: Omit<BomLine, "position">[] } | null = null;
+  let last: { start: number; lines: ReadLine[] } | null = null;
 
   for (const table of tables) {
     const columns = columnsOf(table.headers);
@@ -492,14 +752,24 @@ export function parseBom(
   }
 
   if (lines.length === 0) return { ok: false, reason: "no_parts_table" };
+  const statedTotal =
+    format === "markdown"
+      ? statedTotalIn(
+          text,
+          tables.map((t) => ({ from: t.from ?? 0, to: t.to ?? 0 })),
+        )
+      : undefined;
+  if (statedTotal) settlePrices(lines, statedTotal);
   return {
     ok: true,
     format,
     partsTables,
     tablesUsed: used,
-    lines: lines
-      .slice(0, MAX_BOM_LINES)
-      .map((l, i) => ({ position: i + 1, ...l })),
+    ...(statedTotal && { statedTotal }),
+    lines: lines.slice(0, MAX_BOM_LINES).map((l, i) => {
+      const { ambiguous: _, ...line } = l;
+      return { position: i + 1, ...line };
+    }),
   };
 }
 

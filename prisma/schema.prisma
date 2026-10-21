@@ -240,6 +240,12 @@ model Robot {
   estimatedCost         Float?
   /// ISO 4217
   estimatedCostCurrency String?
+  /// The cost the creator writes in prose, read by rule at the pinned
+  /// commit (2026-10-21): a range in the README ("$50-60 in hardware
+  /// components") or the parts list's stated total ("TOTAL:49713CNY").
+  /// { min, max, currency, path }; shown when there is no estimatedCost and
+  /// no complete parts total. Database only.
+  statedCost            Json?
   handsOnHours          Float?
   printHours            Float?
   tools                 String[]
@@ -438,6 +444,12 @@ model BomItem {
   supplierUrl   String?
   euSupplierUrl String?
   partFile      String?
+  /// The creator's heading above the line's table (Markdown parts lists).
+  section       String?
+  /// "optional", "tools" or "option" (src/lib/bom/parse.ts BomGroup); null:
+  /// a part the robot needs. Only needed parts and the cheapest option count
+  /// in the parts total (2026-10-21).
+  group         String?
 
   @@unique([robotId, position])
 }

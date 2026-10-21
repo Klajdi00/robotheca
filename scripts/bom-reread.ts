@@ -1,4 +1,4 @@
-// Usage: npm run robots:bom-reread -- --all | <slug> [<slug> …] [--apply]
+// Usage: npm run robots:bom-reread -- --all | <slug> [<slug> …] [--changed] [--apply]
 // Reads the parts lists of robots Robotheca added again with the current
 // parts reader (2026-10-21: a header naming two currencies, a second price
 // or shop column, "short name" / "total # req" headers, a README inside a
@@ -10,18 +10,32 @@
 // published import's draft, then scores it again. Robots their creator or
 // the seed added are left alone (their parts list is a person's choice),
 // and so are robots with shop links set on parts lines (part_links).
+// With --changed (2026-10-21, after the missions: sections, packs, prices
+// per line, quantities the prices contradict), a robot whose current
+// file now reads differently gets the new reading too, even when its
+// parts points stay the same; each line shows the cost before and after.
 
 import "dotenv/config";
-import type { Prisma } from "../src/generated/prisma/client";
+import { Prisma } from "../src/generated/prisma/client";
 import {
   bomFormatOf,
   type BomLine,
   decodeBomBytes,
   MAX_BOM_BYTES,
   parseBom,
+  proseTotal,
+  type StatedTotal,
 } from "../src/lib/bom";
 import { classifyTree } from "../src/lib/import/classify";
 import { generateRobotYaml, parseRobotYaml } from "../src/lib/robot-yaml";
+import {
+  type CostLine,
+  displayedCost,
+  type StatedCost,
+} from "../src/lib/robots/cost";
+import { guideFiles } from "../src/lib/robots/guide";
+import type { TreeEntry } from "../src/lib/robots/repo-files";
+import { formatMoney } from "../src/lib/money/format";
 
 const GITHUB_REPO = /^https:\/\/github\.com\/([^/]+)\/([^/]+)$/;
 /** A README inside a parts folder: the JPL Open Source Rover's tables. */
@@ -67,6 +81,53 @@ function countLines(
   };
 }
 
+/** The fields a new reading can change, line by line. */
+const FIELDS = [
+  "name",
+  "quantity",
+  "unitPrice",
+  "totalPrice",
+  "currency",
+  "section",
+  "group",
+] as const;
+
+function differs(
+  stored: Array<Partial<Record<(typeof FIELDS)[number], unknown>>>,
+  read: BomLine[],
+): boolean {
+  if (stored.length !== read.length) return true;
+  return read.some((line, i) =>
+    FIELDS.some((f) => (stored[i][f] ?? null) !== (line[f] ?? null)),
+  );
+}
+
+function costText(
+  readme: { amount: number; currency: string } | null,
+  lines: CostLine[],
+  stated: StatedCost | null,
+): string {
+  const cost = displayedCost(readme, lines, stated);
+  if (!cost) return "no cost";
+  const range =
+    cost.min !== undefined ? `${formatMoney(cost.min, cost.currency)}–` : "";
+  return `${cost.partial ? "from " : ""}${range}${formatMoney(cost.amount, cost.currency)} (${cost.source})`;
+}
+
+function statedText(s: StatedCost): string {
+  const high = formatMoney(s.max, s.currency);
+  return `${s.min < s.max ? `${formatMoney(s.min, s.currency)}–` : ""}${high} (${s.path})`;
+}
+
+const asCostLine = (l: BomLine): CostLine => ({
+  quantity: l.quantity ?? null,
+  unitPrice: l.unitPrice ?? null,
+  totalPrice: l.totalPrice ?? null,
+  currency: l.currency ?? null,
+  group: l.group ?? null,
+  section: l.section ?? null,
+});
+
 function withBom<T extends { files?: Files | null }>(owner: T, path: string) {
   return { ...owner, files: { ...(owner.files ?? {}), bom: path } };
 }
@@ -74,11 +135,12 @@ function withBom<T extends { files?: Files | null }>(owner: T, path: string) {
 async function main() {
   const args = process.argv.slice(2);
   const apply = args.includes("--apply");
+  const changed = args.includes("--changed");
   const rest = args.filter((a) => !a.startsWith("--"));
   const all = args.includes("--all");
   if (!all && rest.length === 0) {
     console.error(
-      "Usage: npm run robots:bom-reread -- --all | <slug> [<slug> …] [--apply]",
+      "Usage: npm run robots:bom-reread -- --all | <slug> [<slug> …] [--changed] [--apply]",
     );
     return 2;
   }
@@ -104,8 +166,16 @@ async function main() {
         partLinks: true,
         robothecaPartLinks: true,
         buildability: true,
+        estimatedCost: true,
+        estimatedCostCurrency: true,
+        statedCost: true,
         bomItems: {
+          orderBy: { position: "asc" },
           select: {
+            name: true,
+            currency: true,
+            section: true,
+            group: true,
             quantity: true,
             unitPrice: true,
             totalPrice: true,
@@ -142,8 +212,15 @@ async function main() {
         .filter((p, i, list) => list.indexOf(p) === i && tree.has(p))
         .filter((p) => bomFormatOf(p) && (tree.get(p) ?? 0) <= MAX_BOM_BYTES)
         .slice(0, MAX_TRIES);
-      let best: { path: string; lines: BomLine[]; counts: Counts } | null =
-        null;
+      type Reading = {
+        path: string;
+        lines: BomLine[];
+        counts: Counts;
+        stated?: StatedTotal;
+      };
+      let best: Reading | null = null;
+      // The current file's new reading (--changed).
+      let again: Reading | null = null;
       for (const path of candidates) {
         try {
           const bytes = await reader.file(
@@ -155,32 +232,107 @@ async function main() {
           );
           const result = parseBom(decodeBomBytes(bytes), bomFormatOf(path)!);
           if (!result.ok || result.lines.length === 0) continue;
-          const counts = countLines(result.lines);
+          const reading: Reading = {
+            path,
+            lines: result.lines,
+            counts: countLines(result.lines),
+            ...(result.statedTotal && { stated: result.statedTotal }),
+          };
+          if (path === current) again = reading;
           if (
             !best ||
-            partsPoints(counts) > partsPoints(best.counts) ||
-            (partsPoints(counts) === partsPoints(best.counts) &&
-              counts.lines > best.counts.lines)
+            partsPoints(reading.counts) > partsPoints(best.counts) ||
+            (partsPoints(reading.counts) === partsPoints(best.counts) &&
+              reading.counts.lines > best.counts.lines)
           ) {
-            best = { path, lines: result.lines, counts };
+            best = reading;
           }
         } catch {
           // A file that cannot be read is skipped.
         }
       }
       const now = countLines(robot.bomItems);
-      if (!best || partsPoints(best.counts) <= partsPoints(now)) continue;
+      // A better file, or (--changed) the same file read differently.
+      let chosen: Reading | null =
+        best && partsPoints(best.counts) > partsPoints(now) ? best : null;
+      if (!chosen && changed && again && differs(robot.bomItems, again.lines)) {
+        chosen = again;
+      }
+
+      // --changed: the creator's cost in prose (Robot.statedCost), the
+      // README's range or total first, else the parts list's stated total.
+      // undefined: the README could not be read, so it stays as it is.
+      let stated: StatedCost | null | undefined;
+      if (changed) {
+        const readmePath = guideFiles([...tree] as TreeEntry[]).readme;
+        let fromReadme: StatedCost | null | undefined = null;
+        if (readmePath) {
+          try {
+            const text = decodeBomBytes(
+              await reader.file(
+                match[1],
+                match[2],
+                robot.sourceRef,
+                readmePath,
+                MAX_BOM_BYTES,
+              ),
+            );
+            const total = proseTotal(text, true);
+            fromReadme = total ? { ...total, path: readmePath } : null;
+          } catch {
+            fromReadme = undefined;
+          }
+        }
+        const list = chosen ?? again;
+        const fromList =
+          list?.stated && list.path
+            ? { ...list.stated, path: list.path }
+            : null;
+        stated =
+          fromReadme === undefined
+            ? (fromList ?? undefined)
+            : (fromReadme ?? fromList);
+      }
+      const storedStated = (robot.statedCost as StatedCost | null) ?? null;
+      const statedChange =
+        stated !== undefined &&
+        JSON.stringify(stated) !== JSON.stringify(storedStated);
+      if (!chosen && !statedChange) continue;
       better++;
+
+      const readme =
+        robot.estimatedCost !== null && robot.estimatedCostCurrency
+          ? {
+              amount: robot.estimatedCost,
+              currency: robot.estimatedCostCurrency,
+            }
+          : null;
+      const after = statedChange ? (stated ?? null) : storedStated;
+      const costs = `cost ${costText(readme, robot.bomItems, storedStated)} → ${costText(readme, chosen ? chosen.lines.map(asCostLine) : robot.bomItems, after)}`;
+      if (!chosen) {
+        console.log(
+          `${apply ? "CHANGED" : "WOULD   "} ${robot.slug}: stated cost ${storedStated ? statedText(storedStated) : "none"} → ${after ? statedText(after) : "none"}; ${costs}`,
+        );
+        if (apply) {
+          await prisma.robot.update({
+            where: { id: robot.id },
+            data: {
+              statedCost: after ? json(after) : Prisma.DbNull,
+            },
+          });
+        }
+        continue;
+      }
       const score = robot.buildability as {
         total: number;
         components: Array<{ key: string; points: number }>;
       } | null;
       const partsNow =
         score?.components.find((c) => c.key === "parts")?.points ?? 0;
-      const gain = partsPoints(best.counts) - partsNow;
+      const gain = partsPoints(chosen.counts) - partsNow;
       const total = score ? score.total + Math.max(0, gain) : null;
       console.log(
-        `${apply ? "CHANGED" : "WOULD   "} ${robot.slug}: ${current ?? "(none)"} ${now.lines}/${now.priced}/${now.linked} → ${best.path} ${best.counts.lines}/${best.counts.priced}/${best.counts.linked} (lines/priced/linked); parts ${partsNow} → ${partsPoints(best.counts)}; score ${score?.total ?? "-"} → ${total ?? "-"}${total !== null && total >= 80 && (score?.total ?? 0) < 80 ? " READY" : ""}`,
+        `${apply ? "CHANGED" : "WOULD   "} ${robot.slug}: ${current ?? "(none)"} ${now.lines}/${now.priced}/${now.linked} → ${chosen.path} ${chosen.counts.lines}/${chosen.counts.priced}/${chosen.counts.linked} (lines/priced/linked); parts ${partsNow} → ${partsPoints(chosen.counts)}; score ${score?.total ?? "-"} → ${total ?? "-"}${total !== null && total >= 80 && (score?.total ?? 0) < 80 ? " READY" : ""}; ${costs}`,
       );
       if (!apply) continue;
       const parsed = parseRobotYaml(robot.robotYaml);
@@ -194,7 +346,7 @@ async function main() {
       await prisma.$transaction([
         prisma.bomItem.deleteMany({ where: { robotId: robot.id } }),
         prisma.bomItem.createMany({
-          data: best.lines.map((l) => ({
+          data: chosen.lines.map((l) => ({
             robotId: robot.id,
             position: l.position,
             name: l.name,
@@ -208,15 +360,21 @@ async function main() {
             supplierUrl: l.supplierUrl ?? null,
             euSupplierUrl: l.euSupplierUrl ?? null,
             partFile: l.partFile ?? null,
+            section: l.section ?? null,
+            group: l.group ?? null,
           })),
         }),
         prisma.robot.update({
           where: { id: robot.id },
           data: {
             files: json(
-              withBom({ files: robot.files as Files | null }, best.path).files,
+              withBom({ files: robot.files as Files | null }, chosen.path)
+                .files,
             ),
-            robotYaml: generateRobotYaml(withBom(parsed.robot, best.path)),
+            robotYaml: generateRobotYaml(withBom(parsed.robot, chosen.path)),
+            ...(statedChange && {
+              statedCost: after ? json(after) : Prisma.DbNull,
+            }),
           },
         }),
         ...(job?.prefill
@@ -225,7 +383,10 @@ async function main() {
                 where: { id: job.id },
                 data: {
                   prefill: json(
-                    withBom(job.prefill as { files?: Files | null }, best.path),
+                    withBom(
+                      job.prefill as { files?: Files | null },
+                      chosen.path,
+                    ),
                   ),
                 },
               }),
@@ -235,7 +396,7 @@ async function main() {
       await refreshBuildability(prisma, robot.id);
     }
     console.log(
-      `${robots.length} robots read: ${better} would get a better parts list.${apply ? " Applied." : " Dry run: nothing written (add --apply)."}`,
+      `${robots.length} robots read: ${better} would get a better${changed ? " or changed" : ""} parts list.${apply ? " Applied." : " Dry run: nothing written (add --apply)."}`,
     );
     return 0;
   } finally {

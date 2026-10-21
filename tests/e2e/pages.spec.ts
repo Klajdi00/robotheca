@@ -566,7 +566,8 @@ test.describe("robot page", () => {
   }) => {
     await page.goto("/robots/lekiwi");
     const bom = page.locator("#bom");
-    const rows = bom.locator("tbody tr");
+    // Part rows only: a section's heading row has no cells (2026-10-21).
+    const rows = bom.locator("tbody tr:has(td)");
     await expect(rows).toHaveCount(16);
     await bom.getByRole("button", { name: /^Motors/ }).click();
     await expect(rows).toHaveCount(2);

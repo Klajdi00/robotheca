@@ -387,9 +387,12 @@ export function matches(robot: RobotSummary, query: ExploreQuery): boolean {
     (!query.english || r.englishGuide === true) &&
     (!query.open || r.openSource) &&
     // A budget hides robots whose cost is unknown or has no ECB rate,
-    // unless they are asked for (they then come last).
+    // unless they are asked for (they then come last). A partial total
+    // ("from €41") is only a lower bound: it counts as unknown here.
     (query.maxEur === null ||
-      (r.costEur !== null ? r.costEur <= query.maxEur : query.includeUnpriced))
+      (r.costEur !== null && !r.cost?.partial
+        ? r.costEur <= query.maxEur
+        : query.includeUnpriced))
   );
 }
 

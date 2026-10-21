@@ -14,6 +14,9 @@ export interface CsvBomItem {
   supplierUrl: string | null;
   euSupplierUrl: string | null;
   partFile: string | null;
+  /** The creator's heading above the line's table, and what it is for. */
+  section?: string | null;
+  group?: string | null;
 }
 
 const HEADER = [
@@ -29,6 +32,8 @@ const HEADER = [
   "Supplier URL",
   "EU supplier URL",
   "Part file",
+  "Section",
+  "Kind",
 ];
 
 function cell(value: string | number | null): string {
@@ -52,6 +57,8 @@ export function bomToCsv(items: CsvBomItem[]): string {
     i.supplierUrl,
     i.euSupplierUrl,
     i.partFile,
+    i.section ?? null,
+    i.group ?? "needed",
   ]);
   return (
     [HEADER, ...rows].map((row) => row.map(cell).join(",")).join("\r\n") +

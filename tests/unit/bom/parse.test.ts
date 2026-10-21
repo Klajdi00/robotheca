@@ -5,6 +5,8 @@ import {
   decodeBomBytes,
   MAX_BOM_BYTES,
   parseBom,
+  proseTotal,
+  statedTotalIn,
 } from "@/lib/bom";
 
 const md = (...lines: string[]) => lines.join("\n");
@@ -42,6 +44,7 @@ describe("Markdown parts tables", () => {
         supplier: "Alibaba",
         supplierUrl: "https://alibaba.com/a",
         euSupplierUrl: "https://alibaba.com/eu",
+        section: "Parts",
       },
       {
         position: 2,
@@ -53,6 +56,7 @@ describe("Markdown parts tables", () => {
         supplier: "Amazon",
         supplierUrl: "https://amazon.com/b",
         euSupplierUrl: "https://amazon.fr/b",
+        section: "Parts",
       },
     ]);
   });
@@ -513,5 +517,165 @@ describe("tables Robotheca once misread (2026-10-21)", () => {
         supplierUrl: "https://www.ebay.com/itm/1",
       });
     }
+  });
+});
+
+describe("sections, price cells and stated totals (the missions, 2026-10-21)", () => {
+  const total = (lines: ReturnType<typeof read>["lines"], group?: string) =>
+    lines
+      .filter((l) => l.group === group)
+      .reduce(
+        (n, l) => n + (l.totalPrice ?? (l.unitPrice ?? 0) * (l.quantity ?? 1)),
+        0,
+      );
+
+  // Microban's docs/bom.md: $7,442.20 was shown; the creator says $567.
+  const microban = md(
+    "At the time of writing, **a Microban robot costs approximately $567**.",
+    "## Robot Components",
+    "| Component | Quantity | Price | Link |",
+    "| :--- | :---: | :--- | :--- |",
+    "| BMS | 1 | ~$10.00 | [Amazon](https://amazon.fr/a) |",
+    "| Batteries | 2 | ~$4.00 each | [Nkon](https://nkon.nl/b) |",
+    "| Dynamixel XL330-M288-T | 19 | $23.90 each | [Robotis](https://robotis.com/c) |",
+    "| M2x6 STP39 Screws | 10 | ~$3 (depends on quantity) | [Screwerk](https://screwerk.com/d) |",
+    "| 20x30x1mm POM shims | 4 | ~$2.50 for 20 | [AliExpress](https://aliexpress.com/e) |",
+    "## Configuration Tools",
+    "| Component | Quantity | Price | Link |",
+    "| :--- | :---: | :--- | :--- |",
+    "| Dynamixel U2D2 | 1 | $32.10 | [Robotis](https://robotis.com/f) |",
+    "## Optional Components",
+    "| Component | Quantity | Price | Link |",
+    "| :--- | :---: | :--- | :--- |",
+    "| Screws STP39 2x6 | 100 | ~$30 (depends on quantity) | [Screwerk](https://screwerk.com/g) |",
+  );
+
+  it("reads per piece, packs and whole-line prices, by section", () => {
+    const { lines, statedTotal } = read(microban);
+    expect(statedTotal).toEqual({ min: 567, max: 567, currency: "USD" });
+    expect(lines.map((l) => [l.name, l.unitPrice, l.totalPrice])).toEqual([
+      ["BMS", 10, undefined],
+      ["Batteries", 4, undefined],
+      ["Dynamixel XL330-M288-T", 23.9, undefined],
+      ["M2x6 STP39 Screws", undefined, 3],
+      ["20x30x1mm POM shims", undefined, 2.5],
+      ["Dynamixel U2D2", 32.1, undefined],
+      ["Screws STP39 2x6", undefined, 30],
+    ]);
+    expect(lines.map((l) => [l.section, l.group])).toEqual([
+      ["Robot Components", undefined],
+      ["Robot Components", undefined],
+      ["Robot Components", undefined],
+      ["Robot Components", undefined],
+      ["Robot Components", undefined],
+      ["Configuration Tools", "tools"],
+      ["Optional Components", "optional"],
+    ]);
+    // 10 + 8 + 454.10 + 3 + 2.50: the needed parts only.
+    expect(total(lines)).toBeCloseTo(477.6, 2);
+  });
+
+  // MARPY's docs/bom.md: "Est. Price" is the price of the whole line.
+  const marpy = (stated: string) =>
+    md(
+      stated,
+      "| # | Component | Qty | Est. Price | Link |",
+      "|---|-----------|-----|------------|------|",
+      "| 1 | ESP32 DevKit | 1 | $10 | [Amazon](https://amazon.com/a) |",
+      "| 2 | TT Encoder Motor | 2 | $12 | [Amazon](https://amazon.com/b) |",
+      "| 3 | M3x8 screws | 14 | $1 | [Amazon](https://amazon.com/c) |",
+    );
+
+  it("settles an ambiguous price column with the stated total", () => {
+    const { lines } = read(
+      marpy("Total cost is approximately **$40-55 USD** depending on parts."),
+    );
+    // Per piece it would be 10 + 24 + 14 = $48; per line $23. $48 is
+    // inside $40-55: per piece stays.
+    expect(total(lines)).toBe(48);
+    const cheap = read(marpy("Total cost is approximately $20-25."));
+    expect(cheap.lines.map((l) => [l.unitPrice, l.totalPrice])).toEqual([
+      [10, undefined],
+      [undefined, 12],
+      [undefined, 1],
+    ]);
+    expect(total(cheap.lines)).toBe(23);
+  });
+
+  it("keeps prices per piece when the document states no total", () => {
+    expect(total(read(marpy("# MARPY parts")).lines)).toBe(48);
+  });
+
+  it("takes quantities from the prices when the quantity column disagrees", () => {
+    // Roboto Origin's shape: unit price × quantity never gives the total,
+    // but every total is a whole number of unit prices.
+    const { lines } = read(
+      md(
+        "| Item | Qty | Unit Price (CNY) | Total (CNY) |",
+        "| --- | --- | --- | --- |",
+        "| Atom arm (1) | 1 | 120 | 480 |",
+        "| Atom arm (2) | 2 | 160 | 640 |",
+        "| IMU carrier board | 3 | 110 | 110 |",
+      ),
+    );
+    expect(lines.map((l) => l.quantity)).toEqual([4, 4, 1]);
+  });
+
+  it("marks the creator's alternatives and leaves the rest needed", () => {
+    // Sesame Robot's hardware/bom/README.md.
+    const { lines } = read(
+      md(
+        "## Core Electronics (Both Builds)",
+        "| Item | Qty | Source |",
+        "| --- | --- | --- |",
+        "| MG90S servos | 8 (buy 10 for spares) | [Amazon](https://amazon.com/a) |",
+        "## Wiring Option A – S2 Mini / Hand-Wired Harness",
+        "| Item | Qty | Source |",
+        "| --- | --- | --- |",
+        "| Lolin ESP32-S2 Mini | 1 | [Amazon](https://amazon.com/b) |",
+        "## Wiring Option B – Sesame Distro Board V3/V2",
+        "| Item | Qty | Source |",
+        "| --- | --- | --- |",
+        "| Sesame Distro Board V3/V2 PCB | 1 | [GitHub](https://github.com/x) |",
+      ),
+    );
+    expect(lines.map((l) => [l.name, l.quantity, l.group])).toEqual([
+      ["MG90S servos", 8, undefined],
+      ["Lolin ESP32-S2 Mini", 1, "option"],
+      ["Sesame Distro Board V3/V2 PCB", 1, "option"],
+    ]);
+  });
+
+  it("finds stated totals in prose, not prices per piece", () => {
+    expect(statedTotalIn("|**Model: | TOTAL:49713CNY | Sign:**")).toEqual({
+      min: 49713,
+      max: 49713,
+      currency: "CNY",
+    });
+    expect(statedTotalIn("The servos cost $4 each.")).toBeUndefined();
+    expect(statedTotalIn("A $25 robot, no soldering.")).toBeUndefined();
+    expect(
+      statedTotalIn("You will need $50-60 in hardware components."),
+    ).toEqual({ min: 50, max: 60, currency: "USD" });
+  });
+
+  it("reads a README's cost strictly: a range, or a sentence saying total", () => {
+    const readme = md(
+      "# A robot",
+      "A Microban robot costs approximately $567.",
+      "| Part | Price |",
+      "| --- | --- |",
+      "| Total | $93.94 |",
+    );
+    expect(proseTotal(readme)).toEqual({ min: 567, max: 567, currency: "USD" });
+    expect(proseTotal(readme, true)).toBeUndefined();
+    expect(proseTotal("You need $50-60 in hardware components.", true)).toEqual(
+      { min: 50, max: 60, currency: "USD" },
+    );
+    expect(proseTotal("The total cost is about €140.", true)).toEqual({
+      min: 140,
+      max: 140,
+      currency: "EUR",
+    });
   });
 });

@@ -464,6 +464,17 @@ form) and the CLI (`npm run robot:validate <file>`).
   price the note says "N parts have no listed price; the real cost may be
   higher". (For imported robots the note should name robot.yaml rather than
   the README: Phase 5.)
+- **Revised 2026-10-21** (the first mission tests: Microban showed $7,442
+  against its creator's $600): the parts total counts the needed parts and
+  the cheapest of the creator's options, never optional parts or tools
+  (BomItem.section and .group). A total far from the creator's figure (above
+  half again, under two thirds) is not shown: the creator's figure is, with
+  the parts total in the note. When three quarters of the needed parts are
+  priced, the total of those shows as "from …" (never counted as within a
+  budget). Without robot.yaml's figure, the cost the creator writes in prose
+  (`Robot.statedCost`: a range in the README, "$50-60", or the parts list's
+  stated total, "TOTAL:49713CNY") stands in, with its file; a range filters
+  by its high end.
 - **Budget filter and cost sort only**: amounts are converted to euros with
   the ECB daily reference rates (`src/lib/money`, fetched from
   ecb.europa.eu, cached 6 h, last good rates kept if the ECB is down). Next to
@@ -491,6 +502,18 @@ their BOM as Markdown tables, often with one price and buy link per region.
   (`tables`, used by seed options).
 - Prices: the EUR column and EU buy link are preferred, then USD, then the
   first one; the currency is kept, ranges ("57-61€") and "n/a" stay empty.
+- Sections (2026-10-21): each Markdown table keeps the heading above it
+  (`section`), and the heading says what its parts are for (`group`):
+  "optional" (optional, extras, spares, upgrades), "tools" (tools,
+  consumables) or "option" ("Wiring Option A", "Variant 2"); none: needed.
+- Price cells (2026-10-21): "$23.90 each" is per piece, "~$2.50 for 20" a
+  pack (whole packs are bought), "~$3 (depends on quantity)" the whole line.
+  A generic "Price" column on a line of several pieces is settled by the
+  total the document states in prose ("costs approximately $567", "$40-55
+  USD"): per piece or per line, whichever adds up closer; without one, per
+  piece. When unit price × quantity contradicts the line total on most
+  lines but the total is a whole number of unit prices, that number is the
+  quantity (row numbers read as quantities).
 - Untrusted input: 512 KB, 1000 lines, http(s) links only, no HTML kept.
 
 ## 6d. What can I build with my parts? (`src/lib/parts`, Phase 8)

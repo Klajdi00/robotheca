@@ -1,9 +1,22 @@
-// Which cost a robot page shows (decided 2026-10-04):
-// - When the parts list is complete (every line priced, one currency), the
-//   cost is the parts total. If the README figure (robot.yaml estimated_cost)
-//   differs, a note says so: "The README states €545.80".
+// Which cost a robot page shows (decided 2026-10-04, revised 2026-10-21 after
+// the first mission tests):
+// - The parts total counts the parts the robot needs, plus the cheapest of
+//   the creator's options ("Wiring Option A/B/C"); optional parts and tools
+//   are left out (src/lib/bom/parse.ts BomGroup).
+// - When those parts are all priced, in one currency, the cost is the parts
+//   total. If the README figure (robot.yaml estimated_cost) differs, a note
+//   says so: "The README states €545.80". If it differs a lot (more than
+//   half again, or less than two thirds), the README figure is shown instead
+//   and the note gives the parts total: a list can hold packs, spares or
+//   prices per line that a reader gets wrong (Microban: $7,442 against $600).
 // - Otherwise the README figure, if there is one, with a note when parts
 //   have no price: "5 parts have no listed price; the real cost may be higher".
+// - Otherwise the cost the creator writes in prose (Robot.statedCost): a
+//   range in the README ("$50-60") or the parts list's stated total, with
+//   the file it comes from. It also stands for the README figure in the
+//   checks above when robot.yaml has none.
+// - Otherwise, when at least three quarters of the needed parts (and at
+//   least three) are priced: the total of those, shown as "from" (partial).
 // Amounts keep their own currency; nothing is converted here.
 
 import { formatMoney } from "@/lib/money/format";
@@ -13,6 +26,9 @@ export interface CostLine {
   unitPrice: number | null;
   totalPrice: number | null;
   currency: string | null;
+  /** BomLine.group: "optional", "tools", "option"; null: a needed part. */
+  group?: string | null;
+  section?: string | null;
 }
 
 export interface Money {
@@ -20,64 +36,216 @@ export interface Money {
   currency: string;
 }
 
+export interface PartsTotal extends Money {
+  /** Some needed parts have no price: the total of those that have one. */
+  partial?: { priced: number; of: number };
+  /** The creator's option counted (the cheapest), when there are several. */
+  option?: string;
+}
+
+/** The cost the creator writes in prose (Robot.statedCost). */
+export interface StatedCost {
+  min: number;
+  max: number;
+  currency: string;
+  /** The file it was read from, at the pinned commit. */
+  path: string;
+}
+
 export interface DisplayedCost extends Money {
-  source: "parts" | "readme";
+  source: "parts" | "readme" | "stated";
+  /** A range ("$50–60"): its low end; `amount` is the high end. */
+  min?: number;
+  /** Stated: the file the figure comes from. */
+  path?: string;
+  /** The total of the priced parts only: shown as "from". */
+  partial?: boolean;
   /**
-   * Parts total: set when the README figure differs. README figure: set
-   * when some parts have no price (the real cost may be higher).
+   * Parts total: set when the README figure differs, or an option was
+   * chosen. README figure: set when some parts have no price, or when the
+   * parts total is far from it. Partial: how many parts are priced.
    */
   note?: string;
 }
 
 const cents = (n: number) => Math.round(n * 100) / 100;
 
-/** Total of a complete parts list, or null if any line lacks a price. */
-export function partsTotal(lines: CostLine[]): Money | null {
-  if (lines.length === 0) return null;
-  const currency = lines[0].currency;
-  if (!currency) return null;
-  let total = 0;
-  for (const line of lines) {
-    if (line.currency !== currency) return null;
-    if (line.totalPrice !== null) total += line.totalPrice;
-    else if (line.unitPrice !== null && line.quantity !== null) {
-      total += line.unitPrice * line.quantity;
-    } else return null;
+/** A line's price, or null when it has none. */
+function linePrice(line: CostLine): number | null {
+  if (line.totalPrice !== null) return line.totalPrice;
+  if (line.unitPrice !== null && line.quantity !== null) {
+    return line.unitPrice * line.quantity;
   }
-  return { amount: cents(total), currency };
+  return null;
+}
+
+/**
+ * The parts total: complete when every needed part (and every line of at
+ * least one option) is priced in one currency; partial when three quarters
+ * of the needed parts are; otherwise null.
+ */
+export function partsTotal(lines: CostLine[]): PartsTotal | null {
+  const needed = lines.filter((l) => !l.group);
+  const options = new Map<string, CostLine[]>();
+  for (const line of lines) {
+    if (line.group !== "option") continue;
+    const key = line.section ?? "";
+    options.set(key, [...(options.get(key) ?? []), line]);
+  }
+  if (needed.length === 0 && options.size === 0) return null;
+
+  const counted = [...needed, ...[...options.values()].flat()];
+  const currencies = new Set(
+    counted.filter((l) => linePrice(l) !== null).map((l) => l.currency),
+  );
+  if (currencies.size !== 1) return null;
+  const [currency] = [...currencies];
+  if (!currency) return null;
+
+  let total = 0;
+  let priced = 0;
+  for (const line of needed) {
+    const price = linePrice(line);
+    if (price === null) continue;
+    total += price;
+    priced++;
+  }
+
+  // The cheapest option whose lines are all priced.
+  let option: { name: string; total: number } | null = null;
+  for (const [name, optionLines] of options) {
+    const prices = optionLines.map(linePrice);
+    if (prices.some((p) => p === null)) continue;
+    const sum = prices.reduce<number>((n, p) => n + (p ?? 0), 0);
+    if (!option || sum < option.total) option = { name, total: sum };
+  }
+  const of = needed.length + (options.size > 0 ? 1 : 0);
+  if (option) {
+    total += option.total;
+    priced++;
+  }
+
+  if (priced === of) {
+    return {
+      amount: cents(total),
+      currency,
+      ...(option && options.size > 1 && option.name && { option: option.name }),
+    };
+  }
+  if (priced >= 3 && priced * 4 >= of * 3) {
+    return { amount: cents(total), currency, partial: { priced, of } };
+  }
+  return null;
+}
+
+/**
+ * Whether a parts total is far from the creator's figure (one currency):
+ * above half again its high end, or under two thirds of its low end.
+ */
+function farFrom(total: number, creator: StatedCost): boolean {
+  return total > creator.max * 1.5 || total * 1.5 < creator.min;
+}
+
+/** The creator's figure: robot.yaml's, or else the one written in prose. */
+interface Creator extends StatedCost {
+  source: "readme" | "stated";
+}
+
+function creatorOf(
+  readme: Money | null,
+  stated: StatedCost | null,
+): Creator | null {
+  if (readme) {
+    return {
+      min: readme.amount,
+      max: readme.amount,
+      currency: readme.currency,
+      path: "",
+      source: "readme",
+    };
+  }
+  return stated && stated.max > 0 ? { ...stated, source: "stated" } : null;
+}
+
+/** The creator's figure as the cost shown: a range keeps its low end. */
+function shown(creator: Creator): DisplayedCost {
+  return {
+    amount: creator.max,
+    currency: creator.currency,
+    source: creator.source,
+    ...(creator.min < creator.max && { min: creator.min }),
+    ...(creator.source === "stated" && { path: creator.path }),
+  };
+}
+
+function creatorText(creator: Creator): string {
+  const high = formatMoney(creator.max, creator.currency);
+  return creator.min < creator.max
+    ? `${formatMoney(creator.min, creator.currency)}–${high}`
+    : high;
 }
 
 export function displayedCost(
   readme: Money | null,
   lines: CostLine[],
+  stated: StatedCost | null = null,
 ): DisplayedCost | null {
   const parts = partsTotal(lines);
-  if (parts) {
+  const creator = creatorOf(readme, stated);
+  if (parts && !parts.partial) {
+    const parts$ = formatMoney(parts.amount, parts.currency);
+    if (
+      creator &&
+      creator.currency === parts.currency &&
+      farFrom(parts.amount, creator)
+    ) {
+      return {
+        ...shown(creator),
+        note: `The parts list adds up to ${parts$}; it may count packs, spares or prices per line`,
+      };
+    }
     const differs =
-      readme !== null &&
-      (readme.currency !== parts.currency ||
-        Math.abs(readme.amount - parts.amount) >= 0.005);
+      creator !== null &&
+      (creator.currency !== parts.currency ||
+        parts.amount < creator.min - 0.005 ||
+        parts.amount > creator.max + 0.005);
+    const notes = [
+      parts.option && `With the cheapest option: ${parts.option}`,
+      differs &&
+        (creator.source === "readme"
+          ? `The README states ${creatorText(creator)}`
+          : `The creator states ${creatorText(creator)} (${creator.path})`),
+    ].filter(Boolean);
     return {
-      ...parts,
+      amount: parts.amount,
+      currency: parts.currency,
       source: "parts",
-      ...(differs && {
-        note: `The README states ${formatMoney(readme.amount, readme.currency)}`,
+      ...(notes.length > 0 && { note: notes.join(". ") }),
+    };
+  }
+  if (creator) {
+    // The creator's figure, but the parts list shows prices are missing.
+    const unpriced = lines.filter(
+      (l) => !l.group && l.unitPrice === null && l.totalPrice === null,
+    ).length;
+    return {
+      ...shown(creator),
+      ...(unpriced > 0 && {
+        note:
+          unpriced === 1
+            ? "1 part has no listed price; the real cost may be higher"
+            : `${unpriced} parts have no listed price; the real cost may be higher`,
       }),
     };
   }
-  if (!readme) return null;
-  // The README figure, but the parts list shows prices are missing.
-  const unpriced = lines.filter(
-    (l) => l.unitPrice === null && l.totalPrice === null,
-  ).length;
-  return {
-    ...readme,
-    source: "readme",
-    ...(unpriced > 0 && {
-      note:
-        unpriced === 1
-          ? "1 part has no listed price; the real cost may be higher"
-          : `${unpriced} parts have no listed price; the real cost may be higher`,
-    }),
-  };
+  if (parts?.partial) {
+    return {
+      amount: parts.amount,
+      currency: parts.currency,
+      source: "parts",
+      partial: true,
+      note: `${parts.partial.priced} of ${parts.partial.of} parts have a price; the real cost is higher`,
+    };
+  }
+  return null;
 }

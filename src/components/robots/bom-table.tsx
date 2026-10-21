@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { Fragment, useId, useMemo, useState } from "react";
 import { cx } from "@/lib/cx";
 import {
   formatApproxEur,
@@ -20,7 +20,17 @@ export interface BomRow {
   supplier: string | null;
   supplierUrl: string | null;
   euSupplierUrl: string | null;
+  /** The creator's heading above the line, and what it is for. */
+  section: string | null;
+  group: string | null;
 }
+
+/** What a section's tag says (src/lib/bom/parse.ts BomGroup). */
+const GROUP_TAGS: Record<string, string> = {
+  optional: "Optional, not in the total",
+  tools: "Tools, not in the total",
+  option: "One option: choose one",
+};
 
 const CATEGORY_NAMES: Record<BomRow["category"], string> = {
   MOTORS: "Motors",
@@ -159,73 +169,94 @@ export function BomTable({ rows, csvHref, rates }: Props) {
             </tr>
           </thead>
           <tbody>
-            {visible.map((row) => {
+            {visible.map((row, i) => {
               const price = row.unitPrice ?? row.totalPrice;
               const eur =
                 price !== null && row.currency
                   ? approxEur(price, row.currency, rates)
                   : null;
               const link = row.euSupplierUrl ?? row.supplierUrl;
+              // The creator's heading, when the section changes.
+              const heading =
+                row.section !== null &&
+                (i === 0 || visible[i - 1].section !== row.section);
               return (
-                <tr
-                  key={row.position}
-                  className="border-b border-border/70 align-top"
-                >
-                  <td className="px-2 py-2.5 text-muted">{row.position}</td>
-                  <td className="px-2 py-2.5">{row.name}</td>
-                  <td className="px-2 py-2.5 whitespace-nowrap">
-                    {row.quantity ?? "–"}
-                    {row.unit && ` ${row.unit}`}
-                  </td>
-                  <td className="px-2 py-2.5 whitespace-nowrap">
-                    {price !== null && row.currency ? (
-                      <>
-                        {formatMoney(price, row.currency)}
-                        {row.unitPrice === null && (
-                          <span className="text-muted"> total</span>
-                        )}
-                        {eur !== null && (
-                          <span className="block text-[12px] text-muted">
-                            ≈ {formatApproxEur(eur)}
+                <Fragment key={row.position}>
+                  {heading && (
+                    <tr className="border-b border-border">
+                      <th
+                        scope="colgroup"
+                        colSpan={5}
+                        className="px-2 pt-4 pb-2 text-left text-[13px] font-bold text-text"
+                      >
+                        {row.section}
+                        {row.group && GROUP_TAGS[row.group] && (
+                          <span className="ml-2 rounded-chip bg-chip px-2 py-0.5 text-[12px] font-normal text-text-2">
+                            {GROUP_TAGS[row.group]}
                           </span>
                         )}
-                      </>
-                    ) : (
-                      <span className="text-muted">–</span>
-                    )}
-                  </td>
-                  <td className="px-2 py-1.5">
-                    {link ? (
-                      <a
-                        href={link}
-                        rel="noopener noreferrer nofollow"
-                        target="_blank"
-                        className="inline-flex min-h-11 items-center gap-1.5 text-link underline-offset-4 hover:text-link-hover hover:underline"
-                      >
-                        {row.supplier ?? "Supplier"}
-                        <span className="sr-only">
-                          : buy {row.name}
-                          {row.euSupplierUrl ? " (EU shop)" : ""}, opens in a
-                          new tab
-                        </span>
-                        <svg
-                          width="14"
-                          height="14"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          aria-hidden="true"
+                      </th>
+                    </tr>
+                  )}
+                  <tr className="border-b border-border/70 align-top">
+                    <td className="px-2 py-2.5 text-muted">{row.position}</td>
+                    <td className="px-2 py-2.5">{row.name}</td>
+                    <td className="px-2 py-2.5 whitespace-nowrap">
+                      {row.quantity ?? "–"}
+                      {row.unit && ` ${row.unit}`}
+                    </td>
+                    <td className="px-2 py-2.5 whitespace-nowrap">
+                      {price !== null && row.currency ? (
+                        <>
+                          {formatMoney(price, row.currency)}
+                          {row.unitPrice === null && (
+                            <span className="text-muted"> total</span>
+                          )}
+                          {eur !== null && (
+                            <span className="block text-[12px] text-muted">
+                              ≈ {formatApproxEur(eur)}
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <span className="text-muted">–</span>
+                      )}
+                    </td>
+                    <td className="px-2 py-1.5">
+                      {link ? (
+                        <a
+                          href={link}
+                          rel="noopener noreferrer nofollow"
+                          target="_blank"
+                          className="inline-flex min-h-11 items-center gap-1.5 text-link underline-offset-4 hover:text-link-hover hover:underline"
                         >
-                          <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
-                        </svg>
-                      </a>
-                    ) : (
-                      <span className="text-text-2">{row.supplier ?? "–"}</span>
-                    )}
-                  </td>
-                </tr>
+                          {row.supplier ?? "Supplier"}
+                          <span className="sr-only">
+                            : buy {row.name}
+                            {row.euSupplierUrl ? " (EU shop)" : ""}, opens in a
+                            new tab
+                          </span>
+                          <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+                          </svg>
+                        </a>
+                      ) : (
+                        <span className="text-text-2">
+                          {row.supplier ?? "–"}
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                </Fragment>
               );
             })}
           </tbody>

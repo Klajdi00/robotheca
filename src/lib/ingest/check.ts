@@ -4,6 +4,8 @@ import {
   decodeBomBytes,
   MAX_BOM_BYTES,
   parseBom,
+  proseTotal,
+  type StatedTotal,
 } from "@/lib/bom";
 import type { CommercialUse } from "@/lib/licenses";
 import { parseRobotYaml, type RobotYaml } from "@/lib/robot-yaml";
@@ -24,6 +26,7 @@ import {
   MAX_GUIDE_FILE_BYTES,
 } from "@/lib/robots/guide";
 import type { TreeEntry } from "@/lib/robots/repo-files";
+import type { StatedCost } from "@/lib/robots/cost";
 import { type ReadmeFacts, readmeFacts } from "@/lib/score/facts";
 import {
   type BuildStepRecord,
@@ -66,7 +69,14 @@ export interface EditorialOptions {
 }
 
 export type BomOutcome =
-  | { status: "read"; lines: BomLine[]; tables: number[]; partsTables: number }
+  | {
+      status: "read";
+      lines: BomLine[];
+      tables: number[];
+      partsTables: number;
+      /** The total the file states in its prose ("TOTAL:49713CNY"). */
+      statedTotal?: StatedTotal;
+    }
   | { status: "none" }
   | { status: "unreadable"; reason: string };
 
@@ -96,6 +106,11 @@ export interface RobotCheck {
    * the repository has none, undefined when it could not be read.
    */
   readme?: ReadmeFacts | null;
+  /**
+   * The cost the creator writes in prose (Robot.statedCost, 2026-10-21): a
+   * range in the README, or else the parts list's stated total.
+   */
+  statedCost?: StatedCost | null;
 }
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -214,7 +229,19 @@ export async function checkRobot(
   check.model = await planModel(robot, github, sha, tree, source);
   check.executables = findExecutables(tree);
   check.tree = capTree([...tree]);
-  check.readme = await measureReadme(github, sha, tree, source);
+  const readme = await measureReadme(github, sha, tree, source);
+  check.readme = readme?.facts ?? (readme === null ? null : undefined);
+  // The creator's cost in prose: the README's range or total, else the
+  // parts list's stated total.
+  const bomTotal =
+    check.bom.status === "read" && files.bom && check.bom.statedTotal
+      ? { ...check.bom.statedTotal, path: files.bom }
+      : null;
+  // An unreadable README leaves it as it is, unless the parts list states one.
+  check.statedCost =
+    readme === undefined
+      ? (bomTotal ?? undefined)
+      : (readme?.stated ?? bomTotal);
 
   // part_links must point to a line of the parts list and to a link or mesh
   // of the 3D model.
@@ -246,13 +273,19 @@ export async function checkRobot(
   return check;
 }
 
-/** The README's length and pictures; undefined when it cannot be read. */
+/**
+ * The README's length and pictures, and the cost it states in prose (a range,
+ * or a sentence that says "total"); null without a README, undefined when it
+ * cannot be read.
+ */
 async function measureReadme(
   github: GitHubRepo,
   sha: string,
   tree: Map<string, number>,
   source: RepoSource,
-): Promise<ReadmeFacts | null | undefined> {
+): Promise<
+  { facts: ReadmeFacts; stated: StatedCost | null } | null | undefined
+> {
   const entries = [...tree] as TreeEntry[];
   const path = guideFiles(entries).readme;
   if (!path) return null;
@@ -260,10 +293,14 @@ async function measureReadme(
     const text = decodeRepoText(
       await source.file(github, sha, path, MAX_GUIDE_FILE_BYTES),
     );
-    return readmeFacts(text, path, entries, {
-      owner: github.owner,
-      name: github.repo,
-    });
+    const stated = proseTotal(text, true);
+    return {
+      facts: readmeFacts(text, path, entries, {
+        owner: github.owner,
+        name: github.repo,
+      }),
+      stated: stated ? { ...stated, path } : null,
+    };
   } catch {
     return undefined;
   }
@@ -312,5 +349,6 @@ async function readBom(
     lines: result.lines,
     tables: result.tablesUsed,
     partsTables: result.partsTables,
+    ...(result.statedTotal && { statedTotal: result.statedTotal }),
   };
 }

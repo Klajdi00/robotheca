@@ -116,6 +116,12 @@ export async function saveRobot(
         } satisfies StoredReadmeFacts as unknown as Prisma.InputJsonValue,
       }),
       externalLinks: json(robot.externalLinks),
+      // Unreadable README: kept as it is.
+      ...(check.statedCost !== undefined && {
+        statedCost: check.statedCost
+          ? (check.statedCost as unknown as Prisma.InputJsonValue)
+          : Prisma.DbNull,
+      }),
       ...(orderLinks && {
         orderLinks:
           orderLinks.length > 0

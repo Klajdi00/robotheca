@@ -6,6 +6,7 @@ export {
   type BomCategory,
   type BomFailure,
   type BomFormat,
+  type BomGroup,
   bomFormatOf,
   type BomOptions,
   decodeBomBytes,
@@ -14,4 +15,7 @@ export {
   MAX_BOM_BYTES,
   MAX_BOM_LINES,
   parseBom,
+  proseTotal,
+  type StatedTotal,
+  statedTotalIn,
 } from "./parse";

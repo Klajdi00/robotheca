@@ -35,12 +35,66 @@ describe("displayed cost", () => {
   });
 
   it("notes the README figure when it differs", () => {
-    expect(displayedCost({ amount: 545.8, currency: "EUR" }, lekiwi)).toEqual({
+    expect(displayedCost({ amount: 300, currency: "EUR" }, lekiwi)).toEqual({
       amount: 281.56,
       currency: "EUR",
       source: "parts",
-      note: "The README states €545.80",
+      note: "The README states €300",
     });
+  });
+
+  it("shows the README figure when the parts total is far from it", () => {
+    // Microban, before 2026-10-21: $7,442.20 read against the README's $600.
+    expect(displayedCost({ amount: 545.8, currency: "EUR" }, lekiwi)).toEqual({
+      amount: 545.8,
+      currency: "EUR",
+      source: "readme",
+      note: "The parts list adds up to €281.56; it may count packs, spares or prices per line",
+    });
+  });
+
+  it("leaves out optional parts and tools, and counts the cheapest option", () => {
+    const grouped = [
+      { ...line(2, 10), group: null, section: "Robot" },
+      { ...line(1, 100), group: "optional", section: "Optional Components" },
+      { ...line(1, 50), group: "tools", section: "Configuration Tools" },
+      { ...line(1, 8), group: "option", section: "Option A – S2 Mini" },
+      { ...line(1, 30), group: "option", section: "Option B – Distro board" },
+    ];
+    expect(partsTotal(grouped)).toEqual({
+      amount: 28,
+      currency: "EUR",
+      option: "Option A – S2 Mini",
+    });
+    expect(displayedCost(null, grouped)).toEqual({
+      amount: 28,
+      currency: "EUR",
+      source: "parts",
+      note: "With the cheapest option: Option A – S2 Mini",
+    });
+  });
+
+  it("shows a partial total as 'from' when most parts are priced", () => {
+    // LibreRover: 7 of 9 lines priced, no figure in the README.
+    const libre = [
+      ...Array.from({ length: 7 }, () => line(1, 5)),
+      line(1, null),
+      line(1, null),
+    ];
+    expect(displayedCost(null, libre)).toEqual({
+      amount: 35,
+      currency: "EUR",
+      source: "parts",
+      partial: true,
+      note: "7 of 9 parts have a price; the real cost is higher",
+    });
+    // Half priced: no total at all.
+    expect(
+      displayedCost(null, [...libre, line(1, null), line(1, null)]),
+    ).toBeNull();
+    expect(
+      displayedCost(null, [line(1, 5), line(1, 5), line(1, null)]),
+    ).toBeNull();
   });
 
   it("no note when they agree", () => {
@@ -67,6 +121,46 @@ describe("displayed cost", () => {
       amount: 400,
       currency: "USD",
       source: "readme",
+    });
+  });
+
+  it("shows the creator's stated cost, a range, when nothing else is known", () => {
+    // Sesame Robot: "$50-60 in hardware components" in its README.
+    const sesame = { min: 50, max: 60, currency: "USD", path: "README.md" };
+    expect(displayedCost(null, [], sesame)).toEqual({
+      amount: 60,
+      min: 50,
+      currency: "USD",
+      source: "stated",
+      path: "README.md",
+    });
+    // robot.yaml's figure comes first.
+    expect(
+      displayedCost({ amount: 55, currency: "USD" }, [], sesame)?.source,
+    ).toBe("readme");
+  });
+
+  it("checks a parts total against the stated total, as against the README's", () => {
+    const stated = { min: 567, max: 567, currency: "USD", path: "docs/bom.md" };
+    const parts = [line(19, 23.9, "USD"), line(1, 113.25, "USD")];
+    expect(displayedCost(null, parts, stated)).toEqual({
+      amount: 567.35,
+      currency: "USD",
+      source: "parts",
+      note: "The creator states $567 (docs/bom.md)",
+    });
+    const wrong = [line(100, 30, "USD"), line(19, 23.9, "USD")];
+    expect(displayedCost(null, wrong, stated)).toMatchObject({
+      amount: 567,
+      source: "stated",
+      note: "The parts list adds up to $3,454.10; it may count packs, spares or prices per line",
+    });
+    // Inside a stated range: no note.
+    const range = { min: 40, max: 55, currency: "USD", path: "docs/bom.md" };
+    expect(displayedCost(null, [line(1, 48, "USD")], range)).toEqual({
+      amount: 48,
+      currency: "USD",
+      source: "parts",
     });
   });
 
@@ -336,7 +430,8 @@ describe("BOM CSV export", () => {
       true,
     );
     expect(row).toBe(
-      `1,"'=HYPERLINK(""x"") servo, ""fast""",motors,2,,12.2,,EUR,Alibaba,https://alibaba.com/a,,`,
+      `1,"'=HYPERLINK(""x"") servo, ""fast""",motors,2,,12.2,,EUR,Alibaba,https://alibaba.com/a,,,,needed`,
     );
+    expect(header.endsWith("Part file,Section,Kind")).toBe(true);
   });
 });

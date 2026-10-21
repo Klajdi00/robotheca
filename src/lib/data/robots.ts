@@ -10,7 +10,11 @@ import { getEurRates } from "@/lib/money/rates";
 import { classifyLicense } from "@/lib/licenses";
 import type { RobotYaml } from "@/lib/robot-yaml";
 import { aiEvidence, aiFiles, withAiLabel } from "@/lib/robots/ai";
-import { displayedCost, type DisplayedCost } from "@/lib/robots/cost";
+import {
+  displayedCost,
+  type DisplayedCost,
+  type StatedCost,
+} from "@/lib/robots/cost";
 import type { RobotSummary } from "@/lib/robots/explore";
 import { photoOf, photoWithheld } from "@/lib/robots/photos";
 import { recentSnapshots, starGains } from "@/lib/robots/repo-stats";
@@ -57,6 +61,8 @@ const costLine = {
   unitPrice: true,
   totalPrice: true,
   currency: true,
+  group: true,
+  section: true,
 } as const;
 
 function readmeCost(robot: {
@@ -153,7 +159,11 @@ async function loadRobotSummaries(): Promise<Summaries> {
   const gains = starGains(snapshots, now);
 
   const robots = rows.map((r): RobotSummary => {
-    const cost = displayedCost(readmeCost(r), r.bomItems);
+    const cost = displayedCost(
+      readmeCost(r),
+      r.bomItems,
+      r.statedCost as StatedCost | null,
+    );
     const photo = photoOf(r);
     const facts = labelFacts(r);
     const ai = aiEvidence({
@@ -273,6 +283,7 @@ export const getRobotPage = cache(async (slug: string) => {
   const cost: DisplayedCost | null = displayedCost(
     readmeCost(robot),
     robot.bomItems,
+    robot.statedCost as StatedCost | null,
   );
   return {
     robot,

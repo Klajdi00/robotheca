@@ -330,6 +330,8 @@ export default async function RobotPage({
     supplier: i.supplier,
     supplierUrl: i.supplierUrl,
     euSupplierUrl: i.euSupplierUrl,
+    section: i.section,
+    group: i.group,
   }));
   const currencies = new Set(
     rows.map((r) => r.currency).filter((c): c is string => !!c),
@@ -345,7 +347,9 @@ export default async function RobotPage({
           ),
         }
       : null;
-  const unpriced = rows.filter(
+  // Needed parts only: optional parts, tools and options are not in a total.
+  const needed = rows.filter((r) => !r.group);
+  const unpriced = needed.filter(
     (r) => r.unitPrice === null && r.totalPrice === null,
   ).length;
 
@@ -824,9 +828,11 @@ export default async function RobotPage({
                     />
                     <p className="mt-3 text-[13px] text-text-2">
                       {cost?.source === "parts"
-                        ? `Parts total: ${formatMoney(cost.amount, cost.currency)}.`
+                        ? cost.partial
+                          ? `Priced parts: ${formatMoney(cost.amount, cost.currency)}; ${unpriced} of ${needed.length} needed parts have no price in the source.`
+                          : `Parts total: ${formatMoney(cost.amount, cost.currency)}${needed.length < rows.length ? ", needed parts only" : ""}.`
                         : unpriced > 0
-                          ? `${unpriced} of ${rows.length} parts have no price in the source, so there is no parts total.`
+                          ? `${unpriced} of ${needed.length} needed parts have no price in the source, so there is no parts total.`
                           : currencies.size > 1
                             ? "Prices are in several currencies, so there is no parts total."
                             : null}{" "}
@@ -901,8 +907,12 @@ export default async function RobotPage({
                   <dd>
                     {cost ? (
                       <>
+                        {cost.partial && (
+                          <span className="font-semibold">From </span>
+                        )}
                         <Price
                           amount={cost.amount}
+                          min={cost.min}
                           currency={cost.currency}
                           eur={costEur}
                           rateDate={rates?.date ?? null}
@@ -914,9 +924,13 @@ export default async function RobotPage({
                           </span>
                         )}
                         <span className="block text-[12px] text-muted">
-                          {cost.source === "parts"
-                            ? "Total of the parts list."
-                            : "As stated by the creator."}
+                          {cost.source === "stated"
+                            ? `As stated by the creator in ${cost.path}.`
+                            : cost.source === "readme"
+                              ? "As stated by the creator."
+                              : cost.partial
+                                ? "Total of the priced parts."
+                                : "Total of the parts list."}
                         </span>
                       </>
                     ) : (

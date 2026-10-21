@@ -47,4 +47,14 @@ docker compose exec -T worker node -e "fetch('http://127.0.0.1:3199/health').the
 
 echo "$(date -u +%FT%TZ) $commit backup=$backup pages_ok=$((1 - failed))" >> deploys.log
 if [ "$failed" = 1 ]; then echo "DEPLOYED, BUT A PAGE DID NOT ANSWER 200"; exit 1; fi
+
+# The disk, after a good deploy only (the owner, 2026-10-21): the build
+# cache back to 5 GB (it grew ~3 GB a deploy, 47 GB by then), and the 5
+# newest local dumps kept; Scaleway keeps 30 days of nightly backups.
+docker builder prune -f --max-used-space 5gb > /dev/null
+ls -t backups/*.dump | tail -n +6 | while read -r old; do
+  rm -- "$old"
+  echo "removed old backup $old"
+done
+echo "disk: $(df -h / | tail -1)"
 echo DEPLOY-DONE
