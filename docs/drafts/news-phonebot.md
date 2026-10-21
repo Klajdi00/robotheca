@@ -1,8 +1,10 @@
 # Draft for the owner's approval: "In the news", PhoneBot (2026-10-21)
 
-Status: DRAFT. Not on the site. Proposed address: /news/phonebot. Every
-fact below is from the creators' paper (arXiv 2610.08737, abstract) or
-their project page (phonebot.dev), both read on 2026-10-21.
+Status: APPROVED 2026-10-21. Built at /news/phonebot, not deployed yet;
+"press reports place the work at UCLA" became "of RoMeLa at UCLA", the
+affiliation the paper itself gives. Every fact below is from the
+creators' paper (arXiv 2610.08737, abstract) or their project page
+(phonebot.dev), both read on 2026-10-21.
 
 ---
 

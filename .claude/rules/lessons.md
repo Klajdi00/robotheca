@@ -104,6 +104,11 @@ corrects something.
 - 2026-10-21: Windows PowerShell's `Get-Content -Raw` reads UTF-8 files as
   ANSI ("…" became "â€¦"): pass `-Encoding UTF8` when converting files
   to LF before `scp`.
+- 2026-10-21: stopping a background `npx next start` (the local preview)
+  left `next` serving port 3120: after stopping it, check the port and end
+  that process tree (`taskkill /PID <pid> /T /F`).
+- 2026-10-21: a `sed -i 'Ns/.*/…/'` meant to change a status line replaced
+  a line of content too: edit document text with the Edit tool.
 
 ## Data and licenses
 - GitHub's license badge was wrong for about a dozen projects: always read

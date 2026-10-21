@@ -52,12 +52,16 @@ export interface StatedCost {
   currency: string;
   /** The file it was read from, at the pinned commit. */
   path: string;
+  /** An upper bound only ("under $400"): min is 0. */
+  under?: boolean;
 }
 
 export interface DisplayedCost extends Money {
   source: "parts" | "readme" | "stated";
   /** A range ("$50–60"): its low end; `amount` is the high end. */
   min?: number;
+  /** "under $400, as stated by its creator": `amount` is the bound. */
+  under?: boolean;
   /** Stated: the file the figure comes from. */
   path?: string;
   /** The total of the priced parts only: shown as "from". */
@@ -166,7 +170,13 @@ function creatorOf(
   readme: Money | null,
   stated: StatedCost | null,
 ): Creator | null {
-  if (readme) {
+  // robot.yaml's figure, unless the creator wrote it as an upper bound
+  // ("less than 15,000 RMB"): their words win.
+  const bound =
+    stated?.under &&
+    (!readme ||
+      (readme.currency === stated.currency && readme.amount === stated.max));
+  if (readme && !bound) {
     return {
       min: readme.amount,
       max: readme.amount,
@@ -184,13 +194,16 @@ function shown(creator: Creator): DisplayedCost {
     amount: creator.max,
     currency: creator.currency,
     source: creator.source,
-    ...(creator.min < creator.max && { min: creator.min }),
+    ...(creator.under
+      ? { under: true }
+      : creator.min < creator.max && { min: creator.min }),
     ...(creator.source === "stated" && { path: creator.path }),
   };
 }
 
 function creatorText(creator: Creator): string {
   const high = formatMoney(creator.max, creator.currency);
+  if (creator.under) return `under ${high}`;
   return creator.min < creator.max
     ? `${formatMoney(creator.min, creator.currency)}–${high}`
     : high;

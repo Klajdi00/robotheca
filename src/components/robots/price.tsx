@@ -16,10 +16,18 @@ type PriceProps = {
   tone?: "dark" | "light";
   /** A range ("$50–60"): its low end; `amount` is the high end. */
   min?: number;
+  /** An upper bound stated by the creator: "under $400". */
+  under?: boolean;
 };
 
-/** "$50–$60" for a range, else the amount. */
-function money(amount: number, currency: string, min?: number): string {
+/** "$50–$60" for a range, "under $400" for a bound, else the amount. */
+function money(
+  amount: number,
+  currency: string,
+  min?: number,
+  under?: boolean,
+): string {
+  if (under) return `under ${formatMoney(amount, currency)}`;
   return min !== undefined && min < amount
     ? `${formatMoney(min, currency)}–${formatMoney(amount, currency)}`
     : formatMoney(amount, currency);
@@ -37,6 +45,7 @@ export function Price({
   className,
   tone = "dark",
   min,
+  under,
 }: PriceProps) {
   const approx = currency !== "EUR" && eur !== null && rateDate;
   return (
@@ -46,7 +55,7 @@ export function Price({
         className,
       )}
     >
-      <span>{money(amount, currency, min)}</span>
+      <span>{money(amount, currency, min, under)}</span>
       {approx && (
         <span
           className={cx(
@@ -54,7 +63,7 @@ export function Price({
             tone === "dark" ? "text-muted" : "text-muted-dark",
           )}
         >
-          ≈ {min !== undefined && min < amount ? "up to " : ""}
+          ≈ {under || (min !== undefined && min < amount) ? "up to " : ""}
           {formatApproxEur(eur)}{" "}
           <span className="whitespace-nowrap">
             (ECB rate, {formatRateDate(rateDate)})
@@ -77,6 +86,7 @@ export function PriceLines({
   className,
   from = false,
   min,
+  under,
 }: Omit<PriceProps, "tone"> & {
   /** A partial total (src/lib/robots/cost.ts): shown as "from". */
   from?: boolean;
@@ -86,11 +96,11 @@ export function PriceLines({
     <span className={cx("flex flex-col items-end", className)}>
       <span>
         {from && "from "}
-        {money(amount, currency, min)}
+        {money(amount, currency, min, under)}
       </span>
       {approx && (
         <span className="text-[11px] leading-snug font-normal text-muted-dark">
-          ≈ {min !== undefined && min < amount ? "up to " : ""}
+          ≈ {under || (min !== undefined && min < amount) ? "up to " : ""}
           {formatApproxEur(eur)} (ECB rate, {formatRateDate(rateDate)})
         </span>
       )}

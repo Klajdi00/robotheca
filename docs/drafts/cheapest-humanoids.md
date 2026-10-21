@@ -1,7 +1,9 @@
 # Draft for the owner's approval: "The cheapest open-source humanoids to build" (2026-10-21)
 
-Status: DRAFT. Not on the site. Proposed address:
-/guides/cheapest-humanoids. Every cost below is quoted from the creator's
+Status: APPROVED 2026-10-21 with two fixes (Roboto Origin before Poppy;
+RoboPrime kept: a person published it with its program shown). Built at
+/guides/cheapest-humanoids (src/lib/guides/cheapest-humanoids.ts), not
+deployed yet. Every cost below is quoted from the creator's
 own README, parts list or paper (checked on 2026-10-21); none is computed
 or estimated by Robotheca. Euro amounts use the ECB rate of 21 October 2026
 (1 EUR = 1.12 USD = 7.50 CNY), for comparison only.
@@ -28,8 +30,8 @@ Only robots with an open license file are listed.
 | [Endeavor II](/robots/endeavor-ii) | 50 cm, 4 kg | "the cost of this robot ranges between $600 to $800" (README) | 534–712 | MIT | 69 |
 | [NanoLoong](/robots/nanoloong-bipedal) | 60 cm | "The cost of the whole machine is less than 15,000 RMB" (README) | under 2,000 | Apache-2.0 | 70 |
 | [ToddlerBot](/robots/toddlerbot) | 56 cm, 3.4 kg | "keeping the total cost under 6,000 USD" (paper, arXiv 2502.00893) | under 5,340 | MIT | 60 |
-| [Poppy Humanoid](/robots/poppy-humanoid) | | "Building a complete Poppy Humanoid costs $8000-9000" (README) | 7,120–8,010 | CC-BY-SA-4.0 / GPL-3.0 | 68 |
 | [Roboto Origin](/robots/roboto-origin) | full size | "TOTAL: 49713 CNY" (parts list) | 6,630 | CERN-OHL-W-2.0 / GPL-3.0 | 87 |
+| [Poppy Humanoid](/robots/poppy-humanoid) | | "Building a complete Poppy Humanoid costs $8000-9000" (README) | 7,120–8,010 | CC-BY-SA-4.0 / GPL-3.0 | 68 |
 
 **Non-commercial licenses:** Microban (CC BY-NC-SA 4.0) and PhoneBot's
 hardware (CC BY-NC 4.0) may be built and shared, not sold.

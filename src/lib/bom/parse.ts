@@ -96,7 +96,16 @@ export interface StatedTotal {
   min: number;
   max: number;
   currency: Currency;
+  /**
+   * An upper bound only: "should be under $400" (Open Duck Mini v2),
+   * "less than 15,000 RMB" (2026-10-21). Then min is 0 and max the bound.
+   */
+  under?: true;
 }
+
+/** Words right before an amount that make it an upper bound. */
+const UNDER =
+  /\b(under|below|less than|up to|no more than|at most|max(imum)?)\s*$/i;
 
 // --- Finding tables ---------------------------------------------------------
 
@@ -228,6 +237,10 @@ export function statedTotalIn(
       const max = high ? cellNumber(high) : min;
       if (!currency || min === undefined || max === undefined) continue;
       if (min <= 0) continue;
+      // "should be under $400": an upper bound, also in a README.
+      const under =
+        min === max && UNDER.test(line.slice(0, m.index ?? 0).trimEnd());
+      if (under) return { min: 0, max, currency, under: true };
       if (strict && min === max && !saysTotal) continue;
       return { min: Math.min(min, max), max: Math.max(min, max), currency };
     }

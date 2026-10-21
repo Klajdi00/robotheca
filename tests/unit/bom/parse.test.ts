@@ -685,3 +685,21 @@ describe("sections, price cells and stated totals (the missions, 2026-10-21)", (
     });
   });
 });
+
+describe("costs stated as an upper bound (2026-10-21)", () => {
+  it("reads 'under $400' and 'less than 15,000 RMB', even in a README", () => {
+    // Open Duck Mini v2's README.
+    expect(
+      proseTotal("The full BOM cost should be under $400 !", true),
+    ).toEqual({ min: 0, max: 400, currency: "USD", under: true });
+    // NanoLoong's README.
+    expect(
+      proseTotal(
+        "The cost of the whole machine is less than 15,000 RMB!",
+        true,
+      ),
+    ).toEqual({ min: 0, max: 15000, currency: "CNY", under: true });
+    // Not a bound: a plain figure in a README still needs "total".
+    expect(proseTotal("The BOM cost is $400.", true)).toBeUndefined();
+  });
+});

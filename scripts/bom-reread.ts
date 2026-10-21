@@ -110,13 +110,17 @@ function costText(
 ): string {
   const cost = displayedCost(readme, lines, stated);
   if (!cost) return "no cost";
-  const range =
-    cost.min !== undefined ? `${formatMoney(cost.min, cost.currency)}–` : "";
+  const range = cost.under
+    ? "under "
+    : cost.min !== undefined
+      ? `${formatMoney(cost.min, cost.currency)}–`
+      : "";
   return `${cost.partial ? "from " : ""}${range}${formatMoney(cost.amount, cost.currency)} (${cost.source})`;
 }
 
 function statedText(s: StatedCost): string {
   const high = formatMoney(s.max, s.currency);
+  if (s.under) return `under ${high} (${s.path})`;
   return `${s.min < s.max ? `${formatMoney(s.min, s.currency)}–` : ""}${high} (${s.path})`;
 }
 

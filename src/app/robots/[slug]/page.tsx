@@ -919,6 +919,7 @@ export default async function RobotPage({
                         <Price
                           amount={cost.amount}
                           min={cost.min}
+                          under={cost.under}
                           currency={cost.currency}
                           eur={costEur}
                           rateDate={rates?.date ?? null}

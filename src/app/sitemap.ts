@@ -22,6 +22,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // "How we score" (2026-10-21).
     { url: `${siteUrl}/score`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${siteUrl}/numbers`, changeFrequency: "weekly", priority: 0.4 },
+    // A guide and a news page (the owner, 2026-10-21).
+    {
+      url: `${siteUrl}/guides/cheapest-humanoids`,
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
+    {
+      url: `${siteUrl}/news/phonebot`,
+      changeFrequency: "monthly",
+      priority: 0.4,
+    },
     ...lists.map((l) => ({
       url: `${siteUrl}${l.href}`,
       changeFrequency: "daily" as const,

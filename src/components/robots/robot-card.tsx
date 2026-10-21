@@ -128,6 +128,7 @@ export function RobotCard({
                   eur={robot.costEur}
                   from={robot.cost.partial}
                   min={robot.cost.min}
+                  under={robot.cost.under}
                   rateDate={rateDate}
                 />
               ) : (

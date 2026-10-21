@@ -195,6 +195,39 @@ describe("displayed cost", () => {
     });
   });
 
+  it("shows a stated upper bound as 'under', as its creator wrote it", () => {
+    // Open Duck Mini v2: "The full BOM cost should be under $400".
+    const duck = {
+      min: 0,
+      max: 400,
+      currency: "USD",
+      path: "README.md",
+      under: true,
+    };
+    expect(displayedCost(null, [], duck)).toEqual({
+      amount: 400,
+      currency: "USD",
+      source: "stated",
+      under: true,
+      path: "README.md",
+    });
+    // NanoLoong: robot.yaml says 15,000 RMB; the README says "less than".
+    const nano = {
+      min: 0,
+      max: 15000,
+      currency: "CNY",
+      path: "README.md",
+      under: true,
+    };
+    expect(
+      displayedCost({ amount: 15000, currency: "CNY" }, [], nano),
+    ).toMatchObject({ amount: 15000, under: true, source: "stated" });
+    // A different robot.yaml figure stays robot.yaml's.
+    expect(displayedCost({ amount: 12000, currency: "CNY" }, [], nano)).toEqual(
+      { amount: 12000, currency: "CNY", source: "readme" },
+    );
+  });
+
   it("never adds up different currencies", () => {
     const mixed = [line(1, 10, "EUR"), line(1, 10, "USD")];
     expect(partsTotal(mixed)).toBeNull();
