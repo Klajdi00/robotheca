@@ -20,6 +20,8 @@ export interface RobotSummary {
   category: RobotCategory;
   difficulty: RobotDifficulty;
   tools: string[];
+  /** STL or 3MF parts in the repository (hasPrintableParts). */
+  printable: boolean;
   hasUrdf: boolean;
   commercialUse: "YES" | "NO" | "UNKNOWN";
   cost: DisplayedCost | null;
@@ -35,6 +37,8 @@ export interface RobotSummary {
   labels: string[];
   /** Hardware or software license NONE: all rights reserved. */
   noLicense: boolean;
+  /** No cost shown: no priced parts list, no figure from the creator. */
+  noCost: boolean;
   /** A photo exists, but its license keeps it on GitHub (2026-10-11). */
   photoWithheld: boolean;
   /** Both licenses let anyone reuse the work. */
@@ -318,6 +322,7 @@ export function buildLabel(robot: RobotSummary): string | null {
     : scoreLabel(robot.buildability, {
         noLicense: robot.noLicense,
         unfinished: robot.unfinished,
+        noCost: robot.noCost,
       });
 }
 
@@ -395,7 +400,7 @@ export function matches(robot: RobotSummary, query: ExploreQuery): boolean {
     (query.guideLanguages.length === 0 ||
       (r.guideFrom !== null && query.guideLanguages.includes(r.guideFrom))) &&
     (!query.photo || r.image !== null) &&
-    (!query.printable || r.tools.some((t) => /3d printer/i.test(t))) &&
+    (!query.printable || r.printable) &&
     (!query.commercial || r.commercialUse === "YES") &&
     (!query.urdf || r.hasUrdf) &&
     (!query.finished || !r.labels.includes("work_in_progress")) &&

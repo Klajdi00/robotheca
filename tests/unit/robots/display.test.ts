@@ -282,6 +282,7 @@ const robot = (
   category: "arm",
   difficulty: "beginner",
   tools: [],
+  printable: false,
   hasUrdf: false,
   commercialUse: "YES",
   cost: null,
@@ -290,6 +291,7 @@ const robot = (
   createdAt: new Date("2026-10-04"),
   labels: [],
   noLicense: false,
+  noCost: false,
   photoWithheld: false,
   openSource: true,
   englishGuide: true,
@@ -302,7 +304,12 @@ const robot = (
 
 describe("explore", () => {
   const robots = [
-    robot("SO-101", { costEur: 226.3, hasUrdf: true, tools: ["3D printer"] }),
+    robot("SO-101", {
+      costEur: 226.3,
+      hasUrdf: true,
+      tools: ["3D printer"],
+      printable: true,
+    }),
     robot("Koriobots", {
       category: "other",
       costEur: 865.98,

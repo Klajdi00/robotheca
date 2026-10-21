@@ -11,6 +11,7 @@ import {
   BUILD_STEPS,
   LINKED_CODE_POINTS,
   LINKED_PARTS_LIST_POINTS,
+  COST_NEEDED_SINCE,
   NOT_COUNTED_SINCE,
   README_CHARS,
 } from "@/lib/score/buildability";
@@ -36,8 +37,9 @@ const day = (iso: string) =>
 
 export default function ScorePage() {
   const since = day(NOT_COUNTED_SINCE);
+  const costSince = day(COST_NEEDED_SINCE);
   return (
-    <LegalPage title="How we score" updated={since}>
+    <LegalPage title="How we score" updated={costSince}>
       <p>
         Every robot on Robotheca has a buildability score from 0 to 100: how
         complete its published files are for someone who wants to rebuild it.
@@ -106,9 +108,11 @@ export default function ScorePage() {
       <ul className={list}>
         <li>
           <strong className={strong}>80 and more: Ready to build</strong>, when
-          the robot has a license and is finished. Without a license it shows
-          &ldquo;Well documented, no license&rdquo;; when it isn&apos;t
-          finished, &ldquo;Well documented, not finished yet&rdquo;.
+          the robot has a license, is finished, and its cost is known: a parts
+          list with prices, or the cost its creator states. Without a license it
+          shows &ldquo;Well documented, no license&rdquo;; when it isn&apos;t
+          finished, &ldquo;Well documented, not finished yet&rdquo;; when nobody
+          can tell what it costs, &ldquo;Well documented, cost unknown&rdquo;.
         </li>
         <li>
           <strong className={strong}>50 to 79:</strong> Buildable with some
@@ -130,6 +134,10 @@ export default function ScorePage() {
 
       <h2 className={h2}>Changes</h2>
       <ul className={list}>
+        <li>
+          {costSince}: &ldquo;Ready to build&rdquo; also needs a known cost, and
+          MuJoCo simulation models are found under more folder names.
+        </li>
         <li>
           {since}: a robot without a URDF or without simulation files is no
           longer scored down for it.

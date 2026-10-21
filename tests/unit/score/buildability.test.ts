@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  hasPrintableParts,
   buildabilityScore,
   type ScoreFacts,
   labelFacts,
@@ -308,6 +309,25 @@ describe("treeFacts", () => {
       code: true,
     });
   });
+
+  it("finds MuJoCo models named otherwise (the missions, 2026-10-21)", () => {
+    // ASTRA: a ROS package for MuJoCo holds the model.
+    const astra: Array<[string, number]> = [
+      ["ros2_ws/src/mujoco_interface/package.xml", 1],
+      ["ros2_ws/src/mujoco_interface/model/model.xml", 1],
+      ["ros2_ws/src/mujoco_interface/model/quadruped_UJ_activated.xml", 1],
+      ["ros2_ws/src/leg_command/package.xml", 1],
+    ];
+    expect(treeFacts(astra).simulationFiles).toBe(2);
+    // Physical Ant: sim/assets/*.xml next to a MuJoCo script.
+    const ant: Array<[string, number]> = [
+      ["sim/ant_mujoco.py", 1],
+      ["sim/assets/ant_with_camera_after_sys_id.xml", 1],
+    ];
+    expect(treeFacts(ant).simulationFiles).toBe(1);
+    // A sim folder in a repository that never names MuJoCo: not counted.
+    expect(treeFacts([["sim/config/params.xml", 1]]).simulationFiles).toBe(0);
+  });
 });
 
 describe("isCodeLink", () => {
@@ -373,5 +393,47 @@ describe("readmeFacts", () => {
     expect(
       readmeFacts("机械臂", "README.md", [], { owner: "o", name: "r" }).chars,
     ).toBe(3);
+  });
+});
+
+describe("the 3D-printable tag (the missions, 2026-10-21)", () => {
+  const cad = (reason: string) => ({
+    components: [
+      {
+        key: "cad" as const,
+        label: "3D and CAD files",
+        points: 10,
+        max: 20,
+        reason,
+        hint: null,
+      },
+    ],
+  });
+  it("follows the printable files the score counted, not the card's tools", () => {
+    // EzRover: STL and 3MF files, no "3D printer" among its tools.
+    expect(hasPrintableParts(cad("2 printable parts (STL, 3MF)."), [])).toBe(
+      true,
+    );
+    // LibreRover: STEP files only, a 3D printer among its tools.
+    expect(hasPrintableParts(cad("19 CAD source files."), ["3D printer"])).toBe(
+      false,
+    );
+    // Not scored yet: the tools decide.
+    expect(hasPrintableParts(null, ["3D printer"])).toBe(true);
+  });
+});
+
+describe("Ready to build needs a known cost (the missions, 2026-10-21)", () => {
+  it("a well-scored robot whose cost nobody can tell is not Ready to build", () => {
+    const facts = { noLicense: false, unfinished: false };
+    expect(scoreLabel(81, { ...facts, noCost: true })).toBe(
+      "Well documented, cost unknown",
+    );
+    expect(scoreLabel(81, { ...facts, noCost: false })).toBe("Ready to build");
+    // Where the caller cannot tell (an import's review), as before.
+    expect(scoreLabel(81, facts)).toBe("Ready to build");
+    expect(scoreLabel(60, { ...facts, noCost: true })).toBe(
+      "Buildable with some effort",
+    );
   });
 });

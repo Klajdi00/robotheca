@@ -513,6 +513,9 @@ test.describe("robot page", () => {
     await expect(page.locator("article")).toContainText(
       "21 October 2026: a robot without a URDF or without simulation files is no longer scored down for it.",
     );
+    await expect(page.locator("article")).toContainText(
+      "“Ready to build” also needs a known cost",
+    );
     await expect(
       page
         .getByRole("navigation", { name: "Footer" })
@@ -584,6 +587,22 @@ test.describe("robot page", () => {
       /^Position,Component,Category,Quantity/,
     );
     expect(text.trim().split("\r\n")).toHaveLength(17);
+
+    // Ten robots for a class (2026-10-21): quantities times ten, in the
+    // table and in the export.
+    const quantityOf = (csvText: string) =>
+      Number(csvText.split("\r\n")[1].split(",").at(-11));
+    await bom.getByRole("searchbox", { name: "Search parts" }).fill("");
+    const firstQuantity = rows.first().locator("td").nth(2);
+    // The cell may name a unit after the number ("2 pcs").
+    const one = parseFloat(await firstQuantity.innerText());
+    await bom.getByRole("spinbutton", { name: "Robots to build" }).fill("10");
+    await expect(firstQuantity).toHaveText(new RegExp(`^${one * 10}(\\s|$)`));
+    await expect(bom).toContainText("Quantities for 10 robots");
+    const ten = await (
+      await request.get("/robots/lekiwi/bom.csv?robots=10")
+    ).text();
+    expect(quantityOf(ten)).toBe(quantityOf(text) * 10);
   });
 
   test("non-euro parts show ≈ € and the rate date", async ({ page }) => {

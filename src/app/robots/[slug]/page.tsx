@@ -10,7 +10,11 @@ import {
   Buildability,
   labelTone,
 } from "@/components/robots/sections/buildability";
-import { labelFacts, scoreLabel } from "@/lib/score/buildability";
+import {
+  hasPrintableParts,
+  labelFacts,
+  scoreLabel,
+} from "@/lib/score/buildability";
 import {
   Electronics,
   hasElectronics,
@@ -305,7 +309,9 @@ export default async function RobotPage({
   const framework =
     software?.framework &&
     (FRAMEWORKS[software.framework] ?? software.framework);
-  const printable = robot.tools.some((t) => /3d printer/i.test(t));
+  const printable = hasPrintableParts(data.buildability, robot.tools);
+  // What decides the score's label besides the score (scoreLabel).
+  const facts = { ...labelFacts(robot), noCost: cost === null };
   // "Open source" only when both licenses let anyone reuse the work: not
   // for no license, non-commercial or no-derivatives terms.
   const licenses = classifyRobotLicenses({
@@ -948,12 +954,9 @@ export default async function RobotPage({
                           {data.buildability.total}/100
                         </a>
                         <span
-                          className={`block text-[13px] font-semibold ${labelTone(data.buildability.total, labelFacts(robot))}`}
+                          className={`block text-[13px] font-semibold ${labelTone(data.buildability.total, facts)}`}
                         >
-                          {scoreLabel(
-                            data.buildability.total,
-                            labelFacts(robot),
-                          )}
+                          {scoreLabel(data.buildability.total, facts)}
                         </span>
                       </dd>
                     </>
@@ -979,7 +982,7 @@ export default async function RobotPage({
 
               <Buildability
                 score={data.buildability}
-                facts={labelFacts(robot)}
+                facts={facts}
                 note={
                   <>
                     How complete the published files are for rebuilding this

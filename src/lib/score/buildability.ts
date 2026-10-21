@@ -12,6 +12,11 @@
 export const SCORE_VERSION = 2;
 /** When parts that don't apply stopped counting (shown on /score). */
 export const NOT_COUNTED_SINCE = "2026-10-21";
+/**
+ * When "Ready to build" started to need a known cost, and MuJoCo models
+ * were found under more names (shown on /score; the day it went live).
+ */
+export const COST_NEEDED_SINCE = "2026-10-21";
 
 export interface ScoreFacts {
   /** STL and 3MF files that are not the URDF's meshes. */
@@ -91,6 +96,28 @@ export interface LabelFacts {
   noLicense: boolean;
   /** An idea or a project in progress (robot.yaml status, 2026-10-10). */
   unfinished: boolean;
+  /**
+   * No cost anywhere: no priced parts list and no figure from the creator
+   * (the missions, 2026-10-21: "Ready to build" with 0 of 32 lines priced).
+   * Absent where the cost is not known to the caller (an import's review).
+   */
+  noCost?: boolean;
+}
+
+/**
+ * Whether the repository holds parts to print (STL or 3MF), as the score
+ * counted them at the pinned commit (the "cad" part's reason); without a
+ * score, whether the card's tools name a 3D printer. The "3D printable" tag
+ * and filter follow it (the missions, 2026-10-21: EzRover had printable
+ * files but no tag, LibreRover the tag but STEP files only).
+ */
+export function hasPrintableParts(
+  score: Pick<Buildability, "components"> | null,
+  tools: string[],
+): boolean {
+  const cad = score?.components.find((c) => c.key === "cad");
+  if (cad) return /printable parts? \(STL, 3MF\)/.test(cad.reason);
+  return tools.some((t) => /3d printer/i.test(t));
 }
 
 export function labelFacts(robot: {
@@ -112,12 +139,14 @@ export function labelFacts(robot: {
 
 /**
  * What a score means, shown next to it (decided 2026-10-07). "Ready to
- * build" never goes to a robot without a license or one not finished.
+ * build" never goes to a robot without a license, one not finished, or
+ * (2026-10-21) one whose cost nobody can tell.
  */
 export function scoreLabel(total: number, facts?: LabelFacts): string {
   if (total >= 80 && facts?.noLicense) return "Well documented, no license";
   if (total >= 80 && facts?.unfinished)
     return "Well documented, not finished yet";
+  if (total >= 80 && facts?.noCost) return "Well documented, cost unknown";
   if (total >= 80) return "Ready to build";
   if (total >= 50) return "Buildable with some effort";
   return "Incomplete documentation";

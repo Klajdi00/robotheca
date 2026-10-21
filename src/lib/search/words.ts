@@ -22,7 +22,6 @@ const SAME = [
   ["drone", "quadcopter", "uav"],
   [
     "classroom",
-    "class",
     "school",
     "teacher",
     "teaching",
@@ -34,7 +33,7 @@ const SAME = [
     "children",
     "course",
   ],
-  ["beginner", "starter", "first build", "easy"],
+  ["beginner", "starter", "first build"],
   ["cheap", "low-cost", "low cost", "affordable", "inexpensive", "budget"],
   ["printed", "printable", "3d-printed", "printer"],
 ];

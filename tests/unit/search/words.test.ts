@@ -44,3 +44,14 @@ describe("search words (the missions, 2026-10-21)", () => {
     expect(matchesWords("A carbon-fibre frame", ["rover"])).toBe(false);
   });
 });
+
+describe("words too common in software to stand for something else", () => {
+  it("a programming class is not a classroom, and 'easy to use' is not for beginners", () => {
+    expect(
+      search("classroom", "class_loader\nLoads C++ classes at run time"),
+    ).toBe(false);
+    expect(search("beginner", "MoveIt\nEasy to use motion planning")).toBe(
+      false,
+    );
+  });
+});

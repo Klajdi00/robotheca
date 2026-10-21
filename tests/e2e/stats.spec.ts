@@ -37,5 +37,25 @@ test("the stats page is for admins only", async ({ page, browser }) => {
   await expect(
     stats.getByRole("region", { name: "Waiting for review" }),
   ).toContainText("Open reports");
+
+  // The account menu leads admins there; nobody else sees the link.
+  await stats.goto("/");
+  await stats
+    .locator("summary")
+    .filter({ hasText: "Account menu for" })
+    .click();
+  await expect(stats.getByRole("link", { name: "Dashboard" })).toHaveAttribute(
+    "href",
+    "/admin/stats",
+  );
   await admin.close();
+
+  const member = await browser.newContext();
+  await signInAs(member, "alice");
+  const home = await member.newPage();
+  await home.goto("/");
+  await home.locator("summary").filter({ hasText: "Account menu for" }).click();
+  await expect(home.getByRole("link", { name: "Your account" })).toBeVisible();
+  await expect(home.getByRole("link", { name: "Dashboard" })).toHaveCount(0);
+  await member.close();
 });

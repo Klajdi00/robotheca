@@ -52,10 +52,20 @@ function approxEur(amount: number, currency: string, rates: Props["rates"]) {
   return amount / rates.perEur[currency];
 }
 
+/** At most this many robots at once ("build N robots", a class of 30). */
+export const MAX_ROBOTS = 100;
+
+/** A quantity times the number of robots, without float noise. */
+const times = (quantity: number, robots: number) =>
+  Math.round(quantity * robots * 1000) / 1000;
+
 export function BomTable({ rows, csvHref, rates }: Props) {
   const [category, setCategory] = useState<BomRow["category"] | "ALL">("ALL");
   const [search, setSearch] = useState("");
+  // How many robots to order parts for (the teacher's mission, 2026-10-21).
+  const [robots, setRobots] = useState(1);
   const searchId = useId();
+  const robotsId = useId();
 
   const categories = useMemo(
     () =>
@@ -120,8 +130,31 @@ export function BomTable({ rows, csvHref, rates }: Props) {
           placeholder="Search parts…"
           className="h-11 min-w-0 flex-[1_1_200px] rounded-input border border-border bg-bg px-3 text-[14px] text-text placeholder:text-muted"
         />
+        <label
+          htmlFor={robotsId}
+          className="inline-flex h-11 items-center gap-2 text-[13px] text-text-2"
+        >
+          Robots to build
+          <input
+            id={robotsId}
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={MAX_ROBOTS}
+            value={robots}
+            onChange={(e) =>
+              setRobots(
+                Math.min(
+                  MAX_ROBOTS,
+                  Math.max(1, Math.floor(Number(e.target.value)) || 1),
+                ),
+              )
+            }
+            className="h-11 w-20 rounded-input border border-border bg-bg px-3 text-[14px] text-text"
+          />
+        </label>
         <a
-          href={csvHref}
+          href={robots > 1 ? `${csvHref}?robots=${robots}` : csvHref}
           download
           className="inline-flex h-11 items-center gap-2 rounded-button border border-border-strong px-3.5 text-[13px] font-semibold text-text hover:bg-panel-2"
         >
@@ -143,7 +176,14 @@ export function BomTable({ rows, csvHref, rates }: Props) {
 
       <p className="sr-only" aria-live="polite">
         {visible.length} of {rows.length} parts shown
+        {robots > 1 ? `, quantities for ${robots} robots` : ""}
       </p>
+      {robots > 1 && (
+        <p className="text-[13px] text-text-2">
+          Quantities for {robots} robots. Prices stay per piece; packs may cover
+          several robots.
+        </p>
+      )}
 
       {/* relative: hidden link text stays inside the scrolling area. */}
       <div className="relative -mx-1 overflow-x-auto px-1">
@@ -202,7 +242,9 @@ export function BomTable({ rows, csvHref, rates }: Props) {
                     <td className="px-2 py-2.5 text-muted">{row.position}</td>
                     <td className="px-2 py-2.5">{row.name}</td>
                     <td className="px-2 py-2.5 whitespace-nowrap">
-                      {row.quantity ?? "–"}
+                      {row.quantity === null
+                        ? "–"
+                        : times(row.quantity, robots)}
                       {row.unit && ` ${row.unit}`}
                     </td>
                     <td className="px-2 py-2.5 whitespace-nowrap">

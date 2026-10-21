@@ -41,7 +41,7 @@ import { publicRobots } from "@/lib/robots/visibility";
 import { previewAllowed } from "@/lib/model/plan";
 import { stepViewNote, viewerModel } from "@/lib/model/viewer";
 import { simulationPlan } from "@/lib/simulate/plan";
-import { labelFacts } from "@/lib/score/buildability";
+import { hasPrintableParts, labelFacts } from "@/lib/score/buildability";
 import type { StoredBuildability } from "@/lib/score/store";
 
 /** The buildability score, when it was measured at the pinned commit. */
@@ -181,6 +181,7 @@ async function loadRobotSummaries(): Promise<Summaries> {
       category: r.category,
       difficulty: r.difficulty,
       tools: r.tools,
+      printable: hasPrintableParts(currentScore(r), r.tools),
       hasUrdf: Boolean((r.files as RobotYaml["files"] | null)?.urdf),
       commercialUse: r.commercialUse,
       cost,
@@ -190,6 +191,7 @@ async function loadRobotSummaries(): Promise<Summaries> {
       // "Works with AI" only with its proof (src/lib/robots/ai.ts).
       labels: withAiLabel(r.labels, ai),
       noLicense: facts.noLicense,
+      noCost: cost === null,
       photoWithheld: photoWithheld(r),
       openSource: [
         classifyLicense(r.hardwareLicense),

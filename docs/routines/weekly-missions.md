@@ -8,13 +8,58 @@ wording below stays the same every week, so weeks compare. First run:
 
 ## How it runs
 
-Proposed (waits for the owner's go, docs/CATALOGUE_PLAN.md decision 6): a
-cloud routine on Monday morning, like the weekly discovery routine
-(docs/routines/weekly-discovery.md), with network access to GitHub and
-robotheca.org. Each mission runs as its own fresh agent with only its
-mission text; the routine then writes `docs/missions/<date>.md` (each
-mission's report, then the Monday numbers and next week's priorities) and
-opens a pull request. It never changes the site or the code.
+A cloud routine (Claude Code "routines"), every Monday morning on
+Anthropic's servers with the owner's computer off, on the owner's Claude
+subscription (no extra cost; it counts toward the subscription's usage),
+like the weekly discovery routine (docs/routines/weekly-discovery.md). Each
+mission runs as its own fresh agent with only its mission text; the
+routine then writes `docs/missions/<date>.md` and opens a pull request. It
+never changes the site, the server or the code, except the one line of
+the latest mission result (below).
+
+## Create it (the owner, once)
+
+1. In Claude Code, signed in with the claude.ai account (not an API key),
+   type `/schedule`, or open <https://claude.ai/code/routines> and choose
+   **New routine**.
+2. **Name**: Robotheca weekly missions.
+3. **Repository**: `Klajdi00/robotheca`.
+4. **Schedule**: weekly, Monday 08:00, Europe/Paris (an hour after the
+   weekly discovery routine).
+5. **Network access**: Custom. Keep the trusted list (it includes GitHub)
+   and add `robotheca.org`. No connectors: remove any the form adds; no
+   secrets are needed.
+6. **Prompt**: paste the text below, unchanged.
+7. Save, then **Run now** once to check it. The run opens a session
+   (claude.ai/code) and a pull request from a `claude/` branch titled
+   "Mission tests <date>". Read the report there; merge the pull request
+   when it is right (nothing goes live until the next deploy).
+
+## The prompt
+
+```
+You run Robotheca's weekly mission tests (docs/routines/weekly-missions.md).
+Read CLAUDE.md and docs/routines/weekly-missions.md first.
+
+1. Run the four missions in docs/routines/weekly-missions.md ("The four
+   missions"), each as a separate fresh agent (Agent tool, general-purpose,
+   one call per mission, in parallel). Give each agent only "The rules every
+   mission gets" and its own mission text, word for word. Agents read only
+   the live site https://robotheca.org (and the GitHub API for one or two
+   checks); they never sign in, submit forms or report anything.
+2. Read https://robotheca.org/numbers for the Monday numbers.
+3. Write docs/missions/<YYYY-MM-DD>.md (today's date): the Monday numbers
+   (from /numbers, with last week's from the newest earlier file in
+   docs/missions/ beside them), then each mission's report as the agent
+   wrote it, then "Next week's priorities": what blocked each mission, the
+   biggest first, each with the page and the words that show it.
+4. In src/lib/robots/numbers.ts, set LATEST_MISSIONS to today's date, how
+   many of the four missions ended "I would start this build", and one
+   short sentence that is true of this week's verdicts. Change nothing else.
+5. Open a pull request with those two files only, titled
+   "Mission tests <YYYY-MM-DD>". Never run code from another repository,
+   never deploy, never change the server.
+```
 
 ## The rules every mission gets
 

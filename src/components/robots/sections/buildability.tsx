@@ -10,7 +10,10 @@ import {
 
 /** The label's colour: green when ready, amber when documentation is missing. */
 export function labelTone(total: number, facts?: LabelFacts): string {
-  return total >= 80 && !facts?.noLicense && !facts?.unfinished
+  return total >= 80 &&
+    !facts?.noLicense &&
+    !facts?.unfinished &&
+    !facts?.noCost
     ? "text-success"
     : total >= 50
       ? "text-text"

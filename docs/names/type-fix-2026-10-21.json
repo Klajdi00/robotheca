@@ -1,0 +1,54 @@
+{
+  "decided": "2026-10-21",
+  "rule": "Quadrupeds walk on four legs (the Explore page says so). Hexapods, bipeds and wheel-legged robots are \"other\" (the /import-batch skill). Found by the mission tests (mission 4: \"Quadrupeds includes six hexapods\"); each robot's own summary or photo checked by the lead.",
+  "changes": [
+    {
+      "slug": "hexapod-robot",
+      "from": "quadruped",
+      "to": "other",
+      "why": "\"A six-legged robot\" (its summary)"
+    },
+    {
+      "slug": "hexapod-robot-2",
+      "from": "quadruped",
+      "to": "other",
+      "why": "\"A six-legged walking robot\" (its summary)"
+    },
+    {
+      "slug": "hexapod-ros",
+      "from": "quadruped",
+      "to": "other",
+      "why": "\"An open-source hexapod robot platform\" (its summary)"
+    },
+    {
+      "slug": "nodehexa",
+      "from": "quadruped",
+      "to": "other",
+      "why": "\"An open-source ESP32-based six-legged robot\" (its summary)"
+    },
+    {
+      "slug": "pihexa-v1",
+      "from": "quadruped",
+      "to": "other",
+      "why": "\"A hexapod robot ... featuring 18 servo motors\" (its summary)"
+    },
+    {
+      "slug": "six-legged-robot",
+      "from": "quadruped",
+      "to": "other",
+      "why": "\"A six-legged robot\" (its summary)"
+    },
+    {
+      "slug": "spider-robot",
+      "from": "quadruped",
+      "to": "other",
+      "why": "\"A six-legged robot\" (its summary)"
+    },
+    {
+      "slug": "hyun",
+      "from": "quadruped",
+      "to": "other",
+      "why": "a wheel-legged robot (\"轮腿机器人\"): two legs on wheels, as its photo shows"
+    }
+  ]
+}

@@ -206,7 +206,7 @@ export function CatalogueFilters({
               name="printable"
               checked={query.printable}
               label="3D printable"
-              count={count((r) => r.tools.some((t) => /3d printer/i.test(t)))}
+              count={count((r) => r.printable)}
             />
             <Check
               name="urdf"

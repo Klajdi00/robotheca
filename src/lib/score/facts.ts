@@ -19,6 +19,18 @@ const CAD =
  */
 const SIMULATION =
   /\.(mjcf|sdf|world|wbt|usd|usda|usdc)$|(^|\/)scene[^/]*\.xml$|(^|\/)(mjcf|mujoco)\/[^/]+\.xml$/i;
+/**
+ * MuJoCo models named otherwise (the missions, 2026-10-21): XML under a
+ * folder whose name says MuJoCo or MJCF ("mujoco_interface/model/model.xml",
+ * ASTRA), or under a sim folder in a repository that names MuJoCo elsewhere
+ * ("sim/assets/ant.xml" beside "sim/ant_mujoco.py", Physical Ant). ROS
+ * package and launch files are not models.
+ */
+const MUJOCO_FOLDER_XML =
+  /(^|\/)[^/]*(mujoco|mjcf)[^/]*\/(?:[^/]+\/)*[^/]+\.xml$/i;
+const SIM_FOLDER_XML =
+  /(^|\/)(sim|sims|simulation|simulations)\/(?:[^/]+\/)*[^/]+\.xml$/i;
+const NOT_A_MODEL = /(^|\/)(package|launch|CMakeLists)\.xml$|\.launch\.xml$/i;
 /** Copies of other projects inside a repository. */
 const VENDORED = /(^|\/)(node_modules|third[_-]?party|vendor|external)\//i;
 
@@ -38,11 +50,21 @@ export function treeFacts(
   let printableParts = 0;
   let cadFiles = 0;
   let simulationFiles = 0;
+  const namesMujoco = tree.some(
+    ([path]) => !VENDORED.test(path) && /mujoco|mjcf/i.test(path),
+  );
   for (const [path] of tree) {
     if (VENDORED.test(path)) continue;
     if (PRINTABLE.test(path) && !urdfMeshes.has(path)) printableParts++;
     if (CAD.test(path)) cadFiles++;
-    if (SIMULATION.test(path)) simulationFiles++;
+    if (
+      SIMULATION.test(path) ||
+      (!NOT_A_MODEL.test(path) &&
+        (MUJOCO_FOLDER_XML.test(path) ||
+          (namesMujoco && SIM_FOLDER_XML.test(path))))
+    ) {
+      simulationFiles++;
+    }
   }
   return {
     printableParts,

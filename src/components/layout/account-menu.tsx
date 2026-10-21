@@ -61,6 +61,11 @@ export function AccountMenu({ user }: { user: SessionUser }) {
             Reports
           </Link>
         )}
+        {isAdmin(user) && (
+          <Link href="/admin/stats" className={item}>
+            Dashboard
+          </Link>
+        )}
         <form action={signOut}>
           <button type="submit" className={item}>
             Sign out
