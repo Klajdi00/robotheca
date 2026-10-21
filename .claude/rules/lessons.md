@@ -88,6 +88,9 @@ corrects something.
   in `String.replace`, a replacement holding `` $` `` or `$'` inserts the
   text around the match. Edit code with the Edit tool; a script that
   replaces text passes a function (`s.replace(a, () => b)`).
+- 2026-10-21: a `git commit -m @'…'@` from Windows PowerShell lost its
+  double quotes and git read the words as file names: write the message
+  to a file with the Write tool and commit with `git commit -F <file>`.
 
 ## Data and licenses
 - GitHub's license badge was wrong for about a dozen projects: always read
@@ -115,6 +118,10 @@ corrects something.
 - 2026-10-14: Hetzner had dropped `datacenter.server_types` on 2026-10-01:
   read an external API's current reference and changelog before coding
   against it.
+- 2026-10-21: the parts reader took AM-ARM200's yuan column as euros
+  (a table with US/EU and CN prices) and missed the JPL rover's "# Req"
+  column: a price is read only from a column whose currency is known, and
+  every new parts-table shape gets a unit test before a re-read.
 
 ## Working with the owner
 - The software catalogue was once only offered as a plan and never built:
