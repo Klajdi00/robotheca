@@ -1,0 +1,93 @@
+[
+  {
+    "name": "Project Quiver",
+    "url": "https://github.com/Arrow-air/project-quiver",
+    "platform": "github",
+    "category": "drone",
+    "license": "CERN-OHL-S-2.0 (LICENSE; README agrees)",
+    "stars": 576,
+    "status": "finished",
+    "summary": "Open-source modular heavy-lift quadcopter (25 kg MTOW, 5-8 kg payload) from Arrow Air with three hot-swappable payload interfaces, four custom PCBs and ArduPilot firmware.",
+    "notes": "Hardware: STEP 68 (build123d CAD package in src/quiver), STL 11, KiCad PCB 6 + Gerbers 26 (src/pcb, four boards), bom/1000-airframe-structure.yaml, bom/2000-supporting-structure.yaml, bom/3000-equipment.yaml, print profiles, CNC/laser DXFs, flight-test logs; assembly guides in docs/ (also hosted on arrowair.com/quiver). Last commit 2026-10-19. README vs license: README says 'released under the CERN Open Hardware Licence' and links the S variant; LICENSE is the full CERN-OHL-S v2 text: OK. Finished: PT3 platform with flight-test logs and dev-kit drones on loan; no WIP wording: OK. No program files (tree complete, not truncated): OK. Whole robot: complete drone (airframe, electronics, propulsion, firmware config), not a frame alone: OK."
+  },
+  {
+    "name": "T-Top",
+    "url": "https://github.com/introlab/t-top",
+    "platform": "github",
+    "category": "home",
+    "license": "CC-BY-NC-SA-4.0 for CAD/other files (LICENSE_OTHER) + GPL-3.0 for code (LICENSE_SOURCE_CODE); README agrees",
+    "stars": 20,
+    "status": "finished",
+    "summary": "Tabletop social robot from IntRoLab (Universite de Sherbrooke) with a Stewart-platform head, a rotating base, a 16-microphone array, an RGB-D camera and a touchscreen face.",
+    "notes": "Hardware: SLDPRT 103, SLDASM 16, STL 32, STEP 2 (CAD/), KiCad PCB 3 (PCB/), documentation/assembly/00_ORDER_PRINT_LASER_CUTTING.md to 13_CALIBRATION.md (step-by-step build: PCBs, cables, base, torso, Stewart platform, head, calibration). Last commit 2026-07-20. README vs license: README lists GPLv3 for source code and CC BY-NC-SA 4.0 for other files, matching the two root license files (there is no plain LICENSE file; LICENSE_SOURCE_CODE should read as software, LICENSE_OTHER as the general/hardware license): OK. Finished: research platform published at HRI 2022, no WIP wording: OK. No program files (tree complete): OK. Whole robot: OK. Non-commercial for the hardware."
+  },
+  {
+    "name": "Shoggoth Mini",
+    "url": "https://github.com/mlecauchois/shoggoth-mini",
+    "platform": "github",
+    "category": "other",
+    "license": "MIT (LICENSE; README has no other license statement)",
+    "stars": 175,
+    "status": "finished",
+    "summary": "Soft-bodied, 3D-printed tentacle robot that follows the SpiRobs design, driven by tendons from a dome base and controlled with reinforcement learning and GPT-4o.",
+    "notes": "Hardware: STL 21, STEP 6, 3MF 1 (assets/), ASSEMBLY.md with photo steps; README 'Hardware Replication' says all 3D-printing assets are included. Last commit 2025-07-18: before the cutoff, proposed as a finished, widely covered design (viral blog post, July 2025). README vs license: no license wording in README; LICENSE is the MIT text: OK. Finished: full hardware and software replication documented, no WIP wording: OK. No program files (tree complete): OK. Whole robot: OK. The tentacle shape follows the published SpiRobs research mechanism (cited); the robot itself is the author's own build."
+  },
+  {
+    "name": "LokaBot",
+    "url": "https://github.com/faajmid/Loka",
+    "platform": "github",
+    "category": "rover",
+    "license": "MIT (LICENSE; README agrees)",
+    "stars": 27,
+    "status": "finished",
+    "summary": "Palm-sized autonomous two-wheel robot (51 x 28 x 23 mm body) built on a Microbots CodeCell C3, a DRV8833 motor driver and a VL53L5CX multi-zone time-of-flight sensor.",
+    "notes": "Hardware: hardware/3D/LokaBot.step and LokaBot.3mf (press-fit body, wheel hubs, silicone tyre mould), hardware/README.md (bill of materials, wiring tables, assembly), three Arduino examples. Last commit 2026-07-29. README vs license: README says the original files are MIT, LICENSE is the MIT text: OK. Finished: no WIP wording; MIGRATION.md only explains the move from an Arduino library to a hardware-first project: OK. No program files (tree complete): OK. Whole robot: OK. Uses the same CodeCell board as the known ProtoBot (microbotsio) but is a different robot by another author (credited in ACKNOWLEDGEMENTS.md)."
+  },
+  {
+    "name": "K2",
+    "card_name": "K2 Biped",
+    "url": "https://github.com/kapalikkhanal/K2",
+    "platform": "github",
+    "category": "other",
+    "license": "MIT (LICENSE; README agrees)",
+    "stars": 0,
+    "status": "finished",
+    "summary": "3D-printed 12-DOF biped (0.43 m, 1.4 kg) with 12 Feetech STS3215 servos whose PPO-trained walking policy runs at 50 Hz on a Seeed XIAO ESP32-S3.",
+    "notes": "Hardware: 18 printable STL in 3D-Files/K2, URDF/MJCF digital twin generated from the CAD, bill of materials table in README ($320.52), firmware in esp32-s3/, Raspberry Pi runtime in hardware/. Last commit 2026-10-22. README gives timings measured on the real robot and a YouTube demo. README vs license: MIT in both: OK. Finished: no WIP wording: OK. No program files (tree complete): OK. Whole robot: legs-only biped without a human upper body, so 'other': OK. New repository with no stars yet."
+  },
+  {
+    "name": "Omnix",
+    "url": "https://github.com/manojeetc/Omnix",
+    "platform": "github",
+    "category": "other",
+    "license": "GPL-3.0 (LICENSE; README agrees)",
+    "stars": 0,
+    "status": "finished",
+    "summary": "3D-printed 18-servo ESP32 hexapod with IMU-assisted gaits and an animated face on a 2-inch display driven by a Beetle RP2350.",
+    "notes": "Hardware: STEP 17 (cad/step), STL 17 (cad/stl), assembly.md, calibration.md, troubleshooting.md, misc/BOM.xlsx, six wiring diagrams. Last commit 2026-10-13. README vs license: README says the code is GNU GPL v3 (bundled font data keeps its SIL OFL notice in fonts.h); LICENSE is the GPL-3.0 text: OK. Finished: README describes the current build and its parts, no WIP wording: OK. No program files (tree complete): OK. Whole robot: hexapod, so 'other': OK. Only renders, no photos of the built robot in the repository; no stars yet."
+  },
+  {
+    "name": "OpenSCARA",
+    "card_name": "OpenSCARA light-painting arm",
+    "url": "https://github.com/jonardan/OpenSCARA",
+    "platform": "github",
+    "category": "arm",
+    "license": "Apache-2.0 (LICENSE; README agrees)",
+    "stars": 2,
+    "status": "finished",
+    "summary": "Two-joint 3D-printed SCARA arm driven by NEMA 17 steppers, TMC2209 drivers and a BeagleBone Black that runs G-code and SVG drawings, first used for light painting.",
+    "notes": "Hardware: STL 12 (hardware/stl), editable Fusion design hardware/fusion/robot_claude.f3d, hardware/README.md parts table; bought parts listed in the README (2 NEMA 17, GT2 pulleys and belts, endstops); firmware and Buildroot image in software/. Last commit 2026-10-12. README vs license: Apache 2.0 in both: OK. Finished: README says it was designed and tested on a real arm (GIFs of homing and motion); the only bug note in .scratch/ is closed; no WIP wording: OK. No program files (tree complete): OK. Whole robot: OK. Not the same project as ggldnl/OpenSCARA (same name, different author)."
+  },
+  {
+    "name": "Nova",
+    "card_name": "Nova Desktop Humanoid",
+    "url": "https://github.com/danielhany987-cloud/Nova",
+    "platform": "github",
+    "category": "humanoid",
+    "license": "MIT (LICENSE; README agrees)",
+    "stars": 4,
+    "status": "finished",
+    "summary": "3D-printed desktop humanoid torso with a servo-driven, joystick-controlled arm, an ESP32-CAM eye and PC-side YOLO object detection with spoken announcements.",
+    "notes": "Hardware: STL 12 (stl/: body, covers, head, neck, arm, claw, stand, controller), Bill_of_Materials.md, Arduino sketches (arm control, wave, servo centring, ESP32-CAM), Python vision script. Last commit 2026-10-22. README vs license: MIT in both: OK. Finished: README says the robot was completed: OK. No program files (tree complete): OK. Whole robot: single-arm or dual-arm desktop humanoid: OK. No photos and no assembly guide in the repository (BOM only)."
+  }
+]
