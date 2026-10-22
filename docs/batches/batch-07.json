@@ -34,6 +34,7 @@
   },
   {
     "name": "Andino",
+    "card_name": "Andino",
     "url": "https://github.com/Ekumen-OS/andino",
     "platform": "github",
     "category": "rover",
@@ -63,10 +64,12 @@
     "stars": 19,
     "status": "unclear",
     "summary": "6-DoF robot arm using four Dynamixel joints and two PWM servos, with a custom STM32F411 controller board.",
-    "notes": "Hardware: 6 STEP parts (base, shoulder, elbow, gripper, 2 enclosures), Fusion 360 assembly (cad/Assembled.f3z), KiCad PCB (pcb/6dof.*). Last commit 2026-08-24. README focuses on the controller firmware; no BOM file."
+    "notes": "Hardware: 6 STEP parts (base, shoulder, elbow, gripper, 2 enclosures), Fusion 360 assembly (cad/Assembled.f3z), KiCad PCB (pcb/6dof.*). Last commit 2026-08-24. README focuses on the controller firmware; no BOM file.",
+    "review": "A controller board for a robot arm, not the arm: the dry run card reads \"a 6-degree-of-freedom robot arm controller\" and its picture is a circuit-board render (the lead, 2026-10-22)."
   },
   {
     "name": "Autonomous Self-Balancing Vehicle",
+    "card_name": "Autonomous Self-Balancing Vehicle",
     "url": "https://github.com/LuckyYoon/autonomous-self-balancing-vehicle",
     "platform": "github",
     "category": "self_driving_scale",
@@ -89,6 +92,7 @@
   },
   {
     "name": "ProtoBot",
+    "card_name": "ProtoBot",
     "url": "https://github.com/microbotsio/ProtoBot",
     "platform": "github",
     "category": "rover",
@@ -122,6 +126,7 @@
   },
   {
     "name": "Manuel 1.0",
+    "card_name": "Manuel 1.0",
     "url": "https://github.com/mattweidman/Manuel-1.0",
     "platform": "github",
     "category": "arm",
@@ -133,6 +138,7 @@
   },
   {
     "name": "Micro Dog",
+    "card_name": "Micro Dog",
     "url": "https://github.com/moieboy9999/Micro_Dog",
     "platform": "github",
     "category": "quadruped",
@@ -144,6 +150,7 @@
   },
   {
     "name": "Viam Rover (VR1)",
+    "card_name": "Viam Rover",
     "url": "https://github.com/viamrobotics/Rover-VR1",
     "platform": "github",
     "category": "rover",
@@ -155,6 +162,7 @@
   },
   {
     "name": "NOVA2 rover",
+    "card_name": "NOVA2 Rover",
     "url": "https://github.com/AstroX-OpenRover/NOVA2",
     "platform": "github",
     "category": "rover",
@@ -166,6 +174,7 @@
   },
   {
     "name": "POKRION high-speed micro quadcopter",
+    "card_name": "POKRION Speed Drone",
     "url": "https://github.com/pokrc/POKRION-Speed-Drone",
     "platform": "github",
     "category": "drone",
@@ -177,6 +186,7 @@
   },
   {
     "name": "TVC (Thrust Vector Control) Drone",
+    "card_name": "TVC Drone",
     "url": "https://github.com/fdiwth/tvc-drone",
     "platform": "github",
     "category": "drone",
@@ -195,7 +205,8 @@
     "stars": 1501,
     "status": "finished",
     "summary": "Open Dynamic Robot Initiative hardware: torque-controlled actuator modules and the Solo 8 and Solo 12 quadrupeds built from them.",
-    "notes": "Hardware: STL 207, STEP 7, FreeCAD 4, electronics (micro driver, master board) production zips, BOMs, detailed assembly docs. Last commit 2022-09-06; finished and widely known (1,500 stars, used by many labs). open-dynamic-robot-initiative/master-board (electronics only) is already in Robotheca."
+    "notes": "Hardware: STL 207, STEP 7, FreeCAD 4, electronics (micro driver, master board) production zips, BOMs, detailed assembly docs. Last commit 2022-09-06; finished and widely known (1,500 stars, used by many labs). open-dynamic-robot-initiative/master-board (electronics only) is already in Robotheca.",
+    "review": "A collection of designs (actuator modules, Solo quadrupeds, a biped, a leg, a finger), not one robot: the dry run card reads \"a collection of open-source actuator modules and robot mechanics\" (the lead, 2026-10-22)."
   },
   {
     "name": "BOTZO robot dog",
@@ -221,6 +232,7 @@
   },
   {
     "name": "Roverling Mk II",
+    "card_name": "Roverling Mk II",
     "url": "https://github.com/MarkMakies/Roverling-Mk-II",
     "platform": "github",
     "category": "rover",

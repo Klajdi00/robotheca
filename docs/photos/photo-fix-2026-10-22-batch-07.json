@@ -1,0 +1,16 @@
+{
+  "decided": "2026-10-22",
+  "rule": "A real photo of the assembled robot, otherwise a clean render of the whole robot, otherwise none: never a logo, a diagram, a circuit board alone, a screenshot or a single part (the owner, 2026-10-14). Batch 7's photos that would be shown were looked at by eye in the repositories after the dry run, before the owner saw it.",
+  "changes": [
+    {
+      "slug": "roverling-mk-ii",
+      "photo": "Code/Desktop/RovTop6.png",
+      "why": "the import picked a close-up of the wiring (Electronics/IMG_1051.JPEG); the repository's only whole-robot picture is this clean top-view render"
+    },
+    {
+      "slug": "viam-rover",
+      "photo": null,
+      "why": "the import picked viamlabel.jpg, a brand label with a QR code; the repository has no other picture"
+    }
+  ]
+}
