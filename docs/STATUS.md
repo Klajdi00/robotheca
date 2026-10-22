@@ -191,6 +191,9 @@ a beta step is done.
   one-off (a seed robot: the re-read leaves it alone), back to Ready to
   build: 21. EzRover left out: its README prices another robot. The dry
   run's 25 unchanged costs were a comparison bug, fixed locally.
+- 2026-10-22: Niko check closed by the owner: "under $10" stays (the
+  README's whole-robot sentence, "Can be built for under $10/₹1000").
+  Next: the CNIL page, then Google Sheets parts lists, then Hyun's photo.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses
