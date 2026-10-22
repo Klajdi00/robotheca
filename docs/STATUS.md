@@ -194,6 +194,18 @@ a beta step is done.
 - 2026-10-22: Niko check closed by the owner: "under $10" stays (the
   README's whole-robot sentence, "Can be built for under $10/₹1000").
   Next: the CNIL page, then Google Sheets parts lists, then Hyun's photo.
+- 2026-10-22: live 410 robots, 646 software, 72 AI models (1,128); drafts
+  5, 125 and 31. The owner's decisions: (1) grow the catalogue now, ahead
+  of 9 Nov: rerun the four missions first, and if they pass, this week the
+  ROS 2 list and GitHub software, robot batches 7 and 8, Hugging Face AI
+  models, same bar; (2) build the assistant in parallel, behind a switch
+  OFF on the live site until the owner has tested it and said yes; limits
+  stay €20/month and 20 questions per person per day; the /privacy wording
+  is shown to the owner before it goes live; the catalogue comes first (if
+  they compete for time or server memory, the assistant pauses); (3) the
+  server's leftover scratch files (counts.sh and older) stay until the
+  owner approves a listed clean-up. The four platform letters were handed
+  to the owner as one copy-ready file (the owner sends them).
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses
