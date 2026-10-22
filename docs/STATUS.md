@@ -206,6 +206,19 @@ a beta step is done.
   server's leftover scratch files (counts.sh and older) stay until the
   owner approves a listed clean-up. The four platform letters were handed
   to the owner as one copy-ready file (the owner sends them).
+- 2026-10-22 (later): missions rerun: 4 of 4 would start a build
+  (docs/missions/2026-10-22.md); catalogue growth started. Third software
+  wave in the seed (69dc165): 183 entries (54 ROS 2, 119 GitHub, 10
+  Hugging Face models), 18 license files checked by the lead; held ones in
+  docs/software/held-2026-10-22.md. Search titles and descriptions
+  (5e94ff1, ea36d02; the owner's format, option (a) and the second check):
+  the searchMeta field (migration), scripts/search-meta.ts; samples shown,
+  nothing written yet (after the deploy). Budget filter: a "from" cost over
+  the budget is over (0730a43). Assistant: the switch (off) and the
+  OpenAI-format provider (77b6861, f1b1182). The InMoov SolidWorks CAD
+  page hidden with the owner's go (backup pre-hide-inmoov-20261022-1743):
+  its repository says it reverse-engineers InMoov's drawings; the owner
+  checks InMoov's own license. Robot batch 7: candidates being gathered.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses

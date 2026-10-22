@@ -636,11 +636,21 @@ test.describe("SEO", () => {
     page,
   }) => {
     await page.goto("/robots/lekiwi");
-    await expect(page).toHaveTitle("LeKiwi · Robotheca");
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
-      "content",
-      /mobile manipulator/,
+    // What the page offers (the owner, 2026-10-22): until its own words are
+    // written, the type; then the cost with its source, the parts and the
+    // license checked.
+    await expect(page).toHaveTitle(
+      "LeKiwi: rover, €537.65, parts list · Robotheca",
     );
+    const description = page.locator('meta[name="description"]');
+    await expect(description).toHaveAttribute("content", /mobile manipulator/);
+    await expect(description).toHaveAttribute(
+      "content",
+      /Parts total €537\.65\..*checked in its files/,
+    );
+    expect(
+      ((await description.getAttribute("content")) ?? "").length,
+    ).toBeLessThanOrEqual(155);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
       /\/robots\/lekiwi$/,
