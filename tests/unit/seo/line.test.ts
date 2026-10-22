@@ -353,3 +353,91 @@ describe("checkSearchMeta: the second check (the owner, 2026-10-22)", () => {
     ).toBe("a claim the summary does not make (unclear)");
   });
 });
+
+describe("searchMetaProblem: the fixes after the first full run (2026-10-22)", () => {
+  it("takes a number in words for its figure: 'six' restates '6-DOF', 'two' restates 'dual'", () => {
+    expect(
+      searchMetaProblem(
+        { kind: "robot arm", line: "A robot arm with six joints." },
+        {
+          name: "CE2T arm",
+          summary: "A 6-DOF robotic arm with printed parts.",
+        },
+      ),
+    ).toBeNull();
+    expect(
+      searchMetaProblem(
+        { kind: "bimanual robot", line: "Two arms on a mobile base." },
+        { name: "AlohaMini", summary: "A dual-arm mobile robot." },
+      ),
+    ).toBeNull();
+    expect(
+      searchMetaProblem(
+        { kind: "robot arm", line: "A robot arm with seven joints." },
+        {
+          name: "CE2T arm",
+          summary: "A 6-DOF robotic arm with printed parts.",
+        },
+      ),
+    ).toBe("a number the summary does not state (seven)");
+  });
+
+  it("accepts 'lidar' in lower case", () => {
+    expect(
+      searchMetaProblem(
+        { kind: "lidar driver", line: "Reads lidar scans into ROS 2." },
+        {
+          name: "hesai_lidar_sdk",
+          summary: "An SDK for Hesai LiDAR sensors with ROS 2 support.",
+        },
+      ),
+    ).toBeNull();
+  });
+
+  it("lets a plain name the summary uses appear, never a proper name", () => {
+    expect(
+      searchMetaProblem(
+        {
+          kind: "multirotor drone",
+          line: "A quadcopter built from printed parts.",
+        },
+        {
+          name: "Quadcopter",
+          summary: "A 3D-printed quadcopter with an F4 flight controller.",
+        },
+      ),
+    ).toBeNull();
+    expect(
+      searchMetaProblem(
+        {
+          kind: "balancing robot",
+          line: "A ball balancing robot on three wheels.",
+        },
+        {
+          name: "Ball Balancing Robot",
+          summary: "A ball-balancing robot with three omni wheels.",
+        },
+      ),
+    ).toBeNull();
+    expect(
+      searchMetaProblem(
+        { kind: "robot arm", line: "The Mockway Robot arm." },
+        {
+          name: "Mockway Robot",
+          summary: "An open-source 6-DOF collaborative robotic arm.",
+        },
+      ),
+    ).toBe("repeats the name");
+  });
+
+  it("refuses the words the prompt now names: low-cost, affordable", () => {
+    for (const line of ["A low-cost robot arm.", "An affordable robot arm."]) {
+      expect(
+        searchMetaProblem(
+          { kind: "robot arm", line },
+          { name: "X", summary: "A low-cost, affordable robot arm." },
+        ),
+      ).toMatch(/^a license, price or marketing word/);
+    }
+  });
+});
