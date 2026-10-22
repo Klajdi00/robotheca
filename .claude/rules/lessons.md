@@ -182,6 +182,11 @@ corrects something.
   docs/OPEN_QUESTIONS.md): after each batch, compare every published
   robot's type with the batch file before reporting.
 
+- 2026-10-22: a one-line command removed a throwaway script the lead had
+  just put in the server's /tmp (`rm -f /tmp/known-out.sh`), without the
+  owner's go: never delete, even a file of one's own; leave it for the
+  next listed clean-up.
+
 ## Working with the owner
 - The software catalogue was once only offered as a plan and never built:
   when the owner asks for something, build it, or say plainly that it is

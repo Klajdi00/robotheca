@@ -242,6 +242,19 @@ a beta step is done.
   agent found 162 ready, the lead read all 162 and held 6
   (docs/software/held-2026-10-22.md). Live: 419 robots, 802 software, 72
   AI models (1,293). The 10 Hugging Face models wait for a check by hand.
+- 2026-10-22 (night), with the owner's go: KUKA drivers listed from KUKA's
+  official kuka-ros/kuka_drivers only (published; 803 software). Search
+  words: the first run wrote 952 and refused 185 (16%); the fixes
+  (7f86cf7, 2100e03) took a dry run on the 185 to 26 refused (2%), 19 of
+  20 examples right and the 20th (Yertle) fixed by a line in the second
+  check; the words of the 342 pages without them are being written (the
+  fixed code runs from scratch copies; deployed later with the owner's
+  go). Server clean-up as approved, after the nightly Scaleway backup of
+  2026-10-22 02:31 UTC was confirmed OK: 240 one-off files, 4 extra
+  backups and 19 old code copies deleted; 25 needed files, 4 backups and
+  2 code copies kept; disk 22%. Batch 8: the helper now applies four
+  checks up front (README vs license file, unfinished, program files,
+  whole robots only).
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses
