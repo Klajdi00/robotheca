@@ -38,8 +38,8 @@ export const percent = (n: number, of: number) =>
  * updated with each Monday report.
  */
 export const LATEST_MISSIONS = {
-  date: "2026-10-21",
-  wouldStart: 3,
+  date: "2026-10-22",
+  wouldStart: 4,
   of: 4,
-  note: "Two of the three started only after checking the robot's repository themselves.",
+  note: "Two of the four still checked a detail in the robot's repository themselves.",
 } as const;

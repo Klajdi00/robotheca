@@ -168,6 +168,10 @@ corrects something.
   regular expressions again, and the Write tool turned "\u0300" into raw
   characters: write regex-heavy code with Write or Edit, and prefer
   Unicode properties (\p{M}) to \u escapes.
+- 2026-10-22: inmoov.fr's robots.txt was read in the same command as one
+  fetch of its home page, and it blocks AI crawlers (ClaudeBot, GPTBot):
+  read a site's robots.txt on its own first, and take a block on AI
+  crawlers as a no for us (a person checks that site in a browser).
 
 ## Working with the owner
 - The software catalogue was once only offered as a plan and never built:
