@@ -228,6 +228,20 @@ a beta step is done.
   robots, 646 software, 72 AI models. The third software wave loaded as
   drafts (183); their check and descriptions running; the search words of
   the 1,137 published pages being written (seo:write --missing --apply).
+- 2026-10-22: InMoov SolidWorks CAD stays hidden (the owner's rule). The
+  owner read InMoov's own terms (inmoov.fr/project/: "Parts for downloads
+  are licensed under the Attribution – Non-Commercial – Creative Commons
+  license", no version). The repository (wei1224hf/inmoov-solidworks, a
+  SolidWorks reverse-engineering of InMoov's drawings) is BSD-3-Clause,
+  "Copyright (c) 2021, wei1224hf": it allows commercial use and credits
+  neither InMoov nor Gaël Langevin, so it does not respect CC-BY-NC. The
+  original InMoov is not on Robotheca (its files are on inmoov.fr, not
+  GitHub).
+- 2026-10-22 (night), with the owner's go: 156 software entries of the
+  third wave PUBLISHED (backup pre-software-20261022-1945); the review
+  agent found 162 ready, the lead read all 162 and held 6
+  (docs/software/held-2026-10-22.md). Live: 419 robots, 802 software, 72
+  AI models (1,293). The 10 Hugging Face models wait for a check by hand.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses
