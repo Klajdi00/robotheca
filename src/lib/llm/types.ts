@@ -45,6 +45,25 @@ export interface LlmProvider {
   complete(request: CompleteRequest): Promise<CompleteResult>;
 }
 
+/** Texts turned into vectors (the assistant's retrieval, docs/AI_ASSISTANT.md). */
+export interface EmbedRequest {
+  texts: string[];
+  /** The vectors' length (pgvector halfvec(1024)). */
+  dimensions: number;
+  signal?: AbortSignal;
+}
+
+export interface EmbedResult {
+  /** One unit-length vector per text, in the same order. */
+  vectors: number[][];
+  usage: LlmUsage;
+}
+
+export interface EmbeddingProvider {
+  name: string;
+  embed(request: EmbedRequest): Promise<EmbedResult>;
+}
+
 export class LlmError extends Error {
   constructor(
     readonly code: "failed" | "rate_limited" | "invalid_output" | "timeout",

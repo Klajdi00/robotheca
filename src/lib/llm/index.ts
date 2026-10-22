@@ -7,6 +7,9 @@ import type { LlmProvider } from "./types";
 export {
   type CompleteRequest,
   type CompleteResult,
+  type EmbeddingProvider,
+  type EmbedRequest,
+  type EmbedResult,
   type ExtractRequest,
   type ExtractResult,
   LlmError,
