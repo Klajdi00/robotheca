@@ -13,7 +13,8 @@ export type SpendKind =
   | "robot.facts"
   | "robot.translation"
   | "software.summary"
-  | "search.line";
+  | "search.line"
+  | "search.check";
 
 const DAY = 24 * 60 * 60 * 1000;
 

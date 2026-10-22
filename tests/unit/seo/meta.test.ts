@@ -32,7 +32,7 @@ const toppra: SoftwareMetaInput = {
     "motion planning library",
     "Turns a robot's path into the fastest trajectory it can follow.",
   ),
-  fallbackKind: "robot arm and machine library",
+  fallbackKind: "robotics library",
   codeLicense: "MIT",
   weightsLicense: null,
   licenseChecked: "files",
@@ -124,7 +124,7 @@ describe("software and AI-model pages", () => {
       firstRobot: null,
     });
     expect(meta.title).toBe(
-      "toppra: robot arm and machine library, license checked",
+      "toppra: robotics library, license checked · Robotheca",
     );
     expect(meta.description).toContain("14 robots on Robotheca can run it.");
     expect(meta.description.startsWith("A Python library that computes")).toBe(
@@ -228,13 +228,11 @@ describe("fallbacks", () => {
     );
   });
 
-  it("name the type until a page's own words are written", () => {
-    expect(softwareFallbackKind("NAVIGATION_MAPPING", "LIBRARY")).toBe(
-      "navigation and mapping library",
-    );
-    expect(softwareFallbackKind("SIMULATORS", "SIMULATOR")).toBe(
-      "robot simulator",
-    );
+  it("name the type, in words true of every entry, until a page's own words are written", () => {
+    // Not the category: OpenVINS is a localization library, not
+    // "navigation" (the owner, 2026-10-22).
+    expect(softwareFallbackKind("LIBRARY")).toBe("robotics library");
+    expect(softwareFallbackKind("SIMULATOR")).toBe("robot simulator");
     expect(robotFallbackKind("quadruped")).toBe("four-legged robot");
   });
 });

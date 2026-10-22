@@ -6,7 +6,8 @@
 // 2026-10-22): a short kind for the title and one plain sentence, written
 // once by the model from Robotheca's own summary. Nothing is saved without
 // --apply; every call goes in the batch's ledger and stops at its budget
-// (BATCH_BUDGET_USD), saved or not. An answer that fails the checks is
+// (BATCH_BUDGET_USD), saved or not. Each answer then goes to a second
+// check that reads it next to the summary. An answer that fails the checks is
 // asked for again, up to three tries, then left out (the page keeps its
 // summary).
 
@@ -65,7 +66,7 @@ async function main() {
   const { llmProvider } = await import("../src/lib/llm");
   const { recordSpend, batchSpentUsd, batchBudgetUsd, batchWithinBudget } =
     await import("../src/lib/llm/spend");
-  const { readSearchMeta, writeSearchMeta } =
+  const { checkSearchMeta, readSearchMeta, writeSearchMeta } =
     await import("../src/lib/seo/line");
   try {
     const llm = llmProvider();
@@ -153,22 +154,52 @@ async function main() {
       // Up to three tries, each told why the last was refused; then the
       // page keeps its summary.
       let result: Awaited<ReturnType<typeof writeSearchMeta>> | null = null;
-      for (let attempt = 0; attempt < TRIES && !result?.ok; attempt++) {
-        result = await writeSearchMeta(
-          llm,
-          entry,
-          today,
-          result && !result.ok && result.answer
-            ? { answer: result.answer, problem: result.problem }
-            : undefined,
-        );
-        if (result.usage) {
-          await recordSpend(prisma, {
-            scope: "batch",
-            kind: "search.line",
-            usage: result.usage,
-          });
+      // A call that fails (no complete answer, a time-out) leaves this page
+      // with its summary; the others go on.
+      try {
+        for (let attempt = 0; attempt < TRIES && !result?.ok; attempt++) {
+          result = await writeSearchMeta(
+            llm,
+            entry,
+            today,
+            result && !result.ok && result.answer
+              ? { answer: result.answer, problem: result.problem }
+              : undefined,
+          );
+          if (result.usage) {
+            await recordSpend(prisma, {
+              scope: "batch",
+              kind: "search.line",
+              usage: result.usage,
+            });
+          }
+          if (result.ok) {
+            // The second check: every claim must be in the summary.
+            const { meta } = result;
+            const check = await checkSearchMeta(llm, entry, meta);
+            await recordSpend(prisma, {
+              scope: "batch",
+              kind: "search.check",
+              usage: check.usage,
+            });
+            if (check.problem) {
+              result = {
+                ok: false,
+                problem: check.problem,
+                answer: { kind: meta.kind, line: meta.line },
+                usage: null,
+              };
+            }
+          }
         }
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        result = {
+          ok: false,
+          problem: `the AI did not answer (${message})`,
+          answer: null,
+          usage: null,
+        };
       }
       if (!result) continue;
       if (!result.ok) {

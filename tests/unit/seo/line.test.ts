@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { LlmProvider } from "@/lib/llm";
 import {
+  checkSearchMeta,
   readSearchMeta,
   searchMetaProblem,
   summaryHash,
@@ -290,5 +291,65 @@ describe("readSearchMeta", () => {
     expect(readSearchMeta(stored, null)).toBeNull();
     expect(readSearchMeta({ kind: 1 }, source.summary)).toBeNull();
     expect(readSearchMeta(null, source.summary)).toBeNull();
+  });
+});
+
+describe("checkSearchMeta: the second check (the owner, 2026-10-22)", () => {
+  const judge = (verdict: unknown, seen: string[] = []): LlmProvider => ({
+    name: "stub",
+    async extract(request) {
+      seen.push(request.user);
+      expect(request.schemaName).toBe("search_check");
+      return {
+        json: verdict,
+        usage: {
+          provider: "stub",
+          model: "stub-1",
+          inputTokens: 200,
+          outputTokens: 10,
+        },
+      };
+    },
+    async complete() {
+      throw new Error("not used");
+    },
+  });
+  const underwater = {
+    name: "105 underwater robot (sea version)",
+    summary:
+      "An underwater robot made by team 105, sea version: its control programs and the circuit boards of the main board and the power compartment.",
+  };
+  const answer = {
+    kind: "underwater robot",
+    line: "An underwater robot whose control programs and boards are shared.",
+  };
+
+  it("passes the summary and the answer, and accepts a supported answer", async () => {
+    const seen: string[] = [];
+    const result = await checkSearchMeta(
+      judge({ supported: true, unsupported: "" }, seen),
+      underwater,
+      answer,
+    );
+    expect(result.problem).toBeNull();
+    expect(result.usage.inputTokens).toBe(200);
+    expect(seen[0]).toContain(underwater.summary);
+    expect(seen[0]).toContain(`line: ${answer.line}`);
+  });
+
+  it("refuses with the words that add a claim (the sample's 'shared')", async () => {
+    expect(
+      (
+        await checkSearchMeta(
+          judge({ supported: false, unsupported: "shared" }),
+          underwater,
+          answer,
+        )
+      ).problem,
+    ).toBe("a claim the summary does not make (shared)");
+    expect(
+      (await checkSearchMeta(judge({ supported: "yes" }), underwater, answer))
+        .problem,
+    ).toBe("a claim the summary does not make (unclear)");
   });
 });

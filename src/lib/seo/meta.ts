@@ -267,26 +267,18 @@ export function robotMeta(r: RobotMetaInput): PageMeta {
   return { title, description: fitDescription(first, main) };
 }
 
-// Until a page's own words are written (src/lib/seo/line.ts): its type.
-const CATEGORY_WORDS: Record<string, string> = {
-  MIDDLEWARE: "robot middleware",
-  NAVIGATION_MAPPING: "navigation and mapping",
-  PERCEPTION: "robot perception",
-  SIMULATORS: "robot simulation",
-  CARS: "self-driving",
-  ARMS_INDUSTRY: "robot arm and machine",
-  HUMANOIDS_LEARNING: "robot learning",
-  DRONES_BOATS: "drone and boat",
-  MICROCONTROLLERS: "microcontroller",
-};
+// Until a page's own words are written (src/lib/seo/line.ts): its type,
+// in words that are true of every entry of that type. A category's name
+// was not precise enough for a title ("navigation" for OpenVINS, a
+// localization library: the owner, 2026-10-22).
 const TYPE_WORDS: Record<string, string> = {
-  FRAMEWORK: "framework",
-  LIBRARY: "library",
-  FIRMWARE: "firmware",
-  SIMULATOR: "simulator",
-  DRIVER_SDK: "driver",
-  AI_MODEL: "AI model",
-  TOOL: "tool",
+  FRAMEWORK: "robotics framework",
+  LIBRARY: "robotics library",
+  FIRMWARE: "robotics firmware",
+  SIMULATOR: "robot simulator",
+  DRIVER_SDK: "robot driver",
+  AI_MODEL: "robotics AI model",
+  TOOL: "robotics tool",
 };
 const ROBOT_WORDS: Record<string, string> = {
   arm: "robot arm",
@@ -299,11 +291,8 @@ const ROBOT_WORDS: Record<string, string> = {
   other: "robot",
 };
 
-export function softwareFallbackKind(category: string, type: string): string {
-  if (type === "SIMULATOR") return "robot simulator";
-  if (category === "SIMULATORS")
-    return `robot simulation ${TYPE_WORDS[type] ?? "software"}`;
-  return `${CATEGORY_WORDS[category] ?? "robotics"} ${TYPE_WORDS[type] ?? "software"}`;
+export function softwareFallbackKind(type: string): string {
+  return TYPE_WORDS[type] ?? "robotics software";
 }
 
 export function robotFallbackKind(category: string): string {

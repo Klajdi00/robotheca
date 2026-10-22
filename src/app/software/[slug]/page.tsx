@@ -70,7 +70,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     kind: entry.kind,
     summary: entry.summary?.trim() || describe(entry),
     search: readSearchMeta(entry.searchMeta, entry.summary),
-    fallbackKind: softwareFallbackKind(entry.category, entry.type),
+    fallbackKind: softwareFallbackKind(entry.type),
     codeLicense: entry.codeLicense,
     weightsLicense: entry.weightsLicense,
     licenseChecked:
