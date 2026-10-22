@@ -18917,24 +18917,22 @@
     "slug": "kuka-drivers",
     "name": "KUKA ROS 2 drivers (kuka_drivers)",
     "kind": "SOFTWARE",
-    "sourceUrl": "https://github.com/kroshu/kuka_drivers",
+    "sourceUrl": "https://github.com/kuka-ros/kuka_drivers",
     "platform": "GITHUB",
     "category": "ARMS_INDUSTRY",
     "type": "DRIVER_SDK",
     "difficulty": "ADVANCED",
-    "organisation": "kroshu",
+    "organisation": "KUKA",
     "aliases": [
-      "kuka_rsi_driver",
-      "kuka_sunrise_fri_driver",
-      "kuka_iiqka_eac_driver"
+      "kuka_rsi_driver"
     ],
     "survey": {
-      "license": "Apache-2.0 (LICENSE)",
+      "license": "Apache-2.0 (LICENSE; 'Copyright 2025 KUKA Hungaria Kft.')",
       "licenseFrom": "read 2026-10-22 at the default branch",
-      "status": "active: last commit 2026-10-06 on master; release 2.0.0 (2026-08-07)",
+      "status": "active: repository created 2026-09-09; last commit 2026-10-06 on master ('Migrate from kroshu')",
       "statusFrom": "GitHub API, 2026-10-22"
     },
-    "note": "Combines community drivers for older KUKA systems with the official kuka-ros/kuka_drivers packages, included as a submodule."
+    "note": "KUKA's official repository of the ROS 2 drivers (RSI, for KSS and iiQKA.OS2). The community kroshu/kuka_drivers includes it as a submodule and adds drivers for older KUKA systems (the owner's rule, 2026-10-22: list the maintained home only)."
   },
   {
     "slug": "rosbot-ros",
