@@ -1,0 +1,12 @@
+{
+  "decided": "2026-10-22",
+  "rule": "The batch file's type wins over the AI's (the /import-batch skill). After batch 7 was published, ProtoBot alone was stored as \"other\" although its batch file entry, its candidate and its import all say \"rover\" (the type the owner saw before saying go); the cause is not found yet (docs/OPEN_QUESTIONS.md).",
+  "changes": [
+    {
+      "slug": "protobot",
+      "from": "other",
+      "to": "rover",
+      "why": "\"Palm-sized educational wheeled robot\" (the batch file); docs/batches/batch-07.json gives \"rover\""
+    }
+  ]
+}

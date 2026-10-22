@@ -177,6 +177,11 @@ corrects something.
   told so, but FORRC was in two other rows: check a claim about one part
   of a page inside that part (its row or section), never the whole page.
 
+- 2026-10-22: batch 7 published ProtoBot as "other" although the batch
+  file, its candidate and its card said "rover" (cause not found yet,
+  docs/OPEN_QUESTIONS.md): after each batch, compare every published
+  robot's type with the batch file before reporting.
+
 ## Working with the owner
 - The software catalogue was once only offered as a plan and never built:
   when the owner asks for something, build it, or say plainly that it is

@@ -2,6 +2,15 @@
 
 Add questions here instead of guessing. Remove them once answered.
 
+- [ ] Batch 7 (2026-10-22): ProtoBot was published as "other" although its
+      batch file entry, its candidate and its import's card all said
+      "rover"; the nine other robots kept the batch file's type (Autonomous
+      Self-Balancing Vehicle too, whose AI card also said "other"). Fixed by
+      docs/names/type-fix-2026-10-22-batch-07.json. Why: not found yet
+      (src/lib/import/batch.ts withBatchCard, the worker's import.publish).
+      Until then, compare published types with the batch file after each
+      batch.
+
 - [x] robot.yaml, two additions proposed on 2026-10-10, approved by the
       owner the same day and built (spec, schema, database, robot page):
       - `license.documentation` (SPDX expression) next to hardware and
