@@ -184,8 +184,9 @@ corrects something.
 
 - 2026-10-22: a one-line command removed a throwaway script the lead had
   just put in the server's /tmp (`rm -f /tmp/known-out.sh`), without the
-  owner's go: never delete, even a file of one's own; leave it for the
-  next listed clean-up.
+  owner's go. The owner then allowed it: the lead's own throwaway files in
+  /tmp, created in the same session, may be deleted; anything else waits
+  for a listed clean-up the owner approves (CLAUDE.md).
 
 ## Working with the owner
 - The software catalogue was once only offered as a plan and never built:

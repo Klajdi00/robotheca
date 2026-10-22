@@ -56,7 +56,9 @@ this file). Procedures are skills: `/import-batch`, `/check-licenses`,
 - publishing anything public (the robotheca-site repository, the server,
   emails or posts to other people);
 - deleting data or files (database rows outside test databases, files, Docker
-  volumes or images). Helpers never delete: only the lead, after asking;
+  volumes or images). Helpers never delete: only the lead, after asking.
+  One exception: the lead may delete its own throwaway files in /tmp
+  created in the same session (the owner, 2026-10-22);
 - changing robot.yaml (`spec/`).
 
 Everything else is routine: do it without waiting for approval, then report
