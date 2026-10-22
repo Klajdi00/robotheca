@@ -18769,5 +18769,3476 @@
       "statusFrom": "Hugging Face API / GitHub API, 2026-10-16"
     },
     "note": "An aerial vision-language model that picks landing spots and points of interest in drone images. No code repository: it runs with the standard Transformers library."
+  },
+  {
+    "slug": "webots-ros2",
+    "name": "webots_ros2",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/cyberbotics/webots_ros2",
+    "platform": "GITHUB",
+    "category": "SIMULATORS",
+    "type": "LIBRARY",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "Cyberbotics Ltd.",
+    "aliases": [
+      "webots_ros2_driver",
+      "webots_ros2_control"
+    ],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-12 on master; release 2025.0.0 (2025-02-18)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    },
+    "note": "ROS 2 interface for the Webots simulator, which is already in the catalogue."
+  },
+  {
+    "slug": "plansys2",
+    "name": "ROS 2 Planning System (PlanSys2)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/PlanSys2/ros2_planning_system",
+    "platform": "GITHUB",
+    "category": "MIDDLEWARE",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "organisation": "PlanSys2",
+    "aliases": [
+      "plansys2",
+      "plansys2_executor",
+      "plansys2_bt_actions"
+    ],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-22 on rolling; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "franka-ros2",
+    "name": "franka_ros2",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/frankarobotics/franka_ros2",
+    "platform": "GITHUB",
+    "category": "ARMS_INDUSTRY",
+    "type": "DRIVER_SDK",
+    "difficulty": "ADVANCED",
+    "organisation": "FRANKA ROBOTICS",
+    "aliases": [
+      "franka_bringup",
+      "franka_example_controllers"
+    ],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-06 on jazzy; release v3.6.0 (2026-10-06)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "fusioncore",
+    "name": "FusionCore",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/manankharwar/fusioncore",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "LIBRARY",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [
+      "fusioncore_ros",
+      "fusioncore_core"
+    ],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-22 on main; release v0.4.0 (2026-09-15)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "lidar-situational-graphs",
+    "name": "LiDAR Situational Graphs (S-Graphs)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/snt-arg/lidar_situational_graphs",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "organisation": "Automation and Robotics Research Group (ARG)",
+    "aliases": [
+      "S-Graphs"
+    ],
+    "survey": {
+      "license": "GPL-3.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-07-06 on feature/multi_floor (the default branch); no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "autoware-core",
+    "name": "Autoware Core",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/autowarefoundation/autoware_core",
+    "platform": "GITHUB",
+    "category": "CARS",
+    "type": "FRAMEWORK",
+    "difficulty": "REFERENCE_STACK",
+    "organisation": "The Autoware Foundation",
+    "aliases": [
+      "autoware_core"
+    ],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-22 on main; release 1.10.0 (2026-10-13)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "mp2p-icp",
+    "name": "mp2p_icp",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/MOLAorg/mp2p_icp",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "organisation": "The MOLA SLAM framework",
+    "aliases": [],
+    "survey": {
+      "license": "BSD-3-Clause (COPYING)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-19 on develop; release 3.0.2 (2026-10-06)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "kuka-drivers",
+    "name": "KUKA ROS 2 drivers (kuka_drivers)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/kroshu/kuka_drivers",
+    "platform": "GITHUB",
+    "category": "ARMS_INDUSTRY",
+    "type": "DRIVER_SDK",
+    "difficulty": "ADVANCED",
+    "organisation": "kroshu",
+    "aliases": [
+      "kuka_rsi_driver",
+      "kuka_sunrise_fri_driver",
+      "kuka_iiqka_eac_driver"
+    ],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-06 on master; release 2.0.0 (2026-08-07)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    },
+    "note": "Combines community drivers for older KUKA systems with the official kuka-ros/kuka_drivers packages, included as a submodule."
+  },
+  {
+    "slug": "rosbot-ros",
+    "name": "rosbot_ros",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/husarion/rosbot_ros",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "DRIVER_SDK",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "Husarion",
+    "aliases": [
+      "rosbot_bringup",
+      "rosbot_hardware_interfaces"
+    ],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-09-29 on jazzy; last release 0.12.0 (2024-01-02)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "grid-map-geo",
+    "name": "grid_map_geo",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/ethz-asl/grid_map_geo",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "organisation": "ETHZ ASL",
+    "aliases": [],
+    "survey": {
+      "license": "BSD-3-Clause (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-01-13 on ros2; release v1.0 (2026-02-19)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "rvizsplat",
+    "name": "RVizSplat",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/splat-ros/RVizSplat",
+    "platform": "GITHUB",
+    "category": "PERCEPTION",
+    "type": "TOOL",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "splat-ros",
+    "aliases": [
+      "rviz_splat"
+    ],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-08-17 on main; release 1.0.0 (2026-04-26)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "so-100-arm-ros2",
+    "name": "SO-100 Arm ROS 2 package",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/brukg/SO-100-arm",
+    "platform": "GITHUB",
+    "category": "ARMS_INDUSTRY",
+    "type": "DRIVER_SDK",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [
+      "so_arm_100"
+    ],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-08-05 on main; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    },
+    "note": "Description, Gazebo and MoveIt 2 packages; the servo hardware interface is the separate so_arm_100_hardware repository already in the catalogue."
+  },
+  {
+    "slug": "rtest",
+    "name": "rtest",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/Beam-and-Spyrosoft/rtest",
+    "platform": "GITHUB",
+    "category": "MIDDLEWARE",
+    "type": "TOOL",
+    "difficulty": "ADVANCED",
+    "organisation": "Beam and Spyrosoft",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-19 on main; release 0.2.5 (2026-10-08)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "rosx-introspection",
+    "name": "rosx_introspection",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/facontidavide/rosx_introspection",
+    "platform": "GITHUB",
+    "category": "MIDDLEWARE",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "aliases": [],
+    "survey": {
+      "license": "MPL-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-09-12 on master; release 3.1.2 (2026-09-12)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "motion-capture-tracking",
+    "name": "motion_capture_tracking",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/IMRCLab/motion_capture_tracking",
+    "platform": "GITHUB",
+    "category": "PERCEPTION",
+    "type": "DRIVER_SDK",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "Intelligent Multi-Robot Coordination Lab @ TU Berlin",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-07-21 on ros2; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "off-highway-sensor-drivers",
+    "name": "off_highway_sensor_drivers",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/bosch-engineering/off_highway_sensor_drivers",
+    "platform": "GITHUB",
+    "category": "PERCEPTION",
+    "type": "DRIVER_SDK",
+    "difficulty": "ADVANCED",
+    "organisation": "Bosch Engineering GmbH",
+    "aliases": [
+      "off_highway_premium_radar",
+      "off_highway_general_purpose_radar",
+      "off_highway_mm7p10"
+    ],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE; the file says some packages are MIT, as stated in each package.xml)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-04-29 on rolling-devel; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "automatika-embodied-agents",
+    "name": "EmbodiedAgents (Automatika Robotics)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/automatika-robotics/embodied-agents",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "FRAMEWORK",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "Automatika Robotics",
+    "aliases": [
+      "automatika_embodied_agents",
+      "ros-agents"
+    ],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-21 on main; release 0.5.1 (2026-02-16)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    },
+    "note": "Not the same project as the existing embodied-agents entry (mbodiai)."
+  },
+  {
+    "slug": "rqt-frame-editor-plugin",
+    "name": "rqt frame editor plugin",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/ipa320/rqt_frame_editor_plugin",
+    "platform": "GITHUB",
+    "category": "MIDDLEWARE",
+    "type": "TOOL",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "Fraunhofer IPA",
+    "aliases": [
+      "frame_editor"
+    ],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-02-17 on noetic-devel (default); ROS 2 branch jazzy-devel last 2025-09-29",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "clearpath-common",
+    "name": "clearpath_common",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/clearpathrobotics/clearpath_common",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "DRIVER_SDK",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "Clearpath Robotics",
+    "aliases": [
+      "clearpath_control",
+      "clearpath_description"
+    ],
+    "survey": {
+      "license": "BSD-3-Clause (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-19 on jazzy; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "snt-unitree-ros",
+    "name": "unitree_ros (Unitree Go1 ROS 2 driver)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/snt-arg/unitree_ros",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "DRIVER_SDK",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "Automation and Robotics Research Group (ARG)",
+    "aliases": [],
+    "survey": {
+      "license": "GPL-3.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-05 on main; release 1.2.0 (2024-07-23)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    },
+    "note": "Community driver for the Unitree Go1 Edu built on unitree_legged_sdk; not made by Unitree."
+  },
+  {
+    "slug": "clearpath-simulator",
+    "name": "clearpath_simulator",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/clearpathrobotics/clearpath_simulator",
+    "platform": "GITHUB",
+    "category": "SIMULATORS",
+    "type": "TOOL",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "Clearpath Robotics",
+    "aliases": [
+      "clearpath_gz",
+      "clearpath_generator_gz"
+    ],
+    "survey": {
+      "license": "BSD-3-Clause (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-09 on jazzy; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "nonpersistent-voxel-layer",
+    "name": "nonpersistent_voxel_layer",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/SteveMacenski/nonpersistent_voxel_layer",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "LIBRARY",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [],
+    "survey": {
+      "license": "BSD-3-Clause (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-08-05 on ros2; release 2.7.0 (2026-08-05)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "fastswarmsim",
+    "name": "FastSwarmSim",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/shupx/FastSwarmSim",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "SIMULATOR",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [
+      "fss_bringup",
+      "fss_px4_sim"
+    ],
+    "survey": {
+      "license": "BSD-3-Clause (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-10 on main; release 0.1.4 (2026-09-30)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "kompass",
+    "name": "Kompass",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/automatika-robotics/kompass",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "FRAMEWORK",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "Automatika Robotics",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-22 on main; release 0.4.1 (2026-01-07)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "replay-testing",
+    "name": "replay_testing",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/polymathrobotics/replay_testing",
+    "platform": "GITHUB",
+    "category": "MIDDLEWARE",
+    "type": "TOOL",
+    "difficulty": "ADVANCED",
+    "organisation": "Polymath Robotics",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-04-28 on main; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "robotmem",
+    "name": "robotmem",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/robotmem/robotmem",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "LIBRARY",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-03-24 on main; release 0.1.1 (2026-03-12)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "schunk-svh-ros-driver",
+    "name": "Schunk SVH ROS 2 driver",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/SCHUNK-SE-Co-KG/schunk_svh_ros_driver",
+    "platform": "GITHUB",
+    "category": "ARMS_INDUSTRY",
+    "type": "DRIVER_SDK",
+    "difficulty": "ADVANCED",
+    "organisation": "SCHUNK SE & Co. KG.",
+    "aliases": [
+      "schunk_svh_driver"
+    ],
+    "survey": {
+      "license": "GPL-3.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-22 on ros2; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "naoqi-driver2",
+    "name": "naoqi_driver2",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/ros-naoqi/naoqi_driver2",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "DRIVER_SDK",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "ros-naoqi",
+    "aliases": [
+      "naoqi_driver"
+    ],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-06-22 on main; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    },
+    "note": "The optional NAO/Pepper meshes mentioned in the README are separate and under CC BY-NC-ND 4.0; the driver itself is Apache-2.0."
+  },
+  {
+    "slug": "soar-ros",
+    "name": "soar_ros",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/THA-Embedded-Systems-Lab/soar_ros",
+    "platform": "GITHUB",
+    "category": "MIDDLEWARE",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "organisation": "THA - Embedded Systems Lab",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-09-17 on main; release 0.2.0 (2026-06-26)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "adi-tmcl",
+    "name": "ADI Trinamic motor controller driver (adi_tmcl)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/analogdevicesinc/tmcl_ros2",
+    "platform": "GITHUB",
+    "category": "ARMS_INDUSTRY",
+    "type": "DRIVER_SDK",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "Analog Devices, Inc.",
+    "aliases": [
+      "adi_tmcl",
+      "tmcl_ros2"
+    ],
+    "survey": {
+      "license": "BSD-3-Clause (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2025-12-17 on humble; release 2.1.0 (2025-07-31)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "bno08x-ros2-driver",
+    "name": "BNO08x ROS 2 driver",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/bnbhat/bno08x_ros2_driver",
+    "platform": "GITHUB",
+    "category": "PERCEPTION",
+    "type": "DRIVER_SDK",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [
+      "bno08x_driver"
+    ],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-05-30 on master; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "kairos-pddl-planner",
+    "name": "Kairos",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/PlanSys2/kairos",
+    "platform": "GITHUB",
+    "category": "MIDDLEWARE",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "organisation": "PlanSys2",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-21 on main; release 1.0.6 (2026-10-21)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "epson-ess-imu-driver2",
+    "name": "Epson IMU ROS 2 driver (ess_imu_driver2)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/cubicleguy/ess_imu_driver2",
+    "platform": "GITHUB",
+    "category": "PERCEPTION",
+    "type": "DRIVER_SDK",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [],
+    "survey": {
+      "license": "BSD-3-Clause (LICENSE.txt; the file says the Epson C driver files in src/ are public domain)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-07-20 on jazzy; release 2.0.4 (2026-07-20)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "ros2-gst-video-bridge",
+    "name": "ros2_gst_video_bridge",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/mkassimi98/ros2_gst_video_bridge",
+    "platform": "GITHUB",
+    "category": "PERCEPTION",
+    "type": "TOOL",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [],
+    "survey": {
+      "license": "AGPL-3.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-06-08 on main; release v1.0.0 (2026-04-28)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "mola-mapper-2d",
+    "name": "mola_mapper_2d",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/MOLAorg/mola_mapper_2d",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "organisation": "The MOLA SLAM framework",
+    "aliases": [],
+    "survey": {
+      "license": "GPL-3.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-06-11 on develop; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    },
+    "note": "The README also offers a commercial licence on request."
+  },
+  {
+    "slug": "sick-safevisionary-base",
+    "name": "sick_safevisionary_base",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/SICKAG/sick_safevisionary_base",
+    "platform": "GITHUB",
+    "category": "PERCEPTION",
+    "type": "DRIVER_SDK",
+    "difficulty": "ADVANCED",
+    "organisation": "SICK AG",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-08-25 on main; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    },
+    "note": "Core C++ library used by the sick_safevisionary_ros2 driver already in the catalogue."
+  },
+  {
+    "slug": "tobas",
+    "name": "Tobas",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/TobasFlightControl/tobas",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "organisation": "Tobas",
+    "aliases": [],
+    "survey": {
+      "license": "GPL-3.0-or-later (LICENSE; README: *_msgs packages Apache-2.0)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-22 on rolling; release 2.15.1 (2026-07-30)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    },
+    "note": "A commercial licence is also offered (COMMERCIAL-LICENSE.md)."
+  },
+  {
+    "slug": "adi-3dtof-adtf31xx",
+    "name": "ADI 3DToF ADTF31xx ROS driver",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/analogdevicesinc/adi_3dtof_adtf31xx",
+    "platform": "GITHUB",
+    "category": "PERCEPTION",
+    "type": "DRIVER_SDK",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "Analog Devices, Inc.",
+    "aliases": [],
+    "survey": {
+      "license": "BSD-3-Clause (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-06-03 on humble-devel; release v2.1.0 (2025-06-23)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "oscp-ros2-driver",
+    "name": "OSCP IMU ROS 2 driver",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/OSCPS/oscp_ros2_driver",
+    "platform": "GITHUB",
+    "category": "PERCEPTION",
+    "type": "DRIVER_SDK",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "OSCP",
+    "aliases": [
+      "oscp_imu_driver"
+    ],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-19 on main; release 1.0.1 (2026-10-16)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "gazebo-model-attachment-plugin",
+    "name": "gazebo_model_attachment_plugin",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/Boeing/gazebo_model_attachment_plugin",
+    "platform": "GITHUB",
+    "category": "SIMULATORS",
+    "type": "LIBRARY",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "Boeing",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-09-30 on humble; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    },
+    "note": "Plugin for Gazebo Classic 11."
+  },
+  {
+    "slug": "robotont-driver",
+    "name": "robotont_driver",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/robotont/robotont_driver",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "DRIVER_SDK",
+    "difficulty": "BEGINNER",
+    "organisation": "robotont",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-03-05 on jazzy; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "ros2-shadow",
+    "name": "ros2_shadow",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/catplotlib/ros2_shadow",
+    "platform": "GITHUB",
+    "category": "MIDDLEWARE",
+    "type": "TOOL",
+    "difficulty": "ADVANCED",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-09-16 on main; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "pybulletfleet",
+    "name": "PyBulletFleet",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/yuokamoto/PyBulletFleet",
+    "platform": "GITHUB",
+    "category": "SIMULATORS",
+    "type": "SIMULATOR",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-21 on main; release v0.8.0 (2026-09-01)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "web-tf-editor",
+    "name": "web_tf_editor",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/farshad-heravi/web_tf_editor",
+    "platform": "GITHUB",
+    "category": "MIDDLEWARE",
+    "type": "TOOL",
+    "difficulty": "BEGINNER",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-09-27 on jazzy; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "ros2-helper",
+    "name": "ros2-helper",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/codevilot/ros2-helper",
+    "platform": "GITHUB",
+    "category": "MIDDLEWARE",
+    "type": "TOOL",
+    "difficulty": "BEGINNER",
+    "aliases": [
+      "ros2_helper"
+    ],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-07-16 on main; release v0.1.3 (2026-07-16)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "ih2-azzurra-hand-driver",
+    "name": "IH2 Azzurra hand driver",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/af-a/ih2_azzurra_hand_driver",
+    "platform": "GITHUB",
+    "category": "ARMS_INDUSTRY",
+    "type": "DRIVER_SDK",
+    "difficulty": "ADVANCED",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-05-04 on main; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    },
+    "note": "The README says the package is in an early, unstable development phase."
+  },
+  {
+    "slug": "maps-of-dynamics-mod",
+    "name": "mod (Maps of Dynamics)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/OrebroUniversity/mod",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "organisation": "OrebroUniversity",
+    "aliases": [
+      "Maps of Dynamics"
+    ],
+    "survey": {
+      "license": "LGPL-3.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-09-19 on dev; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "metriplane",
+    "name": "Metriplane",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/Miko997/metriplane",
+    "platform": "GITHUB",
+    "category": "ARMS_INDUSTRY",
+    "type": "TOOL",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE; same text in LICENCE.txt; LICENSES/ holds REUSE texts)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-09-30 on main; release v0.4.1 (2026-09-12)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "insight-gui",
+    "name": "Insight (insight_gui)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/julianmueller/insight_gui",
+    "platform": "GITHUB",
+    "category": "MIDDLEWARE",
+    "type": "TOOL",
+    "difficulty": "BEGINNER",
+    "aliases": [],
+    "survey": {
+      "license": "GPL-3.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active on a side branch: last commit 2026-04-17 on jazzy-dev-refactor; default branch jazzy last 2025-10-06",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "ros2-whill",
+    "name": "ros2_whill",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/whill-labs/ros2_whill",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "DRIVER_SDK",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "WHILL Labs",
+    "aliases": [
+      "whill"
+    ],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active on a side branch: last commit 2026-07-03 on feature/joystick-input-during-control; default branch humble last 2024-12-16",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "ntrip-client",
+    "name": "ntrip_client",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/LORD-MicroStrain/ntrip_client",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "DRIVER_SDK",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "MicroStrain by HBK",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active on a side branch: last commit 2026-04-21 on feature/SerialGNSSDevice; default branch ros last 2025-04-15",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "ffmpeg-image-transport-tools",
+    "name": "ffmpeg_image_transport_tools",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/ros-misc-utilities/ffmpeg_image_transport_tools",
+    "platform": "GITHUB",
+    "category": "PERCEPTION",
+    "type": "TOOL",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "ros-misc-utilities",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active on a side branch: last commit 2026-07-28 on timestamps; default branch master last 2025-08-20",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "hri-face-detect",
+    "name": "hri_face_detect",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/ros4hri/hri_face_detect",
+    "platform": "GITHUB",
+    "category": "PERCEPTION",
+    "type": "LIBRARY",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "ROS4HRI",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active on a side branch: last commit 2025-11-13 on use-depth; default branch humble-devel last 2025-09-12",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "situational-graphs-reasoning",
+    "name": "Situational Graphs Reasoning",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/snt-arg/situational_graphs_reasoning",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "organisation": "Automation and Robotics Research Group (ARG)",
+    "aliases": [],
+    "survey": {
+      "license": "GPL-3.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-06 on develop_jazzy; default branch develop last 2024-08-05",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "yarp",
+    "name": "YARP (Yet Another Robot Platform)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/robotology/yarp",
+    "platform": "GITHUB",
+    "category": "MIDDLEWARE",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "organisation": "robotology",
+    "aliases": [
+      "YARP"
+    ],
+    "survey": {
+      "license": "BSD-3-Clause (COPYING)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-20 on master; release v4.0.1 (2026-09-07)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    },
+    "note": "COPYING says most of YARP is BSD-3-Clause and lists some optional devices under LGPL-2.1+, GPL-2.0+/GPL-3.0+ or Apache-2.0."
+  },
+  {
+    "slug": "luos-engine",
+    "name": "Luos engine",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/Luos-io/luos_engine",
+    "platform": "GITHUB",
+    "category": "MIDDLEWARE",
+    "type": "FRAMEWORK",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "Luos-io",
+    "aliases": [
+      "Luos"
+    ],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-02-18 on main; release 3.1.0 (2026-02-19)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "libcyphal",
+    "name": "libcyphal",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/OpenCyphal-Garage/libcyphal",
+    "platform": "GITHUB",
+    "category": "MIDDLEWARE",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "organisation": "OpenCyphal-Garage",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2025-12-17 on main; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "dalaran",
+    "name": "Dalaran",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/Flaminis/Dalaran",
+    "platform": "GITHUB",
+    "category": "MIDDLEWARE",
+    "type": "TOOL",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [
+      "dalaran-sdk"
+    ],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-08-07 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "horus-runtime",
+    "name": "HORUS",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/softmata/horus",
+    "platform": "GITHUB",
+    "category": "MIDDLEWARE",
+    "type": "FRAMEWORK",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "softmata",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-09-28 on the default branch; release v0.4.1 (2026-09-04)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "emos",
+    "name": "EMOS (The Embodied OS)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/automatika-robotics/emos",
+    "platform": "GITHUB",
+    "category": "MIDDLEWARE",
+    "type": "FRAMEWORK",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "automatika-robotics",
+    "aliases": [
+      "EMOS"
+    ],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-22 on the default branch; release v0.8.0 (2026-10-22)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "astroviz",
+    "name": "AstroViz",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/CDonosoK/astroviz",
+    "platform": "GITHUB",
+    "category": "MIDDLEWARE",
+    "type": "TOOL",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-03-25 on the default branch; release v1.0.0 (2025-07-08)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "pyslam",
+    "name": "pySLAM",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/luigifreda/pyslam",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "aliases": [
+      "pyslam"
+    ],
+    "survey": {
+      "license": "GPL-3.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-03 on master; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "g2o",
+    "name": "g2o (General Graph Optimization)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/RainerKuemmerle/g2o",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "aliases": [
+      "g2o"
+    ],
+    "survey": {
+      "license": "BSD-2-Clause (doc/license-bsd.txt)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-09-26 on master; release 20241228_git (2024-12-28)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    },
+    "note": "No license file at the root; the README says the core is BSD, csparse_extension is LGPL-2.1+ and g2o_viewer, g2o_incremental and slam2d_g2o are GPL-3.0+ (texts in doc/)."
+  },
+  {
+    "slug": "direct-lidar-inertial-odometry",
+    "name": "Direct LiDAR-Inertial Odometry (DLIO)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/vectr-ucla/direct_lidar_inertial_odometry",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "organisation": "vectr-ucla",
+    "aliases": [
+      "DLIO"
+    ],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "slow: last commit on the default branch 2024-11-08, repository last pushed 2026-04-03; release v1.1.1 (2023-06-27)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "open3d-slam",
+    "name": "open3d_slam",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/leggedrobotics/open3d_slam",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "organisation": "leggedrobotics",
+    "aliases": [
+      "Open3D SLAM"
+    ],
+    "survey": {
+      "license": "BSD-3-Clause (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active on other branches: last commit on the default branch 2024-01-30, repository last pushed 2026-10-01; release jazzy-v0.2.0 (2026-03-26)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "airslam",
+    "name": "AirSLAM",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/sair-lab/AirSLAM",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "organisation": "sair-lab",
+    "aliases": [],
+    "survey": {
+      "license": "GPL-3.0 (LICENSE.md)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2025-11-19 on the default branch; release 1.0 (2024-08-05)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "lidar-slam-ros2",
+    "name": "lidarslam_ros2 (lidar_slam_ros2)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/rsasaki0109/lidar_slam_ros2",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "aliases": [
+      "lidarslam_ros2"
+    ],
+    "survey": {
+      "license": "BSD-2-Clause (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-19 on the default branch; release v0.10.0 (2026-10-13)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "lidar-localization-ros2",
+    "name": "lidar_localization_ros2",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/rsasaki0109/lidar_localization_ros2",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "aliases": [],
+    "survey": {
+      "license": "BSD-2-Clause (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-19 on the default branch; release v1.3.0 (2026-10-09)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "python-motion-planning",
+    "name": "python_motion_planning",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/ai-winter/python_motion_planning",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "LIBRARY",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [
+      "python-motion-planning"
+    ],
+    "survey": {
+      "license": "GPL-3.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-09-15 on the default branch; release v2.1 (2026-09-15)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "ros-motion-planning",
+    "name": "ros_motion_planning",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/ai-winter/ros_motion_planning",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "aliases": [],
+    "survey": {
+      "license": "GPL-3.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-03-28 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "rvo2",
+    "name": "RVO2 Library",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/snape/RVO2",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "LIBRARY",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [
+      "RVO2"
+    ],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-09-26 on the default branch; release v2.0.2 (2016-05-11)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "rrt-algorithms",
+    "name": "rrt-algorithms",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/motion-planning/rrt-algorithms",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "LIBRARY",
+    "difficulty": "BEGINNER",
+    "organisation": "motion-planning",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-09-05 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "hybrid-astar-path-planner",
+    "name": "Hybrid A* Path Planner (path_planner)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/karlkurzer/path_planner",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "aliases": [
+      "Hybrid A*"
+    ],
+    "survey": {
+      "license": "BSD-3-Clause (LICENSE.txt)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-03-29 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "teb-local-planner",
+    "name": "teb_local_planner",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/rst-tu-dortmund/teb_local_planner",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "organisation": "rst-tu-dortmund",
+    "aliases": [
+      "TEB local planner",
+      "Timed Elastic Band"
+    ],
+    "survey": {
+      "license": "BSD-3-Clause (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-09-21 on the default branch; last GitHub release 0.1.3 (2015-05-20)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "neupan",
+    "name": "NeuPAN",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/hanruihua/NeuPAN",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "aliases": [],
+    "survey": {
+      "license": "GPL-3.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-21 on the default branch; release v1.3 (2026-02-05)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "rda-planner",
+    "name": "RDA Planner",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/hanruihua/RDA-planner",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "aliases": [
+      "RDA-planner"
+    ],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-21 on the default branch; release v3.0 (2024-09-25)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "kornia-slam",
+    "name": "kornia-slam",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/kornia/kornia-slam",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "organisation": "kornia",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-17 on the default branch; release v0.1.0 (2026-09-27)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    },
+    "note": "Young project (first release September 2026)."
+  },
+  {
+    "slug": "vggt-slam",
+    "name": "VGGT-SLAM",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/MIT-SPARK/VGGT-SLAM",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "organisation": "MIT-SPARK",
+    "aliases": [],
+    "survey": {
+      "license": "BSD-2-Clause (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-06-29 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "frontier-exploration-ros2",
+    "name": "frontier_exploration_ros2",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/mertgulerx/frontier_exploration_ros2",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "LIBRARY",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-22 on the default branch; release v1.6.2 (2026-09-25)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "lacam3",
+    "name": "LaCAM3",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/Kei18/lacam3",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "aliases": [
+      "LaCAM*"
+    ],
+    "survey": {
+      "license": "MIT (LICENCE.txt)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-11 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    },
+    "note": "Multi-agent path finding for large robot fleets; the README asks commercial users to consider contacting the author but says this is not a restriction."
+  },
+  {
+    "slug": "wild-visual-navigation",
+    "name": "Wild Visual Navigation",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/leggedrobotics/wild_visual_navigation",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "organisation": "leggedrobotics",
+    "aliases": [
+      "WVN"
+    ],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-05-27 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "ultra-fusion",
+    "name": "Ultra-Fusion",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/sjtuyinjie/Ultra-Fusion",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-08-29 on the default branch; release v0.1.3 (2026-07-18)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "visual-s-graphs",
+    "name": "vS-Graphs (visual_sgraphs)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/snt-arg/visual_sgraphs",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "organisation": "snt-arg",
+    "aliases": [
+      "vS-Graphs"
+    ],
+    "survey": {
+      "license": "GPL-3.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-07-07 on the default branch; release v1.5.5 (2026-07-07)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "bicmap",
+    "name": "BICMap",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/Open-X-Humanoid/BICMap",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "LIBRARY",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "Open-X-Humanoid",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE; third-party notices in THIRD-PARTY-LICENSES.md)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-09-10 on the default branch; release v0.0.9 (2026-09-10)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "cddp-cpp",
+    "name": "CDDP (cddp-cpp)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/astomodynamics/cddp-cpp",
+    "platform": "GITHUB",
+    "category": "NAVIGATION_MAPPING",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-07-08 on the default branch; release v0.5.2 (2026-04-10)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "easy-handeye",
+    "name": "easy_handeye",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/IFL-CAMP/easy_handeye",
+    "platform": "GITHUB",
+    "category": "PERCEPTION",
+    "type": "TOOL",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "IFL-CAMP",
+    "aliases": [
+      "easy handeye"
+    ],
+    "survey": {
+      "license": "LGPL-3.0 (LICENSE.md)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2025-11-30 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "pyransac-3d",
+    "name": "pyRANSAC-3D",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/leomariga/pyRANSAC-3D",
+    "platform": "GITHUB",
+    "category": "PERCEPTION",
+    "type": "LIBRARY",
+    "difficulty": "BEGINNER",
+    "aliases": [
+      "pyransac3d"
+    ],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-08-28 on the default branch; release v0.7.0 (2026-08-18)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "urban-road-filter",
+    "name": "urban_road_filter",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/jkk-research/urban_road_filter",
+    "platform": "GITHUB",
+    "category": "PERCEPTION",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "organisation": "jkk-research",
+    "aliases": [],
+    "survey": {
+      "license": "BSD-3-Clause (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-07-06 on the default branch; release v.1.2.0 (2025-06-16)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "mc-calib",
+    "name": "MC-Calib",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/rameau-fr/MC-Calib",
+    "platform": "GITHUB",
+    "category": "PERCEPTION",
+    "type": "TOOL",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-05 on the default branch; release v1.5.0 (2026-07-27)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "tier4-calibration-tools",
+    "name": "TIER IV CalibrationTools",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/tier4/CalibrationTools",
+    "platform": "GITHUB",
+    "category": "PERCEPTION",
+    "type": "TOOL",
+    "difficulty": "ADVANCED",
+    "organisation": "tier4",
+    "aliases": [
+      "CalibrationTools"
+    ],
+    "survey": {
+      "license": "GPL-3.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-02-20 on the default branch; last GitHub release 0.1.0 (2022-08-31)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "cupoch",
+    "name": "Cupoch",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/neka-nat/cupoch",
+    "platform": "GITHUB",
+    "category": "PERCEPTION",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "aliases": [
+      "cupoch"
+    ],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-06-25 on the default branch; release v0.2.11.0 (2024-06-08)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "probreg",
+    "name": "probreg",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/neka-nat/probreg",
+    "platform": "GITHUB",
+    "category": "PERCEPTION",
+    "type": "LIBRARY",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-07-21 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "lensboy",
+    "name": "lensboy",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/Robertleoj/lensboy",
+    "platform": "GITHUB",
+    "category": "PERCEPTION",
+    "type": "LIBRARY",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-08-16 on the default branch; release v3.0.0 (2026-03-15)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "mithi-hexapod",
+    "name": "Hexapod Robot Simulator (mithi/hexapod)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/mithi/hexapod",
+    "platform": "GITHUB",
+    "category": "SIMULATORS",
+    "type": "SIMULATOR",
+    "difficulty": "BEGINNER",
+    "aliases": [
+      "hexapod"
+    ],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-01-01 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "gazebo-terrain-generator",
+    "name": "Gazebo Terrain Generator",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/saiaravind19/gazebo_terrain_generator",
+    "platform": "GITHUB",
+    "category": "SIMULATORS",
+    "type": "TOOL",
+    "difficulty": "BEGINNER",
+    "aliases": [
+      "gazebo_terrain_generator"
+    ],
+    "survey": {
+      "license": "BSD-3-Clause (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-06-15 on the default branch; release v2.0 (2026-02-12)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "mjviser",
+    "name": "mjviser",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/mujocolab/mjviser",
+    "platform": "GITHUB",
+    "category": "SIMULATORS",
+    "type": "TOOL",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "mujocolab",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-08-07 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "mjswan",
+    "name": "mjswan",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/ttktjmt/mjswan",
+    "platform": "GITHUB",
+    "category": "SIMULATORS",
+    "type": "TOOL",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-22 on the default branch; release v0.12.2 (2026-10-19)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "mjbatch",
+    "name": "mjbatch",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/kevinzakka/mjbatch",
+    "platform": "GITHUB",
+    "category": "SIMULATORS",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-22 on the default branch; release v0.1.4 (2026-10-04)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "urdf-studio",
+    "name": "URDF-Studio",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/OpenLegged/URDF-Studio",
+    "platform": "GITHUB",
+    "category": "SIMULATORS",
+    "type": "TOOL",
+    "difficulty": "BEGINNER",
+    "organisation": "OpenLegged",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-09-25 on the default branch; release v1.0.0 (2026-03-31)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "linkforge",
+    "name": "LinkForge",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/arounamounchili/linkforge",
+    "platform": "GITHUB",
+    "category": "SIMULATORS",
+    "type": "TOOL",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [],
+    "survey": {
+      "license": "GPL-3.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-02 on the default branch; release v1.5.5 (2026-10-02)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "multi-uav-simulator",
+    "name": "multi_uav_simulator",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/malintha/multi_uav_simulator",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "SIMULATOR",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [],
+    "survey": {
+      "license": "GPL-3.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-06-05 on the default branch; release v2.0 (2026-06-05)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "mbari-vehicles-sim-ros2",
+    "name": "MBARI vehicles simulation (ROS 2)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/AlePuglisi/MBARI-vehicles-sim-ros2",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "SIMULATOR",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-12 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "scikit-robot",
+    "name": "scikit-robot",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/iory/scikit-robot",
+    "platform": "GITHUB",
+    "category": "ARMS_INDUSTRY",
+    "type": "LIBRARY",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [
+      "skrobot"
+    ],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-22 on the default branch; release v0.4.3 (2026-10-22)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "kinpy",
+    "name": "kinpy",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/neka-nat/kinpy",
+    "platform": "GITHUB",
+    "category": "ARMS_INDUSTRY",
+    "type": "LIBRARY",
+    "difficulty": "BEGINNER",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-17 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "closed-chain-ik-js",
+    "name": "closed-chain-ik-js",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/gkjohnson/closed-chain-ik-js",
+    "platform": "GITHUB",
+    "category": "ARMS_INDUSTRY",
+    "type": "LIBRARY",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [
+      "closed-chain-ik"
+    ],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-22 on the default branch; release v0.0.7 (2026-09-17)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "optas",
+    "name": "OpTaS",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/cmower/optas",
+    "platform": "GITHUB",
+    "category": "ARMS_INDUSTRY",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "aliases": [
+      "optas"
+    ],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-01 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "plainmp",
+    "name": "plainmp",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/HiroIshida/plainmp",
+    "platform": "GITHUB",
+    "category": "ARMS_INDUSTRY",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "aliases": [],
+    "survey": {
+      "license": "BSD-3-Clause AND MPL-2.0 (LICENSE-BSD3)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-09-27 on the default branch; release 0.3.3 (2025-07-18)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    },
+    "note": "LICENSE-BSD3 says the project is BSD-3-Clause except the cpp directory, which is MPL-2.0."
+  },
+  {
+    "slug": "bowlerstudio",
+    "name": "BowlerStudio",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/CommonWealthRobotics/BowlerStudio",
+    "platform": "GITHUB",
+    "category": "ARMS_INDUSTRY",
+    "type": "TOOL",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "CommonWealthRobotics",
+    "aliases": [],
+    "survey": {
+      "license": "LGPL-3.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-22 on the default branch; release 5.2.6 (2026-09-24)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "cartesian-impedance-controller",
+    "name": "Cartesian Impedance Controller",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/matthias-mayr/Cartesian-Impedance-Controller",
+    "platform": "GITHUB",
+    "category": "ARMS_INDUSTRY",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "aliases": [
+      "cartesian_impedance_controller"
+    ],
+    "survey": {
+      "license": "BSD-3-Clause (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-12 on the default branch; release v1.1.1 (2024-01-15)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "xarm-ros2",
+    "name": "xarm_ros2",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/xArm-Developer/xarm_ros2",
+    "platform": "GITHUB",
+    "category": "ARMS_INDUSTRY",
+    "type": "DRIVER_SDK",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "xArm-Developer",
+    "aliases": [],
+    "survey": {
+      "license": "BSD-3-Clause (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-20 on the default branch; release v2.0.0-rolling (2024-02-23)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "arm-api2",
+    "name": "arm_api2",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/CroboticSolutions/arm_api2",
+    "platform": "GITHUB",
+    "category": "ARMS_INDUSTRY",
+    "type": "LIBRARY",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "CroboticSolutions",
+    "aliases": [],
+    "survey": {
+      "license": "BSD-3-Clause (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-19 on the default branch; release v.0.1.0 (2025-11-16)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "franka-control-python",
+    "name": "franka-control",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/ArrebolBlack/franka-control",
+    "platform": "GITHUB",
+    "category": "ARMS_INDUSTRY",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-09-22 on the default branch; release v0.2.1 (2026-05-07)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "ethercat-driver-ros2",
+    "name": "ethercat_driver_ros2",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/ICube-Robotics/ethercat_driver_ros2",
+    "platform": "GITHUB",
+    "category": "ARMS_INDUSTRY",
+    "type": "DRIVER_SDK",
+    "difficulty": "REFERENCE_STACK",
+    "organisation": "ICube-Robotics",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-08-05 on the default branch; release v2.0.0 (2026-08-05)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "spes-teleop",
+    "name": "teleop (Spes Robotics)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/SpesRobotics/teleop",
+    "platform": "GITHUB",
+    "category": "ARMS_INDUSTRY",
+    "type": "TOOL",
+    "difficulty": "BEGINNER",
+    "organisation": "SpesRobotics",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-07-17 on the default branch; release 0.1.5 (2026-04-19)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "telegrip",
+    "name": "telegrip",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/DipFlip/telegrip",
+    "platform": "GITHUB",
+    "category": "ARMS_INDUSTRY",
+    "type": "TOOL",
+    "difficulty": "BEGINNER",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-03-23 on the default branch; release v1.0.0 (2025-06-10)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "figaroh-plus",
+    "name": "FIGAROH-PLUS",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/thanhndv212/figaroh-plus",
+    "platform": "GITHUB",
+    "category": "ARMS_INDUSTRY",
+    "type": "TOOL",
+    "difficulty": "ADVANCED",
+    "aliases": [
+      "FIGAROH"
+    ],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-13 on the default branch; release v1.0.2 (2026-10-13)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "makelangelo-software",
+    "name": "Makelangelo software",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/MarginallyClever/Makelangelo-software",
+    "platform": "GITHUB",
+    "category": "ARMS_INDUSTRY",
+    "type": "TOOL",
+    "difficulty": "BEGINNER",
+    "organisation": "MarginallyClever",
+    "aliases": [
+      "Makelangelo"
+    ],
+    "survey": {
+      "license": "GPL-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-06-09 on the default branch; release 7.78.6 (2026-05-09)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "robomanipbaselines",
+    "name": "RoboManipBaselines",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/isri-aist/RoboManipBaselines",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "organisation": "isri-aist",
+    "aliases": [],
+    "survey": {
+      "license": "BSD-2-Clause (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-06-29 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "unilab",
+    "name": "UniLab",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/Motphys/UniLab",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "organisation": "Motphys",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-22 on the default branch; release v1.5.0 (2026-10-22)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "robohive",
+    "name": "RoboHive",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/vikashplus/robohive",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "aliases": [
+      "robohive"
+    ],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "slow: last commit on the default branch 2024-03-26, repository last pushed 2026-09-22; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "learning-humanoid-walking",
+    "name": "LearningHumanoidWalking",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/rohanpsingh/LearningHumanoidWalking",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "aliases": [],
+    "survey": {
+      "license": "BSD-2-Clause (LICENSE.md)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-05-02 on the default branch; release v1.0.0 (2025-02-25)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "wb-humanoid-mpc",
+    "name": "Whole-Body Humanoid MPC (wb_humanoid_mpc)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/manumerous/wb_humanoid_mpc",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "aliases": [
+      "wb_humanoid_mpc"
+    ],
+    "survey": {
+      "license": "BSD-3-Clause (LICENCE.txt)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-18 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "quadruped-pympc",
+    "name": "Quadruped-PyMPC",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/iit-DLSLab/Quadruped-PyMPC",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "organisation": "iit-DLSLab",
+    "aliases": [],
+    "survey": {
+      "license": "BSD-3-Clause (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-15 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "quadruped-ros2-control",
+    "name": "quadruped_ros2_control",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/legubiao/quadruped_ros2_control",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "slow: last commit on the default branch 2025-06-24, repository last pushed 2026-02-22; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "botbrain",
+    "name": "BotBrain",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/botbotrobotics/BotBrain",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "FRAMEWORK",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "botbotrobotics",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-05-18 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "baseline-walking-controller",
+    "name": "BaselineWalkingController",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/isri-aist/BaselineWalkingController",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "organisation": "isri-aist",
+    "aliases": [],
+    "survey": {
+      "license": "BSD-2-Clause (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-03-25 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "teleopit",
+    "name": "Teleopit",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/BotRunner64/Teleopit",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "TOOL",
+    "difficulty": "ADVANCED",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-08-03 on the default branch; release v0.5.0 (2026-08-03)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "trackerlab",
+    "name": "TrackerLab",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/Renforce-Dynamics/trackerLab",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "organisation": "Renforce-Dynamics",
+    "aliases": [
+      "trackerLab"
+    ],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2025-12-31 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "leggedgym-ex",
+    "name": "LeggedGym-Ex",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/lupinjia/LeggedGym-Ex",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "aliases": [],
+    "survey": {
+      "license": "BSD-3-Clause (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-08-24 on the default branch; release v0.4.0 (2026-03-30)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    },
+    "note": "Trains in Genesis (open source) or in NVIDIA Isaac Gym / Isaac Sim."
+  },
+  {
+    "slug": "rl-tools",
+    "name": "RLtools",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/rl-tools/rl-tools",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "organisation": "rl-tools",
+    "aliases": [
+      "rl-tools"
+    ],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-03-23 on the default branch; release v2.2.0 (2025-10-23)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "rhoban-bam",
+    "name": "BAM (Better Actuator Models)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/Rhoban/bam",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "TOOL",
+    "difficulty": "ADVANCED",
+    "organisation": "Rhoban",
+    "aliases": [
+      "bam"
+    ],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-09-13 on the default branch; release v1.0.2 (2026-07-16)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "prometheus-amov",
+    "name": "Prometheus (AMOV Lab)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/amov-lab/Prometheus",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "organisation": "amov-lab",
+    "aliases": [
+      "Prometheus"
+    ],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2025-11-21 on the default branch; release v1.0 (2021-02-01)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "dronebridge-esp32",
+    "name": "DroneBridge for ESP32",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/DroneBridge/ESP32",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "FIRMWARE",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "DroneBridge",
+    "aliases": [
+      "DroneBridge"
+    ],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-09-12 on the default branch; release v2.4.1 (2026-09-12)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "fmt-firmware",
+    "name": "Firmament Autopilot (FMT-Firmware)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/Firmament-Autopilot/FMT-Firmware",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "FIRMWARE",
+    "difficulty": "ADVANCED",
+    "organisation": "Firmament-Autopilot",
+    "aliases": [
+      "FMT",
+      "Firmament"
+    ],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-21 on the default branch; release v1.2.0 (2026-10-20)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "peng-quadrotor",
+    "name": "Peng",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/makeecat/Peng",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "FRAMEWORK",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [],
+    "survey": {
+      "license": "MIT OR Apache-2.0 (LICENSE-MIT, LICENSE-APACHE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-06-22 on the default branch; release v0.5.6 (2026-02-11)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "aerial-autonomy-stack",
+    "name": "Aerial Autonomy Stack",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/JacopoPan/aerial-autonomy-stack",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "aliases": [
+      "aerial-autonomy-stack"
+    ],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-22 on the default branch; release v3.0.0 (2026-10-18)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "quicksilver",
+    "name": "QUICKSILVER",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/BossHobby/QUICKSILVER",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "FIRMWARE",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "BossHobby",
+    "aliases": [
+      "Quicksilver"
+    ],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-21 on the default branch; release v0.11.3 (2026-09-11)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "emuflight",
+    "name": "EmuFlight",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/emuflight/EmuFlight",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "FIRMWARE",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "emuflight",
+    "aliases": [],
+    "survey": {
+      "license": "GPL-3.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-22 on the default branch; release 0.4.3 (2024-07-12)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "rpanion-server",
+    "name": "Rpanion-server",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/stephendade/Rpanion-server",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "TOOL",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [],
+    "survey": {
+      "license": "GPL-3.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-22 on the default branch; release v1.0.0 (2026-08-24)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "mavlink-camera-manager",
+    "name": "MAVLink Camera Manager",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/mavlink/mavlink-camera-manager",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "TOOL",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "mavlink",
+    "aliases": [
+      "mavlink-camera-manager"
+    ],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-09-08 on the default branch; latest GitHub release 0.2.4 (2020-05-21)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "mavlink2rest",
+    "name": "mavlink2rest",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/mavlink/mavlink2rest",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "TOOL",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "mavlink",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (license)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-15 on the default branch; release 1.0.3 (2026-10-15)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    },
+    "note": "The MIT text in the license file carries the copyright line \"Scott Chacon and others\", apparently copied from another project."
+  },
+  {
+    "slug": "bluerobotics-mavlink-server",
+    "name": "mavlink-server (Blue Robotics)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/bluerobotics/mavlink-server",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "TOOL",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "bluerobotics",
+    "aliases": [
+      "mavlink-server"
+    ],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-14 on the default branch; release 0.11.1 (2026-10-14)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "tiplot",
+    "name": "TiPlot",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/tilak-io/tiplot",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "TOOL",
+    "difficulty": "BEGINNER",
+    "organisation": "tilak-io",
+    "aliases": [
+      "tiplot"
+    ],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE.md)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2025-10-29 on the default branch; release v1.2.5 (2024-03-18)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "kite-gc",
+    "name": "Kite Ground Control (Kite GC)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/b14ckyy/Kite-GC",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "TOOL",
+    "difficulty": "BEGINNER",
+    "aliases": [
+      "Kite GC"
+    ],
+    "survey": {
+      "license": "GPL-3.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-17 on the default branch; release v1.0.1 (2026-09-13)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "ardudeck",
+    "name": "ArduDeck",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/rubenCodeforges/ardudeck",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "TOOL",
+    "difficulty": "BEGINNER",
+    "aliases": [
+      "ardudeck"
+    ],
+    "survey": {
+      "license": "GPL-3.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-22 on the default branch; release v0.1.1 (2026-09-07)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    },
+    "note": "Young project (v0.1 in September 2026)."
+  },
+  {
+    "slug": "asv-drones",
+    "name": "Asv.Drones",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/asv-soft/asv-drones",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "TOOL",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "asv-soft",
+    "aliases": [
+      "asv-drones"
+    ],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-08-27 on the default branch; release v3.0.0 (2026-07-31)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "ados-mission-control",
+    "name": "ADOS Mission Control",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/altnautica/ADOSMissionControl",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "TOOL",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "altnautica",
+    "aliases": [
+      "ADOSMissionControl"
+    ],
+    "survey": {
+      "license": "GPL-3.0-only (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-22 on the default branch; release v0.61.0 (2026-10-22)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    },
+    "note": "LICENSE is a short GPL-3.0-only notice that links to the full GPL text."
+  },
+  {
+    "slug": "px4-mpc",
+    "name": "px4-mpc",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/DISCOWER/px4-mpc",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "organisation": "DISCOWER",
+    "aliases": [],
+    "survey": {
+      "license": "BSD-3-Clause (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-09-27 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "pixeagle",
+    "name": "PixEagle",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/alireza787b/PixEagle",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "FRAMEWORK",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-09 on the default branch; release v7.4.1 (2026-10-09)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "openkai",
+    "name": "OpenKAI",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/yankailab/OpenKAI",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "aliases": [],
+    "survey": {
+      "license": "AGPL-3.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-22 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "lobodol-drone-flight-controller",
+    "name": "drone-flight-controller (Arduino Uno)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/lobodol/drone-flight-controller",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "FIRMWARE",
+    "difficulty": "BEGINNER",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-03-01 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "bcflight",
+    "name": "BCFlight",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/dridri/bcflight",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "FIRMWARE",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [
+      "bcflight"
+    ],
+    "survey": {
+      "license": "GPL-3.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-03-14 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "holsatus-flight",
+    "name": "Holsatus Flight",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/holsatus/holsatus-flight",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "FIRMWARE",
+    "difficulty": "ADVANCED",
+    "organisation": "holsatus",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-08-26 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "scout-flight-controller",
+    "name": "Scout (Python quadcopter flight controller)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/TimHanewich/scout",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "FIRMWARE",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [
+      "scout"
+    ],
+    "survey": {
+      "license": "MIT (license.md)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-08-13 on the default branch; release 1 (2024-08-27)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "cifertech-esp32-drone",
+    "name": "ESP32-Drone (CiferTech)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/cifertech/ESP32-Drone",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "FIRMWARE",
+    "difficulty": "BEGINNER",
+    "aliases": [
+      "ESP32-Drone"
+    ],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-05-03 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "roboeyes",
+    "name": "FluxGarage RoboEyes",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/FluxGarage/RoboEyes",
+    "platform": "GITHUB",
+    "category": "MICROCONTROLLERS",
+    "type": "LIBRARY",
+    "difficulty": "BEGINNER",
+    "aliases": [
+      "RoboEyes"
+    ],
+    "survey": {
+      "license": "GPL-3.0 (LICENSE.txt)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-01-20 on the default branch; release v1.1.2 (2026-01-19)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "invensense-imu",
+    "name": "invensense-imu (Bolder Flight Systems)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/bolderflight/invensense-imu",
+    "platform": "GITHUB",
+    "category": "MICROCONTROLLERS",
+    "type": "DRIVER_SDK",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "bolderflight",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE.md)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-08-24 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "hoverboard-firmware-hack-foc",
+    "name": "Hoverboard firmware hack FOC",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/EFeru/hoverboard-firmware-hack-FOC",
+    "platform": "GITHUB",
+    "category": "MICROCONTROLLERS",
+    "type": "FIRMWARE",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [
+      "hoverboard-firmware-hack-FOC"
+    ],
+    "survey": {
+      "license": "GPL-3.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-07-04 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "sguanfoc",
+    "name": "SguanFOC",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/Sguan-ZhouQing/SguanFOC_Library",
+    "platform": "GITHUB",
+    "category": "MICROCONTROLLERS",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "aliases": [
+      "SguanFOC_Library"
+    ],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-20 on the default branch; release v3.0.1 (2026-04-02)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    },
+    "note": "README is mainly in Chinese, with an English version linked."
+  },
+  {
+    "slug": "phobia-motor-controller",
+    "name": "Phobia Motor Controller",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/rombrew/phobia",
+    "platform": "GITHUB",
+    "category": "MICROCONTROLLERS",
+    "type": "FIRMWARE",
+    "difficulty": "ADVANCED",
+    "aliases": [
+      "phobia",
+      "PMC"
+    ],
+    "survey": {
+      "license": "GPL-3.0 (COPYING)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-07-31 on the default branch; release default-511 (2026-07-05)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "pwm-motor-control",
+    "name": "PWMMotorControl",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/ArminJo/PWMMotorControl",
+    "platform": "GITHUB",
+    "category": "MICROCONTROLLERS",
+    "type": "LIBRARY",
+    "difficulty": "BEGINNER",
+    "aliases": [],
+    "survey": {
+      "license": "GPL-3.0 (LICENSE.txt)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-16 on the default branch; release v2.2.1 (2026-10-07)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "esp-flexystepper",
+    "name": "ESP-FlexyStepper",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/pkerspe/ESP-FlexyStepper",
+    "platform": "GITHUB",
+    "category": "MICROCONTROLLERS",
+    "type": "LIBRARY",
+    "difficulty": "BEGINNER",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-02-13 on the default branch; release v1.5.1 (2026-02-13)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "pytmcstepper",
+    "name": "PyTmcStepper",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/Chr157i4n/PyTmcStepper",
+    "platform": "GITHUB",
+    "category": "MICROCONTROLLERS",
+    "type": "LIBRARY",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [
+      "TMC2209_Raspberry_Pi"
+    ],
+    "survey": {
+      "license": "GPL-3.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-08-14 on the default branch; release v0.21.3 (2026-08-14)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    },
+    "note": "LICENSE starts with several upstream copyright lines, then the full GPL-3.0 text."
+  },
+  {
+    "slug": "rpimotorlib",
+    "name": "RpiMotorLib",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/gavinlyonsrepo/RpiMotorLib",
+    "platform": "GITHUB",
+    "category": "MICROCONTROLLERS",
+    "type": "LIBRARY",
+    "difficulty": "BEGINNER",
+    "aliases": [],
+    "survey": {
+      "license": "GPL-3.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-05-11 on the default branch; release 4.0.0 (2026-03-21)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "adafruit-circuitpython-motor",
+    "name": "Adafruit CircuitPython Motor",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/adafruit/Adafruit_CircuitPython_Motor",
+    "platform": "GITHUB",
+    "category": "MICROCONTROLLERS",
+    "type": "LIBRARY",
+    "difficulty": "BEGINNER",
+    "organisation": "adafruit",
+    "aliases": [
+      "adafruit_motor"
+    ],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-07-27 on the default branch; release 3.5.0 (2026-07-28)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "kaiaai-firmware",
+    "name": "Kaia.ai robot firmware",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/kaiaai/firmware",
+    "platform": "GITHUB",
+    "category": "MICROCONTROLLERS",
+    "type": "FIRMWARE",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-01-08 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "fabrik2d-arduino",
+    "name": "Fabrik2DArduino",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/henriksod/Fabrik2DArduino",
+    "platform": "GITHUB",
+    "category": "MICROCONTROLLERS",
+    "type": "LIBRARY",
+    "difficulty": "BEGINNER",
+    "aliases": [
+      "FABRIK2D"
+    ],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-08-08 on the default branch; release 1.0.6 (2022-07-29)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "vision-pilot",
+    "name": "Vision Pilot",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/autowarefoundation/vision_pilot",
+    "platform": "GITHUB",
+    "category": "CARS",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "organisation": "autowarefoundation",
+    "aliases": [
+      "vision_pilot"
+    ],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-15 on the default branch; release v1.2 (2026-08-10)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "ft-fsd-path-planning",
+    "name": "ft-fsd-path-planning",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/papalotis/ft-fsd-path-planning",
+    "platform": "GITHUB",
+    "category": "CARS",
+    "type": "LIBRARY",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-13 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "path-optimizer-2",
+    "name": "path_optimizer_2",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/LiJiangnanBit/path_optimizer_2",
+    "platform": "GITHUB",
+    "category": "CARS",
+    "type": "LIBRARY",
+    "difficulty": "ADVANCED",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2025-11-30 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "dorita980",
+    "name": "dorita980",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/koalazak/dorita980",
+    "platform": "GITHUB",
+    "category": "CARS",
+    "type": "DRIVER_SDK",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-02-27 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    },
+    "note": "Unofficial Node.js SDK for iRobot Roomba and Braava robots; not affiliated with iRobot."
+  },
+  {
+    "slug": "cleanit",
+    "name": "CleanIt",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/Sollimann/CleanIt",
+    "platform": "GITHUB",
+    "category": "CARS",
+    "type": "FRAMEWORK",
+    "difficulty": "INTERMEDIATE",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2025-11-19 on the default branch; no GitHub release",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "telecarla",
+    "name": "TELECARLA",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/hofbi/telecarla",
+    "platform": "GITHUB",
+    "category": "CARS",
+    "type": "TOOL",
+    "difficulty": "ADVANCED",
+    "aliases": [
+      "telecarla"
+    ],
+    "survey": {
+      "license": "MIT (LICENSE)",
+      "licenseFrom": "read 2026-10-22 at the default branch",
+      "status": "active: last commit 2026-10-06 on the default branch; last GitHub release carla-0.9.11 (2021-09-13)",
+      "statusFrom": "GitHub API, 2026-10-22"
+    }
+  },
+  {
+    "slug": "molmoact",
+    "name": "MolmoAct",
+    "kind": "AI_MODEL",
+    "sourceUrl": "https://huggingface.co/allenai/MolmoAct-7B-D-0812",
+    "platform": "OTHER",
+    "category": "ARMS_INDUSTRY",
+    "type": "AI_MODEL",
+    "difficulty": "ADVANCED",
+    "organisation": "Allen Institute for AI (Ai2)",
+    "aliases": [
+      "MolmoAct 7B-D",
+      "MolmoAct-7B-D-0812"
+    ],
+    "weightsLicense": "Apache-2.0",
+    "weightsSource": "https://huggingface.co/allenai/MolmoAct-7B-D-0812",
+    "survey": {
+      "license": "code Apache-2.0 (LICENSE, github.com/allenai/MolmoAct) / weights Apache-2.0 (card metadata + 'License and Use' section, which adds 'It is intended for research and educational use'); base model Qwen/Qwen2.5-7B, Apache-2.0; vision encoder google/siglip2-so400m-patch14-384, Apache-2.0",
+      "licenseFrom": "read 2026-10-22 on the Hugging Face card and the GitHub LICENSE (default branch main)",
+      "status": "active: weights repo updated 2025-10-24; code repo pushed 2026-05-11",
+      "statusFrom": "Hugging Face and GitHub APIs, 2026-10-22"
+    },
+    "note": "7B action-reasoning VLA that plans in image space before acting, trained on part of Open X-Embodiment plus the MolmoAct dataset of single-arm Franka trajectories; the newer MolmoAct2 checkpoints carry no license and are in the doubts file."
+  },
+  {
+    "slug": "being-h",
+    "name": "Being-H0.5",
+    "kind": "AI_MODEL",
+    "sourceUrl": "https://huggingface.co/BeingBeyond/Being-H05-2B",
+    "platform": "OTHER",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "AI_MODEL",
+    "difficulty": "ADVANCED",
+    "organisation": "BeingBeyond",
+    "aliases": [
+      "Being-H05",
+      "Being-H05-2B",
+      "Being-H0"
+    ],
+    "weightsLicense": "Apache-2.0",
+    "weightsSource": "https://huggingface.co/BeingBeyond/Being-H05-2B",
+    "survey": {
+      "license": "code Apache-2.0 (LICENSE, github.com/BeingBeyond/Being-H) / weights Apache-2.0 (card metadata + License section 'SPDX-License-Identifier: Apache-2.0'); base model OpenGVLab/InternVL3_5-2B, Apache-2.0, with a Qwen/Qwen3-0.6B action expert, Apache-2.0",
+      "licenseFrom": "read 2026-10-22 on the Hugging Face card and the GitHub LICENSE (default branch main)",
+      "status": "active: weights updated 2026-01-21; code repo pushed 2026-09-27",
+      "statusFrom": "Hugging Face and GitHub APIs, 2026-10-22"
+    },
+    "note": "2B cross-embodiment VLA pretrained on human-centric hand data (UniHand-2.0) with one shared action space, with post-trained checkpoints for LIBERO and RoboCasa; the older Being-H0 (MIT) needs the separately licensed MANO hand model."
+  },
+  {
+    "slug": "reki",
+    "name": "REKI",
+    "kind": "AI_MODEL",
+    "sourceUrl": "https://huggingface.co/kyutai/reki-2b",
+    "platform": "OTHER",
+    "category": "ARMS_INDUSTRY",
+    "type": "AI_MODEL",
+    "difficulty": "ADVANCED",
+    "organisation": "Kyutai",
+    "aliases": [
+      "REKI-2B"
+    ],
+    "weightsLicense": "CC-BY-NC-SA-4.0",
+    "weightsSource": "https://huggingface.co/kyutai/reki-2b",
+    "survey": {
+      "license": "code MIT (LICENSE, github.com/kyutai-labs/reki) / weights CC-BY-NC-SA-4.0 (card metadata + Model Details 'License: CC BY-NC-SA 4.0 (weights), MIT (code)'); base model Qwen/Qwen3.5-2B, Apache-2.0",
+      "licenseFrom": "read 2026-10-22 on the Hugging Face card and the GitHub LICENSE (default branch main)",
+      "status": "active: weights updated 2026-10-16; code repo pushed 2026-10-21",
+      "statusFrom": "Hugging Face and GitHub APIs, 2026-10-22"
+    },
+    "note": "2.4B VLA with a short memory, pretrained on public robot, simulation and human-hand data only, with fine-tuned checkpoints for Franka Panda (LIBERO) and AgileX ALOHA (RoboTwin); weights are non-commercial."
+  },
+  {
+    "slug": "navgpt-3",
+    "name": "NavGPT-3",
+    "kind": "AI_MODEL",
+    "sourceUrl": "https://huggingface.co/Metacognition-AI/NavGPT3-4B",
+    "platform": "OTHER",
+    "category": "NAVIGATION_MAPPING",
+    "type": "AI_MODEL",
+    "difficulty": "ADVANCED",
+    "organisation": "Metacognition AI",
+    "aliases": [
+      "NavGPT3-4B",
+      "NavGPT3-8B"
+    ],
+    "weightsLicense": "AGPL-3.0",
+    "weightsSource": "https://huggingface.co/Metacognition-AI/NavGPT3-4B",
+    "survey": {
+      "license": "code Apache-2.0 (LICENSE, github.com/metacognitionai/NavGPT-3) / weights AGPL-3.0 (card metadata, License section, LICENSE file and NOTICE; NavGPT3-8B also agpl-3.0 in metadata); base model Qwen/Qwen3-VL-4B-Instruct, Apache-2.0 (LICENSE-Apache-2.0 kept in the repo)",
+      "licenseFrom": "read 2026-10-22 on the Hugging Face card and files and the GitHub LICENSE (default branch main)",
+      "status": "active: weights updated 2026-10-12; code repo pushed 2026-10-14",
+      "statusFrom": "Hugging Face and GitHub APIs, 2026-10-22"
+    },
+    "note": "4B vision-and-language navigation policy (the low-level policy of the NavGPT-3 runtime) that turns an instruction and four-view camera history into movement actions, evaluated in Habitat on R2R-CE and RxR-CE; the weights are copyleft (AGPL-3.0)."
+  },
+  {
+    "slug": "autoware-tensorrt-vad",
+    "name": "VAD for Autoware (tensorrt_vad)",
+    "kind": "AI_MODEL",
+    "sourceUrl": "https://huggingface.co/AutowareFoundation/tensorrt_vad",
+    "platform": "OTHER",
+    "category": "CARS",
+    "type": "AI_MODEL",
+    "difficulty": "ADVANCED",
+    "organisation": "Autoware Foundation",
+    "aliases": [
+      "autoware_tensorrt_vad",
+      "VAD"
+    ],
+    "weightsLicense": "Apache-2.0",
+    "weightsSource": "https://huggingface.co/AutowareFoundation/tensorrt_vad",
+    "survey": {
+      "license": "code Apache-2.0 (LICENSE, github.com/autowarefoundation/autoware_universe, package e2e/autoware_tensorrt_vad) / weights Apache-2.0 (card metadata + model table 'License | Apache-2.0'); no base model (VAD architecture from hustvl/VAD, trained on Bench2Drive CARLA data)",
+      "licenseFrom": "read 2026-10-22 on the Hugging Face card and the GitHub LICENSE (default branch main)",
+      "status": "active: model repo updated 2026-07-20; autoware_universe pushed 2026-10-22",
+      "statusFrom": "Hugging Face and GitHub APIs, 2026-10-22"
+    },
+    "note": "End-to-end driving model (VAD, carla_tiny variant) packaged as ONNX for Autoware's tensorrt_vad node; it is trained only on CARLA simulation data (Bench2Drive), so it is for simulation, not real roads."
+  },
+  {
+    "slug": "autoware-diffusion-planner",
+    "name": "Diffusion Planner for Autoware",
+    "kind": "AI_MODEL",
+    "sourceUrl": "https://huggingface.co/AutowareFoundation/diffusion_planner",
+    "platform": "OTHER",
+    "category": "CARS",
+    "type": "AI_MODEL",
+    "difficulty": "REFERENCE_STACK",
+    "organisation": "Autoware Foundation",
+    "aliases": [
+      "autoware_diffusion_planner",
+      "Diffusion-Planner"
+    ],
+    "weightsLicense": "Apache-2.0",
+    "weightsSource": "https://huggingface.co/AutowareFoundation/diffusion_planner",
+    "survey": {
+      "license": "code Apache-2.0 (LICENSE, github.com/autowarefoundation/autoware_universe, package planning/autoware_diffusion_planner) / weights Apache-2.0 (card metadata + model table 'License | Apache-2.0'); no base model (trained by TIER IV with its Diffusion-Planner fork on TIER IV driving data)",
+      "licenseFrom": "read 2026-10-22 on the Hugging Face card and the GitHub LICENSE (default branch main)",
+      "status": "active: model repo updated 2026-07-20 (versions v3.0 to v5.0, 2026); autoware_universe pushed 2026-10-22",
+      "statusFrom": "Hugging Face and GitHub APIs, 2026-10-22"
+    },
+    "note": "Diffusion-based trajectory planner (ONNX for TensorRT) used by Autoware's diffusion_planner node to plan the ego vehicle's path from the Lanelet2 map, route and nearby objects; trained on TIER IV's internal driving data."
+  },
+  {
+    "slug": "sensenova-roborsi",
+    "name": "SenseNova-RoboRSI",
+    "kind": "AI_MODEL",
+    "sourceUrl": "https://huggingface.co/sensenova/sensenova-roborsi-27b-preview",
+    "platform": "OTHER",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "AI_MODEL",
+    "difficulty": "ADVANCED",
+    "organisation": "SenseTime (SenseNova)",
+    "aliases": [
+      "SenseNova-RoboRSI-27B-Preview",
+      "RoboRSI"
+    ],
+    "weightsLicense": "Apache-2.0",
+    "weightsSource": "https://huggingface.co/sensenova/sensenova-roborsi-27b-preview",
+    "survey": {
+      "license": "code Apache-2.0 (LICENSE, github.com/OpenSenseNova/SenseNova-RoboRSI) / weights Apache-2.0 (card metadata, License section and LICENSE file; NOTICE); base model Qwen/Qwen3.8-27B, Apache-2.0",
+      "licenseFrom": "read 2026-10-22 on the Hugging Face card and files and the GitHub LICENSE (default branch main)",
+      "status": "active (preview): weights published 2026-10-16, updated 2026-10-22; code repo pushed 2026-10-22",
+      "statusFrom": "Hugging Face and GitHub APIs, 2026-10-22"
+    },
+    "note": "27B vision-language 'robot brain' for planning, action decisions and self-correction, used on its own or above a VLA; benchmarked on LIBERO-Pro, RoboCasa365 and RoboDojo with the RoboRSI Harness (preview release)."
+  },
+  {
+    "slug": "glinav",
+    "name": "GLiNav",
+    "kind": "AI_MODEL",
+    "sourceUrl": "https://huggingface.co/espejelomar/glinav-v1",
+    "platform": "OTHER",
+    "category": "NAVIGATION_MAPPING",
+    "type": "AI_MODEL",
+    "difficulty": "ADVANCED",
+    "aliases": [
+      "glinav-v1"
+    ],
+    "weightsLicense": "Apache-2.0",
+    "weightsSource": "https://huggingface.co/espejelomar/glinav-v1",
+    "survey": {
+      "license": "code Apache-2.0 (LICENSE file in the Hugging Face repo; upstream GLiFormer and GLiNER are cloned separately) / weights Apache-2.0 (card metadata + LICENSE file); base model knowledgator/gliformer-base-v1, Apache-2.0",
+      "licenseFrom": "read 2026-10-22 on the Hugging Face card and LICENSE file",
+      "status": "active: published 2026-09-26, updated 2026-09-29",
+      "statusFrom": "Hugging Face API, 2026-10-22"
+    },
+    "note": "Small local navigation model (a 113 MiB fine-tune of GLiFormer) that chooses drive, strafe, turn or stop from a robot's world state; tested only in Habitat simulation (HSSD scenes), with the Unitree Go2 named as a possible target."
+  },
+  {
+    "slug": "deco-bimanual-dexterous",
+    "name": "DECO",
+    "kind": "AI_MODEL",
+    "sourceUrl": "https://huggingface.co/BAAI-Humanoid/DECO_sim",
+    "platform": "OTHER",
+    "category": "ARMS_INDUSTRY",
+    "type": "AI_MODEL",
+    "difficulty": "ADVANCED",
+    "organisation": "BAAI",
+    "aliases": [
+      "DECO_sim",
+      "DECO.p"
+    ],
+    "weightsLicense": "Apache-2.0",
+    "weightsSource": "https://huggingface.co/BAAI-Humanoid/DECO_sim",
+    "survey": {
+      "license": "code Apache-2.0 (LICENSE, github.com/BAAI-Humanoid/DECO) / weights Apache-2.0 (card metadata + License section); no base model (about 80M-parameter policy; the RoboTwin checkpoint uses a T5 text encoder, google-t5, Apache-2.0)",
+      "licenseFrom": "read 2026-10-22 on the Hugging Face card and the GitHub LICENSE (default branch)",
+      "status": "active: weights updated 2026-08-14; code repo pushed 2026-08-17",
+      "statusFrom": "Hugging Face and GitHub APIs, 2026-10-22"
+    },
+    "note": "Compact diffusion-transformer policy for bimanual dexterous manipulation with a plug-in tactile adapter; simulation checkpoints for LIBERO, DexJoCo, UniVTAC and RoboTwin, with the DECO-50 dataset."
+  },
+  {
+    "slug": "tbd-vla",
+    "name": "TBD-VLA",
+    "kind": "AI_MODEL",
+    "sourceUrl": "https://huggingface.co/sean1295/tbdvla_libero",
+    "platform": "OTHER",
+    "category": "ARMS_INDUSTRY",
+    "type": "AI_MODEL",
+    "difficulty": "ADVANCED",
+    "aliases": [
+      "Temporal Block Diffusion VLA",
+      "tbdvla"
+    ],
+    "weightsLicense": "Apache-2.0",
+    "weightsSource": "https://huggingface.co/sean1295/tbdvla_libero",
+    "survey": {
+      "license": "code Apache-2.0 (LICENSE, github.com/TBD-VLA/lerobot, a LeRobot fork) / weights Apache-2.0 (card metadata + Model Details 'License: apache-2.0'); base model Qwen/Qwen3-VL-2B-Instruct, Apache-2.0",
+      "licenseFrom": "read 2026-10-22 on the Hugging Face card and the GitHub LICENSE (default branch main)",
+      "status": "active: weights updated 2026-09-29; code repo pushed 2026-10-17",
+      "statusFrom": "Hugging Face and GitHub APIs, 2026-10-22"
+    },
+    "note": "VLA that predicts robot action chunks by block discrete diffusion on a Qwen3-VL backbone; the released checkpoint is trained and evaluated on the four LIBERO suites (simulated Franka arm) and runs through a LeRobot fork."
   }
 ]

@@ -23,8 +23,10 @@ const bySlug = (slug: string) => entries.find((e) => e.slug === slug);
 /** The first-import list and the flagships, before the weekend waves. */
 const firstWaves = entries.slice(0, 78);
 /** The weekend's waves (2026-10-16): the first 321, then 475 more. */
-const weekend = entries.slice(78);
-const secondWave = entries.slice(399);
+const weekend = entries.slice(78, 874);
+const secondWave = entries.slice(399, 874);
+/** The third wave (2026-10-22): ROS 2 lists, GitHub search, Hugging Face. */
+const thirdWave = entries.slice(874);
 
 describe("seed/software.json", () => {
   it("is valid", () => {
@@ -93,6 +95,24 @@ describe("seed/software.json", () => {
     ).toEqual([]);
     // The collection's rule is not repeated on each entry.
     expect(weekend.filter((e) => /weapons/i.test(e.note ?? ""))).toEqual([]);
+  });
+
+  it("the third wave (2026-10-22): the same rules, licenses only from files", () => {
+    expect(thirdWave).toHaveLength(183);
+    expect(thirdWave.filter((e) => e.kind === "AI_MODEL")).toHaveLength(10);
+    expect(thirdWave.filter((e) => !e.difficulty)).toEqual([]);
+    expect(thirdWave.filter((e) => e.country)).toEqual([]);
+    expect(
+      thirdWave.filter(
+        (e) =>
+          e.weightsLicense?.startsWith("LicenseRef-") ||
+          e.commercialUseOverride,
+      ),
+    ).toEqual([]);
+    // Every license was read on the day, from a file or a model card.
+    expect(
+      thirdWave.filter((e) => !e.survey.licenseFrom.includes("2026-10-22")),
+    ).toEqual([]);
   });
 
   it("MoveIt for ROS 1 and Gazebo Classic are end of life, with their successors (the owner, 2026-10-15)", () => {
@@ -174,6 +194,17 @@ describe("seed/software.json", () => {
       "vla-jepa-lerobot",
       "openpilot-driving-models",
       "miril-drone",
+      // The third wave's models (2026-10-22).
+      "molmoact",
+      "being-h",
+      "reki",
+      "navgpt-3",
+      "autoware-tensorrt-vad",
+      "autoware-diffusion-planner",
+      "sensenova-roborsi",
+      "glinav",
+      "deco-bimanual-dexterous",
+      "tbd-vla",
     ]);
     expect(bySlug("crazyflie-firmware")?.survey).toEqual({
       license: "README LGPL-3.0 vs LICENSE.txt GPL-3.0",
