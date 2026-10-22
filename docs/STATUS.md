@@ -219,6 +219,15 @@ a beta step is done.
   page hidden with the owner's go (backup pre-hide-inmoov-20261022-1743):
   its repository says it reverse-engineers InMoov's drawings; the owner
   checks InMoov's own license. Robot batch 7: candidates being gathered.
+- 2026-10-22 (evening), with the owner's go: DEPLOYED 3447145 (backup
+  pre-deploy-20261022-1843; full check green: unit 1174, db 108, e2e
+  245; migration search_meta applied; web-check OK). Batch 7 PUBLISHED
+  (backup pre-batch7-20261022-1849): 10 robots, 14 in review on
+  /admin/survey, 34 held in docs/batches/batch-07-held.md; two photos
+  fixed (docs/photos/photo-fix-2026-10-22-batch-07.json). Live: 419
+  robots, 646 software, 72 AI models. The third software wave loaded as
+  drafts (183); their check and descriptions running; the search words of
+  the 1,137 published pages being written (seo:write --missing --apply).
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses
