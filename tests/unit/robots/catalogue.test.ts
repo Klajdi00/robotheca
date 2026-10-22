@@ -190,6 +190,30 @@ describe("filters", () => {
     expect(shown({ origin: "CN" })).toEqual(["Ready"]);
     expect(shown({ origin: ["CN", "HK"] })).toEqual(["Ready", "Sketchy"]);
   });
+
+  it("a budget: a 'from' cost within it counts as unknown, over it as over (missions, 2026-10-22)", () => {
+    const parts = (amount: number, partial = false) => ({
+      amount,
+      currency: "EUR",
+      source: "parts" as const,
+      ...(partial && { partial: true }),
+    });
+    const priced = [
+      robot("Full 150", { cost: parts(150), costEur: 150 }),
+      robot("Full 250", { cost: parts(250), costEur: 250 }),
+      robot("From 33", { cost: parts(33, true), costEur: 33 }),
+      robot("From 232", { cost: parts(232, true), costEur: 232 }),
+      robot("No price"),
+    ];
+    const within = (params: Record<string, string>) =>
+      names(exploreRobots(priced, parseExploreQuery(params)));
+    expect(within({ max: "200" })).toEqual(["Full 150"]);
+    expect(within({ max: "200", unpriced: "1", sort: "cost-asc" })).toEqual([
+      "Full 150",
+      "From 33",
+      "No price",
+    ]);
+  });
 });
 
 describe("the default sort", () => {

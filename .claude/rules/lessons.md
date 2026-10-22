@@ -172,6 +172,10 @@ corrects something.
   fetch of its home page, and it blocks AI crawlers (ClaudeBot, GPTBot):
   read a site's robots.txt on its own first, and take a block on AI
   crawlers as a no for us (a person checks that site in a browser).
+- 2026-10-22: a mission said FORRC was on the home page's Under €200
+  shelf; a grep of the whole home page "confirmed" it and the owner was
+  told so, but FORRC was in two other rows: check a claim about one part
+  of a page inside that part (its row or section), never the whole page.
 
 ## Working with the owner
 - The software catalogue was once only offered as a plan and never built:

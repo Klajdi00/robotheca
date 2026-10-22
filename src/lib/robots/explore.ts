@@ -408,12 +408,21 @@ export function matches(robot: RobotSummary, query: ExploreQuery): boolean {
     (!query.open || r.openSource) &&
     // A budget hides robots whose cost is unknown or has no ECB rate,
     // unless they are asked for (they then come last). A partial total
-    // ("from €41") is only a lower bound: it counts as unknown here.
+    // ("from €41") is only a lower bound: unknown when it is within the
+    // budget, over it when it is not (missions, 2026-10-22).
     (query.maxEur === null ||
-      (r.costEur !== null && !r.cost?.partial
-        ? r.costEur <= query.maxEur
-        : query.includeUnpriced))
+      (r.costEur === null
+        ? query.includeUnpriced
+        : r.costEur > query.maxEur
+          ? false
+          : !r.cost?.partial || query.includeUnpriced))
   );
+}
+
+/** 0: a full cost, 1: a lower bound ("from"), 2: no cost. */
+function costRank(r: RobotSummary): number {
+  if (r.costEur === null) return 2;
+  return r.cost?.partial ? 1 : 0;
 }
 
 export function exploreRobots(
@@ -424,11 +433,10 @@ export function exploreRobots(
     .filter((r) => matches(r, query))
     .sort(COMPARE[query.sort]);
   if (query.maxEur !== null && query.includeUnpriced) {
-    // Robots without a price after those within the budget.
-    return [
-      ...sorted.filter((r) => r.costEur !== null),
-      ...sorted.filter((r) => r.costEur === null),
-    ];
+    // Robots within the budget first, then those priced "from" a lower
+    // amount, then those without a price (a stable sort keeps each group's
+    // order).
+    return sorted.sort((a, b) => costRank(a) - costRank(b));
   }
   return sorted;
 }
