@@ -319,6 +319,7 @@ The summary is the only source. Decide whether every claim in the kind and the l
 
 Supported: plainer or shorter rewording, a synonym, leaving things out, a general word for a specific one ("arm" for "6-DOF robotic arm"), the common name of the field the summary's task belongs to ("motion planning" for path parameterization, "localization" for state estimation or odometry).
 When in doubt about wording alone, answer supported: refuse only an added claim.
+A number must describe the same thing as in the summary: "4 limbs of 3 degrees of freedom each" does not support "a three-degrees-of-freedom robot", "6-DOF" supports "six joints".
 Not supported: any added fact, feature, quality, purpose, consequence, audience, place, size, number or comparison the summary does not give ("shared", "desktop", "safely", "so it keeps flying", "for beginners").
 
 Answer only with JSON that follows the schema: supported is true or false; unsupported lists the words that add a claim, an empty string when supported.

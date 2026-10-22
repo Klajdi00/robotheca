@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { LlmProvider } from "@/lib/llm";
 import {
   checkSearchMeta,
+  SEARCH_CHECK_SYSTEM,
   readSearchMeta,
   searchMetaProblem,
   summaryHash,
@@ -439,5 +440,16 @@ describe("searchMetaProblem: the fixes after the first full run (2026-10-22)", (
         ),
       ).toMatch(/^a license, price or marketing word/);
     }
+  });
+});
+
+describe("the second check's instructions (the owner, 2026-10-22)", () => {
+  it("say a number must describe the same thing as in the summary (Yertle)", () => {
+    expect(SEARCH_CHECK_SYSTEM).toContain(
+      "A number must describe the same thing as in the summary",
+    );
+    expect(SEARCH_CHECK_SYSTEM).toContain(
+      '"4 limbs of 3 degrees of freedom each" does not support "a three-degrees-of-freedom robot"',
+    );
   });
 });
