@@ -1,7 +1,7 @@
 import { cx } from "@/lib/cx";
 import {
   formatApproxEur,
-  formatMoney,
+  formatCostAmount,
   formatRateDate,
 } from "@/lib/money/format";
 
@@ -19,19 +19,6 @@ type PriceProps = {
   /** An upper bound stated by the creator: "under $400". */
   under?: boolean;
 };
-
-/** "$50–$60" for a range, "under $400" for a bound, else the amount. */
-function money(
-  amount: number,
-  currency: string,
-  min?: number,
-  under?: boolean,
-): string {
-  if (under) return `under ${formatMoney(amount, currency)}`;
-  return min !== undefined && min < amount
-    ? `${formatMoney(min, currency)}–${formatMoney(amount, currency)}`
-    : formatMoney(amount, currency);
-}
 
 /**
  * A price in its own currency. Non-euro prices also show "≈ €X" with the
@@ -55,7 +42,7 @@ export function Price({
         className,
       )}
     >
-      <span>{money(amount, currency, min, under)}</span>
+      <span>{formatCostAmount(amount, currency, min, under)}</span>
       {approx && (
         <span
           className={cx(
@@ -96,7 +83,7 @@ export function PriceLines({
     <span className={cx("flex flex-col items-end", className)}>
       <span>
         {from && "from "}
-        {money(amount, currency, min, under)}
+        {formatCostAmount(amount, currency, min, under)}
       </span>
       {approx && (
         <span className="text-[11px] leading-snug font-normal text-muted-dark">

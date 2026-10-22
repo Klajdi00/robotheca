@@ -13,8 +13,11 @@ import {
 import {
   hasPrintableParts,
   labelFacts,
+  printablePartsCount,
   scoreLabel,
 } from "@/lib/score/buildability";
+import { readSearchMeta } from "@/lib/seo/line";
+import { robotFallbackKind, robotMeta } from "@/lib/seo/meta";
 import {
   Electronics,
   hasElectronics,
@@ -64,14 +67,32 @@ export async function generateMetadata({
   const { slug } = await params;
   const data = await getRobotPage(slug);
   if (!data) return { title: "Robot not found" };
-  const { robot, photo } = data;
+  const { robot, photo, cost } = data;
+  // Needed parts only, as the parts list counts them.
+  const needed = robot.bomItems.filter((i) => !i.group);
+  const { title, description } = robotMeta({
+    name: robot.name,
+    summary: robot.summary,
+    search: readSearchMeta(robot.searchMeta, robot.summary),
+    fallbackKind: robotFallbackKind(robot.category),
+    cost,
+    neededParts: needed.length,
+    pricedParts: needed.filter(
+      (i) => i.unitPrice !== null || i.totalPrice !== null,
+    ).length,
+    printableFiles: printablePartsCount(data.buildability),
+    buildSteps: robot.buildSteps.length,
+    hardwareLicense: robot.hardwareLicense,
+    softwareLicense: robot.softwareLicense,
+    commercialUse: robot.commercialUse,
+  });
   return {
-    title: robot.name,
-    description: robot.summary,
+    title: { absolute: title },
+    description,
     alternates: { canonical: `/robots/${robot.slug}` },
     openGraph: {
-      title: `${robot.name} · Robotheca`,
-      description: robot.summary,
+      title,
+      description,
       type: "article",
       url: `/robots/${robot.slug}`,
       ...(photo && { images: [{ url: photo.src, alt: photo.alt }] }),

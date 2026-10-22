@@ -14,6 +14,8 @@ import {
   STATUS_TONES,
 } from "@/components/software/catalogue/software-card";
 import { getRobotSummaries } from "@/lib/data/robots";
+import { readSearchMeta } from "@/lib/seo/line";
+import { softwareFallbackKind, softwareMeta } from "@/lib/seo/meta";
 import {
   CATEGORY_NAMES,
   DIFFICULTY_NAMES,
@@ -59,14 +61,36 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const data = await getSoftwarePage(slug);
   if (!data) return { title: "Not found" };
-  const { entry } = data;
-  const description = entry.summary?.trim() || describe(entry);
+  const { entry, codeSource } = data;
+  const robots = new Map(
+    [...data.uses, ...data.canRun].map((l) => [l.slug, l.name]),
+  );
+  const { title, description } = softwareMeta({
+    name: entry.name,
+    kind: entry.kind,
+    summary: entry.summary?.trim() || describe(entry),
+    search: readSearchMeta(entry.searchMeta, entry.summary),
+    fallbackKind: softwareFallbackKind(entry.category, entry.type),
+    codeLicense: entry.codeLicense,
+    weightsLicense: entry.weightsLicense,
+    licenseChecked:
+      codeSource.files.length > 0 && codeSource.commit && !codeSource.problem
+        ? "files"
+        : entry.checkedByHandAt
+          ? "hand"
+          : null,
+    commercialUse: data.commercialUse,
+    robots: robots.size,
+    firstRobot: robots.size === 1 ? [...robots.values()][0] : null,
+    difficulty: entry.difficulty,
+    lastCommitAt: entry.lastCommitAt,
+  });
   return {
-    title: entry.name,
+    title: { absolute: title },
     description,
     alternates: { canonical: entryHref(entry.slug) },
     openGraph: {
-      title: `${entry.name} · Robotheca`,
+      title,
       description,
       type: "article",
       url: entryHref(entry.slug),

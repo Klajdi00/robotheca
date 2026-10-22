@@ -1,0 +1,240 @@
+import { describe, expect, it } from "vitest";
+import { summaryHash, type SearchMeta } from "@/lib/seo/line";
+import {
+  MAX_DESCRIPTION,
+  MAX_TITLE,
+  robotFallbackKind,
+  robotMeta,
+  type RobotMetaInput,
+  shortened,
+  softwareFallbackKind,
+  softwareMeta,
+  type SoftwareMetaInput,
+} from "@/lib/seo/meta";
+
+// Search titles and descriptions (the owner, 2026-10-22): at most 60 and
+// 155 characters, each fact only when the page shows it.
+
+const search = (kind: string, line: string): SearchMeta => ({
+  kind,
+  line,
+  summaryHash: summaryHash("x"),
+  model: "test",
+  at: "2026-10-22",
+});
+
+const toppra: SoftwareMetaInput = {
+  name: "toppra",
+  kind: "SOFTWARE",
+  summary:
+    "A Python library that computes time-optimal path parameterizations for robots under kinematic and dynamic constraints. It turns a geometric path into the fastest feasible trajectory.",
+  search: search(
+    "motion planning library",
+    "Turns a robot's path into the fastest trajectory it can follow.",
+  ),
+  fallbackKind: "robot arm and machine library",
+  codeLicense: "MIT",
+  weightsLicense: null,
+  licenseChecked: "files",
+  commercialUse: "YES",
+  robots: 1,
+  firstRobot: "GELLO",
+  difficulty: "ADVANCED",
+  lastCommitAt: new Date("2026-08-28"),
+};
+
+const sesame: RobotMetaInput = {
+  name: "Sesame Robot",
+  summary:
+    "An open and affordable ESP32-based mini quadruped robot with an OLED face that walks, waves and dances.",
+  search: search(
+    "small four-legged robot",
+    "A small ESP32 robot with an OLED face that walks, waves and dances.",
+  ),
+  fallbackKind: "four-legged robot",
+  cost: {
+    amount: 60,
+    min: 50,
+    currency: "USD",
+    source: "stated",
+    path: "README.md",
+  },
+  neededParts: 13,
+  pricedParts: 0,
+  printableFiles: 15,
+  buildSteps: 5,
+  hardwareLicense: "Apache-2.0",
+  softwareLicense: "Apache-2.0",
+  commercialUse: "YES",
+};
+
+describe("software and AI-model pages", () => {
+  it("say what it is, the license checked and the robots that run it", () => {
+    const meta = softwareMeta(toppra);
+    expect(meta.title).toBe(
+      "toppra: motion planning library, license checked · Robotheca",
+    );
+    expect(meta.description).toBe(
+      "Turns a robot's path into the fastest trajectory it can follow. MIT license checked in its files. 1 robot on Robotheca can run it: GELLO. Level: advanced.",
+    );
+  });
+
+  it("never claim a check, a robot or a license that is not there", () => {
+    const meta = softwareMeta({
+      ...toppra,
+      licenseChecked: null,
+      robots: 0,
+      firstRobot: null,
+      codeLicense: "NONE",
+      commercialUse: "UNKNOWN",
+    });
+    expect(meta.title).not.toContain("license checked");
+    expect(meta.description).not.toMatch(/can run it|checked|commercial use/);
+    expect(meta.description).toContain("No license found in its files.");
+  });
+
+  it("names an AI model's code and weights licenses, and custom terms plainly", () => {
+    const same = softwareMeta({
+      ...toppra,
+      name: "SmolVLA",
+      kind: "AI_MODEL",
+      codeLicense: "Apache-2.0",
+      weightsLicense: "Apache-2.0",
+      licenseChecked: "hand",
+    });
+    expect(same.description).toContain(
+      "Code and weights Apache-2.0 checked by hand",
+    );
+    const custom = softwareMeta({
+      ...toppra,
+      kind: "AI_MODEL",
+      codeLicense: "MIT",
+      weightsLicense: "LicenseRef-Gemma-Terms-of-Use",
+      commercialUse: "UNKNOWN",
+    });
+    expect(custom.description).toContain("Code MIT, weights custom terms");
+    expect(custom.description).not.toContain("LicenseRef");
+  });
+
+  it("count several robots, and fall back to the type and the summary", () => {
+    const meta = softwareMeta({
+      ...toppra,
+      search: null,
+      robots: 14,
+      firstRobot: null,
+    });
+    expect(meta.title).toBe(
+      "toppra: robot arm and machine library, license checked",
+    );
+    expect(meta.description).toContain("14 robots on Robotheca can run it.");
+    expect(meta.description.startsWith("A Python library that computes")).toBe(
+      true,
+    );
+  });
+
+  it("keep '· Robotheca' only when it fits, and a long name still fits", () => {
+    expect(
+      softwareMeta({ ...toppra, search: search("solver", "Solves.") }).title,
+    ).toBe("toppra: solver, license checked · Robotheca");
+    const long = softwareMeta({
+      ...toppra,
+      name: "An extremely long project name that goes on and on and on forever",
+    });
+    expect(long.title.length).toBeLessThanOrEqual(MAX_TITLE);
+  });
+});
+
+describe("robot pages", () => {
+  it("say the cost with its source, the parts and the files", () => {
+    const meta = robotMeta(sesame);
+    expect(meta.title).toBe(
+      "Sesame Robot: small four-legged robot, $50–$60, parts list",
+    );
+    expect(meta.description).toBe(
+      "A small ESP32 robot with an OLED face that walks, waves and dances. $50–$60 as stated by its creator. Apache-2.0, checked in its files. 13 parts listed.",
+    );
+  });
+
+  it("without a cost: the parts list and the guide; a partial total is 'from'", () => {
+    const mockway = robotMeta({
+      ...sesame,
+      name: "Mockway Robot",
+      search: search(
+        "six-axis robot arm",
+        "A collaborative robot arm with its mechanics, electronics and software.",
+      ),
+      cost: null,
+      neededParts: 21,
+      printableFiles: 0,
+      buildSteps: 7,
+      hardwareLicense: "MIT",
+      softwareLicense: "MIT",
+    });
+    expect(mockway.title).toBe(
+      "Mockway Robot: six-axis robot arm, parts list · Robotheca",
+    );
+    expect(mockway.description).toContain(
+      "MIT, checked in its files. 21 parts listed (no prices yet), 7 build steps.",
+    );
+    const partial = robotMeta({
+      ...sesame,
+      cost: { amount: 37.4, currency: "USD", source: "parts", partial: true },
+      pricedParts: 10,
+    });
+    expect(partial.description).toContain("Priced parts from $37.40.");
+    expect(partial.description).not.toContain("no prices yet");
+  });
+
+  it("say non-commercial and custom terms plainly, and no license as such", () => {
+    const microduck = robotMeta({
+      ...sesame,
+      cost: null,
+      neededParts: 0,
+      printableFiles: 0,
+      buildSteps: 0,
+      hardwareLicense: "LicenseRef-MicroDuck-Non-Commercial",
+      softwareLicense: "LicenseRef-MicroDuck-Non-Commercial",
+      commercialUse: "NO",
+    });
+    expect(microduck.description).toContain(
+      "Custom terms, checked in its files: non-commercial.",
+    );
+    const none = robotMeta({
+      ...sesame,
+      hardwareLicense: "NONE",
+      softwareLicense: "NONE",
+      commercialUse: "UNKNOWN",
+    });
+    expect(none.description).toContain("No license found in its files.");
+  });
+
+  it("stay within the limits, whatever the inputs", () => {
+    const long = "word ".repeat(80);
+    for (const meta of [
+      robotMeta({ ...sesame, name: long, summary: long, search: null }),
+      softwareMeta({ ...toppra, name: long, summary: long, search: null }),
+    ]) {
+      expect(meta.title.length).toBeLessThanOrEqual(MAX_TITLE);
+      expect(meta.description.length).toBeLessThanOrEqual(MAX_DESCRIPTION);
+    }
+  });
+});
+
+describe("fallbacks", () => {
+  it("cut a summary at its first sentence or at a word", () => {
+    expect(shortened("One. Two.", 6)).toBe("One.");
+    expect(shortened("A long sentence without an end here", 20)).toBe(
+      "A long sentence…",
+    );
+  });
+
+  it("name the type until a page's own words are written", () => {
+    expect(softwareFallbackKind("NAVIGATION_MAPPING", "LIBRARY")).toBe(
+      "navigation and mapping library",
+    );
+    expect(softwareFallbackKind("SIMULATORS", "SIMULATOR")).toBe(
+      "robot simulator",
+    );
+    expect(robotFallbackKind("quadruped")).toBe("four-legged robot");
+  });
+});

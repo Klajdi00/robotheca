@@ -16,6 +16,19 @@ export function formatMoney(amount: number, currency: string): string {
   }
 }
 
+/** "$50–$60" for a range, "under $400" for a bound, else the amount. */
+export function formatCostAmount(
+  amount: number,
+  currency: string,
+  min?: number,
+  under?: boolean,
+): string {
+  if (under) return `under ${formatMoney(amount, currency)}`;
+  return min !== undefined && min < amount
+    ? `${formatMoney(min, currency)}–${formatMoney(amount, currency)}`
+    : formatMoney(amount, currency);
+}
+
 /** "€866": rounded euros for "≈" amounts, where cents would suggest precision. */
 export function formatApproxEur(amount: number): string {
   return formatMoney(Math.round(amount), "EUR");

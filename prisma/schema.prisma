@@ -321,6 +321,9 @@ model Robot {
   /// src/lib/describe/about.ts): { capabilities, electronics, wiring,
   /// howToRun, dropped, commitSha, usage }. Null until described.
   about                 Json?
+  /// The search result's words (src/lib/seo/line.ts, the owner, 2026-10-22):
+  /// { kind, line, summaryHash, model, at }, written once from `summary`.
+  searchMeta            Json?
   /// When the facts and translations were last written (daily AI limit).
   describedAt           DateTime?
   /// The creator allowed Robotheca to show the full translated guide
@@ -831,6 +834,9 @@ model Software {
   /// What it does, what it runs on and needs, as stated in its documents,
   /// with the document and commit.
   about                 Json?
+  /// The search result's words (src/lib/seo/line.ts, the owner, 2026-10-22):
+  /// { kind, line, summaryHash, model, at }, written once from `summary`.
+  searchMeta            Json?
   category              SoftwareCategory
   type                  SoftwareType
   role                  SoftwareRole?

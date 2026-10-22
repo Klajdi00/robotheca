@@ -39,6 +39,7 @@
     "software:seed": "tsx scripts/software-seed.ts",
     "software:check": "tsx scripts/software-check.ts",
     "software:describe": "tsx scripts/software-describe.ts",
+    "seo:write": "tsx scripts/search-meta.ts",
     "software:publish": "tsx scripts/software-publish.ts",
     "licenses:check": "tsx scripts/check-licenses.ts",
     "robots:describe": "tsx scripts/describe.ts",

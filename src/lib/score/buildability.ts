@@ -120,6 +120,15 @@ export function hasPrintableParts(
   return tools.some((t) => /3d printer/i.test(t));
 }
 
+/** How many printable parts (STL, 3MF) the score counted; 0 when none. */
+export function printablePartsCount(
+  score: Pick<Buildability, "components"> | null,
+): number {
+  const cad = score?.components.find((c) => c.key === "cad");
+  const count = cad?.reason.match(/(\d[\d,]*) printable parts? \(STL, 3MF\)/);
+  return count ? Number(count[1].replace(/,/g, "")) : 0;
+}
+
 export function labelFacts(robot: {
   hardwareLicense: string;
   softwareLicense: string;

@@ -9,7 +9,11 @@ import type { LlmUsage } from "./types";
 
 export type SpendScope = "batch" | "public";
 export type SpendKind =
-  "import.prefill" | "robot.facts" | "robot.translation" | "software.summary";
+  | "import.prefill"
+  | "robot.facts"
+  | "robot.translation"
+  | "software.summary"
+  | "search.line";
 
 const DAY = 24 * 60 * 60 * 1000;
 

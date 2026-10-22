@@ -1037,6 +1037,7 @@ const PAGE_SELECT = {
   checkedByHandAt: true,
   review: true,
   note: true,
+  searchMeta: true,
   updatedAt: true,
 } satisfies Prisma.SoftwareSelect;
 
