@@ -334,6 +334,17 @@ a beta step is done.
   XML counts when the README names MuJoCo (a5745a7: the inverted pendulum's
   balancier.xml; READMEs measured before are read again). The darkchess
   badge heading renders as a heading (checked in a browser).
+- 2026-10-23 (evening), with the owner's go: DEPLOYED 33ac2fc (backup
+  pre-deploy-20261023-1429; full check green: unit 1216, db 111, e2e 251;
+  migration llm_spend_currency; web-check OK). /privacy's visits text live
+  (dated 23 October 2026). Visit counting on: VISITS_ENABLED=1 and
+  robotheca-visits.timer (00:20 UTC; counting starts with 2026-10-24); the
+  live compose.yaml was synced and the job reads the root-only logs as root
+  (ed6898f; least-privilege plan in docs/VISITS_LEAST_PRIVILEGE_PLAN.md).
+  54 step titles corrected (backup pre-steps-20261023-1439; 0 refused).
+  456 READMEs read again for the MuJoCo rule (the pendulum: 1 simulation
+  file, 76). Batch 9b PUBLISHED (backup pre-batch9b-20261023-1445): OnesArm,
+  the delta robot, Desktop Robot, licenses read right. Live: 465 robots.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses
