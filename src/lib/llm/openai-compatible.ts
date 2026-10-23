@@ -20,6 +20,9 @@ import {
 
 export const SCALEWAY_BASE_URL = "https://api.scaleway.ai/v1";
 
+/** Scaleway's Project IDs and secret keys are both UUIDs. */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 /**
  * Scaleway's address for one Project (SCALEWAY_PROJECT_ID): "Insert your
  * Project ID in the Generative APIs service URL" (Scaleway's documentation,
@@ -27,15 +30,28 @@ export const SCALEWAY_BASE_URL = "https://api.scaleway.ai/v1";
  * Project, where Robotheca's key has no rights.
  */
 export function scalewayBaseUrl(projectId: string): string {
-  if (
-    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-      projectId.trim(),
-    )
-  ) {
+  if (!UUID.test(projectId.trim())) {
     throw new Error("SCALEWAY_PROJECT_ID is not a Project ID");
   }
   return `https://api.scaleway.ai/${projectId.trim().toLowerCase()}/v1`;
 }
+
+/**
+ * Why SCALEWAY_SECRET_KEY cannot be a secret key, or null; never shows the
+ * key. A key with one stray character got 403 "insufficient permissions",
+ * which reads like a rights problem (2026-10-23).
+ */
+export function scalewayKeyProblem(key: string): string | null {
+  const k = key.trim();
+  if (/^SCW/i.test(k)) {
+    return "it is the access key (SCW…); the secret key is needed";
+  }
+  if (!UUID.test(k)) {
+    return `a secret key has 36 characters (8-4-4-4-12, digits and a to f); this one has ${k.length}`;
+  }
+  return null;
+}
+
 const TIMEOUT_MS = 60_000;
 const COMPLETE_TIMEOUT_MS = 180_000;
 const EMBED_TIMEOUT_MS = 60_000;

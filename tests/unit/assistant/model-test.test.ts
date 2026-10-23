@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { documentsOf } from "@/lib/assistant/answer";
 import {
   autoChecks,
+  plainText,
   queryTerms,
   selectPieces,
   textLanguage,
@@ -78,6 +79,25 @@ describe("textLanguage", () => {
       ),
     ).toBe("zh");
     expect(textLanguage("Connect TXD to GPIO20.")).toBe("en");
+  });
+
+  it("reads a Chinese answer full of pin and part names as Chinese", () => {
+    expect(
+      textLanguage(
+        "DualEye 的 UART 接口：LCD1-Board SH1.0 14PIN Pin10（UART_TXD）接 XIAO D7（GPIO20，RX），Pin9（UART_RXD）接 XIAO D6（GPIO21，TX），Pin2 或 Pin6（GND）接 XIAO GND。必须共地。若 XIAO TX 为 5V TTL，需分压或电平转换后再接 DualEye RX。",
+      ),
+    ).toBe("zh");
+    expect(textLanguage("The heading 接线作业表 lists the UART wiring.")).toBe(
+      "en",
+    );
+  });
+});
+
+describe("plainText", () => {
+  it("turns no-break spaces and hyphens into plain ones", () => {
+    expect(plainText("Step 4 at 5 V on the SO‑101")).toBe(
+      "Step 4 at 5 V on the SO-101",
+    );
   });
 });
 
@@ -162,6 +182,29 @@ describe("autoChecks", () => {
       ok: false,
       detail: "missing LeKiwi; also named K2 Biped",
     });
+  });
+
+  it("reads names written with no-break spaces and hyphens", () => {
+    const checks = autoChecks(
+      answer("Use Step 4 on the SO‑101 at 5 V (D1)."),
+      { notInDocuments: false, mustMention: [["Step 4"], ["SO-101"], ["5 V"]] },
+      documentsOf([piece("Steps", "Step 4 on the SO-101 at 5 V")]),
+      "Which step?",
+    );
+    expect(checks.every((c) => c.ok)).toBe(true);
+  });
+
+  it("lets 'not in the documents' cite nothing", () => {
+    const [citations] = autoChecks(
+      answer("The documents do not say.", {
+        citations: [],
+        notInDocuments: true,
+      }),
+      { notInDocuments: true },
+      docs,
+      "Can I charge it while running?",
+    );
+    expect(citations.ok).toBe(true);
   });
 
   it("fails a missing answer", () => {

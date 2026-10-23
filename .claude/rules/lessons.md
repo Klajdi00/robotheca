@@ -226,6 +226,12 @@ corrects something.
   before it is switched on, and a change to deploy/compose.yaml is copied
   to the server, backed up first.
 
+- 2026-10-23: the first model test stopped at Scaleway's "403 insufficient
+  permissions", which read like a rights problem; the pasted key had one
+  stray letter after its 36 characters. When a new key is refused, check
+  its shape first (length and pattern, never its value); the test script
+  now does (scalewayKeyProblem).
+
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner
   corrected it to "currently non-commercial, with no revenue", and kept

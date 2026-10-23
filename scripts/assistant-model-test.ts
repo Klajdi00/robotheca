@@ -1,6 +1,8 @@
 // Usage:
 //   npm run assistant:test -- <pieces.json> --select
 //   npm run assistant:test -- <pieces.json> --models <id,id…> [--cap-eur 2]
+//   npm run assistant:test -- <pieces.json> --rescore <run folder>
+// (--rescore runs the automatic checks again on saved answers; no call.)
 // The build assistant's model test (docs/AI_ASSISTANT.md §1.7): the same
 // questions (docs/assistant/model-test/questions.json) and the same pieces
 // for every model, read from the export of the live data
@@ -35,6 +37,7 @@ import { anthropicProvider } from "../src/lib/llm/anthropic";
 import {
   openAiCompatibleProvider,
   scalewayBaseUrl,
+  scalewayKeyProblem,
 } from "../src/lib/llm/openai-compatible";
 import { costOf } from "../src/lib/llm/prices";
 import type { LlmProvider, LlmUsage } from "../src/lib/llm/types";
@@ -153,6 +156,8 @@ function provider(model: string): LlmProvider {
   if (!apiKey || !project) {
     throw new Error("SCALEWAY_SECRET_KEY and SCALEWAY_PROJECT_ID must be set");
   }
+  const problem = scalewayKeyProblem(apiKey);
+  if (problem) throw new Error(`SCALEWAY_SECRET_KEY: ${problem}`);
   return openAiCompatibleProvider({
     name: "scaleway",
     baseUrl: scalewayBaseUrl(project),
@@ -331,6 +336,31 @@ async function main() {
         `${model}: about ${e.input} input + ${e.output} output tokens, ${money(e.cost.amount)} ${e.cost.currency}`,
       );
     }
+    return;
+  }
+
+  // The automatic checks again on a run's saved answers (no call).
+  const rescore = option("--rescore");
+  if (rescore) {
+    const file = path.join(rescore, "results.json");
+    const results = JSON.parse(readFileSync(file, "utf8")) as Result[];
+    for (const r of results) {
+      const p = prepared.find((x) => x.question.id === r.id);
+      if (!p) throw new Error(`Question ${r.id} is not in ${QUESTIONS}`);
+      r.checks = autoChecks(
+        r.answer,
+        p.question.check,
+        p.documents,
+        p.question.question,
+      );
+    }
+    const models = [...new Set(results.map((r) => r.model))];
+    writeFileSync(file, JSON.stringify(results, null, 1));
+    writeFileSync(
+      path.join(rescore, "answers.md"),
+      runReport(results, prepared, models, data.exportedAt),
+    );
+    console.log(`Checked again: ${rescore}/answers.md`);
     return;
   }
 

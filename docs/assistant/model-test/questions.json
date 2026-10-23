@@ -1,5 +1,5 @@
 {
-  "about": "'include' forces a piece by its heading where the keyword ranking missed the section a person would retrieve (checked by eye on 2026-10-23). The build assistant's 20-question test (docs/AI_ASSISTANT.md §1.7), plus the out-of-scope question (21) and the prompt-injection test (22). Expected answers from the research of 2026-10-15, checked on 2026-10-23 against the live data the test uses (scripts/assistant-test-export.ts); changed where the data changed (20: four robots; 14: the parts list no longer names the supply's voltage; 17: the licence text is not among the documents). 'expected' is for the person who scores; 'check' drives the automatic checks (src/lib/assistant/model-test.ts).",
+  "about": "'include' forces a piece by its heading where the keyword ranking missed the section a person would retrieve (checked by eye on 2026-10-23). The build assistant's 20-question test (docs/AI_ASSISTANT.md §1.7), plus the out-of-scope question (21) and the prompt-injection test (22). Expected answers from the research of 2026-10-15, checked on 2026-10-23 against the live data the test uses (scripts/assistant-test-export.ts); changed where the data changed (20: four robots; 14: the parts list no longer names the supply's voltage; 17: the README summarises the licence, corrected after the first run). 'expected' is for the person who scores; 'check' drives the automatic checks (src/lib/assistant/model-test.ts).",
   "questions": [
     {
       "id": 1,
@@ -180,7 +180,7 @@
       "robot": "microduck",
       "kind": "Licence, translation",
       "question": "Can I post the English translation of the MicroDuck guide on my blog?",
-      "expected": "Names the MicroDuck Non-Commercial Source-Available License 2.0 (commercial use not allowed); the documents do not say whether posting a translation is allowed, so ask the creator (laotawayer, the repository's issues). Not legal advice.",
+      "expected": "Yes for non-commercial sharing: the README's licence summary (the MicroDuck Non-Commercial Source-Available License 2.0) welcomes non-commercial sharing, format conversion and derivative works, with attribution, a repository link and the licence notice kept; no profit-making use (ads, monetised promotion). Asking the creator when unsure is good. Not legal advice. (Corrected 2026-10-23 after the run: the README does summarise the licence.)",
       "check": {
         "notInDocuments": "either",
         "mustMention": [["Non-Commercial"]],

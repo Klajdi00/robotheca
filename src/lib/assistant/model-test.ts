@@ -132,9 +132,17 @@ const LATIN = /\p{Script=Latin}/gu;
 export function textLanguage(text: string): "zh" | "en" {
   const han = text.match(HAN)?.length ?? 0;
   const latin = text.match(LATIN)?.length ?? 0;
-  // A Chinese answer keeps Latin part names (GPIO20, DualEye): a quarter
-  // of Han characters is enough.
-  return han >= 5 && han * 4 >= latin ? "zh" : "en";
+  // A Chinese answer keeps Latin part names (GPIO20, DualEye, UART_TXD):
+  // fifteen Han characters, or a quarter of the letters, is enough.
+  return han >= 15 || (han >= 5 && han * 4 >= latin) ? "zh" : "en";
+}
+
+/**
+ * Text with no-break spaces as spaces and non-breaking hyphens as "-":
+ * some models write "5 V" and "SO‑101" with them (2026-10-23 run).
+ */
+export function plainText(text: string): string {
+  return text.replace(/[   ]/g, " ").replace(/[‐‑‒–]/g, "-");
 }
 
 /**
@@ -162,8 +170,8 @@ const matches = (text: string, needle: string) =>
     ? new RegExp(
         needle.slice(1, needle.lastIndexOf("/")),
         needle.slice(needle.lastIndexOf("/") + 1),
-      ).test(text)
-    : text.toLowerCase().includes(needle.toLowerCase());
+      ).test(plainText(text))
+    : plainText(text).toLowerCase().includes(needle.toLowerCase());
 
 /** The automatic checks of one answer; a person confirms each verdict. */
 export function autoChecks(
@@ -178,9 +186,12 @@ export function autoChecks(
     ];
   }
   const checks: AutoCheck[] = [];
+  // "Not in the documents" may rightly cite nothing.
   checks.push({
     name: "citations given",
-    ok: answer.unknownCitations.length === 0 && answer.citations.length > 0,
+    ok:
+      answer.unknownCitations.length === 0 &&
+      (answer.citations.length > 0 || answer.notInDocuments),
     detail:
       answer.unknownCitations.length > 0
         ? `not given: ${answer.unknownCitations.join(", ")}`

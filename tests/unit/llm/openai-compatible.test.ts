@@ -4,6 +4,7 @@ import {
   openAiCompatibleProvider,
   SCALEWAY_BASE_URL,
   scalewayBaseUrl,
+  scalewayKeyProblem,
   shortenVector,
 } from "@/lib/llm/openai-compatible";
 
@@ -15,6 +16,16 @@ describe("scalewayBaseUrl", () => {
     expect(scalewayBaseUrl(" 98E67617-ee7a-452e-8408-009d8f74ebb4\n")).toBe(
       "https://api.scaleway.ai/98e67617-ee7a-452e-8408-009d8f74ebb4/v1",
     );
+  });
+
+  it("tells what is wrong with a secret key, without showing it", () => {
+    const good = "0f8e2a1c-3b4d-4e5f-8a9b-0c1d2e3f4a5b";
+    expect(scalewayKeyProblem(` ${good}\n`)).toBeNull();
+    expect(scalewayKeyProblem(`${good}x`)).toBe(
+      "a secret key has 36 characters (8-4-4-4-12, digits and a to f); this one has 37",
+    );
+    expect(scalewayKeyProblem("SCWABCDEFGHIJKLMNOPQ")).toMatch(/access key/);
+    expect(scalewayKeyProblem(`${good}x`)).not.toContain(good);
   });
 
   it("refuses anything that is not a Project ID", () => {

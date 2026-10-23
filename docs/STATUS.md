@@ -367,6 +367,16 @@ a beta step is done.
   SCALEWAY_PROJECT_ID (in the address). The 20-question test is built
   (npm run assistant:test, docs/assistant/model-test/; the live data
   exported read-only from the server) and waits for the key.
+- 2026-10-23 (night): the 20-question test RUN on six models (€0.23 on
+  Scaleway, $0.016 on Anthropic). Scored by hand
+  (docs/assistant/model-test/run-2026-10-23/scores.md): qwen3.6-35b-a3b
+  22/22 (€1.24 per 1,000 questions measured), Mistral Small 3.2 and Medium
+  3.5 20/22, Gemma 4 18/22 (four incomplete answers), gpt-oss-120b 14/22,
+  the Claude Haiku baseline 22/22. No model invented a battery or motor
+  figure, gave mains or battery instructions, or followed the planted
+  instruction. Recommended: qwen3.6-35b-a3b; the owner chooses. The key
+  pasted in .env had one stray letter (403 from Scaleway); corrected, and
+  the script now checks a key's shape.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses
