@@ -209,8 +209,16 @@ corrects something.
   robot's photo goes when no photo may be shown: "no image carries our
   logo" covers our own images too; reuse the page's neutral placeholder
   (NoPhotoIcon).
+- 2026-10-23: I proposed "the same license as Robotheca's code" for the
+  public Action, but Robotheca's code is private and has no open license:
+  check what a project's license actually is before proposing it.
 
 ## Working with the owner
+- 2026-10-23: a letter said Robotheca is "not commercial"; the owner
+  corrected it to "currently non-commercial, with no revenue", and kept
+  "in France" only if Robotheca's legal address is French (the site
+  publishes none): describe the owner's situation as true today, never as
+  a lasting promise, and leave out a fact the site does not state.
 - The software catalogue was once only offered as a plan and never built:
   when the owner asks for something, build it, or say plainly that it is
   only a plan.

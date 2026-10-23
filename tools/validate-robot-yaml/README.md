@@ -17,13 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: OWNER/validate-robot-yaml@v1
+      - uses: robotheca/validate-robot-yaml@v1
         # with:
         #   path: robot.yaml
 ```
-
-`OWNER` is the account the Action is published under (chosen by
-Robotheca's owner before publishing).
 
 ## What it checks
 
@@ -37,8 +34,13 @@ robotheca.org also refuses, for safety, files over 64 KB, more than 50
 YAML aliases and nesting deeper than 32 levels; a normal robot.yaml is far
 from these limits, and this Action does not check them.
 
+## License
+
+Apache-2.0 (see `LICENSE`), including the copy of the robot.yaml schema.
+
 ## Status
 
-Prepared on 2026-10-23 in Robotheca's repository (`tools/`); not published
-yet. Publishing it as its own public repository, its license and its
-GitHub Marketplace listing wait for the owner's go.
+Prepared on 2026-10-23 in Robotheca's repository (`tools/`). The owner's
+decision (2026-10-23): published as its own public repository in the
+free GitHub organisation "robotheca", once the owner has created it; no
+GitHub Marketplace listing for now.

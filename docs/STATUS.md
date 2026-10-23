@@ -288,9 +288,12 @@ a beta step is done.
   Software Heritage is drafted for the owner to send (docs/outreach/);
   nothing built before their reply. A3 built and committed, NOT deployed
   (a5d6e06, 71c8ff9): README badges (badge.svg, score.svg), the share
-  card, and the robot.yaml GitHub Action in tools/validate-robot-yaml (not
-  published: the owner decides). The lawyer's price for questions A-F:
-  letter drafted (docs/outreach/), the owner sends it.
+  card, and the robot.yaml GitHub Action in tools/validate-robot-yaml. The
+  owner approved the badge and card design, and chose to publish the Action
+  under Apache-2.0 in a free GitHub organisation "robotheca" that the owner
+  creates (no Marketplace listing for now). The lawyer's price for
+  questions A-F: letter drafted (docs/outreach/); the owner sends both
+  letters.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses

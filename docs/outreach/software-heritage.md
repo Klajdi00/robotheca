@@ -34,7 +34,7 @@ Our questions:
 3. Is there a better way to know when a commit has been archived than checking its SWHID?
 4. What credit wording would you like on our pages?
 
-Robotheca is run by one person in France and is not commercial. Thank you for the archive, and for considering this.
+Robotheca is run by one person and is currently non-commercial, with no revenue. Thank you for the archive, and for considering this.
 
 Klajdi Haka, Robotheca, contact@robotheca.org, https://robotheca.org
 
