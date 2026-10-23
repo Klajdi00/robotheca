@@ -50,11 +50,16 @@ if [ "$failed" = 1 ]; then echo "DEPLOYED, BUT A PAGE DID NOT ANSWER 200"; exit 
 
 # The disk, after a good deploy only (the owner, 2026-10-21): the build
 # cache back to 5 GB (it grew ~3 GB a deploy, 47 GB by then), and the 5
-# newest local dumps kept; Scaleway keeps 30 days of nightly backups.
+# newest local dumps kept, plus the 2 newest pre-deploy dumps whatever their
+# age (the owner, 2026-10-23: a deploy can always be undone); Scaleway keeps
+# 30 days of nightly backups.
 docker builder prune -f --max-used-space 5gb > /dev/null
-ls -t backups/*.dump | tail -n +6 | while read -r old; do
-  rm -- "$old"
-  echo "removed old backup $old"
+keep=$( { ls -t backups/*.dump | head -n 5; ls -t backups/pre-deploy-*.dump | head -n 2; } | sort -u)
+ls -t backups/*.dump | while read -r dump; do
+  if ! printf '%s\n' "$keep" | grep -qxF "$dump"; then
+    rm -- "$dump"
+    echo "removed old backup $dump"
+  fi
 done
 echo "disk: $(df -h / | tail -1)"
 echo DEPLOY-DONE
