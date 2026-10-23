@@ -25,10 +25,13 @@ export async function SiteHeader() {
           </span>
         </div>
 
+        {/* Below lg the menu is one row that scrolls sideways, under the
+            logo, search and avatar row (the owner, 2026-10-23: three lines
+            on a phone before); on a desktop it sits in the header row. */}
         {mainNav.length > 0 && (
           <nav
             aria-label="Main"
-            className="order-3 flex w-full flex-wrap gap-x-7 gap-y-1 lg:order-2 lg:w-auto lg:flex-1"
+            className="order-3 flex w-full gap-x-6 overflow-x-auto whitespace-nowrap lg:order-2 lg:w-auto lg:flex-1 lg:flex-wrap lg:gap-x-7 lg:gap-y-1 lg:overflow-visible lg:whitespace-normal"
           >
             {mainNav.map((item) => (
               <NavLink

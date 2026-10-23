@@ -19,7 +19,9 @@ export function AccountMenu({ user }: { user: SessionUser }) {
           src={githubAvatarUrl(user)}
           initial={initialOf(user.login ?? user.name)}
         />
-        <span className="max-w-[16ch] truncate">
+        {/* On a phone only the avatar shows (the owner, 2026-10-23); the
+            name stays for screen readers. */}
+        <span className="sr-only sm:not-sr-only sm:max-w-[16ch] sm:truncate">
           <span className="sr-only">Account menu for </span>
           {shown}
         </span>
@@ -32,7 +34,7 @@ export function AccountMenu({ user }: { user: SessionUser }) {
           strokeWidth="2.5"
           strokeLinecap="round"
           aria-hidden="true"
-          className="transition-transform group-open:rotate-180"
+          className="hidden transition-transform group-open:rotate-180 sm:block"
         >
           <path d="M6 9l6 6 6-6" />
         </svg>

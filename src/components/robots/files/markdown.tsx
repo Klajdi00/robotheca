@@ -67,11 +67,40 @@ export function RepoMarkdown({
                 </Link>
               );
             }
+            // A link written as its full address shows only its site.
+            const short = shortLinkText(textOf(children));
             return (
-              <a href={href} target="_blank" rel="noopener noreferrer nofollow">
-                {children}
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                {...(short && { title: href })}
+              >
+                {short ? (
+                  <>
+                    <span aria-hidden="true">{short}</span>
+                    <span className="sr-only">{href}</span>
+                  </>
+                ) : (
+                  children
+                )}
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
+            );
+          },
+          // Tables scroll sideways on a phone instead of squeezing their
+          // columns to one letter (the owner, 2026-10-23); the box can be
+          // scrolled with the keyboard.
+          table({ children }) {
+            return (
+              <div
+                className="md-table"
+                role="group"
+                aria-label="Table, scrolls sideways"
+                tabIndex={0}
+              >
+                <table>{children}</table>
+              </div>
             );
           },
           img({ src = "", alt = "" }) {
@@ -131,6 +160,30 @@ function MdHeading({
 }) {
   const Tag = `h${Math.min(level + offset, 6)}` as "h1";
   return <Tag className={`md-h${level}`}>{children}</Tag>;
+}
+
+/** The plain text of a link's children. */
+function textOf(children: React.ReactNode): string {
+  if (typeof children === "string" || typeof children === "number")
+    return String(children);
+  if (Array.isArray(children)) return children.map(textOf).join("");
+  return "";
+}
+
+/**
+ * A link whose text is a full web address shows its site instead
+ * ("amazon.fr"), or "link" when the address cannot be read; null when the
+ * text is not an address (the creator's words stay).
+ */
+export function shortLinkText(text: string): string | null {
+  const t = text.trim();
+  if (!/^(https?:\/\/|www\.)\S+$/i.test(t)) return null;
+  try {
+    const host = new URL(/^www\./i.test(t) ? `https://${t}` : t).hostname;
+    return host.replace(/^www\./i, "") || "link";
+  } catch {
+    return "link";
+  }
 }
 
 const BADGE_HOSTS =
