@@ -1,8 +1,9 @@
 # Counting visits: the CNIL page and the /privacy wording (DRAFT)
 
-**STATUS: DRAFT 2026-10-23, for the owner. /privacy is a legal page: it
-changes only with the owner's go, and visit counting stays off
-(VISITS_ENABLED) until then.**
+**STATUS: APPROVED 2026-10-23 by the owner, with two changes (§4 as
+approved: "sets no cookie and keeps no profile of you", "Automated
+visitors (search engines and other bots)"). Live with the next deploy,
+with visit counting switched on.**
 
 ## 1. What the CNIL says (read 2026-10-23)
 
@@ -81,7 +82,8 @@ that day. Changes in **bold**.
 
 **"When you browse"**, the first paragraph becomes:
 
-> Robotheca stores nothing about you. Our server keeps technical logs,
+> **When you browse, Robotheca sets no cookie and keeps no profile of
+> you.** Our server keeps technical logs,
 > with IP addresses, to protect the site against attacks **and to count
 > visits. They are kept 7 days at most: a new log file starts every day at
 > midnight (UTC), and the server deletes files older than 6 days
@@ -96,7 +98,8 @@ and a new paragraph follows it:
 > each IP address and browser name with a random value made for that count
 > and then thrown away, so nothing links one day to another. Only the
 > day's totals are kept; they say nothing about you. This uses no cookie
-> and no script. Robots are left out, and so are browsers that ask not to
+> and no script. Automated visitors (search engines and other bots) are
+> left out, and so are browsers that ask not to
 > be tracked: to be left out, turn on Global Privacy Control or Do Not
 > Track in your browser.
 

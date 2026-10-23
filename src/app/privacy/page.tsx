@@ -25,7 +25,7 @@ const mail = (
 // for the public beta (2026-10-11). Change the date with every change.
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy" updated="11 October 2026">
+    <LegalPage title="Privacy" updated="23 October 2026">
       <p>
         Robotheca keeps as little about you as it can. You can browse every
         robot without an account. There are no ads, no analytics and no tracking
@@ -46,8 +46,23 @@ export default function PrivacyPage() {
 
       <h2 className={h2}>When you browse</h2>
       <p>
-        Robotheca stores nothing about you. Our server keeps technical logs,
-        with IP addresses, for 7 days, to protect the site against attacks.
+        When you browse, Robotheca sets no cookie and keeps no profile of you.
+        Our server keeps technical logs, with IP addresses, to protect the site
+        against attacks and to count visits. They are kept 7 days at most: a new
+        log file starts every day at midnight (UTC), and the server deletes
+        files older than 6 days automatically.
+      </p>
+      <p>
+        Once a day, our server counts the previous day&apos;s visits from these
+        logs: how many pages were viewed, by about how many people, which pages,
+        which sites linked to us (by name only) and the kind of device (phone,
+        tablet or computer). To tell visitors apart for that one count, it mixes
+        each IP address and browser name with a random value made for that count
+        and then thrown away, so nothing links one day to another. Only the
+        day&apos;s totals are kept; they say nothing about you. This uses no
+        cookie and no script. Automated visitors (search engines and other bots)
+        are left out, and so are browsers that ask not to be tracked: to be left
+        out, turn on Global Privacy Control or Do Not Track in your browser.
       </p>
       <p>
         Some of a robot&apos;s content is shown straight from the creator&apos;s
@@ -152,6 +167,10 @@ export default function PrivacyPage() {
           (Art. 6(1)(f)).
         </li>
         <li>
+          Counting visits from the server logs: our legitimate interest in
+          knowing how the site is used, to improve it (Art. 6(1)(f)).
+        </li>
+        <li>
           Your messages: our legitimate interest in answering you (Art.
           6(1)(f)).
         </li>
@@ -165,7 +184,9 @@ export default function PrivacyPage() {
         </li>
         <li>
           A session ends when you sign out or about a week after your last
-          visit, and its record is then deleted. Server logs: 7 days.
+          visit, and its record is then deleted. Server logs: 7 days at most,
+          deleted automatically. The daily visit totals contain no personal
+          data; we keep them to compare visits over time.
         </li>
         <li>
           Encrypted database backups are kept for 30 days, so deleted
