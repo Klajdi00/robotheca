@@ -1,5 +1,6 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { EmbeddingProvider, LlmUsage } from "@/lib/llm/types";
+import { localOnlyVisible } from "@/lib/robots/visibility";
 import { EMBEDDING_DIMENSIONS } from "./model";
 import { queryTerms } from "./terms";
 
@@ -105,11 +106,13 @@ export async function searchPieces(
   },
 ): Promise<SearchResult> {
   const { robotId } = input;
+  // Robots from local tests, as publicRobots() decides (visibility.ts).
+  const localOnly = localOnlyVisible();
   const query = keywordQuery(input.question);
   const keyword = query
     ? await db.$queryRaw<Array<{ id: string }>>`
         SELECT p.id FROM "AssistantPiece" p JOIN "Robot" r ON r.id = p."robotId"
-        WHERE r.status = 'PUBLISHED'
+        WHERE r.status = 'PUBLISHED' AND (${localOnly} OR NOT r."localOnly")
           AND (${robotId}::text IS NULL OR p."robotId" = ${robotId})
           AND to_tsvector('simple', coalesce(p.heading, '') || ' ' || p.text)
               @@ to_tsquery('simple', ${query})
@@ -131,7 +134,7 @@ export async function searchPieces(
     vector = await db.$queryRaw<Array<{ id: string; distance: number }>>`
       SELECT p.id, (p.embedding <=> ${vectorLiteral(embedded.vectors[0])}::halfvec)::float8 AS distance
       FROM "AssistantPiece" p JOIN "Robot" r ON r.id = p."robotId"
-      WHERE r.status = 'PUBLISHED' AND p.embedding IS NOT NULL
+      WHERE r.status = 'PUBLISHED' AND (${localOnly} OR NOT r."localOnly") AND p.embedding IS NOT NULL
         AND p."embeddingModel" = ${input.embedding.model}
         AND (${robotId}::text IS NULL OR p."robotId" = ${robotId})
       ORDER BY distance LIMIT ${CANDIDATES}`;

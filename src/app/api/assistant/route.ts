@@ -5,6 +5,7 @@ import { assistantOpen } from "@/lib/assistant/flag";
 import { assistantResponse } from "@/lib/assistant/response";
 import { db } from "@/lib/db";
 import { LlmError } from "@/lib/llm";
+import { publicRobots } from "@/lib/robots/visibility";
 import { getSession, isAdmin } from "@/lib/session";
 
 // The build assistant's one question (docs/AI_ASSISTANT.md §1.2): signed-in
@@ -32,7 +33,7 @@ export async function POST(request: Request) {
   let robotId: string | null = null;
   if (typeof body.robot === "string") {
     const robot = await db.robot.findFirst({
-      where: { slug: body.robot, status: "PUBLISHED" },
+      where: publicRobots({ slug: body.robot }),
       select: { id: true },
     });
     if (!robot) return json({ status: "closed" }, 404);
