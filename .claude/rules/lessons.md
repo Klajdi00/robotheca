@@ -219,6 +219,13 @@ corrects something.
   on the server against every place the data lands (files, Docker output,
   backups), not only the configured log file.
 
+- 2026-10-23: visit counting, built on 2026-10-21, could not have run when
+  switched on: the live /srv/robotheca/compose.yaml lacked its job (deploys
+  update app/, not that file) and Caddy's logs are readable by root only.
+  A server job is tried on the server (its service, its file access)
+  before it is switched on, and a change to deploy/compose.yaml is copied
+  to the server, backed up first.
+
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner
   corrected it to "currently non-commercial, with no revenue", and kept
