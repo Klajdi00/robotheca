@@ -36,6 +36,13 @@ test("the privacy page is linked from every page and explains download and delet
   await expect(
     page.getByText(/no ads, no analytics and no\s+tracking cookies/),
   ).toBeVisible();
+  // The build assistant's section (approved by the owner, 2026-10-23).
+  await expect(
+    page.getByRole("heading", { name: "When you ask the build assistant" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/A Robotheca administrator may read them/),
+  ).toBeVisible();
 });
 
 // The public beta's legal pages (2026-10-11): terms (DSA Art. 14) and the

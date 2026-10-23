@@ -125,6 +125,25 @@ export default function PrivacyPage() {
         and never uses them for advertising or to train AI models.
       </p>
 
+      <h2 id="assistant" className={h2}>
+        When you ask the build assistant
+      </h2>
+      <p>
+        The build assistant is an AI that answers questions about a robot from
+        its documents on Robotheca. You need to be signed in to ask. When you
+        ask, we store your question, the answer, the parts of the documents it
+        cites, the AI model that answered and the robot page you asked on,
+        linked to your account. We use them to answer you, to count your
+        questions against the daily limit, to check and correct wrong answers,
+        and to stop abuse. A Robotheca administrator may read them for these
+        purposes. They are deleted after 30 days. What each answer cost is
+        recorded without your account.
+      </p>
+      <p>
+        Please don&apos;t write personal or sensitive information in your
+        questions.
+      </p>
+
       <h2 id="reports" className={h2}>
         When you report content
       </h2>
@@ -174,6 +193,11 @@ export default function PrivacyPage() {
           Your messages: our legitimate interest in answering you (Art.
           6(1)(f)).
         </li>
+        <li>
+          Your questions to the build assistant and its answers: to answer you
+          (Art. 6(1)(b)); keeping them 30 days to check answers and limit abuse:
+          our legitimate interest (Art. 6(1)(f)).
+        </li>
       </ul>
 
       <h2 className={h2}>How long we keep it</h2>
@@ -189,6 +213,10 @@ export default function PrivacyPage() {
           data; we keep them to compare visits over time.
         </li>
         <li>
+          Questions to the build assistant and their answers: 30 days, deleted
+          automatically.
+        </li>
+        <li>
           Encrypted database backups are kept for 30 days, so deleted
           information is gone from them within 30 days.
         </li>
@@ -202,7 +230,14 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong className={strong}>Scaleway</strong> (France) stores the
-          encrypted database backups.
+          encrypted database backups, and runs the AI model that writes the
+          build assistant&apos;s answers, in Paris. It receives your question
+          and the parts of the robot&apos;s documents used to answer it, sent by
+          our server: not your name, your email address or your IP address.
+          Scaleway keeps no question or answer after answering, uses none to
+          train AI models and shares none with the model&apos;s makers; only a
+          request that harms its service may be kept, for up to two weeks, to
+          fix the problem.
         </li>
         <li>
           <strong className={strong}>OVHcloud</strong> (France) hosts the{" "}
@@ -248,14 +283,15 @@ export default function PrivacyPage() {
         <li>
           <strong className={strong}>Download my data:</strong> a JSON file with
           everything above (profile, sign-ins, sessions, imports, the robots you
-          manage or suggested). Sign-in tokens are left out.
+          manage or suggested, your questions to the build assistant). Sign-in
+          tokens are left out.
         </li>
         <li>
           <strong className={strong}>Delete my account:</strong> your profile,
-          sign-ins, sessions and imports are deleted. Robots you published stay
-          on Robotheca, credited to the creator of their repository, and robots
-          you suggested no longer show your name. For your safety, this needs a
-          sign-in within the last day.
+          sign-ins, sessions, imports and questions to the build assistant are
+          deleted. Robots you published stay on Robotheca, credited to the
+          creator of their repository, and robots you suggested no longer show
+          your name. For your safety, this needs a sign-in within the last day.
         </li>
       </ul>
       <p>

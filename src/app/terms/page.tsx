@@ -31,7 +31,7 @@ const mail = (
 // owner's decision, 2026-10-14); it is reconsidered before any revenue.
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of use" updated="16 October 2026">
+    <LegalPage title="Terms of use" updated="23 October 2026">
       <p>
         These terms apply when you use robotheca.org. By using the site or
         creating an account, you accept them. They are written to be read:
@@ -167,6 +167,11 @@ export default function TermsPage() {
         score measures their documentation, not their safety. Follow the
         creator&apos;s instructions and safety rules, and check a project&apos;s
         license before you use it. Prices and parts lists are estimates.
+      </p>
+      <p>
+        The build assistant is an AI. Its answers can be wrong and are not
+        professional or legal advice. Check the creator&apos;s guide before
+        cutting, soldering, charging or plugging anything in.
       </p>
 
       <h2 className={h2}>Our responsibility</h2>

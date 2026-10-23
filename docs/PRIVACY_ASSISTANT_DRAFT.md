@@ -1,9 +1,11 @@
 # The build assistant: the /privacy wording (DRAFT)
 
-**STATUS: DRAFT for the owner, 2026-10-23. Nothing on /privacy changes
-before the owner approves it; it then goes live with the assistant's
-deploy (admins only).** The owner reviews it together with the three
-safety warnings (§5).
+**STATUS: APPROVED 2026-10-23 by the owner, with one addition in "When
+you ask the build assistant", after "to stop abuse": "A Robotheca
+administrator may read them for these purposes." Yes to the panel line
+(§3) and to the /terms line (§4). Applied to /privacy, /terms and the
+panel; live with the assistant's deploy (admins only), after the owner's
+go. The safety warnings (§5) wait for the owner's reading.**
 
 ## 1. What the code does (checked on 2026-10-23)
 

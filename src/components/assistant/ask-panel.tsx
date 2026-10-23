@@ -90,7 +90,8 @@ export function AskPanel({
         {robot ? "this robot's documents" : "the robots' documents"} on
         Robotheca and links to where each answer comes from. It can be wrong:
         check the creator&apos;s guide before you cut, solder, charge or plug
-        anything in.
+        anything in. Please don&apos;t include personal or sensitive
+        information.
       </p>
 
       {!signedIn ? (

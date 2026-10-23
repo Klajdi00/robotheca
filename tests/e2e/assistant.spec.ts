@@ -79,6 +79,9 @@ test("an admin asks a question on a robot page", async ({ page, context }) => {
   await expect(
     panel.getByText("AI assistant. You are chatting with an AI, not a person."),
   ).toBeVisible();
+  await expect(panel).toContainText(
+    "Please don't include personal or sensitive information.",
+  );
 
   await panel
     .getByLabel("Your question")
