@@ -200,7 +200,17 @@ export async function analyseRepo(
       licenseFiles.push({ path, id: null });
     }
   }
-  const licenses = assignLicenses(licenseFiles, repo.licenseSpdx);
+  // Read first: the license reader uses it to split a code license and a
+  // design license kept in two root files.
+  let readmeText = "";
+  if (classified.readme) {
+    try {
+      readmeText = text(await get(classified.readme, MAX_README_BYTES));
+    } catch {
+      readmeText = "";
+    }
+  }
+  const licenses = assignLicenses(licenseFiles, repo.licenseSpdx, readmeText);
 
   let robotYaml: Analysis["robotYaml"] = null;
   if (classified.robotYaml) {
@@ -270,15 +280,6 @@ export async function analyseRepo(
       });
     } catch (e) {
       bomTried.push({ path, reason: (e as Error).message });
-    }
-  }
-
-  let readmeText = "";
-  if (classified.readme) {
-    try {
-      readmeText = text(await get(classified.readme, MAX_README_BYTES));
-    } catch {
-      readmeText = "";
     }
   }
 

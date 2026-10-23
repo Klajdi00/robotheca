@@ -48,16 +48,25 @@ async function main() {
     );
     files.push({ path, id: identifyLicenseText(text) });
   }
-  const licenses = assignLicenses(files, repo.licenseSpdx);
+  const readme = found.readme
+    ? decode(
+        await reader.file(
+          owner,
+          repo.name,
+          sha,
+          found.readme,
+          MAX_README_BYTES,
+        ),
+      )
+    : "";
+  // As the import does: the README says which root license covers the design.
+  const licenses = assignLicenses(files, repo.licenseSpdx, readme);
   const hardware = licenses.hardware?.expression ?? "NONE";
   const software = licenses.software?.expression ?? "NONE";
   const { commercialUse } = classifyRobotLicenses({ hardware, software });
 
   const readmeLines: string[] = [];
   if (found.readme) {
-    const readme = decode(
-      await reader.file(owner, repo.name, sha, found.readme, MAX_README_BYTES),
-    );
     for (const line of readme.split(/\r?\n/)) {
       if (LICENSE_WORDS.test(line)) readmeLines.push(line.trim().slice(0, 200));
       if (readmeLines.length >= 10) break;

@@ -337,6 +337,97 @@ describe("license files", () => {
     });
   });
 
+  // Batch 9 (2026-10-23): three robots held because a code license and a
+  // design license sat in two root files.
+  it("splits a code license and a design license kept in two root files", () => {
+    // The delta robot: LICENSE (MIT) and LICENSE-DATA.md (CC-BY-4.0).
+    const delta = [
+      { path: "LICENSE", id: "MIT" },
+      { path: "LICENSE-DATA.md", id: "CC-BY-4.0" },
+    ];
+    expect(
+      assignLicenses(
+        delta,
+        null,
+        "## License\n- **Code and firmware:** [MIT](LICENSE)\n- **Dataset, CAD files, videos and figures:** [CC BY 4.0](LICENSE-DATA.md).",
+      ),
+    ).toMatchObject({
+      hardware: { expression: "CC-BY-4.0", files: ["LICENSE-DATA.md"] },
+      software: { expression: "MIT", files: ["LICENSE"] },
+      problems: [],
+    });
+    // Without the README tying it to the design files: unclear, as before.
+    expect(
+      assignLicenses(delta, null, "# Delta robot").problems,
+    ).toContainEqual({
+      code: "several",
+      role: "hardware",
+      ids: ["MIT", "CC-BY-4.0"],
+    });
+    // OnesArm: a documentation license file that also covers the CAD.
+    const onesArm = [
+      { path: "LICENSE.md", id: "MIT" },
+      { path: "LICENSE-docs.md", id: "CC-BY-4.0" },
+    ];
+    expect(
+      assignLicenses(
+        onesArm,
+        null,
+        "- **Code, firmware and scripts:** [MIT](LICENSE.md).\n- **Documentation, original CAD, photos and diagrams:** [CC BY 4.0](LICENSE-docs.md).",
+      ),
+    ).toMatchObject({
+      hardware: { expression: "CC-BY-4.0", files: ["LICENSE-docs.md"] },
+      software: { expression: "MIT" },
+      problems: [],
+    });
+    // A documentation license the README keeps to the documents stays out.
+    expect(
+      assignLicenses(onesArm, null, "Docs: [CC BY 4.0](LICENSE-docs.md)."),
+    ).toMatchObject({
+      hardware: { expression: "MIT" },
+      software: { expression: "MIT" },
+    });
+    // Two code licenses are still several (dual licensing).
+    expect(
+      assignLicenses(
+        [
+          { path: "LICENSE-MIT", id: "MIT" },
+          { path: "LICENSE-APACHE", id: "Apache-2.0" },
+        ],
+        null,
+        "CAD files: MIT",
+      ).software,
+    ).toBeNull();
+  });
+
+  it("reads REUSE's LICENSES folder as the root (Desktop Robot)", () => {
+    const c = classifyTree(
+      new Map<string, number>([
+        ["LICENSE.md", 2000],
+        ["LICENSES/MIT.txt", 1000],
+        ["LICENSES/CERN-OHL-S-2.0.txt", 20000],
+        ["README.md", 4000],
+      ]),
+      [],
+    );
+    expect(c.licenseFiles).toEqual([
+      "LICENSE.md",
+      "LICENSES/CERN-OHL-S-2.0.txt",
+      "LICENSES/MIT.txt",
+    ]);
+    expect(
+      assignLicenses([
+        { path: "LICENSE.md", id: "CERN-OHL-S-2.0" },
+        { path: "LICENSES/CERN-OHL-S-2.0.txt", id: "CERN-OHL-S-2.0" },
+        { path: "LICENSES/MIT.txt", id: "MIT" },
+      ]),
+    ).toMatchObject({
+      hardware: { expression: "CERN-OHL-S-2.0" },
+      software: { expression: "MIT", files: ["LICENSES/MIT.txt"] },
+      problems: [],
+    });
+  });
+
   it("is unclear without license files, with unknown texts or several candidates", () => {
     expect(assignLicenses([]).problems).toEqual([{ code: "no_license_file" }]);
     expect(assignLicenses([{ path: "LICENSE", id: null }]).problems).toEqual([

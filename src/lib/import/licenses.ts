@@ -130,6 +130,37 @@ const SOFTWARE_PATH =
   /(^|\/|[-_.])(software|sw|firmware|src|code|ros2?|lerobot)([-_./]|$)/i;
 const DOCS_PATH = /(^|\/|[-_.])(docs?|documentation)([-_./]|$)/i;
 const HARDWARE_LICENSE = /^(CERN-OHL|TAPR-OHL|SHL-)/;
+/** Licenses for designs, documents and media rather than code. */
+const CONTENT_LICENSE = /^(CC-|CC0|CERN-OHL|TAPR-OHL|SHL-)/;
+/** REUSE's license folder at the top: one file per license (Desktop Robot). */
+const REUSE_FOLDER = /^LICENSES\/[^/]+$/i;
+/** Words for the design files in a README's license line. */
+const DESIGN_WORDS =
+  /\b(cad|hardware|3d|mechanical|stl|step|pcb|design files?|models?|drawings?)\b/i;
+
+/**
+ * Whether the README ties a content license to the design files: a line
+ * naming the license (or its file) and the CAD or hardware ("Documentation,
+ * original CAD, photos and diagrams: [CC BY 4.0](LICENSE-docs.md)", OnesArm,
+ * 2026-10-23). Read only next to the license files, never alone.
+ */
+function readmeGivesDesign(
+  readme: string,
+  file: { path: string; id: string },
+): boolean {
+  const id = new RegExp(
+    file.id.replace(/[.+]/g, (c) => `\\${c}`).replace(/-/g, "[ -]?"),
+    "i",
+  );
+  const name = file.path.split("/").pop()!.toLowerCase();
+  return readme
+    .split(/\r?\n/)
+    .some(
+      (line) =>
+        DESIGN_WORDS.test(line) &&
+        (id.test(line) || line.toLowerCase().includes(name)),
+    );
+}
 
 /**
  * Bundled libraries (lib/, Drivers/, Middlewares/, third_party/…): their
@@ -147,11 +178,17 @@ const THIRD_PARTY_PATH =
  * only such a folder at the top counts, and a repository whose licenses all
  * sit deeper has no license. A license that only fits hardware (CERN-OHL,
  * TAPR, Solderpad) goes to the hardware; one general license covers both.
+ * REUSE's LICENSES/ folder counts as the root. A code license and a content
+ * license kept in two root files (MIT + CC-BY-4.0, 2026-10-23) are split
+ * when the README ties the content license to the design files: the code
+ * gets the first, the hardware the second.
  */
 export function assignLicenses(
   files: LicenseFile[],
   /** GitHub's own detection of the root license, used when the text is not recognised. */
   githubSpdx: string | null = null,
+  /** The README, to read which root license covers the design files. */
+  readme = "",
 ): FoundLicenses {
   const problems: LicenseProblem[] = [];
   if (files.length === 0) {
@@ -162,7 +199,9 @@ export function assignLicenses(
       files,
     };
   }
-  const depth = (path: string) => path.split("/").length;
+  // REUSE's LICENSES/ folder is the root's.
+  const depth = (path: string) =>
+    REUSE_FOLDER.test(path) ? 1 : path.split("/").length;
   const known = files.map((f) => {
     const id = f.id ?? (depth(f.path) === 1 && githubSpdx ? githubSpdx : null);
     return { ...f, id };
@@ -176,8 +215,15 @@ export function assignLicenses(
   const general: typeof known = [];
   /** Sub-folder licenses: notes for their folder, never the robot's. */
   const notes: typeof known = [];
+  /** Root documentation licenses that may also cover the design files. */
+  const docsContent: Array<{ path: string; id: string }> = [];
   for (const f of known) {
-    if (DOCS_PATH.test(f.path)) continue;
+    if (DOCS_PATH.test(f.path)) {
+      if (depth(f.path) === 1 && f.id && CONTENT_LICENSE.test(f.id)) {
+        docsContent.push({ path: f.path, id: f.id });
+      }
+      continue;
+    }
     const atRoot = depth(f.path) === 1;
     if (!atRoot && THIRD_PARTY_PATH.test(f.path)) {
       notes.push(f);
@@ -206,6 +252,32 @@ export function assignLicenses(
         ? software
         : general
     ).push(f);
+  }
+
+  // A code license and a content license in two root files: split them when
+  // the README ties the content license to the design files.
+  if (hardware.length === 0 && readme) {
+    const code = [...software, ...general].filter(
+      (f) => f.id && !CONTENT_LICENSE.test(f.id),
+    );
+    const content = [
+      ...general.filter((f) => f.id && CONTENT_LICENSE.test(f.id)),
+      ...(general.some((f) => f.id && CONTENT_LICENSE.test(f.id))
+        ? []
+        : docsContent),
+    ] as Array<{ path: string; id: string }>;
+    const contentIds = new Set(content.map((f) => f.id));
+    const codeIds = new Set(code.map((f) => f.id));
+    if (
+      contentIds.size === 1 &&
+      codeIds.size === 1 &&
+      content.some((f) => readmeGivesDesign(readme, f))
+    ) {
+      hardware.push(...content.map((f) => ({ ...f, id: f.id })));
+      const kept = general.filter((f) => !contentIds.has(f.id!));
+      general.length = 0;
+      general.push(...kept);
+    }
   }
 
   const rootIds = new Set(general.map((f) => f.id));

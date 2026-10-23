@@ -40,6 +40,8 @@ const BOM_FOLDER_README =
 /** LICENSE, COPYING, LICENSE-MIT…, and a role first: HARDWARE-LICENSE.txt. */
 const LICENSE =
   /(^|\/)((hardware|hw|software|sw|firmware|code|docs?|documentation|cad|mechanical|electronics|pcb)[-_.])?(LICEN[CS]E|COPYING)([-_.][A-Za-z0-9._-]*)?(\.(md|txt|rst))?$/i;
+/** REUSE's license folder at the top (LICENSES/MIT.txt). */
+const REUSE_LICENSE = /^LICENSES\/[^/]+\.(txt|md)$/i;
 const SKIP =
   /(^|\/)(node_modules|\.git|\.github|vendor|third[_-]?party|external)\//i;
 /**
@@ -425,9 +427,13 @@ export function classifyTree(
     bomCandidates,
     docs,
     images,
-    licenseFiles: find(LICENSE)
-      .filter(([p]) => depth(p) <= 4)
-      .map(([p]) => p)
-      .sort((a, b) => depth(a) - depth(b) || a.localeCompare(b)),
+    // REUSE keeps one file per license in LICENSES/ (Desktop Robot).
+    licenseFiles: [
+      ...new Set(
+        [...find(LICENSE), ...find(REUSE_LICENSE)]
+          .filter(([p]) => depth(p) <= 4)
+          .map(([p]) => p),
+      ),
+    ].sort((a, b) => depth(a) - depth(b) || a.localeCompare(b)),
   };
 }
