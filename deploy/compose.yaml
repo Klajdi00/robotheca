@@ -89,6 +89,9 @@ services:
     image: robotheca-app
     pull_policy: never
     profiles: ["jobs"]
+    # Caddy writes its logs readable by root only (found 2026-10-23): this
+    # one job reads them as root, from a read-only mount.
+    user: "0:0"
     command: ["npx", "tsx", "scripts/visits.ts"]
     env_file: .env
     environment:
