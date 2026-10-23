@@ -14,7 +14,7 @@ export const MIN_PIECE_TOKENS = 150;
 export const MAX_PIECE_TOKENS = 800;
 export const PARTS_PER_PIECE = 20;
 
-export type PieceKind = "guide" | "parts";
+export type PieceKind = "guide" | "parts" | "facts";
 
 export interface Piece {
   kind: PieceKind;
@@ -128,4 +128,79 @@ export function partsPieces(lines: PartsLine[], path: string | null): Piece[] {
     });
   }
   return pieces;
+}
+
+/** What the robot page states about a robot, as the facts piece reads it. */
+export interface RobotFacts {
+  name: string;
+  summary: string;
+  category: string;
+  difficulty: string;
+  hardwareLicense: string;
+  softwareLicense: string;
+  documentationLicense: string | null;
+  commercialUse: string;
+  closedParts: Array<{ name: string; note?: string }> | null;
+  tools: string[];
+  /** The cost line the page shows ("Parts total €226.30."), if any. */
+  cost: string | null;
+  sourceRepo: string;
+  sourceRef: string;
+  /** Robotheca's notes (describe/about.ts), when written. */
+  about: {
+    electronics: string[];
+    wiring: string[];
+    howToRun: string[];
+  } | null;
+}
+
+const COMMERCIAL: Record<string, string> = {
+  YES: "allowed",
+  NO: "not allowed (non-commercial license)",
+  UNKNOWN: "unknown",
+};
+
+/**
+ * One piece with Robotheca's own facts about the robot: licenses,
+ * commercial use, closed parts, tools, cost and where to ask. Its wording
+ * is Robotheca's, so it is never untrusted text.
+ */
+export function factsPiece(robot: RobotFacts): Piece {
+  const list = (items: string[]) => items.map((i) => `- ${i}`).join("\n");
+  const lines = [
+    `${robot.name}: ${robot.summary}`,
+    `Type: ${robot.category}. Level: ${robot.difficulty}.`,
+    `Hardware license: ${robot.hardwareLicense}. Software license: ${robot.softwareLicense}.` +
+      (robot.documentationLicense
+        ? ` Documentation license: ${robot.documentationLicense}.`
+        : ""),
+    `Commercial use: ${COMMERCIAL[robot.commercialUse] ?? robot.commercialUse}.`,
+    robot.closedParts?.length
+      ? `Closed parts (their design is not open):\n${list(
+          robot.closedParts.map((p) =>
+            p.note ? `${p.name}: ${p.note}` : p.name,
+          ),
+        )}`
+      : null,
+    robot.tools.length > 0 ? `Tools: ${robot.tools.join(", ")}.` : null,
+    robot.cost,
+    robot.about?.electronics.length
+      ? `Electronics (Robotheca's notes):\n${list(robot.about.electronics)}`
+      : null,
+    robot.about?.wiring.length
+      ? `Wiring (Robotheca's notes):\n${list(robot.about.wiring)}`
+      : null,
+    robot.about?.howToRun.length
+      ? `How to run it (Robotheca's notes):\n${list(robot.about.howToRun)}`
+      : null,
+    `Source: ${robot.sourceRepo} at commit ${robot.sourceRef.slice(0, 7)}. Questions the documents do not answer: ${robot.sourceRepo}/issues`,
+  ];
+  return {
+    kind: "facts",
+    heading: `About ${robot.name}`,
+    text: lines.filter((l): l is string => Boolean(l)).join("\n"),
+    path: null,
+    language: "en",
+    translated: false,
+  };
 }

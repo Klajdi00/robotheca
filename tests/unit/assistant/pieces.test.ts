@@ -4,6 +4,7 @@ import {
   guidePieces,
   MAX_PIECE_TOKENS,
   MIN_PIECE_TOKENS,
+  factsPiece,
   partsPieces,
 } from "@/lib/assistant/pieces";
 
@@ -108,5 +109,51 @@ describe("partsPieces", () => {
       null,
     );
     expect(piece.text).toBe("1. Spare servo × ?; no price (optional)");
+  });
+});
+
+describe("factsPiece", () => {
+  const robot = {
+    name: "SO-101",
+    summary: "A low-cost 3D-printed robot arm.",
+    category: "arm",
+    difficulty: "beginner",
+    hardwareLicense: "Apache-2.0",
+    softwareLicense: "Apache-2.0",
+    documentationLicense: null,
+    commercialUse: "YES",
+    closedParts: null,
+    tools: ["3D printer", "screwdriver"],
+    cost: "Parts total €226.30.",
+    sourceRepo: "https://github.com/TheRobotStudio/SO-ARM100",
+    sourceRef: "0123456789abcdef",
+    about: {
+      electronics: ["Feetech STS3215 servos"],
+      wiring: [],
+      howToRun: [],
+    },
+  };
+
+  it("states Robotheca's facts, the licenses and where to ask", () => {
+    const piece = factsPiece(robot);
+    expect(piece).toMatchObject({ kind: "facts", heading: "About SO-101" });
+    expect(piece.text).toContain("Hardware license: Apache-2.0.");
+    expect(piece.text).toContain("Commercial use: allowed.");
+    expect(piece.text).toContain("Parts total €226.30.");
+    expect(piece.text).toContain("- Feetech STS3215 servos");
+    expect(piece.text).toContain(
+      "https://github.com/TheRobotStudio/SO-ARM100/issues",
+    );
+    expect(piece.text).not.toContain("Wiring");
+  });
+
+  it("names closed parts and a non-commercial license", () => {
+    const piece = factsPiece({
+      ...robot,
+      commercialUse: "NO",
+      closedParts: [{ name: "Control board", note: "sold only" }],
+    });
+    expect(piece.text).toContain("not allowed (non-commercial license)");
+    expect(piece.text).toContain("- Control board: sold only");
   });
 });
