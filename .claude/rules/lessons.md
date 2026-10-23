@@ -205,6 +205,11 @@ corrects something.
   /tmp, created in the same session, may be deleted; anything else waits
   for a listed clean-up the owner approves (CLAUDE.md).
 
+- 2026-10-23: the first share card put the Robotheca logo where the
+  robot's photo goes when no photo may be shown: "no image carries our
+  logo" covers our own images too; reuse the page's neutral placeholder
+  (NoPhotoIcon).
+
 ## Working with the owner
 - The software catalogue was once only offered as a plan and never built:
   when the owner asks for something, build it, or say plainly that it is

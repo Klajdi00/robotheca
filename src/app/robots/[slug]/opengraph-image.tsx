@@ -18,6 +18,11 @@ const LOGO = `data:image/svg+xml;utf8,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="10" fill="#0B0B0C"/><path d="M14 40V12h12a7.5 7.5 0 0 1 0 15H14M23 27l10.5 13" stroke="#F5F5F6" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="7" y="39" width="15" height="4.5" rx="2.25" fill="#1F6FEB"/><circle cx="14" cy="12" r="3.8" fill="#0B0B0C" stroke="#1F6FEB" stroke-width="3"/><circle cx="23" cy="27" r="3.8" fill="#0B0B0C" stroke="#1F6FEB" stroke-width="3"/><circle cx="34.5" cy="41" r="2.8" fill="#1F6FEB"/></svg>',
 )}`;
 
+/** The site's neutral "no photo" drawing (NoPhotoIcon in robot-photo.tsx). */
+const NO_PHOTO = `data:image/svg+xml;utf8,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="#A1A1AA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="12" width="28" height="22" rx="6"/><circle cx="19" cy="23" r="2.5"/><circle cx="29" cy="23" r="2.5"/><path d="M24 12V7M17 34v6M31 34v6M6 21v6M42 21v6"/></svg>',
+)}`;
+
 const C = {
   bg: "#0B0B0C",
   stage: "#1D1D22",
@@ -105,9 +110,10 @@ export default async function Image({
             style={{ maxWidth: 440, maxHeight: 560, objectFit: "contain" }}
           />
         ) : (
-          // No photo Robotheca may show: the logo, as on a photo placeholder.
+          // No photo Robotheca may show: the page's neutral placeholder, never
+          // our logo where the robot would be (CLAUDE.md).
           // eslint-disable-next-line @next/next/no-img-element -- ImageResponse needs <img>
-          <img src={LOGO} alt="" width={160} height={160} />
+          <img src={NO_PHOTO} alt="" width={140} height={140} />
         )}
       </div>
       <div
