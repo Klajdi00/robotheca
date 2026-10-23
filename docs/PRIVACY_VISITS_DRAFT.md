@@ -64,12 +64,13 @@ addresses: the redirects of requests sent to the server's bare address
 some about real visitors (a page closed while loading, a deploy). The
 oldest are from 2026-10-15: today "7 days" is not true for them.
 
-**The fix, waiting for the owner's go:** deploy/Caddyfile sends Caddy's
-own messages to `/data/logs/caddy.log`, rolled and deleted like the access
-log (checked valid with the live Caddy, not loaded); the visit count reads
-only the `access…` files. Then Caddy's container is restarted once, which
-deletes Docker's stored output since 2026-10-15 (a deletion: the owner's
-go). Nothing else on the server keeps IP addresses: the nightly backup
+**The fix, applied with the owner's go (2026-10-23 13:55 UTC; the old
+config kept as Caddyfile.bak-20261023-1355):** deploy/Caddyfile sends
+Caddy's own messages to `/data/logs/caddy.log`, rolled and deleted like
+the access log; the visit count reads only the `access…` files. The Caddy
+container was recreated once, which deleted Docker's stored output since
+2026-10-15: right after, that output held 0 lines and 0 addresses; the
+site, the www redirect and web-check were OK. Nothing else on the server keeps IP addresses: the nightly backup
 holds the database only (deploy/backup.sh), and the web and worker outputs
 hold only their own internal addresses.
 
@@ -113,7 +114,7 @@ and a new paragraph follows it:
 ## 5. Decisions
 
 1. The daily totals: kept (the owner, 2026-10-23).
-2. Waiting for the owner: the Caddy fix and the one restart that deletes
-   Caddy's stored output (§3); then the wording of §4.
+2. Done: the Caddy fix and the one restart that deleted
+   Caddy's stored output (§3). Waiting: the owner's go on the wording of §4.
 3. Then, with the owner's go: update /privacy, deploy, and switch counting
    on (VISITS_ENABLED=1 and the daily job on the server).
