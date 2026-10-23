@@ -1,21 +1,21 @@
 // Robotheca's fixed texts beside an answer (docs/AI_ASSISTANT.md §1.9),
 // written by a person, never by the model. The legal notice under every
 // licence answer: the owner's decision of 2026-10-23 (three models of the
-// test forgot it). The three safety warnings are the plan's drafts, shown
-// to the owner for approval before the assistant goes live.
+// test forgot it). The three safety warnings: approved by the owner on
+// 2026-10-23, with two additions (short circuits, eye protection).
 
 export const LEGAL_NOTICE = "This is not legal advice.";
 
 export type Warning = "battery" | "mains" | "soldering";
 
-/** Drafts (§1.9), awaiting the owner's approval. */
+/** As approved by the owner (2026-10-23, §1.9). */
 export const WARNINGS: Record<Warning, string> = {
   battery:
-    "Lithium batteries can catch fire. Charge them only with a charger made for that battery, never unattended, on a surface that can't burn. Don't use a swollen or damaged battery. Follow the creator's and the battery maker's instructions.",
+    "Lithium batteries can catch fire. Charge them only with a charger made for that battery, never unattended, on a surface that can't burn. Don't use a swollen or damaged battery. Never short-circuit the terminals. Follow the creator's and the battery maker's instructions.",
   mains:
     "Mains electricity can kill. Use a closed, certified power supply, and have a qualified person do any wiring on the mains side. Never work on a circuit that is plugged in.",
   soldering:
-    "A soldering iron burns. Work in an airy place, use a stand, and wash your hands after handling solder.",
+    "A soldering iron burns. Work in an airy place, use a stand, wear eye protection, and wash your hands after handling solder.",
 };
 
 /** Licences, selling, copying and sharing, in the languages guides use. */

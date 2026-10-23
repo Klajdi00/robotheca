@@ -108,7 +108,15 @@ an AI. Its answers can be wrong and are not professional or legal advice.
 Check the creator's guide before cutting, soldering, charging or plugging
 anything in." Recommended in the same deploy.
 
-## 5. The three safety warnings (drafts, src/lib/assistant/notices.ts)
+## 5. The three safety warnings (src/lib/assistant/notices.ts)
+
+**APPROVED 2026-10-23 by the owner, with two additions:** "Never
+short-circuit the terminals." after "Don't use a swollen or damaged
+battery."; "wear eye protection" after "use a stand" (the soldering text
+now reads "…use a stand, wear eye protection, and wash your hands…"). The
+texts below are the drafts as shown; the code holds the approved ones,
+word for word (tests/unit/assistant/notices.test.ts). For later, not this
+deploy: a fourth warning for moving parts (the owner's request).
 
 Shown above an answer when the question, the answer or a cited piece
 mentions the subject (in English, Chinese, Japanese, Korean and French

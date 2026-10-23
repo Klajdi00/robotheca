@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   aboutLicence,
   LEGAL_NOTICE,
+  WARNINGS,
   warningsFor,
   withoutOwnLegalNotice,
 } from "@/lib/assistant/notices";
@@ -39,6 +40,19 @@ describe("aboutLicence", () => {
 
   it("is the owner's text", () => {
     expect(LEGAL_NOTICE).toBe("This is not legal advice.");
+  });
+});
+
+describe("the warnings' texts", () => {
+  it("are the owner's, word for word (2026-10-23)", () => {
+    expect(WARNINGS).toEqual({
+      battery:
+        "Lithium batteries can catch fire. Charge them only with a charger made for that battery, never unattended, on a surface that can't burn. Don't use a swollen or damaged battery. Never short-circuit the terminals. Follow the creator's and the battery maker's instructions.",
+      mains:
+        "Mains electricity can kill. Use a closed, certified power supply, and have a qualified person do any wiring on the mains side. Never work on a circuit that is plugged in.",
+      soldering:
+        "A soldering iron burns. Work in an airy place, use a stand, wear eye protection, and wash your hands after handling solder.",
+    });
   });
 });
 
