@@ -394,6 +394,19 @@ a beta step is done.
   questions in "Download my data". Unit and database tests pass; the new
   browser tests (tests/e2e/assistant.spec.ts) were stopped by low memory
   and have not run yet. Not pushed, not deployed.
+- 2026-10-23 (night), with the owner's go: the build assistant DEPLOYED,
+  ADMINS ONLY (7ea13b5; full check green: unit 1265, db 125, e2e 267;
+  backup pre-deploy-20261023-1954, 25 tables; migration
+  assistant_pieces; web-check OK). The server's .env backed up
+  (.env.bak-20261023-195238 and -195428), then the two Scaleway lines and
+  ASSISTANT_ENABLED="admins" added. /privacy ("When you ask the build
+  assistant", with the owner's sentence on administrators) and /terms (the
+  AI line) live; the warnings as approved. Indexing: 466 robots, 7,691
+  pieces, all with vectors, €0.24 in the assistant's ledger. One real
+  question from the server: qwen3.6 answered in 0.9 s, right, no
+  fallback. Visitors see no panel; the endpoint answers them 401.
+  hexapod-ros's repository (greenhand520/hexapod_ros) no longer exists on
+  GitHub (404): the owner decides. The owner tests as Klajdi00 next.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses

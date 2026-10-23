@@ -403,6 +403,17 @@ setting), not each maker's.
     stand, and wash your hands after handling solder."
 - Answers about licenses add "This is not legal advice", with links to
   the license files.
+- **Approved by the owner on 2026-10-23** (the battery text with "Never
+  short-circuit the terminals.", the soldering text with "wear eye
+  protection"; src/lib/assistant/notices.ts holds them word for word) and
+  live since the deploy of 7ea13b5, admins only.
+- **Proposed, for a later deploy (the owner's request):** a fourth
+  warning, for moving parts: "Moving parts can pinch. Arms, legs and wheels
+  can move suddenly when powered: keep your fingers clear, hold or clamp
+  the robot while you test it, and keep a way to cut the power within
+  reach." Triggered by words such as servo, motor, joint, gripper, arm,
+  leg, wheel, calibrate, torque and "power on" (in the same five
+  languages); for the owner to approve.
 
 ### 1.10 EU AI Act
 - **Robotheca is the "provider"** of the assistant (Art. 3(3)): it is put

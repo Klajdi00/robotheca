@@ -251,6 +251,16 @@ corrects something.
   robotheca_e2e_test; `npm run test:e2e` re-creates it) before trusting
   their result.
 
+- 2026-10-23: lines piped from Windows PowerShell to `ssh` started with a
+  byte order mark, so the server script skipped the first one (the
+  Scaleway key) without a word. Set `$OutputEncoding =
+  [Text.Encoding]::ASCII` before piping, strip a BOM on the server side,
+  and check by name that every line arrived.
+- 2026-10-23: a wait loop that stopped on "Error" stopped at once on a
+  logged "GitHubError" line, and the indexing looked stuck when it was
+  fast. Wait for the run's own end line, and read the server's clock
+  before judging progress.
+
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner
   corrected it to "currently non-commercial, with no revenue", and kept
