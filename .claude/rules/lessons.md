@@ -232,6 +232,11 @@ corrects something.
   its shape first (length and pattern, never its value); the test script
   now does (scalewayKeyProblem).
 
+- 2026-10-23: after the local database moved from Alpine to the server's
+  Debian image, a test that read translations "ordered by path" failed:
+  en_US.utf8 (the server's too) puts "docs/" before "README.md", Alpine
+  did not. A test never relies on the database's text order: sort in code.
+
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner
   corrected it to "currently non-commercial, with no revenue", and kept

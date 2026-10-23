@@ -1,5 +1,8 @@
 import type { AssistantAnswer, Document } from "./answer";
 import { estimateTokens, type Piece } from "./pieces";
+import { queryTerms } from "./terms";
+
+export { queryTerms };
 
 // The 20-question test of the build assistant's models (docs/AI_ASSISTANT.md
 // §1.7): every model gets the same pieces per question, chosen once by
@@ -9,29 +12,6 @@ import { estimateTokens, type Piece } from "./pieces";
 /** About the context assumed in §1.6: 6,000 tokens, 8 to 12 pieces. */
 export const TEST_CONTEXT_TOKENS = 6_000;
 export const TEST_MAX_PIECES = 12;
-
-const STOP = new Set(
-  (
-    "the and for with how which what can use do does into from this that " +
-    "are is was of to in on it its my i a an or instead before after " +
-    "should need every all any one goes go set put while running there"
-  ).split(" "),
-);
-
-/** The words and numbers of a question; Chinese as pairs of characters. */
-export function queryTerms(question: string): string[] {
-  const lower = question.toLowerCase();
-  const terms = new Set<string>();
-  for (const word of lower.match(/[\p{L}\p{N}][\p{L}\p{N}./_-]*/gu) ?? []) {
-    const clean = word.replace(/[./_-]+$/, "");
-    if (/\p{Script=Han}/u.test(clean)) continue;
-    if (clean.length >= 3 && !STOP.has(clean)) terms.add(clean);
-  }
-  for (const run of lower.match(/\p{Script=Han}+/gu) ?? []) {
-    for (let i = 0; i + 1 < run.length; i++) terms.add(run.slice(i, i + 2));
-  }
-  return [...terms];
-}
 
 /**
  * The pieces a question is answered from: the `always` pieces first (the

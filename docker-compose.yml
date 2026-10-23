@@ -5,7 +5,12 @@ name: robotheca
 
 services:
   db:
-    image: postgres:17-alpine
+    # The server's image (pgvector for the build assistant, deploy/compose.yaml).
+    # Since 2026-10-23; the data was dumped from postgres:17-alpine and
+    # restored into a new volume, never reused (musl and glibc sort text
+    # differently, docs/AI_ASSISTANT.md §1.12). The old volume,
+    # robotheca_robotheca-pgdata, stays until the owner decides to delete it.
+    image: pgvector/pgvector:0.8.7-pg17-bookworm
     container_name: robotheca-db
     restart: unless-stopped
     environment:
@@ -15,7 +20,7 @@ services:
     ports:
       - "127.0.0.1:5433:5432"
     volumes:
-      - robotheca-pgdata:/var/lib/postgresql/data
+      - robotheca-pgvector:/var/lib/postgresql/data
       # Creates robotheca_test for npm run test:db (first start only).
       - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
@@ -25,4 +30,4 @@ services:
       retries: 10
 
 volumes:
-  robotheca-pgdata:
+  robotheca-pgvector:

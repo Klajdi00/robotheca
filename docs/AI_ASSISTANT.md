@@ -324,6 +324,30 @@ Project, whose key stays on this computer for the test and on the server
 later; a billing alert. Then I confirm the exact model names with
 `GET /v1/models`.
 
+**Chosen (2026-10-23, the owner).** qwen3.6-35b-a3b, with
+mistral-small-3.2-24b-instruct-2506 as the fallback when it fails or is
+retired (src/lib/assistant/model.ts). Neither is marked "preview" on
+Scaleway's supported-models page (reviewed 14 Aug 2026, read 2026-10-23)
+nor in its end-of-life table; Scaleway gives active models at least 8
+months from launch (qwen3.6 appeared on 7 May 2026) and 3 months' notice
+before end of life, after which calls fail or are redirected. "This is not
+legal advice." is Robotheca's fixed text under every licence answer
+(src/lib/assistant/notices.ts); the model no longer writes it.
+
+**Built on the owner's computer (2026-10-23, not deployed, the assistant
+off).** The local database moved to the server's image
+(pgvector/pgvector:0.8.7-pg17-bookworm), dumped and restored into a new
+volume (the old one kept). Tables AssistantPiece (pieces with a
+halfvec(1024) vector) and AssistantQuestion (30 days). Indexing
+(src/lib/assistant/index-robot.ts; the worker's "assistant.index" job
+after each description, while the assistant is on; `npm run
+assistant:index`); search (keyword and vector, Reciprocal Rank Fusion,
+relevance cut at cosine distance 0.59, measured on the test robots: test
+questions 0.25 to 0.56, unrelated ones 0.61 to 0.80); answers
+(src/lib/assistant/ask.ts: daily limit, monthly budget, fallback, fixed
+texts, records, the 30-day deletion in the worker). Indexing the 11 test
+robots cost €0.0096.
+
 **Built (2026-10-23).** The owner's Scaleway setup is done (Project
 robotheca-ai). `npm run assistant:test-export` (in the worker on the
 server, read only) writes the live data of the test robots as pieces;

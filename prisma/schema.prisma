@@ -32,6 +32,7 @@ model User {
   ownedParts      OwnedParts?
   reports         Report[]
   decisions       ModerationDecision[]
+  assistantQuestions AssistantQuestion[]
 
   @@unique([email])
   @@map("user")
@@ -376,11 +377,79 @@ model Robot {
   decisions             ModerationDecision[]
   /// The software catalogue's entries it uses (Phase 10).
   softwareLinks         RobotSoftware[]
+  /// The build assistant's pieces of it and the questions asked on its page.
+  assistantPieces       AssistantPiece[]
+  assistantQuestions    AssistantQuestion[]
   createdAt             DateTime             @default(now())
   updatedAt             DateTime             @updatedAt
 
   @@index([status, category])
   @@index([ownerId])
+}
+
+/// What the build assistant may answer from (docs/AI_ASSISTANT.md §1.4): a
+/// robot's facts, build steps and parts list, and the guide its page shows,
+/// at the pinned commit, cut into pieces (src/lib/assistant/pieces.ts). Made
+/// again for a robot when it is published or refreshed. A guide the page
+/// does not show (no licence, opted out) is never stored (the owner's
+/// decision 3, 2026-10-16).
+model AssistantPiece {
+  id             String   @id @default(cuid())
+  robotId        String
+  robot          Robot    @relation(fields: [robotId], references: [id], onDelete: Cascade)
+  /// Reading order within the robot.
+  position       Int
+  /// "facts" (Robotheca's own words, the steps list too) | "parts" | "guide"
+  kind           String
+  heading        String?
+  text           String
+  /// The repository file, at commitSha; null for Robotheca's facts.
+  path           String?
+  commitSha      String
+  /// "en", "zh", "ja" or "ko".
+  language       String
+  /// Robotheca's English translation of a guide, not the creator's text.
+  translated     Boolean  @default(false)
+  tokens         Int
+  /// sha256 of heading and text: an unchanged piece keeps its vector.
+  textHash       String
+  /// The text's vector (embeddingModel, cut to 1,024 values); null until
+  /// made. pgvector's halfvec: written and read with raw SQL only.
+  embedding      Unsupported("halfvec(1024)")?
+  embeddingModel String?
+  createdAt      DateTime @default(now())
+
+  @@unique([robotId, position])
+}
+
+/// A question to the build assistant and its answer (docs/AI_ASSISTANT.md
+/// §1.11): kept 30 days, then deleted (the owner's decision 6); only the
+/// spending record (LlmSpend) stays. In "Download my data"; deleted with
+/// the account.
+model AssistantQuestion {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The robot page it was asked on; null on "What can I build?" (/parts).
+  robotId        String?
+  robot          Robot?   @relation(fields: [robotId], references: [id], onDelete: SetNull)
+  question       String
+  /// "answered" | "not_in_documents" (no model called) | "failed"
+  outcome        String
+  answer         String?
+  /// What the answer cites, as shown: [{ heading, path, kind }].
+  citations      Json?
+  notInDocuments Boolean  @default(false)
+  /// The model that answered; null when none was called.
+  model          String?
+  /// Models tried before it, and why each was left: [{ model, reason }].
+  fallback       Json?
+  /// sha256 of the answer, so Robotheca can confirm a text came from it.
+  answerHash     String?
+  createdAt      DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
 }
 
 /// Sign-ins per day, for the admins' stats page (the owner, 2026-10-21): a

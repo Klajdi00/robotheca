@@ -377,6 +377,18 @@ a beta step is done.
   instruction. Recommended: qwen3.6-35b-a3b; the owner chooses. The key
   pasted in .env had one stray letter (403 from Scaleway); corrected, and
   the script now checks a key's shape.
+- 2026-10-23 (late night), the owner's choices: qwen3.6-35b-a3b with
+  Mistral Small 3.2 as the fallback (neither "preview" nor retiring on
+  Scaleway); "This is not legal advice." as Robotheca's fixed text. Git on
+  this computer pushes the Robotheca repository as Klajdi00 whichever
+  GitHub account is active (repository-only credential setting);
+  Nexoryx-business has no access (Not Found; Klajdi00 is the only
+  collaborator and the only member of the robotheca organisation).
+  Assistant, built locally, not deployed: local database on pgvector,
+  pieces with vectors, search, answers with limits and fallback
+  (docs/AI_ASSISTANT.md §1.7, "Built on the owner's computer"). Next: the
+  chat box on robot pages and /parts, the admin's view of which model
+  answered.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses

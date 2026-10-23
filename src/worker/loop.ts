@@ -1,3 +1,8 @@
+import { assistantMode } from "@/lib/assistant/flag";
+import {
+  type AssistantIndexJobInput,
+  runAssistantIndexJob,
+} from "@/lib/assistant/job";
 import { type DescribeJobInput, runDescribeJob } from "@/lib/describe/job";
 import {
   runStepPreviewJob,
@@ -20,6 +25,7 @@ import {
 import {
   type ClaimedJob,
   claimNext,
+  enqueue,
   failJob,
   finishJob,
   recoverStale,
@@ -42,6 +48,23 @@ export async function runJob(deps: WorkerDeps, job: ClaimedJob) {
         const input = job.input as DescribeJobInput;
         const outcome = await runDescribeJob(deps, input);
         console.log(`Robot ${input.robotId}: ${outcome}`);
+        // The assistant's pieces follow the facts and the translation (a
+        // guide opted out or given permission changes them too).
+        if (assistantMode() !== "off") {
+          await enqueue(deps.db, "assistant.index", { robotId: input.robotId });
+        }
+        break;
+      }
+      case "assistant.index": {
+        const input = job.input as AssistantIndexJobInput;
+        const outcome = await runAssistantIndexJob(deps, input);
+        console.log(
+          `Robot ${input.robotId} assistant pieces: ${
+            outcome.status === "indexed"
+              ? `${outcome.pieces} (${outcome.embedded} new vectors, ${outcome.kept} kept, ${outcome.missing} without)`
+              : outcome.status
+          }`,
+        );
         break;
       }
       case "robot.preview": {

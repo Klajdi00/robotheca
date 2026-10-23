@@ -69,8 +69,13 @@ describe("describing a robot", () => {
 
     const saved = await db.robot.findUniqueOrThrow({
       where: { id },
-      include: { translations: { orderBy: { path: "asc" } } },
+      include: { translations: true },
     });
+    // In code-point order: the database's own order follows its collation
+    // (en_US.utf8 puts "docs/" before "README.md", Alpine's did not).
+    saved.translations.sort((a, b) =>
+      a.path < b.path ? -1 : a.path > b.path ? 1 : 0,
+    );
     const about = saved.about as unknown as StoredAbout;
     // The README's hidden comment ("999 公斤") is not a source; links are dropped.
     expect(about.capabilities).toEqual([

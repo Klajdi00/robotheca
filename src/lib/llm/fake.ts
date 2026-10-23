@@ -3,6 +3,9 @@ import path from "node:path";
 import type {
   CompleteRequest,
   CompleteResult,
+  EmbeddingProvider,
+  EmbedRequest,
+  EmbedResult,
   ExtractRequest,
   ExtractResult,
   LlmProvider,
@@ -18,6 +21,45 @@ const fixture = (name: string) =>
 
 const tokens = (request: { system: string; user: string }) =>
   Math.ceil((request.system.length + request.user.length) / 4);
+
+/**
+ * Test mode only: vectors from the words of a text (each word, and each
+ * pair of Chinese characters, adds to one of `dimensions` slots), so texts
+ * sharing words are close. Free and offline.
+ */
+export function fakeEmbedder(): EmbeddingProvider {
+  return {
+    name: "fake",
+    async embed(request: EmbedRequest): Promise<EmbedResult> {
+      const vectors = request.texts.map((text) => {
+        const v = new Array<number>(request.dimensions).fill(0);
+        const lower = text.toLowerCase();
+        const words = [
+          ...(lower.match(/[\p{L}\p{N}]+/gu) ?? []).filter(
+            (w) => !/\p{Script=Han}/u.test(w),
+          ),
+          ...(lower.match(/\p{Script=Han}{2}/gu) ?? []),
+        ];
+        for (const word of words) {
+          let h = 0;
+          for (const c of word) h = (h * 31 + c.codePointAt(0)!) >>> 0;
+          v[h % request.dimensions] += 1;
+        }
+        const norm = Math.hypot(...v) || 1;
+        return v.map((x) => x / norm);
+      });
+      return {
+        vectors,
+        usage: {
+          provider: "fake",
+          model: "fake",
+          inputTokens: request.texts.reduce((n, t) => n + t.length, 0),
+          outputTokens: 0,
+        },
+      };
+    },
+  };
+}
 
 export function fakeProvider(): LlmProvider {
   return {
