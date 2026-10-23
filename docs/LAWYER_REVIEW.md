@@ -128,3 +128,25 @@ uploads phase; contracts with manufacturers; laws outside the EU.
 - One round of follow-up questions after the first review.
 - A delay: the review happens once the Report form and the statement
   template are built (steps 2–3 of the beta), before the site opens.
+
+## Added 2026-10-23: the reliability plan (not in the quote yet)
+
+Questions A–F of docs/RELIABILITY_PLAN.md, for the mirror of key files,
+"I built this" and, later, direct uploads. The owner decides whether they
+join the quote; nothing in that plan is built before the owner's go, and
+the mirror, the builds and the uploads not before these answers.
+
+- A. Does the DSA apply to a free, non-commercial project run by one
+  person, and does the small-service exemption (Art. 19) apply to someone
+  who is not a company?
+- B. The wording of the terms, the report-and-remove process and the
+  statement of reasons for builds and, later, uploads.
+- C. License compliance for a mirror of creators' files: which licenses
+  allow it and what must be shown; non-commercial, no-derivatives and
+  custom terms.
+- D. The LCEN after the SREN law (21 May 2024): current article numbers,
+  and whether a small host must keep identification data.
+- E. Before direct uploads: copyright (DSM Directive Art. 17 and its
+  open-source exclusion), illegal content, malware.
+- F. The privacy page for builders' names, links and photos, and for
+  embedded videos that set cookies.
