@@ -104,6 +104,23 @@ describe("checking the model's answer", () => {
     ]);
   });
 
+  it("never cuts a build step title mid-sentence (2026-10-23)", () => {
+    const result = checkPrefill(
+      {
+        build_steps: [
+          {
+            title:
+              "Wire the ESP32, A4988 drivers and MPU-6050 IMU as described in hardware/wiring.md",
+          },
+        ],
+      },
+      README,
+    );
+    expect(result.draft.build_steps).toEqual([
+      { title: "Wire the ESP32, A4988 drivers and MPU-6050 IMU" },
+    ]);
+  });
+
   it("refuses a cost in a currency the README does not use", () => {
     expect(
       checkPrefill(

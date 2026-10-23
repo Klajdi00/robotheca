@@ -1,5 +1,6 @@
 import type { LlmProvider, LlmUsage } from "@/lib/llm";
 import type { RobotYaml } from "@/lib/robot-yaml";
+import { stepTitle } from "@/lib/robots/step-title";
 
 // Pre-fill the robot card from a README with an LLM, when the repository has
 // no robot.yaml. The README is untrusted data. The answer is checked here:
@@ -139,7 +140,7 @@ Rules:
 - estimated_cost: only if the README states a total cost of the parts, with its currency as an ISO 4217 code.
 - specs: only values the README states (degrees of freedom, payload, reach, weight, height, power, cable length).
 - framework: the robot software framework if the README names one.
-- build_steps: the titles of the build steps, in order, only if the README lists them.`;
+- build_steps: the titles of the build steps, in order, only if the README lists them. Each title is one complete short phrase of at most 70 characters ("Wire the servos to the driver board"); leave details out rather than writing a long sentence.`;
 
 export interface PrefillContext {
   repository: string;
@@ -344,7 +345,11 @@ export function checkPrefill(
 
   const steps = Array.isArray(a.build_steps)
     ? a.build_steps
-        .map((s) => clean((s as { title?: unknown }).title, 80))
+        // Never cut mid-sentence (src/lib/robots/step-title.ts).
+        .map((s) => {
+          const title = (s as { title?: unknown }).title;
+          return typeof title === "string" ? stepTitle(title) : "";
+        })
         .filter(Boolean)
         .slice(0, 20)
         .map((title) => ({ title }))
