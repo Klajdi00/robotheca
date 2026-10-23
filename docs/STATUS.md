@@ -276,6 +276,21 @@ a beta step is done.
   keep (lesson); kept: pre-deploy-20261023-0810, pre-hide4, pre-batch8,
   pre-software, pre-typefix-20261022-1856, and the nightly Scaleway copies.
   Live: 435 robots, 803 software, 72 AI models.
+- 2026-10-23, with the owner's go: the deploy keeps the 2 newest
+  pre-deploy backups besides the 5 newest (4afcead). Unitree wave
+  PUBLISHED (backup pre-unitree-20261023-0844): unitree-sdk2-python,
+  unitree-rl-lab, unitree-rl-mjlab, and unitree-sim-isaaclab and
+  teleimager (the owner accepted their short Apache-2.0 notice);
+  UnifoLM-WMA-0 hidden until its license is clear, the other UnifoLM
+  models held (docs/software/held-2026-10-23-unitree.md); Jumper left out.
+  Live: 435 robots, 808 software, 71 AI models. Plan
+  (docs/RELIABILITY_PLAN.md): only A1 and A3 started. A1: the letter to
+  Software Heritage is drafted for the owner to send (docs/outreach/);
+  nothing built before their reply. A3 built and committed, NOT deployed
+  (a5d6e06, 71c8ff9): README badges (badge.svg, score.svg), the share
+  card, and the robot.yaml GitHub Action in tools/validate-robot-yaml (not
+  published: the owner decides). The lawyer's price for questions A-F:
+  letter drafted (docs/outreach/), the owner sends it.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses
