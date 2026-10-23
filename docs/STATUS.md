@@ -345,6 +345,16 @@ a beta step is done.
   456 READMEs read again for the MuJoCo rule (the pendulum: 1 simulation
   file, 76). Batch 9b PUBLISHED (backup pre-batch9b-20261023-1445): OnesArm,
   the delta robot, Desktop Robot, licenses read right. Live: 465 robots.
+- 2026-10-23 (night), with the owner's go: DEPLOYED 15ea91d (backup
+  pre-deploy-20261023-1508; full check green: unit 1219, db 111, e2e 257;
+  no migration; web-check OK): on phones, Markdown tables scroll in their
+  own box with readable columns and full addresses shown as their site;
+  the header is one row (logo, search, avatar) with the menu one line that
+  scrolls (checked live at 390px). GitHub sign-in shows GitHub's account
+  picker (prompt=select_account, checked live) and the sign-in page says
+  "Wrong GitHub account? Switch accounts on github.com first." The owner's
+  second GitHub sign-in made a separate, non-admin account
+  (Nexoryx-business); the only admin is Klajdi00.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses
