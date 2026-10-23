@@ -9,12 +9,16 @@
 # hold IP addresses too (the redirects of requests sent to the server's
 # address, proxy errors): they go to a file kept the same way, never to
 # Docker's output, which is kept by size, not by date (found 2026-10-23).
+# Both files are readable by group 10123 only (mode 0640; /data/logs is
+# setgid 10123): the visits job reads them as a normal user in that group
+# (docs/VISITS_LEAST_PRIVILEGE_PLAN.md, the owner's go 2026-10-23).
 {
 	# No email: Let's Encrypt no longer sends expiry emails, and Caddy renews
 	# by itself.
 	cert_issuer acme
 	log default {
 		output file /data/logs/caddy.log {
+			mode 0640
 			roll_at 00:00
 			roll_keep_for 144h
 		}
@@ -24,6 +28,7 @@
 (access_log) {
 	log {
 		output file /data/logs/access.log {
+			mode 0640
 			roll_at 00:00
 			roll_keep_for 144h
 		}

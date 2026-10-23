@@ -1,7 +1,12 @@
 # Visits job with least privilege (PLAN, for the owner)
 
-**STATUS: PLAN 2026-10-23, nothing changed. The owner sees it before any
-change (the owner, 2026-10-23: "when convenient, not urgent").**
+**STATUS: APPLIED 2026-10-23 15:17 UTC with the owner's go (config
+backups Caddyfile.bak-20261023-151714, compose.yaml.bak-20261023-151714).
+Checked right after: /data/logs is 2750 root:10123 and every log file 0640
+root:10123; Caddy restarted and keeps writing; the site, the www redirect
+and web-check answered; the job runs as node (uid 1000, groups 1000 and
+10123), reads the current and a rolled log, and cannot write. Still to
+check: step 6, after the midnight roll and the 00:20 runs.**
 
 ## Today
 
