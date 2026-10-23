@@ -252,3 +252,7 @@ The lead read all 35 candidates' license files with `npm run licenses:check`;
 - **A Hexapod Spider Robot 2.0**, https://github.com/vedaprotoshredhq/A-HEXAPOD-SPIDER-ROBOT-2.O. No photo of a built robot.
 - **Proto-Rover Edu-Kit**, https://github.com/Bertil001/Proto-Rover-Edu-Kit. No photo of a built rover; a single-day upload.
 - **Autonomous Sumo Robot**, https://github.com/sasa262006/Autonomous-Sumo-Robot-System. No parts list or assembly guide; the README names STEP files that are not in the repository; only 2 STL exports.
+
+The license reader was fixed the same day (06a682f, the owner's go):
+OnesArm, the delta robot and Desktop Robot come back in
+docs/batches/batch-09b.json, imported after that fix is deployed.

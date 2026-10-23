@@ -1,0 +1,35 @@
+[
+  {
+    "name": "OnesArm",
+    "url": "https://github.com/Robusr/OnesArm",
+    "platform": "github",
+    "category": "arm",
+    "license": "Code, firmware and scripts MIT (LICENSE.md); documentation, original CAD, photos and diagrams CC-BY-4.0 (LICENSE-docs.md); README agrees",
+    "stars": 2,
+    "status": "finished",
+    "summary": "A modular serial robotic arm for multi-scenario applications.",
+    "notes": "Batch 9, held 2026-10-23 only because the license reader could not split a code license and a CAD license kept in two root files (fixed in 06a682f). Passed the owner's four up-front checks (helper, 2026-10-23)."
+  },
+  {
+    "name": "Delta robot: ACT vs Diffusion",
+    "url": "https://github.com/KirkEHaskell/delta-robot-act-vs-diffusion",
+    "platform": "github",
+    "category": "arm",
+    "license": "Code and firmware MIT (LICENSE); dataset, CAD files, videos and figures CC-BY-4.0 (LICENSE-DATA.md); README agrees",
+    "stars": 0,
+    "status": "finished",
+    "summary": "A physical delta robot teleoperated and tested with ACT and Diffusion policies, with its CAD, firmware, LeRobot models and dataset.",
+    "notes": "Batch 9, held 2026-10-23 only because the license reader read the two root license files as no license (fixed in 06a682f). Passed the owner's four up-front checks (helper, 2026-10-23)."
+  },
+  {
+    "name": "Desktop Robot",
+    "url": "https://github.com/Nicolassalazar-pro/desktop-robot",
+    "platform": "github",
+    "category": "home",
+    "license": "Software and documentation MIT (LICENSES/MIT.txt); body models CERN-OHL-S-2.0 (LICENSES/CERN-OHL-S-2.0.txt); LICENSE.md describes both; README agrees",
+    "stars": 0,
+    "status": "finished",
+    "summary": "An expressive ESP32-S3 desktop robot with a touch screen, closed-loop drive, sound and phone control.",
+    "notes": "Batch 9, held 2026-10-23 only because the license reader did not read REUSE's LICENSES/ folder (fixed in 06a682f). Passed the owner's four up-front checks (helper, 2026-10-23). Microsoft Garage names and logo artwork in the repository are used with authorization and excluded from the project licenses (LICENSE.md)."
+  }
+]
