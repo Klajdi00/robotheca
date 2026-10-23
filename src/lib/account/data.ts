@@ -65,6 +65,19 @@ export async function accountData(db: PrismaClient, userId: string) {
         },
         orderBy: { createdAt: "asc" },
       },
+      // Kept 30 days (docs/AI_ASSISTANT.md §1.11).
+      assistantQuestions: {
+        select: {
+          createdAt: true,
+          robot: { select: { slug: true } },
+          question: true,
+          outcome: true,
+          answer: true,
+          citations: true,
+          model: true,
+        },
+        orderBy: { createdAt: "asc" },
+      },
     },
   });
   if (!user) return null;
@@ -111,5 +124,9 @@ export async function accountData(db: PrismaClient, userId: string) {
     })),
     partsYouOwn: user.ownedParts,
     reportsYouSent: user.reports,
+    questionsToTheAssistant: user.assistantQuestions.map(({ robot, ...q }) => ({
+      ...q,
+      robot: robot?.slug ?? null,
+    })),
   };
 }

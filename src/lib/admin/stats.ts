@@ -1,6 +1,6 @@
-import type { PrismaClient } from "@/generated/prisma/client";
+import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import { ROBOTHECA_USER } from "@/lib/import/robotheca-user";
-import { batchBudgetUsd } from "@/lib/llm/spend";
+import { assistantBudgetEur, batchBudgetUsd } from "@/lib/llm/spend";
 
 // The admins' stats page (the owner, 2026-10-21): counts from data
 // Robotheca already keeps, never about one person: accounts by sign-in
@@ -99,6 +99,16 @@ export interface AdminStats {
     batchUsd: number;
     batchBudgetUsd: number;
   };
+  /**
+   * The build assistant this month: answers by the model that gave them
+   * (qwen3.6, or the fallback), and how many needed the fallback.
+   */
+  assistant: {
+    byModel: Array<{ model: string; answers: number; amount: number }>;
+    fallbacks: number;
+    spentEur: number;
+    budgetEur: number;
+  };
 }
 
 export async function adminStats(
@@ -127,6 +137,8 @@ export async function adminStats(
     spend,
     batch,
     visits,
+    answers,
+    fallbacks,
   ] = await Promise.all([
     db.user.findMany({
       where: notRobotheca,
@@ -178,6 +190,23 @@ export async function adminStats(
     db.visitDay.findMany({
       where: { day: { gte: fromDay } },
       orderBy: { day: "desc" },
+    }),
+    db.llmSpend.groupBy({
+      by: ["model"],
+      where: {
+        scope: "assistant",
+        kind: "assistant.answer",
+        createdAt: { gte: month },
+      },
+      _sum: { amount: true },
+      _count: true,
+    }),
+    db.assistantQuestion.count({
+      where: {
+        createdAt: { gte: month },
+        outcome: "answered",
+        fallback: { not: Prisma.DbNull },
+      },
     }),
   ]);
 
@@ -261,6 +290,20 @@ export async function adminStats(
         ),
       batchUsd: batch._sum.amount ?? 0,
       batchBudgetUsd: batchBudgetUsd(),
+    },
+    assistant: {
+      byModel: answers
+        .map((a) => ({
+          model: a.model,
+          answers: a._count,
+          amount: a._sum.amount ?? 0,
+        }))
+        .sort((a, b) => b.answers - a.answers),
+      fallbacks,
+      spentEur: spend
+        .filter((s) => s.currency === "EUR" && s.kind.startsWith("assistant."))
+        .reduce((n, s) => n + (s._sum.amount ?? 0), 0),
+      budgetEur: assistantBudgetEur(),
     },
   };
 }

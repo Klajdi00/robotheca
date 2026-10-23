@@ -36,6 +36,8 @@ export const MAX_QUESTION_CHARS = 500;
 export const KEEP_DAYS = 30;
 const MAX_OUTPUT_TOKENS = 1_200;
 const DAY = 24 * 60 * 60 * 1000;
+/** Questions a person may ask within one minute. */
+export const PER_MINUTE = 5;
 
 /** Questions a person may ask per UTC day (ASSISTANT_DAILY_LIMIT, 20). */
 export function dailyLimit(): number {
@@ -76,8 +78,9 @@ export interface AnswerView {
 }
 
 export type AskResult =
-  | { status: "empty" | "too_long" | "failed" }
-  | { status: "daily_limit" | "budget"; resetsAt: Date }
+  | { status: "empty" | "too_long" | "too_fast" | "failed" }
+  | { status: "daily_limit"; resetsAt: Date }
+  | { status: "budget"; resetsAt: Date }
   | { status: "not_in_documents"; repository: string | null }
   | ({ status: "answered" } & AnswerView);
 
@@ -121,6 +124,14 @@ export async function askAssistant(
       resetsAt: new Date(dayStart(now).getTime() + DAY),
     };
   }
+  // A person types; a script does not (§1.8).
+  const lastMinute = await db.assistantQuestion.count({
+    where: {
+      userId: input.userId,
+      createdAt: { gte: new Date(now.getTime() - 60_000) },
+    },
+  });
+  if (lastMinute >= PER_MINUTE) return { status: "too_fast" };
   if (!(await assistantWithinBudget(db, now))) {
     const start = monthStart(now);
     return {
@@ -148,6 +159,7 @@ export async function askAssistant(
         userId: input.userId,
         robotId: input.robotId,
         question,
+        createdAt: now,
         ...data,
       },
     });

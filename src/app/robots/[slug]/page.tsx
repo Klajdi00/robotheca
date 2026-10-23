@@ -5,7 +5,10 @@ import { type BomRow, BomTable } from "@/components/robots/bom-table";
 import { ExecutablesNote } from "@/components/robots/executables-note";
 import { Abilities } from "@/components/robots/sections/abilities";
 import { WorksWithAi } from "@/components/robots/sections/works-with-ai";
+import { AskPanel } from "@/components/assistant/ask-panel";
 import { BuildGuide } from "@/components/robots/sections/build-guide";
+import { assistantOpen } from "@/lib/assistant/flag";
+import { getUser, isAdmin } from "@/lib/session";
 import {
   Buildability,
   labelTone,
@@ -301,8 +304,10 @@ export default async function RobotPage({
   params,
 }: PageProps<"/robots/[slug]">) {
   const { slug } = await params;
-  const data = await getRobotPage(slug);
+  const [data, user] = await Promise.all([getRobotPage(slug), getUser()]);
   if (!data) notFound();
+  // The build assistant, while it is open to this visitor (ASSISTANT_ENABLED).
+  const assistant = assistantOpen(isAdmin(user));
 
   const {
     robot,
@@ -905,6 +910,13 @@ export default async function RobotPage({
               <BuildGuide data={data} />
 
               <Electronics data={data} />
+
+              {assistant && (
+                <AskPanel
+                  robot={{ slug: robot.slug, name: robot.name }}
+                  signedIn={user !== null}
+                />
+              )}
             </div>
 
             <aside

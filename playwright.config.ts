@@ -30,6 +30,10 @@ const testEnv = {
   ROBOTHECA_TEST_MODE: "1",
   // The "admin" person of the GitHub fixtures.
   ADMIN_GITHUB_IDS: "9999",
+  // The build assistant as during the owner's test: admins only, answers
+  // from the fixture model; a high daily limit, as runs add up in a day.
+  ASSISTANT_ENABLED: "admins",
+  ASSISTANT_DAILY_LIMIT: "1000",
   // Google sign-in is offered (tests sign in with test sessions: Google is
   // never contacted).
   GOOGLE_CLIENT_ID: "test-not-used",

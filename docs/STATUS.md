@@ -386,9 +386,14 @@ a beta step is done.
   collaborator and the only member of the robotheca organisation).
   Assistant, built locally, not deployed: local database on pgvector,
   pieces with vectors, search, answers with limits and fallback
-  (docs/AI_ASSISTANT.md §1.7, "Built on the owner's computer"). Next: the
-  chat box on robot pages and /parts, the admin's view of which model
-  answered.
+  (docs/AI_ASSISTANT.md §1.7, "Built on the owner's computer"). Then the
+  chat box on robot pages and /parts (AI notice, sign-in, fixed warnings
+  and legal notice, sources, "AI-generated" mark, "Copy the answer"; the
+  model that answered shown to admins under each answer, and on
+  /admin/stats with the fallback count), the per-minute limit, and the
+  questions in "Download my data". Unit and database tests pass; the new
+  browser tests (tests/e2e/assistant.spec.ts) were stopped by low memory
+  and have not run yet. Not pushed, not deployed.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses

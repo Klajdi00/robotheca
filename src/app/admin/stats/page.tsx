@@ -34,7 +34,7 @@ export default async function StatsPage() {
   const user = await getUser();
   if (!user || !isAdmin(user)) notFound();
   const stats = await adminStats(db);
-  const { accounts, queue, ai } = stats;
+  const { accounts, queue, ai, assistant } = stats;
 
   return (
     <div className="flex-1 bg-bg text-text">
@@ -116,6 +116,29 @@ export default async function StatsPage() {
             <p className="mt-2 text-[13px] text-muted">
               Batch budget: {usd(ai.batchUsd)} of {usd(ai.batchBudgetUsd)} spent
               in all.
+            </p>
+          </section>
+          <section aria-labelledby="assistant-title" className={panel}>
+            <h2 id="assistant-title" className="text-[17px] font-extrabold">
+              Assistant this month
+            </h2>
+            {assistant.byModel.length === 0 ? (
+              <p className="mt-2 text-[14px] text-text-2">No answers yet.</p>
+            ) : (
+              <ul className="mt-2 text-[14px] text-text-2">
+                {assistant.byModel.map((m) => (
+                  <li key={m.model}>
+                    Answered by {m.model}: {m.answers} ({eur(m.amount)})
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="mt-2 text-[14px] text-text-2">
+              Answers that needed the fallback model: {assistant.fallbacks}
+            </p>
+            <p className="mt-2 text-[13px] text-muted">
+              Budget: {eur(assistant.spentEur)} of {eur(assistant.budgetEur)}{" "}
+              spent (answers and search).
             </p>
           </section>
         </div>
