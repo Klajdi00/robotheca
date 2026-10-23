@@ -42,6 +42,11 @@ OVHcloud) are in docs/DPA.md.
 - Account menu → **Reports**, or /admin/reports. Only admins see it
   (numeric GitHub IDs in `ADMIN_GITHUB_IDS`); anyone else gets "not
   found".
+- The only admin is the owner's GitHub account Klajdi00 (ID 111288974).
+  The owner's test account Nexoryx-business (GitHub ID 343923104, since
+  2026-10-23) is a normal user, to see what signed-in visitors see: never
+  add it to `ADMIN_GITHUB_IDS` (tests/e2e/admin-hidden.spec.ts checks
+  that a signed-in non-admin sees no admin page or link).
 - Waiting reports come first, oldest first. The top line says how many
   wait. The page shows up to 200 reports.
 - Each report shows its reason, the date (Paris time), the robot (or "no
