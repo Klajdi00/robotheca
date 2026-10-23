@@ -328,6 +328,21 @@ describe("treeFacts", () => {
     // A sim folder in a repository that never names MuJoCo: not counted.
     expect(treeFacts([["sim/config/params.xml", 1]]).simulationFiles).toBe(0);
   });
+
+  it("counts a simulation folder's XML when the README names MuJoCo (2026-10-23)", () => {
+    // The inverted pendulum: files named in French, MuJoCo named in its README.
+    const pendulum: Array<[string, number]> = [
+      ["simulation/modele.py", 1],
+      ["simulation/modeles/balancier.xml", 1],
+    ];
+    expect(treeFacts(pendulum).simulationFiles).toBe(0);
+    expect(treeFacts(pendulum, new Set(), true).simulationFiles).toBe(1);
+    // Still never a ROS package file.
+    expect(
+      treeFacts([["simulation/package.xml", 1]], new Set(), true)
+        .simulationFiles,
+    ).toBe(0);
+  });
 });
 
 describe("isCodeLink", () => {
@@ -386,7 +401,21 @@ describe("readmeFacts", () => {
       path: "README.md",
       chars: "# Arm See the guide.".length,
       pictures: 2,
+      namesMujoco: false,
     });
+  });
+
+  it("says whether it names MuJoCo", () => {
+    const facts = (text: string) =>
+      readmeFacts(text, "README.md", [], { owner: "o", name: "r" });
+    expect(facts("Simulated in MuJoCo, then on the robot.").namesMujoco).toBe(
+      true,
+    );
+    expect(facts("A model in MJCF.").namesMujoco).toBe(true);
+    // A link's address is not text a reader sees.
+    expect(
+      facts("[sim](https://github.com/google-deepmind/mujoco)").namesMujoco,
+    ).toBe(false);
   });
 
   it("counts Chinese characters one by one", () => {

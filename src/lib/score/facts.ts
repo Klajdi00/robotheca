@@ -23,7 +23,9 @@ const SIMULATION =
  * MuJoCo models named otherwise (the missions, 2026-10-21): XML under a
  * folder whose name says MuJoCo or MJCF ("mujoco_interface/model/model.xml",
  * ASTRA), or under a sim folder in a repository that names MuJoCo elsewhere
- * ("sim/assets/ant.xml" beside "sim/ant_mujoco.py", Physical Ant). ROS
+ * ("sim/assets/ant.xml" beside "sim/ant_mujoco.py", Physical Ant), or
+ * whose README names MuJoCo ("simulation/modeles/balancier.xml", the
+ * inverted pendulum, 2026-10-23: its files are named in French). ROS
  * package and launch files are not models.
  */
 const MUJOCO_FOLDER_XML =
@@ -31,6 +33,7 @@ const MUJOCO_FOLDER_XML =
 const SIM_FOLDER_XML =
   /(^|\/)(sim|sims|simulation|simulations)\/(?:[^/]+\/)*[^/]+\.xml$/i;
 const NOT_A_MODEL = /(^|\/)(package|launch|CMakeLists)\.xml$|\.launch\.xml$/i;
+const NAMES_MUJOCO = /mujoco|mjcf/i;
 /** Copies of other projects inside a repository. */
 const VENDORED = /(^|\/)(node_modules|third[_-]?party|vendor|external)\//i;
 
@@ -46,13 +49,15 @@ export function treeFacts(
   tree: TreeEntry[],
   /** Mesh files the URDF uses: a robot's look, not parts to print. */
   urdfMeshes: ReadonlySet<string> = new Set(),
+  /** The README names MuJoCo (ReadmeFacts.namesMujoco). */
+  readmeNamesMujoco = false,
 ): TreeFacts {
   let printableParts = 0;
   let cadFiles = 0;
   let simulationFiles = 0;
-  const namesMujoco = tree.some(
-    ([path]) => !VENDORED.test(path) && /mujoco|mjcf/i.test(path),
-  );
+  const namesMujoco =
+    readmeNamesMujoco ||
+    tree.some(([path]) => !VENDORED.test(path) && NAMES_MUJOCO.test(path));
   for (const [path] of tree) {
     if (VENDORED.test(path)) continue;
     if (PRINTABLE.test(path) && !urdfMeshes.has(path)) printableParts++;
@@ -127,6 +132,11 @@ export interface ReadmeFacts {
   chars: number;
   /** Pictures it shows: from the repository, or attached on GitHub. */
   pictures: number;
+  /**
+   * It names MuJoCo or MJCF, so XML in a simulation folder is a model
+   * (2026-10-23). Absent in facts measured before: they are read again.
+   */
+  namesMujoco?: boolean;
 }
 
 const ATTACHMENT =
@@ -151,5 +161,6 @@ export function readmeFacts(
     path,
     chars: Array.from(visible).length,
     pictures: fromRepo.length + attachments.size,
+    namesMujoco: NAMES_MUJOCO.test(visible),
   };
 }

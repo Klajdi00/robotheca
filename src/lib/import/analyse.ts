@@ -297,6 +297,9 @@ export async function analyseRepo(
       meshFolders: [...meshFolders],
     }).slice(0, 8),
   };
+  const readmeScore = classified.readme
+    ? readmeFacts(readmeText, classified.readme, [...tree], { owner, name })
+    : null;
   return {
     analysis: {
       repo: {
@@ -347,14 +350,13 @@ export async function analyseRepo(
             new Date().toISOString(),
           ),
       score: {
-        tree: treeFacts([...tree], urdfMeshes),
+        tree: treeFacts(
+          [...tree],
+          urdfMeshes,
+          readmeScore?.namesMujoco ?? false,
+        ),
         bom: bomCounts,
-        readme: classified.readme
-          ? readmeFacts(readmeText, classified.readme, [...tree], {
-              owner,
-              name,
-            })
-          : null,
+        readme: readmeScore,
       },
       readmeClaims: readmeClaims(readmeText),
     },

@@ -65,7 +65,7 @@ export function factsFromRobot(robot: RobotRow): ScoreFacts | null {
       .map((f) => f.path)
       .filter((p) => p !== urdf?.urdfPath),
   );
-  const found = treeFacts(tree, meshes);
+  const found = treeFacts(tree, meshes, readme.readme?.namesMujoco ?? false);
   const about = robot.about as StoredAbout | null;
   const links = (robot.externalLinks ?? []) as NonNullable<
     RobotYaml["external_links"]
@@ -147,5 +147,10 @@ export function needsReadme(robot: {
   readmeFacts: unknown;
 }): boolean {
   const stored = robot.readmeFacts as StoredReadmeFacts | null;
-  return !stored || stored.commitSha !== robot.sourceRef;
+  return (
+    !stored ||
+    stored.commitSha !== robot.sourceRef ||
+    // Measured before READMEs were read for MuJoCo (2026-10-23).
+    (stored.readme !== null && stored.readme.namesMujoco === undefined)
+  );
 }
