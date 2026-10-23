@@ -185,6 +185,11 @@ corrects something.
   slug guessed from its name; after a batch, compare the published types
   with the batch file the same way.
 
+- 2026-10-23: the full check was started in the same step as the memory
+  check, with 0.5 GB free (Docker just started, Chrome open), and had to be
+  stopped: read the free memory first, and start the full check only with
+  about 4 GB free.
+
 - 2026-10-23: two Python read/write edits rewrote every line ending of
   lessons.md (LF to CRLF) and STATUS.md (CRLF to LF): edit text files with
   the Edit tool, and check `git diff --stat` before committing.
