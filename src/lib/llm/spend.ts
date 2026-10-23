@@ -1,20 +1,24 @@
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
-import { costUsd } from "./prices";
+import { costOf } from "./prices";
 import type { LlmUsage } from "./types";
 
 // What the model costs Robotheca (Phase 7). Robotheca's survey batch (its
 // imports and the robots they publish) has its own daily limit and a budget
 // in dollars; public imports keep their own limits and never share the
-// batch's. Every paid call is recorded in LlmSpend.
+// batch's; the build assistant has a monthly budget in euros
+// (docs/AI_ASSISTANT.md §1.8). Every paid call is recorded in LlmSpend, in
+// the provider's own currency: budgets are per currency, never converted.
 
-export type SpendScope = "batch" | "public";
+export type SpendScope = "batch" | "public" | "assistant";
 export type SpendKind =
   | "import.prefill"
   | "robot.facts"
   | "robot.translation"
   | "software.summary"
   | "search.line"
-  | "search.check";
+  | "search.check"
+  | "assistant.answer"
+  | "assistant.embed";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -42,6 +46,7 @@ export async function recordSpend(
 ) {
   const { usage } = entry;
   if (usage.inputTokens === 0 && usage.outputTokens === 0) return;
+  const { amount, currency } = costOf(usage);
   await db.llmSpend.create({
     data: {
       scope: entry.scope,
@@ -51,7 +56,9 @@ export async function recordSpend(
       model: usage.model,
       inputTokens: usage.inputTokens,
       outputTokens: usage.outputTokens,
-      usd: costUsd(usage),
+      amount,
+      currency,
+      usd: currency === "USD" ? amount : null,
     },
   });
 }
@@ -59,10 +66,45 @@ export async function recordSpend(
 /** Dollars the batch has spent so far. */
 export async function batchSpentUsd(db: PrismaClient): Promise<number> {
   const { _sum } = await db.llmSpend.aggregate({
-    where: { scope: "batch" },
-    _sum: { usd: true },
+    where: { scope: "batch", currency: "USD" },
+    _sum: { amount: true },
   });
-  return _sum.usd ?? 0;
+  return _sum.amount ?? 0;
+}
+
+/** What the assistant may spend in a calendar month, in euros (ASSISTANT_BUDGET_EUR). */
+export const assistantBudgetEur = () => positive("ASSISTANT_BUDGET_EUR", 20);
+
+/** The first instant of `now`'s month, in UTC. */
+export function monthStart(now = new Date()): Date {
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+}
+
+/** Euros the assistant has spent this calendar month (UTC). */
+export async function assistantSpentEur(
+  db: PrismaClient,
+  now = new Date(),
+): Promise<number> {
+  const { _sum } = await db.llmSpend.aggregate({
+    where: {
+      scope: "assistant",
+      currency: "EUR",
+      createdAt: { gte: monthStart(now) },
+    },
+    _sum: { amount: true },
+  });
+  return _sum.amount ?? 0;
+}
+
+/**
+ * Whether the assistant may call the model: under this month's budget. At
+ * the cap it rests until the first of next month (§1.8).
+ */
+export async function assistantWithinBudget(
+  db: PrismaClient,
+  now = new Date(),
+): Promise<boolean> {
+  return (await assistantSpentEur(db, now)) < assistantBudgetEur();
 }
 
 /** Whether the batch may still call the model: under its budget. */

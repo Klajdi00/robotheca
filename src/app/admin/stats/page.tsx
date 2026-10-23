@@ -21,6 +21,7 @@ const day = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
 });
 const usd = (n: number) => `$${n.toFixed(2)}`;
+const eur = (n: number) => `€${n.toFixed(2)}`;
 const METHODS: Array<[SignInMethod, string]> = [
   ["github", "GitHub"],
   ["google", "Google"],
@@ -101,11 +102,14 @@ export default async function StatsPage() {
             </h2>
             <p className="mt-2 text-[28px] font-extrabold tabular-nums">
               {usd(ai.monthUsd)}
+              {ai.monthEur > 0 && <> + {eur(ai.monthEur)}</>}
             </p>
             <ul className="mt-1 text-[14px] text-text-2">
               {ai.byKind.map((k) => (
-                <li key={k.kind}>
-                  {k.kind}: {usd(k.usd)} ({k.calls} calls)
+                <li key={`${k.kind} ${k.currency}`}>
+                  {k.kind}:{" "}
+                  {k.currency === "EUR" ? eur(k.amount) : usd(k.amount)} (
+                  {k.calls} calls)
                 </li>
               ))}
             </ul>

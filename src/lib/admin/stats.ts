@@ -86,9 +86,16 @@ export interface AdminStats {
     referrers: Record<string, number>;
     devices: Record<string, number>;
   }>;
+  /** Each currency on its own, never converted (src/lib/llm/prices.ts). */
   ai: {
     monthUsd: number;
-    byKind: Array<{ kind: string; usd: number; calls: number }>;
+    monthEur: number;
+    byKind: Array<{
+      kind: string;
+      amount: number;
+      currency: string;
+      calls: number;
+    }>;
     batchUsd: number;
     batchBudgetUsd: number;
   };
@@ -159,12 +166,15 @@ export async function adminStats(
       db.report.count({ where: { status: "NEW" } }),
     ]),
     db.llmSpend.groupBy({
-      by: ["kind"],
+      by: ["kind", "currency"],
       where: { createdAt: { gte: month } },
-      _sum: { usd: true },
+      _sum: { amount: true },
       _count: true,
     }),
-    db.llmSpend.aggregate({ where: { scope: "batch" }, _sum: { usd: true } }),
+    db.llmSpend.aggregate({
+      where: { scope: "batch", currency: "USD" },
+      _sum: { amount: true },
+    }),
     db.visitDay.findMany({
       where: { day: { gte: fromDay } },
       orderBy: { day: "desc" },
@@ -233,11 +243,23 @@ export async function adminStats(
       reports: openReports,
     },
     ai: {
-      monthUsd: spend.reduce((n, s) => n + (s._sum.usd ?? 0), 0),
+      monthUsd: spend
+        .filter((s) => s.currency === "USD")
+        .reduce((n, s) => n + (s._sum.amount ?? 0), 0),
+      monthEur: spend
+        .filter((s) => s.currency === "EUR")
+        .reduce((n, s) => n + (s._sum.amount ?? 0), 0),
       byKind: spend
-        .map((s) => ({ kind: s.kind, usd: s._sum.usd ?? 0, calls: s._count }))
-        .sort((a, b) => b.usd - a.usd),
-      batchUsd: batch._sum.usd ?? 0,
+        .map((s) => ({
+          kind: s.kind,
+          amount: s._sum.amount ?? 0,
+          currency: s.currency,
+          calls: s._count,
+        }))
+        .sort(
+          (a, b) => a.currency.localeCompare(b.currency) || b.amount - a.amount,
+        ),
+      batchUsd: batch._sum.amount ?? 0,
       batchBudgetUsd: batchBudgetUsd(),
     },
   };

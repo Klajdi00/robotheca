@@ -193,6 +193,8 @@ describe("describing a robot", () => {
           model: "mistral-small-2603",
           inputTokens: 1,
           outputTokens: 1,
+          amount: 5,
+          currency: "USD",
           usd: 5,
         },
       });

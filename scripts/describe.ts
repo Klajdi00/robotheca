@@ -91,18 +91,21 @@ async function main() {
       console.log(`Total: ${input} tokens in, ${output} tokens out.`);
       // Every paid call since the spend record began (src/lib/llm/spend.ts).
       const { batchBudgetUsd } = await import("../src/lib/llm/spend");
+      // Each currency on its own, never converted.
       const spent = await prisma.llmSpend.groupBy({
-        by: ["scope", "kind"],
-        _sum: { usd: true, inputTokens: true, outputTokens: true },
+        by: ["scope", "kind", "currency"],
+        _sum: { amount: true, inputTokens: true, outputTokens: true },
       });
+      const money = (amount: number, currency: string) =>
+        `${currency === "EUR" ? "€" : "$"}${amount.toFixed(4)}`;
       for (const row of spent) {
         console.log(
-          `Spent (${row.scope}, ${row.kind}): $${(row._sum.usd ?? 0).toFixed(4)} for ${row._sum.inputTokens} tokens in, ${row._sum.outputTokens} out`,
+          `Spent (${row.scope}, ${row.kind}): ${money(row._sum.amount ?? 0, row.currency)} for ${row._sum.inputTokens} tokens in, ${row._sum.outputTokens} out`,
         );
       }
       const batch = spent
-        .filter((r) => r.scope === "batch")
-        .reduce((n, r) => n + (r._sum.usd ?? 0), 0);
+        .filter((r) => r.scope === "batch" && r.currency === "USD")
+        .reduce((n, r) => n + (r._sum.amount ?? 0), 0);
       console.log(
         `Survey batch: $${batch.toFixed(4)} of its $${batchBudgetUsd()} budget.`,
       );

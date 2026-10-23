@@ -412,17 +412,25 @@ model VisitDay {
 /// No relations: the record stays when a robot or an import goes.
 model LlmSpend {
   id           String   @id @default(cuid())
-  /// "batch" (Robotheca's survey imports and their robots) | "public"
+  /// "batch" (Robotheca's survey imports and their robots) | "public" |
+  /// "assistant" (the build assistant, a monthly budget in euros)
   scope        String
-  /// "import.prefill" | "robot.facts" | "robot.translation"
+  /// SpendKind in src/lib/llm/spend.ts ("robot.facts", "assistant.answer"…)
   kind         String
   robotId      String?
   importJobId  String?
   model        String
   inputTokens  Int
   outputTokens Int
-  /// At src/lib/llm/prices.ts when the call was made.
-  usd          Float
+  /// What the call cost, at src/lib/llm/prices.ts when it was made, in the
+  /// currency the provider bills in: never converted (the owner's decision
+  /// 5, 2026-10-16).
+  amount       Float
+  /// "USD" (Anthropic, Mistral) | "EUR" (Scaleway).
+  currency     String   @default("USD")
+  /// The same cost in dollars, for USD rows only (null for euros); rows
+  /// before 2026-10-23 had only this.
+  usd          Float?
   createdAt    DateTime @default(now())
 
   @@index([scope, createdAt])

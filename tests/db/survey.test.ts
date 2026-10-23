@@ -203,6 +203,8 @@ describe("importing survey candidates", { timeout: 60_000 }, () => {
         model: "mistral-small-2603",
         inputTokens: 1,
         outputTokens: 1,
+        amount: 5,
+        currency: "USD",
         usd: 5,
       },
     });

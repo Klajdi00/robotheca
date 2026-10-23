@@ -908,16 +908,18 @@ export async function runBatch(
 
   // 6. What the run cost: the batch's ledger rows written meanwhile.
   report.finishedAt = now();
+  // The batch's providers bill in dollars (src/lib/llm/prices.ts).
   const spend = await db.llmSpend.findMany({
     where: {
       scope: "batch",
+      currency: "USD",
       createdAt: { gte: startedAt, lte: report.finishedAt },
     },
-    select: { kind: true, usd: true },
+    select: { kind: true, amount: true },
   });
   for (const s of spend) {
-    report.cost.usd += s.usd;
-    report.cost.byKind[s.kind] = (report.cost.byKind[s.kind] ?? 0) + s.usd;
+    report.cost.usd += s.amount;
+    report.cost.byKind[s.kind] = (report.cost.byKind[s.kind] ?? 0) + s.amount;
   }
   report.cost.calls = spend.length;
   report.cost.spentSoFar = await batchSpentUsd(db);
