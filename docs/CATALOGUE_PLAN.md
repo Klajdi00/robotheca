@@ -205,6 +205,12 @@ Hugging Face). They are the missing bridge of mission 3:
 - false matches to avoid: closed products under an open brand (ODrive S1),
   unrelated repositories with the same name, robots' own printed parts.
 
+Kept for the Datasets phase (the owner, 2026-10-23): Unitree Robotics'
+205 datasets on Hugging Face. Their robots (Go2, G1, H1, H2) are closed
+products and are not listed as robots; neither is any other closed product
+(KingKong Robotics' Jumper, 2026-10-23); the open software that runs them
+can be.
+
 Both are a data-format change (new tables and pages: the owner's go). A
 robot.yaml field for modules is a separate spec change, later.
 Recommended order: Datasets first (it answers mission 3), then Parts &
