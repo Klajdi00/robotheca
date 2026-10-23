@@ -314,6 +314,13 @@ a beta step is done.
   owner's go, then the /privacy text (docs/PRIVACY_VISITS_DRAFT.md).
   Assistant, local only: the spending record in amount and currency
   (migration, not deployed), pieces from guides and parts lists.
+- 2026-10-23 (afternoon), with the owner's go (stop above 20% in review):
+  robot batch 9 PUBLISHED (backup pre-batch9-20261023-1341): 27 robots, 1 in
+  review (EWU: electronics only); 35 candidates after the four checks, 7
+  held by the lead (docs/batches/batch-09-report.md). Five photos fixed by
+  eye (backup pre-photos9-20261023-1344). Live: 462 robots. Next for the
+  catalogue: the license reader should split a code license and a CAD
+  license kept in two root files (three good robots held for it).
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses
