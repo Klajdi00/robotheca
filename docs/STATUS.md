@@ -293,7 +293,12 @@ a beta step is done.
   under Apache-2.0 in a free GitHub organisation "robotheca" that the owner
   creates (no Marketplace listing for now). The lawyer's price for
   questions A-F: letter drafted (docs/outreach/); the owner sends both
-  letters.
+  letters. DEPLOYED 4b7358c with the owner's go (backup
+  pre-deploy-20261023-0922; full check green: unit 1188, db 108, e2e 251;
+  no migration; web-check OK): badges, README snippet and share cards
+  live, checked on robotheca.org. The new rotation kept 5 dumps and removed
+  pre-software-20261022-1945 and pre-typefix-20261022-1856. The Action
+  waits for the owner's "robotheca" organisation.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses
