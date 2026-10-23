@@ -1,0 +1,31 @@
+{
+  "decided": "2026-10-23",
+  "rule": "A real photo of the assembled robot, otherwise a clean render of the whole robot, otherwise none: never a logo, a diagram, a circuit board alone, a screenshot or a single part (the owner, 2026-10-14). Batch 9's 25 chosen photos were looked at by eye after the dry run; five broke the rule.",
+  "changes": [
+    {
+      "slug": "ax2wdrobot-esp32-rover",
+      "photo": null,
+      "why": "the import picked a hand holding the camera board (Doc/assembly/cam1.png); the other pictures are single parts, a partial CAD view, and Doc/assembly/final.png is over the 5 MB limit"
+    },
+    {
+      "slug": "qitous-hybrid-vtol-drone",
+      "photo": null,
+      "why": "the import picked the course poster's cover (docs/images/cover.jpg: title text and university logos); the repository has no other picture"
+    },
+    {
+      "slug": "vvs-ballers-robocup-soccer-robots",
+      "photo": "RoboCup Internationals 2025-26/Docs/Images/Robots/Both_Robots.jpg",
+      "why": "the import picked a team hoodie (Gallery/Jersey Photo Back.jpg); this is both built robots on the field"
+    },
+    {
+      "slug": "esp32-encoder-motor-self-balancing-robot",
+      "photo": null,
+      "why": "the import picked the schematic (Hardware/SELF_BALANCE.png); the only robot picture, my_robot.gif, is over the 5 MB limit"
+    },
+    {
+      "slug": "inverted-pendulum-balancing-robot-esp32",
+      "photo": "docs/media/robot_trois_quarts.jpg",
+      "why": "the import picked a GIF with captions and a simulation inset (docs/media/apercu.gif); this is a plain three-quarter photo of the robot"
+    }
+  ]
+}
