@@ -36,7 +36,7 @@
   },
   {
     "name": "Small Arm, Big Impact",
-    "card_name": "2-DOF Drawing Robot Arm",
+    "card_name": "2DOF Drawing Robotic Arm",
     "url": "https://github.com/AWalkerPerez/drawing-robot-arm",
     "platform": "github",
     "category": "arm",
@@ -125,7 +125,8 @@
     "stars": 1,
     "status": "finished",
     "summary": "Small quadcopter with a self-designed KiCad flight board (ESP32-MINI-1, ICM-20948 IMU, MOSFET motor drivers), a 3D-printed frame, 8.5 mm brushed motors and a 1S LiPo, flown from a phone app.",
-    "notes": "Hardware: KiCad PCB + schematic + footprints and a Gerber zip (control-board/), Fusion f3d + STL frame and photos of the built drone (frame/), PlatformIO firmware with single-loop and cascade PID. Last commit 2026-04-09. README vs license: no license wording in README; LICENSE is the MIT text: OK. Finished: README says the drone was built (製作しました), photos: OK. No program files (full tree read, not truncated; the zip holds Gerbers): OK. Whole robot: OK. The phone controller (MIT App Inventor) lives in a separate repository; README in Japanese; no consolidated BOM (parts and shops named in README)."
+    "notes": "Hardware: KiCad PCB + schematic + footprints and a Gerber zip (control-board/), Fusion f3d + STL frame and photos of the built drone (frame/), PlatformIO firmware with single-loop and cascade PID. Last commit 2026-04-09. README vs license: no license wording in README; LICENSE is the MIT text: OK. Finished: README says the drone was built (製作しました), photos: OK. No program files (full tree read, not truncated; the zip holds Gerbers): OK. Whole robot: OK. The phone controller (MIT App Inventor) lives in a separate repository; README in Japanese; no consolidated BOM (parts and shops named in README).",
+    "card_name": "Full Scratch Drone"
   },
   {
     "name": "Pacer v1",
