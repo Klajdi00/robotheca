@@ -213,6 +213,12 @@ corrects something.
   public Action, but Robotheca's code is private and has no open license:
   check what a project's license actually is before proposing it.
 
+- 2026-10-23: /privacy said server logs are kept 7 days, but Caddy's own
+  messages (with IP addresses) went to Docker's output, kept by size, and
+  lines from 2026-10-15 were still there: a retention promise is checked
+  on the server against every place the data lands (files, Docker output,
+  backups), not only the configured log file.
+
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner
   corrected it to "currently non-commercial, with no revenue", and kept

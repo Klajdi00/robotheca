@@ -299,6 +299,21 @@ a beta step is done.
   live, checked on robotheca.org. The new rotation kept 5 dumps and removed
   pre-software-20261022-1945 and pre-typefix-20261022-1856. The Action
   waits for the owner's "robotheca" organisation.
+- 2026-10-23 (afternoon), with the owner's go (backup
+  pre-hf-sheets-20261023-1247): 8 Hugging Face models PUBLISHED after the
+  lead's license check by hand (docs/software/hf-models-check-2026-10-23.md;
+  MolmoAct with the non-commercial label for the bundled Depth Anything V2
+  Base file; GLiNav left out, VAD for Autoware held); search words for 7
+  (DECO's refused, it keeps its summary). The "parts list kept outside its
+  repository" link (Google Sheets) added to AlohaScorpion, AmazingHand,
+  FinsROV, Holy Guacamole, Q8bot and Roomi; the sheet reader comes later
+  (docs/surveys/google-sheets-2026-10-23.md). Hyun keeps its picture. Visits:
+  the owner keeps the daily totals; the raw access log is kept 7 days at
+  most, but Caddy's own output (Docker, kept by size) held IP addresses
+  since 2026-10-15: the Caddyfile fix and one Caddy restart wait for the
+  owner's go, then the /privacy text (docs/PRIVACY_VISITS_DRAFT.md).
+  Assistant, local only: the spending record in amount and currency
+  (migration, not deployed), pieces from guides and parts lists.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses

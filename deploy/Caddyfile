@@ -5,11 +5,20 @@
 #
 # Access logs, with IP addresses, are kept 7 days at most, as /privacy says:
 # a new file every midnight (UTC), rolled files deleted after 6 days. Caddy
-# writes Cookie and Authorization headers as REDACTED.
+# writes Cookie and Authorization headers as REDACTED. Caddy's own messages
+# hold IP addresses too (the redirects of requests sent to the server's
+# address, proxy errors): they go to a file kept the same way, never to
+# Docker's output, which is kept by size, not by date (found 2026-10-23).
 {
 	# No email: Let's Encrypt no longer sends expiry emails, and Caddy renews
 	# by itself.
 	cert_issuer acme
+	log default {
+		output file /data/logs/caddy.log {
+			roll_at 00:00
+			roll_keep_for 144h
+		}
+	}
 }
 
 (access_log) {
