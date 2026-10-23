@@ -1,0 +1,384 @@
+{
+  "decided": "2026-10-23",
+  "rule": "The import had cut the AI's build step titles at 80 characters, often mid-sentence (the owner found it on the inverted pendulum, 2026-10-23). Every published title of 78 characters or more (67 on 40 robots) was read again against the robot's README at its pinned commit: 13 were complete and stay, 54 are written again from the README, at most 70 characters, file names unchanged. Proposed by a helper, every one checked by the lead.",
+  "changes": [
+    {
+      "slug": "alohascorpion",
+      "position": 5,
+      "old": "Run the host and client software for teleoperation, data collection, replay and",
+      "new": "Run the host and client for teleoperation, data collection and replay",
+      "why": "README.md Running the Software: headings \"teleoperation\", \"data collection\", \"Replay\", each \"host side ... client side\""
+    },
+    {
+      "slug": "antagonistic-tendon-driven-continuum-robot",
+      "position": 2,
+      "old": "Assemble the power supply, Arduino and load cell measurement hardware in the sub",
+      "new": "Assemble the substruction: power supply, Arduino, load cell hardware",
+      "why": "README.md Robot System: \"Substruction: Containing power supply, Arduino and Measurement Hardware for the load cells.\""
+    },
+    {
+      "slug": "atlas-rover-mk-1",
+      "position": 5,
+      "old": "Flash and calibrate DualEye firmware for facial expressions and voice interactio",
+      "new": "Flash and calibrate DualEye firmware for facial expressions and voice",
+      "why": "README.md: \"编译 DualEye 固件\"; \"DualEye 负责表情、页面、语音、触摸和高层意图\""
+    },
+    {
+      "slug": "ax2wdrobot-esp32-rover",
+      "position": 3,
+      "old": "Connect to the robot's WiFi access point and open the web interface at 192.168.4",
+      "new": "Connect to the robot's WiFi access point and open http://192.168.4.1",
+      "why": "README.md Establish WIFI connection: \"enter the address http://192.168.4.1 to access the robot's web interface\""
+    },
+    {
+      "slug": "bipedal-self-balancing-robot",
+      "position": 1,
+      "old": "Model the parts in SolidWorks, building bottom-up from stepper holders to legs t",
+      "new": "Model the parts in SolidWorks bottom-up: stepper holders, legs, base",
+      "why": "README.md 3D Modelling: \"Modeled in SolidWorks, built bottom-up: stepper holders → legs → base.\""
+    },
+    {
+      "slug": "cyberrcore-self-driving-car-wro-2026",
+      "position": 2,
+      "old": "Assemble main chassis, steering linkage, rear axle, differential, wheel hubs and",
+      "new": "Assemble chassis, steering linkage, rear axle, differential and wheels",
+      "why": "README.md build steps: \"Assemble the main chassis, steering linkage, rear axle, differential, wheel hubs, and tires.\""
+    },
+    {
+      "slug": "desktop-robot-arm",
+      "position": 2,
+      "old": "Fit the gear cover and lower arm brace, then secure the joints with printed fast",
+      "new": "Fit the gear cover and lower arm brace, then add the printed fasteners",
+      "why": "README.md assembly stage 2: \"then secure the joints with the printed fasteners\""
+    },
+    {
+      "slug": "desktop-robot-arm",
+      "position": 4,
+      "old": "Install the base-rotation servo and drive gear, then join the rotating platform ",
+      "new": "Fit the base servo and drive gear, then join the platform to the base",
+      "why": "README.md assembly stage 4: \"join the rotating platform to the static ring-gear base\""
+    },
+    {
+      "slug": "desktop-robot-arm",
+      "position": 6,
+      "old": "Turn every joint by hand and check that the gears move freely before connecting ",
+      "new": "Turn each joint by hand to check the gears move freely before power-up",
+      "why": "README.md assembly stage 6: \"check that the gears move freely before connecting power\""
+    },
+    {
+      "slug": "dual-scorpion",
+      "position": 1,
+      "old": "Print and assemble the follower and leader parts from dual_scorpion_3d_printer_p",
+      "new": "Print and assemble the parts from dual_scorpion_3d_printer_parts/",
+      "why": "README.md: \"Print & assemble the follower and leader parts from dual_scorpion_3d_printer_parts/\""
+    },
+    {
+      "slug": "floatingface",
+      "position": 1,
+      "old": "Assemble the level one baseplate with the motors and line drums, and place it on",
+      "new": "Assemble the motors with the line drums and set them on the baseplate",
+      "why": "README.md Assembly 1: \"assemble the motors with the line drums and place them onto the baseplate\""
+    },
+    {
+      "slug": "floatingface",
+      "position": 3,
+      "old": "Assemble the 20x20 frame hexagon and mount the baseplate to it together with the",
+      "new": "Build the 20x20 frame hexagon and mount the baseplate and line guides",
+      "why": "README.md Assembly 3: \"mount the baseplate to the hexagon together with the line guides/sensing units\""
+    },
+    {
+      "slug": "four-legged-robot",
+      "position": 4,
+      "old": "Mount the servos to the body with M2 x 10 mm self-tapping screws and secure each",
+      "new": "Mount the servos with M2 x 10 mm screws and secure each servo horn",
+      "why": "README.md Assembly 4: \"Mount the servos to the body with the M2 × 10 mm self-tapping screws\""
+    },
+    {
+      "slug": "four-legged-robot",
+      "position": 5,
+      "old": "Mount the top cover with M2 x 5 mm screws, routing servo and battery leads throu",
+      "new": "Mount the top cover with M2 x 5 mm screws, routing leads up through it",
+      "why": "README.md Assembly 5: \"routing the servo and battery leads up through it as you go\""
+    },
+    {
+      "slug": "full-scratch-drone",
+      "position": 2,
+      "old": "Surface-mount the components onto the control board using a hot plate and solder",
+      "new": "Surface-mount the control board with a hot plate and solder paste",
+      "why": "README.md 制御基板: \"実装 → ホットプレートやペーストはんだを用いて表面実装しました。\""
+    },
+    {
+      "slug": "inverted-pendulum-balancing-robot-esp32",
+      "position": 3,
+      "old": "Wire the ESP32, A4988 drivers and MPU-6050 IMU as described in hardware/wiring.m",
+      "new": "Wire the ESP32, A4988 drivers and MPU-6050 IMU per hardware/wiring.md",
+      "why": "README.md docs table: \"hardware/wiring.md | ESP32, A4988, MPU-6050 pinout, power supply\""
+    },
+    {
+      "slug": "inverted-pendulum-balancing-robot-esp32",
+      "position": 4,
+      "old": "Flash firmware/robot_balancier/robot_balancier.ino to the ESP32 with the Arduino",
+      "new": "Flash firmware/robot_balancier/robot_balancier.ino via the Arduino IDE",
+      "why": "README.md Getting started: \"open firmware/robot_balancier/robot_balancier.ino in the Arduino IDE\""
+    },
+    {
+      "slug": "inverted-pendulum-balancing-robot-esp32",
+      "position": 5,
+      "old": "Tune and run the dual PID, then optionally train and deploy the PPO policy from",
+      "new": "Tune the dual PID, then optionally train and deploy the PPO policy",
+      "why": "README.md: \"arm the dual PID for one minute first\"; policy \"trained with PPO in MuJoCo\""
+    },
+    {
+      "slug": "lazybot-wro-2025",
+      "position": 2,
+      "old": "Attach standoffs and assemble the second (middle) layer with motor driver, buck",
+      "new": "Add standoffs and assemble the middle layer: motor driver, buck, Pi 5",
+      "why": "README.md Step-by-step assembly: \"Adding the standoff ... second layer ... motor driver ... buck converter + Raspberry Pi\""
+    },
+    {
+      "slug": "lazybot-wro-2025",
+      "position": 5,
+      "old": "Mount the top cover with pre-installed LiDAR and camera pan servo, and route wir",
+      "new": "Mount the top cover with LiDAR and pan servo, then route the wiring",
+      "why": "README.md Step-by-step assembly: \"top cover is mounted with preinstalled LiDAR\"; \"camera pan servo\"; \"appropriate wiring\""
+    },
+    {
+      "slug": "lokabot",
+      "position": 7,
+      "old": "Reverse a motor's two output wires if its physical direction is opposite to the",
+      "new": "Reverse a motor's two output wires if it turns in the wrong direction",
+      "why": "README.md step 7: \"if its physical direction is opposite to the expected direction\""
+    },
+    {
+      "slug": "lqr-self-balancing-two-wheel-robot",
+      "position": 1,
+      "old": "Model and assemble the mechanical structure (SolidWorks files) to mount the boar",
+      "new": "Model and assemble the SolidWorks frame holding the board and motors",
+      "why": "README.md 开源文件解析: \"建模：主要是solidworks文件，比较简单，主是为了固定电路板和电机\""
+    },
+    {
+      "slug": "lqr-self-balancing-two-wheel-robot",
+      "position": 4,
+      "old": "Compute the feedback matrix with MATLAB lqr() from the linearized inverted pendu",
+      "new": "Compute the feedback matrix with MATLAB lqr() from the pendulum model",
+      "why": "README.md 控制部分: \"经过matlab的lqr()函数计算，最终得到状态反馈矩阵\"; \"一阶线性倒立摆模型\""
+    },
+    {
+      "slug": "lzu-ascento",
+      "position": 5,
+      "old": "Set up STM32H723 board with STM32CubeMX and CLion, and bring up CAN communicatio",
+      "new": "Set up STM32H723 with STM32CubeMX and CLion, then bring up the CAN bus",
+      "why": "README.md: \"clion+stm32cubemx\"; \"达妙dmmc02开发板（stm32h723）\"; \"学习can总线\""
+    },
+    {
+      "slug": "m5stack-qspider",
+      "position": 5,
+      "old": "Wire the battery holder, step-up/step-down regulator and servo driver to the M5S",
+      "new": "Wire the battery holder, regulator and servo driver to the M5Stack",
+      "why": "README.md Parts needed: \"Pololu S9V11F5 (Step-up/step-down voltage regulator, generates 5V for M5Stack\""
+    },
+    {
+      "slug": "m5stack-walk-chan",
+      "position": 2,
+      "old": "Assemble the servos, gears and battery holder using the STEP assembly as referen",
+      "new": "Assemble the servos, gears and battery holder following the STEP file",
+      "why": "README.md Build and Flash 2: \"STEP ファイルまたは STL ファイルを参考に、サーボ・ギア・バッテリーを組み込みます\""
+    },
+    {
+      "slug": "mabel",
+      "position": 3,
+      "old": "Push fit and screw the servo horns into the driver gears and attach them to the",
+      "new": "Fit servo horns into the driver gears and attach them to the servos",
+      "why": "README.md Step 3: \"into the DriverGear(s) and attach the assemblies to the servos\""
+    },
+    {
+      "slug": "mujina",
+      "position": 4,
+      "old": "Write firmware to the USB 9-axis IMU module and USB-CAN FD interface, then insta",
+      "new": "Flash the 9-axis IMU and USB-CAN FD interface before installing them",
+      "why": "README.md ファームウェアの書き込み: \"ファームウェアの書き込みが必要です ... 書き込み後、機体へ組み込んでください\""
+    },
+    {
+      "slug": "obo-mouse-v4",
+      "position": 4,
+      "old": "Install the small gear on its printed mount and verify axial alignment with the",
+      "new": "Fit the small gear on its printed mount and align it with the big gear",
+      "why": "README.md assembly 4: \"verify axial alignment with the big gear\""
+    },
+    {
+      "slug": "obo-mouse-v4",
+      "position": 7,
+      "old": "Final check: rotate assembly by hand and verify smooth mesh, no binding, and cor",
+      "new": "Final check: turn the assembly by hand for smooth mesh and no binding",
+      "why": "README.md assembly 7: \"Final check: rotate assembly by hand, verify smooth mesh, confirm no binding\""
+    },
+    {
+      "slug": "omnix",
+      "position": 5,
+      "old": "Calibrate leg mapping, servo directions, neutral positions, battery voltage and",
+      "new": "Calibrate the servos, battery readings and IMU per calibration.md",
+      "why": "README.md: \"Calibration (calibration.md) — Tune servos, battery readings and the IMU.\""
+    },
+    {
+      "slug": "open-yta-hand",
+      "position": 1,
+      "old": "Print the finger, palm, thumb, wrist, shoulder and elbow parts in PETG with corr",
+      "new": "Print the hand and arm parts in PETG with correct layer orientation",
+      "why": "README.md 3D Printing: \"PETG is strongly recommended over PLA\"; \"Layer orientation is the most important parameter\""
+    },
+    {
+      "slug": "open-yta-hand",
+      "position": 3,
+      "old": "Assemble the finger with its motors, AS5600 encoder, FSR-400 force sensor and ca",
+      "new": "Assemble the finger with its motors, AS5600 encoder, FSR-400 and cable",
+      "why": "README.md The Finger: \"Encoder | AS5600\"; \"Force sensor | FSR-400\"; \"main cable routed through all phalanges\""
+    },
+    {
+      "slug": "orca-hand",
+      "position": 1,
+      "old": "Print the hand parts from the hand print file (Prints-1100.3mf or Prints-2100.3m",
+      "new": "Print the hand from Prints-1100.3mf (base) or Prints-2100.3mf (touch)",
+      "why": "README.md Print Files: \"Base hand | orca_v2/base/Prints-1100.3mf\"; \"Touch hand | orca_v2/touch/Prints-2100.3mf\""
+    },
+    {
+      "slug": "panther-robot-arm",
+      "position": 6,
+      "old": "Configure and test basic functions (gravity compensation, drag teaching, MoveIt ",
+      "new": "Test gravity compensation, drag teaching and MoveIt planning",
+      "why": "README.md: \"重力补偿模式，拖动示教，基于action通信的moveit轨迹规划\""
+    },
+    {
+      "slug": "physical-ant",
+      "position": 5,
+      "old": "Create the robot config file with the April tag ID and set IMU port, camera ID a",
+      "new": "Create the config with the April tag ID; set IMU port, camera ID, FOV",
+      "why": "README.md: \"make_ant_config.py ... <APRIL_TAG_ID>\"; \"edit the config file to specify imu port, camera id and fov\""
+    },
+    {
+      "slug": "pokrion-speed-drone",
+      "position": 1,
+      "old": "Choose a revision and record commit, file names, material, print process, and ha",
+      "new": "Choose a revision and record commit, files, material and print process",
+      "why": "README.md workflow 1: \"Choose a revision. Record the commit, file names, material, print process\""
+    },
+    {
+      "slug": "pokrion-speed-drone",
+      "position": 2,
+      "old": "Inspect the geometry for wall thickness, clearances, motor-hole pattern, propell",
+      "new": "Inspect the geometry: wall thickness, clearances, motor-hole pattern",
+      "why": "README.md workflow 2: \"Inspect the geometry. Check wall thickness, clearances, motor-hole pattern\""
+    },
+    {
+      "slug": "pokrion-speed-drone",
+      "position": 3,
+      "old": "Validate the manufacturing process including printer calibration, material dryin",
+      "new": "Validate printer calibration, material drying and layer adhesion",
+      "why": "README.md workflow 3: \"Validate the manufacturing process. Confirm printer calibration, material drying, layer adhesion\""
+    },
+    {
+      "slug": "pokrion-speed-drone",
+      "position": 4,
+      "old": "Check the power system including motor/propeller load, ESC current capability, b",
+      "new": "Check the power system: motor/propeller load, ESC current and battery",
+      "why": "README.md workflow 4: \"Check the power system. Verify motor/propeller load, ESC current capability, battery voltage\""
+    },
+    {
+      "slug": "pokrion-speed-drone",
+      "position": 5,
+      "old": "Dry-fit before power, confirming no printed part, fastener, cable, or fairing ca",
+      "new": "Dry-fit before power: nothing may touch a motor bell or propeller arc",
+      "why": "README.md workflow 5: \"Dry-fit before power. Confirm that no printed part ... can contact a motor bell\""
+    },
+    {
+      "slug": "pokrion-speed-drone",
+      "position": 6,
+      "old": "Bench test without propellers, verifying motor order and direction, receiver fai",
+      "new": "Bench test without propellers: motor order/direction, failsafe, arming",
+      "why": "README.md workflow 6: \"Bench test without propellers. Verify motor order/direction, receiver failsafe, arming logic\""
+    },
+    {
+      "slug": "pokrion-speed-drone",
+      "position": 7,
+      "old": "Perform a short controlled flight test in a legal, clear area with a known-good",
+      "new": "Perform a short controlled flight test in a legal, clear area",
+      "why": "README.md workflow 7: \"Perform a short controlled flight test. Use a legal, clear area\""
+    },
+    {
+      "slug": "pokrion-speed-drone",
+      "position": 8,
+      "old": "Record evidence including configuration backup, flight log, battery state, weath",
+      "new": "Record the configuration backup, flight log, battery state and weather",
+      "why": "README.md workflow 8: \"Record evidence. Save the configuration backup, flight log, battery state, weather\""
+    },
+    {
+      "slug": "qingloong",
+      "position": 3,
+      "old": "Use the accompanying control system and sensors for software integration and deb",
+      "new": "Use the control system and sensors to integrate and debug the software",
+      "why": "README.md How to Use 3: \"Use the accompanying control system and sensors for software integration and debugging.\""
+    },
+    {
+      "slug": "rc-drone-and-controller-nano-esp32",
+      "position": 12,
+      "old": "Flash code via PlatformIO, calibrate joysticks, motors and ESCs, then fit propel",
+      "new": "Flash via PlatformIO, calibrate joysticks and ESCs, fit the propellers",
+      "why": "README.md Code: \"install Platform IO\"; \"calibrate the Controller\"; \"Calibrate the ESCs\"; \"mount the propellers\""
+    },
+    {
+      "slug": "stm32-blackpill-quadcopter",
+      "position": 3,
+      "old": "Assemble the frame with the M3 bolts, nuts and nylon spacers listed in the mecha",
+      "new": "Assemble the frame with M3 bolts, nuts and nylon spacers from the BOM",
+      "why": "README.md Mechanical Components BOM: \"M3 Hex Nut\", \"M3 x 30mm Socket Head Bolt\", \"Nylon Spacer 3-5-20\""
+    },
+    {
+      "slug": "stm32-blackpill-quadcopter",
+      "position": 4,
+      "old": "Wire the electronics following the pinout, sample diagram and GPS UART1 wiring n",
+      "new": "Wire the electronics to the pinout, including the GPS (UART1) wiring",
+      "why": "README.md: \"Diagram only; not actual wiring. Please follow the strict pin assignments.\"; \"GPS (UART1) Wiring\""
+    },
+    {
+      "slug": "tatamiracer",
+      "position": 3,
+      "old": "Wire the Raspberry Pi, camera, motor driver, DC motor and micro servo according",
+      "new": "Wire the Raspberry Pi, motor driver and servo per the circuit diagram",
+      "why": "README.md \"# Circuit Diagram\" (img/TatamiRacer_Circuit.png); BOM: \"Motor Driver Module\", \"Micro Servo\""
+    },
+    {
+      "slug": "triple-j-uav",
+      "position": 1,
+      "old": "Read hardware documentation and confirm wiring and component selection for fligh",
+      "new": "Read the hardware docs and confirm flight controller and remote wiring",
+      "why": "README.md 开始阅读与开发 1: \"阅读硬件文档，确认飞控和遥控器的接线与器件选型。\""
+    },
+    {
+      "slug": "triple-j-uav",
+      "position": 4,
+      "old": "Follow technical documentation in the order of motion data collection, attitude ",
+      "new": "Read the docs in order: motion data, attitude, motor control, wireless",
+      "why": "README.md 开始阅读与开发 3: \"按运动数据采集、姿态解算、电机控制、无线通信的顺序阅读技术文档\""
+    },
+    {
+      "slug": "triple-j-uav",
+      "position": 5,
+      "old": "Check for known issues before debugging; remove propellers during motor and cont",
+      "new": "Check known issues before debugging; remove propellers for motor tests",
+      "why": "README.md 开始阅读与开发 4: \"调试前查看已知问题；进行电机与控制逻辑检查时先拆除桨叶\""
+    },
+    {
+      "slug": "watney",
+      "position": 2,
+      "old": "Print the 3D printable parts with 0.2mm layer height (tires in TPU, others in PE",
+      "new": "Print at 0.2mm layer height: tires in TPU, others in PETG or Tough PLA",
+      "why": "README.md Printing the parts: \"Print every part with 0.2mm layer height.\"; \"tires in TPU\"; \"PETG ... Tough PLA\""
+    },
+    {
+      "slug": "zhuge-liang-four-wheel-car-kart-hardware",
+      "position": 3,
+      "old": "Review schematic, PCB, footprints, BOM and manufacturing parameters before fabri",
+      "new": "Review schematic, PCB, footprints, BOM and manufacturing parameters",
+      "why": "README.md 使用方法 4: \"打板或装配前，请自行复核原理图、PCB、器件封装、BOM 和制造参数\""
+    }
+  ]
+}
