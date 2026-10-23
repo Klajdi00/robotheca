@@ -245,9 +245,10 @@ test.describe("explore", () => {
     await page.getByRole("button", { name: "Show robots" }).click();
     // The sort stays as it was.
     await expect(page).toHaveURL(/unpriced=1&sort=name/);
+    // Open Duck Mini v2's README says "under $400": a stated bound over
+    // the budget, so it is left out (read since 2026-10-21).
     expect(await names(page)).toEqual([
       "SO-101",
-      "Open Duck Mini v2",
       "PAROL6",
       "reBot DevArm B601-DM",
     ]);
@@ -257,11 +258,9 @@ test.describe("explore", () => {
     await page.goto("/explore?sort=cost-asc");
     const order = await names(page);
     expect(order[0]).toBe("SO-101");
-    expect(order.slice(-3)).toEqual([
-      "Open Duck Mini v2",
-      "PAROL6",
-      "reBot DevArm B601-DM",
-    ]);
+    expect(order.slice(-2)).toEqual(["PAROL6", "reBot DevArm B601-DM"]);
+    // A stated bound ("under $400") counts as a cost.
+    expect(order.indexOf("Open Duck Mini v2")).toBeLessThan(order.length - 2);
   });
 
   test("by default, Ready to build first, then by score", async ({ page }) => {
@@ -552,15 +551,14 @@ test.describe("robot page", () => {
     ).toBeVisible();
   });
 
-  test("a README cost with unpriced parts says the real cost may be higher", async ({
-    page,
-  }) => {
+  // Koch v1.1's parts list is fully priced since the reader takes a column
+  // whose currency is known (2026-10-21); the note for unpriced parts ("5
+  // parts have no listed price") is tested in tests/unit/robots/display.test.ts.
+  test("a README cost shows as the creator's", async ({ page }) => {
     await page.goto("/robots/koch-v1-1");
     const info = page.getByRole("region", { name: "Project information" });
     await expect(info).toContainText("€673");
-    await expect(info).toContainText(
-      "5 parts have no listed price; the real cost may be higher",
-    );
+    await expect(info).toContainText("As stated by the creator.");
   });
 
   test("the parts list filters, searches and exports", async ({

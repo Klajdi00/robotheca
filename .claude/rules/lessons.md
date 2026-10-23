@@ -243,6 +243,14 @@ corrects something.
   page loaded the question could have gone into the address. A form sent
   by JavaScript gets method="post".
 
+- 2026-10-23: the browser tests' database had been seeded once, on
+  2026-10-04, and kept; when the database move made a fresh one, three
+  tests failed: they held that old data (Koch's 5 unpriced parts, Open Duck
+  without a cost), which the readers of 2026-10-21 had since changed. After
+  a reader changes, seed the browser tests' database again (drop
+  robotheca_e2e_test; `npm run test:e2e` re-creates it) before trusting
+  their result.
+
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner
   corrected it to "currently non-commercial, with no revenue", and kept
