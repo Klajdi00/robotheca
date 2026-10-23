@@ -1072,12 +1072,6 @@
     "kind": "SOFTWARE",
     "sourceUrl": "https://github.com/unitreerobotics/unitree_sdk2",
     "platform": "GITHUB",
-    "relatedRepos": [
-      {
-        "url": "https://github.com/unitreerobotics/unitree_sdk2_python",
-        "note": "unitree_sdk2_python, the Python SDK"
-      }
-    ],
     "category": "HUMANOIDS_LEARNING",
     "type": "DRIVER_SDK",
     "difficulty": "INTERMEDIATE",
@@ -1104,16 +1098,6 @@
     "kind": "SOFTWARE",
     "sourceUrl": "https://github.com/unitreerobotics/unitree_rl_gym",
     "platform": "GITHUB",
-    "relatedRepos": [
-      {
-        "url": "https://github.com/unitreerobotics/unitree_rl_lab",
-        "note": "unitree_rl_lab, its successor on Isaac Lab (Apache-2.0)"
-      },
-      {
-        "url": "https://github.com/unitreerobotics/unitree_rl_mjlab",
-        "note": "unitree_rl_mjlab, its successor on MuJoCo and mjlab, no NVIDIA runtime (Apache-2.0)"
-      }
-    ],
     "category": "HUMANOIDS_LEARNING",
     "type": "FRAMEWORK",
     "difficulty": "ADVANCED",
@@ -22238,5 +22222,134 @@
       "statusFrom": "Hugging Face and GitHub APIs, 2026-10-22"
     },
     "note": "VLA that predicts robot action chunks by block discrete diffusion on a Qwen3-VL backbone; the released checkpoint is trained and evaluated on the four LIBERO suites (simulated Franka arm) and runs through a LeRobot fork."
+  },
+  {
+    "slug": "unitree-sdk2-python",
+    "name": "unitree_sdk2_python",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/unitreerobotics/unitree_sdk2_python",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "DRIVER_SDK",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "Unitree Robotics",
+    "aliases": [
+      "unitree_sdk2py"
+    ],
+    "survey": {
+      "license": "BSD-3-Clause (LICENSE); also ships two precompiled CRC helpers without source (unitree_sdk2py/utils/lib/crc_amd64.so, crc_aarch64.so)",
+      "licenseFrom": "read 2026-10-23 at the default branch",
+      "status": "active: last commit 2026-09-21 on master; no GitHub release or tag",
+      "statusFrom": "GitHub API, 2026-10-23"
+    },
+    "note": "Python interface to Unitree robots over CycloneDDS (examples for Go2, B2, A2, As2, G1, H1, H1-2, H2 and R1); unlike the C++ unitree_sdk2 it needs no closed core library, but on Linux it loads two small precompiled CRC helpers shipped without source, with a pure-Python fallback in the same file (utils/crc.py).",
+    "closedParts": [
+      {
+        "name": "CRC helpers (prebuilt)",
+        "note": "Two precompiled crc_*.so helpers ship without source; a pure-Python fallback in the same file runs without them."
+      }
+    ]
+  },
+  {
+    "slug": "unitree-rl-lab",
+    "name": "unitree_rl_lab",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/unitreerobotics/unitree_rl_lab",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "organisation": "Unitree Robotics",
+    "aliases": [
+      "Unitree RL Lab"
+    ],
+    "survey": {
+      "license": "Apache-2.0 (LICENCE: full Apache 2.0 text; its copyright line reads \"The Isaac Lab Project Developers\")",
+      "licenseFrom": "read 2026-10-23 at the default branch",
+      "status": "maintained: last commit 2025-11-19 on main (repository last pushed 2026-05-25); no GitHub release; newest tag 1.0.1",
+      "statusFrom": "GitHub API, 2026-10-23"
+    },
+    "note": "Reinforcement-learning environments for Unitree Go2, H1 and G1-29dof; training needs NVIDIA Isaac Sim (closed Omniverse runtime) with Isaac Lab, and sim2sim and real-robot deployment build on unitree_sdk2, whose core library is prebuilt and closed.",
+    "closedParts": [
+      {
+        "name": "NVIDIA Isaac Sim",
+        "note": "Needed for training or simulation; a closed NVIDIA runtime (Omniverse)."
+      },
+      {
+        "name": "libunitree_sdk2 (prebuilt)",
+        "note": "Deploying to a real robot goes through unitree_sdk2, whose core ships as a prebuilt library without source."
+      }
+    ]
+  },
+  {
+    "slug": "unitree-rl-mjlab",
+    "name": "unitree_rl_mjlab",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/unitreerobotics/unitree_rl_mjlab",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "organisation": "Unitree Robotics",
+    "aliases": [
+      "Unitree RL Mjlab"
+    ],
+    "survey": {
+      "license": "Apache-2.0 (LICENCE: full Apache 2.0 text; its copyright line reads \"The Isaac Lab Project Developers\"); bundles prebuilt open-source MuJoCo and ONNX Runtime libraries",
+      "licenseFrom": "read 2026-10-23 at the default branch",
+      "status": "maintained: last commit 2026-04-13 on main; no GitHub release or tag",
+      "statusFrom": "GitHub API, 2026-10-23"
+    },
+    "note": "Reinforcement-learning training on MuJoCo and mjlab (no Isaac Sim) for Unitree Go2, A2, As2, G1, R1, H1-2 and H2, trained on GPU through MuJoCo Warp; sim2sim and real-robot deployment build on unitree_sdk2, whose core library is prebuilt and closed.",
+    "closedParts": [
+      {
+        "name": "libunitree_sdk2 (prebuilt)",
+        "note": "Deploying to a real robot goes through unitree_sdk2, whose core ships as a prebuilt library without source."
+      }
+    ]
+  },
+  {
+    "slug": "unitree-sim-isaaclab",
+    "name": "unitree_sim_isaaclab",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/unitreerobotics/unitree_sim_isaaclab",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "SIMULATOR",
+    "difficulty": "ADVANCED",
+    "organisation": "Unitree Robotics",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE: the Apache 2.0 notice, \"Unitree Robotics\", with a link to the full text; it names Isaac Lab, Isaac Sim, pyzmq and unitree_sdk2_python as the code it builds on)",
+      "licenseFrom": "read 2026-10-23 at the default branch",
+      "status": "maintained: last commit 2026-03-30 on main; no GitHub release or tag",
+      "statusFrom": "GitHub API, 2026-10-23"
+    },
+    "note": "Simulates Unitree G1 (29-dof, with Dex1 gripper, Dex3 or Inspire hands) and H1-2 (Inspire hands) for teleoperation data collection with xr_teleoperate; needs NVIDIA Isaac Sim 4.5/5.x (closed Omniverse runtime) with Isaac Lab on an NVIDIA RTX GPU, and downloads its USD assets from a Hugging Face dataset tagged Apache-2.0.",
+    "closedParts": [
+      {
+        "name": "NVIDIA Isaac Sim",
+        "note": "Needed for training or simulation; a closed NVIDIA runtime (Omniverse)."
+      }
+    ]
+  },
+  {
+    "slug": "teleimager",
+    "name": "TeleImager",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/unitreerobotics/teleimager",
+    "platform": "GITHUB",
+    "category": "MIDDLEWARE",
+    "type": "TOOL",
+    "difficulty": "INTERMEDIATE",
+    "organisation": "Unitree Robotics",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE: the Apache 2.0 notice, \"Unitree Robotics\", with a link to the full text; it names ARCLab-MIT/beavr-bot as the code it builds on; pyproject.toml also says Apache-2.0)",
+      "licenseFrom": "read 2026-10-23 at the default branch",
+      "status": "active: last commit 2026-10-21 on main (version 2.0.8); no GitHub release; newest tag v2.0.6",
+      "statusFrom": "GitHub API, 2026-10-23"
+    },
+    "note": "Multi-camera image server and client (UVC, V4L2, GStreamer, RealSense) streaming over ZeroMQ or WebRTC; it carries the video of xr_teleoperate, and the README names no specific Unitree robot."
   }
 ]

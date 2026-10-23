@@ -26,7 +26,9 @@ const firstWaves = entries.slice(0, 78);
 const weekend = entries.slice(78, 874);
 const secondWave = entries.slice(399, 874);
 /** The third wave (2026-10-22): ROS 2 lists, GitHub search, Hugging Face. */
-const thirdWave = entries.slice(874);
+const thirdWave = entries.slice(874, 1057);
+/** The Unitree wave (2026-10-23): five entries of unitreerobotics. */
+const unitreeWave = entries.slice(1057);
 
 describe("seed/software.json", () => {
   it("is valid", () => {
@@ -113,6 +115,28 @@ describe("seed/software.json", () => {
     expect(
       thirdWave.filter((e) => !e.survey.licenseFrom.includes("2026-10-22")),
     ).toEqual([]);
+  });
+
+  it("the Unitree wave (2026-10-23): open software for closed robots, closed parts said", () => {
+    expect(unitreeWave.map((e) => e.slug)).toEqual([
+      "unitree-sdk2-python",
+      "unitree-rl-lab",
+      "unitree-rl-mjlab",
+      "unitree-sim-isaaclab",
+      "teleimager",
+    ]);
+    expect(
+      unitreeWave.every((e) => e.organisation === "Unitree Robotics"),
+    ).toBe(true);
+    // What needs a closed program says so (Isaac Sim, the SDK's core).
+    expect(bySlug("unitree-rl-lab")?.closedParts?.map((p) => p.name)).toEqual([
+      "NVIDIA Isaac Sim",
+      "libunitree_sdk2 (prebuilt)",
+    ]);
+    expect(bySlug("unitree-sim-isaaclab")?.closedParts).toHaveLength(1);
+    // Each repository is its own entry, no longer a related link of another.
+    expect(bySlug("unitree-sdk2")?.relatedRepos ?? []).toEqual([]);
+    expect(bySlug("unitree-rl-gym")?.relatedRepos ?? []).toEqual([]);
   });
 
   it("MoveIt for ROS 1 and Gazebo Classic are end of life, with their successors (the owner, 2026-10-15)", () => {
