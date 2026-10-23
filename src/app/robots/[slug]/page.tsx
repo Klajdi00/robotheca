@@ -31,6 +31,7 @@ import {
   linkStyle,
   panel,
 } from "@/components/robots/page-ui";
+import { ReadmeBadges } from "@/components/robots/readme-badges";
 import { NoPhoto, RobotImage } from "@/components/robots/robot-photo";
 import { getRobotPage, type RobotPageData } from "@/lib/data/robots";
 import { arScale } from "@/lib/model/ar";
@@ -67,7 +68,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const data = await getRobotPage(slug);
   if (!data) return { title: "Robot not found" };
-  const { robot, photo, cost } = data;
+  const { robot, cost } = data;
   // Needed parts only, as the parts list counts them.
   const needed = robot.bomItems.filter((i) => !i.group);
   const { title, description } = robotMeta({
@@ -95,7 +96,8 @@ export async function generateMetadata({
       description,
       type: "article",
       url: `/robots/${robot.slug}`,
-      ...(photo && { images: [{ url: photo.src, alt: photo.alt }] }),
+      // The image is the share card (opengraph-image.tsx, 2026-10-23),
+      // with the photo inside it when its license allows.
     },
   };
 }
@@ -1254,6 +1256,8 @@ export default async function RobotPage({
                   </li>
                 </ul>
               </section>
+
+              <ReadmeBadges slug={robot.slug} />
             </aside>
           </div>
         </div>

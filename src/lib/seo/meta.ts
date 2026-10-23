@@ -188,7 +188,8 @@ function costWords(cost: DisplayedCost): string {
   return `${cost.partial ? "from " : ""}${formatCostAmount(cost.amount, cost.currency, cost.min, cost.under)}`;
 }
 
-function costSentence(cost: DisplayedCost): string {
+/** "Parts total €226.30.", "$50–$60 as stated by its creator." (also the share card). */
+export function costSentence(cost: DisplayedCost): string {
   const amount = costWords(cost);
   if (cost.source === "parts") {
     return cost.partial ? `Priced parts ${amount}.` : `Parts total ${amount}.`;

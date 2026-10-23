@@ -655,9 +655,10 @@ test.describe("SEO", () => {
       "href",
       /\/robots\/lekiwi$/,
     );
+    // The share card (2026-10-23), with the photo inside it when allowed.
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       "content",
-      /raw\.githubusercontent\.com/,
+      /\/robots\/lekiwi\/opengraph-image/,
     );
   });
 
