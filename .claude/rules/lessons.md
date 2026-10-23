@@ -185,6 +185,11 @@ corrects something.
   slug guessed from its name; after a batch, compare the published types
   with the batch file the same way.
 
+- 2026-10-23: the deploy's backup rotation (keep the 5 newest dumps)
+  removed the two pre-deploy backups the owner had asked to keep the day
+  before, because five newer extra backups existed: before a deploy,
+  compare `ls -t backups/*.dump` with what the owner asked to keep.
+
 - 2026-10-23: the full check was started in the same step as the memory
   check, with 0.5 GB free (Docker just started, Chrome open), and had to be
   stopped: read the free memory first, and start the full check only with

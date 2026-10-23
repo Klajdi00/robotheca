@@ -264,6 +264,18 @@ a beta step is done.
   (slug protobot) from other to rover by mistake: the owner decides. Search
   words written for the new pages. Live: 439 robots, 803 software, 72 AI
   models (1,314).
+- 2026-10-23, with the owner's go: Bobcatmodder's ProtoBots back to
+  "other"; four robots published from review unpublished (backup
+  pre-hide4-20261023-0731): the STM32 arm controller and ODRI's collection
+  (label module, docs/surveys/parts-and-modules.md), OpenAMRobot and
+  MirrorBallBot (README and license file disagree). The 952 first-run search
+  words re-checked with today's rules: 901 kept, 46 rewritten, 5 cleared.
+  DEPLOYED 461a3e9 (backup pre-deploy-20261023-0810; full check green:
+  unit 1179, db 108, e2e 245; no migration; web-check OK). The deploy's
+  rotation removed the two older pre-deploy backups the owner had asked to
+  keep (lesson); kept: pre-deploy-20261023-0810, pre-hide4, pre-batch8,
+  pre-software, pre-typefix-20261022-1856, and the nightly Scaleway copies.
+  Live: 435 robots, 803 software, 72 AI models.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses
