@@ -321,6 +321,19 @@ a beta step is done.
   eye (backup pre-photos9-20261023-1344). Live: 462 robots. Next for the
   catalogue: the license reader should split a code license and a CAD
   license kept in two root files (three good robots held for it).
+- 2026-10-23 (late afternoon), the owner's go: the Caddy fix applied
+  (config backup Caddyfile.bak-20261023-1355; Caddy recreated, Docker's
+  stored output with IP addresses deleted; site and web-check OK). Built
+  and committed, not deployed yet: the license reader splits a code license
+  and a design license in two root files (README-confirmed) and reads
+  REUSE's LICENSES/ (06a682f; batch-09b.json brings back the three held
+  robots after the deploy); build step titles never cut mid-sentence any
+  more (8901e3c: 67 titles on 40 robots had been cut at 80 characters;
+  corrected titles proposed from each README, applied with
+  robots:steps-fix after the owner sees the dry run); a simulation folder's
+  XML counts when the README names MuJoCo (a5745a7: the inverted pendulum's
+  balancier.xml; READMEs measured before are read again). The darkchess
+  badge heading renders as a heading (checked in a browser).
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses
