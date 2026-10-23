@@ -185,6 +185,10 @@ corrects something.
   slug guessed from its name; after a batch, compare the published types
   with the batch file the same way.
 
+- 2026-10-23: two Python read/write edits rewrote every line ending of
+  lessons.md (LF to CRLF) and STATUS.md (CRLF to LF): edit text files with
+  the Edit tool, and check `git diff --stat` before committing.
+
 - 2026-10-22: a one-line command removed a throwaway script the lead had
   just put in the server's /tmp (`rm -f /tmp/known-out.sh`), without the
   owner's go. The owner then allowed it: the lead's own throwaway files in
