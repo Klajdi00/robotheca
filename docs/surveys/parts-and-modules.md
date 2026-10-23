@@ -13,5 +13,13 @@ modules" section (nothing deleted; their pages are not public).
 | ECUST-412 Smart Car Archive | yienMaster/ECUST-412 | A university team's archive of nine contest cars in one repository | No license |
 | BluePower Open Hardware | BluePowerRobotics/BluePower_OpenHardware | Parts of two FTC competition robots (FreeCAD, SolidWorks), not one complete robot | CERN-OHL-S-2.0 |
 
+Added on 2026-10-23 (the owner unpublished them the day after publishing
+them from batch 7's review list: not whole robots), same treatment:
+
+| Entry | Repository | What it is | License (from files) |
+|---|---|---|---|
+| STM32F411 6-DOF Robot Arm Controller | Ramahabir/6-DOF-Robotics-Arm-Dynamixel | A controller board that drives four Dynamixel joints and two PWM servos, not the arm | MIT |
+| Open Robot Actuator Hardware | open-dynamic-robot-initiative/open_robot_actuator_hardware | ODRI's collection of actuator modules and several robot designs (Solo quadrupeds, a biped, a leg, a finger) | BSD-3-Clause |
+
 To show one again: set its status back to PUBLISHED (database), or list
 them in the "Parts and modules" section once it exists.

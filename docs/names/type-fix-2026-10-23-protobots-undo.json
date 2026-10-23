@@ -1,0 +1,12 @@
+{
+  "decided": "2026-10-23",
+  "rule": "The owner's go (2026-10-23): undo the unapproved change of 2026-10-22 (docs/names/type-fix-2026-10-22-batch-07.json), which was meant for batch 7's ProtoBot (protobot-2) but changed Bobcatmodder's ProtoBots.",
+  "changes": [
+    {
+      "slug": "protobot",
+      "from": "rover",
+      "to": "other",
+      "why": "Bobcatmodder/ProtoBots, back to its type before the mistake; its README says \"2 motors, and 4 sensors\" and does not say wheels"
+    }
+  ]
+}

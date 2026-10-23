@@ -2,6 +2,7 @@
 //   npm run seo:write -- --sample N [--seed S]   N random published pages (robots, software, AI models in thirds); prints only
 //   npm run seo:write -- --only slug,slug [--apply]   these pages
 //   npm run seo:write -- --missing [--apply]     every published page without its words, or with an older summary
+//   npm run seo:write -- --recheck [--only a,b] [--apply]   stored words through today's checks; only failing ones are written again
 // The words of each page's search result (src/lib/seo/line.ts, the owner,
 // 2026-10-22): a short kind for the title and one plain sentence, written
 // once by the model from Robotheca's own summary. Nothing is saved without
@@ -12,6 +13,7 @@
 // summary).
 
 import "dotenv/config";
+import { Prisma } from "../src/generated/prisma/client";
 
 type Row = {
   id: string;
@@ -51,13 +53,15 @@ async function main() {
   const apply = args.includes("--apply");
   const sample = Number(value("--sample") ?? 0);
   const missing = args.includes("--missing");
+  const recheck = args.includes("--recheck");
   const only = value("--only")?.split(",").filter(Boolean) ?? [];
   if (
-    [missing, sample > 0, only.length > 0].filter(Boolean).length !== 1 ||
+    [missing, sample > 0, recheck || only.length > 0].filter(Boolean).length !==
+      1 ||
     (apply && sample > 0)
   ) {
     console.error(
-      "Usage: npm run seo:write -- --sample N [--seed S] | --only slug,slug [--apply] | --missing [--apply]",
+      "Usage: npm run seo:write -- --sample N [--seed S] | --only slug,slug [--apply] | --missing [--apply] | --recheck [--only slug,slug] [--apply]",
     );
     return 2;
   }
@@ -66,8 +70,12 @@ async function main() {
   const { llmProvider } = await import("../src/lib/llm");
   const { recordSpend, batchSpentUsd, batchBudgetUsd, batchWithinBudget } =
     await import("../src/lib/llm/spend");
-  const { checkSearchMeta, readSearchMeta, writeSearchMeta } =
-    await import("../src/lib/seo/line");
+  const {
+    checkSearchMeta,
+    readSearchMeta,
+    searchMetaProblem,
+    writeSearchMeta,
+  } = await import("../src/lib/seo/line");
   try {
     const llm = llmProvider();
     if (!llm) {
@@ -81,7 +89,7 @@ async function main() {
         slug: true,
         name: true,
         summary: true,
-        ...(missing && { searchMeta: true }),
+        ...((missing || recheck) && { searchMeta: true }),
       },
       orderBy: { slug: "asc" },
     });
@@ -93,7 +101,7 @@ async function main() {
         name: true,
         summary: true,
         kind: true,
-        ...(missing && { searchMeta: true }),
+        ...((missing || recheck) && { searchMeta: true }),
       },
       orderBy: { slug: "asc" },
     });
@@ -106,8 +114,16 @@ async function main() {
       })),
     ].filter((r) => r.summary?.trim());
 
-    let rows: Row[];
-    if (sample > 0) {
+    let rows: Array<Row & { searchMeta?: unknown }>;
+    if (recheck) {
+      // Pages whose stored words are still read (the summary is unchanged),
+      // optionally only some of them.
+      rows = all.filter(
+        (r) =>
+          readSearchMeta(r.searchMeta, r.summary) &&
+          (only.length === 0 || only.includes(r.slug)),
+      );
+    } else if (sample > 0) {
       const random = seeded(Number(value("--seed") ?? 20261022));
       const third = Math.ceil(sample / 3);
       rows = [
@@ -144,6 +160,7 @@ async function main() {
     const today = new Date().toISOString().slice(0, 10);
     const before = await batchSpentUsd(prisma);
     let written = 0;
+    let kept = 0;
     const refused: string[] = [];
     for (const row of rows) {
       if (!(await batchWithinBudget(prisma))) {
@@ -151,9 +168,43 @@ async function main() {
         break;
       }
       const entry = { name: row.name, type: row.type, summary: row.summary! };
+      // --recheck: the stored words go through today's word checks and the
+      // second check; words that pass are kept, the others are written
+      // again, starting from why they failed.
+      let result: Awaited<ReturnType<typeof writeSearchMeta>> | null = null;
+      if (recheck) {
+        const stored = readSearchMeta(row.searchMeta, row.summary)!;
+        let problem = searchMetaProblem(stored, entry);
+        if (!problem) {
+          try {
+            const check = await checkSearchMeta(llm, entry, stored);
+            await recordSpend(prisma, {
+              scope: "batch",
+              kind: "search.check",
+              usage: check.usage,
+            });
+            problem = check.problem;
+          } catch {
+            // The check did not answer: keep the words as they are.
+            problem = null;
+          }
+        }
+        if (!problem) {
+          kept++;
+          continue;
+        }
+        console.log(
+          `  ${row.type.padEnd(8)} ${row.slug}: FAILS NOW (${problem})`,
+        );
+        result = {
+          ok: false,
+          problem,
+          answer: { kind: stored.kind, line: stored.line },
+          usage: null,
+        };
+      }
       // Up to three tries, each told why the last was refused; then the
       // page keeps its summary.
-      let result: Awaited<ReturnType<typeof writeSearchMeta>> | null = null;
       // A call that fails (no complete answer, a time-out) leaves this page
       // with its summary; the others go on.
       try {
@@ -207,6 +258,16 @@ async function main() {
         console.log(
           `  ${row.type.padEnd(8)} ${row.slug}: REFUSED (${result.problem})`,
         );
+        if (recheck && apply) {
+          // The stored words fail today's rules and none passed: the page
+          // goes back to its summary, cut to fit.
+          const data = { searchMeta: Prisma.DbNull };
+          if (row.type === "robot") {
+            await prisma.robot.update({ where: { id: row.id }, data });
+          } else {
+            await prisma.software.update({ where: { id: row.id }, data });
+          }
+        }
         continue;
       }
       written++;
@@ -224,7 +285,7 @@ async function main() {
     }
     const after = await batchSpentUsd(prisma);
     console.log(
-      `${written} written, ${refused.length} refused. AI: $${(after - before).toFixed(4)} (batch so far $${after.toFixed(2)} of $${batchBudgetUsd().toFixed(2)}).`,
+      `${recheck ? `${kept} kept, ` : ""}${written} written, ${refused.length} refused. AI: $${(after - before).toFixed(4)} (batch so far $${after.toFixed(2)} of $${batchBudgetUsd().toFixed(2)}).`,
     );
     return 0;
   } finally {
