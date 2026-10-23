@@ -255,6 +255,15 @@ a beta step is done.
   2 code copies kept; disk 22%. Batch 8: the helper now applies four
   checks up front (README vs license file, unfinished, program files,
   whole robots only).
+- 2026-10-23: batch 8 PUBLISHED (the owner's go: at most 20% in review;
+  the dry run had none; backup pre-batch8-20261023-0718): 8 robots, all
+  passing the four up-front checks; 56 held in docs/batches/batch-08-held.md.
+  The owner published 10 of batch 7's review robots from /admin/survey the
+  same morning. Correction: batch 7's ProtoBot is protobot-2 and was a rover
+  all along; the type fix of 2026-10-22 changed Bobcatmodder's ProtoBots
+  (slug protobot) from other to rover by mistake: the owner decides. Search
+  words written for the new pages. Live: 439 robots, 803 software, 72 AI
+  models (1,314).
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses
