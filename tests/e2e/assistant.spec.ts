@@ -135,3 +135,42 @@ test('the assistant is on "What can I build?" for admins', async ({
     page.getByRole("region", { name: "Ask the assistant" }),
   ).toBeVisible();
 });
+
+// Screenshots at phone width for the owner, before any deploy (the owner,
+// 2026-10-23): the panel before a question, with an answer, and on /parts.
+test.describe("at phone width", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  const SHOTS = "test-results/assistant";
+
+  test("the panel fits a phone, before and after a question", async ({
+    page,
+    context,
+  }, testInfo) => {
+    const project = testInfo.project.name;
+    await signInAs(context, "admin");
+    await page.goto("/robots/lekiwi");
+    const panel = page.getByRole("region", { name: "Ask about this robot" });
+    await panel.scrollIntoViewIfNeeded();
+    // No sideways scroll on the page.
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
+    await panel.screenshot({ path: `${SHOTS}/${project}-robot-panel.png` });
+
+    await panel
+      .getByLabel("Your question")
+      .fill("How is the Raspberry Pi 5 powered?");
+    await panel.getByRole("button", { name: "Ask" }).click();
+    await expect(
+      panel.locator("article[data-ai-generated='true']"),
+    ).toBeVisible();
+    await panel.screenshot({ path: `${SHOTS}/${project}-robot-answer.png` });
+
+    await page.goto("/parts");
+    const parts = page.getByRole("region", { name: "Ask the assistant" });
+    await parts.scrollIntoViewIfNeeded();
+    await parts.screenshot({ path: `${SHOTS}/${project}-parts-panel.png` });
+  });
+});
