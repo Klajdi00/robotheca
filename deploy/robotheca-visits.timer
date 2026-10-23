@@ -1,0 +1,12 @@
+# Counts yesterday's visits once a day, after Caddy starts a new access log
+# at midnight UTC (deploy/visits.sh). Installed in /etc/systemd/system/,
+# enabled with `sudo systemctl enable --now robotheca-visits.timer`.
+[Unit]
+Description=Robotheca daily visit count
+
+[Timer]
+OnCalendar=*-*-* 00:20:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target
