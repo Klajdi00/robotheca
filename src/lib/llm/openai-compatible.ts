@@ -19,6 +19,23 @@ import {
 // vector is cut and made unit length again).
 
 export const SCALEWAY_BASE_URL = "https://api.scaleway.ai/v1";
+
+/**
+ * Scaleway's address for one Project (SCALEWAY_PROJECT_ID): "Insert your
+ * Project ID in the Generative APIs service URL" (Scaleway's documentation,
+ * read 2026-10-23). Without it, calls go to the Organization's default
+ * Project, where Robotheca's key has no rights.
+ */
+export function scalewayBaseUrl(projectId: string): string {
+  if (
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      projectId.trim(),
+    )
+  ) {
+    throw new Error("SCALEWAY_PROJECT_ID is not a Project ID");
+  }
+  return `https://api.scaleway.ai/${projectId.trim().toLowerCase()}/v1`;
+}
 const TIMEOUT_MS = 60_000;
 const COMPLETE_TIMEOUT_MS = 180_000;
 const EMBED_TIMEOUT_MS = 60_000;

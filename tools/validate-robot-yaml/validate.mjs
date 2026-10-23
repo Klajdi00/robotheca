@@ -2,7 +2,7 @@
 // copied next to this file), with the same checker as robotheca.org (Ajv,
 // JSON Schema 2020-12). As a GitHub Action (action.yml) it writes each
 // problem as an annotation on the file's line; as a module it exports
-// checkRobotYaml for tests. Docs: docs/RELIABILITY_PLAN.md, step A3.
+// checkRobotYaml for tests.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";

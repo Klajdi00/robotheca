@@ -50,6 +50,8 @@
     "robots:photos": "tsx scripts/photo-report.ts",
     "robots:photo-fix": "tsx scripts/photo-fix.ts",
     "robots:steps-fix": "tsx scripts/steps-fix.ts",
+    "assistant:test-export": "tsx scripts/assistant-test-export.ts",
+    "assistant:test": "tsx scripts/assistant-model-test.ts",
     "robots:links": "tsx scripts/robot-links.ts",
     "robots:bom-reread": "tsx scripts/bom-reread.ts",
     "robots:name-fix": "tsx scripts/name-fix.ts",

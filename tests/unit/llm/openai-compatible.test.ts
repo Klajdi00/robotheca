@@ -3,11 +3,28 @@ import { LlmError } from "@/lib/llm";
 import {
   openAiCompatibleProvider,
   SCALEWAY_BASE_URL,
+  scalewayBaseUrl,
   shortenVector,
 } from "@/lib/llm/openai-compatible";
 
 // The OpenAI-format provider for the build assistant (Scaleway now, vLLM
 // later), as Scaleway documents it (2026-10-22).
+
+describe("scalewayBaseUrl", () => {
+  it("puts the Project ID in the address", () => {
+    expect(scalewayBaseUrl(" 98E67617-ee7a-452e-8408-009d8f74ebb4\n")).toBe(
+      "https://api.scaleway.ai/98e67617-ee7a-452e-8408-009d8f74ebb4/v1",
+    );
+  });
+
+  it("refuses anything that is not a Project ID", () => {
+    expect(() => scalewayBaseUrl("")).toThrow("not a Project ID");
+    expect(() => scalewayBaseUrl("robotheca-ai")).toThrow("not a Project ID");
+    expect(() =>
+      scalewayBaseUrl("98e67617-ee7a-452e-8408-009d8f74ebb4/../x"),
+    ).toThrow("not a Project ID");
+  });
+});
 
 type Sent = { url: string; headers: unknown; body: Record<string, unknown> };
 

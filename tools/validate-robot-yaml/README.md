@@ -40,7 +40,4 @@ Apache-2.0 (see `LICENSE`), including the copy of the robot.yaml schema.
 
 ## Status
 
-Prepared on 2026-10-23 in Robotheca's repository (`tools/`). The owner's
-decision (2026-10-23): published as its own public repository in the
-free GitHub organisation "robotheca", once the owner has created it; no
-GitHub Marketplace listing for now.
+Version 1 (`v1`), 23 October 2026.

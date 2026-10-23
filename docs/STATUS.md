@@ -355,6 +355,18 @@ a beta step is done.
   "Wrong GitHub account? Switch accounts on github.com first." The owner's
   second GitHub sign-in made a separate, non-admin account
   (Nexoryx-business); the only admin is Klajdi00.
+- 2026-10-23 (night), with the owner's go: the robot.yaml Action PUBLISHED
+  as the public repository robotheca/validate-robot-yaml (the owner's new
+  organisation; Apache-2.0 detected by GitHub; tag v1; no Marketplace
+  listing; commit by Klajdi00's no-reply address). Its files are
+  tools/validate-robot-yaml, checked locally on a good, a broken and a
+  missing robot.yaml. The R logo given to the owner as a 500×500 PNG for
+  the organisation's picture. Assistant: the owner set up Scaleway (Project
+  robotheca-ai, an IAM application with GenerativeApisModelAccess on it,
+  identity verified); the .env names are SCALEWAY_SECRET_KEY and
+  SCALEWAY_PROJECT_ID (in the address). The 20-question test is built
+  (npm run assistant:test, docs/assistant/model-test/; the live data
+  exported read-only from the server) and waits for the key.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses

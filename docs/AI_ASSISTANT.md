@@ -324,6 +324,20 @@ Project, whose key stays on this computer for the test and on the server
 later; a billing alert. Then I confirm the exact model names with
 `GET /v1/models`.
 
+**Built (2026-10-23).** The owner's Scaleway setup is done (Project
+robotheca-ai). `npm run assistant:test-export` (in the worker on the
+server, read only) writes the live data of the test robots as pieces;
+`npm run assistant:test -- <pieces.json> --select` shows the pieces each
+question gets and the expected cost (no call); `--models a,b` runs them
+(the key from `SCALEWAY_SECRET_KEY`, the Project in the address from
+`SCALEWAY_PROJECT_ID`; it stops before `--cap-eur`, default €2). The
+questions, the checked expectations and the pieces added by hand are in
+`docs/assistant/model-test/questions.json`; the prompt and the JSON answer
+in `src/lib/assistant/answer.ts`. Expected cost of one run, all five
+Scaleway models: about €0.31 (Mistral Medium 3.5 is €0.21 of it); the
+Claude baseline about $0.01. Temperature 0 for every model (the provider's
+setting), not each maker's.
+
 ### 1.8 Limits and budget
 - **Scaleway has no spending cap** ("you cannot configure a specific
   threshold after which your usage will be blocked"). Robotheca enforces

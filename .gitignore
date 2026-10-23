@@ -59,3 +59,7 @@ next-env.d.ts
 # Research notes and reports (deep-research), not part of the site
 /research_notes/
 /reports/
+
+# The assistant test's export of the live data (creators' guide text):
+# made again with npm run assistant:test-export, never committed
+/docs/assistant/model-test/pieces-*.json

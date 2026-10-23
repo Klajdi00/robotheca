@@ -7,8 +7,9 @@ import type { LlmUsage } from "./types";
 // it). Claude: Anthropic's pricing page, read on 2026-10-10 (Haiku 5.5 for
 // prompts up to 100,000 tokens; a longer prompt costs five times more).
 // Scaleway's Generative APIs (Paris), in euros before tax, read on
-// 2026-10-15 (docs/AI_ASSISTANT.md §1.5); the model names are checked with
-// GET /v1/models before the first call. LLM_PRICE_IN_PER_M /
+// 2026-10-15 (docs/AI_ASSISTANT.md §1.5) and again, unchanged, on
+// 2026-10-23; the model names are checked with GET /v1/models before the
+// first call. LLM_PRICE_IN_PER_M /
 // LLM_PRICE_OUT_PER_M override them, in the model's currency.
 
 export type SpendCurrency = "USD" | "EUR";
@@ -28,6 +29,7 @@ const PRICES: Record<
     output: 0.35,
     currency: "EUR",
   },
+  "mistral-medium-3.5-128b": { input: 1.5, output: 7.5, currency: "EUR" },
   "gemma-4-26b-a4b-it": { input: 0.25, output: 0.5, currency: "EUR" },
   "qwen3-embedding-8b": { input: 0.1, output: 0, currency: "EUR" },
 };
