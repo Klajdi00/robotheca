@@ -1,12 +1,12 @@
 {
   "decided": "2026-10-22",
-  "rule": "The batch file's type wins over the AI's (the /import-batch skill). After batch 7 was published, ProtoBot alone was stored as \"other\" although its batch file entry, its candidate and its import all say \"rover\" (the type the owner saw before saying go); the cause is not found yet (docs/OPEN_QUESTIONS.md).",
+  "rule": "Applied by mistake (2026-10-22): meant for batch 7's ProtoBot (microbotsio/ProtoBot), which is protobot-2 and was already a rover; the slug \"protobot\" is Bobcatmodder's ProtoBots (2026-10-11), changed from \"other\" to \"rover\". The owner decides whether it stays (docs/STATUS.md, 2026-10-23).",
   "changes": [
     {
       "slug": "protobot",
       "from": "other",
       "to": "rover",
-      "why": "\"Palm-sized educational wheeled robot\" (the batch file); docs/batches/batch-07.json gives \"rover\""
+      "why": "Bobcatmodder/ProtoBots: \"an ultra cheap, simple two-motor robot with four sensors\" (its summary); changed by mistake, see the rule"
     }
   ]
 }

@@ -177,10 +177,13 @@ corrects something.
   told so, but FORRC was in two other rows: check a claim about one part
   of a page inside that part (its row or section), never the whole page.
 
-- 2026-10-22: batch 7 published ProtoBot as "other" although the batch
-  file, its candidate and its card said "rover" (cause not found yet,
-  docs/OPEN_QUESTIONS.md): after each batch, compare every published
-  robot's type with the batch file before reporting.
+- 2026-10-22: after batch 7, a query by the slug "protobot" found an older
+  robot of the same name (Bobcatmodder's ProtoBots, 2026-10-11) instead of
+  batch 7's ProtoBot (protobot-2, already a rover); its type was then
+  "fixed" and a batch bug reported that did not exist. Before reporting or
+  changing a robot, match it by its repository (sourceRepo), never by a
+  slug guessed from its name; after a batch, compare the published types
+  with the batch file the same way.
 
 - 2026-10-22: a one-line command removed a throwaway script the lead had
   just put in the server's /tmp (`rm -f /tmp/known-out.sh`), without the
