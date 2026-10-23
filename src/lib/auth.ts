@@ -34,6 +34,11 @@ export const auth = betterAuth({
       // ID and login are set by the account hooks below, not from the
       // profile (src/lib/github-identity.ts says why).
       overrideUserInfoOnSignIn: true,
+      // GitHub's account picker every time ("Forces the account picker to
+      // appear if set to select_account", GitHub's OAuth docs, 2026-10-23):
+      // otherwise GitHub signs in silently with the account open on
+      // github.com, and a person with two accounts cannot choose.
+      prompt: "select_account",
     },
     google: {
       // Only when configured (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET).

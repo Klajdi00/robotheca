@@ -100,6 +100,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             <GitHubSignIn next={next} />
             {google && <GoogleSignIn next={next} />}
           </div>
+          <p className="text-[14px] text-muted">
+            Wrong GitHub account? Switch accounts on github.com first.
+          </p>
           {email && <EmailSignIn next={next} />}
           <div className="flex flex-col gap-2 text-[14px] leading-relaxed text-muted">
             <p>

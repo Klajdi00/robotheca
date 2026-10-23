@@ -40,6 +40,12 @@ describe("auth options", { timeout: 60_000 }, () => {
     expect(hooks?.update?.after).toBeTypeOf("function");
   });
 
+  it("lets people choose their GitHub account (2026-10-23)", async () => {
+    const github = (await options()).socialProviders?.github as
+      { prompt?: string } | undefined;
+    expect(github?.prompt).toBe("select_account");
+  });
+
   it("has no passwords, and lets people delete their account", async () => {
     const o = await options();
     expect(o.emailAndPassword?.enabled).not.toBe(true);

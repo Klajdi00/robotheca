@@ -60,6 +60,8 @@ async function signInWithGitHub(cookie = "") {
     }),
   );
   const { url } = (await start.json()) as { url: string };
+  // GitHub shows its account picker every time (2026-10-23).
+  expect(new URL(url).searchParams.get("prompt")).toBe("select_account");
   const state = new URL(url).searchParams.get("state");
   const cookies = [
     cookie,
