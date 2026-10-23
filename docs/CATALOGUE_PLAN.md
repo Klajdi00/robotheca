@@ -208,8 +208,8 @@ Hugging Face). They are the missing bridge of mission 3:
 Kept for the Datasets phase (the owner, 2026-10-23): Unitree Robotics'
 205 datasets on Hugging Face. Their robots (Go2, G1, H1, H2) are closed
 products and are not listed as robots; neither is any other closed product
-(KingKong Robotics' Jumper, 2026-10-23); the open software that runs them
-can be.
+(KingKong Robotics' Jumper, 2026-10-23: left out as software too, the
+owner's choice); the open software that runs them can be.
 
 Both are a data-format change (new tables and pages: the owner's go). A
 robot.yaml field for modules is a separate spec change, later.
