@@ -237,6 +237,12 @@ corrects something.
   en_US.utf8 (the server's too) puts "docs/" before "README.md", Alpine
   did not. A test never relies on the database's text order: sort in code.
 
+- 2026-10-23: the assistant's question form had no method, so it was a GET
+  form: the navigation bar dimmed the page for 10 seconds after each
+  question (found by the browser test's contrast check), and before the
+  page loaded the question could have gone into the address. A form sent
+  by JavaScript gets method="post".
+
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner
   corrected it to "currently non-commercial, with no revenue", and kept

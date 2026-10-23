@@ -103,7 +103,10 @@ export function AskPanel({
           </Link>
         </p>
       ) : (
-        <form onSubmit={ask} className="mt-4 flex flex-col gap-2">
+        // POST: a question never goes into the address, and the page is not
+        // dimmed as for a navigation (navigation-progress.tsx follows GET
+        // forms). The button stays disabled until the page has loaded.
+        <form method="post" onSubmit={ask} className="mt-4 flex flex-col gap-2">
           <label htmlFor={`${id}-question`} className="text-[15px] font-bold">
             Your question
           </label>

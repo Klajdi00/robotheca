@@ -17,7 +17,11 @@ async function expectNoA11yViolations(page: Page) {
     const result = await axe.run(document, {
       runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] },
     });
-    return result.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`);
+    // The colours axe measured, for a contrast problem.
+    return result.violations.map(
+      (v) =>
+        `${v.id}: ${v.nodes[0]?.target} ${JSON.stringify(v.nodes[0]?.any[0]?.data ?? "")}`,
+    );
   });
   expect(violations).toEqual([]);
 }
@@ -93,6 +97,10 @@ test("an admin asks a question on a robot page", async ({ page, context }) => {
     answer.getByRole("link", { name: "README.md · Compute" }),
   ).toHaveAttribute("href", "/robots/lekiwi/files/README.md");
   await expect(answer).toContainText("Admins only: answered by fake.");
+  // Asking is not a navigation: the question stays out of the address and
+  // the page is not dimmed (a GET form did both, 2026-10-23).
+  expect(page.url()).not.toContain("question");
+  expect(await page.locator("html").getAttribute("data-navigating")).toBeNull();
   await expectNoA11yViolations(page);
 });
 
