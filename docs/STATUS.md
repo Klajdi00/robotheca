@@ -437,12 +437,18 @@ a beta step is done.
   owner's go, commercial use "Unknown" with a note naming both (backup
   pre-otto-20261024-1408; its photo now withheld by the rule); a message
   to txp666 drafted for the owner.
-- 2026-10-24 (evening), built, not deployed: robots.txt keeps search
-  engines off /login and the project-file pages (/robots/*/files, already
-  noindex, about 60% of Googlebot's visits); robot pages with CAD, STL or
-  3MF files say so in their search title ("SO-101: leader-follower robot
-  arm, CAD/STL files, €226.30"), as the owner asked. Five live examples
-  shown to the owner before the deploy.
+- 2026-10-24 (evening), with the owner's go: DEPLOYED 517f9e3 (full
+  check green: unit 1308, db 131, e2e 277; backup
+  pre-deploy-20261024-1448, 27 tables; no migration; web-check OK; the
+  rotation removed pre-deploy-20261023-1508, pre-batch9b and pre-steps).
+  robots.txt keeps search engines off /login and the project-file pages
+  (/robots/*/files, already noindex, about 60% of Googlebot's visits);
+  robot pages with CAD, STL or 3MF files say so in their search title
+  ("SO-101: leader-follower robot arm, CAD/STL files, €226.30"), five
+  examples approved by the owner first. MicroDuck keeps its type ("small
+  robot"): its README never says it walks on two legs (the owner's
+  condition for "bipedal duck robot"). The owner posts the message to
+  txp666 as a GitHub issue.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses
