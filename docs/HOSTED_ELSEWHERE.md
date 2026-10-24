@@ -76,7 +76,8 @@ stops and the owner decides.
 
 - Name, summary, category, tags, and a "Files on OSHWHub" tag.
 - "Created by <name> on OSHWHub. The files stay on its page; Robotheca
-  hosts none of them. Facts read on 24 October 2026 and checked by eye."
+  hosts none of them. Facts read on 24 October 2026." (How they were
+  checked is kept in `listing.checked`, in the owner's words.)
 - The main button: "Open on OSHWHub" (no Fork, no Download).
 - The license block: the page's words, the SPDX id, commercial use and its
   note.
@@ -152,8 +153,18 @@ wording approved; "Unknown" for OSHWHub's conflicting statement approved.
   a paid video course (阿奇设计分享); the owner reads who made the
   MakerWorld page first.
 
-Now: 12 entries, 10 ready, 2 held (17%, within the stop). Published only
-after the owner's check by eye of each page.
+Later the same day the owner accepted the research of 2026-10-24 as the
+check (each page was opened and read that day; recorded as "checked from
+the research of 2026-10-24, accepted by the owner"; Robotheca still never
+opens OSHWHub), gave the creators' display names, held B9 (chassis: a
+file or a bought part?) and B10, and decided B14: 阿奇 is the original
+designer, so the MakerWorld page is listed as 阿奇's own robot (license as
+written, LicenseRef-MakerWorld-CC-BY-NC-SA, commercial use not allowed).
+The GitHub Dolphin Robot Arm (nikezi623/dolphin_robot_arm) names no
+designer (阿奇 appears only in a course link's search words) and is MIT
+("Copyright (c) 2025 nikezi623", STL files included): hidden until it is
+clear, as the owner asked. To publish: B1, B2, B4, B5, B6, B7, B8, B11,
+B12 and B14.
 
 ## Done with the owner's approval (2026-10-24)
 

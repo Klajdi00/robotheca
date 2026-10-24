@@ -149,13 +149,10 @@ export function HostedElsewhere({ data }: { data: RobotPageData }) {
                 </External>
                 . The files stay on the creator&apos;s page: Robotheca hosts
                 none of them.
-                {readOn && (
-                  <>
-                    {" "}
-                    Facts read on {readOn}
-                    {listing?.checked ? ", checked by eye on that page" : ""}.
-                  </>
-                )}
+                {/* How the facts were checked is kept in listing.checked,
+                    in the owner's words; the page says only when they
+                    were read (the owner, 2026-10-24). */}
+                {readOn && <> Facts read on {readOn}.</>}
               </p>
             </div>
 

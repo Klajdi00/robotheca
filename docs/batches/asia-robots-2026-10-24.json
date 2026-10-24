@@ -14,7 +14,7 @@
       "reason": "no mechanical files: left out by the owner (2026-10-24)"
     },
     {
-      "name": "ottoRobot（小智AI） / ottoRobot with Xiaozhi AI",
+      "name": "ottoRobot（小智AI） / ottoRobot with Xiaozhi AI, by 小鹏 (txp666)",
       "url": "https://oshwhub.com/txp666/ottorobot",
       "reason": "the same design as otto-diy-humanoid-robot, whose docs (txp666/ottodiy-docs, docs/pcb-order.md and docs/bom.md) link to this page for the circuit board and parts list: the page becomes a link on that robot, no second entry (the owner, 2026-10-24)"
     }
@@ -27,7 +27,7 @@
       "platform": "oshwhub",
       "url": "https://oshwhub.com/sngelswyh/stm32-smart-desktop-pet",
       "creator": {
-        "name": "sngelswyh",
+        "name": "Sngels_wyh",
         "profile_url": "https://oshwhub.com/sngelswyh"
       },
       "license_as_stated": "GPL 3.0",
@@ -51,7 +51,7 @@
       "platform": "oshwhub",
       "url": "https://oshwhub.com/eda_sbnvoqqej/kai-yuan-si-zhou-fei-xing-qi",
       "creator": {
-        "name": "eda_sbnvoqqej",
+        "name": "酷电玩家",
         "profile_url": "https://oshwhub.com/eda_sbnvoqqej"
       },
       "license_as_stated": "GPL 3.0",
@@ -77,7 +77,7 @@
       "platform": "oshwhub",
       "url": "https://oshwhub.com/course-examples/bot-dog",
       "creator": {
-        "name": "course-examples",
+        "name": "JasonYANG170 (EDA课程案例团队)",
         "profile_url": "https://oshwhub.com/course-examples"
       },
       "license_as_stated": "GPL 3.0",
@@ -110,7 +110,7 @@
       "platform": "oshwhub",
       "url": "https://oshwhub.com/leannn/minibot",
       "creator": {
-        "name": "leannn",
+        "name": "Leannnus",
         "profile_url": "https://oshwhub.com/leannn"
       },
       "license_as_stated": "GPL 3.0",
@@ -136,7 +136,7 @@
       "platform": "oshwhub",
       "url": "https://oshwhub.com/z.sir/letian-robot2",
       "creator": {
-        "name": "z.sir",
+        "name": "LeTian",
         "profile_url": "https://oshwhub.com/z.sir"
       },
       "license_as_stated": "GPL 3.0",
@@ -162,7 +162,7 @@
       "platform": "oshwhub",
       "url": "https://oshwhub.com/esp-college/esp-hi",
       "creator": {
-        "name": "esp-college",
+        "name": "乐鑫小铁匠 (Espressif)",
         "profile_url": "https://oshwhub.com/esp-college"
       },
       "license_as_stated": "GPL 3.0",
@@ -192,7 +192,7 @@
       "platform": "oshwhub",
       "url": "https://oshwhub.com/nokia82/mini_balancecar",
       "creator": {
-        "name": "nokia82",
+        "name": "ShouGongFan",
         "profile_url": "https://oshwhub.com/nokia82"
       },
       "license_as_stated": "CC BY-NC-SA 4.0",
@@ -238,7 +238,8 @@
       "commercial_use_note": "The GPL allows commercial use, but the OSHWHub page says its projects are for learning, not for commercial sale. Ask the creator before any commercial use.",
       "read_at": "2026-10-24",
       "read_from": "docs/batches/asia-robots-2026-10-24.md, section B, #9",
-      "notes": "The research lists a 'chassis' among the published files: the owner checks it is a file, not a bought part."
+      "notes": "The research lists a 'chassis' among the published files: the owner checks it is a file, not a bought part.",
+      "review": "unclear whether the chassis is a file or a bought part (the owner, 2026-10-24)"
     },
     {
       "id": "B10",
@@ -276,7 +277,7 @@
       "platform": "oshwhub",
       "url": "https://oshwhub.com/PCBguy/2e3UWJAkJbkpLge9zfKt6Q9YRR9SX1Nb",
       "creator": {
-        "name": "PCBguy",
+        "name": "杜邦线丶小战士",
         "profile_url": "https://oshwhub.com/PCBguy"
       },
       "license_as_stated": "GPL 3.0",
@@ -302,7 +303,7 @@
       "platform": "oshwhub",
       "url": "https://oshwhub.com/shukkkk/xin-xiao-si-zu-_esp32c3-ban",
       "creator": {
-        "name": "shukkkk",
+        "name": "爆改车间主任",
         "profile_url": "https://oshwhub.com/shukkkk"
       },
       "license_as_stated": "GPL 3.0",
@@ -327,7 +328,7 @@
       "platform": "makerworld",
       "url": "https://makerworld.com/en/models/91498",
       "creator": {
-        "name": ""
+        "name": "阿奇"
       },
       "license_as_stated": "Creative Commons Attribution-Noncommercial-Share Alike",
       "category": "arm",
@@ -339,9 +340,16 @@
         "bom",
         "guide"
       ],
-      "review": "the GitHub Dolphin Robot Arm (nikezi623/dolphin_robot_arm) says its maker learned it from a paid video course (阿奇设计分享): the owner reads who made this MakerWorld page before it becomes a link on that robot",
       "read_at": "2026-10-24",
-      "read_from": "docs/batches/asia-robots-2026-10-24.md, section B, #14"
+      "read_from": "docs/batches/asia-robots-2026-10-24.md, section B, #14",
+      "license_ref": {
+        "id": "LicenseRef-MakerWorld-CC-BY-NC-SA",
+        "decided_by": "the owner, 2026-10-24: the license as written, with no version; commercial use not allowed"
+      },
+      "commercial_use": "NO",
+      "commercial_use_note": "The page names a Creative Commons Attribution-Noncommercial-Share Alike license without a version: commercial use is not allowed. Ask the creator for anything else.",
+      "notes": "阿奇 is the original designer (the research of 2026-10-24); the GitHub Dolphin Robot Arm (nikezi623/dolphin_robot_arm) is a build learned from 阿奇's paid course."
     }
-  ]
+  ],
+  "checked": "checked from the research of 2026-10-24, accepted by the owner: each page was opened and read that day; Robotheca does not open OSHWHub"
 }
