@@ -449,6 +449,16 @@ a beta step is done.
   robot"): its README never says it walks on two legs (the owner's
   condition for "bipedal duck robot"). The owner posts the message to
   txp666 as a GitHub issue.
+- 2026-10-24 (evening), with the owner's go: MicroDuck's type is "servo
+  robot", the README's own words (data only, backup
+  pre-microduck-20261024-1528): "MicroDuck: servo robot, CAD files ·
+  Robotheca". DEPLOYED 229a4d9 (full check green: unit 1308, db 131, e2e
+  279; backup pre-deploy-20261024-1543; no migration; web-check OK):
+  Robotheca's X, Instagram, TikTok and GitHub accounts in every footer
+  (monochrome icons drawn inline, Simple Icons CC0, rel="noopener me",
+  links only: no script or frame from those platforms) and as "sameAs" in
+  the home page's Organization JSON-LD (src/lib/site.ts socialLinks).
+  LinkedIn and YouTube later, when the owner sends their links.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses
