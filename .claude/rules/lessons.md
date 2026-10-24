@@ -264,6 +264,13 @@ corrects something.
   adds the arguments after the script's last command (`prisma generate`),
   so `migrate dev` waited for a name typed in. Run `npx prisma migrate dev
   --name x < /dev/null`, then `npx prisma generate`.
+- 2026-10-24: the listing browser test added a published robot to the
+  test database, and 8 catalogue tests that name the seed's robots failed
+  in the full check (budget, cost order, "every card has a score", "from
+  China" empty); the listing spec had been run alone. A test that
+  publishes a robot is run with pages.spec before the full check, and its
+  robot keeps out of the seed's named lists (no origin, a cost above the
+  tests' budgets).
 - 2026-10-24: the research file the owner named
   (docs/batches/asia-robots-2026-10-24.md) was on no disk, no branch and
   not on the server: before building on a file the owner names, check it

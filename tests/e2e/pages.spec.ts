@@ -28,6 +28,8 @@ const cardScores = (cards: import("@playwright/test").Locator) =>
     cards.map((c) => ({
       photo: c.querySelector("img") !== null,
       ready: (c.textContent ?? "").includes("Ready to build"),
+      // A robot hosted outside GitHub: no files measured, no score.
+      listing: (c.textContent ?? "").includes("Files on "),
       score: Number(/Buildability (\d+)/.exec(c.textContent ?? "")?.[1] ?? -1),
     })),
   );
@@ -267,8 +269,14 @@ test.describe("explore", () => {
     await page.goto("/explore");
     const cards = await cardScores(page.getByRole("article"));
     expect(cards.length).toBeGreaterThan(0);
-    // Every card shows its score.
-    expect(cards.every((c) => c.score >= 0)).toBe(true);
+    // Every card shows its score, but listings outside GitHub, which have
+    // none (docs/HOSTED_ELSEWHERE.md).
+    expect(cards.filter((c) => !c.listing).every((c) => c.score >= 0)).toBe(
+      true,
+    );
+    expect(cards.filter((c) => c.listing).every((c) => c.score === -1)).toBe(
+      true,
+    );
     expect(cards.some((c) => c.ready)).toBe(true);
     expectReadyFirst(cards);
   });

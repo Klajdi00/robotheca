@@ -5,7 +5,8 @@ import { pool } from "./support/session";
 // A robot hosted outside GitHub (docs/HOSTED_ELSEWHERE.md): a listing typed
 // by hand, whose files stay on its OSHWHub page. The row is test data,
 // added once and never removed (other workers and the phone project share
-// it); "other" and intermediate, so the home page's counts stay the seed's.
+// it), and kept out of the seed's lists that other tests name: "other",
+// intermediate, no origin, and a stated cost above every budget they use.
 
 const AXE = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 const SLUG = "e2e-listing-wheel-legged";
@@ -30,12 +31,14 @@ test.beforeAll(async () => {
   await pool.query(
     `INSERT INTO "Robot" (id, slug, status, "robotYaml", name, summary, category, difficulty,
        "hardwareLicense", "softwareLicense", "commercialUse", "sourceRepo", "sourceRef",
-       "sourcePlatform", listing, origin, "originSource", "updatedAt")
+       "sourcePlatform", listing, "estimatedCost", "estimatedCostCurrency", "updatedAt")
      VALUES ($1, $1, 'PUBLISHED', 'test', 'Test wheel-legged robot',
        'A test robot on two wheel-legs, listed from its OSHWHub page.', 'other', 'intermediate',
-       'CC-BY-NC-SA-3.0', 'CC-BY-NC-SA-3.0', 'NO', $2, '', 'OSHWHUB', $3, 'CN',
-       'Platform: OSHWHub', now())
-     ON CONFLICT (slug) DO NOTHING`,
+       'CC-BY-NC-SA-3.0', 'CC-BY-NC-SA-3.0', 'NO', $2, '', 'OSHWHUB', $3, 9800, 'CNY', now())
+     ON CONFLICT (slug) DO UPDATE SET listing = EXCLUDED.listing,
+       "estimatedCost" = EXCLUDED."estimatedCost",
+       "estimatedCostCurrency" = EXCLUDED."estimatedCostCurrency",
+       origin = NULL, "originSource" = NULL`,
     [
       SLUG,
       PAGE,
@@ -71,6 +74,10 @@ test("a listing shows its facts and sends every file to its page", async ({
   await expect(header).toContainText(/Created by e2e-creator.* on OSHWHub/);
   await expect(header).toContainText("Robotheca hosts none of them");
   await expect(header).toContainText("Facts read on 24 October 2026.");
+  // The cost only as the page states it, never converted.
+  await expect(
+    page.getByRole("region", { name: "Project information" }),
+  ).toContainText(/9,800[\s\S]*As stated by the creator on OSHWHub\./);
   // The page's own words, and what follows from them.
   await expect(header).toContainText("CC BY-NC-SA 3.0");
   await expect(header).toContainText("As OSHWHub states it");
