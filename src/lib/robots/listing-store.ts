@@ -13,13 +13,18 @@ import {
 // listing file, published one by one after the owner's check by eye. Only
 // what a person typed is written; nothing is fetched.
 
-/** The robots a listing is compared with. */
+/**
+ * The robots a listing is compared with. A local test's robot (localOnly,
+ * never shown in production) takes its slug, but is not a duplicate.
+ */
 export async function knownRobots(db: PrismaClient): Promise<KnownRobots> {
   const rows = await db.robot.findMany({
-    select: { slug: true, sourceRepo: true },
+    select: { slug: true, sourceRepo: true, localOnly: true },
   });
   return {
-    urls: new Set(rows.map((r) => r.sourceRepo.toLowerCase())),
+    urls: new Set(
+      rows.filter((r) => !r.localOnly).map((r) => r.sourceRepo.toLowerCase()),
+    ),
     slugs: new Set(rows.map((r) => r.slug)),
   };
 }

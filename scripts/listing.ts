@@ -36,6 +36,7 @@ async function main() {
   }
   const parsed = JSON.parse(readFileSync(file, "utf8")) as {
     robots: ListingEntry[];
+    left_out?: Array<{ name: string; url: string; reason: string }>;
   };
   const { prisma } = await import("../src/lib/prisma-client");
   const { listingReport, reviewShare } =
@@ -46,7 +47,10 @@ async function main() {
     const checks = await checkListings(prisma, parsed.robots);
     const today = new Date().toISOString().slice(0, 10);
     const reportPath = file.replace(/\.json$/, "-report.md");
-    writeFileSync(reportPath, listingReport(file, checks, today));
+    writeFileSync(
+      reportPath,
+      listingReport(file, checks, today, parsed.left_out),
+    );
     const share = reviewShare(checks);
     console.log(
       `${share.total - share.held} ready, ${share.held} waiting for review. Report: ${reportPath}`,

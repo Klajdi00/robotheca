@@ -9,6 +9,7 @@ import {
   listingRecord,
   listingReport,
   listingSlug,
+  listingUse,
   pageUrlProblem,
   readListing,
   reviewShare,
@@ -200,6 +201,44 @@ describe("listingRecord", () => {
   });
 });
 
+describe("a page that says less than its license", () => {
+  const notice = {
+    commercial_use: "UNKNOWN" as const,
+    commercial_use_note:
+      "The GPL allows commercial use, but the page says learning only.",
+  };
+  it("shows commercial use as unknown, with the note", () => {
+    const record = listingRecord(
+      entry({ license_as_stated: "GPL 3.0", ...notice }),
+      "GPL-3.0",
+      "x",
+    );
+    expect(record).toMatchObject({
+      commercialUse: "UNKNOWN",
+      commercialUseOverride: "UNKNOWN",
+      commercialUseNote: notice.commercial_use_note,
+    });
+  });
+  it("never raises a non-commercial license", () => {
+    expect(listingUse({ commercial_use: "UNKNOWN" }, "NO")).toBe("NO");
+    const record = listingRecord(entry(notice), "CC-BY-NC-SA-3.0", "x");
+    expect(record.commercialUseOverride).toBeNull();
+    expect(record.commercialUse).toBe("NO");
+  });
+  it("needs the note that says why", () => {
+    expect(
+      checkListing(entry({ commercial_use: "UNKNOWN" }), NONE).problems,
+    ).toContain("commercial use is set without the note that says why");
+  });
+  it("counts 3D files, a print profile and a chassis as mechanical", () => {
+    for (const kind of ["3d_files", "print_profile", "chassis"] as const) {
+      expect(
+        checkListing(entry({ offers: [kind, "pcb"] }), NONE).problems,
+      ).toEqual([]);
+    }
+  });
+});
+
 describe("listingSlug", () => {
   it("takes the card name, then -2 when it is taken", () => {
     expect(listingSlug(entry({ card_name: "WALL-E" }), new Set())).toBe(
@@ -235,6 +274,13 @@ describe("reviewShare and the report", () => {
     expect(report).toContain('License "CC BY-NC-SA 3.0"');
     expect(report).toContain("not a whole robot");
     expect(report).not.toContain("- [ ] **B2");
+  });
+  it("names what was left out before the checks", () => {
+    const report = listingReport("f.json", checks, "2026-10-24", [
+      { name: "An arm", url: "https://oshwhub.com/a/b", reason: "no CAD" },
+    ]);
+    expect(report).toContain("## Left out before the checks");
+    expect(report).toContain("- [An arm](https://oshwhub.com/a/b): no CAD.");
   });
 });
 

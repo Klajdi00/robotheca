@@ -29,16 +29,27 @@ export const PLATFORM_NAMES = {
 export const OFFERS = {
   cad: "CAD files (STEP or source CAD)",
   printable_parts: "3D printable parts (STL)",
+  /** "3D files" when the research does not say which kind. */
+  "3d_files": "3D files",
+  print_profile: "3D print profile",
+  chassis: "Chassis files",
   pcb: "Circuit boards (PCB files)",
   schematic: "Schematics",
   bom: "Parts list",
   guide: "Assembly guide",
   firmware: "Firmware",
   code: "Code",
+  app: "Phone app",
 } as const;
 export type Offer = keyof typeof OFFERS;
 
-const MECHANICAL: Offer[] = ["cad", "printable_parts"];
+const MECHANICAL: Offer[] = [
+  "cad",
+  "printable_parts",
+  "3d_files",
+  "print_profile",
+  "chassis",
+];
 /** Besides the mechanical files, at least one of these. */
 const BUILD_INFO: Offer[] = ["pcb", "schematic", "bom", "guide"];
 
@@ -68,6 +79,13 @@ export interface ListingEntry {
   read_at: string;
   /** Where they were read: the research file and its entry. */
   read_from: string;
+  /**
+   * When the page says something the license does not (OSHWHub: "for
+   * learning, not commercial sale" beside a GPL license): commercial use
+   * as Robotheca shows it, with the note that says why. Never "YES".
+   */
+  commercial_use?: "NO" | "UNKNOWN";
+  commercial_use_note?: string;
   /** Hold it with this reason (it waits for review). */
   review?: string;
   notes?: string;
@@ -255,10 +273,25 @@ export function checkListing(
   }
   const license = listingLicense(entry.license_as_stated ?? "");
   if (license.problem) problems.push(license.problem);
+  if (entry.commercial_use && !entry.commercial_use_note?.trim()) {
+    problems.push("commercial use is set without the note that says why");
+  }
   if (entry.review) problems.push(`held: ${entry.review}`);
   const duplicate = known.urls.has(entry.url.toLowerCase());
   if (duplicate) problems.push("already on Robotheca (same page)");
   return { entry, problems, duplicate, license };
+}
+
+/**
+ * Commercial use as Robotheca shows it: the license's, unless the page says
+ * less (the entry's commercial_use); never more than the license allows.
+ */
+export function listingUse(
+  entry: Pick<ListingEntry, "commercial_use">,
+  licenseUse: CommercialUse,
+): CommercialUse {
+  if (licenseUse === "NO") return "NO";
+  return entry.commercial_use ?? licenseUse;
 }
 
 /** A slug no other robot has: the name's, then -2, -3… */
@@ -318,7 +351,16 @@ export function listingRecord(entry: ListingEntry, spdx: string, slug: string) {
       ? (entry.status.toUpperCase() as
           "IDEA" | "IN_PROGRESS" | "BUILT" | "TESTED")
       : null,
-    commercialUse: c.commercialUse,
+    commercialUse: listingUse(entry, c.commercialUse),
+    // The page says less than the license: shown with its note.
+    commercialUseOverride:
+      entry.commercial_use && c.commercialUse !== "NO"
+        ? entry.commercial_use
+        : null,
+    commercialUseNote:
+      entry.commercial_use && c.commercialUse !== "NO"
+        ? (entry.commercial_use_note ?? null)
+        : null,
     sourceRepo: entry.url,
     sourceOwner: null,
     sourceRef: "",
@@ -354,6 +396,7 @@ export function listingReport(
   file: string,
   checks: ListingCheck[],
   today: string,
+  leftOut: Array<{ name: string; url: string; reason: string }> = [],
 ): string {
   const { held, total, stop } = reviewShare(checks);
   const ready = checks.filter((c) => c.problems.length === 0);
@@ -379,11 +422,9 @@ export function listingReport(
         `[${cell(entry.card_name ?? entry.name)}](${entry.url})`,
         cell(entry.license_as_stated ?? ""),
         license.spdx ?? "–",
-        license.commercialUse === "YES"
-          ? "allowed"
-          : license.commercialUse === "NO"
-            ? "not allowed"
-            : "unknown",
+        { YES: "allowed", NO: "not allowed", UNKNOWN: "unknown" }[
+          listingUse(entry, license.commercialUse)
+        ],
         cell(entry.creator?.name ?? ""),
         (entry.offers ?? []).join(", "),
         problems.length === 0 ? "ready" : cell(problems.join("; ")),
@@ -406,9 +447,18 @@ export function listingReport(
         (entry.estimated_cost
           ? `; cost ${entry.estimated_cost.amount} ${entry.estimated_cost.currency}`
           : "") +
-        ".",
+        "." +
+        (entry.notes ? ` ${entry.notes}` : ""),
     ),
     "",
+    ...(leftOut.length > 0
+      ? [
+          "## Left out before the checks",
+          "",
+          ...leftOut.map((l) => `- [${cell(l.name)}](${l.url}): ${l.reason}.`),
+          "",
+        ]
+      : []),
   ];
   return lines.join("\n");
 }

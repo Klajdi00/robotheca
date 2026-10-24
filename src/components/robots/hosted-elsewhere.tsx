@@ -227,7 +227,9 @@ export function HostedElsewhere({ data }: { data: RobotPageData }) {
                       message={
                         use === "YES"
                           ? `Robotheca doesn't copy photos from ${platform}.`
-                          : "Its license doesn't let Robotheca show its photos."
+                          : use === "NO"
+                            ? "Its license doesn't let Robotheca show its photos."
+                            : "Robotheca shows photos only when commercial use is clearly allowed."
                       }
                       className="absolute inset-0"
                     />

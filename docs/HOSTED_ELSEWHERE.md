@@ -45,6 +45,12 @@ not the page, not its images, not its files.
   commercial: "Not allowed", never "buy a kit").
 - Not listed: no license stated, "all rights reserved", no-derivatives terms,
   MakerWorld's "Standard Digital File License" (personal use only).
+- OSHWHub: the research found that every OSHWHub page says its projects are
+  for learning, not commercial sale. Beside a license that allows commercial
+  use (GPL 3.0), that is a conflicting statement: commercial use shows
+  "Unknown", with a note naming both (the entry's `commercial_use` and
+  `commercial_use_note`), never "Allowed". A non-commercial license stays
+  "Not allowed".
 
 ## The checks (all must pass, otherwise the entry waits for review)
 
@@ -109,6 +115,25 @@ platform rule); a makerworld.com page stays empty unless an admin sets it.
 6. Full local check, backup, deploy (after the owner's go), then
    `npm run robots:listing -- <file> --publish <ids> --checked-by owner`
    on the server.
+
+## The first file: asia-robots-2026-10-24 (section B)
+
+`docs/batches/asia-robots-2026-10-24.json`, typed from section B of the
+research file; report in `asia-robots-2026-10-24-report.md`. 14 entries
+(the qinzr arm left out before the checks): 10 ready, 4 held (29%, above
+the 20% stop, so nothing saved):
+
+- B3 Dream No.1 Smart Car: no mechanical files listed.
+- B10 WALL-E Tracked Robot: mechanical files unconfirmed; "Public Domain"
+  names no exact license.
+- B13 ottoRobot: the same creator's Otto robots are published from GitHub
+  (otto-diy-humanoid-robot, otto-esp32): probably a duplicate.
+- B14 Dolphin Arm (MakerWorld): Dolphin Robot Arm is published from GitHub
+  (nikezi623/dolphin_robot_arm); no creator named; the license words carry
+  no version.
+
+One example page (B1, STM32 Smart Desktop Pet) exists in the local
+development database only, marked localOnly.
 
 ## Needs the owner
 

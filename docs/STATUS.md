@@ -407,6 +407,16 @@ a beta step is done.
   fallback. Visitors see no panel; the endpoint answers them 401.
   hexapod-ros's repository (greenhand520/hexapod_ros) no longer exists on
   GitHub (404): the owner decides. The owner tests as Klajdi00 next.
+- 2026-10-24: robots hosted outside GitHub (docs/HOSTED_ELSEWHERE.md),
+  built on the owner's computer, not pushed, not deployed: listings typed
+  by hand (sourcePlatform OSHWHUB or MAKERWORLD, the `listing` field,
+  migration robots_hosted_elsewhere), their own page, `npm run
+  robots:listing`. The research file asia-robots-2026-10-24.md moved from
+  Downloads to docs/batches; section B typed into
+  asia-robots-2026-10-24.json: 10 ready, 4 held (29%, above the 20% stop,
+  nothing saved). One example page (B1) in the local database only
+  (localOnly). Waiting for the owner: the plan, the four held robots,
+  /terms wording, then the check by eye of the 10 pages.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses
