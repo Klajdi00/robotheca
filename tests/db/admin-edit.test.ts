@@ -120,7 +120,22 @@ describe("an admin correcting one of Robotheca's robots", () => {
       errors: { category: "Choose a category." },
     });
     expect(parseRelated("https://example.com/x")).toBe(
-      "Not a GitHub repository: https://example.com/x",
+      "Not a GitHub repository, OSHWHub or MakerWorld page: https://example.com/x",
     );
+  });
+
+  it("takes the robot's page on OSHWHub or MakerWorld as a link", () => {
+    expect(
+      parseRelated(
+        "https://oshwhub.com/txp666/ottorobot | circuit board and parts list\nhttps://makerworld.com/en/models/91498",
+      ),
+    ).toEqual([
+      {
+        url: "https://oshwhub.com/txp666/ottorobot",
+        note: "circuit board and parts list",
+      },
+      { url: "https://makerworld.com/en/models/91498", note: "" },
+    ]);
+    expect(parseRelated("https://oshwhub.com/txp666")).toMatch(/^Not a GitHub/);
   });
 });

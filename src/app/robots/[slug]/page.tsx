@@ -42,6 +42,11 @@ import { formatMoney } from "@/lib/money/format";
 import { classifyRobotLicenses } from "@/lib/licenses";
 import { REASON_NOTE, USE_LABEL } from "@/components/robots/license-notes";
 import { HostedElsewhere } from "@/components/robots/hosted-elsewhere";
+import {
+  PLATFORM_COLUMN,
+  PLATFORM_NAMES,
+  pagePlatform,
+} from "@/lib/robots/listing";
 import { filesHref } from "@/lib/robots/repo-files";
 import { chosenOnRobotheca } from "@/lib/robots/chosen-licenses";
 import type { ExternalLinkType } from "@/lib/robot-yaml";
@@ -569,15 +574,22 @@ export default async function RobotPage({
                   aria-label="Other repositories of this robot"
                   className="flex flex-col gap-1 text-[14px] leading-relaxed text-muted"
                 >
-                  {related.map((repo) => (
-                    <li key={repo.url}>
-                      Also on GitHub:{" "}
-                      <External href={repo.url} className={inlineLink}>
-                        {repo.url.replace("https://github.com/", "")}
-                      </External>
-                      {repo.note && <> ({repo.note})</>}
-                    </li>
-                  ))}
+                  {related.map((repo) => {
+                    const elsewhere = pagePlatform(repo.url);
+                    return (
+                      <li key={repo.url}>
+                        Also on{" "}
+                        {elsewhere
+                          ? PLATFORM_NAMES[PLATFORM_COLUMN[elsewhere]]
+                          : "GitHub"}
+                        :{" "}
+                        <External href={repo.url} className={inlineLink}>
+                          {repo.url.replace(/^https:\/\/(github\.com\/)?/, "")}
+                        </External>
+                        {repo.note && <> ({repo.note})</>}
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </div>

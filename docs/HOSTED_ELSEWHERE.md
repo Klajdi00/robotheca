@@ -135,11 +135,32 @@ the 20% stop, so nothing saved):
 One example page (B1, STM32 Smart Desktop Pet) exists in the local
 development database only, marked localOnly.
 
-## Needs the owner
+The owner's decisions (2026-10-24): the plan, the page and the /terms
+wording approved; "Unknown" for OSHWHub's conflicting statement approved.
 
-- `/terms` says "each robot page describes a project whose files stay in its
-  creator's repository on GitHub": a legal page, so a new wording is proposed
-  for approval before any listing is published.
-- CLAUDE.md "Downloads always point to GitHub, pinned to a commit" gains:
-  "a robot hosted outside GitHub links to its original page, with the day
-  its facts were read".
+- B3 left out (no mechanical files).
+- B13 is the same design as otto-diy-humanoid-robot (its docs,
+  txp666/ottodiy-docs, link to oshwhub.com/txp666/ottorobot for the board
+  and parts list): no second entry; the OSHWHub page becomes an "Also on
+  OSHWHub" link on that robot (relatedRepos, which now takes OSHWHub and
+  MakerWorld project pages).
+- B10 WALL-E: listed only if the owner finds mechanical files on its page;
+  then "Public Domain" as written (license_ref
+  LicenseRef-OSHWHub-Public-Domain), commercial use Unknown.
+- B14 Dolphin Arm: a link on dolphin-robot-arm only if it is the same
+  design. Still open: that robot's README says its maker learned it from
+  a paid video course (阿奇设计分享); the owner reads who made the
+  MakerWorld page first.
+
+Now: 12 entries, 10 ready, 2 held (17%, within the stop). Published only
+after the owner's check by eye of each page.
+
+## Done with the owner's approval (2026-10-24)
+
+- `/terms`: "Each robot page describes a project whose files stay with its
+  creator, in a repository on GitHub or on the project's own page (such as
+  OSHWHub or MakerWorld): Robotheca links to them, at a fixed version for
+  GitHub, …" (dated 24 October 2026).
+- CLAUDE.md: downloads point to GitHub at a commit, or a listing's
+  original page with the day its facts were read; OSHWHub is never
+  accessed by a script.

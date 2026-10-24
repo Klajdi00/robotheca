@@ -66,6 +66,12 @@ export interface ListingEntry {
   creator: { name: string; profile_url?: string };
   /** The license in the page's own words, unchanged. */
   license_as_stated: string;
+  /**
+   * Words the table does not know ("Public Domain"), listed on a person's
+   * decision: a LicenseRef- id, commercial use unknown (the owner,
+   * 2026-10-24, for WALL-E).
+   */
+  license_ref?: { id: string; decided_by: string };
   category: RobotYaml["category"];
   difficulty: RobotYaml["difficulty"];
   summary: string;
@@ -145,6 +151,14 @@ function gnuForms(
   );
 }
 
+/**
+ * The platform of an original project page (OSHWHub, MakerWorld), for a
+ * robot's "Also on" links; null for any other address.
+ */
+export function pagePlatform(url: string): ListingPlatform | null {
+  return LISTING_PLATFORMS.find((p) => PAGE_PATTERNS[p].test(url)) ?? null;
+}
+
 const CC_PARTS = ["BY", "BY-SA", "BY-NC", "BY-NC-SA", "BY-ND", "BY-NC-ND"];
 
 /**
@@ -200,9 +214,27 @@ export interface ListingLicense {
   problem: string | null;
 }
 
-/** The page's license: listed only when anyone may share and modify the files. */
-export function listingLicense(words: string): ListingLicense {
+const LICENSE_REF = /^LicenseRef-[A-Za-z0-9.-]{1,60}$/;
+
+/**
+ * The page's license: listed only when anyone may share and modify the
+ * files. Words the table does not know are listed only with a person's
+ * decision (`license_ref`): shown as written, commercial use unknown.
+ */
+export function listingLicense(
+  words: string,
+  ref?: ListingEntry["license_ref"],
+): ListingLicense {
   const spdx = licenseFromStatement(words);
+  if (!spdx && ref) {
+    return LICENSE_REF.test(ref.id) && ref.decided_by?.trim()
+      ? { spdx: ref.id, commercialUse: "UNKNOWN", problem: null }
+      : {
+          spdx: null,
+          commercialUse: "UNKNOWN",
+          problem: "license_ref needs a LicenseRef- id and who decided it",
+        };
+  }
   if (!spdx) {
     return {
       spdx: null,
@@ -271,7 +303,10 @@ export function checkListing(
   } else if (!offers.some((o) => BUILD_INFO.includes(o))) {
     problems.push("mechanical files only: no electronics, parts list or guide");
   }
-  const license = listingLicense(entry.license_as_stated ?? "");
+  const license = listingLicense(
+    entry.license_as_stated ?? "",
+    entry.license_ref,
+  );
   if (license.problem) problems.push(license.problem);
   if (entry.commercial_use && !entry.commercial_use_note?.trim()) {
     problems.push("commercial use is set without the note that says why");

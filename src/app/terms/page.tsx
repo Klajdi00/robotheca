@@ -31,7 +31,7 @@ const mail = (
 // owner's decision, 2026-10-14); it is reconsidered before any revenue.
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of use" updated="23 October 2026">
+    <LegalPage title="Terms of use" updated="24 October 2026">
       <p>
         These terms apply when you use robotheca.org. By using the site or
         creating an account, you accept them. They are written to be read:
@@ -49,12 +49,14 @@ export default function TermsPage() {
         <Link href="/privacy" className={link}>
           privacy page
         </Link>
-        ). Each robot page describes a project whose files stay in its
-        creator&apos;s repository on GitHub: Robotheca links to them at a fixed
-        version, shows a 3D preview and photos only when the license allows it,
-        and adds its own notes (a summary, the parts, a buildability score and
-        English translations of guides). Robotheca is in beta: features may
-        change or stop, and mistakes happen. Tell us when you see one.
+        ). Each robot page describes a project whose files stay with its
+        creator, in a repository on GitHub or on the project&apos;s own page
+        (such as OSHWHub or MakerWorld): Robotheca links to them, at a fixed
+        version for GitHub, shows a 3D preview and photos only when the license
+        allows it, and adds its own notes (a summary, the parts, a buildability
+        score and English translations of guides). Robotheca is in beta:
+        features may change or stop, and mistakes happen. Tell us when you see
+        one.
       </p>
 
       <h2 className={h2}>Your account</h2>

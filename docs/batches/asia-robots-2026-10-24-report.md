@@ -3,27 +3,25 @@
 Robots hosted outside GitHub, typed by hand from the research file
 (docs/HOSTED_ELSEWHERE.md). No script read OSHWHub or MakerWorld.
 
-- Entries: 14
+- Entries: 12
 - Pass every check: 10
-- Wait for review: 4 (29%)
-- **Above the 20% review stop: nothing is saved until the owner decides.**
+- Wait for review: 2 (17%)
+- Within the 20% review stop.
 
 | Entry | Robot | License as typed | SPDX | Commercial use | Creator | Files | Result |
 |---|---|---|---|---|---|---|---|
 | B1 | [STM32 Smart Desktop Pet](https://oshwhub.com/sngelswyh/stm32-smart-desktop-pet) | GPL 3.0 | GPL-3.0 | unknown | sngelswyh | cad, pcb | ready |
 | B2 | [STM32 Quadcopter](https://oshwhub.com/eda_sbnvoqqej/kai-yuan-si-zhou-fei-xing-qi) | GPL 3.0 | GPL-3.0 | unknown | eda_sbnvoqqej | 3d_files, pcb, firmware, code | ready |
-| B3 | [Dream No.1 Smart Car](https://oshwhub.com/wei-lai-dian-zi-gong-zuo-shi/qian-ru-shi-ji-yu-stc32-de-zhi-nen-xiao-che-she-ji) | GPL 3.0 | GPL-3.0 | unknown | wei-lai-dian-zi-gong-zuo-shi | pcb, code, guide | no mechanical files (CAD, STEP or STL) |
 | B4 | [EDA-Robot Dog](https://oshwhub.com/course-examples/bot-dog) | GPL 3.0 | GPL-3.0 | unknown | course-examples | printable_parts, cad, pcb, bom, firmware, guide | ready |
 | B5 | [miniBot Palm-Sized Balancing Robot](https://oshwhub.com/leannn/minibot) | GPL 3.0 | GPL-3.0 | unknown | leannn | cad, pcb, code, app | ready |
 | B6 | [LeTian Robot 2 Wheel-Legged Robot](https://oshwhub.com/z.sir/letian-robot2) | GPL 3.0 | GPL-3.0 | unknown | z.sir | printable_parts, bom, pcb, firmware | ready |
 | B7 | [ESP-Hi AI Robot Dog](https://oshwhub.com/esp-college/esp-hi) | GPL 3.0 | GPL-3.0 | unknown | esp-college | 3d_files, pcb, firmware | ready |
 | B8 | [Mini FOC Brushless Balancing Car V2.0](https://oshwhub.com/nokia82/mini_balancecar) | CC BY-NC-SA 4.0 | CC-BY-NC-SA-4.0 | not allowed | nokia82 | 3d_files, pcb, bom | ready |
 | B9 | [Liguanxi ROS Mini Car](https://oshwhub.com/liguanxi/mini-smart-car) | GPL 3.0 | GPL-3.0 | unknown | liguanxi | chassis, pcb, bom, code, app | ready |
-| B10 | [WALL-E Tracked Robot](https://oshwhub.com/longmao/yi-zhi-wa-li-ji-qi-ren) | Public Domain | – | unknown | longmao | pcb, bom | no mechanical files (CAD, STEP or STL); the license "Public Domain" is not in the table: a person reads it; held: the owner checks its mechanical files first (the research could not confirm them) |
+| B10 | [WALL-E Tracked Robot](https://oshwhub.com/longmao/yi-zhi-wa-li-ji-qi-ren) | Public Domain | LicenseRef-OSHWHub-Public-Domain | unknown | longmao | pcb, bom | no mechanical files (CAD, STEP or STL); held: the owner checks its page for mechanical files first (the research could not confirm them); listed only if it has them |
 | B11 | [Tracked-Quadruped Hybrid Robot](https://oshwhub.com/PCBguy/2e3UWJAkJbkpLge9zfKt6Q9YRR9SX1Nb) | GPL 3.0 | GPL-3.0 | unknown | PCBguy | printable_parts, pcb, code, bom | ready |
 | B12 | [Mini Quadruped ESP32-C3](https://oshwhub.com/shukkkk/xin-xiao-si-zu-_esp32c3-ban) | GPL 3.0 | GPL-3.0 | unknown | shukkkk | printable_parts, pcb, firmware | ready |
-| B13 | [ottoRobot with Xiaozhi AI](https://oshwhub.com/txp666/ottorobot) | CC BY-NC-SA 4.0 | CC-BY-NC-SA-4.0 | not allowed | txp666 | 3d_files, pcb, firmware | held: probably already on Robotheca: the same creator's Otto robots are published from GitHub (otto-diy-humanoid-robot from txp666/ottodiy-docs, otto-esp32 from txp666/OTTO_ESP32); if it is the same robot, the OSHWHub page becomes a link on that page instead |
-| B14 | [Dolphin Arm](https://makerworld.com/en/models/91498) | Creative Commons Attribution-Noncommercial-Share Alike | – | unknown |  | print_profile, bom, guide | the creator is not named; the license "Creative Commons Attribution-Noncommercial-Share Alike" is not in the table: a person reads it; held: probably already on Robotheca: Dolphin Robot Arm is published from GitHub (dolphin-robot-arm, nikezi623/dolphin_robot_arm); if it is the same design, the MakerWorld page becomes a link on that page instead |
+| B14 | [Dolphin Arm](https://makerworld.com/en/models/91498) | Creative Commons Attribution-Noncommercial-Share Alike | – | unknown |  | print_profile, bom, guide | the creator is not named; the license "Creative Commons Attribution-Noncommercial-Share Alike" is not in the table: a person reads it; held: the GitHub Dolphin Robot Arm (nikezi623/dolphin_robot_arm) says its maker learned it from a paid video course (阿奇设计分享): the owner reads who made this MakerWorld page before it becomes a link on that robot |
 
 ## The owner's check, page by page
 
@@ -44,3 +42,5 @@ give the correction; only checked entries are published.
 ## Left out before the checks
 
 - [3D打印机械臂 / 6-axis Arm (qinzr)](https://oshwhub.com/qinzr/robot): mechanical CAD not found (the Gitee 3D folder is empty): held by the research and the owner.
+- [逐梦壹号 STC32智能小车 / Dream No.1 Smart Car](https://oshwhub.com/wei-lai-dian-zi-gong-zuo-shi/qian-ru-shi-ji-yu-stc32-de-zhi-nen-xiao-che-she-ji): no mechanical files: left out by the owner (2026-10-24).
+- [ottoRobot（小智AI） / ottoRobot with Xiaozhi AI](https://oshwhub.com/txp666/ottorobot): the same design as otto-diy-humanoid-robot, whose docs (txp666/ottodiy-docs, docs/pcb-order.md and docs/bom.md) link to this page for the circuit board and parts list: the page becomes a link on that robot, no second entry (the owner, 2026-10-24).

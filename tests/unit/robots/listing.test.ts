@@ -239,6 +239,37 @@ describe("a page that says less than its license", () => {
   });
 });
 
+describe("a license the table does not know, decided by a person", () => {
+  const ref = {
+    id: "LicenseRef-OSHWHub-Public-Domain",
+    decided_by: "the owner",
+  };
+  it("lists it as written, commercial use unknown", () => {
+    expect(listingLicense("Public Domain", ref)).toEqual({
+      spdx: "LicenseRef-OSHWHub-Public-Domain",
+      commercialUse: "UNKNOWN",
+      problem: null,
+    });
+    const check = checkListing(
+      entry({ license_as_stated: "Public Domain", license_ref: ref }),
+      NONE,
+    );
+    expect(check.problems).toEqual([]);
+    const record = listingRecord(check.entry, ref.id, "x");
+    expect(parseRobotYaml(record.robotYaml).ok).toBe(true);
+    expect(record.commercialUse).toBe("UNKNOWN");
+  });
+  it("needs a LicenseRef- id and who decided", () => {
+    expect(
+      listingLicense("Public Domain", { id: "CC0-1.0", decided_by: "x" })
+        .problem,
+    ).toMatch(/LicenseRef-/);
+    expect(
+      listingLicense("Public Domain", { ...ref, decided_by: " " }).problem,
+    ).toMatch(/who decided/);
+  });
+});
+
 describe("listingSlug", () => {
   it("takes the card name, then -2 when it is taken", () => {
     expect(listingSlug(entry({ card_name: "WALL-E" }), new Set())).toBe(

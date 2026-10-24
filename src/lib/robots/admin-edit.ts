@@ -10,6 +10,7 @@ import {
   type RobotYaml,
 } from "@/lib/robot-yaml";
 import { parseGitHubRepo } from "./from-yaml";
+import { pagePlatform } from "./listing";
 import {
   MAX_ORDER_LINKS,
   normaliseOrderLink,
@@ -61,11 +62,15 @@ export function parseRelated(text: string): RelatedRepo[] | string {
   const repos: RelatedRepo[] = [];
   for (const line of lines) {
     const [url, ...rest] = line.split("|").map((p) => p.trim());
+    // A GitHub repository, or the robot's page on OSHWHub or MakerWorld
+    // (docs/HOSTED_ELSEWHERE.md): a link only, never read.
     const github = parseGitHubRepo(url);
-    if (!github) return `Not a GitHub repository: ${url}`;
+    if (!github && !pagePlatform(url)) {
+      return `Not a GitHub repository, OSHWHub or MakerWorld page: ${url}`;
+    }
     const note = rest.join(" | ").replace(/\s+/g, " ");
     if (note.length > 160) return "A note has at most 160 characters.";
-    repos.push({ url: github.url, note });
+    repos.push({ url: github?.url ?? url, note });
   }
   return repos;
 }

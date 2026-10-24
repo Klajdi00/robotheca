@@ -129,8 +129,9 @@ export function AdminEditForm({
             aria-describedby="related-help"
           />
           <span id="related-help" className="font-normal text-muted">
-            One per line: https://github.com/owner/repo | a short note (for
-            example &ldquo;variant&rdquo; or &ldquo;main repository: code and
+            One per line: https://github.com/owner/repo, or the robot&apos;s
+            page on OSHWHub or MakerWorld | a short note (for example
+            &ldquo;variant&rdquo; or &ldquo;main repository: code and
             documentation&rdquo;).
           </span>
         </label>

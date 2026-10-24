@@ -7,6 +7,16 @@
       "name": "3D打印机械臂 / 6-axis Arm (qinzr)",
       "url": "https://oshwhub.com/qinzr/robot",
       "reason": "mechanical CAD not found (the Gitee 3D folder is empty): held by the research and the owner"
+    },
+    {
+      "name": "逐梦壹号 STC32智能小车 / Dream No.1 Smart Car",
+      "url": "https://oshwhub.com/wei-lai-dian-zi-gong-zuo-shi/qian-ru-shi-ji-yu-stc32-de-zhi-nen-xiao-che-she-ji",
+      "reason": "no mechanical files: left out by the owner (2026-10-24)"
+    },
+    {
+      "name": "ottoRobot（小智AI） / ottoRobot with Xiaozhi AI",
+      "url": "https://oshwhub.com/txp666/ottorobot",
+      "reason": "the same design as otto-diy-humanoid-robot, whose docs (txp666/ottodiy-docs, docs/pcb-order.md and docs/bom.md) link to this page for the circuit board and parts list: the page becomes a link on that robot, no second entry (the owner, 2026-10-24)"
     }
   ],
   "robots": [
@@ -25,7 +35,10 @@
       "difficulty": "intermediate",
       "summary": "A small servo-driven quadruped desk pet built around an STM32 microcontroller, with its STEP model and circuit board.",
       "whole_robot": true,
-      "offers": ["cad", "pcb"],
+      "offers": [
+        "cad",
+        "pcb"
+      ],
       "commercial_use": "UNKNOWN",
       "commercial_use_note": "The GPL allows commercial use, but the OSHWHub page says its projects are for learning, not for commercial sale. Ask the creator before any commercial use.",
       "read_at": "2026-10-24",
@@ -46,32 +59,16 @@
       "difficulty": "intermediate",
       "summary": "An STM32 quadcopter built on its own circuit board, with 3D-printed motor mounts, firmware and a ground station.",
       "whole_robot": true,
-      "offers": ["3d_files", "pcb", "firmware", "code"],
+      "offers": [
+        "3d_files",
+        "pcb",
+        "firmware",
+        "code"
+      ],
       "commercial_use": "UNKNOWN",
       "commercial_use_note": "The GPL allows commercial use, but the OSHWHub page says its projects are for learning, not for commercial sale. Ask the creator before any commercial use.",
       "read_at": "2026-10-24",
       "read_from": "docs/batches/asia-robots-2026-10-24.md, section B, #2"
-    },
-    {
-      "id": "B3",
-      "name": "逐梦壹号 STC32智能小车",
-      "card_name": "Dream No.1 Smart Car",
-      "platform": "oshwhub",
-      "url": "https://oshwhub.com/wei-lai-dian-zi-gong-zuo-shi/qian-ru-shi-ji-yu-stc32-de-zhi-nen-xiao-che-she-ji",
-      "creator": {
-        "name": "wei-lai-dian-zi-gong-zuo-shi",
-        "profile_url": "https://oshwhub.com/wei-lai-dian-zi-gong-zuo-shi"
-      },
-      "license_as_stated": "GPL 3.0",
-      "category": "self_driving_scale",
-      "difficulty": "beginner",
-      "summary": "An STC32 smart car with its circuit board, code, a design document and a video course.",
-      "whole_robot": true,
-      "offers": ["pcb", "code", "guide"],
-      "commercial_use": "UNKNOWN",
-      "commercial_use_note": "The GPL allows commercial use, but the OSHWHub page says its projects are for learning, not for commercial sale. Ask the creator before any commercial use.",
-      "read_at": "2026-10-24",
-      "read_from": "docs/batches/asia-robots-2026-10-24.md, section B, #3"
     },
     {
       "id": "B4",
@@ -96,7 +93,10 @@
         "firmware",
         "guide"
       ],
-      "estimated_cost": { "amount": 30, "currency": "CNY" },
+      "estimated_cost": {
+        "amount": 30,
+        "currency": "CNY"
+      },
       "commercial_use": "UNKNOWN",
       "commercial_use_note": "The GPL allows commercial use, but the OSHWHub page says its projects are for learning, not for commercial sale. Ask the creator before any commercial use.",
       "read_at": "2026-10-24",
@@ -118,7 +118,12 @@
       "difficulty": "intermediate",
       "summary": "A palm-sized two-wheel balancing robot with its STEP files, circuit board, code and an Android app.",
       "whole_robot": true,
-      "offers": ["cad", "pcb", "code", "app"],
+      "offers": [
+        "cad",
+        "pcb",
+        "code",
+        "app"
+      ],
       "commercial_use": "UNKNOWN",
       "commercial_use_note": "The GPL allows commercial use, but the OSHWHub page says its projects are for learning, not for commercial sale. Ask the creator before any commercial use.",
       "read_at": "2026-10-24",
@@ -139,7 +144,12 @@
       "difficulty": "advanced",
       "summary": "A wheel-legged balancing robot with printable parts, a parts list, its circuit board and firmware.",
       "whole_robot": true,
-      "offers": ["printable_parts", "bom", "pcb", "firmware"],
+      "offers": [
+        "printable_parts",
+        "bom",
+        "pcb",
+        "firmware"
+      ],
       "commercial_use": "UNKNOWN",
       "commercial_use_note": "The GPL allows commercial use, but the OSHWHub page says its projects are for learning, not for commercial sale. Ask the creator before any commercial use.",
       "read_at": "2026-10-24",
@@ -160,8 +170,15 @@
       "difficulty": "beginner",
       "summary": "Espressif's small AI robot dog on an ESP32, with 3D files, its circuit board and firmware; the software is the open xiaozhi-esp32 project.",
       "whole_robot": true,
-      "offers": ["3d_files", "pcb", "firmware"],
-      "estimated_cost": { "amount": 49, "currency": "CNY" },
+      "offers": [
+        "3d_files",
+        "pcb",
+        "firmware"
+      ],
+      "estimated_cost": {
+        "amount": 49,
+        "currency": "CNY"
+      },
       "commercial_use": "UNKNOWN",
       "commercial_use_note": "The GPL allows commercial use, but the OSHWHub page says its projects are for learning, not for commercial sale. Ask the creator before any commercial use.",
       "read_at": "2026-10-24",
@@ -183,7 +200,11 @@
       "difficulty": "intermediate",
       "summary": "A small two-wheel balancing car with brushless motors driven by FOC, with 3D files, its circuit board and a parts list.",
       "whole_robot": true,
-      "offers": ["3d_files", "pcb", "bom"],
+      "offers": [
+        "3d_files",
+        "pcb",
+        "bom"
+      ],
       "read_at": "2026-10-24",
       "read_from": "docs/batches/asia-robots-2026-10-24.md, section B, #8"
     },
@@ -202,8 +223,17 @@
       "difficulty": "intermediate",
       "summary": "A small ROS car with lidar, with its circuit board, parts list, chassis, ROS workspace and a phone app.",
       "whole_robot": true,
-      "offers": ["chassis", "pcb", "bom", "code", "app"],
-      "estimated_cost": { "amount": 310, "currency": "CNY" },
+      "offers": [
+        "chassis",
+        "pcb",
+        "bom",
+        "code",
+        "app"
+      ],
+      "estimated_cost": {
+        "amount": 310,
+        "currency": "CNY"
+      },
       "commercial_use": "UNKNOWN",
       "commercial_use_note": "The GPL allows commercial use, but the OSHWHub page says its projects are for learning, not for commercial sale. Ask the creator before any commercial use.",
       "read_at": "2026-10-24",
@@ -221,12 +251,21 @@
         "profile_url": "https://oshwhub.com/longmao"
       },
       "license_as_stated": "Public Domain",
+      "license_ref": {
+        "id": "LicenseRef-OSHWHub-Public-Domain",
+        "decided_by": "the owner, 2026-10-24: \"Public Domain\" as written, commercial use Unknown"
+      },
+      "commercial_use": "UNKNOWN",
+      "commercial_use_note": "The page says \"Public Domain\" without naming a dedication such as CC0, and OSHWHub says its projects are for learning, not for commercial sale. Ask the creator before any commercial use.",
       "category": "rover",
       "difficulty": "intermediate",
       "summary": "A WALL-E style tracked robot with arms, with its circuit board and parts list.",
       "whole_robot": true,
-      "offers": ["pcb", "bom"],
-      "review": "the owner checks its mechanical files first (the research could not confirm them)",
+      "offers": [
+        "pcb",
+        "bom"
+      ],
+      "review": "the owner checks its page for mechanical files first (the research could not confirm them); listed only if it has them",
       "read_at": "2026-10-24",
       "read_from": "docs/batches/asia-robots-2026-10-24.md, section B, #10"
     },
@@ -245,7 +284,12 @@
       "difficulty": "advanced",
       "summary": "A robot that combines tracks and four legs, with printable parts, its circuit board, code and a shopping list.",
       "whole_robot": true,
-      "offers": ["printable_parts", "pcb", "code", "bom"],
+      "offers": [
+        "printable_parts",
+        "pcb",
+        "code",
+        "bom"
+      ],
       "commercial_use": "UNKNOWN",
       "commercial_use_note": "The GPL allows commercial use, but the OSHWHub page says its projects are for learning, not for commercial sale. Ask the creator before any commercial use.",
       "read_at": "2026-10-24",
@@ -266,32 +310,15 @@
       "difficulty": "intermediate",
       "summary": "A mini servo quadruped on an ESP32-C3 board, with printable parts, its circuit board and firmware.",
       "whole_robot": true,
-      "offers": ["printable_parts", "pcb", "firmware"],
+      "offers": [
+        "printable_parts",
+        "pcb",
+        "firmware"
+      ],
       "commercial_use": "UNKNOWN",
       "commercial_use_note": "The GPL allows commercial use, but the OSHWHub page says its projects are for learning, not for commercial sale. Ask the creator before any commercial use.",
       "read_at": "2026-10-24",
       "read_from": "docs/batches/asia-robots-2026-10-24.md, section B, #12"
-    },
-    {
-      "id": "B13",
-      "name": "ottoRobot（小智AI）",
-      "card_name": "ottoRobot with Xiaozhi AI",
-      "platform": "oshwhub",
-      "url": "https://oshwhub.com/txp666/ottorobot",
-      "creator": {
-        "name": "txp666",
-        "profile_url": "https://oshwhub.com/txp666"
-      },
-      "license_as_stated": "CC BY-NC-SA 4.0",
-      "category": "other",
-      "difficulty": "beginner",
-      "summary": "An Otto-style biped (a remix of Otto DIY) with Xiaozhi AI, with 3D files, its circuit board and firmware.",
-      "whole_robot": true,
-      "offers": ["3d_files", "pcb", "firmware"],
-      "estimated_cost": { "amount": 150, "currency": "CNY" },
-      "review": "probably already on Robotheca: the same creator's Otto robots are published from GitHub (otto-diy-humanoid-robot from txp666/ottodiy-docs, otto-esp32 from txp666/OTTO_ESP32); if it is the same robot, the OSHWHub page becomes a link on that page instead",
-      "read_at": "2026-10-24",
-      "read_from": "docs/batches/asia-robots-2026-10-24.md, section B, #13"
     },
     {
       "id": "B14",
@@ -299,14 +326,20 @@
       "card_name": "Dolphin Arm",
       "platform": "makerworld",
       "url": "https://makerworld.com/en/models/91498",
-      "creator": { "name": "" },
+      "creator": {
+        "name": ""
+      },
       "license_as_stated": "Creative Commons Attribution-Noncommercial-Share Alike",
       "category": "arm",
       "difficulty": "intermediate",
       "summary": "A desktop robot arm with a 3D print profile, a PDF with its parts list, and a guide.",
       "whole_robot": true,
-      "offers": ["print_profile", "bom", "guide"],
-      "review": "probably already on Robotheca: Dolphin Robot Arm is published from GitHub (dolphin-robot-arm, nikezi623/dolphin_robot_arm); if it is the same design, the MakerWorld page becomes a link on that page instead",
+      "offers": [
+        "print_profile",
+        "bom",
+        "guide"
+      ],
+      "review": "the GitHub Dolphin Robot Arm (nikezi623/dolphin_robot_arm) says its maker learned it from a paid video course (阿奇设计分享): the owner reads who made this MakerWorld page before it becomes a link on that robot",
       "read_at": "2026-10-24",
       "read_from": "docs/batches/asia-robots-2026-10-24.md, section B, #14"
     }
