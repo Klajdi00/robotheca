@@ -418,9 +418,23 @@ a beta step is done.
   (localOnly). The owner then approved the plan, the page, /terms and the
   "Unknown" rule; B3 left out; B13 becomes an "Also on OSHWHub" link on
   otto-diy-humanoid-robot; B10 waits for the owner's look at its files,
-  B14 for who made the MakerWorld page. 10 ready, 2 held (17%). Waiting
-  for the owner: the check by eye of the 10 pages (none checked yet), and
-  the deploy go.
+  B14 for who made the MakerWorld page. 10 ready, 2 held (17%).
+- 2026-10-24 (afternoon), with the owner's go: DEPLOYED 1125a5d (full
+  check green: unit 1307, db 131, e2e 275 — after 8 catalogue tests broke
+  on the new test listing and were fixed, lesson; backup
+  pre-deploy-20261024-1320, 27 tables; migration robots_hosted_elsewhere;
+  web-check OK; the rotation removed pre-deploy-20261023-1429). /terms
+  live with the approved sentence. Then (backup
+  pre-listings-20261024-1325, 27 tables) 10 listings PUBLISHED, each
+  "checked from the research of 2026-10-24, accepted by the owner": B1,
+  B2, B4, B5, B6, B7, B8, B11, B12 (OSHWHub) and B14 Dolphin Arm
+  (MakerWorld, 阿奇's own design, LicenseRef as written, commercial use
+  not allowed). Held: B9 (chassis), B10 WALL-E (mechanical files).
+  otto-diy-humanoid-robot shows "Also on OSHWHub" (txp666/ottorobot); the
+  GitHub dolphin-robot-arm hidden (MIT, no credit to 阿奇). Live: 475
+  robots, all in the sitemap. Open: Otto's GitHub repository is MIT but
+  its creator's OSHWHub page for the same robot says CC BY-NC-SA 4.0 (the
+  owner decides).
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses
