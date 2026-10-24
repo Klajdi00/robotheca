@@ -70,9 +70,14 @@ export function originFromLocation(location: string | null): string | null {
   return found.size === 1 ? [...found][0] : null;
 }
 
-/** Platforms whose projects are published from one region. */
+/**
+ * Platforms whose projects are published from one region: MakerWorld's
+ * Chinese site is one, its worldwide makerworld.com is not.
+ */
 export function originFromPlatform(url: string): string | null {
-  return /^https:\/\/(gitee\.com|oshwhub\.com|atomgit\.com)\//i.test(url)
+  return /^https:\/\/(gitee\.com|oshwhub\.com|atomgit\.com|makerworld\.com\.cn)\//i.test(
+    url,
+  )
     ? "CN"
     : null;
 }

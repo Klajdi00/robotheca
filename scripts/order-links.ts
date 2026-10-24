@@ -64,7 +64,8 @@ async function main() {
 
   try {
     const robots = await prisma.robot.findMany({
-      where: { status: "PUBLISHED" },
+      // Order links come from a GitHub README: not for listings.
+      where: { status: "PUBLISHED", sourcePlatform: "GITHUB" },
       select: {
         id: true,
         slug: true,

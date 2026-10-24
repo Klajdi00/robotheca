@@ -39,7 +39,9 @@ import { NoPhoto, RobotImage } from "@/components/robots/robot-photo";
 import { getRobotPage, type RobotPageData } from "@/lib/data/robots";
 import { arScale } from "@/lib/model/ar";
 import { formatMoney } from "@/lib/money/format";
-import { classifyRobotLicenses, type LicenseReason } from "@/lib/licenses";
+import { classifyRobotLicenses } from "@/lib/licenses";
+import { REASON_NOTE, USE_LABEL } from "@/components/robots/license-notes";
+import { HostedElsewhere } from "@/components/robots/hosted-elsewhere";
 import { filesHref } from "@/lib/robots/repo-files";
 import { chosenOnRobotheca } from "@/lib/robots/chosen-licenses";
 import type { ExternalLinkType } from "@/lib/robot-yaml";
@@ -104,31 +106,6 @@ export async function generateMetadata({
     },
   };
 }
-
-const USE_LABEL = {
-  YES: "Allowed",
-  NO: "Not allowed",
-  UNKNOWN: "Unknown",
-} as const;
-
-/** Why commercial use is not allowed or unknown, when no editor note says it. */
-const REASON_NOTE: Partial<Record<LicenseReason, string>> = {
-  non_commercial:
-    "A non-commercial license (CC-BY-NC) does not allow selling kits or parts.",
-  no_derivatives:
-    "A no-derivatives license (CC-BY-ND): modified designs may not be shared.",
-  not_classified:
-    "This license is not one Robotheca can classify yet. Read it before any commercial use.",
-  unknown_license:
-    "This license is not a recognised SPDX license. Read it before any commercial use.",
-  custom_license:
-    "This is a custom license. Read it before any commercial use.",
-  unknown_exception:
-    "The license exception is not recognised. Read it before any commercial use.",
-  invalid_expression:
-    "The license text could not be read. Check the repository.",
-  missing: "No license is stated for part of this robot.",
-};
 
 const LINK_TYPES: Record<ExternalLinkType, string> = {
   bom: "Parts list",
@@ -306,6 +283,11 @@ export default async function RobotPage({
   const { slug } = await params;
   const [data, user] = await Promise.all([getRobotPage(slug), getUser()]);
   if (!data) notFound();
+  // A robot hosted outside GitHub: a listing typed by hand, with none of
+  // the sections read from a repository (docs/HOSTED_ELSEWHERE.md).
+  if (data.robot.sourcePlatform !== "GITHUB") {
+    return <HostedElsewhere data={data} />;
+  }
   // The build assistant, while it is open to this visitor (ASSISTANT_ENABLED).
   const assistant = assistantOpen(isAdmin(user));
 

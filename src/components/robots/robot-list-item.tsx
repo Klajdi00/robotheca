@@ -29,7 +29,13 @@ export function RobotListItem({
         ) : (
           <span
             className="absolute inset-0 flex items-center justify-center blueprint-light text-muted-dark"
-            title={robot.photoWithheld ? "Photo on GitHub" : "No photo yet"}
+            title={
+              robot.filesOn
+                ? `Photo on ${robot.filesOn}`
+                : robot.photoWithheld
+                  ? "Photo on GitHub"
+                  : "No photo yet"
+            }
           >
             <NoPhotoIcon className="size-7" />
           </span>

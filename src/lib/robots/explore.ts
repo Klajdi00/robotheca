@@ -41,6 +41,11 @@ export interface RobotSummary {
   noCost: boolean;
   /** A photo exists, but its license keeps it on GitHub (2026-10-11). */
   photoWithheld: boolean;
+  /**
+   * Where the files are, for a robot hosted outside GitHub ("OSHWHub",
+   * docs/HOSTED_ELSEWHERE.md); null on GitHub.
+   */
+  filesOn?: string | null;
   /** Both licenses let anyone reuse the work. */
   openSource: boolean;
   /** Its guide reads in English (as written or translated); null: not known yet. */

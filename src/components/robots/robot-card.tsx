@@ -16,6 +16,7 @@ export function robotLabels(robot: RobotSummary): string[] {
   return [
     ...robot.labels.filter((l) => LABEL_NAMES[l]).map((l) => LABEL_NAMES[l]),
     ...(robot.noLicense ? ["No license"] : []),
+    ...(robot.filesOn ? [`Files on ${robot.filesOn}`] : []),
   ];
 }
 
@@ -72,7 +73,13 @@ export function RobotCard({
         ) : (
           <NoPhoto
             className="absolute inset-0"
-            message={robot.photoWithheld ? "Photo on GitHub" : undefined}
+            message={
+              robot.filesOn
+                ? `Photo on ${robot.filesOn}`
+                : robot.photoWithheld
+                  ? "Photo on GitHub"
+                  : undefined
+            }
           />
         )}
         <CategoryPill

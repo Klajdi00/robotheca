@@ -31,8 +31,9 @@ export default async function ManagePage({
 }: PageProps<"/robots/[slug]/manage">) {
   const { slug } = await params;
   const query = await searchParams;
+  // Claiming a robot checks its GitHub repository: listings have none.
   const robot = await db.robot.findFirst({
-    where: publicRobots({ slug }),
+    where: publicRobots({ slug, sourcePlatform: "GITHUB" }),
     select: {
       slug: true,
       name: true,

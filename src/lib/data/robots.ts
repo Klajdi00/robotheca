@@ -17,6 +17,7 @@ import {
 } from "@/lib/robots/cost";
 import type { RobotSummary } from "@/lib/robots/explore";
 import { photoOf, photoWithheld } from "@/lib/robots/photos";
+import { PLATFORM_NAMES } from "@/lib/robots/listing";
 import { recentSnapshots, starGains } from "@/lib/robots/repo-stats";
 import { publicSoftware, toRobotLink } from "@/lib/software/public";
 import type { StoredAbout } from "@/lib/describe/job";
@@ -193,6 +194,8 @@ async function loadRobotSummaries(): Promise<Summaries> {
       noLicense: facts.noLicense,
       noCost: cost === null,
       photoWithheld: photoWithheld(r),
+      filesOn:
+        r.sourcePlatform === "GITHUB" ? null : PLATFORM_NAMES[r.sourcePlatform],
       openSource: [
         classifyLicense(r.hardwareLicense),
         classifyLicense(r.softwareLicense),
@@ -383,7 +386,7 @@ export async function getRobotSlugs() {
 export const getRobotFiles = cache(async (slug: string) => {
   await connection();
   const robot = await db.robot.findFirst({
-    where: publicRobots({ slug }),
+    where: publicRobots({ slug, sourcePlatform: "GITHUB" }),
     select: {
       id: true,
       slug: true,
@@ -419,7 +422,7 @@ export const getRobotFiles = cache(async (slug: string) => {
 export const getSimulation = cache(async (slug: string) => {
   await connection();
   const robot = await db.robot.findFirst({
-    where: publicRobots({ slug }),
+    where: publicRobots({ slug, sourcePlatform: "GITHUB" }),
     select: {
       slug: true,
       name: true,

@@ -40,6 +40,8 @@ async function main() {
         ...(slugs.length > 0
           ? { slug: { in: slugs } }
           : { status: "PUBLISHED" }),
+        // Listings outside GitHub have no documents to read.
+        sourcePlatform: "GITHUB",
       },
       select: {
         id: true,

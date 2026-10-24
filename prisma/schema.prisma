@@ -219,6 +219,15 @@ enum ImportKind {
   SUGGESTION
 }
 
+/// Where a robot's files are hosted (docs/HOSTED_ELSEWHERE.md). Robots
+/// outside GitHub are never read by a script: OSHWHub's robots.txt blocks AI
+/// agents, and MakerWorld is entered by hand the same way.
+enum RobotPlatform {
+  GITHUB
+  OSHWHUB
+  MAKERWORLD
+}
+
 /// How a robot arrived on Robotheca.
 enum RobotOrigin {
   SEED
@@ -270,12 +279,22 @@ model Robot {
   /// creator asks to be contacted for commercial use. Shown with the note.
   commercialUseOverride CommercialUse?
   commercialUseNote     String?
-  /// https://github.com/owner/repo
+  /// https://github.com/owner/repo; for a robot hosted outside GitHub, its
+  /// original page (docs/HOSTED_ELSEWHERE.md).
   sourceRepo            String
   /// GitHub login of the repository owner ("created by @owner"), when on GitHub.
   sourceOwner           String?
-  /// Commit SHA the page is pinned to.
+  /// Commit SHA the page is pinned to; empty for a robot hosted outside
+  /// GitHub, whose facts carry the day they were read (listing.readAt).
   sourceRef             String
+  /// Where its files are. Only GITHUB robots are read by Robotheca's jobs;
+  /// the others are listings typed by hand (the owner, 2026-10-24).
+  sourcePlatform        RobotPlatform        @default(GITHUB)
+  /// A listing's facts, typed by hand from a research file and checked by
+  /// the owner by eye on the original page (src/lib/robots/listing.ts):
+  /// { creator: { name, profileUrl }, licenseAsStated, offers, readAt,
+  /// readFrom, checked: { by, at } | null }. Null on GitHub. Database only.
+  listing               Json?
   files                 Json?
   software              Json?
   aiModels              Json?

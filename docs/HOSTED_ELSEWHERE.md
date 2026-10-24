@@ -1,0 +1,120 @@
+# Robots hosted outside GitHub: plan (2026-10-24)
+
+The owner's request (2026-10-24): list the Chinese robots of
+`docs/batches/asia-robots-2026-10-24.md`, section B, whose files are on
+OSHWHub or MakerWorld, without ever reading those sites automatically.
+
+1. A "robot hosted outside GitHub" entry: a link to the original page, the
+   license exactly as the page states it, the creator credited, the date the
+   facts were read instead of a commit, no files hosted on Robotheca. The
+   plan and one example page first, before the others.
+2. OSHWHub is never read by a script (its robots.txt blocks AI agents by
+   name). The entries are typed by hand from the research file; the owner
+   checks each original page by eye in a browser before it is published.
+3. Photos: the existing rule (non-commercial license: no photo, as T-Top).
+4. Each entry passes the usual checks (a whole robot, real build files, a
+   license) and the 20% review stop.
+
+## What a listing is
+
+A robot page like any other in the catalogue (cards, search, categories,
+stars, builds, reports), whose files stay on the creator's page. Robotheca
+keeps only the facts a person typed in, with the day they were read, and
+the original page's address. No script ever fetches OSHWHub or MakerWorld:
+not the page, not its images, not its files.
+
+## Data (database only; robot.yaml is unchanged)
+
+| Field | For a listing |
+|---|---|
+| `Robot.sourcePlatform` (new) | `OSHWHUB` or `MAKERWORLD`; `GITHUB` for every other robot (the default) |
+| `Robot.listing` (new, JSON) | `creator` { name, profileUrl }, `licenseAsStated` (the page's words, unchanged), `offers` (the kinds of build files the page offers, as read), `readAt` (the day the facts were read), `readFrom` (the research file and entry), `checked` { by, at } (the owner's check by eye) |
+| `sourceRepo` | the original page, e.g. `https://oshwhub.com/<user>/<project>` |
+| `sourceOwner` | empty (it is a GitHub login elsewhere) |
+| `sourceRef` | empty: there is no commit |
+| `robotYaml` | written by Robotheca from the entry (robot.yaml v0.1 already allows any https `source.repository` and no `ref`); not served at `/robots/<slug>/robot.yaml`, since it is not the creator's file |
+
+## The license
+
+- Shown in the page's own words ("License, as OSHWHub states it: CC BY-NC-SA
+  3.0"), with the SPDX id beside it only when the words name exactly one
+  SPDX license (`src/lib/robots/listing.ts` holds the table; anything else
+  goes to review, never guessed).
+- One license covers the whole page, so the hardware and the software carry
+  the same one; commercial use follows from it as for every robot (non-
+  commercial: "Not allowed", never "buy a kit").
+- Not listed: no license stated, "all rights reserved", no-derivatives terms,
+  MakerWorld's "Standard Digital File License" (personal use only).
+
+## The checks (all must pass, otherwise the entry waits for review)
+
+1. The address is an original project page of its platform
+   (`https://oshwhub.com/<user>/<project>`,
+   `https://makerworld.com[.cn]/[<lang>/]models/<number>`).
+2. A whole robot, as the research file says (a board, a module or a single
+   part is not one).
+3. Real build files, as the research file says: mechanical files (CAD, STEP
+   or printable STL) and at least one of electronics (PCB, schematic), a
+   parts list or an assembly guide. Without mechanical files: not listed
+   (the qinzr arm).
+4. A license the table knows, which lets anyone share and modify the files
+   (non-commercial allowed, labelled).
+5. Not a duplicate: not the same address, not the same name from the same
+   creator, not a project already published from GitHub.
+6. The owner's check by eye recorded (`checked`) before it is published.
+
+The 20% stop: when 3 or more of the 12 fail or wait for review, the work
+stops and the owner decides.
+
+## The page
+
+- Name, summary, category, tags, and a "Files on OSHWHub" tag.
+- "Created by <name> on OSHWHub. The files stay on its page; Robotheca
+  hosts none of them. Facts read on 24 October 2026 and checked by eye."
+- The main button: "Open on OSHWHub" (no Fork, no Download).
+- The license block: the page's words, the SPDX id, commercial use and its
+  note.
+- The photo panel: the neutral placeholder, "See the photos on OSHWHub".
+- "On the original page": the kinds of files offered, as read on that day.
+- Project information: level, cost only when the page states it.
+- Community: "Questions go to the creator's page on OSHWHub", report.
+- Not on a listing: 3D, files browser, parts table, build guide and its
+  translation, buildability score, build assistant, "Manage this robot"
+  (claiming needs GitHub), robot.yaml.
+
+## Photos
+
+No photo on any listing in this first version. Non-commercial licenses
+withhold photos by the rule. For a license that allows commercial use,
+showing one would mean copying it from OSHWHub or MakerWorld, which no
+script reads; the placeholder says where the photos are.
+
+## Jobs and scripts
+
+The GitHub jobs leave listings alone: the score (it would measure nothing
+and show a low score), descriptions and translations, 3D previews, daily
+repository counts, photo reports, order links, the build assistant's index.
+Origin: OSHWHub and makerworld.com.cn are Chinese platforms (China, by the
+platform rule); a makerworld.com page stays empty unless an admin sets it.
+
+## Steps
+
+1. Build the listing and the page, with tests (done in this step, locally).
+2. One example page on this computer, at 390 px, for the owner.
+3. The owner approves the plan and the example.
+4. The 12 entries typed by hand into `docs/batches/asia-robots-2026-10-24.json`;
+   `npm run robots:listing -- <file>` checks them and writes the report,
+   with one line per robot for the owner's check by eye.
+5. The owner checks each original page and confirms or corrects each line.
+6. Full local check, backup, deploy (after the owner's go), then
+   `npm run robots:listing -- <file> --publish <ids> --checked-by owner`
+   on the server.
+
+## Needs the owner
+
+- `/terms` says "each robot page describes a project whose files stay in its
+  creator's repository on GitHub": a legal page, so a new wording is proposed
+  for approval before any listing is published.
+- CLAUDE.md "Downloads always point to GitHub, pinned to a commit" gains:
+  "a robot hosted outside GitHub links to its original page, with the day
+  its facts were read".

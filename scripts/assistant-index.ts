@@ -34,7 +34,12 @@ async function main() {
     ? { embedder: null, model: "none" }
     : assistantEmbedder();
   const robots = await db.robot.findMany({
-    where: { status: "PUBLISHED", ...(all ? {} : { slug: { in: slugs } }) },
+    // Listings outside GitHub have no documents to index.
+    where: {
+      status: "PUBLISHED",
+      sourcePlatform: "GITHUB",
+      ...(all ? {} : { slug: { in: slugs } }),
+    },
     select: { id: true, slug: true },
     orderBy: { slug: "asc" },
   });

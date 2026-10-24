@@ -28,6 +28,7 @@ export interface StoredBuildability extends Buildability {
 const ROBOT = {
   sourceRepo: true,
   sourceRef: true,
+  sourcePlatform: true,
   repoTree: true,
   files: true,
   software: true,
@@ -122,7 +123,8 @@ export async function refreshBuildability(
     where: { id: robotId },
     select: ROBOT,
   });
-  if (!robot) return null;
+  // A listing outside GitHub has no files Robotheca measured: no score.
+  if (!robot || robot.sourcePlatform !== "GITHUB") return null;
   const facts = factsFromRobot(robot);
   if (!facts) return null;
   const score = buildabilityScore(facts);

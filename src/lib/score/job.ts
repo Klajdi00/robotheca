@@ -21,7 +21,12 @@ export interface ScoreJobInput {
   robotId: string;
 }
 
-export type ScoreOutcome = "scored" | "missing" | "unreadable";
+export type ScoreOutcome =
+  | "scored"
+  | "missing"
+  | "unreadable"
+  /** A listing outside GitHub: no files to measure (docs/HOSTED_ELSEWHERE.md). */
+  | "hosted_elsewhere";
 
 export async function runScoreJob(
   deps: Pick<WorkerDeps, "db" | "reader" | "run">,
@@ -34,11 +39,13 @@ export async function runScoreJob(
       id: true,
       sourceRepo: true,
       sourceRef: true,
+      sourcePlatform: true,
       repoTree: true,
       readmeFacts: true,
     },
   });
   if (!robot) return "missing";
+  if (robot.sourcePlatform !== "GITHUB") return "hosted_elsewhere";
 
   if (needsReadme(robot)) {
     const tree = (robot.repoTree ?? []) as TreeEntry[];

@@ -29,8 +29,13 @@ async function main() {
     await import("../src/lib/score/store");
   try {
     const robots = await prisma.robot.findMany({
-      where:
-        slugs.length > 0 ? { slug: { in: slugs } } : { status: "PUBLISHED" },
+      // Listings outside GitHub are never scored (no files measured).
+      where: {
+        ...(slugs.length > 0
+          ? { slug: { in: slugs } }
+          : { status: "PUBLISHED" as const }),
+        sourcePlatform: "GITHUB",
+      },
       select: {
         id: true,
         slug: true,

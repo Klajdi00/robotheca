@@ -1,0 +1,135 @@
+import { readFileSync } from "node:fs";
+import { expect, type Page, test } from "@playwright/test";
+import { pool } from "./support/session";
+
+// A robot hosted outside GitHub (docs/HOSTED_ELSEWHERE.md): a listing typed
+// by hand, whose files stay on its OSHWHub page. The row is test data,
+// added once and never removed (other workers and the phone project share
+// it); "other" and intermediate, so the home page's counts stay the seed's.
+
+const AXE = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
+const SLUG = "e2e-listing-wheel-legged";
+const PAGE = "https://oshwhub.com/e2e-creator/e2e-wheel-legged";
+
+async function expectNoA11yViolations(page: Page) {
+  await page.addScriptTag({ content: AXE });
+  const violations = await page.evaluate(async () => {
+    const axe = (window as unknown as { axe: typeof import("axe-core") }).axe;
+    const result = await axe.run(document, {
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] },
+    });
+    return result.violations.map(
+      (v) =>
+        `${v.id}: ${v.nodes[0]?.target} ${JSON.stringify(v.nodes[0]?.any[0]?.data ?? "")}`,
+    );
+  });
+  expect(violations).toEqual([]);
+}
+
+test.beforeAll(async () => {
+  await pool.query(
+    `INSERT INTO "Robot" (id, slug, status, "robotYaml", name, summary, category, difficulty,
+       "hardwareLicense", "softwareLicense", "commercialUse", "sourceRepo", "sourceRef",
+       "sourcePlatform", listing, origin, "originSource", "updatedAt")
+     VALUES ($1, $1, 'PUBLISHED', 'test', 'Test wheel-legged robot',
+       'A test robot on two wheel-legs, listed from its OSHWHub page.', 'other', 'intermediate',
+       'CC-BY-NC-SA-3.0', 'CC-BY-NC-SA-3.0', 'NO', $2, '', 'OSHWHUB', $3, 'CN',
+       'Platform: OSHWHub', now())
+     ON CONFLICT (slug) DO NOTHING`,
+    [
+      SLUG,
+      PAGE,
+      JSON.stringify({
+        creator: {
+          name: "e2e-creator",
+          profileUrl: "https://oshwhub.com/e2e-creator",
+        },
+        licenseAsStated: "CC BY-NC-SA 3.0",
+        offers: ["cad", "printable_parts", "pcb", "bom", "firmware"],
+        readAt: "2026-10-24",
+        readFrom: "docs/batches/test.md#B1",
+        checked: { by: "owner", at: "2026-10-24" },
+      }),
+    ],
+  );
+});
+
+test("a listing shows its facts and sends every file to its page", async ({
+  page,
+}) => {
+  await page.goto(`/robots/${SLUG}`);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Test wheel-legged robot" }),
+  ).toBeVisible();
+  const header = page.locator("#overview");
+  await expect(header.getByRole("list", { name: "Tags" })).toContainText(
+    "Files on OSHWHub",
+  );
+  await expect(
+    header.getByRole("link", { name: /^e2e-creator/ }),
+  ).toHaveAttribute("href", "https://oshwhub.com/e2e-creator");
+  await expect(header).toContainText(/Created by e2e-creator.* on OSHWHub/);
+  await expect(header).toContainText("Robotheca hosts none of them");
+  await expect(header).toContainText(
+    "Facts read on 24 October 2026, checked by eye on that page.",
+  );
+  // The page's own words, and what follows from them.
+  await expect(header).toContainText("CC BY-NC-SA 3.0");
+  await expect(header).toContainText("As OSHWHub states it");
+  await expect(header).toContainText(/Commercial use\s*Not allowed/);
+  await expect(
+    page.getByRole("link", { name: /^Open on OSHWHub/ }),
+  ).toHaveAttribute("href", PAGE);
+  // No photo, no download, no files browser, no score.
+  await expect(page.locator("#photo")).toContainText(
+    "Its license doesn't let Robotheca show its photos.",
+  );
+  await expect(page.getByRole("link", { name: /^Download/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /^Fork/ })).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Browse all files" }),
+  ).toHaveCount(0);
+  await expect(page.locator("#buildability")).toHaveCount(0);
+  await expect(page.locator("#files")).toContainText(
+    "3D printable parts (STL)",
+  );
+  await expectNoA11yViolations(page);
+});
+
+test("a listing has no files browser, simulator, robot.yaml or claim", async ({
+  request,
+}) => {
+  for (const path of ["files", "try", "robot.yaml", "manage"]) {
+    const response = await request.get(`/robots/${SLUG}/${path}`);
+    expect(response.status(), path).toBe(404);
+  }
+});
+
+test("its card says where its photo and files are", async ({ page }) => {
+  await page.goto("/explore?q=wheel-legged");
+  const card = page.getByRole("article").filter({
+    hasText: "Test wheel-legged robot",
+  });
+  await expect(card).toContainText("Photo on OSHWHub");
+  await expect(card.getByRole("list", { name: "Labels" })).toContainText(
+    "Files on OSHWHub",
+  );
+});
+
+// Screenshots at phone width for the owner, before any deploy.
+test.describe("at phone width", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("the listing fits a phone", async ({ page }, testInfo) => {
+    await page.goto(`/robots/${SLUG}`);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
+    await page.screenshot({
+      path: `test-results/listing/${testInfo.project.name}-page.png`,
+      fullPage: true,
+    });
+  });
+});

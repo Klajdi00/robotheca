@@ -10,8 +10,9 @@ export async function GET(
 ) {
   await connection();
   const { slug } = await ctx.params;
+  // A listing's robot.yaml is Robotheca's, not the creator's: not served.
   const robot = await db.robot.findFirst({
-    where: publicRobots({ slug }),
+    where: publicRobots({ slug, sourcePlatform: "GITHUB" }),
     select: { robotYaml: true },
   });
   if (!robot) {

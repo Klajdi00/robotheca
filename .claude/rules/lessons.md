@@ -260,6 +260,14 @@ corrects something.
   logged "GitHubError" line, and the indexing looked stuck when it was
   fast. Wait for the run's own end line, and read the server's clock
   before judging progress.
+- 2026-10-24: `npm run db:migrate -- --name x` hung for 3 minutes: npm
+  adds the arguments after the script's last command (`prisma generate`),
+  so `migrate dev` waited for a name typed in. Run `npx prisma migrate dev
+  --name x < /dev/null`, then `npx prisma generate`.
+- 2026-10-24: the research file the owner named
+  (docs/batches/asia-robots-2026-10-24.md) was on no disk, no branch and
+  not on the server: before building on a file the owner names, check it
+  exists, and say at once when it does not.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner

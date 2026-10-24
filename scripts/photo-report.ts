@@ -72,7 +72,8 @@ async function main() {
   const { prisma } = await import("../src/lib/prisma-client");
   try {
     const robots = await prisma.robot.findMany({
-      where: { status: "PUBLISHED" },
+      // Listings outside GitHub show no photo (docs/HOSTED_ELSEWHERE.md).
+      where: { status: "PUBLISHED", sourcePlatform: "GITHUB" },
       select: {
         slug: true,
         name: true,
