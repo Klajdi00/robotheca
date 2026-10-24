@@ -399,8 +399,10 @@ export function answerView(
   failed: Array<{ model: string; reason: string }>,
   now: Date,
 ): AnswerView {
-  const licence = aboutLicence(question, answer.answer);
-  const text = licence ? withoutOwnLegalNotice(answer.answer) : answer.answer;
+  // The model's own "not legal advice" never stays; Robotheca's fixed one
+  // goes under licence questions only.
+  const licence = aboutLicence(question);
+  const text = withoutOwnLegalNotice(answer.answer);
   const citations: Citation[] = answer.citations.flatMap((id) => {
     const piece = pieces[Number(id.slice(1)) - 1];
     return piece

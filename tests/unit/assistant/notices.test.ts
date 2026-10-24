@@ -19,23 +19,16 @@ describe("aboutLicence", () => {
       "販売してもいいですか？",
       "Puis-je vendre des kits ?",
     ]) {
-      expect(aboutLicence(q, "…"), q).toBe(true);
+      expect(aboutLicence(q), q).toBe(true);
     }
   });
 
-  it("also when only the answer turns to the licence", () => {
-    expect(aboutLicence("Can I print it for my school?", "The licence…")).toBe(
-      true,
-    );
-  });
-
-  it("not for build questions", () => {
-    expect(
-      aboutLicence(
-        "How is the Raspberry Pi 5 powered?",
-        "Through a converter.",
-      ),
-    ).toBe(false);
+  // The owner's test, 2026-10-24: "Hi!" got "This is not legal advice."
+  // because the answer mentioned "licensing details".
+  it("never because only the answer mentions a licence", () => {
+    for (const q of ["Hi!", "How is the Raspberry Pi 5 powered?"]) {
+      expect(aboutLicence(q), q).toBe(false);
+    }
   });
 
   it("is the owner's text", () => {

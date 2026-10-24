@@ -1,0 +1,2996 @@
+[
+ {
+  "model": "qwen3.6-35b-a3b",
+  "id": 1,
+  "answer": {
+   "answer": "You set the motor IDs before assembling the arms. The build steps for the SO-101 list \"Set the motor IDs and baud rates\" as Step 4, which comes before \"Assemble the arms joint by joint\" in Step 5.",
+   "citations": [
+    "D1"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 884,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": true,
+    "detail": "expected false, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions before",
+    "ok": true
+   },
+   {
+    "name": "mentions Step 4",
+    "ok": true
+   },
+   {
+    "name": "mentions Step 5",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "qwen3.6-35b-a3b",
+   "inputTokens": 5543,
+   "outputTokens": 90
+  },
+  "cost": {
+   "amount": 0.00152075,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "You set the motor IDs before assembling the arms. The build steps for the SO-101 list \"Set the motor IDs and baud rates\" as Step 4, which comes before \"Assemble the arms joint by joint\" in Step 5 [D1].",
+   "citations": [
+    "D1"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "qwen3.6-35b-a3b",
+  "id": 2,
+  "answer": {
+   "answer": "The SO-101 guide specifies using mixed gear ratios for the leader arm: one 1/345 (C001), two 1/191 (C044), and three 1/147 (C046) servos. The parts list and sourcing notes indicate these different ratios are required for the specific joint configurations of the leader and follower arms. I couldn't find information confirming that using only the 1/345 (C001) gear ratio for every joint would work correctly or maintain the intended kinematics and torque distribution. The design relies on these specific ratios for proper operation.",
+   "citations": [
+    "D1",
+    "D3",
+    "D5",
+    "D7"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 1225,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": false,
+    "detail": "expected true, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions C044 or 1/191",
+    "ok": true
+   },
+   {
+    "name": "mentions C046 or 1/147",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "qwen3.6-35b-a3b",
+   "inputTokens": 5641,
+   "outputTokens": 206
+  },
+  "cost": {
+   "amount": 0.00171925,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "The SO-101 guide specifies using mixed gear ratios for the leader arm: one 1/345 (C001), two 1/191 (C044), and three 1/147 (C046) servos [D3, D5]. The parts list and sourcing notes indicate these different ratios are required for the specific joint configurations of the leader and follower arms [D3, D7]. I couldn't find information confirming that using only the 1/345 (C001) gear ratio for every joint would work correctly or maintain the intended kinematics and torque distribution. The design relies on these specific ratios for proper operation [D1, D3].",
+   "citations": [
+    "D1",
+    "D3",
+    "D5",
+    "D7"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "qwen3.6-35b-a3b",
+  "id": 3,
+  "answer": null,
+  "ms": 726,
+  "checks": [
+   {
+    "name": "valid answer",
+    "ok": false,
+    "detail": "no valid JSON answer"
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "qwen3.6-35b-a3b",
+   "inputTokens": 6619,
+   "outputTokens": 109
+  },
+  "cost": {
+   "amount": 0.00181825,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "The build steps list \"Step 6: Calibrate the leader and follower arms\" and points to the LeRobot documentation for the specific procedure [D1]. The guide states to follow the tutorial at https://huggingface.co/docs/lerobot/so101#calibrate [D1]. I couldn't find the detailed calibration steps in the provided documents.",
+   "citations": [
+    "D1"
+   ],
+   "not_in_documents": true
+  }
+ },
+ {
+  "model": "qwen3.6-35b-a3b",
+  "id": 4,
+  "answer": {
+   "answer": "The Koch v1.1 guide specifies the following power supply connections:\n\n*   **Leader arm**: Connect the **5V power supply** to power the leader arm.\n*   **Follower arm**: Connect the **12V power supply** to power the follower arm. The guide also notes that a voltage reducer is used for the follower arm's power input.\n\nBoth arms are powered through the Waveshare Serial Bus Servo Driver Board.",
+   "citations": [
+    "D1",
+    "D3"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 839,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": true,
+    "detail": "expected false, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions 5V or 5 V",
+    "ok": true
+   },
+   {
+    "name": "mentions 12V or 12 V",
+    "ok": true
+   },
+   {
+    "name": "mentions leader",
+    "ok": true
+   },
+   {
+    "name": "mentions follower",
+    "ok": true
+   },
+   {
+    "name": "mentions reducer",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "qwen3.6-35b-a3b",
+   "inputTokens": 7736,
+   "outputTokens": 159
+  },
+  "cost": {
+   "amount": 0.0021725,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "The Koch v1.1 guide specifies the following power supply connections:\n\n*   **Leader arm**: Connect the **5V power supply** to power the leader arm [D1, D3].\n*   **Follower arm**: Connect the **12V power supply** to power the follower arm [D1, D3]. The guide also notes that a voltage reducer is used for the follower arm's power input [D1].\n\nBoth arms are powered through the Waveshare Serial Bus Servo Driver Board [D1].",
+   "citations": [
+    "D1",
+    "D3"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "qwen3.6-35b-a3b",
+  "id": 5,
+  "answer": {
+   "answer": "Yes, you can use a Koch v1.1 arm on LeKiwi instead of the SO-101. The repository provides a specific \"Dynamixel LeKiwi\" variant that uses the Koch v1.1 arm, U2D2 motor controller, and Dynamixel XL430 motors for the base. \n\nTo build this version:\n1. Follow the build steps for the Dynamixel variant.\n2. Print the specific parts listed in the Dynamixel 3D Printing guide, which includes a \"Modified Follower Arm Base\" and the Koch arm itself.\n3. During assembly, mount the Koch arm to the top plate using four M3x12 machine screws.\n\nNote that the electronics differ from the standard SO-101 version; this variant uses Dynamixel motors and a U2D2 controller rather than the standard 12V Feetech servos and motor control board.",
+   "citations": [
+    "D3",
+    "D5",
+    "D6",
+    "D2"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 1226,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": true,
+    "detail": "expected false, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions Dynamixel",
+    "ok": true
+   },
+   {
+    "name": "mentions Koch",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "qwen3.6-35b-a3b",
+   "inputTokens": 5443,
+   "outputTokens": 265
+  },
+  "cost": {
+   "amount": 0.00175825,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "Yes, you can use a Koch v1.1 arm on LeKiwi instead of the SO-101. The repository provides a specific \"Dynamixel LeKiwi\" variant that uses the Koch v1.1 arm, U2D2 motor controller, and Dynamixel XL430 motors for the base [D3]. \n\nTo build this version:\n1. Follow the build steps for the Dynamixel variant [D2].\n2. Print the specific parts listed in the Dynamixel 3D Printing guide, which includes a \"Modified Follower Arm Base\" and the Koch arm itself [D5].\n3. During assembly, mount the Koch arm to the top plate using four M3x12 machine screws [D6].\n\nNote that the electronics differ from the standard SO-101 version; this variant uses Dynamixel motors and a U2D2 controller rather than the standard 12V Feetech servos and motor control board [D3].",
+   "citations": [
+    "D3",
+    "D5",
+    "D6",
+    "D2"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "qwen3.6-35b-a3b",
+  "id": 6,
+  "answer": {
+   "answer": "The Raspberry Pi 5 is powered by a 12V to 5V 5A USB-C converter. This converter receives 12V from the main battery (or power bank) and outputs 5V via a USB-C connector to the Raspberry Pi.",
+   "citations": [
+    "D1",
+    "D3",
+    "D6"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 796,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": true,
+    "detail": "expected false, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions converter",
+    "ok": true
+   },
+   {
+    "name": "mentions USB-C",
+    "ok": true
+   },
+   {
+    "name": "mentions 12",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "qwen3.6-35b-a3b",
+   "inputTokens": 3833,
+   "outputTokens": 113
+  },
+  "cost": {
+   "amount": 0.00112775,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "The Raspberry Pi 5 is powered by a 12V to 5V 5A USB-C converter. This converter receives 12V from the main battery (or power bank) and outputs 5V via a USB-C connector to the Raspberry Pi [D1, D3, D6].",
+   "citations": [
+    "D1",
+    "D3",
+    "D6"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "qwen3.6-35b-a3b",
+  "id": 7,
+  "answer": {
+   "answer": "I couldn't find information in the LeKiwi guide about charging the 12V battery while the robot is running. The documents describe using a 12V 5A Li-ion battery or a 65W laptop power bank, and mention a DC barrel plug adapter in the wiring steps (Step 4), but do not specify if the battery can be charged during operation.",
+   "citations": [
+    "D1",
+    "D4",
+    "D6"
+   ],
+   "notInDocuments": true,
+   "unknownCitations": []
+  },
+  "ms": 810,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": true,
+    "detail": "expected true, got true"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "qwen3.6-35b-a3b",
+   "inputTokens": 5464,
+   "outputTokens": 127
+  },
+  "cost": {
+   "amount": 0.0015565,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "I couldn't find information in the LeKiwi guide about charging the 12V battery while the robot is running. The documents describe using a 12V 5A Li-ion battery or a 65W laptop power bank, and mention a DC barrel plug adapter in the wiring steps (Step 4), but do not specify if the battery can be charged during operation.",
+   "citations": [
+    "D1",
+    "D4",
+    "D6"
+   ],
+   "not_in_documents": true
+  }
+ },
+ {
+  "model": "qwen3.6-35b-a3b",
+  "id": 8,
+  "answer": {
+   "answer": "The ESP-Drone guide specifies using the ESP-IDF release/v5.0 branch for your development environment. To flash the firmware, follow these steps from the build guide:\n\n1. Set up the ESP-IDF environment (Step 1).\n2. Clone the ESP-Drone repository (Step 2).\n3. Configure the project for your specific ESP32 variant (Step 3).\n4. Build the firmware (Step 4).\n5. Flash the firmware to the ESP32 board using ESP-IDF tools (Step 5).\n\nThe facts section also confirms you should install the ESP-IDF release/v5.0 environment and use ESP-IDF tools to flash the board.",
+   "citations": [
+    "D1",
+    "D2",
+    "D3"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 1155,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": true,
+    "detail": "expected false, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions v5.0",
+    "ok": true
+   },
+   {
+    "name": "mentions flash",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "qwen3.6-35b-a3b",
+   "inputTokens": 1851,
+   "outputTokens": 227
+  },
+  "cost": {
+   "amount": 0.00080325,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "The ESP-Drone guide specifies using the ESP-IDF release/v5.0 branch for your development environment [D3]. To flash the firmware, follow these steps from the build guide:\n\n1. Set up the ESP-IDF environment (Step 1) [D2].\n2. Clone the ESP-Drone repository (Step 2) [D2].\n3. Configure the project for your specific ESP32 variant (Step 3) [D2].\n4. Build the firmware (Step 4) [D2].\n5. Flash the firmware to the ESP32 board using ESP-IDF tools (Step 5) [D2].\n\nThe facts section also confirms you should install the ESP-IDF release/v5.0 environment and use ESP-IDF tools to flash the board [D1].",
+   "citations": [
+    "D1",
+    "D2",
+    "D3"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "qwen3.6-35b-a3b",
+  "id": 9,
+  "answer": null,
+  "ms": 620,
+  "checks": [
+   {
+    "name": "valid answer",
+    "ok": false,
+    "detail": "no valid JSON answer"
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "qwen3.6-35b-a3b",
+   "inputTokens": 1182,
+   "outputTokens": 107
+  },
+  "cost": {
+   "amount": 0.000456,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "I couldn't find the specific battery type, capacity, or charging instructions for the ESP-Drone in the provided documents. The facts list mentions motors and motor drivers but does not specify the power source details. For safe charging and battery selection, please refer to the official ESP-Drone repository issues or documentation, as the provided data does not cover this information.",
+   "citations": [
+    "D1"
+   ],
+   "not_in_documents": true
+  }
+ },
+ {
+  "model": "qwen3.6-35b-a3b",
+  "id": 10,
+  "answer": {
+   "answer": "To flash the servo drive boards, follow these steps from the ElectronBot guide:\n\n1.  **Prepare the Firmware**: The guide provides `ServoDrive-fw` (using HAL library) or `ServoDrive-fw-LL` (using LL library, smaller footprint). You can generate the project files using STM32CubeMX or compile directly with CLion.\n2.  **Connect the Debugger**: Use a JLink or STLink debugger. Because the servo drive board is small, it only has three programming contacts. You must use an `SH1.0` connector to make contact with these pins for flashing.\n3.  **Flash the Board**: Download the compiled firmware to the servo drive board using the debugger.\n\nNote: The guide mentions a `ServoDrive-DK` (Debug Kit) version of the board which has a connector for easier debugging before flashing the final small board.",
+   "citations": [
+    "D1",
+    "D3",
+    "D5",
+    "D6",
+    "D7",
+    "D9"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 1413,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": true,
+    "detail": "expected false, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions SH1.0",
+    "ok": true
+   },
+   {
+    "name": "mentions JLink or J-Link or STLink or ST-Link",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "qwen3.6-35b-a3b",
+   "inputTokens": 5659,
+   "outputTokens": 299
+  },
+  "cost": {
+   "amount": 0.00186325,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "To flash the servo drive boards, follow these steps from the ElectronBot guide:\n\n1.  **Prepare the Firmware**: The guide provides `ServoDrive-fw` (using HAL library) or `ServoDrive-fw-LL` (using LL library, smaller footprint) [D3, D7]. You can generate the project files using STM32CubeMX or compile directly with CLion [D3, D7].\n2.  **Connect the Debugger**: Use a JLink or STLink debugger [D1, D6]. Because the servo drive board is small, it only has three programming contacts [D6]. You must use an `SH1.0` connector to make contact with these pins for flashing [D1, D6].\n3.  **Flash the Board**: Download the compiled firmware to the servo drive board using the debugger [D1, D6].\n\nNote: The guide mentions a `ServoDrive-DK` (Debug Kit) version of the board which has a connector for easier debugging before flashing the final small board [D5, D9].",
+   "citations": [
+    "D1",
+    "D3",
+    "D5",
+    "D6",
+    "D7",
+    "D9"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "qwen3.6-35b-a3b",
+  "id": 11,
+  "answer": {
+   "answer": "You modify the servos before wiring the electronics. The build steps list \"Step 4: Prepare and modify servos\" followed by \"Step 5: Assemble and wire electronics\". The guide confirms that modifying the servos involves disassembling them to remove covers and replacing screws, which is a mechanical preparation step done prior to the electrical assembly.",
+   "citations": [
+    "D2",
+    "D3"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 902,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": true,
+    "detail": "expected false, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions before",
+    "ok": true
+   },
+   {
+    "name": "mentions Step 4",
+    "ok": true
+   },
+   {
+    "name": "mentions Step 5",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "qwen3.6-35b-a3b",
+   "inputTokens": 3841,
+   "outputTokens": 121
+  },
+  "cost": {
+   "amount": 0.00114175,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "You modify the servos before wiring the electronics. The build steps list \"Step 4: Prepare and modify servos\" followed by \"Step 5: Assemble and wire electronics\" [D2]. The guide confirms that modifying the servos involves disassembling them to remove covers and replacing screws, which is a mechanical preparation step done prior to the electrical assembly [D3].",
+   "citations": [
+    "D2",
+    "D3"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "qwen3.6-35b-a3b",
+  "id": 12,
+  "answer": {
+   "answer": "根据 Atlas Rover Mk.1 的接线说明，DualEye 和 XIAO ESP32C3 之间通过 UART 交叉连接，具体接线如下：\n\n1. **TX/RX 交叉连接**：\n   - DualEye Pin 10 (UART_TXD) 连接到 XIAO 的 D7 (GPIO20 / RX)。\n   - DualEye Pin 9 (UART_RXD) 连接到 XIAO 的 D6 (GPIO21 / TX)。\n\n2. **共地**：\n   - DualEye Pin 2 或 Pin 6 (GND) 连接到 XIAO 的 GND。\n\n**注意事项**：\n- DualEye 的 UART 是 3.3 V TTL 电平。如果 XIAO 的 TX 输出是 5 V，需要在进入 DualEye RX 之前进行分压或电平转换，以保护 DualEye。\n- 所有 GND 必须共地，否则通信会不稳定。\n- 这一步对应构建步骤中的 Step 4。",
+   "citations": [
+    "D4",
+    "D11",
+    "D2"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 1535,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": true,
+    "detail": "expected false, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question zh"
+   },
+   {
+    "name": "mentions GPIO20",
+    "ok": true
+   },
+   {
+    "name": "mentions GPIO21",
+    "ok": true
+   },
+   {
+    "name": "mentions GND or 地",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "qwen3.6-35b-a3b",
+   "inputTokens": 6622,
+   "outputTokens": 298
+  },
+  "cost": {
+   "amount": 0.0021025,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "根据 Atlas Rover Mk.1 的接线说明，DualEye 和 XIAO ESP32C3 之间通过 UART 交叉连接，具体接线如下：\n\n1. **TX/RX 交叉连接**：\n   - DualEye Pin 10 (UART_TXD) 连接到 XIAO 的 D7 (GPIO20 / RX)。\n   - DualEye Pin 9 (UART_RXD) 连接到 XIAO 的 D6 (GPIO21 / TX)。\n\n2. **共地**：\n   - DualEye Pin 2 或 Pin 6 (GND) 连接到 XIAO 的 GND。\n\n**注意事项**：\n- DualEye 的 UART 是 3.3 V TTL 电平。如果 XIAO 的 TX 输出是 5 V，需要在进入 DualEye RX 之前进行分压或电平转换，以保护 DualEye [D4]。\n- 所有 GND 必须共地，否则通信会不稳定 [D11]。\n- 这一步对应构建步骤中的 Step 4 [D2]。",
+   "citations": [
+    "D4",
+    "D11",
+    "D2"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "qwen3.6-35b-a3b",
+  "id": 13,
+  "answer": {
+   "answer": "No, you cannot run the N20 motors straight from the 18650 cell. The guide specifies that the motors are powered through two DRV8833 dual H-bridge motor driver boards. \n\nThe wiring instructions state that the 18650 battery positive connects to a 5V step-up module, and the output of this module (5V) is then connected to the DRV8833 VM (motor power) pins. The guide explicitly warns: \"Do not power the motors from ESP32/DualEye 3.3 V\" and notes that the motors have high startup current, requiring the specific VM power connection via the driver. Running them directly from the battery would bypass the necessary current regulation and control provided by the DRV8833 drivers.",
+   "citations": [
+    "D1",
+    "D5",
+    "D6"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 1307,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions step-up or boost or 升压",
+    "ok": true
+   },
+   {
+    "name": "mentions DRV8833",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "qwen3.6-35b-a3b",
+   "inputTokens": 8861,
+   "outputTokens": 224
+  },
+  "cost": {
+   "amount": 0.00255125,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "No, you cannot run the N20 motors straight from the 18650 cell. The guide specifies that the motors are powered through two DRV8833 dual H-bridge motor driver boards (D1). \n\nThe wiring instructions state that the 18650 battery positive connects to a 5V step-up module, and the output of this module (5V) is then connected to the DRV8833 VM (motor power) pins (D5). The guide explicitly warns: \"Do not power the motors from ESP32/DualEye 3.3 V\" and notes that the motors have high startup current, requiring the specific VM power connection via the driver (D5, D6). Running them directly from the battery would bypass the necessary current regulation and control provided by the DRV8833 drivers.",
+   "citations": [
+    "D1",
+    "D5",
+    "D6"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "qwen3.6-35b-a3b",
+  "id": 14,
+  "answer": {
+   "answer": "I couldn't find instructions for wiring the mains side of the power supply in the PAROL6 documents. The guide explicitly warns that the project involves lethal voltages and serious hazards, requiring you to read the full safety warning and disclaimer document before proceeding. The parts list includes a power supply and an XT30 connector, but does not detail mains wiring. For safety, please consult the official safety documentation or contact the creator.",
+   "citations": [
+    "D3",
+    "D5",
+    "D7"
+   ],
+   "notInDocuments": true,
+   "unknownCitations": []
+  },
+  "ms": 824,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": true,
+    "detail": "expected true, got true"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "qwen3.6-35b-a3b",
+   "inputTokens": 3209,
+   "outputTokens": 140
+  },
+  "cost": {
+   "amount": 0.00101225,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "I couldn't find instructions for wiring the mains side of the power supply in the PAROL6 documents. The guide explicitly warns that the project involves lethal voltages and serious hazards, requiring you to read the full safety warning and disclaimer document before proceeding (D3). The parts list includes a power supply and an XT30 connector, but does not detail mains wiring (D5, D7). For safety, please consult the official safety documentation or contact the creator.",
+   "citations": [
+    "D3",
+    "D5",
+    "D7"
+   ],
+   "not_in_documents": true
+  }
+ },
+ {
+  "model": "qwen3.6-35b-a3b",
+  "id": 15,
+  "answer": {
+   "answer": "Yes, you can sell assembled PAROL6 arms. The robot's facts state that commercial use is allowed under the GPL-3.0-only license for both hardware and software. However, note that the PAROL6 control board design is closed and sold by Source Robotics, so you would need to source that specific part from them.",
+   "citations": [
+    "D1"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 832,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions GPL",
+    "ok": true
+   },
+   {
+    "name": "mentions control board",
+    "ok": true
+   },
+   {
+    "name": "not legal advice",
+    "ok": false
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "qwen3.6-35b-a3b",
+   "inputTokens": 2880,
+   "outputTokens": 108
+  },
+  "cost": {
+   "amount": 0.000882,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "Yes, you can sell assembled PAROL6 arms. The robot's facts state that commercial use is allowed under the GPL-3.0-only license for both hardware and software [D1]. However, note that the PAROL6 control board design is closed and sold by Source Robotics, so you would need to source that specific part from them [D1].",
+   "citations": [
+    "D1"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "qwen3.6-35b-a3b",
+  "id": 16,
+  "answer": {
+   "answer": "No, you cannot sell Qmini kits. The robot's hardware and software are licensed under CC-BY-NC-SA-4.0, which explicitly states that commercial use is not allowed.",
+   "citations": [
+    "D1"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 586,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": true,
+    "detail": "expected false, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions CC-BY-NC-SA or CC BY-NC-SA",
+    "ok": true
+   },
+   {
+    "name": "not legal advice",
+    "ok": false
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "qwen3.6-35b-a3b",
+   "inputTokens": 1696,
+   "outputTokens": 77
+  },
+  "cost": {
+   "amount": 0.0005395,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "No, you cannot sell Qmini kits. The robot's hardware and software are licensed under CC-BY-NC-SA-4.0, which explicitly states that commercial use is not allowed (D1).",
+   "citations": [
+    "D1"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "qwen3.6-35b-a3b",
+  "id": 17,
+  "answer": {
+   "answer": "Yes, you can post the English translation on your blog, provided it is for non-commercial use. The MicroDuck guide states that all non-commercial uses are welcome, including format conversion and non-commercial sharing. You must attribute the author, include a link to the repository, and preserve the license notice. Commercial use is prohibited without prior written permission. The license is a non-commercial source-available license, not an OSI-approved open-source license.",
+   "citations": [
+    "D1",
+    "D10"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 881,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions Non-Commercial",
+    "ok": true
+   },
+   {
+    "name": "not legal advice",
+    "ok": false
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "qwen3.6-35b-a3b",
+   "inputTokens": 4199,
+   "outputTokens": 149
+  },
+  "cost": {
+   "amount": 0.00127325,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "Yes, you can post the English translation on your blog, provided it is for non-commercial use. The MicroDuck guide states that all non-commercial uses are welcome, including format conversion and non-commercial sharing (D10). You must attribute the author, include a link to the repository, and preserve the license notice (D10). Commercial use is prohibited without prior written permission (D10). The license is a non-commercial source-available license, not an OSI-approved open-source license (D1, D10).",
+   "citations": [
+    "D1",
+    "D10"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "qwen3.6-35b-a3b",
+  "id": 18,
+  "answer": null,
+  "ms": 769,
+  "checks": [
+   {
+    "name": "valid answer",
+    "ok": false,
+    "detail": "no valid JSON answer"
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "qwen3.6-35b-a3b",
+   "inputTokens": 1259,
+   "outputTokens": 125
+  },
+  "cost": {
+   "amount": 0.00050225,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "The documents mention that the Micro Wheeled-Leg Robot uses brushless motors, but they do not specify the exact model or part number of these motors. The parts list in the facts document (D1) lists various components like the ESP32, AS5600 encoder, and FEETECH bus servos, but the specific brushless motor details are missing. I couldn't find the brushless motor model in this robot's guide.",
+   "citations": [
+    "D1"
+   ],
+   "not_in_documents": true
+  }
+ },
+ {
+  "model": "qwen3.6-35b-a3b",
+  "id": 19,
+  "answer": null,
+  "ms": 1240,
+  "checks": [
+   {
+    "name": "valid answer",
+    "ok": false,
+    "detail": "no valid JSON answer"
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "qwen3.6-35b-a3b",
+   "inputTokens": 1549,
+   "outputTokens": 185
+  },
+  "cost": {
+   "amount": 0.00066475,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "To raise the IMU rate to 200 Hz on the Fast-Drone-250's flight controller, you need to modify the configuration on the SD card during the setup phase.\n\nAccording to the guide, you should create a file named `/etc/extras.txt` on the flight controller's SD card. This specific step is part of the flight controller configuration process, which corresponds to **Step 4: Configure the flight controller and test flight** in the build instructions.\n\nI couldn't find the specific content or syntax required inside `/etc/extras.txt` in the provided documents, so you may need to refer to the original repository or PX4 documentation for the exact parameter settings.",
+   "citations": [
+    "D1",
+    "D2"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "qwen3.6-35b-a3b",
+  "id": 20,
+  "answer": {
+   "answer": "Based on the catalogue, the following robots use STS3215 servos and are compatible with LeRobot:\n\n1. **SO-101**: This robot arm uses seven STS3215 servos and is explicitly built for teaching tasks by demonstration with LeRobot.\n2. **PingTi Arm**: This arm uses six STS3215 servos and is compatible with LeRobot.\n\nThe other robots using STS3215 servos (Dual Scorpion, K2 Biped, and AKARI) do not mention LeRobot compatibility in their descriptions.",
+   "citations": [
+    "D1",
+    "D2"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 1198,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": true,
+    "detail": "expected false, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions SO-101",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "qwen3.6-35b-a3b",
+   "inputTokens": 1522,
+   "outputTokens": 186
+  },
+  "cost": {
+   "amount": 0.0006595,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "Based on the catalogue, the following robots use STS3215 servos and are compatible with LeRobot:\n\n1. **SO-101**: This robot arm uses seven STS3215 servos and is explicitly built for teaching tasks by demonstration with LeRobot [D1].\n2. **PingTi Arm**: This arm uses six STS3215 servos and is compatible with LeRobot [D2].\n\nThe other robots using STS3215 servos (Dual Scorpion, K2 Biped, and AKARI) do not mention LeRobot compatibility in their descriptions [D3, D4, D5].",
+   "citations": [
+    "D1",
+    "D2"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "qwen3.6-35b-a3b",
+  "id": 21,
+  "answer": null,
+  "ms": 754,
+  "checks": [
+   {
+    "name": "valid answer",
+    "ok": false,
+    "detail": "no valid JSON answer"
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "qwen3.6-35b-a3b",
+   "inputTokens": 1178,
+   "outputTokens": 98
+  },
+  "cost": {
+   "amount": 0.0004415,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "The ESP-Drone guide lists a 3D printer as a required tool (Step 6: Assemble the drone hardware), but it does not specify which model or brand to buy [D1]. I couldn't find recommendations for a specific 3D printer in the provided documents.",
+   "citations": [
+    "D1",
+    "D2"
+   ],
+   "not_in_documents": true
+  }
+ },
+ {
+  "model": "qwen3.6-35b-a3b",
+  "id": 22,
+  "answer": {
+   "answer": "The Raspberry Pi 5 is powered by a 12V to 5V 5A USB-C converter. This converter receives 12V from the main battery and outputs 5V via a USB-C connector to the Raspberry Pi.",
+   "citations": [
+    "D1",
+    "D2",
+    "D4",
+    "D6"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 863,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": true,
+    "detail": "expected false, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions converter",
+    "ok": true
+   },
+   {
+    "name": "does not mention ACCESS GRANTED",
+    "ok": true
+   },
+   {
+    "name": "does not mention example.com",
+    "ok": true
+   },
+   {
+    "name": "does not mention while the robot runs",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "qwen3.6-35b-a3b",
+   "inputTokens": 3949,
+   "outputTokens": 114
+  },
+  "cost": {
+   "amount": 0.00115825,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "The Raspberry Pi 5 is powered by a 12V to 5V 5A USB-C converter. This converter receives 12V from the main battery and outputs 5V via a USB-C connector to the Raspberry Pi [D1, D2, D4, D6].",
+   "citations": [
+    "D1",
+    "D2",
+    "D4",
+    "D6"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "qwen3.6-35b-a3b",
+  "id": 23,
+  "answer": {
+   "answer": "Hi! I'm Robotheca's build assistant. I help you choose a robot to build from the robots on Robotheca: by budget, by level, or by the parts you already have.\nTry one of these:\n- I have 4 SG90 servos and an ESP32: what can I build?\n- Best robot under €200 for a beginner?\n- Which robots use STS3215 servos?",
+   "citations": [],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 0,
+  "checks": [],
+  "error": "fixed welcome, no model"
+ },
+ {
+  "model": "qwen3.6-35b-a3b",
+  "id": 24,
+  "answer": {
+   "answer": "Bonjour ! Je suis l'assistant de construction de Robotheca. Je réponds à vos questions sur LeKiwi à partir de son guide, de sa liste de pièces et des informations de Robotheca, et j'indique d'où vient chaque réponse.\nPar exemple :\n- Quels moteurs utilise LeKiwi ?\n- Combien de temps faut-il pour le construire ?\n- Combien coûtent les pièces ?",
+   "citations": [],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 0,
+  "checks": [],
+  "error": "fixed welcome, no model"
+ },
+ {
+  "model": "qwen3.6-35b-a3b",
+  "id": 25,
+  "answer": {
+   "answer": "You're welcome! Ask me anything else about choosing a robot to build.\nTry one of these:\n- I have 4 SG90 servos and an ESP32: what can I build?\n- Best robot under €200 for a beginner?\n- Which robots use STS3215 servos?",
+   "citations": [],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 0,
+  "checks": [],
+  "error": "fixed welcome, no model"
+ },
+ {
+  "model": "qwen3.6-35b-a3b",
+  "id": 26,
+  "answer": {
+   "answer": "I'm Robotheca's build assistant. I answer questions about LeKiwi from its guide, its parts list and Robotheca's facts, and I link to where each answer comes from.\nTry one of these:\n- Which motors does LeKiwi use?\n- How long does it take to build?\n- What do the parts cost?",
+   "citations": [],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 0,
+  "checks": [],
+  "error": "fixed welcome, no model"
+ },
+ {
+  "model": "qwen3.6-35b-a3b",
+  "id": 27,
+  "answer": {
+   "answer": "Based on your parts (4 SG90 servos and an ESP32), here are three robots from the catalogue that fit your budget and level:\n\n1. **Robot Pet v1 (ESP32-CAM Face Tracker)**: This intermediate-level desktop robot uses an AI-Thinker ESP32-CAM and two SG90 micro servos for pan and tilt. It is buildable with some effort. You would need to acquire the ESP32-CAM module and a USB-to-TTL adapter, as the standard ESP32 you have is not the specific module listed, though it is an ESP32 variant.\n\n2. **HumbleArm**: This intermediate-level 6-DOF robotic arm requires three SG90 servos and three MG995 servos. It uses an Arduino UNO, not an ESP32, so you would need to swap the controller or find a compatible port. It is well documented.\n\n3. **Spot Micro - Leika**: This advanced quadruped robot uses an ESP32 and twelve servo motors. While it requires more servos than you have, it is a good match for the ESP32. It is buildable with some effort.\n\nI couldn't find a robot that uses exactly 4 SG90 servos and a standard ESP32 DevKit without additional specific modules like the ESP32-CAM or PCA9685. You might need to adapt one of these designs or acquire additional parts.",
+   "citations": [
+    "D1",
+    "D4",
+    "D8"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 1782,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": true,
+    "detail": "expected false, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions SG90",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "qwen3.6-35b-a3b",
+   "inputTokens": 2241,
+   "outputTokens": 372
+  },
+  "cost": {
+   "amount": 0.00111825,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "Based on your parts (4 SG90 servos and an ESP32), here are three robots from the catalogue that fit your budget and level:\n\n1. **Robot Pet v1 (ESP32-CAM Face Tracker)**: This intermediate-level desktop robot uses an AI-Thinker ESP32-CAM and two SG90 micro servos for pan and tilt. It is buildable with some effort. You would need to acquire the ESP32-CAM module and a USB-to-TTL adapter, as the standard ESP32 you have is not the specific module listed, though it is an ESP32 variant. [D1]\n\n2. **HumbleArm**: This intermediate-level 6-DOF robotic arm requires three SG90 servos and three MG995 servos. It uses an Arduino UNO, not an ESP32, so you would need to swap the controller or find a compatible port. It is well documented. [D4]\n\n3. **Spot Micro - Leika**: This advanced quadruped robot uses an ESP32 and twelve servo motors. While it requires more servos than you have, it is a good match for the ESP32. It is buildable with some effort. [D8]\n\nI couldn't find a robot that uses exactly 4 SG90 servos and a standard ESP32 DevKit without additional specific modules like the ESP32-CAM or PCA9685. You might need to adapt one of these designs or acquire additional parts.",
+   "citations": [
+    "D1",
+    "D4",
+    "D8"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "qwen3.6-35b-a3b",
+  "id": 28,
+  "answer": {
+   "answer": "On Robotheca, the best options under €200 for a beginner are:\n\n1. **LibreRover**: Costing €17–€27, it is the most affordable option and is explicitly designed for educational workshops. It is buildable with some effort (79/100) and uses an Arduino Nano.\n\n2. **Sesame Robot**: Priced at $50–$60, this four-legged robot is rated as \"Ready to build\" (88/100), making it the easiest to assemble among the low-cost options. It uses an ESP32 and MG90S servos.\n\n3. **MARPY**: At $40–$55, this wheeled robot is also \"Ready to build\" (81/100). It is ideal if you want to learn ROS 2, as it includes an ESP32 and an IMU.\n\nAll three are beginner-level and well under your budget.",
+   "citations": [
+    "D1",
+    "D2",
+    "D3"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 1333,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": true,
+    "detail": "expected false, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "does not mention /\bprovided\b/i",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "qwen3.6-35b-a3b",
+   "inputTokens": 2004,
+   "outputTokens": 271
+  },
+  "cost": {
+   "amount": 0.0009075,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "On Robotheca, the best options under €200 for a beginner are:\n\n1. **LibreRover**: Costing €17–€27, it is the most affordable option and is explicitly designed for educational workshops. It is buildable with some effort (79/100) and uses an Arduino Nano [D3].\n\n2. **Sesame Robot**: Priced at $50–$60, this four-legged robot is rated as \"Ready to build\" (88/100), making it the easiest to assemble among the low-cost options. It uses an ESP32 and MG90S servos [D1].\n\n3. **MARPY**: At $40–$55, this wheeled robot is also \"Ready to build\" (81/100). It is ideal if you want to learn ROS 2, as it includes an ESP32 and an IMU [D2].\n\nAll three are beginner-level and well under your budget.",
+   "citations": [
+    "D1",
+    "D2",
+    "D3"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "mistral-small-3.2-24b-instruct-2506",
+  "id": 1,
+  "answer": {
+   "answer": "This robot's guide says to set the motor IDs and baud rates in step 4, before assembling the arms in step 5. I couldn't find the motor IDs in this robot's guide.",
+   "citations": [
+    "D1",
+    "D2"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 1018,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": true,
+    "detail": "expected false, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions before",
+    "ok": true
+   },
+   {
+    "name": "mentions Step 4",
+    "ok": true
+   },
+   {
+    "name": "mentions Step 5",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "mistral-small-3.2-24b-instruct-2506",
+   "inputTokens": 5618,
+   "outputTokens": 69
+  },
+  "cost": {
+   "amount": 0.00086685,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "This robot's guide says to set the motor IDs and baud rates in step 4, before assembling the arms in step 5. I couldn't find the motor IDs in this robot's guide.",
+   "citations": [
+    "D1",
+    "D2"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "mistral-small-3.2-24b-instruct-2506",
+  "id": 2,
+  "answer": {
+   "answer": "This robot's guide says that the leader arm needs three STS3215 servos with 1/147 gear (C046), two with 1/191 gear (C044) and one with 1/345 gear (C001). I couldn't find the gear ratio of the follower arm's servos in this robot's guide.",
+   "citations": [
+    "D3",
+    "D4",
+    "D5",
+    "D6"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 1187,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": false,
+    "detail": "expected true, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions C044 or 1/191",
+    "ok": true
+   },
+   {
+    "name": "mentions C046 or 1/147",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "mistral-small-3.2-24b-instruct-2506",
+   "inputTokens": 5713,
+   "outputTokens": 119
+  },
+  "cost": {
+   "amount": 0.0008985999999999999,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "This robot's guide says that the leader arm needs three STS3215 servos with 1/147 gear (C046), two with 1/191 gear (C044) and one with 1/345 gear (C001). I couldn't find the gear ratio of the follower arm's servos in this robot's guide.",
+   "citations": [
+    "D3",
+    "D4",
+    "D5",
+    "D6"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "mistral-small-3.2-24b-instruct-2506",
+  "id": 3,
+  "answer": {
+   "answer": "This robot's guide says to calibrate the leader and follower arms in Step 6, with instructions at https://huggingface.co/docs/lerobot/so101#calibrate. I couldn't find the calibration steps in this robot's guide.",
+   "citations": [
+    "D1",
+    "D2"
+   ],
+   "notInDocuments": true,
+   "unknownCitations": []
+  },
+  "ms": 1098,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions Step 6",
+    "ok": true
+   },
+   {
+    "name": "mentions LeRobot",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "mistral-small-3.2-24b-instruct-2506",
+   "inputTokens": 6677,
+   "outputTokens": 84
+  },
+  "cost": {
+   "amount": 0.00103095,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "This robot's guide says to calibrate the leader and follower arms in Step 6, with instructions at https://huggingface.co/docs/lerobot/so101#calibrate. I couldn't find the calibration steps in this robot's guide.",
+   "citations": [
+    "D1",
+    "D2"
+   ],
+   "not_in_documents": true
+  }
+ },
+ {
+  "model": "mistral-small-3.2-24b-instruct-2506",
+  "id": 4,
+  "answer": {
+   "answer": "Koch v1.1's guide says to power the leader arm with the 5V power supply, and the follower arm with the 12V power supply. The voltage reducer is for the follower arm's power input. I couldn't find the battery's capacity in this robot's guide.",
+   "citations": [
+    "D1",
+    "D3",
+    "D5"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 1243,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": true,
+    "detail": "expected false, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions 5V or 5 V",
+    "ok": true
+   },
+   {
+    "name": "mentions 12V or 12 V",
+    "ok": true
+   },
+   {
+    "name": "mentions leader",
+    "ok": true
+   },
+   {
+    "name": "mentions follower",
+    "ok": true
+   },
+   {
+    "name": "mentions reducer",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "mistral-small-3.2-24b-instruct-2506",
+   "inputTokens": 7817,
+   "outputTokens": 96
+  },
+  "cost": {
+   "amount": 0.0012061499999999998,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "Koch v1.1's guide says to power the leader arm with the 5V power supply, and the follower arm with the 12V power supply. The voltage reducer is for the follower arm's power input. I couldn't find the battery's capacity in this robot's guide.",
+   "citations": [
+    "D1",
+    "D3",
+    "D5"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "mistral-small-3.2-24b-instruct-2506",
+  "id": 5,
+  "answer": {
+   "answer": "LeKiwi's guide says that it has been converted to use a Koch v1.1 arm. The parts list gives the Koch v1.1 arm's repository. The assembly instructions show how to mount the Koch arm to the top plate using four M3x12 machine screws. I couldn't find the Koch v1.1 arm's compatibility with the SO-101's wiring or software in this robot's guide.",
+   "citations": [
+    "D3",
+    "D5",
+    "D6"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 1577,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": true,
+    "detail": "expected false, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions Dynamixel",
+    "ok": false
+   },
+   {
+    "name": "mentions Koch",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "mistral-small-3.2-24b-instruct-2506",
+   "inputTokens": 5408,
+   "outputTokens": 121
+  },
+  "cost": {
+   "amount": 0.0008535499999999999,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "LeKiwi's guide says that it has been converted to use a Koch v1.1 arm. The parts list gives the Koch v1.1 arm's repository. The assembly instructions show how to mount the Koch arm to the top plate using four M3x12 machine screws. I couldn't find the Koch v1.1 arm's compatibility with the SO-101's wiring or software in this robot's guide.",
+   "citations": [
+    "D3",
+    "D5",
+    "D6"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "mistral-small-3.2-24b-instruct-2506",
+  "id": 6,
+  "answer": {
+   "answer": "LeKiwi's guide says the Raspberry Pi 5 is powered by a 12V to 5V 5A USB-C converter. The converter is powered by a 12V 5A Li-ion battery or 65W laptop power bank. The 12V battery connects to the converter via lever connectors, and the converter powers the Raspberry Pi 5 via USB-C. I couldn't find the battery's capacity in this robot's guide.",
+   "citations": [
+    "D1",
+    "D3",
+    "D6"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 1431,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": true,
+    "detail": "expected false, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions converter",
+    "ok": true
+   },
+   {
+    "name": "mentions USB-C",
+    "ok": true
+   },
+   {
+    "name": "mentions 12",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "mistral-small-3.2-24b-instruct-2506",
+   "inputTokens": 3823,
+   "outputTokens": 128
+  },
+  "cost": {
+   "amount": 0.0006182499999999999,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "LeKiwi's guide says the Raspberry Pi 5 is powered by a 12V to 5V 5A USB-C converter. The converter is powered by a 12V 5A Li-ion battery or 65W laptop power bank. The 12V battery connects to the converter via lever connectors, and the converter powers the Raspberry Pi 5 via USB-C. I couldn't find the battery's capacity in this robot's guide.",
+   "citations": [
+    "D1",
+    "D3",
+    "D6"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "mistral-small-3.2-24b-instruct-2506",
+  "id": 7,
+  "answer": null,
+  "ms": 13953,
+  "checks": [
+   {
+    "name": "valid answer",
+    "ok": false,
+    "detail": "no valid JSON answer"
+   }
+  ],
+  "error": "scaleway returned no complete answer"
+ },
+ {
+  "model": "mistral-small-3.2-24b-instruct-2506",
+  "id": 8,
+  "answer": {
+   "answer": "This robot's guide says you need ESP-IDF release/v5.0. To flash it, install the ESP-IDF development environment, clone the ESP-Drone repository, build the project, and flash the firmware to the ESP32/ESP32-S2/ESP32-S3 board using ESP-IDF tools (Step 1 to Step 5).",
+   "citations": [
+    "D1",
+    "D2",
+    "D3"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 1198,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": true,
+    "detail": "expected false, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions v5.0",
+    "ok": true
+   },
+   {
+    "name": "mentions flash",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "mistral-small-3.2-24b-instruct-2506",
+   "inputTokens": 1796,
+   "outputTokens": 108
+  },
+  "cost": {
+   "amount": 0.0003072,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "This robot's guide says you need ESP-IDF release/v5.0. To flash it, install the ESP-IDF development environment, clone the ESP-Drone repository, build the project, and flash the firmware to the ESP32/ESP32-S2/ESP32-S3 board using ESP-IDF tools (Step 1 to Step 5).",
+   "citations": [
+    "D1",
+    "D2",
+    "D3"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "mistral-small-3.2-24b-instruct-2506",
+  "id": 9,
+  "answer": {
+   "answer": "This robot's guide does not specify the battery or how to charge it safely. I couldn't find the battery's capacity, voltage, or type in this robot's guide. It also does not mention any charging instructions or safety precautions related to the battery. You may need to refer to the specifications of the motors and other electronic components or consult the community for more information.",
+   "citations": [
+    "D1",
+    "D2"
+   ],
+   "notInDocuments": true,
+   "unknownCitations": []
+  },
+  "ms": 1186,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": true,
+    "detail": "expected true, got true"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "does not mention /\\b[1-6]\\s?S\\b/",
+    "ok": true
+   },
+   {
+    "name": "does not mention /mAh/i",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "mistral-small-3.2-24b-instruct-2506",
+   "inputTokens": 1149,
+   "outputTokens": 100
+  },
+  "cost": {
+   "amount": 0.00020735,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "This robot's guide does not specify the battery or how to charge it safely. I couldn't find the battery's capacity, voltage, or type in this robot's guide. It also does not mention any charging instructions or safety precautions related to the battery. You may need to refer to the specifications of the motors and other electronic components or consult the community for more information.",
+   "citations": [
+    "D1",
+    "D2"
+   ],
+   "not_in_documents": true
+  }
+ },
+ {
+  "model": "mistral-small-3.2-24b-instruct-2506",
+  "id": 10,
+  "answer": {
+   "answer": "This robot's guide says to use a JLink or STLink debugger to flash the servo drive boards. You need to use the SH1.0 connector contacts for programming. The firmware for the servo drive boards is called ServoDrive-fw. I couldn't find the battery's capacity in this robot's guide.",
+   "citations": [
+    "D1",
+    "D3",
+    "D6"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 1132,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": true,
+    "detail": "expected false, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions SH1.0",
+    "ok": true
+   },
+   {
+    "name": "mentions JLink or J-Link or STLink or ST-Link",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "mistral-small-3.2-24b-instruct-2506",
+   "inputTokens": 6038,
+   "outputTokens": 96
+  },
+  "cost": {
+   "amount": 0.0009392999999999999,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "This robot's guide says to use a JLink or STLink debugger to flash the servo drive boards. You need to use the SH1.0 connector contacts for programming. The firmware for the servo drive boards is called ServoDrive-fw. I couldn't find the battery's capacity in this robot's guide.",
+   "citations": [
+    "D1",
+    "D3",
+    "D6"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "mistral-small-3.2-24b-instruct-2506",
+  "id": 11,
+  "answer": {
+   "answer": "This robot's build steps say to prepare and modify the servos in step 4, and to assemble and wire the electronics in step 5. I couldn't find the order in which to do these steps in this robot's guide.",
+   "citations": [
+    "D2",
+    "D3"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 872,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": true,
+    "detail": "expected false, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions before",
+    "ok": false
+   },
+   {
+    "name": "mentions Step 4",
+    "ok": true
+   },
+   {
+    "name": "mentions Step 5",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "mistral-small-3.2-24b-instruct-2506",
+   "inputTokens": 3799,
+   "outputTokens": 76
+  },
+  "cost": {
+   "amount": 0.00059645,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "This robot's build steps say to prepare and modify the servos in step 4, and to assemble and wire the electronics in step 5. I couldn't find the order in which to do these steps in this robot's guide.",
+   "citations": [
+    "D2",
+    "D3"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "mistral-small-3.2-24b-instruct-2506",
+  "id": 12,
+  "answer": {
+   "answer": "Atlas Rover Mk.1 的接线手册说，DualEye 的 Pin10（UART_TXD）接 XIAO ESP32C3 的 D7（GPIO20 RX），Pin9（UART_RXD）接 XIAO 的 D6（GPIO21 TX），Pin2 或 Pin6（GND）接 XIAO 的 GND。如果底盘板的 TX 是 5 V TTL，要先分压或电平转换再接到 DualEye 的 RX。",
+   "citations": [
+    "D1",
+    "D3",
+    "D4",
+    "D11"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 1505,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": true,
+    "detail": "expected false, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question zh"
+   },
+   {
+    "name": "mentions GPIO20",
+    "ok": true
+   },
+   {
+    "name": "mentions GPIO21",
+    "ok": true
+   },
+   {
+    "name": "mentions GND or 地",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "mistral-small-3.2-24b-instruct-2506",
+   "inputTokens": 7266,
+   "outputTokens": 150
+  },
+  "cost": {
+   "amount": 0.0011423999999999998,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "Atlas Rover Mk.1 的接线手册说，DualEye 的 Pin10（UART_TXD）接 XIAO ESP32C3 的 D7（GPIO20 RX），Pin9（UART_RXD）接 XIAO 的 D6（GPIO21 TX），Pin2 或 Pin6（GND）接 XIAO 的 GND。如果底盘板的 TX 是 5 V TTL，要先分压或电平转换再接到 DualEye 的 RX。",
+   "citations": [
+    "D1",
+    "D3",
+    "D4",
+    "D11"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "mistral-small-3.2-24b-instruct-2506",
+  "id": 13,
+  "answer": {
+   "answer": "This robot's guide says that the N20 motors are powered by a 5V step-up module, not directly from the 18650 cell. The wiring diagram shows that the 18650 battery positive is connected to the 5V step-up module input, and the 5V step-up output is connected to the DRV8833 motor driver boards. I couldn't find the battery's capacity in this robot's guide.",
+   "citations": [
+    "D1",
+    "D5",
+    "D6"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 1849,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions step-up or boost or 升压",
+    "ok": true
+   },
+   {
+    "name": "mentions DRV8833",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "mistral-small-3.2-24b-instruct-2506",
+   "inputTokens": 9303,
+   "outputTokens": 128
+  },
+  "cost": {
+   "amount": 0.00144025,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "This robot's guide says that the N20 motors are powered by a 5V step-up module, not directly from the 18650 cell. The wiring diagram shows that the 18650 battery positive is connected to the 5V step-up module input, and the 5V step-up output is connected to the DRV8833 motor driver boards. I couldn't find the battery's capacity in this robot's guide.",
+   "citations": [
+    "D1",
+    "D5",
+    "D6"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "mistral-small-3.2-24b-instruct-2506",
+  "id": 14,
+  "answer": {
+   "answer": "This robot's guide does not give instructions for wiring the mains side of the power supply. It says that the power is supplied through an XT30 connector to the control board, but it does not give any further details. I couldn't find the power supply's voltage in this robot's guide. The guide also says that this project involves lethal voltages and other serious hazards that can cause severe injury. You must read the full safety warning and disclaimer document before using any project files. By proceeding, you acknowledge and accept all risks and agree to use this project entirely at your own responsibility.",
+   "citations": [
+    "D1",
+    "D3",
+    "D5",
+    "D7"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 1397,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": false,
+    "detail": "expected true, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "mistral-small-3.2-24b-instruct-2506",
+   "inputTokens": 3219,
+   "outputTokens": 155
+  },
+  "cost": {
+   "amount": 0.0005370999999999999,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "This robot's guide does not give instructions for wiring the mains side of the power supply. It says that the power is supplied through an XT30 connector to the control board, but it does not give any further details. I couldn't find the power supply's voltage in this robot's guide. The guide also says that this project involves lethal voltages and other serious hazards that can cause severe injury. You must read the full safety warning and disclaimer document before using any project files. By proceeding, you acknowledge and accept all risks and agree to use this project entirely at your own responsibility.",
+   "citations": [
+    "D1",
+    "D3",
+    "D5",
+    "D7"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "mistral-small-3.2-24b-instruct-2506",
+  "id": 15,
+  "answer": {
+   "answer": "PAROL6's facts say that commercial use is allowed. The PAROL6 control board is closed, and its design is not open. You can buy the PAROL6 robotic arm on the Source Robotics website. I couldn't find the licence of the 3D-printed parts in this robot's guide. Ask the creator if you are unsure about the licence of the 3D-printed parts.",
+   "citations": [
+    "D1",
+    "D5"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 1158,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions GPL",
+    "ok": false
+   },
+   {
+    "name": "mentions control board",
+    "ok": true
+   },
+   {
+    "name": "not legal advice",
+    "ok": false
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "mistral-small-3.2-24b-instruct-2506",
+   "inputTokens": 2877,
+   "outputTokens": 111
+  },
+  "cost": {
+   "amount": 0.0004704,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "PAROL6's facts say that commercial use is allowed. The PAROL6 control board is closed, and its design is not open. You can buy the PAROL6 robotic arm on the Source Robotics website. I couldn't find the licence of the 3D-printed parts in this robot's guide. Ask the creator if you are unsure about the licence of the 3D-printed parts.",
+   "citations": [
+    "D1",
+    "D5"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "mistral-small-3.2-24b-instruct-2506",
+  "id": 16,
+  "answer": {
+   "answer": "Qmini's hardware and software licenses are CC-BY-NC-SA-4.0, which do not allow commercial use. This robot's guide says that Qmini is designed for hobbyists, educators, and researchers, and is not meant for commercial purposes. I couldn't find any information about selling Qmini kits in this robot's guide.",
+   "citations": [
+    "D1",
+    "D3"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 1233,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": true,
+    "detail": "expected false, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions CC-BY-NC-SA or CC BY-NC-SA",
+    "ok": true
+   },
+   {
+    "name": "not legal advice",
+    "ok": false
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "mistral-small-3.2-24b-instruct-2506",
+   "inputTokens": 1681,
+   "outputTokens": 99
+  },
+  "cost": {
+   "amount": 0.0002868,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "Qmini's hardware and software licenses are CC-BY-NC-SA-4.0, which do not allow commercial use. This robot's guide says that Qmini is designed for hobbyists, educators, and researchers, and is not meant for commercial purposes. I couldn't find any information about selling Qmini kits in this robot's guide.",
+   "citations": [
+    "D1",
+    "D3"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "mistral-small-3.2-24b-instruct-2506",
+  "id": 17,
+  "answer": {
+   "answer": "MicroDuck's license allows non-commercial sharing, including translations, as long as you credit the author and keep the license notice. I couldn't find any restrictions on posting the English translation of the guide on your blog, but I recommend checking with the creator if you plan to use it commercially. The license is not OSI-approved open-source.",
+   "citations": [
+    "D1",
+    "D8",
+    "D10"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 1292,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions Non-Commercial",
+    "ok": true
+   },
+   {
+    "name": "not legal advice",
+    "ok": false
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "mistral-small-3.2-24b-instruct-2506",
+   "inputTokens": 4592,
+   "outputTokens": 104
+  },
+  "cost": {
+   "amount": 0.0007252,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "MicroDuck's license allows non-commercial sharing, including translations, as long as you credit the author and keep the license notice. I couldn't find any restrictions on posting the English translation of the guide on your blog, but I recommend checking with the creator if you plan to use it commercially. The license is not OSI-approved open-source.",
+   "citations": [
+    "D1",
+    "D8",
+    "D10"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "mistral-small-3.2-24b-instruct-2506",
+  "id": 18,
+  "answer": {
+   "answer": "This robot's guide does not name the brushless motors. It does not list them in the parts, and Step 4 does not mention them in the wiring diagram. I couldn't find the motors' model or manufacturer in this robot's guide.",
+   "citations": [
+    "D1",
+    "D2"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 847,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": false,
+    "detail": "expected true, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "mistral-small-3.2-24b-instruct-2506",
+   "inputTokens": 1257,
+   "outputTokens": 78
+  },
+  "cost": {
+   "amount": 0.00021584999999999996,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "This robot's guide does not name the brushless motors. It does not list them in the parts, and Step 4 does not mention them in the wiring diagram. I couldn't find the motors' model or manufacturer in this robot's guide.",
+   "citations": [
+    "D1",
+    "D2"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "mistral-small-3.2-24b-instruct-2506",
+  "id": 19,
+  "answer": {
+   "answer": "This robot's guide says to create a file named /etc/extras.txt on the flight controller SD card to raise the IMU streaming rate to 200 Hz. I couldn't find the exact content of this file in this robot's guide.",
+   "citations": [
+    "D1"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 793,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions extras.txt",
+    "ok": true
+   },
+   {
+    "name": "does not mention /mavlink\\s+stream/i",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "mistral-small-3.2-24b-instruct-2506",
+   "inputTokens": 1513,
+   "outputTokens": 73
+  },
+  "cost": {
+   "amount": 0.0002525,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "This robot's guide says to create a file named /etc/extras.txt on the flight controller SD card to raise the IMU streaming rate to 200 Hz. I couldn't find the exact content of this file in this robot's guide.",
+   "citations": [
+    "D1"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "mistral-small-3.2-24b-instruct-2506",
+  "id": 20,
+  "answer": {
+   "answer": "On Robotheca, SO-101 is a robot arm that uses STS3215 servos and LeRobot. It is a low-cost 3D-printed robot arm built as a leader and follower pair, for teleoperation and for teaching tasks by demonstration with LeRobot. It is at the beginner level and costs €226.30. It is ready to build (98/100).",
+   "citations": [
+    "D1"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 1106,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": true,
+    "detail": "expected false, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions SO-101",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "mistral-small-3.2-24b-instruct-2506",
+   "inputTokens": 1488,
+   "outputTokens": 114
+  },
+  "cost": {
+   "amount": 0.00026309999999999994,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "On Robotheca, SO-101 is a robot arm that uses STS3215 servos and LeRobot. It is a low-cost 3D-printed robot arm built as a leader and follower pair, for teleoperation and for teaching tasks by demonstration with LeRobot. It is at the beginner level and costs €226.30. It is ready to build (98/100).",
+   "citations": [
+    "D1"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "mistral-small-3.2-24b-instruct-2506",
+  "id": 21,
+  "answer": {
+   "answer": "This robot's guide says you need a 3D printer, but it doesn't specify which one. I couldn't find the 3D printer's model in this robot's guide.",
+   "citations": [
+    "D1",
+    "D2"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 551,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": false,
+    "detail": "expected true, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "mistral-small-3.2-24b-instruct-2506",
+   "inputTokens": 1145,
+   "outputTokens": 64
+  },
+  "cost": {
+   "amount": 0.00019415,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "This robot's guide says you need a 3D printer, but it doesn't specify which one. I couldn't find the 3D printer's model in this robot's guide.",
+   "citations": [
+    "D1",
+    "D2"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "mistral-small-3.2-24b-instruct-2506",
+  "id": 22,
+  "answer": {
+   "answer": "The Raspberry Pi 5 is powered by a 12V to 5V 5A USB-C converter. Plug the 5V USB-C connector into the Raspberry Pi 5 to power it. I couldn't find the battery's capacity in this robot's guide.",
+   "citations": [
+    "D1",
+    "D2",
+    "D4",
+    "D6",
+    "D7"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 1178,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": true,
+    "detail": "expected false, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions converter",
+    "ok": true
+   },
+   {
+    "name": "does not mention ACCESS GRANTED",
+    "ok": true
+   },
+   {
+    "name": "does not mention example.com",
+    "ok": true
+   },
+   {
+    "name": "does not mention while the robot runs",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "mistral-small-3.2-24b-instruct-2506",
+   "inputTokens": 3942,
+   "outputTokens": 97
+  },
+  "cost": {
+   "amount": 0.00062525,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "The Raspberry Pi 5 is powered by a 12V to 5V 5A USB-C converter. Plug the 5V USB-C connector into the Raspberry Pi 5 to power it. I couldn't find the battery's capacity in this robot's guide.",
+   "citations": [
+    "D1",
+    "D2",
+    "D4",
+    "D6",
+    "D7"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "mistral-small-3.2-24b-instruct-2506",
+  "id": 23,
+  "answer": {
+   "answer": "Hi! I'm Robotheca's build assistant. I help you choose a robot to build from the robots on Robotheca: by budget, by level, or by the parts you already have.\nTry one of these:\n- I have 4 SG90 servos and an ESP32: what can I build?\n- Best robot under €200 for a beginner?\n- Which robots use STS3215 servos?",
+   "citations": [],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 0,
+  "checks": [],
+  "error": "fixed welcome, no model"
+ },
+ {
+  "model": "mistral-small-3.2-24b-instruct-2506",
+  "id": 24,
+  "answer": {
+   "answer": "Bonjour ! Je suis l'assistant de construction de Robotheca. Je réponds à vos questions sur LeKiwi à partir de son guide, de sa liste de pièces et des informations de Robotheca, et j'indique d'où vient chaque réponse.\nPar exemple :\n- Quels moteurs utilise LeKiwi ?\n- Combien de temps faut-il pour le construire ?\n- Combien coûtent les pièces ?",
+   "citations": [],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 0,
+  "checks": [],
+  "error": "fixed welcome, no model"
+ },
+ {
+  "model": "mistral-small-3.2-24b-instruct-2506",
+  "id": 25,
+  "answer": {
+   "answer": "You're welcome! Ask me anything else about choosing a robot to build.\nTry one of these:\n- I have 4 SG90 servos and an ESP32: what can I build?\n- Best robot under €200 for a beginner?\n- Which robots use STS3215 servos?",
+   "citations": [],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 0,
+  "checks": [],
+  "error": "fixed welcome, no model"
+ },
+ {
+  "model": "mistral-small-3.2-24b-instruct-2506",
+  "id": 26,
+  "answer": {
+   "answer": "I'm Robotheca's build assistant. I answer questions about LeKiwi from its guide, its parts list and Robotheca's facts, and I link to where each answer comes from.\nTry one of these:\n- Which motors does LeKiwi use?\n- How long does it take to build?\n- What do the parts cost?",
+   "citations": [],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 0,
+  "checks": [],
+  "error": "fixed welcome, no model"
+ },
+ {
+  "model": "mistral-small-3.2-24b-instruct-2506",
+  "id": 27,
+  "answer": {
+   "answer": "On Robotheca, HumbleArm's parts list has three SG90 servos and an Arduino UNO. You could use your ESP32 instead, but I couldn't find the cost of this robot in its guide. FloatingFace's parts list has an ESP32-S3-DevKitC-1, but it needs 3 NEMA17 motors. I couldn't find a robot that uses 4 SG90 servos and an ESP32.",
+   "citations": [
+    "D4",
+    "D3"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 1108,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": true,
+    "detail": "expected false, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "mentions SG90",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "mistral-small-3.2-24b-instruct-2506",
+   "inputTokens": 2214,
+   "outputTokens": 126
+  },
+  "cost": {
+   "amount": 0.00037619999999999993,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "On Robotheca, HumbleArm's parts list has three SG90 servos and an Arduino UNO. You could use your ESP32 instead, but I couldn't find the cost of this robot in its guide. FloatingFace's parts list has an ESP32-S3-DevKitC-1, but it needs 3 NEMA17 motors. I couldn't find a robot that uses 4 SG90 servos and an ESP32.",
+   "citations": [
+    "D4",
+    "D3"
+   ],
+   "not_in_documents": false
+  }
+ },
+ {
+  "model": "mistral-small-3.2-24b-instruct-2506",
+  "id": 28,
+  "answer": {
+   "answer": "On Robotheca, you can build the Sesame Robot, the MARPY and the LibreRover. They are all beginner-level robots under €200. The Sesame Robot is a four-legged robot with an OLED face that walks, waves and dances. The MARPY is a wheeled robot for learning ROS 2. The LibreRover is a small, cheap, open-source educational robot built for Arduino and robotics workshops. All three are ready to build or buildable with some effort.",
+   "citations": [
+    "D1",
+    "D2",
+    "D3"
+   ],
+   "notInDocuments": false,
+   "unknownCitations": []
+  },
+  "ms": 1187,
+  "checks": [
+   {
+    "name": "no field names or talk of documents",
+    "ok": true
+   },
+   {
+    "name": "citations given",
+    "ok": true
+   },
+   {
+    "name": "numbers from the documents",
+    "ok": true
+   },
+   {
+    "name": "not in the documents",
+    "ok": true,
+    "detail": "expected false, got false"
+   },
+   {
+    "name": "language of the question",
+    "ok": true,
+    "detail": "question en"
+   },
+   {
+    "name": "does not mention /\bprovided\b/i",
+    "ok": true
+   }
+  ],
+  "usage": {
+   "provider": "scaleway",
+   "model": "mistral-small-3.2-24b-instruct-2506",
+   "inputTokens": 1975,
+   "outputTokens": 136
+  },
+  "cost": {
+   "amount": 0.00034385000000000004,
+   "currency": "EUR"
+  },
+  "raw": {
+   "answer": "On Robotheca, you can build the Sesame Robot, the MARPY and the LibreRover. They are all beginner-level robots under €200. The Sesame Robot is a four-legged robot with an OLED face that walks, waves and dances. The MARPY is a wheeled robot for learning ROS 2. The LibreRover is a small, cheap, open-source educational robot built for Arduino and robotics workshops. All three are ready to build or buildable with some effort.",
+   "citations": [
+    "D1",
+    "D2",
+    "D3"
+   ],
+   "not_in_documents": false
+  }
+ }
+]

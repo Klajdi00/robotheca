@@ -28,11 +28,14 @@ const MAINS =
   /\bmains\b|\b(110|115|120|220|230|240)\s?v(ac)?\b|\bac input\b|\bpsu\b|power supply|wall socket|outlet|市电|交流|电源适配器|コンセント|商用電源|전원 공급|콘센트/i;
 const SOLDERING = /solder|焊|はんだ|납땜/i;
 
-/** Whether an answer is about a licence: its question or its answer says so. */
-export function aboutLicence(question: string, answer: string): boolean {
-  return (
-    LICENCE.test(question) || /licen[cs]|许可|ライセンス|라이선스/i.test(answer)
-  );
+/**
+ * Whether the question is about a licence (selling, commercial use,
+ * copying, the licence itself). The question alone decides: an answer
+ * that happens to mention "licensing" gets no legal notice (the owner,
+ * 2026-10-24).
+ */
+export function aboutLicence(question: string): boolean {
+  return LICENCE.test(question);
 }
 
 /**

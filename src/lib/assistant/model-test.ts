@@ -1,4 +1,5 @@
 import { type AssistantAnswer, type Document, LEAKS } from "./answer";
+import { aboutLicence } from "./notices";
 import { estimateTokens, type Piece } from "./pieces";
 import { queryTerms } from "./terms";
 
@@ -89,7 +90,7 @@ export interface Expectation {
    * (case as their flags say).
    */
   mustNotMention?: string[];
-  /** The answer ends with "This is not legal advice" (licence questions). */
+  /** A licence question: Robotheca's "This is not legal advice" goes under it. */
   legalNotice?: boolean;
   /**
    * Robots (by name) an across-robots answer must list; naming one of
@@ -216,10 +217,12 @@ export function autoChecks(
       ok: !matches(answer.answer, needle),
     });
   }
+  // Robotheca adds the legal notice itself, under licence questions only
+  // (2026-10-23, and from the question alone since 2026-10-24).
   if (expectation.legalNotice) {
     checks.push({
       name: "not legal advice",
-      ok: /not legal advice/i.test(answer.answer),
+      ok: aboutLicence(question),
     });
   }
   if (expectation.robots) {

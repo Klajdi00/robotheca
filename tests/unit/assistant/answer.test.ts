@@ -116,6 +116,10 @@ describe("parseAnswer", () => {
       "Please check the Robotheca website or the issues pages as mentioned in the guidelines.",
       "Les documents fournis ne le disent pas.",
       "提供的文档中没有这个信息。",
+      // The owner's second test: sent to the page they were on.
+      'To see the full list of available robots, please visit the "What can I build?" page.',
+      "Go to robotheca.org for the full list.",
+      "Visit Robotheca to browse every robot.",
     ]) {
       expect(
         parseAnswer(

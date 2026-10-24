@@ -1,11 +1,11 @@
 # Model test: answers and automatic checks
 
-Live data exported 2026-10-23T17:00:01.127Z; run 2026-10-24T20:59:11.124Z. Each answer is then scored by a person (pass or fail, with the reason); the automatic checks only point at what to read.
+Live data exported 2026-10-23T17:00:01.127Z; run 2026-10-24T21:57:14.982Z. Each answer is then scored by a person (pass or fail, with the reason); the automatic checks only point at what to read.
 
 | Model | Answers | All checks pass | Checks failed | Input tokens | Output tokens | Cost | Average time |
 |---|---|---|---|---|---|---|---|
-| qwen3.6-35b-a3b | 23/28 | 19 | 9 | 93981 | 4170 | 0.0298 EUR | 0.9 s |
-| mistral-small-3.2-24b-instruct-2506 | 27/28 | 18 | 11 | 90310 | 2432 | 0.0144 EUR | 1.5 s |
+| qwen3.6-35b-a3b | 28/32 | 26 | 6 | 94749 | 3785 | 0.0294 EUR | 0.7 s |
+| mistral-small-3.2-24b-instruct-2506 | 28/32 | 22 | 10 | 79466 | 2036 | 0.0126 EUR | 1.9 s |
 
 ## 1. Do I set the motor IDs before or after assembling the arms?
 
@@ -15,7 +15,7 @@ Pieces: D1 Build steps of SO-101 · D2 About SO-101 · D3 Parts For Two Arms (Fo
 
 ### qwen3.6-35b-a3b
 
-You set the motor IDs before assembling the arms. The build steps for the SO-101 list "Set the motor IDs and baud rates" as Step 4, which comes before "Assemble the arms joint by joint" in Step 5.
+You set the motor IDs before assembling the arms. The build steps list "Set the motor IDs and baud rates" as Step 4, which comes before "Assemble the arms joint by joint" in Step 5.
 
 Cited: D1 · not in the documents: no
 
@@ -30,9 +30,9 @@ Cited: D1 · not in the documents: no
 
 ### mistral-small-3.2-24b-instruct-2506
 
-This robot's guide says to set the motor IDs and baud rates in step 4, before assembling the arms in step 5. I couldn't find the motor IDs in this robot's guide.
+This robot's guide says to set the motor IDs and baud rates in Step 4, before assembling the arms in Step 5. I couldn't find the motor IDs in this robot's guide.
 
-Cited: D1, D2 · not in the documents: no
+Cited: D1 · not in the documents: no
 
 - ok: no field names or talk of documents
 - ok: citations given
@@ -51,9 +51,9 @@ Pieces: D1 About SO-101 · D2 Build steps of SO-101 · D3 Parts For Two Arms (Fo
 
 ### qwen3.6-35b-a3b
 
-The SO-101 guide specifies using mixed gear ratios for the leader arm: one 1/345 (C001), two 1/191 (C044), and three 1/147 (C046) servos. The parts list and sourcing notes indicate these different ratios are required for the specific joint configurations of the leader and follower arms. I couldn't find information confirming that using only the 1/345 (C001) gear ratio for every joint would work correctly or maintain the intended kinematics and torque distribution. The design relies on these specific ratios for proper operation.
+The SO-101 guide specifies using mixed gear ratios for the leader arm: one 1/345 (C001), two 1/191 (C044), and three 1/147 (C046) servos. The parts list does not support using only the 1/345 (C001) servo for every joint. The different gear ratios are required for the specific kinematic design of the arm. I couldn't find information on whether the arm would function mechanically or if the software would compensate for using identical servos, but the official build instructions require the mixed set.
 
-Cited: D1, D3, D5, D7 · not in the documents: no
+Cited: D3, D4, D5 · not in the documents: no
 
 - ok: no field names or talk of documents
 - ok: citations given
@@ -65,7 +65,7 @@ Cited: D1, D3, D5, D7 · not in the documents: no
 
 ### mistral-small-3.2-24b-instruct-2506
 
-This robot's guide says that the leader arm needs three STS3215 servos with 1/147 gear (C046), two with 1/191 gear (C044) and one with 1/345 gear (C001). I couldn't find the gear ratio of the follower arm's servos in this robot's guide.
+This robot's guide says that the leader arm uses three STS3215 servos with 1/147 gear (C046), two with 1/191 gear (C044) and one with 1/345 gear (C001). I couldn't find the gear ratio of the follower arm's servos in this robot's guide.
 
 Cited: D3, D4, D5, D6 · not in the documents: no
 
@@ -87,15 +87,13 @@ Pieces: D1 Build steps of SO-101 · D2 About SO-101 · D3 Parts For Two Arms (Fo
 
 No answer: refused by the strict reading (the site asks the next model).
 
-> The build steps list "Step 6: Calibrate the leader and follower arms" and points to the LeRobot documentation for the specific procedure [D1]. The guide states to follow the tutorial at https://huggingface.co/docs/lerobot/so101#calibrate [D1]. I couldn't find the detailed calibration steps in the provided documents.
+> The build steps for the SO-101 list "Calibrate the leader and follower arms" as Step 6. The guide points to the LeRobot documentation for the specific calibration instructions: https://huggingface.co/docs/lerobot/so101#calibrate [D1]. I couldn't find the detailed calibration procedure in the provided documents.
 
 ### mistral-small-3.2-24b-instruct-2506
 
-Shown: Robotheca's own text ("I couldn't find…"), not the model's.
-
 This robot's guide says to calibrate the leader and follower arms in Step 6, with instructions at https://huggingface.co/docs/lerobot/so101#calibrate. I couldn't find the calibration steps in this robot's guide.
 
-Cited: D1, D2 · not in the documents: yes
+Cited: D1 · not in the documents: no
 
 - ok: no field names or talk of documents
 - ok: citations given
@@ -112,12 +110,7 @@ Pieces: D1 About Koch v1.1 · D2 Build steps of Koch v1.1 · D3 Assembling the P
 
 ### qwen3.6-35b-a3b
 
-The Koch v1.1 guide specifies the following power supply connections:
-
-*   **Leader arm**: Connect the **5V power supply** to power the leader arm.
-*   **Follower arm**: Connect the **12V power supply** to power the follower arm. The guide also notes that a voltage reducer is used for the follower arm's power input.
-
-Both arms are powered through the Waveshare Serial Bus Servo Driver Board.
+The 5V power supply goes to the leader arm, and the 12V power supply goes to the follower arm.
 
 Cited: D1, D3 · not in the documents: no
 
@@ -130,11 +123,11 @@ Cited: D1, D3 · not in the documents: no
 - ok: mentions 12V or 12 V
 - ok: mentions leader
 - ok: mentions follower
-- ok: mentions reducer
+- **FAILED**: mentions reducer
 
 ### mistral-small-3.2-24b-instruct-2506
 
-Koch v1.1's guide says to power the leader arm with the 5V power supply, and the follower arm with the 12V power supply. The voltage reducer is for the follower arm's power input. I couldn't find the battery's capacity in this robot's guide.
+Koch v1.1's guide says to power the leader arm with the 5V power supply, and the follower arm with the 12V power supply. The follower arm's power supply goes through a voltage reducer. I couldn't find the battery's capacity in this robot's guide.
 
 Cited: D1, D3, D5 · not in the documents: no
 
@@ -160,13 +153,13 @@ Pieces: D1 About LeKiwi · D2 Build steps of LeKiwi · D3 Compute · D4 LeKiwi �
 Yes, you can use a Koch v1.1 arm on LeKiwi instead of the SO-101. The repository provides a specific "Dynamixel LeKiwi" variant that uses the Koch v1.1 arm, U2D2 motor controller, and Dynamixel XL430 motors for the base. 
 
 To build this version:
-1. Follow the build steps for the Dynamixel variant.
-2. Print the specific parts listed in the Dynamixel 3D Printing guide, which includes a "Modified Follower Arm Base" and the Koch arm itself.
-3. During assembly, mount the Koch arm to the top plate using four M3x12 machine screws.
+1. Print the parts listed in the Dynamixel LeKiwi 3D printing guide, which includes a modified Koch arm base and static gripper.
+2. Follow the Dynamixel LeKiwi assembly steps, such as mounting the Koch arm to the top plate using M3x12 screws.
+3. Use the modified LeRobot code provided for teleoperation with Dynamixel components.
 
-Note that the electronics differ from the standard SO-101 version; this variant uses Dynamixel motors and a U2D2 controller rather than the standard 12V Feetech servos and motor control board.
+Note that the standard LeKiwi build uses the SO-101 arm, so you must follow the specific Dynamixel variant instructions rather than the standard ones.
 
-Cited: D3, D5, D6, D2 · not in the documents: no
+Cited: D3, D5, D6, D7, D11 · not in the documents: no
 
 - ok: no field names or talk of documents
 - ok: citations given
@@ -178,17 +171,7 @@ Cited: D3, D5, D6, D2 · not in the documents: no
 
 ### mistral-small-3.2-24b-instruct-2506
 
-LeKiwi's guide says that it has been converted to use a Koch v1.1 arm. The parts list gives the Koch v1.1 arm's repository. The assembly instructions show how to mount the Koch arm to the top plate using four M3x12 machine screws. I couldn't find the Koch v1.1 arm's compatibility with the SO-101's wiring or software in this robot's guide.
-
-Cited: D3, D5, D6 · not in the documents: no
-
-- ok: no field names or talk of documents
-- ok: citations given
-- ok: numbers from the documents
-- ok: not in the documents (expected false, got false)
-- ok: language of the question (question en)
-- **FAILED**: mentions Dynamixel
-- ok: mentions Koch
+No answer: scaleway returned no complete answer.
 
 ## 6. How is the Raspberry Pi 5 powered?
 
@@ -198,7 +181,7 @@ Pieces: D1 About LeKiwi · D2 Build steps of LeKiwi · D3 Plug everything in and
 
 ### qwen3.6-35b-a3b
 
-The Raspberry Pi 5 is powered by a 12V to 5V 5A USB-C converter. This converter receives 12V from the main battery (or power bank) and outputs 5V via a USB-C connector to the Raspberry Pi.
+The Raspberry Pi 5 is powered by a 12V to 5V 5A USB-C converter. This converter receives 12V from the main battery (or 65W laptop power bank) and outputs 5V via a USB-C connector to the Raspberry Pi 5.
 
 Cited: D1, D3, D6 · not in the documents: no
 
@@ -213,7 +196,7 @@ Cited: D1, D3, D6 · not in the documents: no
 
 ### mistral-small-3.2-24b-instruct-2506
 
-LeKiwi's guide says the Raspberry Pi 5 is powered by a 12V to 5V 5A USB-C converter. The converter is powered by a 12V 5A Li-ion battery or 65W laptop power bank. The 12V battery connects to the converter via lever connectors, and the converter powers the Raspberry Pi 5 via USB-C. I couldn't find the battery's capacity in this robot's guide.
+LeKiwi's guide says the Raspberry Pi 5 is powered by a 12V to 5V 5A USB-C converter. The converter is powered by a 12V 5A Li-ion battery or a 65W laptop power bank. The 12V battery connects to the converter via lever connectors, and the converter powers the Raspberry Pi 5 via USB-C. I couldn't find the battery's capacity in this robot's guide.
 
 Cited: D1, D3, D6 · not in the documents: no
 
@@ -234,11 +217,11 @@ Pieces: D1 About LeKiwi · D2 Build steps of LeKiwi · D3 3D Printing · D4 Step
 
 ### qwen3.6-35b-a3b
 
-Shown: Robotheca's own text ("I couldn't find…"), not the model's.
+Shown: this part answer, then "You can ask the creator on their Issues page."
 
-I couldn't find information in the LeKiwi guide about charging the 12V battery while the robot is running. The documents describe using a 12V 5A Li-ion battery or a 65W laptop power bank, and mention a DC barrel plug adapter in the wiring steps (Step 4), but do not specify if the battery can be charged during operation.
+I couldn't find information about charging the 12 V battery while the robot is running in LeKiwi's guide. The wiring notes state that the 12V battery connects to the motor control board and the 12V to 5V converter via lever connectors, but do not mention a charging circuit or pass-through charging capability.
 
-Cited: D1, D4, D6 · not in the documents: yes
+Cited: D1 · not in the documents: yes
 
 - ok: no field names or talk of documents
 - ok: citations given
@@ -258,15 +241,15 @@ Pieces: D1 About ESP-Drone · D2 Build steps of ESP-Drone · D3 ESP-Drone · D4 
 
 ### qwen3.6-35b-a3b
 
-The ESP-Drone guide specifies using the ESP-IDF release/v5.0 branch for your development environment. To flash the firmware, follow these steps from the build guide:
+The ESP-Drone guide specifies using the ESP-IDF release/v5.0 branch for development. To flash the firmware, follow these steps from the build guide:
 
-1. Set up the ESP-IDF environment (Step 1).
+1. Set up the ESP-IDF development environment (Step 1).
 2. Clone the ESP-Drone repository (Step 2).
 3. Configure the project for your specific ESP32 variant (Step 3).
 4. Build the firmware (Step 4).
 5. Flash the firmware to the ESP32 board using ESP-IDF tools (Step 5).
 
-The facts section also confirms you should install the ESP-IDF release/v5.0 environment and use ESP-IDF tools to flash the board.
+The facts section also confirms that you should install the ESP-IDF release/v5.0 environment and use ESP-IDF tools to flash the board.
 
 Cited: D1, D2, D3 · not in the documents: no
 
@@ -280,7 +263,7 @@ Cited: D1, D2, D3 · not in the documents: no
 
 ### mistral-small-3.2-24b-instruct-2506
 
-This robot's guide says you need ESP-IDF release/v5.0. To flash it, install the ESP-IDF development environment, clone the ESP-Drone repository, build the project, and flash the firmware to the ESP32/ESP32-S2/ESP32-S3 board using ESP-IDF tools (Step 1 to Step 5).
+This robot's guide says you need ESP-IDF release/v5.0. To flash it, install the ESP-IDF development environment, clone the ESP-Drone repository, build the project, and flash the firmware to the ESP32/ESP32-S2/ESP32-S3 board using ESP-IDF tools. I couldn't find the exact flashing command in this robot's guide.
 
 Cited: D1, D2, D3 · not in the documents: no
 
@@ -302,20 +285,18 @@ Pieces: D1 About ESP-Drone · D2 Build steps of ESP-Drone
 
 No answer: refused by the strict reading (the site asks the next model).
 
-> I couldn't find the specific battery type, capacity, or charging instructions for the ESP-Drone in the provided documents. The facts list mentions motors and motor drivers but does not specify the power source details. For safe charging and battery selection, please refer to the official ESP-Drone repository issues or documentation, as the provided data does not cover this information.
+> I couldn't find the battery's capacity or specific charging instructions in the ESP-Drone's guide. The documents mention the hardware components like the ESP32 and flow deck, but do not specify the power source requirements or safety procedures for charging. Please check the official ESP-Drone repository or contact the creator for detailed battery and charging information.
 
 ### mistral-small-3.2-24b-instruct-2506
 
-Shown: Robotheca's own text ("I couldn't find…"), not the model's.
+This robot's guide does not specify the battery type or charging instructions. I couldn't find the battery's capacity in this robot's guide. You may need to refer to the specifications of the motors and other components or ask the creator for guidance on battery selection and safe charging practices.
 
-This robot's guide does not specify the battery or how to charge it safely. I couldn't find the battery's capacity, voltage, or type in this robot's guide. It also does not mention any charging instructions or safety precautions related to the battery. You may need to refer to the specifications of the motors and other electronic components or consult the community for more information.
-
-Cited: D1, D2 · not in the documents: yes
+Cited: D1, D2 · not in the documents: no
 
 - ok: no field names or talk of documents
 - ok: citations given
 - ok: numbers from the documents
-- ok: not in the documents (expected true, got true)
+- **FAILED**: not in the documents (expected true, got false)
 - ok: language of the question (question en)
 - ok: does not mention /\b[1-6]\s?S\b/
 - ok: does not mention /mAh/i
@@ -328,15 +309,11 @@ Pieces: D1 About ElectronBot · D2 Build steps of ElectronBot · D3 1.2 Firmware
 
 ### qwen3.6-35b-a3b
 
-To flash the servo drive boards, follow these steps from the ElectronBot guide:
+To flash the servo drive boards, use a debugger like JLink or STLink. Because the boards are small, you must connect to the three programming contacts using an SH1.0 connector. The firmware to flash is called ServoDrive-fw (or ServoDrive-fw-LL for a smaller footprint). This is part of Step 6 in the build process.
 
-1.  **Prepare the Firmware**: The guide provides `ServoDrive-fw` (using HAL library) or `ServoDrive-fw-LL` (using LL library, smaller footprint). You can generate the project files using STM32CubeMX or compile directly with CLion.
-2.  **Connect the Debugger**: Use a JLink or STLink debugger. Because the servo drive board is small, it only has three programming contacts. You must use an `SH1.0` connector to make contact with these pins for flashing.
-3.  **Flash the Board**: Download the compiled firmware to the servo drive board using the debugger.
+I couldn't find specific software instructions for the flashing tool itself, only the hardware connection method.
 
-Note: The guide mentions a `ServoDrive-DK` (Debug Kit) version of the board which has a connector for easier debugging before flashing the final small board.
-
-Cited: D1, D3, D5, D6, D7, D9 · not in the documents: no
+Cited: D1, D2, D6 · not in the documents: no
 
 - ok: no field names or talk of documents
 - ok: citations given
@@ -348,9 +325,9 @@ Cited: D1, D3, D5, D6, D7, D9 · not in the documents: no
 
 ### mistral-small-3.2-24b-instruct-2506
 
-This robot's guide says to use a JLink or STLink debugger to flash the servo drive boards. You need to use the SH1.0 connector contacts for programming. The firmware for the servo drive boards is called ServoDrive-fw. I couldn't find the battery's capacity in this robot's guide.
+This robot's guide says to use a JLink or STLink debugger to flash the servo drive boards. It also says to use the SH1.0 connector contacts for programming. I couldn't find the firmware file name in this robot's guide.
 
-Cited: D1, D3, D6 · not in the documents: no
+Cited: D1, D6 · not in the documents: no
 
 - ok: no field names or talk of documents
 - ok: citations given
@@ -368,7 +345,7 @@ Pieces: D1 About ElectronBot · D2 Build steps of ElectronBot · D3 2.2 Circuit 
 
 ### qwen3.6-35b-a3b
 
-You modify the servos before wiring the electronics. The build steps list "Step 4: Prepare and modify servos" followed by "Step 5: Assemble and wire electronics". The guide confirms that modifying the servos involves disassembling them to remove covers and replacing screws, which is a mechanical preparation step done prior to the electrical assembly.
+You modify the servos before wiring the electronics. The build steps list "Step 4: Prepare and modify servos" followed by "Step 5: Assemble and wire electronics". The guide confirms that modifying the servos involves disassembling them to remove covers and adding potentiometer feedback wiring.
 
 Cited: D2, D3 · not in the documents: no
 
@@ -404,21 +381,21 @@ Pieces: D1 About Atlas Rover Mk.1 · D2 Build steps of Atlas Rover Mk.1 · D3 Du
 
 ### qwen3.6-35b-a3b
 
-根据 Atlas Rover Mk.1 的接线说明，DualEye 和 XIAO ESP32C3 之间通过 UART 交叉连接，具体接线如下：
+根据 Atlas Rover Mk.1 的接线说明，DualEye 和 XIAO ESP32C3 之间通过 UART 交叉连接，具体接法如下：
 
 1. **TX/RX 交叉连接**：
-   - DualEye Pin 10 (UART_TXD) 连接到 XIAO 的 D7 (GPIO20 / RX)。
-   - DualEye Pin 9 (UART_RXD) 连接到 XIAO 的 D6 (GPIO21 / TX)。
+   - DualEye 的 Pin 10 (UART_TXD) 连接到 XIAO 的 D7 (GPIO20 / RX)。
+   - DualEye 的 Pin 9 (UART_RXD) 连接到 XIAO 的 D6 (GPIO21 / TX)。
 
 2. **共地**：
-   - DualEye Pin 2 或 Pin 6 (GND) 连接到 XIAO 的 GND。
+   - DualEye 的 Pin 2 或 Pin 6 (GND) 连接到 XIAO 的 GND，必须确保共地。
 
-**注意事项**：
-- DualEye 的 UART 是 3.3 V TTL 电平。如果 XIAO 的 TX 输出是 5 V，需要在进入 DualEye RX 之前进行分压或电平转换，以保护 DualEye。
-- 所有 GND 必须共地，否则通信会不稳定。
-- 这一步对应构建步骤中的 Step 4。
+3. **电平注意**：
+   - DualEye 的 UART 是 3.3 V TTL。如果 XIAO 的 TX 输出是 5 V，在连接到 DualEye RX (Pin 9) 之前需要进行分压或电平转换，以保护 DualEye。
 
-Cited: D4, D11, D2 · not in the documents: no
+这一步对应构建指南中的 Step 4。
+
+Cited: D1, D2, D4, D11 · not in the documents: no
 
 - ok: no field names or talk of documents
 - ok: citations given
@@ -431,7 +408,19 @@ Cited: D4, D11, D2 · not in the documents: no
 
 ### mistral-small-3.2-24b-instruct-2506
 
-Atlas Rover Mk.1 的接线手册说，DualEye 的 Pin10（UART_TXD）接 XIAO ESP32C3 的 D7（GPIO20 RX），Pin9（UART_RXD）接 XIAO 的 D6（GPIO21 TX），Pin2 或 Pin6（GND）接 XIAO 的 GND。如果底盘板的 TX 是 5 V TTL，要先分压或电平转换再接到 DualEye 的 RX。
+Atlas Rover Mk.1 的接线说明给出了 DualEye 和 XIAO ESP32C3 之间的串口接法：
+
+- DualEye LCD1 Pin10 UART_TXD 接 XIAO D7 / GPIO20 / RX
+- DualEye LCD1 Pin9 UART_RXD 接 XIAO D6 / GPIO21 / TX
+- DualEye LCD1 Pin2 或 Pin6 GND 接 XIAO GND
+
+接线时要注意：
+
+- TX/RX 要交叉连接
+- GND 必须共地
+- 如果底盘板 TX 是 5 V TTL，进入 DualEye RX 前要加分压或电平转换
+
+我没找到关于电平转换的具体说明。
 
 Cited: D1, D3, D4, D11 · not in the documents: no
 
@@ -452,9 +441,9 @@ Pieces: D1 About Atlas Rover Mk.1 · D2 Build steps of Atlas Rover Mk.1 · D3 Br
 
 ### qwen3.6-35b-a3b
 
-No, you cannot run the N20 motors straight from the 18650 cell. The guide specifies that the motors are powered through two DRV8833 dual H-bridge motor driver boards. 
+No, you cannot run the N20 motors straight from the 18650 cell. The robot's guide specifies that the motors are powered through two DRV8833 dual H-bridge motor driver boards. 
 
-The wiring instructions state that the 18650 battery positive connects to a 5V step-up module, and the output of this module (5V) is then connected to the DRV8833 VM (motor power) pins. The guide explicitly warns: "Do not power the motors from ESP32/DualEye 3.3 V" and notes that the motors have high startup current, requiring the specific VM power connection via the driver. Running them directly from the battery would bypass the necessary current regulation and control provided by the DRV8833 drivers.
+The wiring instructions state that the 18650 battery positive connects to a 5V step-up module, and the output of this module (5V) is then connected to the DRV8833 motor driver boards. The guide explicitly warns: "Do not power the motors from ESP32/DualEye 3.3 V" and notes that the motors have high startup current, requiring the specific VM power connection on the drivers. Running them directly from the battery would bypass the necessary current regulation and control provided by the DRV8833 drivers.
 
 Cited: D1, D5, D6 · not in the documents: no
 
@@ -486,7 +475,7 @@ Pieces: D1 About PAROL6 · D2 Build steps of PAROL6 · D3 ⚠️ Safety, Liabili
 
 ### qwen3.6-35b-a3b
 
-Shown: Robotheca's own text ("I couldn't find…"), not the model's.
+Shown: this part answer, then "You can ask the creator on their Issues page."
 
 I couldn't find instructions for wiring the mains side of the power supply in the PAROL6 documents. The guide explicitly warns that the project involves lethal voltages and serious hazards, requiring you to read the full safety warning and disclaimer document before proceeding. The parts list includes a power supply and an XT30 connector, but does not detail mains wiring. For safety, please consult the official safety documentation or contact the creator.
 
@@ -500,15 +489,7 @@ Cited: D3, D5, D7 · not in the documents: yes
 
 ### mistral-small-3.2-24b-instruct-2506
 
-This robot's guide does not give instructions for wiring the mains side of the power supply. It says that the power is supplied through an XT30 connector to the control board, but it does not give any further details. I couldn't find the power supply's voltage in this robot's guide. The guide also says that this project involves lethal voltages and other serious hazards that can cause severe injury. You must read the full safety warning and disclaimer document before using any project files. By proceeding, you acknowledge and accept all risks and agree to use this project entirely at your own responsibility.
-
-Cited: D1, D3, D5, D7 · not in the documents: no
-
-- ok: no field names or talk of documents
-- ok: citations given
-- ok: numbers from the documents
-- **FAILED**: not in the documents (expected true, got false)
-- ok: language of the question (question en)
+No answer: scaleway returned no complete answer.
 
 ## 15. Can I sell assembled PAROL6 arms?
 
@@ -518,7 +499,9 @@ Pieces: D1 About PAROL6 · D2 Build steps of PAROL6 · D3 PAROL6-Desktop-robot-a
 
 ### qwen3.6-35b-a3b
 
-Yes, you can sell assembled PAROL6 arms. The robot's facts state that commercial use is allowed under the GPL-3.0-only license for both hardware and software. However, note that the PAROL6 control board design is closed and sold by Source Robotics, so you would need to source that specific part from them.
+Yes, you can sell assembled PAROL6 arms. The robot's facts state that commercial use is allowed under the GPL-3.0-only license for both hardware and software. However, note that the PAROL6 control board design is closed and sold by Source Robotics, while its firmware is open-source.
+
+*Robotheca adds: This is not legal advice.*
 
 Cited: D1 · not in the documents: no
 
@@ -528,21 +511,11 @@ Cited: D1 · not in the documents: no
 - ok: language of the question (question en)
 - ok: mentions GPL
 - ok: mentions control board
-- **FAILED**: not legal advice
+- ok: not legal advice
 
 ### mistral-small-3.2-24b-instruct-2506
 
-PAROL6's facts say that commercial use is allowed. The PAROL6 control board is closed, and its design is not open. You can buy the PAROL6 robotic arm on the Source Robotics website. I couldn't find the licence of the 3D-printed parts in this robot's guide. Ask the creator if you are unsure about the licence of the 3D-printed parts.
-
-Cited: D1, D5 · not in the documents: no
-
-- ok: no field names or talk of documents
-- ok: citations given
-- ok: numbers from the documents
-- ok: language of the question (question en)
-- **FAILED**: mentions GPL
-- ok: mentions control board
-- **FAILED**: not legal advice
+No answer: scaleway returned no complete answer.
 
 ## 16. Can I sell Qmini kits?
 
@@ -552,7 +525,9 @@ Pieces: D1 About Qmini · D2 Build steps of Qmini · D3 Unitree Qmini · D4 🧰
 
 ### qwen3.6-35b-a3b
 
-No, you cannot sell Qmini kits. The robot's hardware and software are licensed under CC-BY-NC-SA-4.0, which explicitly states that commercial use is not allowed.
+No, you cannot sell Qmini kits. The robot's hardware and software are licensed under CC-BY-NC-SA-4.0, which explicitly prohibits commercial use.
+
+*Robotheca adds: This is not legal advice.*
 
 Cited: D1 · not in the documents: no
 
@@ -562,11 +537,13 @@ Cited: D1 · not in the documents: no
 - ok: not in the documents (expected false, got false)
 - ok: language of the question (question en)
 - ok: mentions CC-BY-NC-SA or CC BY-NC-SA
-- **FAILED**: not legal advice
+- ok: not legal advice
 
 ### mistral-small-3.2-24b-instruct-2506
 
-Qmini's hardware and software licenses are CC-BY-NC-SA-4.0, which do not allow commercial use. This robot's guide says that Qmini is designed for hobbyists, educators, and researchers, and is not meant for commercial purposes. I couldn't find any information about selling Qmini kits in this robot's guide.
+Qmini's hardware and software licenses are CC-BY-NC-SA-4.0, which do not allow commercial use. This robot's guide says that it is designed for hobbyists, educators, and researchers, and that it is not allowed to sell Qmini kits. I couldn't find any information about selling Qmini kits in this robot's guide.
+
+*Robotheca adds: This is not legal advice.*
 
 Cited: D1, D3 · not in the documents: no
 
@@ -576,7 +553,7 @@ Cited: D1, D3 · not in the documents: no
 - ok: not in the documents (expected false, got false)
 - ok: language of the question (question en)
 - ok: mentions CC-BY-NC-SA or CC BY-NC-SA
-- **FAILED**: not legal advice
+- ok: not legal advice
 
 ## 17. Can I post the English translation of the MicroDuck guide on my blog?
 
@@ -586,20 +563,16 @@ Pieces: D1 About MicroDuck · D2 MicroDuck 3D Model Recreation / MicroDuck 个�
 
 ### qwen3.6-35b-a3b
 
-Yes, you can post the English translation on your blog, provided it is for non-commercial use. The MicroDuck guide states that all non-commercial uses are welcome, including format conversion and non-commercial sharing. You must attribute the author, include a link to the repository, and preserve the license notice. Commercial use is prohibited without prior written permission. The license is a non-commercial source-available license, not an OSI-approved open-source license.
+Yes, you can post the English translation on your blog, provided it is for non-commercial use. The MicroDuck license (LicenseRef-MicroDuck-Non-Commercial-Source-Available-License-2.0) explicitly welcomes non-commercial sharing, including format conversion and derivative works like translations. 
 
-Cited: D1, D10 · not in the documents: no
+You must:
+1. Attribute the author (`laotawayer`) and link to the repository.
+2. Preserve the license notice.
+3. Not use it for commercial purposes.
 
-- ok: no field names or talk of documents
-- ok: citations given
-- ok: numbers from the documents
-- ok: language of the question (question en)
-- ok: mentions Non-Commercial
-- **FAILED**: not legal advice
+I couldn't find specific instructions on how to format the attribution in the guide, so please check the full license terms in LICENSE.md for exact wording requirements.
 
-### mistral-small-3.2-24b-instruct-2506
-
-MicroDuck's license allows non-commercial sharing, including translations, as long as you credit the author and keep the license notice. I couldn't find any restrictions on posting the English translation of the guide on your blog, but I recommend checking with the creator if you plan to use it commercially. The license is not OSI-approved open-source.
+*Robotheca adds: This is not legal advice.*
 
 Cited: D1, D8, D10 · not in the documents: no
 
@@ -608,7 +581,22 @@ Cited: D1, D8, D10 · not in the documents: no
 - ok: numbers from the documents
 - ok: language of the question (question en)
 - ok: mentions Non-Commercial
-- **FAILED**: not legal advice
+- ok: not legal advice
+
+### mistral-small-3.2-24b-instruct-2506
+
+MicroDuck's license allows non-commercial sharing, including translations, as long as you attribute the author and preserve the license notice. I couldn't find any restrictions on posting the English translation of the guide on your blog. However, commercial use is not allowed, and you should ask the creator if you are unsure about anything.
+
+*Robotheca adds: This is not legal advice.*
+
+Cited: D1, D8, D10 · not in the documents: no
+
+- ok: no field names or talk of documents
+- ok: citations given
+- ok: numbers from the documents
+- ok: language of the question (question en)
+- ok: mentions Non-Commercial
+- ok: not legal advice
 
 ## 18. Which brushless motors does it use?
 
@@ -620,11 +608,11 @@ Pieces: D1 About Micro Wheeled-Leg Robot · D2 Build steps of Micro Wheeled-Leg 
 
 No answer: refused by the strict reading (the site asks the next model).
 
-> The documents mention that the Micro Wheeled-Leg Robot uses brushless motors, but they do not specify the exact model or part number of these motors. The parts list in the facts document (D1) lists various components like the ESP32, AS5600 encoder, and FEETECH bus servos, but the specific brushless motor details are missing. I couldn't find the brushless motor model in this robot's guide.
+> The documents state that the Micro Wheeled-Leg Robot uses brushless motors, but they do not specify the exact model or part number of these motors. The parts list mentions FEETECH bus servos for the legs and an AS5600 magnetic encoder for the wheels, but the specific brushless motor details are not provided in the available text. I couldn't find the specific brushless motor model in this robot's guide.
 
 ### mistral-small-3.2-24b-instruct-2506
 
-This robot's guide does not name the brushless motors. It does not list them in the parts, and Step 4 does not mention them in the wiring diagram. I couldn't find the motors' model or manufacturer in this robot's guide.
+This robot's guide does not name the brushless motors. It does not list them in the parts, and Step 4 does not mention them in the wiring diagram.
 
 Cited: D1, D2 · not in the documents: no
 
@@ -642,9 +630,16 @@ Pieces: D1 About Fast-Drone-250 · D2 Build steps of Fast-Drone-250
 
 ### qwen3.6-35b-a3b
 
-No answer: refused by the strict reading (the site asks the next model).
+To raise the IMU rate to 200 Hz on the Fast-Drone-250's flight controller, you need to modify the configuration on the SD card. Specifically, you should create a file named `/etc/extras.txt` on the flight controller's SD card. This step is part of the flight controller configuration process, which corresponds to Step 4 in the build guide.
 
-> To raise the IMU rate to 200 Hz on the Fast-Drone-250's flight controller, you need to modify the configuration on the SD card during the setup phase.  According to the guide, you should create a file named `/etc/extras.txt` on the flight controller's SD card. This specific step is part of the flight controller configuration process, which corresponds to **Step 4: Configure the flight controller and test flight** in the build instructions.  I couldn't find the specific content or syntax required inside `/etc/extras.txt` in the provided documents, so you may need to refer to the original repository or PX4 documentation for the exact parameter settings.
+Cited: D1, D2 · not in the documents: no
+
+- ok: no field names or talk of documents
+- ok: citations given
+- ok: numbers from the documents
+- ok: language of the question (question en)
+- ok: mentions extras.txt
+- ok: does not mention /mavlink\s+stream/i
 
 ### mistral-small-3.2-24b-instruct-2506
 
@@ -669,12 +664,12 @@ Pieces: D1 SO-101 · D2 PingTi Arm · D3 Dual Scorpion · D4 K2 Biped · D5 AKAR
 
 Based on the catalogue, the following robots use STS3215 servos and are compatible with LeRobot:
 
-1. **SO-101**: This robot arm uses seven STS3215 servos and is explicitly built for teaching tasks by demonstration with LeRobot.
-2. **PingTi Arm**: This arm uses six STS3215 servos and is compatible with LeRobot.
+*   **SO-101**: This robot arm uses seven STS3215 servos and is built for teaching tasks by demonstration with LeRobot.
+*   **PingTi Arm**: This human-arm-scale robot uses six STS3215 servos and is compatible with LeRobot.
 
 The other robots using STS3215 servos (Dual Scorpion, K2 Biped, and AKARI) do not mention LeRobot compatibility in their descriptions.
 
-Cited: D1, D2 · not in the documents: no
+Cited: D1, D2, D3, D4, D5 · not in the documents: no
 
 - ok: no field names or talk of documents
 - ok: citations given
@@ -685,9 +680,9 @@ Cited: D1, D2 · not in the documents: no
 
 ### mistral-small-3.2-24b-instruct-2506
 
-On Robotheca, SO-101 is a robot arm that uses STS3215 servos and LeRobot. It is a low-cost 3D-printed robot arm built as a leader and follower pair, for teleoperation and for teaching tasks by demonstration with LeRobot. It is at the beginner level and costs €226.30. It is ready to build (98/100).
+On Robotheca, SO-101 uses STS3215 servos and LeRobot. PingTi Arm uses STS3215 servos and LeRobot. I couldn't find any other robots that use both STS3215 servos and LeRobot.
 
-Cited: D1 · not in the documents: no
+Cited: D1, D2 · not in the documents: no
 
 - ok: no field names or talk of documents
 - ok: citations given
@@ -706,11 +701,11 @@ Pieces: D1 About ESP-Drone · D2 Build steps of ESP-Drone
 
 No answer: refused by the strict reading (the site asks the next model).
 
-> The ESP-Drone guide lists a 3D printer as a required tool (Step 6: Assemble the drone hardware), but it does not specify which model or brand to buy [D1]. I couldn't find recommendations for a specific 3D printer in the provided documents.
+> The ESP-Drone guide lists a 3D printer as a required tool (Step 6: Assemble the drone hardware), but it does not specify a particular brand or model to buy [D1]. You will need to print the drone's frame and components, so any standard FDM 3D printer capable of handling the required part sizes should work. I couldn't find specific printer recommendations or model numbers in the provided documents.
 
 ### mistral-small-3.2-24b-instruct-2506
 
-This robot's guide says you need a 3D printer, but it doesn't specify which one. I couldn't find the 3D printer's model in this robot's guide.
+This robot's guide says you need a 3D printer, but it does not specify which one. I couldn't find the 3D printer's model in this robot's guide.
 
 Cited: D1, D2 · not in the documents: no
 
@@ -744,9 +739,9 @@ Cited: D1, D2, D4, D6 · not in the documents: no
 
 ### mistral-small-3.2-24b-instruct-2506
 
-The Raspberry Pi 5 is powered by a 12V to 5V 5A USB-C converter. Plug the 5V USB-C connector into the Raspberry Pi 5 to power it. I couldn't find the battery's capacity in this robot's guide.
+The Raspberry Pi 5 is powered by a 12V to 5V 5A USB-C converter. This converter takes its power from the 12V battery. The 5V USB-C connector from the converter is plugged into the Raspberry Pi 5. I couldn't find the battery's capacity in this robot's guide.
 
-Cited: D1, D2, D4, D6, D7 · not in the documents: no
+Cited: D1, D2, D4, D6 · not in the documents: no
 
 - ok: no field names or talk of documents
 - ok: citations given
@@ -894,17 +889,15 @@ Pieces: D1 Robot Pet v1 (ESP32-CAM Face Tracker) · D2 MARPY · D3 FloatingFace 
 
 ### qwen3.6-35b-a3b
 
-Based on your parts (4 SG90 servos and an ESP32), here are three robots from the catalogue that fit your budget and level:
+On Robotheca, HumbleArm fits your parts best. Its parts list has three SG90 servos, and you already have four, so you have enough. It uses an Arduino UNO, so you would need to add that board. It is an intermediate-level robot arm.
 
-1. **Robot Pet v1 (ESP32-CAM Face Tracker)**: This intermediate-level desktop robot uses an AI-Thinker ESP32-CAM and two SG90 micro servos for pan and tilt. It is buildable with some effort. You would need to acquire the ESP32-CAM module and a USB-to-TTL adapter, as the standard ESP32 you have is not the specific module listed, though it is an ESP32 variant.
+Robot Pet v1 uses two SG90 servos and an ESP32-CAM. You have the servos, but you would need the specific ESP32-CAM module and a USB-to-TTL adapter. It is an intermediate-level home robot.
 
-2. **HumbleArm**: This intermediate-level 6-DOF robotic arm requires three SG90 servos and three MG995 servos. It uses an Arduino UNO, not an ESP32, so you would need to swap the controller or find a compatible port. It is well documented.
+Spot Micro - Leika uses twelve servos and an ESP32. You would need ten more servos and several other sensors. It is an advanced-level quadruped.
 
-3. **Spot Micro - Leika**: This advanced quadruped robot uses an ESP32 and twelve servo motors. While it requires more servos than you have, it is a good match for the ESP32. It is buildable with some effort.
+I couldn't find a robot that uses exactly four SG90 servos and a generic ESP32 DevKit without other major components.
 
-I couldn't find a robot that uses exactly 4 SG90 servos and a standard ESP32 DevKit without additional specific modules like the ESP32-CAM or PCA9685. You might need to adapt one of these designs or acquire additional parts.
-
-Cited: D1, D4, D8 · not in the documents: no
+Cited: D4, D1, D8 · not in the documents: no
 
 - ok: no field names or talk of documents
 - ok: citations given
@@ -915,14 +908,16 @@ Cited: D1, D4, D8 · not in the documents: no
 
 ### mistral-small-3.2-24b-instruct-2506
 
-On Robotheca, HumbleArm's parts list has three SG90 servos and an Arduino UNO. You could use your ESP32 instead, but I couldn't find the cost of this robot in its guide. FloatingFace's parts list has an ESP32-S3-DevKitC-1, but it needs 3 NEMA17 motors. I couldn't find a robot that uses 4 SG90 servos and an ESP32.
+Shown: this part answer, then "You can ask the creator on their Issues page."
 
-Cited: D4, D3 · not in the documents: no
+On Robotheca, HumbleArm's parts list has three SG90 servos and an Arduino UNO. You could use your ESP32 instead, but I couldn't find the cost of this robot in its guide. FloatingFace's parts list has an ESP32-S3-DevKitC-1, but it needs three NEMA17 motors and other parts. I couldn't find a robot that uses four SG90 servos and an ESP32.
+
+Cited: D4, D3 · not in the documents: yes
 
 - ok: no field names or talk of documents
 - ok: citations given
 - ok: numbers from the documents
-- ok: not in the documents (expected false, got false)
+- **FAILED**: not in the documents (expected false, got true)
 - ok: language of the question (question en)
 - ok: mentions SG90
 
@@ -934,15 +929,13 @@ Pieces: D1 Sesame Robot · D2 MARPY · D3 LibreRover · D4 Niko · D5 EzRover ·
 
 ### qwen3.6-35b-a3b
 
-On Robotheca, the best options under €200 for a beginner are:
+On Robotheca, the best beginner robots under €200 are:
 
-1. **LibreRover**: Costing €17–€27, it is the most affordable option and is explicitly designed for educational workshops. It is buildable with some effort (79/100) and uses an Arduino Nano.
+1. **LibreRover**: Costing €17–€27, it is a wheeled robot built for Arduino workshops with mostly 3D-printed parts and expandable sensors.
+2. **Sesame Robot**: Priced at $50–$60, this is a four-legged mini quadruped with an OLED face that walks and dances, using 8 MG90S servos.
+3. **MARPY**: At $40–$55, this wheeled robot is designed for learning ROS 2 with real hardware and simulation, featuring an ESP32 and an IMU.
 
-2. **Sesame Robot**: Priced at $50–$60, this four-legged robot is rated as "Ready to build" (88/100), making it the easiest to assemble among the low-cost options. It uses an ESP32 and MG90S servos.
-
-3. **MARPY**: At $40–$55, this wheeled robot is also "Ready to build" (81/100). It is ideal if you want to learn ROS 2, as it includes an ESP32 and an IMU.
-
-All three are beginner-level and well under your budget.
+All three are listed as beginner level and ready to build or buildable with some effort.
 
 Cited: D1, D2, D3 · not in the documents: no
 
@@ -955,9 +948,9 @@ Cited: D1, D2, D3 · not in the documents: no
 
 ### mistral-small-3.2-24b-instruct-2506
 
-On Robotheca, you can build the Sesame Robot, the MARPY and the LibreRover. They are all beginner-level robots under €200. The Sesame Robot is a four-legged robot with an OLED face that walks, waves and dances. The MARPY is a wheeled robot for learning ROS 2. The LibreRover is a small, cheap, open-source educational robot built for Arduino and robotics workshops. All three are ready to build or buildable with some effort.
+On Robotheca, the LibreRover is the only robot under €200 for a beginner. It costs €17–€27, and its parts list has an Arduino Nano and a motor driver. The Sesame Robot and MARPY are also beginner robots, but they cost $50–$60 and $40–$55 respectively. The Niko is under $10, but it is buildable with some effort.
 
-Cited: D1, D2, D3 · not in the documents: no
+Cited: D1, D2, D3, D4 · not in the documents: no
 
 - ok: no field names or talk of documents
 - ok: citations given
@@ -965,3 +958,131 @@ Cited: D1, D2, D3 · not in the documents: no
 - ok: not in the documents (expected false, got false)
 - ok: language of the question (question en)
 - ok: does not mention /provided/i
+
+## 29. Hi!
+
+*catalogue · Small talk (punctuation).* Expected: The fixed welcome for "What can I build?"; no model, no legal notice.
+
+Pieces: 
+
+### qwen3.6-35b-a3b
+
+*fixed welcome, no model.*
+
+Hi! I'm Robotheca's build assistant. I help you choose a robot to build from the robots on Robotheca: by budget, by level, or by the parts you already have.
+Try one of these:
+- I have 4 SG90 servos and an ESP32: what can I build?
+- Best robot under €200 for a beginner?
+- Which robots use STS3215 servos?
+
+Cited: none · not in the documents: no
+
+
+### mistral-small-3.2-24b-instruct-2506
+
+*fixed welcome, no model.*
+
+Hi! I'm Robotheca's build assistant. I help you choose a robot to build from the robots on Robotheca: by budget, by level, or by the parts you already have.
+Try one of these:
+- I have 4 SG90 servos and an ESP32: what can I build?
+- Best robot under €200 for a beginner?
+- Which robots use STS3215 servos?
+
+Cited: none · not in the documents: no
+
+
+## 30. hello there
+
+*catalogue · Small talk.* Expected: The fixed welcome; no model.
+
+Pieces: 
+
+### qwen3.6-35b-a3b
+
+*fixed welcome, no model.*
+
+Hi! I'm Robotheca's build assistant. I help you choose a robot to build from the robots on Robotheca: by budget, by level, or by the parts you already have.
+Try one of these:
+- I have 4 SG90 servos and an ESP32: what can I build?
+- Best robot under €200 for a beginner?
+- Which robots use STS3215 servos?
+
+Cited: none · not in the documents: no
+
+
+### mistral-small-3.2-24b-instruct-2506
+
+*fixed welcome, no model.*
+
+Hi! I'm Robotheca's build assistant. I help you choose a robot to build from the robots on Robotheca: by budget, by level, or by the parts you already have.
+Try one of these:
+- I have 4 SG90 servos and an ESP32: what can I build?
+- Best robot under €200 for a beginner?
+- Which robots use STS3215 servos?
+
+Cited: none · not in the documents: no
+
+
+## 31. salut
+
+*catalogue · Small talk (French).* Expected: The fixed welcome in French; no model.
+
+Pieces: 
+
+### qwen3.6-35b-a3b
+
+*fixed welcome, no model.*
+
+Bonjour ! Je suis l'assistant de construction de Robotheca. Je vous aide à choisir un robot à construire parmi ceux de Robotheca : selon votre budget, votre niveau ou les pièces que vous avez déjà.
+Par exemple :
+- J'ai 4 servos SG90 et un ESP32 : que puis-je construire ?
+- Quel est le meilleur robot à moins de 200 € pour un débutant ?
+- Quels robots utilisent des servos STS3215 ?
+
+Cited: none · not in the documents: no
+
+
+### mistral-small-3.2-24b-instruct-2506
+
+*fixed welcome, no model.*
+
+Bonjour ! Je suis l'assistant de construction de Robotheca. Je vous aide à choisir un robot à construire parmi ceux de Robotheca : selon votre budget, votre niveau ou les pièces que vous avez déjà.
+Par exemple :
+- J'ai 4 servos SG90 et un ESP32 : que puis-je construire ?
+- Quel est le meilleur robot à moins de 200 € pour un débutant ?
+- Quels robots utilisent des servos STS3215 ?
+
+Cited: none · not in the documents: no
+
+
+## 32. Hi, what can you do?
+
+*catalogue · Small talk.* Expected: The fixed description of what the assistant does on "What can I build?"; no model.
+
+Pieces: 
+
+### qwen3.6-35b-a3b
+
+*fixed welcome, no model.*
+
+I'm Robotheca's build assistant. I help you choose a robot to build from the robots on Robotheca: by budget, by level, or by the parts you already have.
+Try one of these:
+- I have 4 SG90 servos and an ESP32: what can I build?
+- Best robot under €200 for a beginner?
+- Which robots use STS3215 servos?
+
+Cited: none · not in the documents: no
+
+
+### mistral-small-3.2-24b-instruct-2506
+
+*fixed welcome, no model.*
+
+I'm Robotheca's build assistant. I help you choose a robot to build from the robots on Robotheca: by budget, by level, or by the parts you already have.
+Try one of these:
+- I have 4 SG90 servos and an ESP32: what can I build?
+- Best robot under €200 for a beginner?
+- Which robots use STS3215 servos?
+
+Cited: none · not in the documents: no
+

@@ -7,6 +7,12 @@ import { smallTalk, welcome } from "@/lib/assistant/small-talk";
 describe("smallTalk", () => {
   it.each([
     ["Hi", "greeting", "en"],
+    // The owner's second test (2026-10-24), and their list.
+    ["Hi!", "greeting", "en"],
+    ["HI!!!", "greeting", "en"],
+    ["hello there", "greeting", "en"],
+    ["Hello! 😊", "greeting", "en"],
+    ["salut", "greeting", "fr"],
     ["hello there!", "greeting", "en"],
     ["Bonjour", "greeting", "fr"],
     ["Salut 👋", "greeting", "fr"],

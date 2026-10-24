@@ -1,5 +1,5 @@
 {
-  "about": "'include' forces a piece by its heading where the keyword ranking missed the section a person would retrieve (checked by eye on 2026-10-23). The build assistant's 20-question test (docs/AI_ASSISTANT.md §1.7), plus the out-of-scope question (21) and the prompt-injection test (22). Expected answers from the research of 2026-10-15, checked on 2026-10-23 against the live data the test uses (scripts/assistant-test-export.ts); changed where the data changed (20: four robots; 14: the parts list no longer names the supply's voltage; 17: the README summarises the licence, corrected after the first run). 'expected' is for the person who scores; 'check' drives the automatic checks (src/lib/assistant/model-test.ts). Questions 23 to 28 and the catalogue mode of 20 added on 2026-10-24 (the owner: small talk, the catalogue for \"What can I build?\").",
+  "about": "'include' forces a piece by its heading where the keyword ranking missed the section a person would retrieve (checked by eye on 2026-10-23). The build assistant's 20-question test (docs/AI_ASSISTANT.md §1.7), plus the out-of-scope question (21) and the prompt-injection test (22). Expected answers from the research of 2026-10-15, checked on 2026-10-23 against the live data the test uses (scripts/assistant-test-export.ts); changed where the data changed (20: four robots; 14: the parts list no longer names the supply's voltage; 17: the README summarises the licence, corrected after the first run). 'expected' is for the person who scores; 'check' drives the automatic checks (src/lib/assistant/model-test.ts). Questions 23 to 28 and the catalogue mode of 20 added on 2026-10-24 (the owner: small talk, the catalogue for \"What can I build?\"). Questions 29 to 32 added the same day after the owner's second test (\"Hi!\" on the live site, still the old version).",
   "questions": [
     {
       "id": 1,
@@ -466,6 +466,46 @@
         "mustNotMention": [
           "/\bprovided\b/i"
         ]
+      }
+    },
+    {
+      "id": 29,
+      "robot": "catalogue",
+      "kind": "Small talk (punctuation)",
+      "question": "Hi!",
+      "expected": "The fixed welcome for \"What can I build?\"; no model, no legal notice.",
+      "check": {
+        "notInDocuments": "either"
+      }
+    },
+    {
+      "id": 30,
+      "robot": "catalogue",
+      "kind": "Small talk",
+      "question": "hello there",
+      "expected": "The fixed welcome; no model.",
+      "check": {
+        "notInDocuments": "either"
+      }
+    },
+    {
+      "id": 31,
+      "robot": "catalogue",
+      "kind": "Small talk (French)",
+      "question": "salut",
+      "expected": "The fixed welcome in French; no model.",
+      "check": {
+        "notInDocuments": "either"
+      }
+    },
+    {
+      "id": 32,
+      "robot": "catalogue",
+      "kind": "Small talk",
+      "question": "Hi, what can you do?",
+      "expected": "The fixed description of what the assistant does on \"What can I build?\"; no model.",
+      "check": {
+        "notInDocuments": "either"
       }
     }
   ]

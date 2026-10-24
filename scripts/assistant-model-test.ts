@@ -40,6 +40,10 @@ import {
   chooseRobots,
   wishesOf,
 } from "../src/lib/assistant/catalogue";
+import {
+  aboutLicence,
+  withoutOwnLegalNotice,
+} from "../src/lib/assistant/notices";
 import { estimateTokens, type Piece } from "../src/lib/assistant/pieces";
 import {
   smallTalk,
@@ -250,6 +254,11 @@ interface Result {
 
 const money = (n: number) => n.toFixed(4);
 
+/** A fixed reply (welcome, or nothing found): no model, no legal notice. */
+const fixed = (r: Result) =>
+  r.error === "fixed welcome, no model" ||
+  r.error === "nothing found, no model";
+
 function selectionReport(prepared: Prepared[], exportedAt: string): string {
   const lines = [
     "# Model test: the pieces each question is answered from",
@@ -358,14 +367,29 @@ function runReport(
         continue;
       }
       if (r.error) lines.push(`*${r.error}.*`, "");
-      if (r.answer.notInDocuments) {
+      // As the site shows it (ask.ts): Robotheca's own "I couldn't find…"
+      // when nothing was found and nothing cited; a part answer with the
+      // Issues line; the model's own legal notice taken out, Robotheca's
+      // added under licence questions only.
+      const fixedText =
+        r.answer.notInDocuments &&
+        (r.answer.citations.length === 0 || r.answer.answer === "");
+      if (fixedText) {
         lines.push(
           "Shown: Robotheca's own text (\"I couldn't find…\"), not the model's.",
           "",
         );
+      } else if (r.answer.notInDocuments) {
+        lines.push(
+          'Shown: this part answer, then "You can ask the creator on their Issues page."',
+          "",
+        );
       }
       lines.push(
-        r.answer.answer,
+        withoutOwnLegalNotice(r.answer.answer),
+        ...(!fixed(r) && aboutLicence(question.question)
+          ? ["", "*Robotheca adds: This is not legal advice.*"]
+          : []),
         "",
         `Cited: ${r.answer.citations.join(", ") || "none"} · not in the documents: ${r.answer.notInDocuments ? "yes" : "no"}`,
         "",
