@@ -432,9 +432,17 @@ a beta step is done.
   not allowed). Held: B9 (chassis), B10 WALL-E (mechanical files).
   otto-diy-humanoid-robot shows "Also on OSHWHub" (txp666/ottorobot); the
   GitHub dolphin-robot-arm hidden (MIT, no credit to 阿奇). Live: 475
-  robots, all in the sitemap. Open: Otto's GitHub repository is MIT but
-  its creator's OSHWHub page for the same robot says CC BY-NC-SA 4.0 (the
-  owner decides).
+  robots, all in the sitemap. Otto's GitHub repository is MIT but its
+  creator's OSHWHub page for the same robot says CC BY-NC-SA 4.0: with the
+  owner's go, commercial use "Unknown" with a note naming both (backup
+  pre-otto-20261024-1408; its photo now withheld by the rule); a message
+  to txp666 drafted for the owner.
+- 2026-10-24 (evening), built, not deployed: robots.txt keeps search
+  engines off /login and the project-file pages (/robots/*/files, already
+  noindex, about 60% of Googlebot's visits); robot pages with CAD, STL or
+  3MF files say so in their search title ("SO-101: leader-follower robot
+  arm, CAD/STL files, €226.30"), as the owner asked. Five live examples
+  shown to the owner before the deploy.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses

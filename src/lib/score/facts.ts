@@ -45,6 +45,20 @@ export interface TreeFacts {
   code: boolean;
 }
 
+/**
+ * STL files among the printable parts (treeFacts' rule: not vendored, not
+ * the URDF's own meshes), for a title that says "STL files".
+ */
+export function stlPartsCount(
+  tree: TreeEntry[],
+  urdfMeshes: ReadonlySet<string> = new Set(),
+): number {
+  return tree.filter(
+    ([path]) =>
+      /\.stl$/i.test(path) && !VENDORED.test(path) && !urdfMeshes.has(path),
+  ).length;
+}
+
 export function treeFacts(
   tree: TreeEntry[],
   /** Mesh files the URDF uses: a robot's look, not parts to print. */

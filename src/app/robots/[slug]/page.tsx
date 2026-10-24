@@ -14,6 +14,7 @@ import {
   labelTone,
 } from "@/components/robots/sections/buildability";
 import {
+  cadSourceCount,
   hasPrintableParts,
   labelFacts,
   printablePartsCount,
@@ -92,6 +93,8 @@ export async function generateMetadata({
       (i) => i.unitPrice !== null || i.totalPrice !== null,
     ).length,
     printableFiles: printablePartsCount(data.buildability),
+    stlFiles: data.stlFiles,
+    cadFiles: cadSourceCount(data.buildability),
     buildSteps: robot.buildSteps.length,
     hardwareLicense: robot.hardwareLicense,
     softwareLicense: robot.softwareLicense,

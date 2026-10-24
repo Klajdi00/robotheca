@@ -39,7 +39,8 @@ import {
   isCablePart,
 } from "@/lib/robots/software";
 import { publicRobots } from "@/lib/robots/visibility";
-import { previewAllowed } from "@/lib/model/plan";
+import { type ModelFile, previewAllowed } from "@/lib/model/plan";
+import { stlPartsCount } from "@/lib/score/facts";
 import { stepViewNote, viewerModel } from "@/lib/model/viewer";
 import { simulationPlan } from "@/lib/simulate/plan";
 import { hasPrintableParts, labelFacts } from "@/lib/score/buildability";
@@ -286,6 +287,13 @@ export const getRobotPage = cache(async (slug: string) => {
   );
 
   const model = viewerModel(robot);
+  // The URDF's own meshes are its look, not parts to print (as the score).
+  const urdf = robot.model?.kind === "URDF" ? robot.model : null;
+  const meshes = new Set(
+    ((urdf?.files ?? []) as unknown as ModelFile[])
+      .map((f) => f.path)
+      .filter((p) => p !== urdf?.urdfPath),
+  );
   const cost: DisplayedCost | null = displayedCost(
     readmeCost(robot),
     robot.bomItems,
@@ -325,6 +333,8 @@ export const getRobotPage = cache(async (slug: string) => {
     costEur: cost ? toEur(cost.amount, cost.currency, rates) : null,
     rates,
     hasTree: repoTree !== null,
+    /** STL parts at the pinned commit: the search title says "STL files". */
+    stlFiles: stlPartsCount(tree, meshes),
     /** Robotheca's facts (src/lib/describe), null until described. */
     about: (robot.about as StoredAbout | null) ?? null,
     guide,

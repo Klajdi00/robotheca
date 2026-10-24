@@ -62,6 +62,8 @@ const sesame: RobotMetaInput = {
   neededParts: 13,
   pricedParts: 0,
   printableFiles: 15,
+  stlFiles: 15,
+  cadFiles: 0,
   buildSteps: 5,
   hardwareLicense: "Apache-2.0",
   softwareLicense: "Apache-2.0",
@@ -148,7 +150,7 @@ describe("robot pages", () => {
   it("say the cost with its source, the parts and the files", () => {
     const meta = robotMeta(sesame);
     expect(meta.title).toBe(
-      "Sesame Robot: small four-legged robot, $50–$60, parts list",
+      "Sesame Robot: small four-legged robot, STL files, $50–$60",
     );
     expect(meta.description).toBe(
       "A small ESP32 robot with an OLED face that walks, waves and dances. $50–$60 as stated by its creator. Apache-2.0, checked in its files. 13 parts listed.",
@@ -166,6 +168,7 @@ describe("robot pages", () => {
       cost: null,
       neededParts: 21,
       printableFiles: 0,
+      stlFiles: 0,
       buildSteps: 7,
       hardwareLicense: "MIT",
       softwareLicense: "MIT",
@@ -183,6 +186,53 @@ describe("robot pages", () => {
     });
     expect(partial.description).toContain("Priced parts from $37.40.");
     expect(partial.description).not.toContain("no prices yet");
+  });
+
+  it("say when the robot has CAD or STL files (the owner, 2026-10-24)", () => {
+    const duck = {
+      ...sesame,
+      name: "MicroDuck",
+      search: search("duck robot", "A small duck robot."),
+      cost: null,
+      neededParts: 12,
+      buildSteps: 0,
+    };
+    expect(
+      robotMeta({ ...duck, printableFiles: 20, stlFiles: 20, cadFiles: 0 })
+        .title,
+    ).toBe("MicroDuck: 3D-printable duck robot, STL files and parts list");
+    // CAD only: not "3D-printable".
+    expect(
+      robotMeta({ ...duck, printableFiles: 0, stlFiles: 0, cadFiles: 3 }).title,
+    ).toBe("MicroDuck: duck robot, CAD files and parts list · Robotheca");
+    // Both, in short, so the cost or the parts list still fits.
+    expect(
+      robotMeta({ ...duck, printableFiles: 20, stlFiles: 20, cadFiles: 3 })
+        .title,
+    ).toBe("MicroDuck: duck robot, CAD/STL files and parts list");
+    expect(
+      robotMeta({
+        ...sesame,
+        search: search("quadruped robot", "A robot."),
+        cadFiles: 2,
+      }).title,
+    ).toBe("Sesame Robot: quadruped robot, CAD/STL files, $50–$60");
+    // 3MF only: printable, but never "STL files".
+    expect(
+      robotMeta({ ...duck, printableFiles: 4, stlFiles: 0, cadFiles: 0 }).title,
+    ).toBe("MicroDuck: 3D-printable duck robot, 3MF files and parts list");
+    // No files: as before.
+    expect(
+      robotMeta({ ...duck, printableFiles: 0, stlFiles: 0, cadFiles: 0 }).title,
+    ).toBe("MicroDuck: duck robot, parts list · Robotheca");
+    // The kind already says it is printed.
+    expect(
+      robotMeta({
+        ...duck,
+        search: search("3D-printed robot dog", "A dog."),
+        neededParts: 0,
+      }).title,
+    ).toBe("MicroDuck: 3D-printed robot dog, STL files · Robotheca");
   });
 
   it("say non-commercial and custom terms plainly, and no license as such", () => {

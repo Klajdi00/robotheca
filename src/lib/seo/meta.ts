@@ -177,7 +177,12 @@ export interface RobotMetaInput {
   /** Needed parts in the parts list, and how many have a price. */
   neededParts: number;
   pricedParts: number;
+  /** Printable parts (STL, 3MF), as the score counted them. */
   printableFiles: number;
+  /** STL files among them: the title says "STL files" only then. */
+  stlFiles: number;
+  /** CAD source files (STEP, Fusion, SolidWorks…), as the score counted them. */
+  cadFiles: number;
   buildSteps: number;
   hardwareLicense: string;
   softwareLicense: string;
@@ -202,11 +207,30 @@ const plural = (n: number, one: string, many: string) =>
 
 export function robotMeta(r: RobotMetaInput): PageMeta {
   const kind = r.search?.kind ?? r.fallbackKind;
+  // Robots with CAD or STL files say so first, so a search for
+  // "<robot> cad files" finds the robot page (the owner, 2026-10-24: the
+  // project-file pages are kept out of search engines).
+  // Printable parts are STL or 3MF: the ones that are not STL are 3MF.
+  const print = r.stlFiles > 0 ? "STL" : r.printableFiles > 0 ? "3MF" : null;
+  // "CAD/STL files": short enough to keep the cost beside it.
+  const files =
+    r.cadFiles > 0 && print
+      ? `CAD/${print} files`
+      : r.cadFiles > 0
+        ? "CAD files"
+        : print
+          ? `${print} files`
+          : null;
   const extras: string[] = [];
+  if (files) extras.push(files);
   if (r.cost) extras.push(costWords(r.cost));
   if (r.neededParts > 0) extras.push("parts list");
   if (r.buildSteps >= 3) extras.push("build guide");
-  else if (r.printableFiles > 0) extras.push("3D files");
+  // "3D-printable duck robot", unless the kind already says it.
+  const kinds =
+    r.printableFiles > 0 && !/3d[- ]?print/i.test(kind)
+      ? [`3D-printable ${kind}`, kind]
+      : [kind];
   const join = (items: string[]) =>
     items.length <= 1
       ? items.join("")
@@ -214,14 +238,16 @@ export function robotMeta(r: RobotMetaInput): PageMeta {
   const titles: string[] = [];
   for (let n = Math.min(extras.length, 2); n > 0; n--) {
     const shown = extras.slice(0, n);
-    // A cost reads best on its own: "four-legged robot, $50–$60, parts list".
-    titles.push(
-      r.cost && n > 1
-        ? `${r.name}: ${kind}, ${shown.join(", ")}`
-        : `${r.name}: ${kind}, ${join(shown)}`,
-    );
+    for (const k of kinds) {
+      // A cost reads best on its own: "four-legged robot, $50–$60, parts list".
+      titles.push(
+        r.cost && n > 1
+          ? `${r.name}: ${k}, ${shown.join(", ")}`
+          : `${r.name}: ${k}, ${join(shown)}`,
+      );
+    }
   }
-  titles.push(`${r.name}: ${kind}`, r.name);
+  titles.push(...kinds.map((k) => `${r.name}: ${k}`), r.name);
   const title = fitTitle(titles);
 
   // The cost, the license, then the parts and files (shorter wordings
