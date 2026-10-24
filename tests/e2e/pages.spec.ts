@@ -638,15 +638,29 @@ test.describe("robot page", () => {
 });
 
 test.describe("SEO", () => {
+  test("robots.txt keeps crawlers off sign-in and project files only", async ({
+    request,
+  }) => {
+    // The owner, 2026-10-24: project-file pages took about 60% of
+    // Googlebot's visits; robot pages stay open.
+    const text = await (await request.get("/robots.txt")).text();
+    expect(text).toContain("Allow: /");
+    expect(text).toContain("Disallow: /login");
+    expect(text).toContain("Disallow: /robots/*/files");
+    expect(text).toMatch(/Sitemap: \S+\/sitemap\.xml/);
+    expect(text.match(/Disallow:/g)).toHaveLength(2);
+  });
+
   test("robot pages have a title, description, canonical and image", async ({
     page,
   }) => {
     await page.goto("/robots/lekiwi");
     // What the page offers (the owner, 2026-10-22): until its own words are
-    // written, the type; then the cost with its source, the parts and the
-    // license checked.
+    // written, the type; its CAD and STL files first, then the cost (the
+    // owner, 2026-10-24); the description gives the parts and the license
+    // checked.
     await expect(page).toHaveTitle(
-      "LeKiwi: rover, €537.65, parts list · Robotheca",
+      "LeKiwi: 3D-printable rover, CAD/STL files, €537.65",
     );
     const description = page.locator('meta[name="description"]');
     await expect(description).toHaveAttribute("content", /mobile manipulator/);
