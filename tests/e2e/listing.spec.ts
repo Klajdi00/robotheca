@@ -70,9 +70,7 @@ test("a listing shows its facts and sends every file to its page", async ({
   ).toHaveAttribute("href", "https://oshwhub.com/e2e-creator");
   await expect(header).toContainText(/Created by e2e-creator.* on OSHWHub/);
   await expect(header).toContainText("Robotheca hosts none of them");
-  await expect(header).toContainText(
-    "Facts read on 24 October 2026.",
-  );
+  await expect(header).toContainText("Facts read on 24 October 2026.");
   // The page's own words, and what follows from them.
   await expect(header).toContainText("CC BY-NC-SA 3.0");
   await expect(header).toContainText("As OSHWHub states it");
