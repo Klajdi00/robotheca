@@ -98,6 +98,32 @@ after you approve it)
   never opens the chat. The robot page's side menu has "Ask the
   assistant". The old boxes at the bottom of robot pages and /parts are
   gone: one way to chat. Same switch as before (ASSISTANT_ENABLED).
+- After the owner's test (2026-10-24: "Hi" on "What can I build?" got a
+  model answer about unrelated READMEs, with "not_in_documents: true" in
+  it):
+  - Greetings, thanks and "what can you do?" in English, French, Chinese,
+    Japanese and Korean get a fixed welcome with three example questions
+    for the page (src/lib/assistant/small-talk.ts): no model, no record, no
+    limit used. An example goes into the box, never sent by itself.
+  - "What can I build?" answers from one catalogue piece per published
+    robot, listings included (src/lib/assistant/catalogue.ts: name, type,
+    level, cost, buildability, main parts, page; AssistantPiece.meta for
+    the code). A question with a budget, a level or parts is matched by
+    code against the catalogue (at most 8 robots reach the model); other
+    questions search the catalogue pieces only. The model recommends at
+    most 3, by name; each links to its robot page.
+  - The model's JSON is read strictly (answer.ts LEAKS): an answer that
+    shows field names or talks of "documents", "provided" text, guidelines
+    or "the Robotheca website" is unusable and the next model is asked.
+    When the model finds nothing and cites nothing, Robotheca's own text is
+    shown ("I couldn't find that in this robot's documents. You can ask the
+    creator on their Issues page."); a part answer is shown with the same
+    Issues line.
+  - Model test, 2026-10-24 (docs/assistant/model-test/run-2026-10-24):
+    the 22 questions, question 20 on the catalogue, and the owner's six
+    (23-28), on the live catalogue export. qwen3.6's answer was refused 5
+    times of 24 for "provided documents" talk; Mistral Small answered each
+    of those, so every question got a usable answer. €0.04 a run.
 - Before the first question: the AI notice (§1.10). Browsing never needs
   an account; asking does (GitHub, Google or an email link, all working
   since the move on 2026-10-15).

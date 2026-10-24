@@ -69,6 +69,29 @@ test.beforeAll(async () => {
     "The Raspberry Pi 5 is powered by the 12V to 5V USB-C converter from the battery.",
     "README.md",
   );
+  // Its catalogue piece, for "What can I build?" (2026-10-24).
+  await pool.query(
+    `INSERT INTO "AssistantPiece" (id, "robotId", position, kind, heading, text, path, "commitSha", language, tokens, "textHash", meta)
+     VALUES ('e2e-lekiwi-catalogue', $1, 950, 'catalogue', 'LeKiwi', $2, NULL, $3, 'en', 60, 'e2e-lekiwi-catalogue', $4)
+     ON CONFLICT DO NOTHING`,
+    [
+      robot.id,
+      "LeKiwi: wheeled robot. A low-cost mobile manipulator.\nLevel: intermediate.\nCost: €537.65 (total of its parts list).\nBuildability: Ready to build (89/100).\nMain parts: Raspberry Pi 5; STS3215 Servo × 9.\nRobot page: /robots/lekiwi",
+      robot.sourceRef,
+      JSON.stringify({
+        slug: "lekiwi",
+        name: "LeKiwi",
+        category: "rover",
+        level: "intermediate",
+        summary: "A low-cost mobile manipulator.",
+        cost: { amount: 537.65, currency: "EUR", source: "parts" },
+        label: "Ready to build",
+        score: 89,
+        parts: ["Raspberry Pi 5", "STS3215 Servo × 9"],
+        filesOn: null,
+      }),
+    ],
+  );
 });
 
 // The mascot button (the owner, 2026-10-24): on every page for admins, a
@@ -228,6 +251,90 @@ test("the bubble shows once per visit, and never opens the chat", async ({
   await page.reload();
   await page.waitForTimeout(2_500);
   await expect(page.getByText("Ask me about this robot")).toHaveCount(0);
+});
+
+// The owner's test of 2026-10-24: "Hi" on "What can I build?" went to the
+// model, which answered with its own field names. Now: a fixed welcome, a
+// catalogue to recommend from, and Robotheca's own "I couldn't find…".
+test.describe("small talk, the catalogue, and nothing found", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  const SHOTS = "test-results/assistant";
+
+  async function ask(page: Page, name: string, question: string) {
+    await launcher(page).click();
+    const chat = page.getByRole("dialog", { name });
+    await chat.getByLabel("Your question").fill(question);
+    await chat.getByRole("button", { name: "Ask", exact: true }).click();
+    return chat;
+  }
+
+  test("a greeting gets the welcome, and an example fills the box", async ({
+    page,
+    context,
+  }, testInfo) => {
+    await signInAs(context, "admin");
+    await bubbleAlreadySeen(page);
+    await page.goto("/parts");
+    const chat = await ask(page, "Ask the assistant", "Hi");
+    await expect(chat).toContainText(
+      "Hi! I'm Robotheca's build assistant. I help you choose a robot to build",
+    );
+    const example = chat.getByRole("button", {
+      name: "Best robot under €200 for a beginner?",
+    });
+    await expect(example).toBeVisible();
+    await expect(chat).not.toContainText("not_in_documents");
+    if (testInfo.project.name === "desktop") {
+      await chat.screenshot({ path: `${SHOTS}/phone-welcome.png` });
+    }
+    await example.click();
+    await expect(chat.getByLabel("Your question")).toHaveValue(
+      "Best robot under €200 for a beginner?",
+    );
+    await expect(chat.getByLabel("Your question")).toBeFocused();
+  });
+
+  test('"What can I build?" recommends robots from the catalogue', async ({
+    page,
+    context,
+  }, testInfo) => {
+    await signInAs(context, "admin");
+    await bubbleAlreadySeen(page);
+    await page.goto("/parts");
+    const chat = await ask(
+      page,
+      "Ask the assistant",
+      "I have a Raspberry Pi 5, what can I build?",
+    );
+    const answer = chat.locator("article[data-ai-generated='true']");
+    await expect(answer).toContainText("On Robotheca, LeKiwi fits");
+    await expect(answer.getByRole("link", { name: "LeKiwi" })).toHaveAttribute(
+      "href",
+      "/robots/lekiwi",
+    );
+    if (testInfo.project.name === "desktop") {
+      await chat.screenshot({ path: `${SHOTS}/phone-catalogue.png` });
+    }
+  });
+
+  test("nothing found: Robotheca's own text and the Issues page", async ({
+    page,
+    context,
+  }, testInfo) => {
+    await signInAs(context, "admin");
+    await bubbleAlreadySeen(page);
+    await page.goto("/robots/lekiwi");
+    const chat = await ask(page, "Ask about LeKiwi", "Sourdough bread recipe?");
+    await expect(chat).toContainText(
+      "I couldn't find that in this robot's documents. You can ask the creator on their Issues page.",
+    );
+    await expect(
+      chat.getByRole("link", { name: "Issues page" }),
+    ).toHaveAttribute("href", /github\.com\/.+\/issues$/);
+    if (testInfo.project.name === "desktop") {
+      await chat.screenshot({ path: `${SHOTS}/phone-not-found.png` });
+    }
+  });
 });
 
 // Screenshots for the owner, before any deploy (the owner, 2026-10-24):

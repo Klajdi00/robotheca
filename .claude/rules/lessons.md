@@ -271,6 +271,13 @@ corrects something.
   publishes a robot is run with pages.spec before the full check, and its
   robot keeps out of the seed's named lists (no origin, a cost above the
   tests' budgets).
+- 2026-10-24: the owner's first question ("Hi" on "What can I build?") got
+  a model answer about unrelated READMEs with "not_in_documents: true" in
+  its text: the model test had no small talk, no question on the general
+  page with the whole catalogue, and the answer's text was shown as the
+  model wrote it. Each assistant page gets small talk and a typical
+  question in the model test, on the full live data, and no model text
+  reaches the page without the strict reading (answer.ts LEAKS).
 - 2026-10-24: the mascot's chat closed as it opened, and its bubble never
   showed, but only in development: React runs effects twice there, and a
   cleanup's dialog.close() fired onClose late, and the first run marked

@@ -65,8 +65,15 @@ export function fakeProvider(): LlmProvider {
   return {
     name: "fake",
     async extract(request: ExtractRequest): Promise<ExtractResult> {
+      // "What can I build?" asks from catalogue pieces: its own answer.
+      const name =
+        request.schemaName === "assistant_answer" &&
+        request.user.includes('kind="catalogue"') &&
+        !/kind="(?:facts|parts|guide)"/.test(request.user)
+          ? "assistant_answer_catalogue"
+          : request.schemaName;
       const json: unknown = JSON.parse(
-        await readFile(fixture(`${request.schemaName}.json`), "utf8"),
+        await readFile(fixture(`${name}.json`), "utf8"),
       );
       return {
         json,

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type FormEvent, useId, useState } from "react";
+import { type FormEvent, useId, useRef, useState } from "react";
 import type { AssistantResponse } from "@/lib/assistant/response";
 
 // The build assistant's chat, inside the mascot button's panel
@@ -38,6 +38,7 @@ export function AskPanel({
   const [asking, setAsking] = useState(false);
   const [result, setResult] = useState<AssistantResponse | null>(null);
   const [copied, setCopied] = useState(false);
+  const field = useRef<HTMLTextAreaElement>(null);
 
   async function ask(event: FormEvent) {
     event.preventDefault();
@@ -84,11 +85,12 @@ export function AskPanel({
           AI assistant. You are chatting with an AI, not a person.
         </strong>{" "}
         It answers only from{" "}
-        {robot ? "this robot's documents" : "the robots' documents"} on
-        Robotheca and links to where each answer comes from. It can be wrong:
-        check the creator&apos;s guide before you cut, solder, charge or plug
-        anything in. Please don&apos;t include personal or sensitive
-        information.
+        {robot
+          ? "this robot's documents on Robotheca"
+          : "the facts and parts lists of the robots on Robotheca"}{" "}
+        and links to where each answer comes from. It can be wrong: check the
+        creator&apos;s guide before you cut, solder, charge or plug anything in.
+        Please don&apos;t include personal or sensitive information.
       </p>
 
       {!signedIn ? (
@@ -109,6 +111,7 @@ export function AskPanel({
             Your question
           </label>
           <textarea
+            ref={field}
             id={`${id}-question`}
             name="question"
             rows={3}
@@ -140,10 +143,24 @@ export function AskPanel({
 
       <div aria-live="polite" className="mt-4 empty:hidden">
         {asking && (
-          <p className="text-[15px] text-text-2">Looking in the documents…</p>
+          <p className="text-[15px] text-text-2">
+            {robot
+              ? "Looking in this robot's guide…"
+              : "Looking through the robots…"}
+          </p>
         )}
         {asked && result && (
-          <Answer asked={asked} result={result} copied={copied} onCopy={copy} />
+          <Answer
+            asked={asked}
+            result={result}
+            robotPage={robot !== null}
+            copied={copied}
+            onCopy={copy}
+            onPick={(example) => {
+              setQuestion(example);
+              field.current?.focus();
+            }}
+          />
         )}
       </div>
     </div>
@@ -153,16 +170,43 @@ export function AskPanel({
 function Answer({
   asked,
   result,
+  robotPage,
   copied,
   onCopy,
+  onPick,
 }: {
   asked: string;
   result: AssistantResponse;
+  robotPage: boolean;
   copied: boolean;
   onCopy: (answer: string, notice: string | null) => void;
+  /** An example question goes into the box (never sent by itself). */
+  onPick: (example: string) => void;
 }) {
   const note = "text-[15px] text-text-2";
   switch (result.status) {
+    case "welcome":
+      return (
+        <div lang={result.welcome.language} className="flex flex-col gap-2">
+          <p className="text-[15px] text-text">{result.welcome.text}</p>
+          <p className="text-[14px] font-semibold text-text-2">
+            {result.welcome.tryThese}
+          </p>
+          <ul className="flex flex-col gap-1.5">
+            {result.welcome.examples.map((example) => (
+              <li key={example}>
+                <button
+                  type="button"
+                  onClick={() => onPick(example)}
+                  className="inline-flex min-h-11 w-full items-center rounded-button border border-border-strong px-3 py-2 text-left text-[14px] text-text hover:bg-panel-2"
+                >
+                  {example}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
     case "answered":
       return (
         <article
@@ -188,6 +232,20 @@ function Answer({
           <p className="mt-3 text-[15px] whitespace-pre-line text-text">
             {result.answer}
           </p>
+          {/* A part answer: where to ask for the rest (2026-10-24). */}
+          {result.notInDocuments && result.repository && (
+            <p className="mt-2 text-[14px] text-text-2">
+              You can ask the creator on their{" "}
+              <a
+                href={`${result.repository}/issues`}
+                className={link}
+                rel="noopener"
+              >
+                Issues page
+              </a>
+              .
+            </p>
+          )}
           {result.legalNotice && (
             <p className="mt-3 text-[14px] font-semibold text-text-2">
               {result.legalNotice}
@@ -234,22 +292,31 @@ function Answer({
           )}
         </article>
       );
+    // Robotheca's own friendly text, never the model's (2026-10-24).
     case "not_in_documents":
-      return (
+      return robotPage ? (
         <p className={note}>
-          The documents on Robotheca don&apos;t cover this.{" "}
+          I couldn&apos;t find that in this robot&apos;s documents.
           {result.repository && (
             <>
-              Ask the creator:{" "}
+              {" "}
+              You can ask the creator on their{" "}
               <a
                 href={`${result.repository}/issues`}
                 className={link}
                 rel="noopener"
               >
-                {result.repository.replace("https://", "")}/issues
+                Issues page
               </a>
+              .
             </>
           )}
+        </p>
+      ) : (
+        <p className={note}>
+          I couldn&apos;t find a robot on Robotheca that fits that. Try a
+          budget, a level or the parts you already have, for example:
+          &ldquo;Best robot under €200 for a beginner?&rdquo;
         </p>
       );
     case "daily_limit":

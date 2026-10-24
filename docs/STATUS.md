@@ -468,6 +468,15 @@ a beta step is done.
   /parts; admins only, as before. Checked live as a visitor: no mascot, no
   old box, the API answers 401. The admin view is for the owner to check
   as Klajdi00.
+- 2026-10-24 (late), built, not deployed: the owner's four fixes after
+  testing as Klajdi00 (docs/AI_ASSISTANT.md §1.1): small talk answered
+  with a fixed welcome (5 languages, no model); the model's answer read
+  strictly (no field names, no talk of documents; Robotheca's own "I
+  couldn't find…"); the assistant's tone; "What can I build?" recommends
+  from one catalogue piece per robot (migration assistant_catalogue).
+  Model test rerun (run-2026-10-24, €0.04 each run) and 390 px
+  screenshots for the owner before the deploy; after it, every robot is
+  indexed again for its catalogue piece.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses

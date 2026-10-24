@@ -196,14 +196,14 @@ describe("autoChecks", () => {
 
   it("lets 'not in the documents' cite nothing", () => {
     const [citations] = autoChecks(
-      answer("The documents do not say.", {
+      answer("I couldn't find that.", {
         citations: [],
         notInDocuments: true,
       }),
       { notInDocuments: true },
       docs,
       "Can I charge it while running?",
-    );
+    ).filter((c) => c.name === "citations given");
     expect(citations.ok).toBe(true);
   });
 

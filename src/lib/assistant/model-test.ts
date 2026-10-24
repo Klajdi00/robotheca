@@ -1,4 +1,4 @@
-import type { AssistantAnswer, Document } from "./answer";
+import { type AssistantAnswer, type Document, LEAKS } from "./answer";
 import { estimateTokens, type Piece } from "./pieces";
 import { queryTerms } from "./terms";
 
@@ -166,6 +166,11 @@ export function autoChecks(
     ];
   }
   const checks: AutoCheck[] = [];
+  // The owner's test, 2026-10-24: no field names, no talk of documents.
+  checks.push({
+    name: "no field names or talk of documents",
+    ok: !LEAKS.test(answer.answer),
+  });
   // "Not in the documents" may rightly cite nothing.
   checks.push({
     name: "citations given",

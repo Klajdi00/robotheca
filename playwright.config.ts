@@ -34,6 +34,8 @@ const testEnv = {
   // from the fixture model; a high daily limit, as runs add up in a day.
   ASSISTANT_ENABLED: "admins",
   ASSISTANT_DAILY_LIMIT: "1000",
+  // One admin asks many questions in a few seconds across the tests.
+  ASSISTANT_PER_MINUTE: "1000",
   // Google sign-in is offered (tests sign in with test sessions: Google is
   // never contacted).
   GOOGLE_CLIENT_ID: "test-not-used",

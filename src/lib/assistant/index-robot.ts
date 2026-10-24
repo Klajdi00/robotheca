@@ -5,6 +5,7 @@ import type { EmbeddingProvider } from "@/lib/llm/types";
 import { guideFiles } from "@/lib/robots/guide";
 import { guideShown } from "@/lib/robots/guide-rights";
 import type { TreeEntry } from "@/lib/robots/repo-files";
+import { catalogueEntry, cataloguePiece } from "./catalogue";
 import { EMBEDDING_DIMENSIONS } from "./model";
 import {
   estimateTokens,
@@ -113,8 +114,13 @@ export function robotPieces(
   robot: RobotForPieces,
   texts: GuideText[],
 ): Piece[] {
+  // "What can I build?" recommends from one catalogue piece per robot.
+  const entry = catalogueEntry(robot);
+  const catalogue: Piece = { ...cataloguePiece(entry), meta: entry };
+  // A listing outside GitHub has no documents: its catalogue piece only.
+  if (robot.sourcePlatform !== "GITHUB") return [catalogue];
   const bom = (robot.files as { bom?: string } | null)?.bom ?? null;
-  const pieces: Piece[] = [facts(robot)];
+  const pieces: Piece[] = [facts(robot), catalogue];
   const list = steps(robot);
   if (list) pieces.push(list);
   pieces.push(...partsPieces(robot.bomItems, bom));
@@ -204,6 +210,7 @@ export async function indexRobot(
         robotId,
         position,
         kind: p.kind,
+        ...(p.meta ? { meta: p.meta as Prisma.InputJsonValue } : {}),
         heading: p.heading,
         text: p.text,
         path: p.path,

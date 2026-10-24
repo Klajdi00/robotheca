@@ -32,7 +32,21 @@ import {
   type Expectation,
   selectPieces,
 } from "../src/lib/assistant/model-test";
+import {
+  anyWish,
+  type CatalogueRobot,
+  catalogueEntry,
+  cataloguePiece,
+  chooseRobots,
+  wishesOf,
+} from "../src/lib/assistant/catalogue";
 import { estimateTokens, type Piece } from "../src/lib/assistant/pieces";
+import {
+  smallTalk,
+  type Welcome,
+  welcome,
+} from "../src/lib/assistant/small-talk";
+import { type EurRates, parseEcbXml } from "../src/lib/money/ecb";
 import { anthropicProvider } from "../src/lib/llm/anthropic";
 import {
   openAiCompatibleProvider,
@@ -43,6 +57,7 @@ import { costOf } from "../src/lib/llm/prices";
 import type { LlmProvider, LlmUsage } from "../src/lib/llm/types";
 
 const QUESTIONS = "docs/assistant/model-test/questions.json";
+const ECB_FIXTURE = "tests/fixtures/ecb-eurofxref-daily.xml";
 const MAX_OUTPUT_TOKENS = 1_500;
 /** Assumed output per answer, for the estimate (§1.6: 600). */
 const ESTIMATED_OUTPUT = 600;
@@ -86,11 +101,49 @@ interface Prepared {
   question: Question;
   page: string;
   documents: Document[];
+  /** Small talk: Robotheca's fixed welcome, no model (2026-10-24). */
+  welcome?: Welcome;
 }
 
-/** The documents each question is answered from, the same for every model. */
-function prepare(data: Export, questions: Question[]): Prepared[] {
+/**
+ * The documents each question is answered from, the same for every model.
+ * "catalogue" questions are answered from the live catalogue export
+ * (--catalogue), chosen by budget, level and parts as on the site.
+ */
+function prepare(
+  data: Export,
+  questions: Question[],
+  catalogue: CatalogueRobot[],
+  rates: EurRates | null,
+): Prepared[] {
   return questions.map((question) => {
+    const talk = smallTalk(question.question);
+    const robotName =
+      question.robot === "catalogue" || question.robot === "across"
+        ? null
+        : (data.robots[question.robot]?.name ?? null);
+    if (talk) {
+      return {
+        question,
+        page: robotName ? `the ${robotName} robot page` : "another page",
+        documents: [],
+        welcome: welcome(talk, robotName),
+      };
+    }
+    if (question.robot === "catalogue") {
+      const entries = catalogue.map(catalogueEntry);
+      const wishes = wishesOf(question.question);
+      const chosen = anyWish(wishes)
+        ? chooseRobots(entries, wishes, rates)
+        : [];
+      return {
+        question,
+        page: 'the "What can I build?" page (all robots)',
+        documents: documentsOf(
+          chosen.map((e) => ({ ...cataloguePiece(e), robot: e.name })),
+        ),
+      };
+    }
     if (question.robot === "across") {
       const pieces = data.across.flatMap((r) =>
         r.pieces.map((p) => ({ ...p, robot: r.name })),
@@ -293,8 +346,23 @@ function runReport(
       if (!r) continue;
       lines.push("", `### ${model}`, "");
       if (!r.answer) {
-        lines.push(`No answer: ${r.error ?? "not valid"}.`);
+        // Refused by the strict reading (field names, document talk): on
+        // the site the next model is asked.
+        const said = (r.raw as { answer?: unknown } | undefined)?.answer;
+        lines.push(
+          `No answer: ${r.error ?? "refused by the strict reading (the site asks the next model)"}.`,
+          ...(typeof said === "string"
+            ? ["", `> ${said.replace(/\n/g, " ")}`]
+            : []),
+        );
         continue;
+      }
+      if (r.error) lines.push(`*${r.error}.*`, "");
+      if (r.answer.notInDocuments) {
+        lines.push(
+          "Shown: Robotheca's own text (\"I couldn't find…\"), not the model's.",
+          "",
+        );
       }
       lines.push(
         r.answer.answer,
@@ -325,7 +393,17 @@ async function main() {
   const questions = (
     JSON.parse(readFileSync(QUESTIONS, "utf8")) as { questions: Question[] }
   ).questions;
-  const prepared = prepare(data, questions);
+  // The live catalogue (scripts' export of public robot facts) and the
+  // ECB rates the browser tests pin, for "What can I build?" questions.
+  const catalogueFile = option("--catalogue");
+  const catalogue = catalogueFile
+    ? (JSON.parse(readFileSync(catalogueFile, "utf8")) as CatalogueRobot[])
+    : [];
+  if (questions.some((q) => q.robot === "catalogue") && !catalogueFile) {
+    throw new Error("Catalogue questions need --catalogue <export.json>");
+  }
+  const rates = parseEcbXml(readFileSync(ECB_FIXTURE, "utf8"));
+  const prepared = prepare(data, questions, catalogue, rates);
 
   if (args.includes("--select")) {
     console.log(selectionReport(prepared, data.exportedAt));
@@ -404,7 +482,7 @@ async function main() {
   let spentEur = 0;
   for (const model of models) {
     const llm = provider(model);
-    for (const { question, page, documents } of prepared) {
+    for (const { question, page, documents, welcome: fixed } of prepared) {
       if (MODELS[model].provider === "scaleway" && spentEur >= capEur) {
         console.log(`Stopped: €${money(spentEur)} spent, cap €${capEur}`);
         break;
@@ -417,6 +495,24 @@ async function main() {
         ms: 0,
         checks: [],
       };
+      // Small talk: the fixed welcome; nothing found: Robotheca's own text.
+      // Neither calls the model, as on the site.
+      if (fixed || documents.length === 0) {
+        result.answer = {
+          answer: fixed
+            ? `${fixed.text}\n${fixed.tryThese}\n${fixed.examples.map((e) => `- ${e}`).join("\n")}`
+            : "",
+          citations: [],
+          notInDocuments: !fixed,
+          unknownCitations: [],
+        };
+        result.error = fixed
+          ? "fixed welcome, no model"
+          : "nothing found, no model";
+        results.push(result);
+        console.log(`${model} #${question.id}: ${result.error}`);
+        continue;
+      }
       try {
         const { json, usage } = await llm.extract({
           system: ANSWER_SYSTEM,

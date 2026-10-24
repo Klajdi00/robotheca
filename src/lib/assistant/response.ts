@@ -19,6 +19,8 @@ export type AssistantResponse =
       status: "answered";
       answer: string;
       notInDocuments: boolean;
+      /** A part answer on a robot page: where to ask the creator for the rest. */
+      repository: string | null;
       sources: SourceLink[];
       legalNotice: string | null;
       /** Robotheca's fixed warnings, as shown above the answer. */
@@ -32,6 +34,8 @@ export type AssistantResponse =
 /** Where a cited piece can be read: the creator's file, or the robot page. */
 export function sourceLink(c: Citation, robotPage: boolean): SourceLink {
   const page = `/robots/${c.robotSlug}`;
+  // A robot "What can I build?" recommends: its page, by its name.
+  if (c.kind === "catalogue") return { href: page, label: c.robotName };
   const prefix = robotPage ? "" : `${c.robotName} · `;
   if (c.path && c.kind === "guide") {
     return {
@@ -63,6 +67,7 @@ export function assistantResponse(
     status: "answered",
     answer: result.answer,
     notInDocuments: result.notInDocuments,
+    repository: result.notInDocuments ? result.repository : null,
     sources: [...new Map(links.map((s) => [s.href + s.label, s])).values()],
     legalNotice: result.legalNotice,
     warnings: result.warnings.map((w) => WARNINGS[w]),

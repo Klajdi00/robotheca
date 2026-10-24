@@ -22,8 +22,18 @@ import {
   warningsFor,
   withoutOwnLegalNotice,
 } from "./notices";
+import type { EurRates } from "@/lib/money/ecb";
+import { publicRobots } from "@/lib/robots/visibility";
+import {
+  anyWish,
+  type CatalogueEntry,
+  chooseRobots,
+  type Wishes,
+  wishesOf,
+} from "./catalogue";
 import type { Piece, PieceKind } from "./pieces";
-import { type FoundPiece, searchPieces } from "./search";
+import { type FoundPiece, type SearchResult, searchPieces } from "./search";
+import { smallTalk, type Welcome, welcome } from "./small-talk";
 
 // One question to the build assistant (docs/AI_ASSISTANT.md §1.2): the
 // limits, the search, then the model (qwen3.6, Mistral Small 3.2 when it
@@ -38,6 +48,15 @@ const MAX_OUTPUT_TOKENS = 1_200;
 const DAY = 24 * 60 * 60 * 1000;
 /** Questions a person may ask within one minute. */
 export const PER_MINUTE = 5;
+
+/**
+ * Questions a person may ask per minute (PER_MINUTE). Only the browser
+ * tests raise it (ASSISTANT_PER_MINUTE): their one admin asks more often.
+ */
+export function perMinute(): number {
+  const n = Number(process.env.ASSISTANT_PER_MINUTE);
+  return Number.isInteger(n) && n > 0 ? n : PER_MINUTE;
+}
 
 /** Questions a person may ask per UTC day (ASSISTANT_DAILY_LIMIT, 20). */
 export function dailyLimit(): number {
@@ -81,14 +100,26 @@ export type AskResult =
   | { status: "empty" | "too_long" | "too_fast" | "failed" }
   | { status: "daily_limit"; resetsAt: Date }
   | { status: "budget"; resetsAt: Date }
+  /** Greetings, thanks, "what can you do?": a fixed reply, no model. */
+  | { status: "welcome"; welcome: Welcome }
+  /**
+   * Nothing found, or the model found nothing: Robotheca's own text. On a
+   * robot page, its GitHub repository (for the Issues link); null elsewhere.
+   */
   | { status: "not_in_documents"; repository: string | null }
-  | ({ status: "answered" } & AnswerView);
+  | ({
+      status: "answered";
+      /** Where to ask for the rest of a part answer (notInDocuments). */
+      repository: string | null;
+    } & AnswerView);
 
 export interface AskDeps {
   /** The models to try, in order (qwen3.6, then the fallback). */
   models: Array<{ model: string; llm: LlmProvider }>;
   /** The embedding model for the search, and its name. */
   embedding: { provider: EmbeddingProvider; model: string } | null;
+  /** The ECB's rates, to compare a budget with costs in other currencies. */
+  rates?: EurRates | null;
   now?: Date;
   signal?: AbortSignal;
 }
@@ -118,6 +149,21 @@ export async function askAssistant(
   if (!question) return { status: "empty" };
   if (question.length > MAX_QUESTION_CHARS) return { status: "too_long" };
 
+  const robot = input.robotId
+    ? await db.robot.findUnique({
+        where: { id: input.robotId },
+        select: { name: true, sourceRepo: true, sourcePlatform: true },
+      })
+    : null;
+  // Small talk: a fixed welcome, before any limit (no model, no record).
+  const talk = smallTalk(question);
+  if (talk) {
+    return { status: "welcome", welcome: welcome(talk, robot?.name ?? null) };
+  }
+  // The Issues link goes to a GitHub repository only.
+  const repository =
+    robot?.sourcePlatform === "GITHUB" ? robot.sourceRepo : null;
+
   if ((await questionsToday(db, input.userId, now)) >= dailyLimit()) {
     return {
       status: "daily_limit",
@@ -131,7 +177,7 @@ export async function askAssistant(
       createdAt: { gte: new Date(now.getTime() - 60_000) },
     },
   });
-  if (lastMinute >= PER_MINUTE) return { status: "too_fast" };
+  if (lastMinute >= perMinute()) return { status: "too_fast" };
   if (!(await assistantWithinBudget(db, now))) {
     const start = monthStart(now);
     return {
@@ -142,12 +188,6 @@ export async function askAssistant(
     };
   }
 
-  const robot = input.robotId
-    ? await db.robot.findUnique({
-        where: { id: input.robotId },
-        select: { name: true, sourceRepo: true },
-      })
-    : null;
   const record = (
     data: Omit<
       Prisma.AssistantQuestionUncheckedCreateInput,
@@ -164,12 +204,20 @@ export async function askAssistant(
       },
     });
 
-  const found = await searchPieces(db, {
-    question,
-    robotId: input.robotId,
-    embedding: deps.embedding,
-    signal: deps.signal,
-  });
+  // A robot page: that robot's pieces. Elsewhere, "What can I build?":
+  // the catalogue only, chosen by code when the question names a budget, a
+  // level or parts, found by the search otherwise.
+  const wishes = input.robotId ? null : wishesOf(question);
+  const found =
+    wishes && anyWish(wishes)
+      ? await chosenFromCatalogue(db, wishes, deps.rates ?? null)
+      : await searchPieces(db, {
+          question,
+          robotId: input.robotId,
+          kinds: input.robotId ? undefined : ["catalogue"],
+          embedding: deps.embedding,
+          signal: deps.signal,
+        });
   if (found.usage) {
     await recordSpend(db, {
       scope: "assistant",
@@ -180,10 +228,7 @@ export async function askAssistant(
   }
   if (!found.relevant || found.pieces.length === 0) {
     await record({ outcome: "not_in_documents", notInDocuments: true });
-    return {
-      status: "not_in_documents",
-      repository: robot ? robot.sourceRepo : null,
-    };
+    return { status: "not_in_documents", repository };
   }
 
   const documents = documentsOf(
@@ -225,8 +270,39 @@ export async function askAssistant(
     );
   } catch (e) {
     if (!(e instanceof LlmError)) throw e;
+    // Every model answered, but none usably (field names, talk of
+    // documents): Robotheca's own "I couldn't find…" rather than an error.
+    if (
+      /^No model answered \((?:[^;]*: unusable answer(?:; |\)$))+$/.test(
+        e.message,
+      )
+    ) {
+      await record({
+        outcome: "not_in_documents",
+        notInDocuments: true,
+        fallback: e.message,
+      });
+      return { status: "not_in_documents", repository };
+    }
     await record({ outcome: "failed", fallback: e.message });
     return { status: "failed" };
+  }
+
+  // The model found nothing at all: Robotheca's own friendly text, never
+  // the model's (the owner, 2026-10-24). A part answer, with what it cites,
+  // is shown, and the page adds where to ask for the rest.
+  if (
+    answered.value.notInDocuments &&
+    (answered.value.citations.length === 0 || answered.value.answer === "")
+  ) {
+    await record({
+      outcome: "not_in_documents",
+      notInDocuments: true,
+      answer: answered.value.answer || null,
+      model: answered.model,
+      fallback: answered.failed.length > 0 ? answered.failed : undefined,
+    });
+    return { status: "not_in_documents", repository };
   }
 
   const view = answerView(
@@ -252,7 +328,55 @@ export async function askAssistant(
     fallback: view.fallback.length > 0 ? view.fallback : undefined,
     answerHash: view.answerHash,
   });
-  return { status: "answered", ...view };
+  return { status: "answered", ...view, repository };
+}
+
+/**
+ * "What can I build?" with a budget, a level or parts: the catalogue's
+ * robots that fit, chosen by code (no vector, no cost), best first.
+ */
+export async function chosenFromCatalogue(
+  db: PrismaClient,
+  wishes: Wishes,
+  rates: EurRates | null,
+): Promise<SearchResult> {
+  const rows = await db.assistantPiece.findMany({
+    where: { kind: "catalogue", robot: publicRobots() },
+    include: { robot: { select: { name: true, slug: true } } },
+  });
+  const bySlug = new Map(rows.map((r) => [r.robot.slug, r]));
+  const entries = rows.flatMap((r) =>
+    r.meta ? [r.meta as unknown as CatalogueEntry] : [],
+  );
+  const pieces = chooseRobots(entries, wishes, rates).flatMap((entry) => {
+    const row = bySlug.get(entry.slug);
+    return row
+      ? [
+          {
+            id: row.id,
+            robotId: row.robotId,
+            robotName: row.robot.name,
+            robotSlug: row.robot.slug,
+            position: row.position,
+            kind: row.kind,
+            heading: row.heading,
+            text: row.text,
+            path: row.path,
+            commitSha: row.commitSha,
+            language: row.language,
+            translated: row.translated,
+            tokens: row.tokens,
+          },
+        ]
+      : [];
+  });
+  return {
+    pieces,
+    relevant: pieces.length > 0,
+    bestDistance: null,
+    keywordHits: 0,
+    usage: null,
+  };
 }
 
 function asPiece(p: FoundPiece): Piece {

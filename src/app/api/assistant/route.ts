@@ -5,6 +5,7 @@ import { assistantOpen } from "@/lib/assistant/flag";
 import { assistantResponse } from "@/lib/assistant/response";
 import { db } from "@/lib/db";
 import { LlmError } from "@/lib/llm";
+import { getEurRates } from "@/lib/money/rates";
 import { publicRobots } from "@/lib/robots/visibility";
 import { getSession, isAdmin } from "@/lib/session";
 
@@ -45,7 +46,12 @@ export async function POST(request: Request) {
     result = await askAssistant(
       db,
       { userId: session.user.id, robotId, question: body.question },
-      { ...assistantDeps(), signal: request.signal },
+      {
+        ...assistantDeps(),
+        // A budget in euros, compared with costs in other currencies.
+        rates: await getEurRates(),
+        signal: request.signal,
+      },
     );
   } catch (e) {
     if (!(e instanceof LlmError)) throw e;

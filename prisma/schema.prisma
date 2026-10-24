@@ -419,7 +419,11 @@ model AssistantPiece {
   /// Reading order within the robot.
   position       Int
   /// "facts" (Robotheca's own words, the steps list too) | "parts" | "guide"
+  /// | "catalogue" (one per robot, for "What can I build?")
   kind           String
+  /// A catalogue piece's facts, compared by code (budget, level, parts):
+  /// src/lib/assistant/catalogue.ts CatalogueEntry. Null for other kinds.
+  meta           Json?
   heading        String?
   text           String
   /// The repository file, at commitSha; null for Robotheca's facts.

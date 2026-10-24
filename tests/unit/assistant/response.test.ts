@@ -56,8 +56,12 @@ describe("sourceLink", () => {
 });
 
 describe("assistantResponse", () => {
-  const answered: { status: "answered" } & AnswerView = {
+  const answered: {
+    status: "answered";
+    repository: string | null;
+  } & AnswerView = {
     status: "answered",
+    repository: "https://github.com/SIGRobotics-UIUC/LeKiwi",
     answer: "Through the converter.",
     notInDocuments: false,
     citations: [citation({}), citation({ id: "D2" })],
@@ -93,6 +97,38 @@ describe("assistantResponse", () => {
       sources: [{ href: "/robots/lekiwi", label: "Robotheca's facts" }],
       generatedAt: "2026-11-03T10:00:00.000Z",
     });
+  });
+
+  it("gives the creator's repository only with a part answer", () => {
+    expect(
+      assistantResponse(answered, { robotPage: true, admin: false }),
+    ).toMatchObject({ repository: null });
+    expect(
+      assistantResponse(
+        { ...answered, notInDocuments: true },
+        { robotPage: true, admin: false },
+      ),
+    ).toMatchObject({
+      repository: "https://github.com/SIGRobotics-UIUC/LeKiwi",
+    });
+  });
+
+  it("links a recommended robot to its page, by its name", () => {
+    expect(
+      sourceLink(
+        {
+          id: "D1",
+          robotSlug: "sesame-robot",
+          robotName: "Sesame Robot",
+          kind: "catalogue",
+          heading: "Sesame Robot",
+          path: null,
+          commitSha: "x",
+          translated: false,
+        },
+        false,
+      ),
+    ).toEqual({ href: "/robots/sesame-robot", label: "Sesame Robot" });
   });
 
   it("sends resting dates as text", () => {

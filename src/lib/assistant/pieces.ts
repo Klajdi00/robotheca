@@ -14,10 +14,12 @@ export const MIN_PIECE_TOKENS = 150;
 export const MAX_PIECE_TOKENS = 800;
 export const PARTS_PER_PIECE = 20;
 
-export type PieceKind = "guide" | "parts" | "facts";
+export type PieceKind = "guide" | "parts" | "facts" | "catalogue";
 
 export interface Piece {
   kind: PieceKind;
+  /** A catalogue piece's facts for code (catalogue.ts CatalogueEntry). */
+  meta?: unknown;
   /** The heading the piece starts under ("Step 4 · Set the motor IDs"). */
   heading: string | null;
   text: string;

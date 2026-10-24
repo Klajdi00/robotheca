@@ -112,9 +112,9 @@ describe("the pieces of a robot", () => {
     const { id } = await robot();
     expect(await index(id)).toEqual({
       status: "indexed",
-      pieces: 4,
+      pieces: 5,
       kept: 0,
-      embedded: 4,
+      embedded: 5,
       missing: 0,
     });
     const pieces = await db.assistantPiece.findMany({
@@ -123,6 +123,8 @@ describe("the pieces of a robot", () => {
     });
     expect(pieces.map((p) => [p.kind, p.heading])).toEqual([
       ["facts", "About Kiwi"],
+      // "What can I build?" recommends from it (2026-10-24).
+      ["catalogue", "Kiwi"],
       ["facts", "Build steps of Kiwi"],
       ["parts", "Parts list, lines 1 to 2"],
       // The guide's small sections are merged into one piece.
@@ -131,13 +133,15 @@ describe("the pieces of a robot", () => {
     expect(pieces.every((p) => p.commitSha === SHA)).toBe(true);
     const [{ vectors }] = await db.$queryRaw<[{ vectors: bigint }]>`
       SELECT count(embedding) AS vectors FROM "AssistantPiece" WHERE "robotId" = ${id}`;
-    expect(Number(vectors)).toBe(4);
+    expect(Number(vectors)).toBe(5);
+    // The catalogue piece carries its facts for code (budget, level).
+    expect(pieces[1].meta).toMatchObject({ slug: expect.any(String) });
   });
 
   it("keeps the vectors of unchanged pieces", async () => {
     const { id } = await robot();
     await index(id);
-    expect(await index(id)).toMatchObject({ kept: 4, embedded: 0 });
+    expect(await index(id)).toMatchObject({ kept: 5, embedded: 0 });
   });
 
   it("never stores a guide the page does not show", async () => {
@@ -147,7 +151,9 @@ describe("the pieces of a robot", () => {
       where: { robotId: id },
       select: { kind: true },
     });
-    expect(kinds.map((k) => k.kind)).toEqual(["facts", "facts", "parts"]);
+    expect(kinds.map((k) => k.kind).sort()).toEqual(
+      ["catalogue", "facts", "facts", "parts"].sort(),
+    );
   });
 
   it("drops the pieces of a robot that is no longer published", async () => {
@@ -300,6 +306,153 @@ describe("a question to the assistant", () => {
     expect(spent.map((s) => s.model)).toEqual([
       "mistral-small-3.2-24b-instruct-2506",
     ]);
+  });
+
+  /** A model that answers this JSON, and keeps the prompts it was given. */
+  const scripted = (json: unknown, prompts: string[] = []): LlmProvider => ({
+    name: "scripted",
+    extract: async (request) => {
+      prompts.push(request.user);
+      return {
+        json,
+        usage: {
+          provider: "scripted",
+          model: "scripted",
+          inputTokens: 10,
+          outputTokens: 10,
+        },
+      };
+    },
+    complete: async () => {
+      throw new Error("unused");
+    },
+  });
+  const never: LlmProvider = {
+    name: "never",
+    extract: async () => {
+      throw new Error("a model was called");
+    },
+    complete: async () => {
+      throw new Error("a model was called");
+    },
+  };
+
+  // The owner's test, 2026-10-24: "Hi" went to the model.
+  it("greets without a model, a limit or a record", async () => {
+    const { id } = await robot();
+    await index(id);
+    const onRobot = await askAssistant(
+      db,
+      { userId: USER, robotId: id, question: "Hi" },
+      deps([{ model: "never", llm: never }]),
+    );
+    expect(onRobot).toMatchObject({ status: "welcome" });
+    if (onRobot.status === "welcome") {
+      expect(onRobot.welcome.text).toContain("Kiwi");
+      expect(onRobot.welcome.examples).toHaveLength(3);
+    }
+    const elsewhere = await askAssistant(
+      db,
+      { userId: USER, robotId: null, question: "Bonjour" },
+      deps([{ model: "never", llm: never }]),
+    );
+    expect(elsewhere).toMatchObject({
+      status: "welcome",
+      welcome: { language: "fr" },
+    });
+    expect(await db.assistantQuestion.count({ where: { userId: USER } })).toBe(
+      0,
+    );
+  });
+
+  it('recommends on "What can I build?" from the catalogue only', async () => {
+    const { id } = await robot();
+    await index(id);
+    const prompts: string[] = [];
+    const result = await askAssistant(
+      db,
+      {
+        userId: USER,
+        robotId: null,
+        question: "I have a Raspberry Pi 5, what can I build?",
+      },
+      deps([
+        {
+          model: "scripted",
+          llm: scripted(
+            {
+              answer: "Kiwi fits: its parts list has a Raspberry Pi 5.",
+              citations: ["D1"],
+              not_in_documents: false,
+            },
+            prompts,
+          ),
+        },
+      ]),
+    );
+    expect(result).toMatchObject({ status: "answered" });
+    if (result.status === "answered") {
+      expect(result.citations).toMatchObject([
+        { robotSlug: "assistant-test-kiwi", kind: "catalogue" },
+      ]);
+    }
+    // Only catalogue pieces, never a README.
+    expect(prompts[0]).toContain('kind="catalogue"');
+    expect(prompts[0]).toContain("Raspberry Pi 5");
+    expect(prompts[0]).not.toContain('kind="guide"');
+  });
+
+  it("shows Robotheca's own text when the model finds nothing", async () => {
+    const { id } = await robot();
+    await index(id);
+    const result = await askAssistant(
+      db,
+      {
+        userId: USER,
+        robotId: id,
+        question: "How is the Raspberry Pi 5 powered?",
+      },
+      deps([
+        {
+          model: "scripted",
+          llm: scripted({
+            answer: "The provided documents do not say. not_in_documents: true",
+            citations: [],
+            not_in_documents: true,
+          }),
+        },
+      ]),
+    );
+    expect(result).toEqual({ status: "not_in_documents", repository: REPO });
+  });
+
+  it("leaves an answer that leaks its fields for the next model", async () => {
+    const { id } = await robot();
+    await index(id);
+    const result = await askAssistant(
+      db,
+      {
+        userId: USER,
+        robotId: id,
+        question: "How is the Raspberry Pi 5 powered?",
+      },
+      deps([
+        {
+          model: "qwen3.6-35b-a3b",
+          llm: scripted({
+            answer: "Check the Robotheca website, as the guidelines say.",
+            citations: ["D1"],
+            not_in_documents: false,
+          }),
+        },
+        { model: "mistral-small-3.2-24b-instruct-2506", llm: fakeProvider() },
+      ]),
+    );
+    expect(result).toMatchObject({
+      status: "answered",
+      model: "mistral-small-3.2-24b-instruct-2506",
+      fallback: [{ model: "qwen3.6-35b-a3b", reason: "unusable answer" }],
+    });
   });
 
   it("says 'not in the documents' without a model when nothing matches", async () => {

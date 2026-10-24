@@ -100,12 +100,16 @@ export async function searchPieces(
     question: string;
     /** The robot page's robot; null on "What can I build?". */
     robotId: string | null;
+    /** Only these kinds ("catalogue" on "What can I build?"); all when absent. */
+    kinds?: string[];
     /** The embedding model and its name; only its own vectors are compared. */
     embedding: { provider: EmbeddingProvider; model: string } | null;
     signal?: AbortSignal;
   },
 ): Promise<SearchResult> {
   const { robotId } = input;
+  const anyKind = !input.kinds;
+  const kinds = input.kinds ?? [""];
   // Robots from local tests, as publicRobots() decides (visibility.ts).
   const localOnly = localOnlyVisible();
   const query = keywordQuery(input.question);
@@ -114,6 +118,7 @@ export async function searchPieces(
         SELECT p.id FROM "AssistantPiece" p JOIN "Robot" r ON r.id = p."robotId"
         WHERE r.status = 'PUBLISHED' AND (${localOnly} OR NOT r."localOnly")
           AND (${robotId}::text IS NULL OR p."robotId" = ${robotId})
+          AND (${anyKind} OR p.kind = ANY(${kinds}::text[]))
           AND to_tsvector('simple', coalesce(p.heading, '') || ' ' || p.text)
               @@ to_tsquery('simple', ${query})
         ORDER BY ts_rank(
@@ -137,6 +142,7 @@ export async function searchPieces(
       WHERE r.status = 'PUBLISHED' AND (${localOnly} OR NOT r."localOnly") AND p.embedding IS NOT NULL
         AND p."embeddingModel" = ${input.embedding.model}
         AND (${robotId}::text IS NULL OR p."robotId" = ${robotId})
+        AND (${anyKind} OR p.kind = ANY(${kinds}::text[]))
       ORDER BY distance LIMIT ${CANDIDATES}`;
   }
   const bestDistance = vector[0]?.distance ?? null;
