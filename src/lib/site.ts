@@ -6,6 +6,18 @@ export const contactEmail = "contact@robotheca.org";
 export const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3100";
 
+/**
+ * Robotheca's own accounts (the owner, 2026-10-24): links in the footer and
+ * "sameAs" in the home page's Organization data. Links only: no feeds,
+ * widgets or scripts from these platforms (no cookies, as /privacy says).
+ */
+export const socialLinks = [
+  { name: "X", href: "https://x.com/Robotheca" },
+  { name: "Instagram", href: "https://www.instagram.com/robotheca_org/" },
+  { name: "TikTok", href: "https://www.tiktok.com/@robotheca" },
+  { name: "GitHub", href: "https://github.com/robotheca" },
+] as const;
+
 // Menu decision (2026-10-04): only link to pages that exist, never to the 404.
 // Set `live: true` in the same change that builds the page.
 // Explore holds three tabs, Robots, Software and AI models, like Hugging

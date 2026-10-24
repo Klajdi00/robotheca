@@ -17,12 +17,25 @@ import {
 import { isReadyToBuild, NO_FILTERS } from "@/lib/robots/explore";
 import { themedRows, typeRows } from "@/lib/robots/home-rows";
 import { getPublishedSoftware } from "@/lib/software/public";
+import { contactEmail, siteName, siteUrl, socialLinks } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: { absolute: "Robotheca: the open-source robot library" },
   description:
     "Discover open-source physical robots you can actually rebuild: photos, parts lists with prices, licenses, code and build guides, pinned to the source on GitHub.",
   alternates: { canonical: "/" },
+};
+
+/** Schema.org Organization, on the home page as Google recommends. */
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: siteName,
+  url: siteUrl,
+  logo: `${siteUrl}/icon.svg`,
+  description: "The open-source library for physical robots.",
+  email: contactEmail,
+  sameAs: socialLinks.map((link) => link.href),
 };
 
 /** Circuit traces behind the hero: decoration, drawn inline (no request). */
@@ -97,6 +110,14 @@ export default async function HomePage() {
 
   return (
     <>
+      {/* Robotheca for search engines, with its own accounts as "sameAs"
+          (the owner, 2026-10-24). "<" escaped, as Next.js recommends. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       <section
         aria-labelledby="hero-title"
         className="relative isolate overflow-hidden border-b border-border bg-bg text-text"

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { mainNav } from "../../src/lib/site";
+import { mainNav, socialLinks } from "../../src/lib/site";
 
 test("home page shows the layout shell", async ({ page }) => {
   await page.goto("/");
@@ -11,6 +11,52 @@ test("home page shows the layout shell", async ({ page }) => {
     "Open-source robots you can actually build",
   );
   await expect(page.getByRole("contentinfo")).toBeVisible();
+});
+
+// Robotheca's accounts (the owner, 2026-10-24): icons in every footer that
+// open in a new tab, "sameAs" on the home page, and nothing loaded from
+// those platforms.
+test("the footer links to Robotheca's accounts, links only", async ({
+  page,
+}, testInfo) => {
+  await page.goto("/explore");
+  const list = page
+    .getByRole("contentinfo")
+    .getByRole("list", { name: "Robotheca elsewhere" });
+  await expect(list.getByRole("link")).toHaveCount(socialLinks.length);
+  for (const { name, href } of socialLinks) {
+    const link = list.getByRole("link", {
+      name: `Robotheca on ${name} (opens in a new tab)`,
+    });
+    await expect(link).toHaveAttribute("href", href);
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", "noopener me");
+    const box = await link.boundingBox();
+    expect(box!.width).toBeGreaterThanOrEqual(44);
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+  }
+  // No script or frame from anywhere but Robotheca.
+  const foreign = await page.evaluate(() => [
+    ...[...document.querySelectorAll<HTMLScriptElement>("script[src]")]
+      .map((s) => new URL(s.src, location.href))
+      .filter((u) => u.origin !== location.origin)
+      .map((u) => u.href),
+    ...[...document.querySelectorAll("iframe")].map((f) => f.outerHTML),
+  ]);
+  expect(foreign).toEqual([]);
+  await list.scrollIntoViewIfNeeded();
+  await page.getByRole("contentinfo").screenshot({
+    path: `test-results/social/${testInfo.project.name}-footer.png`,
+  });
+
+  await page.goto("/");
+  const data = JSON.parse(
+    (await page.locator('script[type="application/ld+json"]').textContent()) ??
+      "{}",
+  );
+  expect(data["@type"]).toBe("Organization");
+  expect(data.name).toBe("Robotheca");
+  expect(data.sameAs).toEqual(socialLinks.map((l) => l.href));
 });
 
 // Public beta steps 5 and 7 (2026-10-14): the Beta label, a feedback link,

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LogoMark } from "@/components/brand/logo";
+import { SocialLinks } from "@/components/layout/social-links";
 import { START_HREF } from "@/lib/learn/kinds";
 import { contactEmail, mainNav, siteName } from "@/lib/site";
 
@@ -28,6 +29,7 @@ export function SiteFooter() {
           <p className="mt-2 text-[15px] leading-relaxed">
             The open-source library for physical robots.
           </p>
+          <SocialLinks className="mt-3" />
         </div>
 
         {mainNav.length > 0 && (
