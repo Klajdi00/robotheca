@@ -459,11 +459,15 @@ a beta step is done.
   links only: no script or frame from those platforms) and as "sameAs" in
   the home page's Organization JSON-LD (src/lib/site.ts socialLinks).
   LinkedIn and YouTube later, when the owner sends their links.
-- 2026-10-24 (night), built, not deployed: the assistant as a floating
-  mascot button on every page (docs/AI_ASSISTANT.md §1.1), replacing the
-  boxes on robot pages and /parts; admins only, as before. Screenshots
-  (closed, bubble, open; 390 px and desktop) shown to the owner before
-  the deploy.
+- 2026-10-24 (night), with the owner's go after the screenshots (closed,
+  bubble, open; 390 px and desktop): DEPLOYED c602f46 (full check green:
+  unit 1308, db 131, e2e 281; backup pre-deploy-20261024-2008; no
+  migration; web-check OK; the rotation removed pre-listings-20261024-1325).
+  The assistant is a floating mascot button on every page
+  (docs/AI_ASSISTANT.md §1.1), replacing the boxes on robot pages and
+  /parts; admins only, as before. Checked live as a visitor: no mascot, no
+  old box, the API answers 401. The admin view is for the owner to check
+  as Klajdi00.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses
