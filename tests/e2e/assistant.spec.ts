@@ -3,8 +3,8 @@ import { expect, type Page, test } from "@playwright/test";
 import { pool, signInAs } from "./support/session";
 
 // The build assistant during the owner's test (ASSISTANT_ENABLED="admins"
-// in the test environment): admins see it on robot pages and on "What can I
-// build?", nobody else does. Answers come from the fixture model
+// in the test environment): admins see the mascot button on every page,
+// nobody else does. Answers come from the fixture model
 // (tests/fixtures/llm/assistant_answer.json); pieces without vectors are
 // found by keyword search.
 
@@ -71,24 +71,55 @@ test.beforeAll(async () => {
   );
 });
 
-test("an admin asks a question on a robot page", async ({ page, context }) => {
+// The mascot button (the owner, 2026-10-24): on every page for admins, a
+// chat panel loaded on the first click, about the robot on a robot page and
+// "What can I build?" elsewhere.
+const launcher = (page: Page) =>
+  page.getByRole("button", { name: "Ask the Robotheca assistant" });
+
+/** No bubble: as on a second page of the same visit. */
+async function bubbleAlreadySeen(page: Page) {
+  await page.addInitScript(() =>
+    sessionStorage.setItem("robotheca-assistant-bubble", "1"),
+  );
+}
+
+test("an admin asks about a robot from the mascot button", async ({
+  page,
+  context,
+}) => {
   await signInAs(context, "admin");
+  await bubbleAlreadySeen(page);
   await page.goto("/robots/lekiwi");
-  const panel = page.getByRole("region", { name: "Ask about this robot" });
-  await expect(panel).toBeVisible();
+  await expect(launcher(page)).toBeVisible();
+  const box = await launcher(page).boundingBox();
+  expect(box!.width).toBeGreaterThanOrEqual(60);
+  // One way to chat: no box on the page, and no chat until the click.
+  await expect(page.getByLabel("Your question")).toHaveCount(0);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // The chat's code is fetched on the first click only (page speed).
+  await page.waitForLoadState("networkidle");
+  const scripts: string[] = [];
+  page.on("request", (r) => {
+    if (r.resourceType() === "script") scripts.push(r.url());
+  });
+
+  await launcher(page).click();
+  const chat = page.getByRole("dialog", { name: "Ask about LeKiwi" });
+  await expect(chat).toBeVisible();
+  expect(scripts.length).toBeGreaterThan(0);
   await expect(
-    panel.getByText("AI assistant. You are chatting with an AI, not a person."),
+    chat.getByText("AI assistant. You are chatting with an AI, not a person."),
   ).toBeVisible();
-  await expect(panel).toContainText(
+  await expect(chat).toContainText(
     "Please don't include personal or sensitive information.",
   );
 
-  await panel
+  await chat
     .getByLabel("Your question")
     .fill("How is the Raspberry Pi 5 powered?");
-  await panel.getByRole("button", { name: "Ask" }).click();
-
-  const answer = panel.locator("article[data-ai-generated='true']");
+  await chat.getByRole("button", { name: "Ask", exact: true }).click();
+  const answer = chat.locator("article[data-ai-generated='true']");
   await expect(answer).toBeVisible();
   await expect(answer.getByText("AI-generated answer")).toBeVisible();
   await expect(answer).toContainText("12V to 5V USB-C converter");
@@ -105,6 +136,25 @@ test("an admin asks a question on a robot page", async ({ page, context }) => {
   expect(page.url()).not.toContain("question");
   expect(await page.locator("html").getAttribute("data-navigating")).toBeNull();
   await expectNoA11yViolations(page);
+
+  // Focus stays in the panel; Escape closes it and focus comes back.
+  for (let i = 0; i < 8; i++) await page.keyboard.press("Tab");
+  expect(
+    await chat.evaluate((dialog) => dialog.contains(document.activeElement)),
+  ).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(launcher(page)).toBeFocused();
+
+  // "Ask the assistant" in the side menu opens the same panel.
+  await page
+    .getByRole("navigation", { name: "Robot sections" })
+    .getByRole("button", { name: "Ask the assistant" })
+    .click();
+  await expect(chat).toBeVisible();
+  await chat.getByRole("button", { name: "Close the assistant" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(launcher(page)).toBeFocused();
 });
 
 test("people who are not admins do not see it yet", async ({
@@ -113,14 +163,14 @@ test("people who are not admins do not see it yet", async ({
 }) => {
   await page.goto("/robots/lekiwi");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "Ask about this robot" }),
-  ).toHaveCount(0);
+  await expect(launcher(page)).toHaveCount(0);
 
   await signInAs(context, "bob");
   await page.goto("/robots/lekiwi");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(launcher(page)).toHaveCount(0);
   await expect(
-    page.getByRole("heading", { name: "Ask about this robot" }),
+    page.getByRole("button", { name: "Ask the assistant" }),
   ).toHaveCount(0);
   const response = await page.request.post("/api/assistant", {
     data: { question: "How is the Raspberry Pi 5 powered?", robot: "lekiwi" },
@@ -128,52 +178,99 @@ test("people who are not admins do not see it yet", async ({
   expect(response.status()).toBe(404);
 });
 
-test('the assistant is on "What can I build?" for admins', async ({
+test('elsewhere it is the "What can I build?" assistant', async ({
   page,
   context,
 }) => {
   await signInAs(context, "admin");
+  await bubbleAlreadySeen(page);
   await page.goto("/parts");
-  await expect(
-    page.getByRole("region", { name: "Ask the assistant" }),
-  ).toBeVisible();
+  await launcher(page).click();
+  const chat = page.getByRole("dialog", { name: "Ask the assistant" });
+  await expect(chat).toBeVisible();
+  await expect(chat.getByLabel("Your question")).toHaveAttribute(
+    "placeholder",
+    /STS3215/,
+  );
+  await page.keyboard.press("Escape");
+  // The button never hides the footer: at the bottom of the page, no
+  // footer link sits under it.
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  const button = (await launcher(page).boundingBox())!;
+  for (const link of await page
+    .getByRole("contentinfo")
+    .getByRole("link")
+    .all()) {
+    const b = (await link.boundingBox())!;
+    const apart =
+      b.x + b.width <= button.x ||
+      button.x + button.width <= b.x ||
+      b.y + b.height <= button.y ||
+      button.y + button.height <= b.y;
+    expect(apart, (await link.textContent()) ?? "").toBe(true);
+  }
 });
 
-// Screenshots at phone width for the owner, before any deploy (the owner,
-// 2026-10-23): the panel before a question, with an answer, and on /parts.
-test.describe("at phone width", () => {
-  test.use({ viewport: { width: 390, height: 844 } });
-  const SHOTS = "test-results/assistant";
+test("the bubble shows once per visit, and never opens the chat", async ({
+  page,
+  context,
+}) => {
+  await signInAs(context, "admin");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/robots/lekiwi");
+  const bubble = page.getByText("Ask me about this robot");
+  await expect(bubble).toBeVisible({ timeout: 5_000 });
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // Reduced motion: it appears without moving.
+  expect(
+    await bubble.evaluate((el) => getComputedStyle(el).animationName),
+  ).toBe("none");
+  await page.reload();
+  await page.waitForTimeout(2_500);
+  await expect(page.getByText("Ask me about this robot")).toHaveCount(0);
+});
 
-  test("the panel fits a phone, before and after a question", async ({
-    page,
-    context,
-  }, testInfo) => {
-    const project = testInfo.project.name;
-    await signInAs(context, "admin");
-    await page.goto("/robots/lekiwi");
-    const panel = page.getByRole("region", { name: "Ask about this robot" });
-    await panel.scrollIntoViewIfNeeded();
-    // No sideways scroll on the page.
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= window.innerWidth,
-      ),
-    ).toBe(true);
-    await panel.screenshot({ path: `${SHOTS}/${project}-robot-panel.png` });
+// Screenshots for the owner, before any deploy (the owner, 2026-10-24):
+// closed, with the bubble, and open, at phone width and on a desktop.
+for (const [name, viewport] of [
+  ["phone", { width: 390, height: 844 }],
+  ["desktop", { width: 1280, height: 800 }],
+] as const) {
+  test.describe(`screenshots, ${name}`, () => {
+    test.use({ viewport });
+    const SHOTS = "test-results/assistant";
 
-    await panel
-      .getByLabel("Your question")
-      .fill("How is the Raspberry Pi 5 powered?");
-    await panel.getByRole("button", { name: "Ask" }).click();
-    await expect(
-      panel.locator("article[data-ai-generated='true']"),
-    ).toBeVisible();
-    await panel.screenshot({ path: `${SHOTS}/${project}-robot-answer.png` });
-
-    await page.goto("/parts");
-    const parts = page.getByRole("region", { name: "Ask the assistant" });
-    await parts.scrollIntoViewIfNeeded();
-    await parts.screenshot({ path: `${SHOTS}/${project}-parts-panel.png` });
+    test(`closed, bubble and open (${name})`, async ({ page, context }) => {
+      test.skip(
+        test.info().project.name !== "desktop",
+        "one set of screenshots",
+      );
+      await signInAs(context, "admin");
+      await page.goto("/robots/lekiwi");
+      await expect(page.getByText("Ask me about this robot")).toBeVisible({
+        timeout: 5_000,
+      });
+      await page.screenshot({ path: `${SHOTS}/${name}-bubble.png` });
+      await expect(page.getByText("Ask me about this robot")).toHaveCount(0, {
+        timeout: 12_000,
+      });
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        ),
+      ).toBe(true);
+      await page.screenshot({ path: `${SHOTS}/${name}-closed.png` });
+      await launcher(page).click();
+      const chat = page.getByRole("dialog", { name: "Ask about LeKiwi" });
+      await chat
+        .getByLabel("Your question")
+        .fill("How is the Raspberry Pi 5 powered?");
+      await chat.getByRole("button", { name: "Ask", exact: true }).click();
+      await expect(
+        chat.locator("article[data-ai-generated='true']"),
+      ).toBeVisible();
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: `${SHOTS}/${name}-open.png` });
+    });
   });
-});
+}

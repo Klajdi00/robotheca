@@ -87,8 +87,17 @@ after you approve it)
 ## Part 1. The build assistant
 
 ### 1.1 What the builder sees
-- On every robot page, an "Ask about this robot" panel; on /parts ("What
-  can I build?"), the same assistant across all robots.
+- On every page, a floating mascot button (the owner's drawing,
+  2026-10-24; src/components/assistant/): on a robot page it opens "Ask
+  about <robot>", elsewhere the "What can I build?" assistant across all
+  robots (listings outside GitHub have no documents: the general one). The
+  chat is a modal panel, 400 px from the right on wide screens and a bottom
+  sheet (80% of the height) on phones, loaded on the first click; Escape
+  or the close button returns focus to the mascot. A bubble ("Ask me about
+  this robot" / "Ask me which robot to build") shows once per visit and
+  never opens the chat. The robot page's side menu has "Ask the
+  assistant". The old boxes at the bottom of robot pages and /parts are
+  gone: one way to chat. Same switch as before (ASSISTANT_ENABLED).
 - Before the first question: the AI notice (§1.10). Browsing never needs
   an account; asking does (GitHub, Google or an email link, all working
   since the move on 2026-10-15).

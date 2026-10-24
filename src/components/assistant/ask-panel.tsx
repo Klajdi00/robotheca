@@ -4,10 +4,12 @@ import Link from "next/link";
 import { type FormEvent, useId, useState } from "react";
 import type { AssistantResponse } from "@/lib/assistant/response";
 
-// The build assistant on a robot page and on "What can I build?"
-// (docs/AI_ASSISTANT.md §1.1). The AI notice above the question (§1.10),
-// Robotheca's fixed warnings above the answer and the legal notice under a
-// licence answer (§1.9), and a machine-readable mark on every answer.
+// The build assistant's chat, inside the mascot button's panel
+// (chat-sheet.tsx, the owner, 2026-10-24): about the robot page's robot, or
+// "What can I build?" elsewhere (docs/AI_ASSISTANT.md §1.1). The AI notice
+// above the question (§1.10), Robotheca's fixed warnings above the answer
+// and the legal notice under a licence answer (§1.9), and a
+// machine-readable mark on every answer.
 
 const MAX_CHARS = 500;
 const link =
@@ -26,7 +28,7 @@ export function AskPanel({
   robot,
   signedIn,
 }: {
-  /** The robot page's robot; null on "What can I build?". */
+  /** The robot page's robot; null elsewhere ("What can I build?"). */
   robot: { slug: string; name: string } | null;
   signedIn: boolean;
 }) {
@@ -72,17 +74,12 @@ export function AskPanel({
     }
   }
 
-  const here = robot ? `/robots/${robot.slug}` : "/parts";
+  // Sign-in comes back to the page the chat was opened on.
+  const here =
+    typeof window === "undefined" ? "/" : window.location.pathname || "/";
   return (
-    <section
-      id="ask"
-      aria-labelledby={`${id}-title`}
-      className="rounded-panel border border-border bg-panel p-5"
-    >
-      <h2 id={`${id}-title`} className="text-[19px] font-extrabold">
-        {robot ? "Ask about this robot" : "Ask the assistant"}
-      </h2>
-      <p className="mt-2 max-w-[70ch] text-[14px] text-text-2">
+    <div>
+      <p className="max-w-[70ch] text-[14px] text-text-2">
         <strong className="text-text">
           AI assistant. You are chatting with an AI, not a person.
         </strong>{" "}
@@ -149,7 +146,7 @@ export function AskPanel({
           <Answer asked={asked} result={result} copied={copied} onCopy={copy} />
         )}
       </div>
-    </section>
+    </div>
   );
 }
 

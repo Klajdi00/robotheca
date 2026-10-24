@@ -272,6 +272,36 @@
   }
 }
 
+/* The assistant (src/components/assistant, the owner, 2026-10-24): the
+   chat slides in from the right, or up on phones; the mascot's bubble fades
+   in. Neither moves with reduced motion. */
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes chat-sheet-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes chat-sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chat-sheet[open] {
+    animation: chat-sheet-up 0.25s ease-out;
+  }
+  @media (min-width: 640px) {
+    .chat-sheet[open] {
+      animation-name: chat-sheet-right;
+    }
+  }
+}
+
 /* Navigation feedback (src/components/layout/navigation-progress.tsx): a bar
    that fills quickly then slows, and the page dims while the next renders. */
 .navigation-progress > div {

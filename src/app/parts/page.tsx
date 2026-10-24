@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import { AskPanel } from "@/components/assistant/ask-panel";
 import { Container } from "@/components/layout/section";
 import { PartsPlanner } from "@/components/parts/parts-planner";
-import { assistantOpen } from "@/lib/assistant/flag";
 import { getOwnedParts, getPartsIndex } from "@/lib/data/parts";
-import { getUser, isAdmin } from "@/lib/session";
+import { getUser } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "What can I build with my parts?",
@@ -35,11 +33,6 @@ export default async function PartsPage() {
           signedIn={user !== null}
           saved={saved}
         />
-        {assistantOpen(isAdmin(user)) && (
-          <div className="mt-10">
-            <AskPanel robot={null} signedIn={user !== null} />
-          </div>
-        )}
         <p className="mt-10 max-w-[70ch] text-[14px] text-muted-dark">
           Parts are matched by model number only. Check each line&apos;s details
           (voltage, gear ratio, version) against your parts before you build.

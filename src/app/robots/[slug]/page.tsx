@@ -5,7 +5,10 @@ import { type BomRow, BomTable } from "@/components/robots/bom-table";
 import { ExecutablesNote } from "@/components/robots/executables-note";
 import { Abilities } from "@/components/robots/sections/abilities";
 import { WorksWithAi } from "@/components/robots/sections/works-with-ai";
-import { AskPanel } from "@/components/assistant/ask-panel";
+import {
+  AskAssistantButton,
+  AssistantRobot,
+} from "@/components/assistant/assistant";
 import { BuildGuide } from "@/components/robots/sections/build-guide";
 import { assistantOpen } from "@/lib/assistant/flag";
 import { getUser, isAdmin } from "@/lib/session";
@@ -423,7 +426,14 @@ export default async function RobotPage({
               {s.label}
             </a>
           ))}
+          {/* The mascot's chat, about this robot (the owner, 2026-10-24). */}
+          {assistant && (
+            <AskAssistantButton className="inline-flex min-h-11 flex-none items-center rounded-button px-3 text-left text-[14px] font-semibold whitespace-nowrap text-link hover:bg-panel hover:text-link-hover" />
+          )}
         </nav>
+        {assistant && (
+          <AssistantRobot robot={{ slug: robot.slug, name: robot.name }} />
+        )}
 
         <div className="flex min-w-0 flex-1 flex-col gap-5 px-4 pt-5 pb-14 sm:px-7">
           <nav aria-label="Breadcrumb" className="text-[13px] text-muted">
@@ -907,13 +917,6 @@ export default async function RobotPage({
               <BuildGuide data={data} />
 
               <Electronics data={data} />
-
-              {assistant && (
-                <AskPanel
-                  robot={{ slug: robot.slug, name: robot.name }}
-                  signedIn={user !== null}
-                />
-              )}
             </div>
 
             <aside

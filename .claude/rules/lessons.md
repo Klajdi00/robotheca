@@ -271,6 +271,11 @@ corrects something.
   publishes a robot is run with pages.spec before the full check, and its
   robot keeps out of the seed's named lists (no origin, a cost above the
   tests' budgets).
+- 2026-10-24: the mascot's chat closed as it opened, and its bubble never
+  showed, but only in development: React runs effects twice there, and a
+  cleanup's dialog.close() fired onClose late, and the first run marked
+  the bubble "seen". An effect's cleanup never closes a dialog (removing
+  it is enough), and "seen" is written when the thing is shown.
 - 2026-10-24: the research file the owner named
   (docs/batches/asia-robots-2026-10-24.md) was on no disk, no branch and
   not on the server: before building on a file the owner names, check it

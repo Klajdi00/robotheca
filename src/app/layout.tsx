@@ -4,7 +4,10 @@ import { NavigationProgress } from "@/components/layout/navigation-progress";
 import { IBM_Plex_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
-import { siteUrl } from "@/lib/site";
+import { AssistantProvider } from "@/components/assistant/assistant";
+import { assistantOpen } from "@/lib/assistant/flag";
+import { getUser, isAdmin } from "@/lib/session";
+import { authLive, siteUrl } from "@/lib/site";
 import { testMode } from "@/lib/test-mode";
 import "./globals.css";
 
@@ -36,7 +39,11 @@ export const metadata: Metadata = {
     "Discover open-source physical robots: 3D models, parts lists with prices, code, AI models and build guides, all in one place.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // The assistant's mascot button, on every page while the assistant is
+  // open to this visitor (ASSISTANT_ENABLED: admins only for now).
+  const user = authLive ? await getUser() : null;
+  const assistant = assistantOpen(isAdmin(user));
   return (
     <html
       lang="en"
@@ -60,11 +67,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}>
           <NavigationProgress />
         </Suspense>
-        <SiteHeader />
-        <main id="main" className="flex flex-1 flex-col">
-          {children}
-        </main>
-        <SiteFooter />
+        <AssistantProvider enabled={assistant} signedIn={user !== null}>
+          <SiteHeader />
+          <main id="main" className="flex flex-1 flex-col">
+            {children}
+          </main>
+          <SiteFooter />
+        </AssistantProvider>
       </body>
     </html>
   );
