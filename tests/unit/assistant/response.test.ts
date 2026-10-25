@@ -63,6 +63,8 @@ describe("assistantResponse", () => {
     status: "answered",
     repository: "https://github.com/SIGRobotics-UIUC/LeKiwi",
     answer: "Through the converter.",
+    kind: "answer",
+    followUps: ["What do the parts cost?"],
     notInDocuments: false,
     citations: [citation({}), citation({ id: "D2" })],
     legalNotice: null,

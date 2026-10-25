@@ -9,6 +9,8 @@ import {
   LlmError,
   type LlmProvider,
   type LlmUsage,
+  type StreamEvent,
+  type StreamRequest,
 } from "./types";
 
 // Any API in the OpenAI format, at a configurable address (docs/AI_ASSISTANT.md
@@ -222,6 +224,116 @@ export function openAiCompatibleProvider(options: {
         throw new LlmError("invalid_output", `${label} did not return JSON`);
       }
       return { json, usage };
+    },
+
+    // The OpenAI-format stream (server-sent events): "data: {…}" lines with
+    // the text's pieces, the usage last (stream_options), then [DONE].
+    async *stream(request: StreamRequest): AsyncIterable<StreamEvent> {
+      const timeout = AbortSignal.timeout(COMPLETE_TIMEOUT_MS);
+      const signal = request.signal
+        ? AbortSignal.any([request.signal, timeout])
+        : timeout;
+      let response: Response;
+      try {
+        response = await doFetch(`${base}/chat/completions`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${options.apiKey}`,
+            "Content-Type": "application/json",
+            Accept: "text/event-stream",
+          },
+          body: JSON.stringify({
+            model: options.model,
+            temperature: request.temperature ?? 0,
+            ...(options.reasoningEffort
+              ? { reasoning_effort: options.reasoningEffort }
+              : {}),
+            max_tokens: request.maxOutputTokens,
+            stream: true,
+            stream_options: { include_usage: true },
+            messages: [
+              { role: "system", content: request.system },
+              ...request.messages,
+            ],
+          }),
+          signal,
+        });
+      } catch {
+        throw timeout.aborted
+          ? new LlmError("timeout", `${label} did not answer in time`)
+          : new LlmError("failed", `Could not reach ${label}`);
+      }
+      if (response.status === 429) {
+        throw new LlmError("rate_limited", `${label} rate limit reached`);
+      }
+      if (!response.ok || !response.body) {
+        throw new LlmError("failed", `${label} answered ${response.status}`);
+      }
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let cut = false;
+      let usage: LlmUsage | null = null;
+      try {
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          let newline: number;
+          while ((newline = buffer.indexOf("\n")) >= 0) {
+            const line = buffer.slice(0, newline).trim();
+            buffer = buffer.slice(newline + 1);
+            if (!line.startsWith("data:")) continue;
+            const data = line.slice(5).trim();
+            if (data === "[DONE]") continue;
+            let chunk: {
+              model?: string;
+              choices?: Array<{
+                delta?: { content?: unknown };
+                finish_reason?: string | null;
+              }>;
+              usage?: { prompt_tokens?: number; completion_tokens?: number };
+            };
+            try {
+              chunk = JSON.parse(data);
+            } catch {
+              continue;
+            }
+            const choice = chunk.choices?.[0];
+            const text = choice?.delta?.content;
+            if (typeof text === "string" && text) yield { type: "text", text };
+            if (choice?.finish_reason === "length") cut = true;
+            if (chunk.usage) {
+              usage = {
+                provider: label,
+                model: chunk.model ?? options.model,
+                inputTokens: chunk.usage.prompt_tokens ?? 0,
+                outputTokens: chunk.usage.completion_tokens ?? 0,
+              };
+            }
+          }
+        }
+      } catch (e) {
+        if (e instanceof LlmError) throw e;
+        throw timeout.aborted
+          ? new LlmError("timeout", `${label} did not answer in time`)
+          : new LlmError("failed", `${label}'s stream broke off`);
+      }
+      if (cut) {
+        throw new LlmError(
+          "invalid_output",
+          `${label} returned no complete answer`,
+        );
+      }
+      yield {
+        type: "usage",
+        usage: usage ?? {
+          provider: label,
+          model: options.model,
+          inputTokens: 0,
+          outputTokens: 0,
+        },
+      };
     },
 
     async complete(request: CompleteRequest): Promise<CompleteResult> {

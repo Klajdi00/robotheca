@@ -39,10 +39,27 @@ export interface CompleteResult {
   usage: LlmUsage;
 }
 
+/** A conversation answered as it is written (the build assistant's chat). */
+export interface StreamRequest {
+  /** What the text is for ("assistant_chat"): the fake provider's fixture. */
+  task: string;
+  system: string;
+  messages: Array<{ role: "user" | "assistant"; content: string }>;
+  maxOutputTokens: number;
+  /** 0 unless said: the chat uses about 0.3 (the owner, 2026-10-25). */
+  temperature?: number;
+  signal?: AbortSignal;
+}
+
+export type StreamEvent =
+  { type: "text"; text: string } | { type: "usage"; usage: LlmUsage };
+
 export interface LlmProvider {
   name: string;
   extract(request: ExtractRequest): Promise<ExtractResult>;
   complete(request: CompleteRequest): Promise<CompleteResult>;
+  /** The text as it is written, then the usage; absent: no streaming. */
+  stream?(request: StreamRequest): AsyncIterable<StreamEvent>;
 }
 
 /** Texts turned into vectors (the assistant's retrieval, docs/AI_ASSISTANT.md). */

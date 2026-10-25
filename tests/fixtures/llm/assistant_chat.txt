@@ -1,0 +1,6 @@
+STATUS: answer
+The Raspberry Pi 5 is powered by the 12V to 5V USB-C converter, fed by the battery (Step 3).
+
+General tip: a converter turns the battery's higher voltage into the 5 V a small computer needs.
+SOURCES: D1, D2
+FOLLOW-UPS: How long does it take to build? | What do the parts cost? | Is it hard for a beginner?

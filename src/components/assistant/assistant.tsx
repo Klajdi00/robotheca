@@ -12,6 +12,7 @@ import {
   useRef,
   useState,
 } from "react";
+import type { ChatTurn, UpdateThread } from "./ask-panel";
 import { Mascot } from "./mascot";
 
 // The build assistant as a floating mascot button on every page (the
@@ -69,9 +70,23 @@ export function AssistantProvider({
   // page, and the chat is closed there.
   const [openOn, setOpenOn] = useState<string | null>(null);
   const [bubble, setBubble] = useState(false);
+  // Each page's chat, for this visit only (2026-10-25): closing the panel
+  // keeps it; a reload or another page starts afresh. Nothing is stored.
+  const [threads, setThreads] = useState<Record<string, ChatTurn[]>>({});
   const button = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const isOpen = openOn === pathname;
+  // A question keeps the update of the page it was asked on: an answer
+  // still streaming after a link was followed lands in that page's chat.
+  const update = useCallback<UpdateThread>(
+    (change) => {
+      setThreads((all) => ({
+        ...all,
+        [pathname]: change(all[pathname] ?? []),
+      }));
+    },
+    [pathname],
+  );
 
   const open = useCallback(() => {
     setBubble(false);
@@ -131,7 +146,13 @@ export function AssistantProvider({
             </button>
           </div>
           {isOpen && (
-            <ChatSheet robot={robot} signedIn={signedIn} onClose={close} />
+            <ChatSheet
+              robot={robot}
+              signedIn={signedIn}
+              turns={threads[pathname] ?? []}
+              update={update}
+              onClose={close}
+            />
           )}
         </>
       )}

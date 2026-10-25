@@ -1,0 +1,174 @@
+[
+ [
+  {
+   "question": "I want to build my first robot",
+   "shown": "For your first robot, here are three beginner‑friendly options:\n\n1. **SO-101** – a low‑cost 3D‑printed robot arm that works as a leader‑follower pair. It’s ready to build (98 / 100) and costs €226.30. You’ll need a 3D printer and the listed servos.  \n2. **Sesame Robot** – an ESP32‑based mini quadruped that walks, waves and dances. It’s also ready to build (88 / 100) and costs about $50–$60. You’ll need a 3D printer and a soldering iron for the wiring.  \n3. **MARPY** – a wheeled robot for learning ROS 2. It’s ready to build (81 / 100) and costs $40–$55. It requires a 3D printer and tools like PlatformIO for programming the ESP32.\n\nAll three are marked as beginner level and have complete build files, so they’re great starting projects.\n\n*Sources: SO-101 · Sesame Robot · MARPY*\n\n*Buttons: [Which robot fits my budget best?] [Do I have a 3D printer already?] [What tools do I need besides a printer?]*",
+   "by": "gpt-oss-120b, answer, first words after 1.1 s, all after 2.8 s",
+   "failed": [],
+   "inputTokens": 2859,
+   "outputTokens": 309,
+   "costEur": 0.00061425
+  },
+  {
+   "question": "I have 100 euros",
+   "shown": "With a €100 budget, a solid beginner choice is:\n\n**LibreRover** – a small, cheap wheeled robot for Arduino workshops.  \n- Cost: €17–€27 (well under your budget).  \n- Level: beginner, with clear instructions.  \n- Buildability: 79 / 100 (ready to build with some effort).  \n- Needs a 3D printer and basic tools (soldering iron, screwdriver).\n\nIt gives you a complete robot you can assemble and program right away, leaving plenty of money for extra sensors or upgrades.\n\n*Sources: LibreRover*\n\n*Buttons: [Which sensors could I add to LibreRover?] [Do I need a 3D printer for this robot?] [How long does the build usually take?]*",
+   "by": "gpt-oss-120b, answer, first words after 1.6 s, all after 2.8 s",
+   "failed": [],
+   "inputTokens": 2662,
+   "outputTokens": 279,
+   "costEur": 0.0005667000000000001
+  },
+  {
+   "question": "I don't have a 3D printer",
+   "shown": "Since you don’t have a 3D printer, the **Dirt Cheap Robot** fits perfectly.  \n- It’s a beginner‑level wheeled robot built on an ESP32.  \n- All parts are cardboard and hot‑glue, so no printing is required.  \n- Cost: $22.15 total.  \n- Buildability: 50 / 100 (needs some effort but doable).  \n- Required tools: hot glue gun, scissors, and a laptop with Arduino IDE.\n\n*Sources: Dirt Cheap Robot*\n\n*Buttons: [Can I use a different battery?] [How do I program the ESP32?] [What sensors can I add?]*",
+   "by": "gpt-oss-120b, answer, first words after 0.7 s, all after 1.4 s",
+   "failed": [],
+   "inputTokens": 1646,
+   "outputTokens": 172,
+   "costEur": 0.00035009999999999994
+  },
+  {
+   "question": "Which one is the easiest?",
+   "shown": "The easiest robot for a beginner is the **Dirt Cheap Robot**. It’s a beginner‑level wheeled robot that uses cardboard and hot glue, so it needs no 3D printer and only basic tools. Its simple ESP32‑based design makes assembly and programming straightforward.\n\n*Sources: Dirt Cheap Robot*\n\n*Buttons: [How do I assemble the cardboard parts?] [What tools do I need besides the hot glue gun?] [Can I program it with just the Arduino IDE?]*",
+   "by": "gpt-oss-120b, answer, first words after 0.6 s, all after 1.2 s",
+   "failed": [],
+   "inputTokens": 1763,
+   "outputTokens": 133,
+   "costEur": 0.00034425
+  }
+ ],
+ [
+  {
+   "question": "what's a servo?",
+   "shown": "A servo is a small motor with built‑in electronics that lets you control its position precisely. You send it a command (usually a pulse width), and it moves to a specific angle and holds there, using a feedback sensor inside. Servos are common in robot arms because they can be set to exact joint angles.\n\nGeneral tip: Think of a servo as a motor‑gearbox‑sensor combo that you can tell exactly where to point, making it easy to program smooth movements.\n\n*Buttons: [How do I connect a servo to the board?] [Which servo does the SO-101 use?] [Do I need a special power supply for the servos?]*",
+   "by": "gpt-oss-120b, answer, first words after 0.7 s, all after 1.4 s",
+   "failed": [],
+   "inputTokens": 5496,
+   "outputTokens": 174,
+   "costEur": 0.0009287999999999999
+  },
+  {
+   "question": "how many does this robot need?",
+   "shown": "The SO‑101 robot uses a total of **12 STS3215 servos** (7 × 1/345 gear, 2 × 1/191 gear, and 3 × 1/147 gear) for its two arms.\n\n*Sources: Parts For Two Arms (Follower and Leader Setup): · Parts list, lines 1 to 8 · guide*\n\n*Buttons: [How do I connect the servos to the control board?] [Can I use a different servo model?] [What tools do I need for assembly?]*",
+   "by": "gpt-oss-120b, answer, first words after 1.3 s, all after 1.5 s",
+   "failed": [],
+   "inputTokens": 5900,
+   "outputTokens": 169,
+   "costEur": 0.0009864
+  },
+  {
+   "question": "how much does it cost?",
+   "shown": "The total cost for the SO‑101 robot is **€226.30** (this is the sum of its parts list).\n\n*Sources: About SO-101*\n\n*Buttons: [How many servos does it need?] [What tools are required to build it?] [Can I buy a ready‑made kit?]*",
+   "by": "gpt-oss-120b, answer, first words after 0.8 s, all after 1.0 s",
+   "failed": [],
+   "inputTokens": 6040,
+   "outputTokens": 95,
+   "costEur": 0.000963
+  },
+  {
+   "question": "explain that more simply",
+   "shown": "The robot’s guide says the whole SO‑101 setup costs **€226.30** in total. That’s the sum of all the parts listed for the two arms.\n\n*Sources: About SO-101*\n\n*Buttons: [How do I start assembling it?] [Do I need a 3D printer to build it?] [Which parts are the most expensive?]*",
+   "by": "gpt-oss-120b, answer, first words after 0.8 s, all after 1.2 s",
+   "failed": [],
+   "inputTokens": 6485,
+   "outputTokens": 93,
+   "costEur": 0.00102855
+  }
+ ],
+ [
+  {
+   "question": "I'd like to build a robot with my 12-year-old",
+   "shown": "What budget do you have for the project, and do you already have any parts or a 3D printer?",
+   "by": "gpt-oss-120b, clarify, first words after 0.6 s, all after 0.8 s",
+   "failed": [],
+   "inputTokens": 1066,
+   "outputTokens": 87,
+   "costEur": 0.0002121
+  },
+  {
+   "question": "we're total beginners",
+   "shown": "Here are three beginner‑friendly robots you can build with a 12‑year‑old:\n\n1. **LibreRover** – Very cheap (€17–€27) and uses an Arduino Nano, which is easy to program. Its parts are simple, and the guide is ready to build. Good if you have a 3D printer or can print the parts elsewhere.  \n2. **MARPY** – Low cost ($40–$55) and runs on an ESP32, a popular board with lots of tutorials. It includes a camera and sensor, so you can explore basic robotics and ROS 2 together.  \n3. **Sesame Robot** – Affordable ($50–$60) four‑legged robot that walks, waves and dances. It uses MG90S servos and an ESP32, offering a fun, moving robot that’s still easy to assemble.\n\nAll three are marked “beginner” level, have ready‑to‑build files, and need a 3D printer and basic tools (screwdriver, soldering iron for the Sesame Robot). They’re great projects to start learning together.\n\n*Sources: Sesame Robot · MARPY · LibreRover*\n\n*Buttons: [Which robot sounds the most fun to you?]*",
+   "by": "gpt-oss-120b, answer, first words after 0.9 s, all after 2.6 s",
+   "failed": [],
+   "inputTokens": 2900,
+   "outputTokens": 317,
+   "costEur": 0.0006252
+  },
+  {
+   "question": "what tools do we need?",
+   "shown": "You’ll need a 3D printer for every robot on Robotheca, plus the following extra tools:\n\n- **SO-101** – only a 3D printer.  \n- **Koch v1.1** – only a 3D printer.  \n- **Sesame Robot** – 3D printer and a soldering iron.  \n- **MARPY** – 3D printer and PlatformIO (software tool for flashing the ESP32).  \n- **LibreRover** – 3D printer, soldering iron and a screwdriver.  \n- **FORRC Robot Car** – only a 3D printer.  \n- **Ax2WDRobot ESP32 Rover** – only a 3D printer.  \n- **LokaBot** – 3D printer and a soldering iron.\n\nSo at minimum you’ll need a 3D printer; for most builds you’ll also want a soldering iron and a screwdriver, and for MARPY you’ll need the PlatformIO development environment.\n\n*Sources: SO-101 · Koch v1.1 · Sesame Robot · MARPY · LibreRover · FORRC Robot Car · Ax2WDRobot ESP32 Rover · LokaBot*\n\n*Buttons: [Which robot sounds most fun for us?] [Do we have all the listed tools already?] [How much does each robot cost?]*",
+   "by": "gpt-oss-120b, answer, first words after 0.9 s, all after 2.6 s",
+   "failed": [],
+   "inputTokens": 3145,
+   "outputTokens": 317,
+   "costEur": 0.00066195
+  }
+ ],
+ [
+  {
+   "question": "what is this robot?",
+   "shown": "LeKiwi is a low‑cost mobile manipulator. It has a 3‑D‑printed omnidirectional (holonomic) base with three 12 V Feetech ST3215 servo wheels, carries an SO‑101 arm, and runs on a Raspberry Pi 5 (4 GB) with two USB cameras (workspace and wrist view). The robot is controlled remotely via LeRobot teleoperation software, using a laptop’s WASD keys or a leader arm. It is classified as a rover and is aimed at intermediate‑level builders.  \nCost: €537.65 (total of its parts list).  \nTools needed: a 3‑D printer.  \nHardware license: Apache‑2.0; Software license: Apache‑2.0; commercial use allowed.\n\n*Sources: About LeKiwi*\n\n*Buttons: [How do I start building it?] [What tools do I need besides a 3D printer?] [Can I use the 5 V power‑bank version?]*",
+   "by": "gpt-oss-120b, answer, first words after 0.7 s, all after 2.1 s",
+   "failed": [],
+   "inputTokens": 4840,
+   "outputTokens": 241,
+   "costEur": 0.0008706
+  },
+  {
+   "question": "why does it need a 5V converter?",
+   "shown": "The 12 V battery powers the drive servos, but the Raspberry Pi 5 needs 5 V. The 12 V → 5 V 5 A USB‑C converter steps the battery voltage down to a safe 5 V supply for the Pi, allowing it to run and communicate with the motor controller and cameras.  \nGeneral tip: A voltage converter (also called a regulator) changes a higher battery voltage to the lower voltage required by sensitive electronics, protecting them from damage.\n\n*Sources: About LeKiwi*",
+   "by": "gpt-oss-120b, answer, first words after 0.7 s, all after 1.2 s",
+   "failed": [],
+   "inputTokens": 5427,
+   "outputTokens": 174,
+   "costEur": 0.0009184499999999999
+  },
+  {
+   "question": "is it hard to build?",
+   "shown": "LeKiwi is rated **intermediate** level, so it’s a bit more challenging than a beginner kit but not as complex as advanced robots. If this is your first build, the guide suggests choosing the 5 V version because it’s a little easier to assemble. You’ll need a 3D printer, basic tools (screwdriver set), and to follow four main steps: get parts, print them, assemble the hardware, then set up the software.  \nGeneral tip: Break the build into small steps, double‑check each connection before moving on, and test the software after the hardware is assembled to catch issues early.\n\n*Sources: About LeKiwi · Build steps of LeKiwi · Step by step tutorial · 2. Bottom Plate Assembly*\n\n*Buttons: [Which version should I pick, 5 V or 12 V?] [Do I need any special tools besides a screwdriver?] [How long does the whole build usually take?]*",
+   "by": "gpt-oss-120b, answer, first words after 0.6 s, all after 1.3 s",
+   "failed": [],
+   "inputTokens": 3617,
+   "outputTokens": 232,
+   "costEur": 0.00068175
+  },
+  {
+   "question": "what does PID mean?",
+   "shown": "General tip: PID stands for Proportional‑Integral‑Derivative. It’s a common control method that keeps a robot’s motion smooth and accurate. The controller looks at three things: the current error (how far you are from the target – proportional), the sum of past errors (integral), and how quickly the error is changing (derivative). By mixing these three parts, the robot can correct its position or speed without overshooting or wobbling.\n\n*Buttons: [How do I tune a PID controller?] [Which parts need PID control on LeKiwi?] [Can I use the 5 V version for PID?]*",
+   "by": "gpt-oss-120b, answer, first words after 0.5 s, all after 1.2 s",
+   "failed": [],
+   "inputTokens": 2567,
+   "outputTokens": 167,
+   "costEur": 0.00048525
+  }
+ ],
+ [
+  {
+   "question": "I have 4 SG90 servos and an ESP32",
+   "shown": "You could build **Robot Pet v1 (ESP32‑CAM Face Tracker)**. It needs an AI‑Thinker ESP32‑CAM, two SG90 micro servos and a USB‑to‑TTL adapter, plus printed parts. Since you already have an ESP32 and four SG90 servos, you have all the required electronics (you’ll have two spare servos). You’ll also need a 3D printer and a soldering iron to finish the build.\n\n*Sources: Robot Pet v1 (ESP32-CAM Face Tracker)*\n\n*Buttons: [Welche Werkzeuge habe ich noch?] [Wie viel kostet das USB‑to‑TTL‑Adapter?] [Brauche ich ein Gehäuse für die Servos?]*",
+   "by": "gpt-oss-120b, answer, first words after 1.2 s, all after 1.7 s",
+   "failed": [],
+   "inputTokens": 2781,
+   "outputTokens": 302,
+   "costEur": 0.0005983499999999999
+  },
+  {
+   "question": "what's an ESP32?",
+   "shown": "General tip: An ESP32 is a small, low‑cost microcontroller board with built‑in Wi‑Fi and Bluetooth. It lets you run code that can control sensors, motors, or other electronics, and communicate wirelessly with phones or computers. Think of it as a tiny computer you can program to make your robot sense and act.\n\n*Buttons: [How do I program an ESP32?] [What power supply does an ESP32 need?] [Which ESP32 board is best for beginners?]*",
+   "by": "gpt-oss-120b, answer, first words after 0.8 s, all after 1.3 s",
+   "failed": [],
+   "inputTokens": 2891,
+   "outputTokens": 151,
+   "costEur": 0.00052425
+  },
+  {
+   "question": "can I build a walking robot with them?",
+   "shown": "You can build **Niko** – a beginner‑level, four‑legged robot dog. It runs on an ESP8266, but an ESP32 works as a drop‑in replacement, and it uses exactly four SG90 micro‑servos, which you already have. The robot needs printed parts and a soldering iron, so a 3D printer is required. Its buildability is “Buildable with some effort” (69/100) and the cost is under $10.\n\n*Sources: Niko*\n\n*Buttons: [Which parts do I still need to buy?] [How do I start printing the parts?] [Can I use my ESP32 without changes?]*",
+   "by": "gpt-oss-120b, answer, first words after 1.7 s, all after 2.5 s",
+   "failed": [],
+   "inputTokens": 2577,
+   "outputTokens": 320,
+   "costEur": 0.0005785499999999999
+  }
+ ]
+]

@@ -32,7 +32,7 @@ export const LEAKS =
   /\bnot_in_documents\b|\bcitations\s*[:=]|"answer"\s*:|^\s*\{|\b(?:provided|given|supplied) (?:documents?|texts?|context|information|data)\b|\bthe documents? (?:provided|given|supplied|do|does|did|don't|doesn't|only|state|say|mention|list|contain|show)\b|\bin the documents\b|\bthe guidelines\b|\brobotheca\.org\b|\bthe "?what can i build\??"? page\b|\b(?:visit|go to|head to|browse|open|check out)\b[^.\n]{0,40}\b(?:robotheca|this page|the page)\b|\b(?:visitez|consultez|allez sur|rendez-vous sur)\b[^.\n]{0,40}\b(?:robotheca|la page)\b|\b(?:robotheca|the) website\b|\bas an ai\b|documents fournis|les consignes|site (?:web )?de robotheca|提供的(?:文档|资料|文件)|所提供的|提供された(?:資料|文書|ドキュメント)|제공된 (?:문서|자료)/i;
 
 /** "(D3)", "[D1, D4]": document ids the model wrote despite rule 3. */
-const INLINE_IDS = /\s*[[(（]\s*D\d+(?:\s*[,，、]\s*D\d+)*\s*[\])）]/g;
+export const INLINE_IDS = /\s*[[(（]\s*D\d+(?:\s*[,，、]\s*D\d+)*\s*[\])）]/g;
 
 /** The answer's JSON Schema (every property required, nothing else). */
 export const ANSWER_SCHEMA = {

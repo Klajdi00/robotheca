@@ -18,6 +18,10 @@ export type AssistantResponse =
   | {
       status: "answered";
       answer: string;
+      /** "partial": the Issues line follows; "clarify": a question back. */
+      kind: "answer" | "partial" | "clarify";
+      /** Buttons under the answer: what to ask next. */
+      followUps: string[];
       notInDocuments: boolean;
       /** A part answer on a robot page: where to ask the creator for the rest. */
       repository: string | null;
@@ -66,6 +70,8 @@ export function assistantResponse(
   return {
     status: "answered",
     answer: result.answer,
+    kind: result.kind,
+    followUps: result.followUps,
     notInDocuments: result.notInDocuments,
     repository: result.notInDocuments ? result.repository : null,
     sources: [...new Map(links.map((s) => [s.href + s.label, s])).values()],

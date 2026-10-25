@@ -52,6 +52,7 @@
     "robots:steps-fix": "tsx scripts/steps-fix.ts",
     "assistant:test-export": "tsx scripts/assistant-test-export.ts",
     "assistant:test": "tsx scripts/assistant-model-test.ts",
+    "assistant:conversations": "tsx scripts/assistant-conversation-test.ts",
     "assistant:index": "tsx scripts/assistant-index.ts",
     "robots:links": "tsx scripts/robot-links.ts",
     "robots:bom-reread": "tsx scripts/bom-reread.ts",

@@ -9,6 +9,8 @@ import type {
   ExtractRequest,
   ExtractResult,
   LlmProvider,
+  StreamEvent,
+  StreamRequest,
 } from "./types";
 
 // Test mode only: answers with tests/fixtures/llm/<schemaName>.json, or for
@@ -82,6 +84,38 @@ export function fakeProvider(): LlmProvider {
           model: "fake",
           inputTokens: tokens(request),
           outputTokens: 0,
+        },
+      };
+    },
+
+    // The chat (2026-10-25): a fixture chosen by what the latest message
+    // holds, streamed word by word.
+    async *stream(request: StreamRequest): AsyncIterable<StreamEvent> {
+      const latest = request.messages.at(-1)?.content ?? "";
+      const question = /Latest question: (.*)/.exec(latest)?.[1] ?? "";
+      const name = /bread/i.test(question)
+        ? `${request.task}_not_found`
+        : latest.includes("No documents for this question")
+          ? `${request.task}_clarify`
+          : latest.includes('kind="catalogue"') &&
+              !/kind="(?:facts|parts|guide)"/.test(latest)
+            ? `${request.task}_catalogue`
+            : request.task;
+      const text = await readFile(fixture(`${name}.txt`), "utf8");
+      for (const word of text.match(/\S+\s*/g) ?? []) {
+        yield { type: "text", text: word };
+      }
+      yield {
+        type: "usage",
+        usage: {
+          provider: "fake",
+          model: "fake",
+          inputTokens: Math.ceil(
+            (request.system.length +
+              request.messages.reduce((n, m) => n + m.content.length, 0)) /
+              4,
+          ),
+          outputTokens: Math.ceil(text.length / 4),
         },
       };
     },

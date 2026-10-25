@@ -489,6 +489,17 @@ a beta step is done.
   go, the hidden GitHub Dolphin arm's 5 old assistant pieces deleted
   (backup pre-dolphin-pieces-20261025-0923): pieces for the 475
   published robots only.
+- 2026-10-25, built, not deployed: the assistant as a conversation for
+  beginners (the owner's request after testing it; docs/AI_ASSISTANT.md
+  §1.16): memory of the page's chat, general tips in their own box,
+  answers streamed sentence by sentence and checked, one question back
+  when vague, follow-up buttons, temperature 0.3. Five beginner
+  conversations tested before and after (npm run assistant:conversations):
+  qwen3.6 5 wrong facts in 18 answers, gpt-oss-120b 4, mistral-medium
+  worse and 5 times the cost; the model choice is the owner's. After the
+  deploy: every robot indexed again (facts now carry the page's cost;
+  catalogue pieces the 3D printer and tools), then streaming checked
+  through Caddy.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses

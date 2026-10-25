@@ -5,7 +5,12 @@ import type { EmbeddingProvider } from "@/lib/llm/types";
 import { guideFiles } from "@/lib/robots/guide";
 import { guideShown } from "@/lib/robots/guide-rights";
 import type { TreeEntry } from "@/lib/robots/repo-files";
-import { catalogueEntry, cataloguePiece } from "./catalogue";
+import {
+  type CatalogueEntry,
+  catalogueEntry,
+  cataloguePiece,
+  costLine,
+} from "./catalogue";
 import { EMBEDDING_DIMENSIONS } from "./model";
 import {
   estimateTokens,
@@ -51,7 +56,7 @@ export function guidePaths(robot: RobotForPieces): string[] {
   );
 }
 
-function facts(robot: RobotForPieces): Piece {
+function facts(robot: RobotForPieces, entry: CatalogueEntry): Piece {
   const about = robot.about as {
     electronics?: string[];
     wiring?: string[];
@@ -71,8 +76,9 @@ function facts(robot: RobotForPieces): Piece {
       note?: string;
     }> | null,
     tools: robot.tools,
-    // The parts pieces carry the prices; the page's cost line is left out.
-    cost: null,
+    // The page's cost, so that "how much does it cost?" gets Robotheca's
+    // total and the model never adds up prices itself (2026-10-25).
+    cost: costLine(entry),
     sourceRepo: robot.sourceRepo,
     sourceRef: robot.sourceRef,
     about: about
@@ -120,7 +126,7 @@ export function robotPieces(
   // A listing outside GitHub has no documents: its catalogue piece only.
   if (robot.sourcePlatform !== "GITHUB") return [catalogue];
   const bom = (robot.files as { bom?: string } | null)?.bom ?? null;
-  const pieces: Piece[] = [facts(robot), catalogue];
+  const pieces: Piece[] = [facts(robot, entry), catalogue];
   const list = steps(robot);
   if (list) pieces.push(list);
   pieces.push(...partsPieces(robot.bomItems, bom));

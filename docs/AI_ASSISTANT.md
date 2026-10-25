@@ -583,6 +583,82 @@ days of building as in PLAN.md (your review not counted):
   account; the approved privacy wording live.
 - Phone width, keyboard, screen reader; Lighthouse thresholds hold.
 
+### 1.16 A conversation for beginners (the owner, 2026-10-25)
+
+The owner tested the live assistant and found it "robotic, not like a real
+AI assistant that helps a beginner". Built on 2026-10-25, admins only:
+
+- **Memory.** The chat keeps the page's questions and answers for the visit
+  (AssistantProvider, in the browser only; closing the panel keeps them, a
+  reload or "New chat" clears them). Each question sends the last 3
+  exchanges (cleanHistory: question ≤ 500, answer ≤ 1,500 characters).
+  Retrieval reads the previous question with the new one; "What can I
+  build?" gathers budget, level, 3D printer, walking and parts over the
+  whole conversation (wishesOfConversation; the latest wins, parts add up).
+- **Two kinds of content** (CHAT_SYSTEM, src/lib/assistant/chat.ts). Robot
+  facts only from the robot's documents, cited. General explanations may
+  use general knowledge in a paragraph that starts "General tip:". The page
+  shows that paragraph in its own box, "general knowledge, not from this
+  robot's files". A general tip never gives a robot's numbers, parts or
+  prices, and never judges what a robot or the person's parts can do.
+- **Streaming.** The model writes plain text: STATUS, the answer, then
+  SOURCES and FOLLOW-UPS lines. The server checks each sentence before the
+  visitor sees it (answerStream) and sends server-sent events: text, reset
+  (a model failed half-way; the next one starts again), final. The
+  warnings, sources, legal notice and buttons come with the final event.
+- **The checks on each sentence.**
+  - LEAKS as before.
+  - The model's working: "D4 lists…", "let's look", "snippet", a stray
+    "STATUS:".
+  - Talk of "the documents" or "the catalogue" is rewritten as Robotheca
+    speaks.
+  - A "However," left hanging after a dropped sentence is removed.
+  - A "compatible / drop-in" claim is dropped on "What can I build?". On a
+    robot page it is dropped unless the robot's own documents use the word.
+  - Follow-ups that ask the visitor something ("Do you have…", "your
+    budget"), or that are in another language, are dropped.
+  - On "What can I build?", a robot's link appears only when the answer
+    names it.
+- **Guidance.** A vague question gets one short question back
+  (STATUS: clarify) with quick answers as buttons. Every answer offers 2–3
+  follow-up questions as buttons, which send at once.
+- **Facts the models lacked, now given:**
+  - each robot's facts carry the page's cost ("Cost: €226.30 (total of its
+    parts list)"), so totals are never added up by the model;
+  - catalogue pieces say whether a 3D printer is needed (the card's tools
+    first: 106 robots name one while their score counted only CAD
+    sources), and the tools;
+  - on "What can I build?", which of the person's parts each robot lists
+    (partsNote: "A different model or board is a different part");
+  - matching parts reads the summary too (Niko's four SG90s).
+- **Temperature 0.3** (CHAT_TEMPERATURE).
+- **The test** (npm run assistant:conversations): five beginner
+  conversations of 3–4 turns (docs/assistant/model-test/conversations.json).
+  The reports, before and after each fix, are in
+  docs/assistant/model-test/conversations-2026-10-25/: before.md (today's
+  assistant), after-*.md and final-*.md.
+
+What the test found (the final runs, checked line by line against the data
+by a helper):
+
+| Model | Wrong facts in 18 answers | Cost per 1,000 questions | Tone |
+|---|---|---|---|
+| qwen3.6-35b-a3b (today's) | 5 | about €1.26 | the friendliest for a beginner |
+| gpt-oss-120b | 4 | about €0.68 | dense and technical |
+| mistral-medium-3.5-128b (one run) | at least 1, and asked the same question 3 times | about €6.34 | terse |
+
+Mistakes left in both models:
+- reasoning about what the person owns ("you have the servos", "your ESP32
+  matches");
+- printed versus bought parts (LeKiwi's wheels are bought);
+- reading the buildability score as ease;
+- gpt-oss also converted dollars into euros against the rule.
+
+Robot numbers and counts were right in both final runs (12 servos,
+€226.30, €537.65). qwen counted 24 servos in one earlier run (fixed by the
+cost line and the "no working" rule since). The model stays
+qwen3.6-35b-a3b until the owner decides.
+
 ---
 
 ## Part 2. The Robotheca Workbench

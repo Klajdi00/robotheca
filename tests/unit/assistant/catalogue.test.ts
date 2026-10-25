@@ -5,7 +5,10 @@ import {
   catalogueEntry,
   cataloguePiece,
   chooseRobots,
+  costLine,
+  partsNote,
   wishesOf,
+  wishesOfConversation,
 } from "@/lib/assistant/catalogue";
 import type { EurRates } from "@/lib/money/ecb";
 
@@ -90,6 +93,28 @@ describe("catalogueEntry and its piece", () => {
     expect(piece.text).toContain("Robot page: /robots/test-dog");
   });
 
+  // LibreRover (2026-10-25): its card names a 3D printer, its score
+  // counted only CAD sources; it was shown to someone without a printer.
+  it("needs a printer when the tools name one, whatever the score counted", () => {
+    const e = catalogueEntry(
+      robot({
+        tools: ["3D printer", "soldering iron"],
+        buildability: {
+          total: 79,
+          commitSha: "abc",
+          components: [
+            { key: "cad", points: 10, max: 20, reason: "4 CAD source files." },
+          ],
+        },
+      }),
+    );
+    expect(e.printer).toBe(true);
+    const text = cataloguePiece(e).text;
+    expect(text).toContain("3D printer: needed (printed parts).");
+    expect(text).toContain("Tools: 3D printer, soldering iron.");
+    expect(costLine(e)).toBe("Cost: €21 (total of its parts list).");
+  });
+
   it("never scores a listing outside GitHub", () => {
     const e = catalogueEntry(
       robot({ sourcePlatform: "OSHWHUB", sourceRef: "", buildability: null }),
@@ -111,6 +136,8 @@ describe("wishesOf", () => {
     expect(wishesOf("Best robot under €200 for a beginner?")).toEqual({
       budget: { amount: 200, currency: "EUR" },
       level: "beginner",
+      printer: null,
+      walking: null,
       parts: [],
     });
   });
@@ -127,6 +154,30 @@ describe("wishesOf", () => {
     const w = wishesOf(question);
     expect(w.budget).toEqual(budget);
     expect(w.level).toBe(level);
+  });
+});
+
+describe("wishesOfConversation", () => {
+  // The owner's first beginner conversation (2026-10-25).
+  it("gathers the wishes of every turn, the latest winning", () => {
+    expect(
+      wishesOfConversation([
+        "I want to build my first robot",
+        "I have 100 euros",
+        "I don't have a 3D printer",
+        "Which one is the easiest?",
+      ]),
+    ).toEqual({
+      budget: { amount: 100, currency: "EUR" },
+      level: "beginner",
+      printer: false,
+      walking: null,
+      parts: [],
+    });
+    expect(
+      wishesOfConversation(["no 3D printer", "actually I have a 3D printer"])
+        .printer,
+    ).toBe(true);
   });
 });
 
@@ -191,6 +242,64 @@ describe("chooseRobots", () => {
         RATES,
       ).map((e) => e.slug),
     ).toEqual(["servo-dog"]);
+  });
+
+  // The owner's fifth conversation (2026-10-25): "I have 4 SG90 servos and
+  // an ESP32", then "can I build a walking robot with them?". Niko names
+  // its servos in its summary only.
+  it("finds a walking robot with the parts, from the summary too", () => {
+    const walkers = [
+      ...catalogue,
+      entry({
+        slug: "niko",
+        name: "Niko",
+        category: "quadruped",
+        summary:
+          "A 4-DOF quadruped driven by an ESP8266 and four SG90 micro-servos.",
+      }),
+    ];
+    const wishes = wishesOfConversation([
+      "I have 4 SG90 servos and an ESP32",
+      "what's an ESP32?",
+      "can I build a walking robot with them?",
+    ]);
+    expect(wishes.walking).toBe(true);
+    expect(chooseRobots(walkers, wishes, RATES).map((e) => e.slug)).toEqual([
+      "niko",
+    ]);
+  });
+
+  it("tells the model which of the person's parts a robot lists", () => {
+    const wishes = wishesOf("I have 4 SG90 servos and an ESP32");
+    expect(
+      partsNote(
+        entry({
+          parts: ["AI-Thinker ESP32-CAM (OV2640)", "SG90 micro servo × 2"],
+        }),
+        wishes,
+      ),
+    ).toBe(
+      "The person's parts, as Robotheca reads them: esp32: in its parts list (AI-Thinker ESP32-CAM (OV2640)); sg90: in its parts list (SG90 micro servo × 2). A different model or board is a different part.",
+    );
+    expect(
+      partsNote(
+        entry({ summary: "Driven by an ESP8266 and four SG90s." }),
+        wishes,
+      ),
+    ).toContain("esp32: not in its parts list; sg90: named in its summary");
+    expect(partsNote(entry({}), wishesOf("under €100"))).toBeNull();
+  });
+
+  it("leaves out robots that need a printer for someone without one", () => {
+    const printed = [
+      entry({ slug: "printed", name: "Printed", printer: true }),
+      entry({ slug: "cardboard", name: "Cardboard", printer: false }),
+    ];
+    expect(
+      chooseRobots(printed, wishesOf("I don't have a 3D printer"), RATES).map(
+        (e) => e.slug,
+      ),
+    ).toEqual(["cardboard"]);
   });
 
   it("chooses nothing rather than a robot that does not fit", () => {

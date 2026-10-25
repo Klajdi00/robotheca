@@ -1,0 +1,4 @@
+STATUS: answer
+On Robotheca, LeKiwi fits: its parts list has a Raspberry Pi 5, it is ready to build (89/100), and its parts total is €537.65.
+SOURCES: D1
+FOLLOW-UPS: Is LeKiwi hard to build? | Do I need a 3D printer? | Which robots cost less?

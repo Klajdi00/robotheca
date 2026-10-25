@@ -1,0 +1,174 @@
+[
+ [
+  {
+   "question": "I want to build my first robot",
+   "shown": "Welcome to robotics! Since this is your first robot, I recommend starting with one of these beginner-friendly options from Robotheca:\n\n1. **LibreRover**: It is very cheap (€17–€27) and great for learning basics.\n2. **MARPY**: Also affordable ($40–$55) and lets you learn with ROS 2, a popular robotics software.\n3. **SO-101**: A robot arm (€226.30) if you prefer manipulating objects over driving.\n\nAll these robots require a 3D printer for the body parts. Do you have access to one?\n\n*Sources: SO-101 · MARPY · LibreRover*",
+   "by": "qwen3.6-35b-a3b, answer, first words after 0.8 s, all after 1.7 s",
+   "failed": [],
+   "inputTokens": 3223,
+   "outputTokens": 187,
+   "costEur": 0.00108625
+  },
+  {
+   "question": "I have 100 euros",
+   "shown": "With a budget of 100 euros, you have several great beginner options on Robotheca. Here are the best fits:\n\n1. **LibreRover**: It costs only €17–€27, leaving you plenty of room for extra sensors or tools. It is a simple wheeled robot perfect for learning.\n2. **Niko**: This four-legged robot dog costs under $10. It is very affordable and uses basic servos.\n3. **Dirt Cheap Robot**: This one costs about $22.15 and does not need a 3D printer, as it uses cardboard and hot glue.\n\nAll these robots are at the beginner level. Do you have access to a 3D printer, or would you prefer a robot like the Dirt Cheap Robot that uses cardboard?\n\n*Sources: LibreRover · Niko · Dirt Cheap Robot*\n\n*Buttons: [Which robot is easiest to code?] [Can I build one without soldering?]*",
+   "by": "qwen3.6-35b-a3b, answer, first words after 1.2 s, all after 2.2 s",
+   "failed": [],
+   "inputTokens": 2810,
+   "outputTokens": 234,
+   "costEur": 0.0010535
+  },
+  {
+   "question": "I don't have a 3D printer",
+   "shown": "Great news! The **Dirt Cheap Robot** fits your budget and needs perfectly. It costs about $22.15, which is well under your 100 euros. It is a beginner wheeled robot that uses an ESP32 microcontroller and is built from cardboard and hot glue, so you do not need a 3D printer.\n\nYou will need a hot glue gun, scissors, and a laptop with Arduino IDE installed. Since you have a budget of 100 euros, you can easily afford the parts and the tools.\n\n*Sources: Dirt Cheap Robot*\n\n*Buttons: [Should I explain what an ESP32 is?]*",
+   "by": "qwen3.6-35b-a3b, answer, first words after 0.3 s, all after 0.9 s",
+   "failed": [],
+   "inputTokens": 1709,
+   "outputTokens": 159,
+   "costEur": 0.00066575
+  },
+  {
+   "question": "Which one is the easiest?",
+   "shown": "The **Dirt Cheap Robot** is the easiest option for you. It is rated as \"beginner\" level and has a buildability score of 50/100, meaning it is straightforward to assemble. It uses simple materials like cardboard and hot glue, and requires no 3D printer.\n\n*Sources: Dirt Cheap Robot*\n\n*Buttons: [How do I get the ESP32?] [What is Arduino IDE?] [Where do I buy the parts?]*",
+   "by": "qwen3.6-35b-a3b, answer, first words after 0.3 s, all after 0.6 s",
+   "failed": [],
+   "inputTokens": 1839,
+   "outputTokens": 103,
+   "costEur": 0.00061425
+  }
+ ],
+ [
+  {
+   "question": "what's a servo?",
+   "shown": "General tip: A servo is a small motor that includes its own gear box and a control chip. This lets you tell it exactly where to rotate (like 45 degrees) and hold that position, rather than just spinning continuously like a standard DC motor. Robots use servos for precise movements in their joints.\n\n*Buttons: [Which servos does SO-101 use?] [How do I connect the servos to the board?] [What is the Motor Control Board?]*",
+   "by": "qwen3.6-35b-a3b, answer, first words after 0.7 s, all after 1.0 s",
+   "failed": [],
+   "inputTokens": 6266,
+   "outputTokens": 106,
+   "costEur": 0.0017255
+  },
+  {
+   "question": "how many does this robot need?",
+   "shown": "This robot needs 12 servos in total.\n\nThe parts list shows:\n1. 7 servos with 1/345 gear\n2. 2 servos with 1/191 gear\n3. 3 servos with 1/147 gear\n\nThese are all used for the leader and follower arms.\n\n*Sources: Parts list, lines 1 to 8 · Parts For Two Arms (Follower and Leader Setup):*\n\n*Buttons: [What is the total cost?] [Do I need a 3D printer?] [How do I assemble the arms?]*",
+   "by": "qwen3.6-35b-a3b, answer, first words after 0.4 s, all after 0.7 s",
+   "failed": [],
+   "inputTokens": 6659,
+   "outputTokens": 114,
+   "costEur": 0.00183575
+  },
+  {
+   "question": "how much does it cost?",
+   "shown": "The SO-101 costs €226.30 in total.\n\nThis price covers the parts for both the leader and follower arms.\n\n*Sources: About SO-101*\n\n*Buttons: [Does it need a 3D printer?] [What tools do I need to build it?] [Is it hard to assemble?]*",
+   "by": "qwen3.6-35b-a3b, answer, first words after 0.4 s, all after 0.6 s",
+   "failed": [],
+   "inputTokens": 6829,
+   "outputTokens": 70,
+   "costEur": 0.00181225
+  },
+  {
+   "question": "explain that more simply",
+   "shown": "The SO-101 needs 12 servos in total.\n\nThese are the small motors that move the robot's joints. The parts list breaks them down into three types:\n1. Seven servos with a 1/345 gear ratio.\n2. Two servos with a 1/191 gear ratio.\n3. Three servos with a 1/147 gear ratio.\n\nYou use these to build both the leader arm and the follower arm.\n\n*Sources: Parts For Two Arms (Follower and Leader Setup): · Parts for One Follower Arm:*\n\n*Buttons: [Do I need a 3D printer for this?] [What is the total cost?] [How do I assemble the arms?]*",
+   "by": "qwen3.6-35b-a3b, answer, first words after 0.8 s, all after 1.4 s",
+   "failed": [],
+   "inputTokens": 7281,
+   "outputTokens": 146,
+   "costEur": 0.00203925
+  }
+ ],
+ [
+  {
+   "question": "I'd like to build a robot with my 12-year-old",
+   "shown": "Building with a child is a great idea! To help you find the best fit, what is your approximate budget? Do you have access to a 3D printer? And how much experience do you or your child have with building or coding?\n\n*Buttons: [About 50 euros] [Yes, we have a 3D printer] [We are complete beginners]*",
+   "by": "qwen3.6-35b-a3b, clarify, first words after 0.4 s, all after 0.6 s",
+   "failed": [],
+   "inputTokens": 1130,
+   "outputTokens": 85,
+   "costEur": 0.00041
+  },
+  {
+   "question": "we're total beginners",
+   "shown": "Here are three beginner-friendly robots on Robotheca that are great for building with a child:\n\n1. **LibreRover**: It is very affordable (€17–€27) and simple. It uses an Arduino, which is easy to learn with. It is mostly 3D-printed parts.\n2. **Sesame Robot**: This is a cute four-legged robot that walks and dances. It costs about $50–$60. It uses an ESP32, which is a small computer. It needs a 3D printer and some soldering.\n3. **MARPY**: This is a wheeled robot for learning robotics software. It costs $40–$55. It uses an ESP32 and needs a 3D printer.\n\nAll these robots need a 3D printer for the body parts. Do you have access to one?\n\n*Sources: Sesame Robot · MARPY · LibreRover*\n\n*Buttons: [Which one is easiest to code?] [What tools do I need for soldering?]*",
+   "by": "qwen3.6-35b-a3b, answer, first words after 0.8 s, all after 1.7 s",
+   "failed": [],
+   "inputTokens": 3293,
+   "outputTokens": 236,
+   "costEur": 0.00117725
+  },
+  {
+   "question": "what tools do we need?",
+   "shown": "For these beginner robots, you will mainly need a 3D printer to make the body parts.\n\nSome robots also need a soldering iron to connect wires and components. Others might need basic tools like a screwdriver.\n\nGeneral tip: A soldering iron is a tool that melts metal to join wires and parts together. It is useful for many electronics projects.\n\nHere is what each robot needs:\n*   **SO-101**: 3D printer.\n*   **Koch v1.1**: 3D printer.\n*   **Sesame Robot**: 3D printer, soldering iron.\n*   **MARPY**: 3D printer, PlatformIO (software).\n*   **LibreRover**: 3D printer, soldering iron, screwdriver.\n*   **FORRC Robot Car**: 3D printer.\n*   **Ax2WDRobot ESP32 Rover**: 3D printer.\n*   **LokaBot**: 3D printer, soldering iron.\n\nDo you have a 3D printer at home or access to one?\n\n*Sources: SO-101 · Koch v1.1 · Sesame Robot · MARPY · LibreRover · FORRC Robot Car · Ax2WDRobot ESP32 Rover · LokaBot*\n\n*Buttons: [Which robots need no soldering?] [What is a soldering iron?]*",
+   "by": "qwen3.6-35b-a3b, answer, first words after 0.4 s, all after 1.4 s",
+   "failed": [],
+   "inputTokens": 3495,
+   "outputTokens": 293,
+   "costEur": 0.00131325
+  }
+ ],
+ [
+  {
+   "question": "what is this robot?",
+   "shown": "LeKiwi is a low-cost mobile manipulator. It features a 3D-printed omnidirectional base that can move in any direction, carrying an SO-101 robotic arm. The robot uses a Raspberry Pi 5 as its main brain and includes cameras for vision. It is designed for teleoperation, meaning you control it remotely using a laptop or a leader arm. The project is at an intermediate level and costs €537.65 for all parts. You will need a 3D printer to build the chassis and wheels.\n\n*Sources: About LeKiwi · LeKiwi*\n\n*Buttons: [What does \"omnidirectional\" mean?] [Is the SO-101 arm included in the price?] [How do I control it with a laptop?]*",
+   "by": "qwen3.6-35b-a3b, answer, first words after 0.5 s, all after 1.4 s",
+   "failed": [],
+   "inputTokens": 5216,
+   "outputTokens": 166,
+   "costEur": 0.001553
+  },
+  {
+   "question": "why does it need a 5V converter?",
+   "shown": "The LeKiwi uses a 12V battery to power its drive motors, which need higher voltage to move. However, the Raspberry Pi 5 brain only works with 5V. If you connected the 12V battery directly to the Pi, it would be damaged.\n\nThe 12V to 5V converter steps down the battery's voltage to a safe level for the computer. It allows you to use one single power source for both the motors and the brain.\n\nGeneral tip: A voltage converter is like a translator for electricity. It takes a high-voltage supply and changes it to the lower voltage that sensitive electronics like microcontrollers require, ensuring they don't get fried.\n\n*Sources: About LeKiwi · 2. Bottom Plate Assembly*\n\n*Buttons: [What is the cost of the converter?] [Can I use a 5V power bank instead?] [How do I wire the converter?]*",
+   "by": "qwen3.6-35b-a3b, answer, first words after 0.6 s, all after 1.2 s",
+   "failed": [],
+   "inputTokens": 5797,
+   "outputTokens": 190,
+   "costEur": 0.00173425
+  },
+  {
+   "question": "is it hard to build?",
+   "shown": "It is an intermediate-level build. This means it is more complex than a beginner kit but manageable with some experience.\n\nThe main challenge is that you need a 3D printer to make the chassis and wheels. You also need to assemble the electronics, including wiring the motors and the Raspberry Pi.\n\nThe guide suggests two versions:\n*   **5V version:** Easier to assemble, uses a power bank.\n*   **12V version:** Harder, uses a battery and a voltage converter, but lifts heavier objects.\n\nYou will also need to install software called LeRobot to control the robot.\n\nGeneral tip: \"Intermediate\" usually means you need to be comfortable with basic soldering or secure wiring, and following detailed technical instructions. If you have never built a robot before, you might want to start with a simpler project first.\n\n*Sources: About LeKiwi · Step by step tutorial*\n\n*Buttons: [Do I need to solder?] [What is LeRobot?] [Can I build it without a 3D printer?]*",
+   "by": "qwen3.6-35b-a3b, answer, first words after 0.5 s, all after 1.3 s",
+   "failed": [],
+   "inputTokens": 3863,
+   "outputTokens": 214,
+   "costEur": 0.00128675
+  },
+  {
+   "question": "what does PID mean?",
+   "shown": "PID is a control method used to make the robot move smoothly and accurately. It stands for Proportional, Integral, and Derivative.\n\n*   **Proportional:** Reacts to the current error (how far off the robot is from the target).\n*   **Integral:** Fixes past errors (like steady wind pushing the robot off course).\n*   **Derivative:** Predicts future errors (slowing down before reaching the target to avoid overshooting).\n\nTogether, they help the motors adjust their speed and power instantly to keep the robot on track.\n\nGeneral tip: Think of PID like driving a car. You look at where you are (Proportional), remember if you’ve been drifting (Integral), and feel the steering resistance to anticipate turns (Derivative). It makes the movement feel natural and precise rather than jerky.",
+   "by": "qwen3.6-35b-a3b, answer, first words after 0.7 s, all after 1.6 s",
+   "failed": [],
+   "inputTokens": 2739,
+   "outputTokens": 174,
+   "costEur": 0.00094575
+  }
+ ],
+ [
+  {
+   "question": "I have 4 SG90 servos and an ESP32",
+   "shown": "You have an ESP32 and four SG90 servos. Looking at the robots on Robotheca, none of them use exactly four SG90 servos. Most robots that use SG90s need more, or use different servo models like the MG90S.\n\nHowever, you do have parts that match **Robot Pet v1**. It uses two SG90 servos and an ESP32-CAM. Since you have an ESP32 and SG90s, you are close, but you would still need the specific ESP32-CAM board (not just any ESP32) and two more SG90 servos. It also requires a 3D printer.\n\nGeneral tip: SG90 servos are small, low-power motors often used for moving robot heads or arms. An ESP32 is a small computer that can control them.\n\n*Sources: Robot Pet v1 (ESP32-CAM Face Tracker)*",
+   "by": "qwen3.6-35b-a3b, partial, first words after 0.5 s, all after 1.5 s",
+   "failed": [],
+   "inputTokens": 3470,
+   "outputTokens": 254,
+   "costEur": 0.0012485
+  },
+  {
+   "question": "what's an ESP32?",
+   "shown": "General tip: An ESP32 is a small, affordable computer chip that can connect to Wi-Fi and Bluetooth. It acts as the \"brain\" of a robot, processing sensor data and sending commands to motors or displays. It is much more powerful than older microcontrollers like the Arduino Uno, making it great for projects needing internet connectivity or complex calculations.\n\n*Buttons: [How do I program an ESP32?] [What is the difference between ESP32 and Arduino?] [Can I use an ESP32 with servos?]*",
+   "by": "qwen3.6-35b-a3b, answer, first words after 0.6 s, all after 0.7 s",
+   "failed": [],
+   "inputTokens": 3669,
+   "outputTokens": 116,
+   "costEur": 0.00109125
+  },
+  {
+   "question": "can I build a walking robot with them?",
+   "shown": "You have an ESP32 and four SG90 servos. Looking at the robots on Robotheca, none of them use exactly four SG90 servos. Most robots that use SG90s need more, or use different servo models like the MG90S.\n\nHowever, you do have parts that match **Robot Pet v1**. It uses two SG90 servos and an ESP32-CAM. Since you have an ESP32 and SG90s, you are close, but you would still need the specific ESP32-CAM board (not just any ESP32) and two more SG90 servos. It also requires a 3D printer.\n\nGeneral tip: SG90 servos are small, low-power motors often used for moving robot heads or arms. An ESP32 is a small computer that can control them.",
+   "by": "qwen3.6-35b-a3b, answer, first words after 0.5 s, all after 1.3 s",
+   "failed": [],
+   "inputTokens": 3240,
+   "outputTokens": 183,
+   "costEur": 0.0010845
+  }
+ ]
+]

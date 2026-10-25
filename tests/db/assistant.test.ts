@@ -8,7 +8,7 @@ import {
 import { searchPieces } from "@/lib/assistant/search";
 import { LlmError } from "@/lib/llm";
 import { fakeEmbedder, fakeProvider } from "@/lib/llm/fake";
-import type { LlmProvider } from "@/lib/llm/types";
+import type { LlmProvider, StreamRequest } from "@/lib/llm/types";
 import { createPrismaClient } from "@/lib/prisma-client";
 import { TEST_DATABASE_URL } from "./setup";
 
@@ -275,10 +275,13 @@ describe("a question to the assistant", () => {
     const broken: LlmProvider = {
       name: "scaleway",
       extract: async () => {
-        throw new LlmError("failed", "scaleway answered 404");
+        throw new Error("unused");
       },
       complete: async () => {
         throw new Error("unused");
+      },
+      async *stream() {
+        throw new LlmError("failed", "scaleway answered 404");
       },
     };
     const result = await askAssistant(
@@ -308,13 +311,33 @@ describe("a question to the assistant", () => {
     ]);
   });
 
-  /** A model that answers this JSON, and keeps the prompts it was given. */
-  const scripted = (json: unknown, prompts: string[] = []): LlmProvider => ({
+  type Messages = StreamRequest["messages"];
+  /**
+   * A model that writes this text in small pieces, as a stream does, and
+   * keeps the conversations it was given (the latest message last).
+   */
+  const scripted = (
+    text: string,
+    seen: Messages[] = [],
+    failAfter?: number,
+  ): LlmProvider => ({
     name: "scripted",
-    extract: async (request) => {
-      prompts.push(request.user);
-      return {
-        json,
+    extract: async () => {
+      throw new Error("unused");
+    },
+    complete: async () => {
+      throw new Error("unused");
+    },
+    async *stream(request) {
+      seen.push(request.messages);
+      for (let i = 0; i < text.length; i += 9) {
+        if (failAfter !== undefined && i >= failAfter) {
+          throw new LlmError("timeout", "no more text");
+        }
+        yield { type: "text", text: text.slice(i, i + 9) };
+      }
+      yield {
+        type: "usage",
         usage: {
           provider: "scripted",
           model: "scripted",
@@ -323,16 +346,17 @@ describe("a question to the assistant", () => {
         },
       };
     },
-    complete: async () => {
-      throw new Error("unused");
-    },
   });
+  const latest = (seen: Messages[]) => seen.at(-1)?.at(-1)?.content ?? "";
   const never: LlmProvider = {
     name: "never",
     extract: async () => {
       throw new Error("a model was called");
     },
     complete: async () => {
+      throw new Error("a model was called");
+    },
+    async *stream() {
       throw new Error("a model was called");
     },
   };
@@ -368,7 +392,7 @@ describe("a question to the assistant", () => {
   it('recommends on "What can I build?" from the catalogue only', async () => {
     const { id } = await robot();
     await index(id);
-    const prompts: string[] = [];
+    const seen: Messages[] = [];
     const result = await askAssistant(
       db,
       {
@@ -380,26 +404,102 @@ describe("a question to the assistant", () => {
         {
           model: "scripted",
           llm: scripted(
-            {
-              answer: "Kiwi fits: its parts list has a Raspberry Pi 5.",
-              citations: ["D1"],
-              not_in_documents: false,
-            },
-            prompts,
+            "STATUS: answer\nKiwi fits: its parts list has a Raspberry Pi 5.\nSOURCES: D1\nFOLLOW-UPS: What does Kiwi cost?",
+            seen,
           ),
         },
       ]),
     );
-    expect(result).toMatchObject({ status: "answered" });
+    expect(result).toMatchObject({
+      status: "answered",
+      followUps: ["What does Kiwi cost?"],
+    });
     if (result.status === "answered") {
       expect(result.citations).toMatchObject([
         { robotSlug: "assistant-test-kiwi", kind: "catalogue" },
       ]);
     }
-    // Only catalogue pieces, never a README.
-    expect(prompts[0]).toContain('kind="catalogue"');
-    expect(prompts[0]).toContain("Raspberry Pi 5");
-    expect(prompts[0]).not.toContain('kind="guide"');
+    // Only catalogue pieces, never a README, with the person's parts read.
+    expect(latest(seen)).toContain('kind="catalogue"');
+    expect(latest(seen)).toContain(
+      "raspberrypi: in its parts list (Raspberry Pi 5)",
+    );
+    expect(latest(seen)).not.toContain('kind="guide"');
+  });
+
+  // The owner's request (2026-10-25): "how much does it cost?" follows on.
+  it("sends the earlier exchanges, and streams the answer as it is written", async () => {
+    const { id } = await robot();
+    await index(id);
+    const seen: Messages[] = [];
+    const shown: string[] = [];
+    const result = await askAssistant(
+      db,
+      {
+        userId: USER,
+        robotId: id,
+        question: "how much does it cost?",
+        history: [
+          { question: "what is this robot?", answer: "A small rover." },
+        ],
+      },
+      {
+        ...deps([
+          {
+            model: "scripted",
+            llm: scripted(
+              "STATUS: answer\nKiwi's parts list gives no prices yet. Its parts are a Raspberry Pi 5 and a 12V battery.\nSOURCES: D1",
+              seen,
+            ),
+          },
+        ]),
+        onText: (text) => shown.push(text),
+      },
+    );
+    expect(seen[0].map((m) => m.role)).toEqual(["user", "assistant", "user"]);
+    expect(seen[0][0].content).toBe("what is this robot?");
+    expect(latest(seen)).toContain("Latest question: how much does it cost?");
+    expect(shown.length).toBeGreaterThan(1);
+    if (result.status === "answered") {
+      expect(shown.join("").trim()).toBe(result.answer);
+    }
+  });
+
+  it("starts again with the next model when one fails half-way", async () => {
+    const { id } = await robot();
+    await index(id);
+    let resets = 0;
+    const result = await askAssistant(
+      db,
+      {
+        userId: USER,
+        robotId: id,
+        question: "How is the Raspberry Pi 5 powered?",
+      },
+      {
+        ...deps([
+          {
+            model: "qwen3.6-35b-a3b",
+            llm: scripted(
+              "STATUS: answer\nThe Pi is powered by a converter. It is fed by the battery. More text follows here.\nSOURCES: D1",
+              [],
+              60,
+            ),
+          },
+          {
+            model: "mistral-small-3.2-24b-instruct-2506",
+            llm: fakeProvider(),
+          },
+        ]),
+        onReset: () => resets++,
+      },
+    );
+    expect(resets).toBe(1);
+    expect(result).toMatchObject({
+      status: "answered",
+      model: "mistral-small-3.2-24b-instruct-2506",
+      fallback: [{ model: "qwen3.6-35b-a3b", reason: "timeout: no more text" }],
+    });
   });
 
   it("shows Robotheca's own text when the model finds nothing", async () => {
@@ -415,11 +515,9 @@ describe("a question to the assistant", () => {
       deps([
         {
           model: "scripted",
-          llm: scripted({
-            answer: "The provided documents do not say. not_in_documents: true",
-            citations: [],
-            not_in_documents: true,
-          }),
+          llm: scripted(
+            "STATUS: not_found\nThe provided documents do not say.\nSOURCES: none",
+          ),
         },
       ]),
     );
@@ -439,11 +537,9 @@ describe("a question to the assistant", () => {
       deps([
         {
           model: "qwen3.6-35b-a3b",
-          llm: scripted({
-            answer: "Check the Robotheca website, as the guidelines say.",
-            citations: ["D1"],
-            not_in_documents: false,
-          }),
+          llm: scripted(
+            "STATUS: answer\nCheck the Robotheca website, as the guidelines say.\nSOURCES: D1",
+          ),
         },
         { model: "mistral-small-3.2-24b-instruct-2506", llm: fakeProvider() },
       ]),
@@ -455,18 +551,13 @@ describe("a question to the assistant", () => {
     });
   });
 
-  it("says 'not in the documents' without a model when nothing matches", async () => {
+  // A general question ("what is PID?") may get a general tip
+  // (2026-10-25): the model is asked even when no guide part matches, with
+  // the robot's facts only.
+  it("asks the model with the robot's facts when nothing matches", async () => {
     const { id } = await robot();
     await index(id);
-    const never: LlmProvider = {
-      name: "never",
-      extract: async () => {
-        throw new Error("a model was called");
-      },
-      complete: async () => {
-        throw new Error("a model was called");
-      },
-    };
+    const seen: Messages[] = [];
     expect(
       await askAssistant(
         db,
@@ -475,9 +566,16 @@ describe("a question to the assistant", () => {
           robotId: id,
           question: "Quelle est la capitale du Japon ?",
         },
-        deps([{ model: "never", llm: never }]),
+        deps([
+          {
+            model: "scripted",
+            llm: scripted("STATUS: not_found\nSOURCES: none", seen),
+          },
+        ]),
       ),
     ).toEqual({ status: "not_in_documents", repository: REPO });
+    expect(latest(seen)).toContain('kind="facts"');
+    expect(latest(seen)).not.toContain('kind="guide"');
   });
 
   it("stops at the daily limit, and refuses empty and long questions", async () => {

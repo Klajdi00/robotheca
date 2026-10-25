@@ -1,0 +1,58 @@
+{
+  "about": "Five beginner conversations of 3 to 4 turns (the owner, 2026-10-25), asked as a visitor who is not a robotics expert would. 'page' is where the chat is opened: 'catalogue' for any page but a robot's (the \"What can I build?\" assistant), or a robot's slug from the pieces export. Run before and after the conversation changes (scripts/assistant-conversation-test.ts).",
+  "conversations": [
+    {
+      "id": "C1",
+      "title": "My first robot, on a budget",
+      "page": "catalogue",
+      "turns": [
+        "I want to build my first robot",
+        "I have 100 euros",
+        "I don't have a 3D printer",
+        "Which one is the easiest?"
+      ]
+    },
+    {
+      "id": "C2",
+      "title": "Servos, on the SO-101 page",
+      "page": "so-101",
+      "turns": [
+        "what's a servo?",
+        "how many does this robot need?",
+        "how much does it cost?",
+        "explain that more simply"
+      ]
+    },
+    {
+      "id": "C3",
+      "title": "A robot with my kid",
+      "page": "catalogue",
+      "turns": [
+        "I'd like to build a robot with my 12-year-old",
+        "we're total beginners",
+        "what tools do we need?"
+      ]
+    },
+    {
+      "id": "C4",
+      "title": "Understanding LeKiwi",
+      "page": "lekiwi",
+      "turns": [
+        "what is this robot?",
+        "why does it need a 5V converter?",
+        "is it hard to build?",
+        "what does PID mean?"
+      ]
+    },
+    {
+      "id": "C5",
+      "title": "Parts I already have",
+      "page": "catalogue",
+      "turns": [
+        "I have 4 SG90 servos and an ESP32",
+        "what's an ESP32?",
+        "can I build a walking robot with them?"
+      ]
+    }
+  ]
+}

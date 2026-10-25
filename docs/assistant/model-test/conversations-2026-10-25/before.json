@@ -1,0 +1,180 @@
+[
+ [
+  {
+   "question": "I want to build my first robot",
+   "shown": "For your first robot, I recommend these three beginner-friendly options from the catalogue:\n\n1. **LibreRover**: It is the most affordable option at €17–€27 and is designed specifically for educational workshops. Its parts list includes an Arduino Nano and basic sensors, making it a gentle introduction to robotics.\n\n2. **Sesame Robot**: Priced at $50–$60, this four-legged robot is a great choice if you want something more dynamic. It uses an ESP32 and MG90S servos to walk and dance, offering a fun challenge for a beginner.\n\n3. **SO-101**: If you are interested in robotic arms, this low-cost arm (€226.30) is ready to build and uses STS3215 servos. It is suitable for learning teleoperation and demonstration tasks.\n\nAll three are marked as suitable for beginners and are ready to build or buildable with some effort.",
+   "by": "qwen3.6-35b-a3b",
+   "failed": [],
+   "inputTokens": 2608,
+   "outputTokens": 243,
+   "costEur": 0.0010165
+  },
+  {
+   "question": "I have 100 euros",
+   "shown": "With a budget of 100 euros, you can build any of these three robots from the catalogue:\n\n1. **LibreRover**: It is explicitly priced at €17–€27, making it very affordable. It is a beginner-level wheeled robot suitable for workshops.\n2. **Sesame Robot**: Priced at $50–$60, this beginner-level quadruped robot fits within your budget (assuming standard exchange rates). It features an OLED face and uses MG90S servos.\n3. **MARPY**: Priced at $40–$55, this beginner-level wheeled robot is also within budget. It is designed for learning ROS 2 and includes an ESP32 and camera.\n\nRobotic Arm and HumbleArm are listed in Yen (¥481 and ¥200 respectively), so their exact Euro cost is unclear, but they may also fit depending on the exchange rate. Hand Exoskeleton is listed at ¥500. Open-Yta Hand ($8) and U-Arm ($60) are also likely within budget, though U-Arm is intermediate level.",
+   "by": "qwen3.6-35b-a3b",
+   "failed": [],
+   "inputTokens": 2085,
+   "outputTokens": 321,
+   "costEur": 0.00100275
+  },
+  {
+   "question": "I don't have a 3D printer",
+   "shown": "I couldn't find a robot on Robotheca that fits that. Try a budget, a level or the parts you already have, for example: \"Best robot under €200 for a beginner?\"",
+   "by": "Robotheca's own text (nothing found, no model)",
+   "failed": [],
+   "inputTokens": 0,
+   "outputTokens": 0,
+   "costEur": 0
+  },
+  {
+   "question": "Which one is the easiest?",
+   "shown": "I couldn't find a robot on Robotheca that fits that. Try a budget, a level or the parts you already have, for example: \"Best robot under €200 for a beginner?\"",
+   "by": "Robotheca's own text (nothing found, no model)",
+   "failed": [],
+   "inputTokens": 0,
+   "outputTokens": 0,
+   "costEur": 0
+  }
+ ],
+ [
+  {
+   "question": "what's a servo?",
+   "shown": "SO-101's parts list gives the servos' model: STS3215. I couldn't find their voltage in this robot's guide.",
+   "by": "mistral-small-3.2-24b-instruct-2506",
+   "failed": [
+    "qwen3.6-35b-a3b: unusable answer"
+   ],
+   "inputTokens": 11650,
+   "outputTokens": 168,
+   "costEur": 0.00250815
+  },
+  {
+   "question": "how many does this robot need?",
+   "shown": "The SO-101 is built as a leader and follower pair, so you need two arms to use it for teleoperation or teaching tasks by demonstration. Step 1 of the build guide explicitly instructs to \"Get the parts for both arms\".",
+   "by": "qwen3.6-35b-a3b",
+   "failed": [],
+   "inputTokens": 4648,
+   "outputTokens": 99,
+   "costEur": 0.0013105
+  },
+  {
+   "question": "how much does it cost?",
+   "shown": "SO-101's parts list gives the cost of each part in US dollars, euros, RMB and JPY. It does not give the total cost of the robot. I couldn't find the cost of the power supply, the USB-C cables, the table clamps, the 3D printing or the LeRobot software. The parts list gives the cost of the optional kits, but not the cost of the optional hardware. The parts list gives the cost of the XLeRobot, a dual-arm mobile robot that uses 2x SO101 arms.",
+   "by": "mistral-small-3.2-24b-instruct-2506",
+   "failed": [
+    "qwen3.6-35b-a3b: unusable answer"
+   ],
+   "inputTokens": 9285,
+   "outputTokens": 410,
+   "costEur": 0.0022927
+  },
+  {
+   "question": "explain that more simply",
+   "shown": "The SO-101 is a pair of 3D-printed robot arms (a \"leader\" and a \"follower\") designed for beginners. It uses the open-source LeRobot library to teach robots by demonstration or teleoperation.\n\nHere is the simple build process:\n1. **Get Parts**: Order the 3D-printed parts (using PLA+ with 20% infill) and electronics like the Waveshare Motor Control Board and servos.\n2. **Install Software**: Install the LeRobot library on your computer.\n3. **Assemble**: Print the parts and assemble the arms joint by joint.\n4. **Configure**: Set the motor IDs and baud rates, then calibrate the leader and follower arms.\n5. **Run**: Connect the board via USB-C, power it on, and use LeRobot scripts to control the arms.\n\nYou can build it yourself or buy a kit. The design is licensed under Apache-2.0, allowing commercial use.",
+   "by": "qwen3.6-35b-a3b",
+   "failed": [],
+   "inputTokens": 4390,
+   "outputTokens": 299,
+   "costEur": 0.001546
+  }
+ ],
+ [
+  {
+   "question": "I'd like to build a robot with my 12-year-old",
+   "shown": "I couldn't find a robot on Robotheca that fits that. Try a budget, a level or the parts you already have, for example: \"Best robot under €200 for a beginner?\"",
+   "by": "Robotheca's own text (nothing found, no model)",
+   "failed": [],
+   "inputTokens": 0,
+   "outputTokens": 0,
+   "costEur": 0
+  },
+  {
+   "question": "we're total beginners",
+   "shown": "On Robotheca, here are three robots that fit total beginners:\n\n1. **LibreRover**: It is the most affordable option at €17–€27 and uses an Arduino Nano, which is very beginner-friendly.\n2. **Sesame Robot**: This four-legged robot costs $50–$60 and uses an ESP32, offering a fun, affordable entry into robotics.\n3. **MARPY**: Priced at $40–$55, this wheeled robot is great for learning ROS 2 with real hardware.\n\nAll three are marked as beginner level and ready to build or buildable with some effort.",
+   "by": "qwen3.6-35b-a3b",
+   "failed": [],
+   "inputTokens": 2605,
+   "outputTokens": 198,
+   "costEur": 0.00094825
+  },
+  {
+   "question": "what tools do we need?",
+   "shown": "I couldn't find a robot on Robotheca that fits that. Try a budget, a level or the parts you already have, for example: \"Best robot under €200 for a beginner?\"",
+   "by": "Robotheca's own text (nothing found, no model)",
+   "failed": [],
+   "inputTokens": 0,
+   "outputTokens": 0,
+   "costEur": 0
+  }
+ ],
+ [
+  {
+   "question": "what is this robot?",
+   "shown": "LeKiwi is a low-cost, intermediate-level mobile manipulator designed for LeRobot teleoperation. It features a 3D-printed omnidirectional base with three 12V Feetech servo motors and omni wheels, carrying an SO-101 robotic arm, a Raspberry Pi 5, and two USB cameras (one for workspace view, one for wrist view). The robot allows for remote control via laptop WASD keys or a leader arm, and supports data collection pipelines. It can be powered by a 12V 5A Li-ion battery or a 65W laptop power bank. The build requires a 3D printer and involves printing parts, assembling the hardware, and setting up the LeRobot software.",
+   "by": "qwen3.6-35b-a3b",
+   "failed": [],
+   "inputTokens": 4738,
+   "outputTokens": 228,
+   "costEur": 0.0015265
+  },
+  {
+   "question": "why does it need a 5V converter?",
+   "shown": "The LeKiwi robot needs a 12V to 5V 5A USB-C converter because its main controller, the Raspberry Pi 5, requires 5V power, while the robot's drive system uses 12V Feetech servos and a 12V battery. The wiring guide specifies that the 12V battery connects to the motor control board for the servos and to the 12V to 5V converter, which then powers the Raspberry Pi 5 via USB-C. This allows the 12V battery to power both the high-voltage motors and the low-voltage computer.",
+   "by": "qwen3.6-35b-a3b",
+   "failed": [],
+   "inputTokens": 2573,
+   "outputTokens": 180,
+   "costEur": 0.00091325
+  },
+  {
+   "question": "is it hard to build?",
+   "shown": "LeKiwi is rated as an **intermediate** level build.\n\nThe guide suggests that if this is your first time building a robot, you should choose the **5V version** (using a 65W laptop power bank) because it is \"a little bit easier to assemble\". The 12V version requires handling a Li-ion battery and is recommended for those who are \"more experienced\".\n\nThe build involves four main steps:\n1. Getting the parts.\n2. Printing the parts.\n3. Assembling the robot.\n4. Setting up the software and calibrating with LeRobot.",
+   "by": "qwen3.6-35b-a3b",
+   "failed": [],
+   "inputTokens": 1781,
+   "outputTokens": 205,
+   "costEur": 0.00075275
+  },
+  {
+   "question": "what does PID mean?",
+   "shown": "I couldn't find the meaning of PID in LeKiwi's guide.",
+   "by": "qwen3.6-35b-a3b",
+   "failed": [],
+   "inputTokens": 1255,
+   "outputTokens": 55,
+   "costEur": 0.00039625
+  }
+ ],
+ [
+  {
+   "question": "I have 4 SG90 servos and an ESP32",
+   "shown": "On Robotheca, **HumbleArm** fits your parts best. Its parts list has three SG90 servos, and you already have four, so you have enough for the arm's joints. It uses an Arduino UNO, so you would need to add that board. It is an intermediate-level build.\n\n**Robot Pet v1** uses two SG90 servos for pan and tilt, which you have. However, it requires an AI-Thinker ESP32-CAM, not a standard ESP32, and an OLED display, which you do not have listed.\n\n**Spot Micro - Leika** uses 12 servos, so you would need to source ten more. It is an advanced-level quadruped.\n\nI couldn't find a robot in the catalogue that uses exactly an ESP32 and four SG90 servos without additional specific parts like an Arduino or a different ESP32 variant.",
+   "by": "qwen3.6-35b-a3b",
+   "failed": [],
+   "inputTokens": 2267,
+   "outputTokens": 219,
+   "costEur": 0.00089525
+  },
+  {
+   "question": "what's an ESP32?",
+   "shown": "An ESP32 is a low-cost, low-power system on a chip (SoC) microcontroller with integrated Wi-Fi and dual-mode Bluetooth. It is used in several robots on Robotheca, such as MARPY, FloatingFace, and RC Drone and Controller (Nano ESP32).",
+   "by": "mistral-small-3.2-24b-instruct-2506",
+   "failed": [
+    "qwen3.6-35b-a3b: unusable answer"
+   ],
+   "inputTokens": 4751,
+   "outputTokens": 271,
+   "costEur": 0.0012488999999999998
+  },
+  {
+   "question": "can I build a walking robot with them?",
+   "shown": "I couldn't find a robot on Robotheca that fits that. Try a budget, a level or the parts you already have, for example: \"Best robot under €200 for a beginner?\"",
+   "by": "Robotheca's own text (nothing found, no model)",
+   "failed": [],
+   "inputTokens": 0,
+   "outputTokens": 0,
+   "costEur": 0
+  }
+ ]
+]

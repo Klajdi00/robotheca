@@ -5,7 +5,11 @@ import {
   displayedCost,
   type StatedCost,
 } from "@/lib/robots/cost";
-import { labelFacts, scoreLabel } from "@/lib/score/buildability";
+import {
+  hasPrintableParts,
+  labelFacts,
+  scoreLabel,
+} from "@/lib/score/buildability";
 import type { StoredBuildability } from "@/lib/score/store";
 import type { Piece } from "./pieces";
 
@@ -37,9 +41,20 @@ export interface CatalogueEntry {
   parts: string[];
   /** A listing's platform ("OSHWHub"); null on GitHub. */
   filesOn: string | null;
+  /**
+   * Whether building it needs a 3D printer (printable parts or the tool
+   * named); null: not known (2026-10-25). Absent in older pieces.
+   */
+  printer?: boolean | null;
+  /** The card's tools; absent in older pieces. */
+  tools?: string[];
 }
 
 export interface CatalogueRobot {
+  /** The card's tools ("3D printer", "Soldering iron"). */
+  tools?: string[];
+  /** A listing's facts (listing.ts): its offers say whether parts are printed. */
+  listing?: unknown;
   slug: string;
   name: string;
   summary: string;
@@ -128,7 +143,32 @@ export function catalogueEntry(robot: CatalogueRobot): CatalogueEntry {
     score,
     parts,
     filesOn: PLATFORMS[robot.sourcePlatform] ?? null,
+    printer: needsPrinter(robot, score === null ? null : stored),
+    tools: robot.tools ?? [],
   };
+}
+
+/**
+ * The tool named, the summary's "3D-printed" or printed parts: yes;
+ * measured and none: no; else unknown. The tool comes first: 106 of 475
+ * robots name a 3D printer while their score counted only CAD sources
+ * (LibreRover, 2026-10-25).
+ */
+function needsPrinter(
+  robot: CatalogueRobot,
+  score: StoredBuildability | null,
+): boolean | null {
+  const tools = robot.tools ?? [];
+  if (tools.some((t) => /3d print/i.test(t))) return true;
+  if (/\b3d[- ]printed\b/i.test(robot.summary)) return true;
+  if (score) return hasPrintableParts(score, tools);
+  const offers = (robot.listing as { offers?: string[] } | null)?.offers;
+  if (offers) {
+    return offers.some((o) =>
+      ["printable_parts", "3d_files", "print_profile"].includes(o),
+    );
+  }
+  return null;
 }
 
 function costWords(cost: NonNullable<CatalogueEntry["cost"]>): string {
@@ -143,16 +183,27 @@ function costWords(cost: NonNullable<CatalogueEntry["cost"]>): string {
     : `${amount} (as stated by its creator)`;
 }
 
+/** "Cost: €21 (total of its parts list)." as the robot page gives it. */
+export function costLine(entry: CatalogueEntry): string {
+  return entry.cost ? `Cost: ${costWords(entry.cost)}.` : "Cost: not stated.";
+}
+
 /** The robot's catalogue piece: what "What can I build?" recommends from. */
 export function cataloguePiece(entry: CatalogueEntry): Piece {
   const lines = [
     `${entry.name}: ${TYPES[entry.category] ?? "robot"}. ${entry.summary}`,
     `Level: ${entry.level}.`,
-    entry.cost ? `Cost: ${costWords(entry.cost)}.` : "Cost: not stated.",
+    costLine(entry),
     entry.label
       ? `Buildability: ${entry.label} (${entry.score}/100).`
       : "Buildability: not measured.",
     entry.parts.length > 0 ? `Main parts: ${entry.parts.join("; ")}.` : null,
+    entry.printer === true
+      ? "3D printer: needed (printed parts)."
+      : entry.printer === false
+        ? "3D printer: not needed."
+        : null,
+    entry.tools?.length ? `Tools: ${entry.tools.join(", ")}.` : null,
     entry.filesOn ? `Its files are on ${entry.filesOn}.` : null,
     `Robot page: /robots/${entry.slug}`,
   ].filter(Boolean);
@@ -172,7 +223,27 @@ export interface Wishes {
   level: "beginner" | "intermediate" | "advanced" | null;
   /** Parts named by model, lower case without spaces ("sg90", "esp32"). */
   parts: string[];
+  /** Whether the person has a 3D printer; null: not said. */
+  printer: boolean | null;
+  /** A robot that walks (legs) asked for; null: not said. */
+  walking: true | null;
 }
+
+const WALKING =
+  /\b(?:walk(?:s|ing)?|legged|legs|biped(?:al)?|quadrupeds?|hexapods?|robot dogs?)\b|marche|jambes|quadrupède|bipède|hexapode|行走|步行|四足|双足|歩行|二足|보행|사족|이족/i;
+/** What the robot is, read from its type and summary. */
+const WALKS =
+  /\b(?:walk(?:s|ing)?|legged|biped(?:al)?|quadrupeds?|hexapods?)\b/i;
+
+const walks = (entry: CatalogueEntry) =>
+  entry.category === "quadruped" ||
+  entry.category === "humanoid" ||
+  WALKS.test(entry.summary);
+
+const NO_PRINTER =
+  /\b(?:no|don'?t have an?|do not have an?|haven'?t got an?|without an?|without)\s+3d[- ]?printer|pas d'imprimante 3d|sans imprimante 3d|没有\s*3d\s*打印机|3d\s*プリンター(?:は|が|を)?\s*(?:ない|持っていない|なし)|3d\s*프린터(?:가|는)?\s*없/i;
+const HAS_PRINTER =
+  /\b(?:i have|i've got|i own|we have|got)\s+an?\s+3d[- ]?printer|j'ai une imprimante 3d|我有\s*3d\s*打印机|3d\s*プリンター(?:を)?\s*持って(?:い)?ます|3d\s*프린터(?:가|를)?\s*(?:있|가지고)/i;
 
 const CURRENCIES: Array<[RegExp, string]> = [
   [/^(€|eur|euro|euros|欧元|ユーロ|유로)$/i, "EUR"],
@@ -244,11 +315,42 @@ export function wishesOf(question: string): Wishes {
     if (/^\d+[a-z]{0,3}$/.test(token) || /^\d/.test(token)) continue;
     parts.add(token.replace(/-/g, ""));
   }
-  return { budget, level, parts: [...parts] };
+  const printer = NO_PRINTER.test(question)
+    ? false
+    : HAS_PRINTER.test(question)
+      ? true
+      : null;
+  const walking = WALKING.test(question) ? true : null;
+  return { budget, level, parts: [...parts], printer, walking };
+}
+
+/**
+ * The wishes of a whole conversation (2026-10-25): "my first robot", then
+ * "I have 100 euros", then "no 3D printer". The latest budget, level and
+ * printer win; parts add up.
+ */
+export function wishesOfConversation(questions: string[]): Wishes {
+  const all = questions.map(wishesOf);
+  const latest = <T>(pick: (w: Wishes) => T | null) =>
+    all
+      .map(pick)
+      .filter((v): v is T => v !== null)
+      .at(-1) ?? null;
+  return {
+    budget: latest((w) => w.budget),
+    level: latest((w) => w.level),
+    printer: latest((w) => w.printer),
+    walking: latest((w) => w.walking),
+    parts: [...new Set(all.flatMap((w) => w.parts))],
+  };
 }
 
 export const anyWish = (w: Wishes) =>
-  w.budget !== null || w.level !== null || w.parts.length > 0;
+  w.budget !== null ||
+  w.level !== null ||
+  w.printer !== null ||
+  w.walking !== null ||
+  w.parts.length > 0;
 
 const squeeze = (text: string) => text.toLowerCase().replace(/[\s-]+/g, "");
 
@@ -259,6 +361,26 @@ function costInEur(entry: CatalogueEntry, rates: EurRates | null) {
 }
 
 export const MAX_CHOSEN = 8;
+
+/**
+ * Which of the person's parts a robot lists, as Robotheca reads it, for
+ * the model to say instead of guessing ("an ESP8266, compatible with your
+ * ESP32", 2026-10-25). Added to the piece at question time; null when the
+ * person named no parts.
+ */
+export function partsNote(
+  entry: CatalogueEntry,
+  wishes: Wishes,
+): string | null {
+  if (wishes.parts.length === 0) return null;
+  const said = wishes.parts.map((p) => {
+    const listed = entry.parts.find((name) => squeeze(name).includes(p));
+    if (listed) return `${p}: in its parts list (${listed})`;
+    if (squeeze(entry.summary).includes(p)) return `${p}: named in its summary`;
+    return `${p}: not in its parts list`;
+  });
+  return `The person's parts, as Robotheca reads them: ${said.join("; ")}. A different model or board is a different part.`;
+}
 
 /**
  * The robots that fit the wishes, best first: the most parts the person
@@ -275,9 +397,13 @@ export function chooseRobots(
     : null;
   const scored = entries.flatMap((entry) => {
     if (wishes.level && entry.level !== wishes.level) return [];
+    // No 3D printer: robots with printed parts are left out.
+    if (wishes.printer === false && entry.printer === true) return [];
+    if (wishes.walking && !walks(entry)) return [];
     const eur = costInEur(entry, rates);
     if (budgetEur !== null && (eur === null || eur > budgetEur)) return [];
-    const text = squeeze(entry.parts.join(" "));
+    // The summary too: Niko's "four SG90 micro-servos" is in no parts list.
+    const text = squeeze([...entry.parts, entry.summary].join(" "));
     const has = wishes.parts.filter((p) => text.includes(p)).length;
     if (wishes.parts.length > 0 && has === 0) return [];
     return [{ entry, has, eur }];

@@ -287,6 +287,20 @@ corrects something.
   (docs/batches/asia-robots-2026-10-24.md) was on no disk, no branch and
   not on the server: before building on a file the owner names, check it
   exists, and say at once when it does not.
+- 2026-10-25: the assistant's "3D printer needed" trusted the score's
+  count of printable files over the card's tools, so LibreRover (tools:
+  3D printer) was offered to someone without a printer (106 robots
+  affected). A yes/no fact read from two places takes the explicit one
+  first, with a test on a robot where they disagree.
+- 2026-10-25: three shell edits (sed, a Python heredoc) of text holding a
+  backslash broke it again (a "\n" became a line break, "\b" lost its
+  backslash). Never edit text with a backslash from the shell, even one
+  word: use Edit.
+- 2026-10-25: the one-question model test never showed what
+  conversations did (no memory, buttons asking the visitor, the model's
+  working "Let's look at D4"). An assistant change is tested on
+  multi-turn conversations too, and the facts of every answer are
+  checked against the data by someone other than the prompt's author.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner

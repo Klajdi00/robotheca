@@ -1,0 +1,174 @@
+[
+ [
+  {
+   "question": "I want to build my first robot",
+   "shown": "Do you have a 3D printer?\n\n*Buttons: [Yes, I have a 3D printer] [No, I don’t have a 3D printer] [What’s a good first robot without a 3D printer?]*",
+   "by": "mistral-medium-3.5-128b, clarify, first words after 0.9 s, all after 1.5 s",
+   "failed": [],
+   "inputTokens": 3075,
+   "outputTokens": 61,
+   "costEur": 0.00507
+  },
+  {
+   "question": "I have 100 euros",
+   "shown": "On Robotheca, **LibreRover** fits your €100 budget (Cost: €17–€27) and is beginner-friendly. **Dirt Cheap Robot** also fits (Cost: $22.15) and needs no 3D printer. Both are \"Ready to build\" or close.\n\n*Sources: LibreRover · Dirt Cheap Robot*\n\n*Buttons: [Which one is easier to build?] [Do I need a 3D printer for LibreRover?] [What tools do I need for Dirt Cheap Robot?]*",
+   "by": "mistral-medium-3.5-128b, answer, first words after 1.1 s, all after 2.3 s",
+   "failed": [],
+   "inputTokens": 2519,
+   "outputTokens": 126,
+   "costEur": 0.0047235
+  },
+  {
+   "question": "I don't have a 3D printer",
+   "shown": "**Dirt Cheap Robot** fits: it costs $22.15, needs no 3D printer, and is beginner-level. You build it from cardboard and hot glue, control it with a Bluetooth game controller, and use an ESP32 board.\n\n*Sources: Dirt Cheap Robot*\n\n*Buttons: [What tools do I need?] [How do I control it?] [Can I build it with what I have?]*",
+   "by": "mistral-medium-3.5-128b, answer, first words after 0.8 s, all after 1.7 s",
+   "failed": [],
+   "inputTokens": 1339,
+   "outputTokens": 96,
+   "costEur": 0.0027285
+  },
+  {
+   "question": "Which one is the easiest?",
+   "shown": "**Dirt Cheap Robot** is the easiest: it is beginner-level, needs no 3D printer, and uses simple tools like a hot glue gun and scissors.\n\n*Sources: Dirt Cheap Robot*\n\n*Buttons: [How do I build it?] [What tools do I need?] [Can I use a different controller?]*",
+   "by": "mistral-medium-3.5-128b, answer, first words after 1.9 s, all after 2.1 s",
+   "failed": [],
+   "inputTokens": 1402,
+   "outputTokens": 75,
+   "costEur": 0.0026655
+  }
+ ],
+ [
+  {
+   "question": "what's a servo?",
+   "shown": "A servo is a small motor that turns to a precise angle and holds that position. It’s what makes the joints of this robot arm move and stay in place.\n\nGeneral tip: Servos are often used in robotics for accurate control of movement, like steering a wheel or moving an arm.\n\n*Sources: Parts For Two Arms (Follower and Leader Setup): · Parts list, lines 1 to 8*\n\n*Buttons: [What do the gear ratios on the STS3215 servos mean?] [How do I connect the servos to the Motor Control Board?] [Can I use different servos for this robot?]*",
+   "by": "mistral-medium-3.5-128b, answer, first words after 1.2 s, all after 2.6 s",
+   "failed": [],
+   "inputTokens": 6223,
+   "outputTokens": 121,
+   "costEur": 0.010242
+  },
+  {
+   "question": "how many does this robot need?",
+   "shown": "This robot needs 12 servos in total: 7 with 1/345 gear, 2 with 1/191 gear, and 3 with 1/147 gear.\n\n*Sources: Parts For Two Arms (Follower and Leader Setup): · Parts list, lines 1 to 8*\n\n*Buttons: [How much do the servos cost?] [What do the different gear ratios do?] [Can I use other servos?]*",
+   "by": "mistral-medium-3.5-128b, answer, first words after 1.9 s, all after 2.3 s",
+   "failed": [],
+   "inputTokens": 6599,
+   "outputTokens": 91,
+   "costEur": 0.010581
+  },
+  {
+   "question": "how much does it cost?",
+   "shown": "This robot costs €226.30.\n\n*Sources: About SO-101*\n\n*Buttons: [What parts does it need?] [Can I buy it as a kit?] [How hard is it to build?]*",
+   "by": "mistral-medium-3.5-128b, answer, first words after 1.0 s, all after 1.4 s",
+   "failed": [],
+   "inputTokens": 6727,
+   "outputTokens": 52,
+   "costEur": 0.0104805
+  },
+  {
+   "question": "explain that more simply",
+   "shown": "This robot needs 12 servos: 7 with one gear type, 2 with another, and 3 with a third.\n\n*Sources: Parts For Two Arms (Follower and Leader Setup):*\n\n*Buttons: [How much does each servo cost?] [Can I use different servos?] [What do the gear numbers mean?]*",
+   "by": "mistral-medium-3.5-128b, answer, first words after 1.3 s, all after 1.7 s",
+   "failed": [],
+   "inputTokens": 7149,
+   "outputTokens": 69,
+   "costEur": 0.011241
+  }
+ ],
+ [
+  {
+   "question": "I'd like to build a robot with my 12-year-old",
+   "shown": "How much can you spend and do you have a 3D printer?\n\n*Buttons: [What tools do we need?] [Which ones are easy for kids?] [Can we build it in one day?]*",
+   "by": "mistral-medium-3.5-128b, clarify, first words after 0.9 s, all after 1.3 s",
+   "failed": [],
+   "inputTokens": 999,
+   "outputTokens": 53,
+   "costEur": 0.001896
+  },
+  {
+   "question": "we're total beginners",
+   "shown": "Do you have a 3D printer?\n\n*Buttons: [We have a 3D printer] [We don’t have a 3D printer] [What’s the cheapest robot?]*",
+   "by": "mistral-medium-3.5-128b, clarify, first words after 0.6 s, all after 1.3 s",
+   "failed": [],
+   "inputTokens": 3105,
+   "outputTokens": 66,
+   "costEur": 0.0051525
+  },
+  {
+   "question": "what tools do we need?",
+   "shown": "Do you have a 3D printer?\n\n*Buttons: [Yes, we have one] [No, we don’t] [What’s a 3D printer?]*",
+   "by": "mistral-medium-3.5-128b, clarify, first words after 0.7 s, all after 1.6 s",
+   "failed": [],
+   "inputTokens": 3122,
+   "outputTokens": 61,
+   "costEur": 0.0051405
+  }
+ ],
+ [
+  {
+   "question": "what is this robot?",
+   "shown": "LeKiwi is a low-cost mobile manipulator robot. It has a 3D-printed omnidirectional base with three wheels, carries a SO-101 robotic arm, and uses a Raspberry Pi 5 as its brain. It’s designed for teleoperation with LeRobot software, so you can control it remotely from a laptop. It’s an intermediate-level build and needs a 3D printer.\n\n*Sources: About LeKiwi · Compute*\n\n*Buttons: [What can it do?] [How hard is it to build?] [What parts do I need?]*",
+   "by": "mistral-medium-3.5-128b, answer, first words after 1.3 s, all after 2.7 s",
+   "failed": [],
+   "inputTokens": 5073,
+   "outputTokens": 125,
+   "costEur": 0.008547
+  },
+  {
+   "question": "why does it need a 5V converter?",
+   "shown": "It needs the 12V to 5V converter because the Raspberry Pi 5 runs on 5V, while the battery is 12V. The converter steps the 12V battery power down to the 5V the Pi needs.\n\n*Sources: About LeKiwi · 2. Bottom Plate Assembly*\n\n*Buttons: [How do I wire the converter?] [Can I use a different converter?] [What happens if I skip the converter?]*",
+   "by": "mistral-medium-3.5-128b, answer, first words after 1.2 s, all after 2.1 s",
+   "failed": [],
+   "inputTokens": 5633,
+   "outputTokens": 101,
+   "costEur": 0.009207
+  },
+  {
+   "question": "is it hard to build?",
+   "shown": "It’s an intermediate-level build. Its guide says if it’s your first robot, choose the 5V version as it’s a little easier to assemble.\n\n*Sources: About LeKiwi · Step by step tutorial*\n\n*Buttons: [What tools do I need?] [How long does it take?] [Can I build it without a 3D printer?]*",
+   "by": "mistral-medium-3.5-128b, answer, first words after 0.7 s, all after 1.6 s",
+   "failed": [],
+   "inputTokens": 3615,
+   "outputTokens": 78,
+   "costEur": 0.0060075
+  },
+  {
+   "question": "what does PID mean?",
+   "shown": "PID is a control method used to precisely manage things like motor speed or position. It stands for Proportional, Integral, Derivative, which are the three parts it uses to adjust and keep things stable.\n\nGeneral tip: PID helps robots move smoothly and accurately by constantly correcting small errors in motion.\n\n*Buttons: [What does each part (P, I, D) do?] [How do I tune PID for my robot?] [Why is PID important for robots?]*",
+   "by": "mistral-medium-3.5-128b, answer, first words after 0.7 s, all after 1.9 s",
+   "failed": [],
+   "inputTokens": 2323,
+   "outputTokens": 109,
+   "costEur": 0.004302
+  }
+ ],
+ [
+  {
+   "question": "I have 4 SG90 servos and an ESP32",
+   "shown": "On Robotheca, **HumbleArm** uses an ESP32 and 3 SG90 servos (plus 3 MG995), and **Robot Pet v1** uses an ESP32-CAM and 2 SG90 servos. Both need a 3D printer.\n\n*Sources: Robot Pet v1 (ESP32-CAM Face Tracker) · HumbleArm*\n\n*Buttons: [Do I need a 3D printer?] [Which one is easier to build?] [Can I use my ESP32 instead of ESP32-CAM?]*",
+   "by": "mistral-medium-3.5-128b, answer, first words after 1.3 s, all after 2.1 s",
+   "failed": [],
+   "inputTokens": 2928,
+   "outputTokens": 116,
+   "costEur": 0.005262
+  },
+  {
+   "question": "what's an ESP32?",
+   "shown": "An ESP32 is a small, powerful microcontroller board with Wi-Fi and Bluetooth. It runs code to control sensors and motors, like the servos in your robots.\n\nGeneral tip: Think of it as the \"brain\" that tells the robot what to do, using programs you upload to it.\n\n*Buttons: [Which robots on Robotheca use an ESP32?] [How do I program an ESP32?] [What else do I need to build a robot with an ESP32?]*",
+   "by": "mistral-medium-3.5-128b, answer, first words after 0.8 s, all after 2.1 s",
+   "failed": [],
+   "inputTokens": 3000,
+   "outputTokens": 116,
+   "costEur": 0.00537
+  },
+  {
+   "question": "can I build a walking robot with them?",
+   "shown": "On Robotheca, **Sesame Robot** is a four-legged walking robot that uses an ESP32 and 8 MG90S servos. Your SG90 servos are similar but not identical, so check if they fit. It needs a 3D printer.\n\n*Sources: Sesame Robot*\n\n*Buttons: [Does Sesame Robot work with SG90 servos?] [Which walking robots need no 3D printer?] [How hard is Sesame Robot to build?]*",
+   "by": "mistral-medium-3.5-128b, answer, first words after 1.0 s, all after 1.9 s",
+   "failed": [],
+   "inputTokens": 3073,
+   "outputTokens": 109,
+   "costEur": 0.005427
+  }
+ ]
+]

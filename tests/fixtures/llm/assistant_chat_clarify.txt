@@ -1,0 +1,4 @@
+STATUS: clarify
+Happy to help you choose! What's your budget, and do you have a 3D printer?
+SOURCES: none
+FOLLOW-UPS: Under €100 | Up to €300 | I have a 3D printer

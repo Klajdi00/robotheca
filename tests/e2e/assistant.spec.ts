@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { pool, signInAs } from "./support/session";
 
 // The build assistant during the owner's test (ASSISTANT_ENABLED="admins"
 // in the test environment): admins see the mascot button on every page,
-// nobody else does. Answers come from the fixture model
-// (tests/fixtures/llm/assistant_answer.json); pieces without vectors are
+// nobody else does. Answers stream from the fixture model
+// (tests/fixtures/llm/assistant_chat*.txt); pieces without vectors are
 // found by keyword search.
 
 const AXE = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
@@ -100,6 +100,12 @@ test.beforeAll(async () => {
 const launcher = (page: Page) =>
   page.getByRole("button", { name: "Ask the Robotheca assistant" });
 
+/** A finished AI answer (its copy button comes with the final response). */
+const finalAnswer = (chat: Locator) =>
+  chat
+    .locator("[data-ai-generated='true']")
+    .filter({ has: chat.page().getByRole("button", { name: /^Copy/ }) });
+
 /** No bubble: as on a second page of the same visit. */
 async function bubbleAlreadySeen(page: Page) {
   await page.addInitScript(() =>
@@ -142,10 +148,14 @@ test("an admin asks about a robot from the mascot button", async ({
     .getByLabel("Your question")
     .fill("How is the Raspberry Pi 5 powered?");
   await chat.getByRole("button", { name: "Ask", exact: true }).click();
-  const answer = chat.locator("article[data-ai-generated='true']");
+  const answer = finalAnswer(chat);
   await expect(answer).toBeVisible();
   await expect(answer.getByText("AI-generated answer")).toBeVisible();
   await expect(answer).toContainText("12V to 5V USB-C converter");
+  // General knowledge in its own box, never as the robot's documents.
+  await expect(
+    answer.getByRole("complementary", { name: "General tip" }),
+  ).toContainText("general knowledge, not from this robot's files");
   // Robotheca's fixed battery warning, above the answer.
   await expect(answer.getByRole("note")).toContainText(
     "Lithium batteries can catch fire.",
@@ -154,6 +164,27 @@ test("an admin asks about a robot from the mascot button", async ({
     answer.getByRole("link", { name: "README.md · Compute" }),
   ).toHaveAttribute("href", "/robots/lekiwi/files/README.md");
   await expect(answer).toContainText("Admins only: answered by fake.");
+
+  // A follow-up button sends at once, with the earlier exchange, so
+  // "what do the parts cost?" follows on (the owner, 2026-10-25).
+  const followUp = page.waitForRequest("**/api/assistant");
+  await chat.getByRole("button", { name: "What do the parts cost?" }).click();
+  const sent = (await followUp).postDataJSON() as {
+    question: string;
+    history: Array<{ question: string; answer: string }>;
+  };
+  expect(sent.question).toBe("What do the parts cost?");
+  expect(sent.history).toEqual([
+    {
+      question: "How is the Raspberry Pi 5 powered?",
+      answer: expect.stringContaining("12V to 5V USB-C converter"),
+    },
+  ]);
+  await expect(finalAnswer(chat)).toHaveCount(2);
+  // Buttons under the newest answer only.
+  await expect(
+    chat.getByRole("button", { name: "What do the parts cost?" }),
+  ).toHaveCount(1);
   // Asking is not a navigation: the question stays out of the address and
   // the page is not dimmed (a GET form did both, 2026-10-23).
   expect(page.url()).not.toContain("question");
@@ -213,7 +244,7 @@ test('elsewhere it is the "What can I build?" assistant', async ({
   await expect(chat).toBeVisible();
   await expect(chat.getByLabel("Your question")).toHaveAttribute(
     "placeholder",
-    /STS3215/,
+    /budget/,
   );
   await page.keyboard.press("Escape");
   // The button never hides the footer: at the bottom of the page, no
@@ -268,7 +299,7 @@ test.describe("small talk, the catalogue, and nothing found", () => {
     return chat;
   }
 
-  test("a greeting gets the welcome, and an example fills the box", async ({
+  test("a greeting gets the welcome, and an example is asked at once", async ({
     page,
     context,
   }, testInfo) => {
@@ -288,10 +319,15 @@ test.describe("small talk, the catalogue, and nothing found", () => {
       await chat.screenshot({ path: `${SHOTS}/phone-welcome.png` });
     }
     await example.click();
-    await expect(chat.getByLabel("Your question")).toHaveValue(
-      "Best robot under €200 for a beginner?",
+    // Nothing fits the test catalogue: one short question back, with
+    // quick answers as buttons.
+    await expect(chat).toContainText(
+      "What's your budget, and do you have a 3D printer?",
     );
-    await expect(chat.getByLabel("Your question")).toBeFocused();
+    await expect(
+      chat.getByRole("button", { name: "Under €100" }),
+    ).toBeVisible();
+    await expect(chat.getByLabel("Your question")).toHaveValue("");
   });
 
   test('"What can I build?" recommends robots from the catalogue', async ({
@@ -306,7 +342,7 @@ test.describe("small talk, the catalogue, and nothing found", () => {
       "Ask the assistant",
       "I have a Raspberry Pi 5, what can I build?",
     );
-    const answer = chat.locator("article[data-ai-generated='true']");
+    const answer = finalAnswer(chat);
     await expect(answer).toContainText("On Robotheca, LeKiwi fits");
     await expect(answer.getByRole("link", { name: "LeKiwi" })).toHaveAttribute(
       "href",
@@ -373,11 +409,26 @@ for (const [name, viewport] of [
         .getByLabel("Your question")
         .fill("How is the Raspberry Pi 5 powered?");
       await chat.getByRole("button", { name: "Ask", exact: true }).click();
-      await expect(
-        chat.locator("article[data-ai-generated='true']"),
-      ).toBeVisible();
+      await expect(finalAnswer(chat)).toBeVisible();
       await page.waitForTimeout(400);
       await page.screenshot({ path: `${SHOTS}/${name}-open.png` });
+      // A follow-up, as a conversation (2026-10-25).
+      await chat
+        .getByRole("button", { name: "What do the parts cost?" })
+        .click();
+      await expect(finalAnswer(chat)).toHaveCount(2);
+      // Only the chat scrolls: the panel's title and close button stay in
+      // sight (on a phone the whole panel slid up, 2026-10-25), and the new
+      // question sits at the top of the chat.
+      await expect(
+        chat.getByRole("button", { name: "Close the assistant" }),
+      ).toBeInViewport();
+      expect(await chat.evaluate((dialog) => dialog.scrollTop)).toBe(0);
+      await expect(
+        chat.getByText("You: What do the parts cost?", { exact: true }),
+      ).toBeInViewport();
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: `${SHOTS}/${name}-conversation.png` });
     });
   });
 }
