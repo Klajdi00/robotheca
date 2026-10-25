@@ -477,6 +477,17 @@ a beta step is done.
   Model test rerun (run-2026-10-24, €0.04 each run) and 390 px
   screenshots for the owner before the deploy; after it, every robot is
   indexed again for its catalogue piece.
+- 2026-10-25, with the owner's go after the third model test (their second
+  test of the live site had still met the old version): DEPLOYED 2ddaca1
+  (full check green: unit 1352, db 135, e2e 287, run in two parts after
+  two full runs were stopped by low memory and one found Docker stopped;
+  backup pre-deploy-20261025-0905; migration assistant_catalogue;
+  web-check OK). Also in it: the legal notice from the question alone, and
+  no sending people to Robotheca's pages. Every robot indexed again: 475
+  robots, 475 catalogue pieces with vectors, €0.006. Assistant still
+  admins only; the owner tests "Hi!" as Klajdi00 next. The hidden GitHub
+  Dolphin arm still has its old pieces (never served: the search keeps
+  published robots only).
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses
