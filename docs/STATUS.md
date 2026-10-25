@@ -485,9 +485,10 @@ a beta step is done.
   web-check OK). Also in it: the legal notice from the question alone, and
   no sending people to Robotheca's pages. Every robot indexed again: 475
   robots, 475 catalogue pieces with vectors, €0.006. Assistant still
-  admins only; the owner tests "Hi!" as Klajdi00 next. The hidden GitHub
-  Dolphin arm still has its old pieces (never served: the search keeps
-  published robots only).
+  admins only; the owner tests "Hi!" as Klajdi00 next. With the owner's
+  go, the hidden GitHub Dolphin arm's 5 old assistant pieces deleted
+  (backup pre-dolphin-pieces-20261025-0923): pieces for the 475
+  published robots only.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses
