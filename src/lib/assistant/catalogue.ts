@@ -1,10 +1,7 @@
 import { type EurRates, toEur } from "@/lib/money/ecb";
 import { formatCostAmount } from "@/lib/money/format";
-import {
-  type CostLine,
-  displayedCost,
-  type StatedCost,
-} from "@/lib/robots/cost";
+import type { CostLine } from "@/lib/robots/cost";
+import { robotCost } from "@/lib/robots/cost-corrections";
 import {
   hasPrintableParts,
   labelFacts,
@@ -51,6 +48,8 @@ export interface CatalogueEntry {
 }
 
 export interface CatalogueRobot {
+  /** For the hand corrections of costs (cost-corrections.ts). */
+  sourceRepo?: string | null;
   /** The card's tools ("3D printer", "Soldering iron"). */
   tools?: string[];
   /** A listing's facts (listing.ts): its offers say whether parts are printed. */
@@ -96,15 +95,8 @@ const MODEL =
 const MAX_PARTS = 8;
 
 export function catalogueEntry(robot: CatalogueRobot): CatalogueEntry {
-  const readme =
-    robot.estimatedCost !== null && robot.estimatedCostCurrency
-      ? { amount: robot.estimatedCost, currency: robot.estimatedCostCurrency }
-      : null;
-  const cost = displayedCost(
-    readme,
-    robot.bomItems,
-    robot.statedCost as StatedCost | null,
-  );
+  // The robot pages' cost, with the hand corrections (2026-10-25).
+  const cost = robotCost(robot, robot.bomItems);
   const stored = robot.buildability as StoredBuildability | null;
   const score =
     robot.sourcePlatform === "GITHUB" && stored?.commitSha === robot.sourceRef

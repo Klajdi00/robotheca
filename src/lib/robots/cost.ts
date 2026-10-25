@@ -72,6 +72,11 @@ export interface DisplayedCost extends Money {
    * parts total is far from it. Partial: how many parts are priced.
    */
   note?: string;
+  /**
+   * Shown instead of "As stated by the creator." when a figure needed
+   * explaining (cost-corrections.ts, 2026-10-25).
+   */
+  label?: string;
 }
 
 const cents = (n: number) => Math.round(n * 100) / 100;

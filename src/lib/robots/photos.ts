@@ -1,6 +1,7 @@
 import { previewAllowed } from "@/lib/model/plan";
 import type { RobotYaml } from "@/lib/robot-yaml";
 import { fileUrl, rawUrl } from "./links";
+import { photoLicense } from "./photo-licenses";
 
 // Which repository files may be shown as a robot's photo: raster images only.
 // SVG is never one (it can carry scripts); next.config.ts also keeps the
@@ -196,10 +197,12 @@ export function photoOf(robot: {
   return {
     src,
     alt: `${robot.name}, photo from its repository`,
-    // Images in a repository are design documentation: the hardware license.
+    // Images in a repository are design documentation: the hardware
+    // license, unless the creator gives the photo's folder its own
+    // (photo-licenses.ts, 2026-10-25).
     credit: {
       owner: robot.sourceOwner,
-      license: robot.hardwareLicense,
+      license: photoLicense(robot, path).license,
       fileUrl: fileUrl(robot, path),
     },
   };

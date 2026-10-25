@@ -301,6 +301,20 @@ corrects something.
   working "Let's look at D4"). An assistant change is tested on
   multi-turn conversations too, and the facts of every answer are
   checked against the data by someone other than the prompt's author.
+- 2026-10-25: five live costs priced something else: the reprint of a
+  drone's frame ("less than 1$"), one finger of a hand ("$8 per finger"),
+  a robot sold as a platform, a total without its 15 servos, two arms
+  added up. A cost is shown only when its sentence prices the whole robot
+  as built; a hand correction goes in src/lib/robots/cost-corrections.ts,
+  matched by repository.
+- 2026-10-25: I tried to remove a migration folder I had just created,
+  and the deletion was refused: even a file of my own in the repository
+  is not deleted without the owner. A wrong file that is not used yet is
+  rewritten, not deleted.
+- 2026-10-25: the owner saw the robot page "cut off at 1420 px", which no
+  1420 px screenshot showed: their screen is at 150% scaling, so the page
+  was 947 px wide. Before judging a layout report, read the screen's
+  scaling (AppliedDPI) and test the width the page really gets.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner

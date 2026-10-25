@@ -537,8 +537,9 @@ export const LEVEL_LABELS: Record<RobotDifficulty, string> = {
 };
 
 export const LABEL_NAMES: Record<string, string> = {
-  // "In development" since 2026-10-16 (the owner's words).
-  work_in_progress: "In development",
+  // "Work in progress" everywhere, as the robot page says (the owner,
+  // 2026-10-25; cards said "In development" from 2026-10-16).
+  work_in_progress: "Work in progress",
   // An archived project published by the review agent (2026-10-16).
   end_of_life: "End of life",
   competition: "Competition robot",

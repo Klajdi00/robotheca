@@ -500,6 +500,25 @@ a beta step is done.
   deploy: every robot indexed again (facts now carry the page's cost;
   catalogue pieces the 3D printer and tools), then streaming checked
   through Caddy.
+- 2026-10-25 (evening), with the owner's go: DEPLOYED 0c3e0d4 (backup
+  pre-deploy-20261025-1820; no migration; web-check OK): the conversation
+  assistant, admins only, model qwen3.6 kept. Every robot indexed again:
+  475 robots, 8,161 pieces, 940 new vectors; assistant spend so far
+  EUR 0.27. Caddy skips compression for no-transform responses (its
+  source), so answers stream; the owner confirms as Klajdi00. Costs fixed
+  on the live data (backup pre-costfix-20261025-1834): HACK FLY 32 and
+  Open-Yta Hand lose a figure that priced a part, Mini Pupper $800 (the
+  creator's figure for buying the parts), Microduck Replica's 828 yuan
+  hidden until its page can say what it leaves out; kept by
+  src/lib/robots/cost-corrections.ts.
+- 2026-10-25, built, not deployed (Task 1 of the owner's three): the
+  featured robot under the home page's headline (docs/FEATURED_ROBOT.md,
+  migration featured_robots), /admin/featured, "Best documented" for the
+  automatic row, "Work in progress" on cards, each photo credited with
+  its own license, Koch's cost explained, and the robot page's Project
+  information right after the photo when the page is narrower than 900
+  px (the owner's screen at 150%). After the deploy the owner picks
+  Roboto Origin on /admin/featured.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses

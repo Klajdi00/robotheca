@@ -495,7 +495,7 @@ describe("home rows", () => {
   it("themed rows hold at most 8 robots, and no robot twice in the first three", () => {
     const rows = themedRows(robots, LATER);
     expect(rows.map((r) => r.title)).toEqual([
-      "Featured",
+      "Best documented",
       "New on Robotheca",
       "Easiest to build",
       "Beginner picks",
@@ -546,7 +546,7 @@ describe("home rows", () => {
       themedRows([fifty], LATER).find((r) => r.id === "beginner")?.robots,
     ).toEqual([fifty]);
     const featured = themedRows(robots, LATER).find(
-      (r) => r.id === "featured",
+      (r) => r.id === "best-documented",
     )!;
     for (const r of featured.robots) {
       expect(r.image).not.toBeNull();

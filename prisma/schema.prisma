@@ -32,6 +32,8 @@ model User {
   ownedParts      OwnedParts?
   reports         Report[]
   decisions       ModerationDecision[]
+  /// Robots this admin confirmed are not weapons, to feature them.
+  featuredChecks  FeaturedRobot[]
   assistantQuestions AssistantQuestion[]
 
   @@unique([email])
@@ -399,11 +401,45 @@ model Robot {
   /// The build assistant's pieces of it and the questions asked on its page.
   assistantPieces       AssistantPiece[]
   assistantQuestions    AssistantQuestion[]
+  /// On the home page when the owner features it (FeaturedRobot).
+  featured              FeaturedRobot?
   createdAt             DateTime             @default(now())
   updatedAt             DateTime             @updatedAt
 
   @@index([status, category])
   @@index([ownerId])
+}
+
+/// A robot the owner features at the top of the home page (the owner,
+/// 2026-10-25): picked by an admin on /admin/featured, never automatically,
+/// up to 3, one shown each week in turn (src/lib/robots/featured.ts). The
+/// rules are checked when it is picked and again each time it is shown.
+model FeaturedRobot {
+  id                 String   @id @default(cuid())
+  robotId            String   @unique
+  robot              Robot    @relation(fields: [robotId], references: [id], onDelete: Cascade)
+  /// 1 to 3: the order of the weeks.
+  position           Int      @unique
+  /// The photo shown, a file of the repository at photoRef (the pinned
+  /// commit when it was chosen), with its size so nothing moves as it loads.
+  photoPath          String
+  photoRef           String
+  photoWidth         Int
+  photoHeight        Int
+  /// What the photo shows, written by the admin.
+  photoAlt           String
+  /// The photo's own license (SPDX) and where it was read.
+  photoLicense       String
+  photoLicenseSource String
+  /// The admin's confirmation that the robot is not designed to injure
+  /// people or to fight (who: kept while their account exists), and the
+  /// note when a word asked for a look.
+  notWeaponById      String?
+  notWeaponBy        User?    @relation(fields: [notWeaponById], references: [id], onDelete: SetNull)
+  notWeaponAt        DateTime
+  weaponNote         String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
 }
 
 /// What the build assistant may answer from (docs/AI_ASSISTANT.md §1.4): a

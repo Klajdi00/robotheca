@@ -19,13 +19,14 @@ import {
 // The home page's rows (docs/CATALOGUE_REDESIGN.md, decisions 2 and 3 of
 // 2026-10-11): themed rows, then one row per type with enough robots.
 // Each row shows at most ROW_SIZE robots and links to all of them.
-// A quality floor (the owner, 2026-10-15): Featured keeps its own rule (a
+// A quality floor (the owner, 2026-10-15): Best documented (once "Featured")
+// keeps its own rule (a
 // photo and FEATURED_MIN); every other row holds only robots scored
 // HOME_FLOOR or more (never one not scored yet). "See all" still leads to
 // every robot of the row's list.
 
 export const ROW_SIZE = 8;
-/** Featured: a photo and a buildability of this much or more. */
+/** Best documented: a photo and a buildability of this much or more. */
 export const FEATURED_MIN = 70;
 /** Every other home row: a buildability of this much or more. */
 export const HOME_FLOOR = 50;
@@ -183,8 +184,10 @@ export function themedRows(
 
   return [
     {
-      id: "featured",
-      title: "Featured",
+      // "Best documented" since the hand-picked featured robot came
+      // (the owner, 2026-10-25): one "Featured" on the page.
+      id: "best-documented",
+      title: "Best documented",
       note: `Well documented, with a photo: buildability ${FEATURED_MIN} or more`,
       href: catalogueHref(query({ photo: true })),
       robots: featured,

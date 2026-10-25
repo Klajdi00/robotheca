@@ -10,14 +10,11 @@ import { getEurRates } from "@/lib/money/rates";
 import { classifyLicense } from "@/lib/licenses";
 import type { RobotYaml } from "@/lib/robot-yaml";
 import { aiEvidence, aiFiles, withAiLabel } from "@/lib/robots/ai";
-import {
-  displayedCost,
-  type DisplayedCost,
-  type StatedCost,
-} from "@/lib/robots/cost";
+import type { DisplayedCost } from "@/lib/robots/cost";
 import type { RobotSummary } from "@/lib/robots/explore";
 import { photoOf, photoWithheld } from "@/lib/robots/photos";
 import { PLATFORM_NAMES } from "@/lib/robots/listing";
+import { robotCost } from "@/lib/robots/cost-corrections";
 import { recentSnapshots, starGains } from "@/lib/robots/repo-stats";
 import { publicSoftware, toRobotLink } from "@/lib/software/public";
 import type { StoredAbout } from "@/lib/describe/job";
@@ -67,15 +64,6 @@ const costLine = {
   section: true,
   choice: true,
 } as const;
-
-function readmeCost(robot: {
-  estimatedCost: number | null;
-  estimatedCostCurrency: string | null;
-}) {
-  return robot.estimatedCost !== null && robot.estimatedCostCurrency
-    ? { amount: robot.estimatedCost, currency: robot.estimatedCostCurrency }
-    : null;
-}
 
 type Summaries = { robots: RobotSummary[]; rates: EurRates | null };
 
@@ -162,11 +150,7 @@ async function loadRobotSummaries(): Promise<Summaries> {
   const gains = starGains(snapshots, now);
 
   const robots = rows.map((r): RobotSummary => {
-    const cost = displayedCost(
-      readmeCost(r),
-      r.bomItems,
-      r.statedCost as StatedCost | null,
-    );
+    const cost = robotCost(r, r.bomItems);
     const photo = photoOf(r);
     const facts = labelFacts(r);
     const ai = aiEvidence({
@@ -294,11 +278,7 @@ export const getRobotPage = cache(async (slug: string) => {
       .map((f) => f.path)
       .filter((p) => p !== urdf?.urdfPath),
   );
-  const cost: DisplayedCost | null = displayedCost(
-    readmeCost(robot),
-    robot.bomItems,
-    robot.statedCost as StatedCost | null,
-  );
+  const cost: DisplayedCost | null = robotCost(robot, robot.bomItems);
   return {
     robot,
     files: (robot.files as RobotYaml["files"] | null) ?? {},

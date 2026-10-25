@@ -5,16 +5,19 @@ import { ScopeLinks } from "@/components/catalogue/scope-links";
 import { Container } from "@/components/layout/section";
 import { Icon } from "@/components/ui/icon";
 import { EmptyState } from "@/components/ui/empty-state";
+import { FeaturedRobot } from "@/components/home/featured-robot";
 import { KindCards } from "@/components/learn/kind-cards";
 import { SiteSearchForm } from "@/components/search/site-search-form";
 import { getExploreCounts } from "@/lib/data/explore-counts";
 import { getRobotSummaries } from "@/lib/data/robots";
+import { db } from "@/lib/db";
 import {
   catalogueHref,
   collectionLinks,
   typeLinks,
 } from "@/lib/robots/collections";
 import { isReadyToBuild, NO_FILTERS } from "@/lib/robots/explore";
+import { featuredCard } from "@/lib/robots/featured-store";
 import { themedRows, typeRows } from "@/lib/robots/home-rows";
 import { getPublishedSoftware } from "@/lib/software/public";
 import { contactEmail, siteName, siteUrl, socialLinks } from "@/lib/site";
@@ -85,14 +88,19 @@ function CircuitTraces({ className }: { className?: string }) {
 }
 
 export default async function HomePage() {
-  const [{ robots, rates }, counts, software] = await Promise.all([
+  const now = new Date();
+  const [{ robots, rates }, counts, software, featured] = await Promise.all([
     getRobotSummaries(),
     getExploreCounts(),
     getPublishedSoftware(),
+    // This week's pick of an admin (the owner, 2026-10-25).
+    featuredCard(db, now),
   ]);
+  const featuredSummary =
+    featured && robots.find((r) => r.slug === featured.slug);
   const rateDate = rates?.date ?? null;
   // The dated rows mix robots and software (the owner, 2026-10-16).
-  const rows = themedRows(robots, new Date(), software);
+  const rows = themedRows(robots, now, software);
   const types = typeRows(robots);
   const collections = collectionLinks(robots);
   const typeChips = typeLinks(robots);
@@ -145,6 +153,13 @@ export default async function HomePage() {
           >
             Open-source robots you can actually build
           </h1>
+          {featured && featuredSummary && (
+            <FeaturedRobot
+              card={featured}
+              summary={featuredSummary}
+              rateDate={rateDate}
+            />
+          )}
           <p className="max-w-[58ch] text-[17px] leading-relaxed text-text-2 sm:text-[19px]">
             The open-source library for physical robots: each with its licenses
             and its source on GitHub, and its parts, code and build guide when
@@ -199,7 +214,9 @@ export default async function HomePage() {
               key={row.id}
               row={row}
               rateDate={rateDate}
-              eager={i === 0 ? 4 : 0}
+              // The featured photo is the one image loaded first when it
+              // shows; otherwise the first row's.
+              eager={i === 0 && !featuredSummary ? 4 : 0}
             />
           ))}
 

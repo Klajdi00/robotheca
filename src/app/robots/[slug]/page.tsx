@@ -72,6 +72,7 @@ import type { ExecutableFiles } from "@/lib/robots/executables";
 import type { CustomLicenses } from "@/lib/licenses/custom";
 import type { RelatedRepo } from "@/lib/robots/admin-edit";
 import { formatSpecs } from "@/lib/robots/specs";
+import { frameworkName } from "@/lib/robots/frameworks";
 import { categoryScope } from "@/lib/robots/collections";
 import { OrderBoard } from "@/components/robots/order-board";
 import { entryHref } from "@/lib/software/public";
@@ -125,13 +126,6 @@ const LINK_TYPES: Record<ExternalLinkType, string> = {
   forum: "Forum",
   cad: "CAD",
   shop: "Shop",
-};
-
-const FRAMEWORKS: Record<string, string> = {
-  lerobot: "LeRobot",
-  ros2: "ROS 2",
-  ros: "ROS",
-  openframeworks: "openFrameworks",
 };
 
 function hours(n: number) {
@@ -327,9 +321,7 @@ export default async function RobotPage({
     </External>
   );
   const specItems = formatSpecs(specs);
-  const framework =
-    software?.framework &&
-    (FRAMEWORKS[software.framework] ?? software.framework);
+  const framework = frameworkName(software?.framework);
   const printable = hasPrintableParts(data.buildability, robot.tools);
   // What decides the score's label besides the score (scoreLabel).
   const facts = { ...labelFacts(robot), noCost: cost === null };
@@ -410,12 +402,112 @@ export default async function RobotPage({
     { id: "community", label: "Community" },
   ];
 
+  // Project information sits beside the photo, or right after it when the
+  // side column would drop below everything (narrower than 900 px: phones,
+  // and a 1420-pixel window at 150% scaling; the owner, 2026-10-25).
+  const projectInfo = (where: "main" | "aside", className: string) => (
+    <section
+      aria-labelledby={`info-title-${where}`}
+      className={`${panel} ${className}`}
+    >
+      <h2
+        id={`info-title-${where}`}
+        className="mb-3 text-[19px] font-extrabold"
+      >
+        Project information
+      </h2>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[14px]">
+        <dt className="text-muted">Difficulty</dt>
+        <dd className="font-semibold">{LEVEL_LABELS[robot.difficulty]}</dd>
+        {robot.handsOnHours !== null && (
+          <>
+            <dt className="text-muted">Hands-on time</dt>
+            <dd>{hours(robot.handsOnHours)}</dd>
+          </>
+        )}
+        {robot.printHours !== null && (
+          <>
+            <dt className="text-muted">Print time</dt>
+            <dd>{hours(robot.printHours)}</dd>
+          </>
+        )}
+        <dt className="text-muted">Estimated cost</dt>
+        <dd>
+          {cost ? (
+            <>
+              {cost.partial && <span className="font-semibold">From </span>}
+              <Price
+                amount={cost.amount}
+                min={cost.min}
+                under={cost.under}
+                currency={cost.currency}
+                eur={costEur}
+                rateDate={rates?.date ?? null}
+                className="font-semibold"
+              />
+              {cost.note && (
+                <span className="block text-[13px] text-muted">
+                  {cost.note}.
+                </span>
+              )}
+              <span className="block text-[12px] text-muted">
+                {cost.label
+                  ? cost.label
+                  : cost.source === "stated"
+                    ? `As stated by the creator in ${cost.path}.`
+                    : cost.source === "readme"
+                      ? "As stated by the creator."
+                      : cost.partial
+                        ? "Total of the priced parts."
+                        : "Total of the parts list."}
+              </span>
+            </>
+          ) : (
+            <span className="text-muted">Not stated</span>
+          )}
+        </dd>
+        {data.buildability && (
+          <>
+            <dt className="text-muted">Buildability</dt>
+            <dd>
+              <a
+                href="#buildability"
+                className={`-my-3 inline-flex min-h-11 items-center font-semibold ${linkStyle}`}
+              >
+                {data.buildability.total}/100
+              </a>
+              <span
+                className={`block text-[13px] font-semibold ${labelTone(data.buildability.total, facts)}`}
+              >
+                {scoreLabel(data.buildability.total, facts)}
+              </span>
+            </dd>
+          </>
+        )}
+        <dt className="text-muted">Parts</dt>
+        <dd>
+          {rows.length > 0
+            ? rows.length
+            : bomLinks.length > 0
+              ? "External list"
+              : "–"}
+        </dd>
+        {robot.tools.length > 0 && (
+          <>
+            <dt className="text-muted">Tools</dt>
+            <dd>{robot.tools.join(", ")}</dd>
+          </>
+        )}
+      </dl>
+    </section>
+  );
+
   return (
     <div className="flex-1 bg-bg text-text">
       <div className="mx-auto flex w-full max-w-page flex-col lg:flex-row">
         <nav
           aria-label="Robot sections"
-          className="flex gap-1 overflow-x-auto border-b border-border px-4 py-2 sm:px-7 lg:sticky lg:top-0 lg:h-fit lg:w-[200px] lg:flex-none lg:flex-col lg:border-r lg:border-b-0 lg:px-3 lg:py-5"
+          className="flex gap-1 overflow-x-auto border-b border-border [mask-image:linear-gradient(to_right,black_calc(100%-48px),transparent)] px-4 py-2 sm:px-7 lg:sticky lg:top-0 lg:h-fit lg:w-[200px] lg:flex-none lg:flex-col lg:border-r lg:border-b-0 lg:[mask-image:none] lg:px-3 lg:py-5"
         >
           {sections.map((s) => (
             <a
@@ -657,7 +749,7 @@ export default async function RobotPage({
             </div>
           </header>
 
-          <div className="flex flex-wrap items-start gap-5">
+          <div className="@container/robot flex flex-wrap items-start gap-5">
             <div className="flex min-w-0 flex-[999_1_600px] flex-col gap-5">
               <section
                 id="photo"
@@ -824,6 +916,7 @@ export default async function RobotPage({
                   </p>
                 )}
               </section>
+              {projectInfo("main", "hidden @max-[900px]/robot:block")}
 
               {specItems.length > 0 && (
                 <dl
@@ -923,96 +1016,7 @@ export default async function RobotPage({
               aria-label="About this robot"
               className="flex min-w-0 flex-[1_1_280px] flex-col gap-5"
             >
-              <section aria-labelledby="info-title" className={panel}>
-                <h2 id="info-title" className="mb-3 text-[19px] font-extrabold">
-                  Project information
-                </h2>
-                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[14px]">
-                  <dt className="text-muted">Difficulty</dt>
-                  <dd className="font-semibold">
-                    {LEVEL_LABELS[robot.difficulty]}
-                  </dd>
-                  {robot.handsOnHours !== null && (
-                    <>
-                      <dt className="text-muted">Hands-on time</dt>
-                      <dd>{hours(robot.handsOnHours)}</dd>
-                    </>
-                  )}
-                  {robot.printHours !== null && (
-                    <>
-                      <dt className="text-muted">Print time</dt>
-                      <dd>{hours(robot.printHours)}</dd>
-                    </>
-                  )}
-                  <dt className="text-muted">Estimated cost</dt>
-                  <dd>
-                    {cost ? (
-                      <>
-                        {cost.partial && (
-                          <span className="font-semibold">From </span>
-                        )}
-                        <Price
-                          amount={cost.amount}
-                          min={cost.min}
-                          under={cost.under}
-                          currency={cost.currency}
-                          eur={costEur}
-                          rateDate={rates?.date ?? null}
-                          className="font-semibold"
-                        />
-                        {cost.note && (
-                          <span className="block text-[13px] text-muted">
-                            {cost.note}.
-                          </span>
-                        )}
-                        <span className="block text-[12px] text-muted">
-                          {cost.source === "stated"
-                            ? `As stated by the creator in ${cost.path}.`
-                            : cost.source === "readme"
-                              ? "As stated by the creator."
-                              : cost.partial
-                                ? "Total of the priced parts."
-                                : "Total of the parts list."}
-                        </span>
-                      </>
-                    ) : (
-                      <span className="text-muted">Not stated</span>
-                    )}
-                  </dd>
-                  {data.buildability && (
-                    <>
-                      <dt className="text-muted">Buildability</dt>
-                      <dd>
-                        <a
-                          href="#buildability"
-                          className={`-my-3 inline-flex min-h-11 items-center font-semibold ${linkStyle}`}
-                        >
-                          {data.buildability.total}/100
-                        </a>
-                        <span
-                          className={`block text-[13px] font-semibold ${labelTone(data.buildability.total, facts)}`}
-                        >
-                          {scoreLabel(data.buildability.total, facts)}
-                        </span>
-                      </dd>
-                    </>
-                  )}
-                  <dt className="text-muted">Parts</dt>
-                  <dd>
-                    {rows.length > 0
-                      ? rows.length
-                      : bomLinks.length > 0
-                        ? "External list"
-                        : "–"}
-                  </dd>
-                  {robot.tools.length > 0 && (
-                    <>
-                      <dt className="text-muted">Tools</dt>
-                      <dd>{robot.tools.join(", ")}</dd>
-                    </>
-                  )}
-                </dl>
-              </section>
+              {projectInfo("aside", "@max-[900px]/robot:hidden")}
 
               <OrderBoard orderLinks={robot.orderLinks} />
 

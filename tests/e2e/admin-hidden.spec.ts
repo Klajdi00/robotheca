@@ -11,6 +11,7 @@ const ADMIN_PAGES = [
   "/admin/reports",
   "/admin/suggestions",
   "/admin/software",
+  "/admin/featured",
 ];
 
 test("admin pages stay hidden from a signed-in non-admin", async ({
@@ -32,6 +33,7 @@ test("admin pages stay hidden from a signed-in non-admin", async ({
     "Import from surveys",
     "Reports",
     "Dashboard",
+    "Featured robots",
   ]) {
     await expect(account.getByRole("link", { name })).toHaveCount(0);
   }

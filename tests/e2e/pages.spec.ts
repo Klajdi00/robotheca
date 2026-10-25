@@ -68,7 +68,7 @@ test.describe("home", () => {
   }) => {
     await page.goto("/");
     const featured = page
-      .getByRole("region", { name: "Featured", exact: true })
+      .getByRole("region", { name: "Best documented", exact: true })
       .getByRole("article");
     await expect(featured.first()).toBeVisible();
     const cards = await cardScores(featured);
@@ -562,11 +562,15 @@ test.describe("robot page", () => {
   // Koch v1.1's parts list is fully priced since the reader takes a column
   // whose currency is known (2026-10-21); the note for unpriced parts ("5
   // parts have no listed price") is tested in tests/unit/robots/display.test.ts.
+  // The creator gives each arm's cost, not the pair's: the page says it
+  // adds them up (cost-corrections.ts, the owner's go, 2026-10-25).
   test("a README cost shows as the creator's", async ({ page }) => {
     await page.goto("/robots/koch-v1-1");
     const info = page.getByRole("region", { name: "Project information" });
     await expect(info).toContainText("€673");
-    await expect(info).toContainText("As stated by the creator.");
+    await expect(info).toContainText(
+      "The leader arm (305€) and the follower arm (368€) added up, as the creator gives them in README.md.",
+    );
   });
 
   test("the parts list filters, searches and exports", async ({
