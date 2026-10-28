@@ -4,10 +4,11 @@ import { cx } from "@/lib/cx";
 import { pageWindow } from "@/lib/robots/explore";
 
 // Numbered pages (decision 1, 2026-10-11): every page is a real link, with
-// rel="prev"/"next". On phones: "Page 2 of 8" between the arrows.
+// rel="prev"/"next". On phones: "Page 2 of 8" between the arrows. The
+// redesign: under a 2px ink rule, outlined buttons, the current page framed.
 
 const box =
-  "inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-button border px-3 font-mono text-[14px]";
+  "inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-button border-2 px-3 text-[14px] font-bold";
 
 export function Pagination({
   page,
@@ -21,17 +22,14 @@ export function Pagination({
 }) {
   if (pages <= 1 || page > pages) return null;
   return (
-    <nav aria-label="Pages" className="mt-8">
-      <ul className="flex flex-wrap items-center justify-center gap-1.5">
+    <nav aria-label="Pages" className="mt-8 border-t-2 border-text-dark pt-3.5">
+      <ul className="flex flex-wrap items-center justify-center gap-1">
         {page > 1 && (
-          <li>
+          <li className="sm:mr-auto">
             <Link
               href={href(page - 1)}
               rel="prev"
-              className={cx(
-                box,
-                "border-border-light bg-card-light font-sans font-semibold hover:border-accent",
-              )}
+              className={cx(box, "border-text-dark hover:bg-panel-2")}
             >
               <Icon name="chevronLeft" className="size-4" />
               <span className="max-sm:sr-only">Previous</span>
@@ -53,10 +51,7 @@ export function Pagination({
               {n === page ? (
                 <span
                   aria-current="page"
-                  className={cx(
-                    box,
-                    "border-accent bg-accent font-semibold text-white",
-                  )}
+                  className={cx(box, "border-text-dark")}
                 >
                   <span className="sr-only">Page </span>
                   {n}
@@ -66,7 +61,7 @@ export function Pagination({
                   href={href(n)}
                   className={cx(
                     box,
-                    "border-border-light bg-card-light hover:border-accent",
+                    "border-transparent hover:border-border-light",
                   )}
                 >
                   <span className="sr-only">Page </span>
@@ -76,18 +71,15 @@ export function Pagination({
             </li>
           ),
         )}
-        <li className="px-2 font-mono text-[14px] text-muted-dark sm:hidden">
+        <li className="px-2 text-[14px] text-muted-dark sm:hidden">
           Page {page} of {pages}
         </li>
         {page < pages && (
-          <li>
+          <li className="sm:ml-auto">
             <Link
               href={href(page + 1)}
               rel="next"
-              className={cx(
-                box,
-                "border-border-light bg-card-light font-sans font-semibold hover:border-accent",
-              )}
+              className={cx(box, "border-text-dark hover:bg-panel-2")}
             >
               <span className="max-sm:sr-only">Next</span>
               <span className="sr-only"> page</span>

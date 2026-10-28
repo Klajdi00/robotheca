@@ -1,15 +1,23 @@
 import Link from "next/link";
 import { cx } from "@/lib/cx";
+import { formatApproxEur, formatCostAmount } from "@/lib/money/format";
 import type { RobotSummary } from "@/lib/robots/explore";
-import { buildLabel, LABEL_NAMES, LEVEL_LABELS } from "@/lib/robots/explore";
-import { CategoryPill } from "./category-pill";
-import { PriceLines } from "./price";
+import {
+  BUILD_BANDS,
+  buildLabel,
+  CATEGORY_LABELS,
+  LABEL_NAMES,
+  LEVEL_LABELS,
+} from "@/lib/robots/explore";
 import { NoPhoto, RobotImage } from "./robot-photo";
 import { StatusDot, statusTone } from "./status-dot";
 
-// Robot card (docs/DESIGN.md): image area with the category pill, name,
-// two-line summary, labels, and a spec sheet in monospace (level,
-// buildability with its label, cost). Real data only; no ratings.
+// The robot card: the redesign's catalogue card (docs/design/Catalogue
+// Card.dc.html, 2026-10-28). A 2px ink top, a 4:3 photo on the grey plate,
+// the "Ready to build" stamp only when it is, what the license allows, the
+// name, type and level, then two ruled lines: the score as a thin bar with
+// its number, and the cost with its "≈ €" value. Names wrap, never truncate.
+// Real data only; no ratings.
 
 /** Editorial labels and "No license", in words (with a status dot). */
 export function robotLabels(robot: RobotSummary): string[] {
@@ -43,8 +51,49 @@ export function LabelChips({
   );
 }
 
-const row = "flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1";
-const term = "text-[11px] tracking-wider text-muted-dark uppercase";
+/**
+ * What the license allows, in a few words: "Open source · free files"
+ * only when both licenses let anyone reuse the work (never for a robot
+ * without a license or under a non-commercial one).
+ */
+export function licenseLine(robot: RobotSummary): string {
+  // A robot hosted outside GitHub (docs/HOSTED_ELSEWHERE.md) says where.
+  if (robot.filesOn) return `Files on ${robot.filesOn}`;
+  if (robot.noLicense) return "No license yet";
+  if (robot.openSource) return "Open source · free files";
+  if (robot.commercialUse === "NO") return "Non-commercial license";
+  return "Free files, check the license";
+}
+
+/** "≈ €X" (or "≈ up to €X"), with the rate's date in its title. */
+export function approxEur(robot: RobotSummary, rateDate: string | null) {
+  const cost = robot.cost;
+  if (!cost || cost.currency === "EUR" || robot.costEur === null || !rateDate)
+    return null;
+  const upTo = cost.under || (cost.min !== undefined && cost.min < cost.amount);
+  return `≈ ${upTo ? "up to " : ""}${formatApproxEur(robot.costEur)}`;
+}
+
+/** The score as a thin bar (cards and tables); its number is beside it. */
+export function ScoreBar({
+  score,
+  className,
+}: {
+  score: number;
+  className?: string;
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cx("relative block h-1 bg-border-light", className)}
+    >
+      <span
+        className="absolute inset-y-0 left-0 bg-accent"
+        style={{ width: `${Math.max(0, Math.min(100, score))}%` }}
+      />
+    </span>
+  );
+}
 
 export function RobotCard({
   robot,
@@ -59,15 +108,16 @@ export function RobotCard({
   eager?: boolean;
 }) {
   const Heading = `h${headingLevel}` as const;
-  const label = buildLabel(robot);
+  const ready = buildLabel(robot) === BUILD_BANDS.ready;
+  const approx = approxEur(robot, rateDate);
   return (
-    <article className="group relative flex w-full flex-col overflow-hidden rounded-card border border-border-light bg-card-light text-text-dark hover:border-accent hover:glow-accent has-[a:focus-visible]:glow-accent has-[a:focus-visible]:[outline:2px_solid_var(--color-accent)] has-[a:focus-visible]:[outline-offset:2px] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-150">
-      <div className="relative h-32 flex-none bg-image-bg">
+    <article className="group relative flex w-full flex-col border border-t-2 border-border-light border-t-text-dark bg-card-light text-text-dark hover:border-text-dark has-[a:focus-visible]:[outline:2px_solid_var(--color-accent)] has-[a:focus-visible]:[outline-offset:2px]">
+      <div className="relative aspect-[4/3] flex-none overflow-hidden bg-image-bg">
         {robot.image ? (
           <RobotImage
             src={robot.image.src}
             alt=""
-            sizes="(max-width: 640px) 50vw, 240px"
+            sizes="(max-width: 640px) 50vw, 260px"
             eager={eager}
             video={robot.image.video}
           />
@@ -83,13 +133,17 @@ export function RobotCard({
             }
           />
         )}
-        <CategoryPill
-          category={robot.category}
-          className="absolute bottom-2 left-2"
-        />
       </div>
-      <div className="flex flex-1 flex-col gap-2 p-3">
-        <Heading className="text-[16px] leading-snug font-bold">
+      {ready && (
+        <span className="absolute top-2 right-1.5 -rotate-[5deg] border-[1.5px] border-link-light bg-card-light px-1.5 pt-1 pb-[3px] text-[11px] leading-none font-extrabold tracking-[0.08em] whitespace-nowrap text-link-light uppercase [font-stretch:87%]">
+          Ready to build
+        </span>
+      )}
+      <div className="flex flex-1 flex-col px-3 pt-2.5 pb-2">
+        <p className="text-[12px] font-semibold text-muted-dark">
+          {licenseLine(robot)}
+        </p>
+        <Heading className="mt-1 text-[16px] leading-tight font-bold [overflow-wrap:anywhere]">
           {/* The whole card is clickable through this link. */}
           <Link
             data-stretched
@@ -102,48 +156,51 @@ export function RobotCard({
             {robot.name}
           </Link>
         </Heading>
-        <p className="line-clamp-2 text-[13px] leading-snug text-muted-dark">
-          {robot.summary}
+        <p className="mt-0.5 text-[13px] leading-snug text-muted-dark">
+          {CATEGORY_LABELS[robot.category]} · {LEVEL_LABELS[robot.difficulty]}
         </p>
-        <LabelChips labels={robotLabels(robot)} />
-        {/* One row per fact, each as wide as the card needs it. */}
-        <dl className="mt-auto flex flex-col gap-1 border-t border-border-light pt-2 font-mono text-[12px]">
-          <div className={row}>
-            <dt className={term}>Level</dt>{" "}
-            <dd className="min-w-0 text-right">
-              {LEVEL_LABELS[robot.difficulty]}
-            </dd>
-          </div>
-          {robot.buildability !== null && (
-            <div className={row}>
-              <dt className={term}>Buildability</dt>{" "}
-              <dd className="text-right">
-                {robot.buildability}
-                <span className="text-muted-dark">/100</span>
-              </dd>
-              {label && (
-                <dd className="flex basis-full items-center gap-2 font-sans text-[12px] font-semibold">
-                  <StatusDot tone={statusTone(label)} />
-                  {label}
+        <dl className="mt-auto pt-2.5">
+          <div className="flex items-center gap-2 border-t border-index py-[7px]">
+            <dt className="flex-none text-[12px] text-muted-dark">Score</dt>
+            {robot.buildability !== null ? (
+              <>
+                <dd className="flex-1">
+                  <ScoreBar score={robot.buildability} />
                 </dd>
-              )}
-            </div>
-          )}
-          <div className={row}>
-            <dt className={term}>Cost</dt>{" "}
-            <dd className="min-w-0 text-right">
+                <dd className="text-[13px] font-bold">
+                  <span className="sr-only">Buildability </span>
+                  {robot.buildability}
+                  <span className="sr-only"> out of 100</span>
+                </dd>
+              </>
+            ) : (
+              <dd className="ml-auto text-[13px] text-muted-dark">
+                Not measured yet
+              </dd>
+            )}
+          </div>
+          <div className="flex items-baseline justify-between gap-2 border-t border-index pt-[7px]">
+            <dt className="text-[12px] text-muted-dark">Cost</dt>
+            <dd className="text-right">
               {robot.cost ? (
-                <PriceLines
-                  amount={robot.cost.amount}
-                  currency={robot.cost.currency}
-                  eur={robot.costEur}
-                  from={robot.cost.partial}
-                  min={robot.cost.min}
-                  under={robot.cost.under}
-                  rateDate={rateDate}
-                />
+                <>
+                  <span className="block text-[14px] font-bold">
+                    {robot.cost.partial && "from "}
+                    {formatCostAmount(
+                      robot.cost.amount,
+                      robot.cost.currency,
+                      robot.cost.min,
+                      robot.cost.under,
+                    )}
+                  </span>
+                  <span className="block min-h-[17px] text-[12px] leading-[17px] text-muted-dark">
+                    {approx}
+                  </span>
+                </>
               ) : (
-                <span className="text-muted-dark">Not stated</span>
+                <span className="block min-h-[38px] text-[13px] text-muted-dark">
+                  Not stated
+                </span>
               )}
             </dd>
           </div>

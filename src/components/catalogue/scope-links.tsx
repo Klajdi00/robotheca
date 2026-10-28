@@ -35,16 +35,16 @@ export function ScopeLinks({
           <Link
             href={link.href}
             className={cx(
-              "inline-flex min-h-11 items-center gap-2 rounded-button border px-3.5 text-[14px] font-semibold motion-safe:transition-[border-color,box-shadow] motion-safe:duration-150",
+              "inline-flex min-h-11 items-center gap-2 rounded-button border px-3.5 text-[14px] font-semibold",
               dark
-                ? "border-border-strong bg-panel/80 text-text hover:border-link hover:glow-accent"
-                : "border-border-light bg-card-light text-text-dark hover:border-accent hover:glow-accent",
+                ? "border-border bg-panel text-text hover:border-text"
+                : "border-border-light bg-card-light text-text-dark hover:border-text-dark",
             )}
           >
             {link.label}
             <span
               className={cx(
-                "font-mono text-[12px] font-normal",
+                "text-[13px] font-medium",
                 dark ? "text-muted" : "text-muted-dark",
               )}
             >

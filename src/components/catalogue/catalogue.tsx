@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Container } from "@/components/layout/section";
+import { RateNote } from "@/components/robots/rate-note";
 import { RobotCard } from "@/components/robots/robot-card";
-import { RobotListItem } from "@/components/robots/robot-list-item";
+import { RobotListItem, TableHead } from "@/components/robots/robot-list-item";
 import { Icon } from "@/components/ui/icon";
 import type { EurRates } from "@/lib/money/ecb";
 import { catalogueHref, type ScopeLink } from "@/lib/robots/collections";
@@ -12,7 +13,6 @@ import {
   paginate,
   type ExploreQuery,
   type RobotSummary,
-  type Sort,
 } from "@/lib/robots/explore";
 import { CatalogueFilters } from "./catalogue-filters";
 import { Pagination } from "./pagination";
@@ -20,17 +20,11 @@ import { ScopeLinks } from "./scope-links";
 import { CatalogueToolbar } from "./toolbar";
 
 // The catalogue layout shared by Explore, category pages and collections
-// (docs/CATALOGUE_REDESIGN.md): a dark page head, the filters column, then
-// search, sorting, view, the count, the filters in use, one page of robots
-// and numbered pages.
-
-const SORT_NOTES: Record<Sort, string> = {
-  buildability: "Ready to build first, then by buildability",
-  newest: "newest first",
-  name: "by name",
-  "cost-asc": "cheapest first",
-  "cost-desc": "most expensive first",
-};
+// (docs/CATALOGUE_REDESIGN.md; the redesign of 2026-10-28,
+// docs/design/Robotheca Explore.dc.html): the page head with the tabs, the
+// filters column (search first), then the count, sorting and view, the
+// filters in use, one page of robots, numbered pages, and the exchange
+// rate's date.
 
 /** Cards shown before any scrolling: their photos load first. */
 const EAGER = 4;
@@ -39,6 +33,9 @@ export interface Crumb {
   href: string;
   label: string;
 }
+
+const outlineButton =
+  "mt-3 inline-flex h-11 items-center rounded-button border-2 border-text-dark px-4 text-[14px] font-bold hover:bg-panel-2";
 
 export function Catalogue({
   robots,
@@ -95,48 +92,30 @@ export function Catalogue({
         <ScopeLinks
           links={narrow}
           label="Narrow down"
-          tone="dark"
           scroll
-          className="mt-2"
+          className="mt-3"
         />
       </PageHead>
 
-      <Container className="py-6 lg:py-8">
-        <div className="grid items-start gap-x-8 gap-y-4 lg:grid-cols-[280px_minmax(0,1fr)]">
+      <Container className="pt-5">
+        <div className="grid items-start gap-x-[clamp(28px,3vw,44px)] gap-y-5 lg:grid-cols-[232px_minmax(0,1fr)]">
           <CatalogueFilters
             key={here}
             robots={robots}
             rates={rates}
             query={query}
             filtered={filtered}
+            activeCount={active.length}
           />
 
           <section aria-labelledby="results-title" className="min-w-0">
             <CatalogueToolbar
               key={here}
               query={query}
-              activeCount={active.length}
+              total={page.total}
+              all={robots.length}
+              filtered={filtered}
             />
-
-            <div aria-live="polite" className="mt-4">
-              <h2
-                id="results-title"
-                className="text-[17px] font-extrabold sm:text-[18px]"
-              >
-                {page.total} {page.total === 1 ? "robot" : "robots"}
-                {filtered && page.total !== robots.length && (
-                  <span className="font-normal text-muted-dark">
-                    {" "}
-                    of {robots.length}
-                  </span>
-                )}
-              </h2>
-              {page.total > 0 && (
-                <p className="mt-0.5 font-mono text-[12px] text-muted-dark">
-                  Page {page.page} of {page.pages} · {SORT_NOTES[query.sort]}
-                </p>
-              )}
-            </div>
 
             {active.length > 0 && (
               <ul aria-label="Filters on" className="mt-3 flex flex-wrap gap-2">
@@ -144,7 +123,7 @@ export function Catalogue({
                   <li key={f.href}>
                     <Link
                       href={f.href}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-chip border border-border-light bg-card-light px-3 text-[14px] font-semibold hover:border-accent hover:glow-accent motion-safe:transition-[border-color,box-shadow]"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-button border border-border-light bg-card-light px-3 text-[14px] font-semibold hover:border-text-dark"
                     >
                       {f.label}
                       <Icon name="close" className="size-4 text-muted-dark" />
@@ -156,7 +135,7 @@ export function Catalogue({
                   <li>
                     <Link
                       href="/explore"
-                      className="inline-flex min-h-11 items-center px-2 text-[14px] font-semibold text-link-light underline underline-offset-4"
+                      className="inline-flex min-h-11 items-center px-2 text-[14px] font-bold underline underline-offset-4"
                     >
                       Clear all
                     </Link>
@@ -167,20 +146,23 @@ export function Catalogue({
 
             {page.items.length > 0 ? (
               query.view === "list" ? (
-                <ul className="mt-4 divide-y divide-border-light overflow-hidden rounded-card border border-border-light bg-card-light">
-                  {page.items.map((robot, i) => (
-                    <li key={robot.slug}>
-                      <RobotListItem
-                        robot={robot}
-                        rateDate={rateDate}
-                        eager={i < EAGER}
-                      />
-                    </li>
-                  ))}
-                </ul>
+                <div className="mt-1">
+                  <TableHead />
+                  <ul>
+                    {page.items.map((robot, i) => (
+                      <li key={robot.slug}>
+                        <RobotListItem
+                          robot={robot}
+                          rateDate={rateDate}
+                          eager={i < EAGER}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ) : (
                 // Two columns on phones: half the scrolling.
-                <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(210px,1fr))] sm:gap-4">
+                <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 xl:grid-cols-4">
                   {page.items.map((robot, i) => (
                     <li key={robot.slug} className="flex">
                       <RobotCard
@@ -193,8 +175,8 @@ export function Catalogue({
                 </ul>
               )
             ) : (
-              <div className="mt-4 flex flex-col items-start gap-3 rounded-card border border-dashed border-muted-dark/40 p-6 text-muted-dark">
-                <p className="text-[15px]">
+              <div className="mt-5 flex flex-col items-start gap-1 border-b border-border-light pb-8">
+                <p className="text-[18px] font-bold">
                   {robots.length === 0
                     ? "No robots are published yet."
                     : page.total === 0
@@ -202,20 +184,21 @@ export function Catalogue({
                       : `There is no page ${page.page}: these robots fit on ${page.pages} ${page.pages === 1 ? "page" : "pages"}.`}
                 </p>
                 {page.total > 0 ? (
-                  <Link
-                    href={pageHref(1)}
-                    className="inline-flex min-h-11 items-center font-semibold text-link-light underline underline-offset-4"
-                  >
+                  <Link href={pageHref(1)} className={outlineButton}>
                     Go to the first page
                   </Link>
                 ) : (
                   filtered && (
-                    <Link
-                      href="/explore"
-                      className="inline-flex min-h-11 items-center font-semibold text-link-light underline underline-offset-4"
-                    >
-                      {emptyMessage ? "See every robot" : "Clear filters"}
-                    </Link>
+                    <>
+                      {!emptyMessage && (
+                        <p className="text-[15px] text-muted-dark">
+                          Try a wider cost or a lower buildability.
+                        </p>
+                      )}
+                      <Link href="/explore" className={outlineButton}>
+                        {emptyMessage ? "See every robot" : "Clear filters"}
+                      </Link>
+                    </>
                   )
                 )}
               </div>
@@ -223,7 +206,7 @@ export function Catalogue({
 
             <Pagination page={page.page} pages={page.pages} href={pageHref} />
             {page.items.length > 0 && page.pages > 1 && (
-              <p className="mt-3 text-center font-mono text-[12px] text-muted-dark">
+              <p className="mt-3 text-center text-[13px] text-muted-dark">
                 Robots {page.from}–{page.to} of {page.total}
               </p>
             )}
@@ -231,26 +214,28 @@ export function Catalogue({
         </div>
 
         {more.length > 0 && (
-          <section
-            aria-labelledby="more-title"
-            className="mt-12 rounded-panel border border-border-light bg-card-light p-5 sm:p-6"
-          >
-            <h2 id="more-title" className="text-[20px] font-extrabold">
+          <section aria-labelledby="more-title" className="mt-14">
+            <h2
+              id="more-title"
+              className="border-b-2 border-text-dark pb-2.5 text-[clamp(20px,1.8vw,24px)] font-extrabold tracking-[-0.02em]"
+            >
               More to explore
             </h2>
             <ScopeLinks
               links={more}
               label="Types and collections"
-              className="mt-3"
+              className="mt-4"
             />
           </section>
         )}
+
+        <RateNote rateDate={rateDate} className="mt-12" />
       </Container>
     </div>
   );
 }
 
-/** The dark page head of catalogue pages, on a blueprint grid. */
+/** The page head of catalogue pages: breadcrumb, title and intro. */
 export function PageHead({
   title,
   intro,
@@ -263,20 +248,16 @@ export function PageHead({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="relative isolate overflow-hidden border-b border-border bg-bg text-text">
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 blueprint [mask-image:linear-gradient(to_bottom,black,transparent_95%)] opacity-70"
-      />
-      <Container className="flex flex-col gap-3 py-8 sm:py-10">
+    <div className="bg-bg text-text">
+      <Container className="pt-[clamp(20px,2.4vw,32px)]">
         {crumbs.length > 0 && (
-          <nav aria-label="Breadcrumb">
-            <ol className="flex flex-wrap items-center gap-x-2 font-mono text-[13px] text-muted">
+          <nav aria-label="Breadcrumb" className="mb-1">
+            <ol className="flex flex-wrap items-center gap-x-2 text-[14px] font-medium text-muted">
               {crumbs.map((c) => (
                 <li key={c.href} className="flex items-center gap-2">
                   <Link
                     href={c.href}
-                    className="inline-flex min-h-11 items-center text-text-2 underline-offset-4 hover:text-text hover:underline"
+                    className="inline-flex min-h-11 items-center underline-offset-4 hover:text-text hover:underline"
                   >
                     {c.label}
                   </Link>
@@ -289,12 +270,14 @@ export function PageHead({
             </ol>
           </nav>
         )}
-        <h1 className="text-[32px] leading-tight font-extrabold tracking-[-0.01em] sm:text-[42px]">
-          {title}
-        </h1>
-        <p className="max-w-[68ch] text-[16px] leading-relaxed text-text-2 sm:text-[17px]">
-          {intro}
-        </p>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+          <h1 className="text-[clamp(26px,2.4vw,32px)] leading-[1.15] font-extrabold tracking-[-0.025em]">
+            {title}
+          </h1>
+          <p className="max-w-[640px] text-[15px] leading-normal text-muted">
+            {intro}
+          </p>
+        </div>
         {children}
       </Container>
     </div>

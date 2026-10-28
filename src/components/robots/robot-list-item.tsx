@@ -1,15 +1,78 @@
 import Link from "next/link";
+import { formatCostAmount } from "@/lib/money/format";
 import type { RobotSummary } from "@/lib/robots/explore";
-import { buildLabel, LEVEL_LABELS } from "@/lib/robots/explore";
-import { CategoryPill } from "./category-pill";
-import { PriceLines } from "./price";
-import { LabelChips, robotLabels } from "./robot-card";
+import { CATEGORY_LABELS, LEVEL_LABELS } from "@/lib/robots/explore";
+import { approxEur, licenseLine, ScoreBar } from "./robot-card";
 import { NoPhotoIcon, RobotImage } from "./robot-photo";
-import { StatusDot, statusTone } from "./status-dot";
 
-// The compact list view of Explore (?view=list): one line per robot, three
-// times denser than the grid (docs/CATALOGUE_REDESIGN.md). On phones: photo,
-// name and cost first, the rest below.
+// The table view of Explore (?view=list; the redesign's "Table",
+// docs/design/Robotheca Explore.dc.html): one row per robot under the
+// column heads of TableHead: photo, robot, type, level, buildability, cost.
+// Below 768px: photo, name, type and level, then the score and the cost.
+
+export const TABLE_COLUMNS =
+  "md:grid-cols-[72px_minmax(0,1.6fr)_minmax(0,1fr)_104px_150px_104px]";
+
+/** The column heads (seen only: each row reads on its own). */
+export function TableHead() {
+  return (
+    <div
+      aria-hidden="true"
+      className={`hidden gap-x-4 border-b border-border-light py-2.5 text-[12px] font-semibold text-muted-dark md:grid ${TABLE_COLUMNS}`}
+    >
+      <span>Photo</span>
+      <span>Robot</span>
+      <span>Type</span>
+      <span>Level</span>
+      <span>Buildability</span>
+      <span className="text-right">Cost</span>
+    </div>
+  );
+}
+
+function Cost({
+  robot,
+  rateDate,
+}: {
+  robot: RobotSummary;
+  rateDate: string | null;
+}) {
+  if (!robot.cost)
+    return <span className="text-[13px] text-muted-dark">Not stated</span>;
+  const approx = approxEur(robot, rateDate);
+  return (
+    <>
+      <span className="block text-[14px] font-bold whitespace-nowrap">
+        {robot.cost.partial && "from "}
+        {formatCostAmount(
+          robot.cost.amount,
+          robot.cost.currency,
+          robot.cost.min,
+          robot.cost.under,
+        )}
+      </span>
+      {approx && (
+        <span className="block text-[12px] whitespace-nowrap text-muted-dark">
+          {approx}
+        </span>
+      )}
+    </>
+  );
+}
+
+function Score({ score }: { score: number | null }) {
+  if (score === null)
+    return <span className="text-[13px] text-muted-dark">Not measured</span>;
+  return (
+    <>
+      <ScoreBar score={score} className="max-w-[120px] flex-1" />
+      <span className="text-[13px] font-bold">
+        <span className="sr-only">Buildability </span>
+        {score}
+      </span>
+    </>
+  );
+}
 
 export function RobotListItem({
   robot,
@@ -20,10 +83,12 @@ export function RobotListItem({
   rateDate: string | null;
   eager?: boolean;
 }) {
-  const label = buildLabel(robot);
+  const kind = `${CATEGORY_LABELS[robot.category]} · ${LEVEL_LABELS[robot.difficulty]}`;
   return (
-    <article className="relative grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-3 py-3 text-text-dark hover:bg-bg-light has-[a:focus-visible]:[outline:2px_solid_var(--color-accent)] has-[a:focus-visible]:[outline-offset:-2px] sm:grid-cols-[80px_minmax(0,1fr)_minmax(0,300px)_120px] sm:gap-x-4 sm:px-4">
-      <div className="relative row-span-2 h-14 overflow-hidden rounded-button border border-border-light bg-image-bg sm:row-span-1 sm:h-[60px]">
+    <article
+      className={`relative grid grid-cols-[80px_minmax(0,1fr)] items-center gap-x-3 border-b border-border-light py-2.5 text-text-dark hover:bg-panel-2 has-[a:focus-visible]:[outline:2px_solid_var(--color-accent)] has-[a:focus-visible]:[outline-offset:-2px] md:gap-x-4 md:py-2 ${TABLE_COLUMNS}`}
+    >
+      <div className="relative h-[60px] w-20 overflow-hidden bg-image-bg md:h-[54px] md:w-[72px]">
         {robot.image ? (
           <RobotImage
             src={robot.image.src}
@@ -34,7 +99,7 @@ export function RobotListItem({
           />
         ) : (
           <span
-            className="absolute inset-0 flex items-center justify-center blueprint-light text-muted-dark"
+            className="absolute inset-0 flex items-center justify-center text-muted-dark"
             title={
               robot.filesOn
                 ? `Photo on ${robot.filesOn}`
@@ -48,7 +113,7 @@ export function RobotListItem({
         )}
       </div>
       <div className="min-w-0">
-        <h3 className="text-[16px] leading-snug font-bold">
+        <h3 className="text-[15px] leading-snug font-bold [overflow-wrap:anywhere]">
           <Link
             data-stretched
             href={`/robots/${robot.slug}`}
@@ -60,43 +125,29 @@ export function RobotListItem({
             {robot.name}
           </Link>
         </h3>
-        <p className="line-clamp-1 text-[13px] text-muted-dark">
-          {robot.summary}
+        <p className="text-[12px] leading-snug text-muted-dark">
+          <span className="md:hidden">{kind}</span>
+          <span className="hidden md:inline">{licenseLine(robot)}</span>
         </p>
-      </div>
-      <div className="col-start-2 col-end-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[12px] text-muted-dark sm:col-start-3 sm:col-end-4">
-        <CategoryPill category={robot.category} className="font-sans" />
-        <span>{LEVEL_LABELS[robot.difficulty]}</span>
-        {robot.buildability !== null && (
-          <span className="inline-flex items-center gap-1.5">
-            {label && <StatusDot tone={statusTone(label)} />}
-            <span>
-              <span className="sr-only">Buildability </span>
-              <span className="text-text-dark">{robot.buildability}</span>
-              /100
-              {label && <span className="font-sans"> · {label}</span>}
-            </span>
+        <div className="mt-1 flex items-center gap-2 md:hidden">
+          <Score score={robot.buildability} />
+          <span className="ml-auto text-right">
+            <Cost robot={robot} rateDate={rateDate} />
           </span>
-        )}
-        <LabelChips labels={robotLabels(robot)} className="font-sans" />
+        </div>
       </div>
-      <div className="col-start-3 row-start-1 text-right text-[14px] font-bold sm:col-start-4">
-        {robot.cost ? (
-          <PriceLines
-            amount={robot.cost.amount}
-            currency={robot.cost.currency}
-            eur={robot.costEur}
-            from={robot.cost.partial}
-            min={robot.cost.min}
-            under={robot.cost.under}
-            rateDate={rateDate}
-          />
-        ) : (
-          <span className="text-[13px] font-normal text-muted-dark">
-            Cost not stated
-          </span>
-        )}
-      </div>
+      <span className="hidden text-[14px] md:block">
+        {CATEGORY_LABELS[robot.category]}
+      </span>
+      <span className="hidden text-[14px] md:block">
+        {LEVEL_LABELS[robot.difficulty]}
+      </span>
+      <span className="hidden items-center gap-2 md:flex">
+        <Score score={robot.buildability} />
+      </span>
+      <span className="hidden text-right md:block">
+        <Cost robot={robot} rateDate={rateDate} />
+      </span>
     </article>
   );
 }

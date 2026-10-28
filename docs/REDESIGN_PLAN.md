@@ -97,7 +97,14 @@ until all five steps are done and the owner says go (the owner,
   fonts, the theme button, header and footer. Full check passed (unit
   1451, db 149, browser 305); screenshots sent. Not in it yet: the rate
   note above the footer of priced pages (with the pages, steps 2–4).
-- Step 2: Explore and the software and AI model catalogues.
+- **Step 2, done 2026-10-29**: Explore, type pages and collections (page
+  head, tabs, filters column with search first, results bar, the
+  catalogue card, the table view, numbered pages, the rate note), and the
+  software and AI model tabs as numbered rows. The card's first line says
+  what the license allows ("Open source · free files" only when both
+  licenses allow reuse; "No license yet", "Non-commercial license", or
+  "Files on OSHWHub"). Full check passed (unit 1451, db 149, browser
+  305); screenshots sent.
 - Step 3: the home page, as a ready copy.
 - Step 4: the robot page.
 - Step 5: every other page in both themes; then the owner's go.

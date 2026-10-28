@@ -18,25 +18,23 @@ import {
 } from "@/lib/robots/explore";
 
 // The filters column of the catalogue (a GET form to /explore: works
-// without JavaScript). Phones: a sheet opened by "Filters" in the toolbar
-// (a popover, no script); wider screens: a column beside the results.
-// Counts are over every public robot.
+// without JavaScript). The redesign (2026-10-28): search by name at the
+// top, then plain checklists with counts under hairlines. Phones: the
+// list is a sheet opened by "Filters" (a popover, no script); wider
+// screens: a column beside the results. Counts are over every public
+// robot.
 
 export const FILTERS_FORM = "catalogue-filters";
 export const FILTERS_PANEL = "catalogue-filters-panel";
 
-const checkbox = "size-5 flex-none rounded-chip accent-accent";
+const checkbox = "size-4 flex-none accent-accent";
 const option =
-  "flex min-h-11 cursor-pointer items-center gap-3 text-[15px] leading-tight";
-const legend =
-  "mb-1 font-mono text-[11px] tracking-[0.14em] text-muted-dark uppercase";
+  "clear-both flex min-h-11 cursor-pointer items-center gap-2.5 text-[14px] leading-tight";
+// Floated, so the fieldset's top line runs above it, not beside it.
+const legend = "float-left mb-0.5 w-full text-[14px] font-bold text-text-dark";
 
 function Count({ n }: { n: number }) {
-  return (
-    <span className="ml-auto pl-2 font-mono text-[12px] text-muted-dark">
-      {n}
-    </span>
-  );
+  return <span className="ml-auto pl-2 text-[13px] text-muted-dark">{n}</span>;
 }
 
 function Check({
@@ -72,11 +70,14 @@ export function CatalogueFilters({
   rates,
   query,
   filtered,
+  activeCount,
 }: {
   robots: RobotSummary[];
   rates: EurRates | null;
   query: ExploreQuery;
   filtered: boolean;
+  /** Filters in use, shown on the phones' Filters button. */
+  activeCount: number;
 }) {
   const count = (pred: (r: RobotSummary) => boolean) =>
     robots.filter(pred).length;
@@ -107,12 +108,7 @@ export function CatalogueFilters({
   const priced = count((r) => r.cost !== null);
 
   return (
-    <form
-      id={FILTERS_FORM}
-      action="/explore"
-      aria-label="Filter robots"
-      className="lg:sticky lg:top-4"
-    >
+    <form id={FILTERS_FORM} action="/explore" aria-label="Filter robots">
       {/* Sorting and the view stay as they are; the page goes back to 1. */}
       {query.sort !== DEFAULT_SORT && (
         <input type="hidden" name="sort" value={query.sort} />
@@ -121,12 +117,48 @@ export function CatalogueFilters({
         <input type="hidden" name="view" value={query.view} />
       )}
       <div
+        role="search"
+        className="flex h-12 overflow-hidden rounded-input border-2 border-text-dark bg-card-light focus-within:outline-2 focus-within:outline-offset-3 focus-within:outline-accent"
+      >
+        <label htmlFor="catalogue-q" className="sr-only">
+          Search robots
+        </label>
+        <input
+          id="catalogue-q"
+          name="q"
+          type="search"
+          defaultValue={query.q}
+          placeholder="Filter by name"
+          className="min-w-0 flex-1 bg-transparent px-3 text-[15px] text-text-dark outline-none placeholder:text-muted-dark"
+        />
+        <button
+          type="submit"
+          className="flex-none bg-accent px-3.5 text-[14px] font-bold text-white hover:bg-[#1a5cc8]"
+        >
+          Search
+        </button>
+      </div>
+      <button
+        type="button"
+        popoverTarget={FILTERS_PANEL}
+        className="mt-2.5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-button border-2 border-text-dark text-[15px] font-bold lg:hidden"
+      >
+        Filters
+        {activeCount > 0 && (
+          <span>
+            ({activeCount}
+            <span className="sr-only"> on</span>)
+          </span>
+        )}
+      </button>
+
+      <div
         id={FILTERS_PANEL}
         popover="auto"
         aria-labelledby="filters-title"
-        className="inset-x-0 top-auto bottom-0 m-0 h-auto max-h-[85dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-panel border-0 bg-card-light p-0 text-text-dark shadow-xl backdrop:bg-black/60 lg:static lg:block lg:max-h-[calc(100dvh-2rem)] lg:rounded-panel lg:border lg:border-border-light lg:shadow-none"
+        className="inset-x-0 top-auto bottom-0 m-0 h-auto max-h-[85dvh] w-full max-w-none overflow-y-auto overscroll-contain border-0 border-t-2 border-text-dark bg-bg-light p-0 text-text-dark backdrop:bg-black/60 lg:static lg:mt-3.5 lg:block lg:max-h-none lg:overflow-visible lg:border-t-0"
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border-light bg-card-light px-5 py-2 lg:py-3">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border-light bg-bg-light px-5 py-2 lg:hidden">
           <h2 id="filters-title" className="text-[17px] font-extrabold">
             Filters
           </h2>
@@ -134,14 +166,14 @@ export function CatalogueFilters({
             type="button"
             popoverTarget={FILTERS_PANEL}
             popoverTargetAction="hide"
-            className="inline-flex size-11 items-center justify-center rounded-button hover:bg-bg-light lg:hidden"
+            className="inline-flex size-11 items-center justify-center rounded-button hover:bg-panel-2"
           >
             <Icon name="close" />
             <span className="sr-only">Close the filters</span>
           </button>
         </div>
 
-        <div className="flex flex-col gap-5 px-5 pt-4 pb-0">
+        <div className="flex flex-col px-5 pt-1 pb-0 lg:px-0 lg:pt-0 [&>*]:border-t [&>*]:border-border-light [&>*]:pt-3 [&>*]:pb-2 max-lg:[&>*:first-child]:border-t-0">
           {categories.length > 0 && (
             <fieldset>
               <legend className={legend}>Type</legend>
@@ -187,7 +219,7 @@ export function CatalogueFilters({
                   count={count((r) => buildBand(r) === b)}
                 />
               ))}
-              <p className="mt-1 text-[12px] leading-snug text-muted-dark">
+              <p className="mt-1 text-[13px] leading-snug text-muted-dark">
                 Ready to build: a score of 80 or more, a license and a finished
                 design.
               </p>
@@ -271,7 +303,7 @@ export function CatalogueFilters({
               ))}
               <p
                 id="filters-origin-help"
-                className="mt-1 text-[12px] leading-snug text-muted-dark"
+                className="mt-1 text-[13px] leading-snug text-muted-dark"
               >
                 Where the project was published, known for{" "}
                 {count((r) => r.origin !== null)} of {robots.length} robots.
@@ -295,7 +327,7 @@ export function CatalogueFilters({
               ))}
               <p
                 id="filters-guide-help"
-                className="mt-1 text-[12px] leading-snug text-muted-dark"
+                className="mt-1 text-[13px] leading-snug text-muted-dark"
               >
                 Guides machine-translated into English by Robotheca, with a link
                 to the original on each robot page.
@@ -317,11 +349,11 @@ export function CatalogueFilters({
               placeholder="e.g. 200"
               defaultValue={query.maxEur ?? ""}
               aria-describedby="filters-max-help"
-              className="mt-1.5 h-11 w-full rounded-input border border-border-light bg-card-light px-3 font-mono text-[15px]"
+              className="mt-1.5 h-11 w-full rounded-input border-2 border-text-dark bg-card-light px-3 text-[15px]"
             />
             <p
               id="filters-max-help"
-              className="mt-1.5 text-[12px] leading-snug text-muted-dark"
+              className="mt-1.5 text-[13px] leading-snug text-muted-dark"
             >
               {priced} of {robots.length} robots state a cost.{" "}
               {rates
@@ -342,10 +374,10 @@ export function CatalogueFilters({
           </div>
         </div>
 
-        <div className="sticky bottom-0 mt-4 flex flex-wrap items-center gap-3 border-t border-border-light bg-card-light px-5 py-3">
+        <div className="sticky bottom-0 mt-2 flex flex-wrap items-center gap-3 border-t border-border-light bg-bg-light px-5 py-3 lg:static lg:px-0">
           <button
             type="submit"
-            className="h-11 rounded-button bg-accent px-5 font-bold text-white hover:brightness-110"
+            className="h-11 rounded-button bg-accent px-5 font-bold text-white hover:bg-[#1a5cc8]"
           >
             Show robots
           </button>

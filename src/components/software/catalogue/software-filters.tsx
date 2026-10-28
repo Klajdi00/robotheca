@@ -23,11 +23,11 @@ import {
 export const SOFTWARE_FILTERS_FORM = "software-filters";
 export const SOFTWARE_FILTERS_PANEL = "software-filters-panel";
 
-const checkbox = "size-5 flex-none rounded-chip accent-accent";
+const checkbox = "size-4 flex-none accent-accent";
 const option =
-  "flex min-h-11 cursor-pointer items-center gap-3 text-[15px] leading-tight";
-const legend =
-  "mb-1 font-mono text-[11px] tracking-[0.14em] text-muted-dark uppercase";
+  "clear-both flex min-h-11 cursor-pointer items-center gap-2.5 text-[14px] leading-tight";
+// Floated, so the fieldset's top line runs above it, not beside it.
+const legend = "float-left mb-0.5 w-full text-[14px] font-bold text-text-dark";
 
 function Check({
   name,
@@ -52,9 +52,7 @@ function Check({
         className={checkbox}
       />
       {label}
-      <span className="ml-auto pl-2 font-mono text-[12px] text-muted-dark">
-        {count}
-      </span>
+      <span className="ml-auto pl-2 text-[13px] text-muted-dark">{count}</span>
     </label>
   );
 }
@@ -90,7 +88,6 @@ export function SoftwareFilters({
       id={SOFTWARE_FILTERS_FORM}
       action={path}
       aria-label={`Filter ${noun}`}
-      className="lg:sticky lg:top-4"
     >
       {/* The sort stays as it is; the page goes back to 1. */}
       {query.sort !== DEFAULT_SOFTWARE_SORT && (
@@ -100,9 +97,9 @@ export function SoftwareFilters({
         id={SOFTWARE_FILTERS_PANEL}
         popover="auto"
         aria-labelledby="software-filters-title"
-        className="inset-x-0 top-auto bottom-0 m-0 h-auto max-h-[85dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-panel border-0 bg-card-light p-0 text-text-dark shadow-xl backdrop:bg-black/60 lg:static lg:block lg:max-h-[calc(100dvh-2rem)] lg:rounded-panel lg:border lg:border-border-light lg:shadow-none"
+        className="inset-x-0 top-auto bottom-0 m-0 h-auto max-h-[85dvh] w-full max-w-none overflow-y-auto overscroll-contain border-0 border-t-2 border-text-dark bg-bg-light p-0 text-text-dark backdrop:bg-black/60 lg:static lg:block lg:max-h-none lg:overflow-visible lg:border-t-0"
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border-light bg-card-light px-5 py-2 lg:py-3">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border-light bg-bg-light px-5 py-2 lg:hidden">
           <h2
             id="software-filters-title"
             className="text-[17px] font-extrabold"
@@ -113,14 +110,14 @@ export function SoftwareFilters({
             type="button"
             popoverTarget={SOFTWARE_FILTERS_PANEL}
             popoverTargetAction="hide"
-            className="inline-flex size-11 items-center justify-center rounded-button hover:bg-bg-light lg:hidden"
+            className="inline-flex size-11 items-center justify-center rounded-button hover:bg-panel-2"
           >
             <Icon name="close" />
             <span className="sr-only">Close the filters</span>
           </button>
         </div>
 
-        <div className="flex flex-col gap-5 px-5 pt-4 pb-0">
+        <div className="flex flex-col px-5 pt-1 pb-0 lg:px-0 lg:pt-0 [&>*]:border-t [&>*]:border-border-light [&>*]:pt-3 [&>*]:pb-2 max-lg:[&>*:first-child]:border-t-0">
           {categories.length > 0 && (
             <fieldset>
               <legend className={legend}>Category</legend>
@@ -152,7 +149,7 @@ export function SoftwareFilters({
               ))}
               <p
                 id="software-difficulty-help"
-                className="mt-1 text-[12px] leading-snug text-muted-dark"
+                className="mt-1 text-[13px] leading-snug text-muted-dark"
               >
                 How hard it is to get running, chosen by a person at Robotheca
                 for {count((e) => e.difficulty !== null)} of {entries.length}{" "}
@@ -179,7 +176,7 @@ export function SoftwareFilters({
             />
             <p
               id="software-options-help"
-              className="mt-1 text-[12px] leading-snug text-muted-dark"
+              className="mt-1 text-[13px] leading-snug text-muted-dark"
             >
               Commercial use: its licenses together (code
               {kind === "AI_MODEL" ? ", weights" : ""} and assets) allow it, as
@@ -189,10 +186,10 @@ export function SoftwareFilters({
           </fieldset>
         </div>
 
-        <div className="sticky bottom-0 mt-4 flex flex-wrap items-center gap-3 border-t border-border-light bg-card-light px-5 py-3">
+        <div className="sticky bottom-0 mt-2 flex flex-wrap items-center gap-3 border-t border-border-light bg-bg-light px-5 py-3 lg:static lg:px-0">
           <button
             type="submit"
-            className="h-11 rounded-button bg-accent px-5 font-bold text-white hover:brightness-110"
+            className="h-11 rounded-button bg-accent px-5 font-bold text-white hover:bg-[#1a5cc8]"
           >
             Show {noun}
           </button>

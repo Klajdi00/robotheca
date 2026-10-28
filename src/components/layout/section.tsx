@@ -25,10 +25,15 @@ export function Section({
   );
 }
 
+/** The page width: 1296px of content, 20px to 56px each side (the
+ * redesign, the same as the header and footer). */
 export function Container({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
-      className={cx("mx-auto w-full max-w-page px-4 sm:px-10", className)}
+      className={cx(
+        "mx-auto w-full max-w-page px-[clamp(20px,4vw,56px)]",
+        className,
+      )}
       {...props}
     />
   );

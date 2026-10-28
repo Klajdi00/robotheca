@@ -64,6 +64,106 @@ export function SoftwareLabelChips({
   );
 }
 
+/**
+ * A numbered row of the software and AI model catalogues (the redesign,
+ * docs/design/Robotheca Explore.dc.html): the number, the name and its
+ * category, Robotheca's summary, the warning labels, then one line of
+ * facts: difficulty, the code license (and the weights'), commercial use
+ * and maintenance. Real data only: a fact not read yet says so.
+ */
+export function SoftwareRow({
+  entry,
+  number,
+}: {
+  entry: SoftwareSummary;
+  /** Its place in the list, from 1. */
+  number: number;
+}) {
+  const showWeights = entry.kind === "AI_MODEL" || entry.weightsLicense;
+  const fact = "text-muted-dark";
+  return (
+    <article className="relative grid grid-cols-[36px_minmax(0,1fr)] gap-x-3 gap-y-[3px] border-b border-border-light py-3.5 text-text-dark hover:bg-panel-2 has-[a:focus-visible]:[outline:2px_solid_var(--color-accent)] has-[a:focus-visible]:[outline-offset:-2px]">
+      <span className="text-[14px] font-bold text-muted-dark">
+        {String(number).padStart(2, "0")}
+      </span>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+        <h3 className="text-[17px] leading-snug font-bold [overflow-wrap:anywhere]">
+          <Link
+            href={entryHref(entry.slug)}
+            // Software pages are ready copies: Next would fetch every
+            // row's page in advance (the owner's capacity fix 3, 2026-10-28).
+            prefetch={false}
+            className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+          >
+            {entry.name}
+          </Link>
+        </h3>
+        <span className="text-[13px] text-muted-dark">
+          {CATEGORY_NAMES[entry.category]}
+        </span>
+      </div>
+      {entry.originalName && (
+        <p className="col-start-2 text-[13px] text-muted-dark">
+          {entry.originalName}
+        </p>
+      )}
+      <p className="col-start-2 max-w-[760px] text-[15px] leading-snug text-muted-dark">
+        {entry.summary ?? "Description coming soon"}
+      </p>
+      <SoftwareLabelChips labels={entry.labels} className="col-start-2 mt-1" />
+      <p className="col-start-2 mt-1 flex flex-wrap gap-x-[18px] gap-y-0.5 text-[13px]">
+        <span>
+          <span className={fact}>Difficulty </span>
+          <span className={cx("font-semibold", !entry.difficulty && fact)}>
+            {entry.difficulty
+              ? DIFFICULTY_NAMES[entry.difficulty]
+              : "not rated yet"}
+          </span>
+        </span>
+        <span>
+          <span className={fact}>Code license </span>
+          <span className={cx("font-semibold", !entry.codeLicense && fact)}>
+            {licenseText(entry.codeLicense, entry.perPackage)}
+          </span>
+        </span>
+        {showWeights && (
+          <span>
+            <span className={fact}>Weights </span>
+            <span
+              className={cx("font-semibold", !entry.weightsLicense && fact)}
+            >
+              {licenseText(entry.weightsLicense)}
+            </span>
+          </span>
+        )}
+        <span>
+          <span className={fact}>Commercial use </span>
+          <span
+            className={cx(
+              "font-semibold",
+              entry.commercialUse === "YES" && "text-success",
+              (entry.commercialUse === "NO" ||
+                entry.commercialUse === "UNKNOWN") &&
+                "text-warning",
+              !entry.commercialUse && fact,
+            )}
+          >
+            {entry.commercialUse
+              ? USE_NAMES[entry.commercialUse]
+              : "not read yet"}
+          </span>
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          {entry.status && <StatusDot tone={STATUS_TONES[entry.status]} />}
+          <span className={cx("font-semibold", !entry.status && fact)}>
+            {entry.status ? STATUS_NAMES[entry.status] : "Not checked yet"}
+          </span>
+        </span>
+      </p>
+    </article>
+  );
+}
+
 const row = "flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5";
 const term = "text-[11px] tracking-wider text-muted-dark uppercase";
 const missing = "text-muted-dark";
@@ -78,7 +178,7 @@ export function SoftwareCard({
   const Heading = `h${headingLevel}` as const;
   const showWeights = entry.kind === "AI_MODEL" || entry.weightsLicense;
   return (
-    <article className="group relative flex w-full flex-col gap-2.5 rounded-card border border-border-light bg-card-light p-4 text-text-dark hover:border-accent hover:glow-accent has-[a:focus-visible]:glow-accent has-[a:focus-visible]:[outline:2px_solid_var(--color-accent)] has-[a:focus-visible]:[outline-offset:2px] motion-safe:transition-[border-color,box-shadow] motion-safe:duration-150">
+    <article className="group relative flex w-full flex-col gap-2.5 border border-t-2 border-border-light border-t-text-dark bg-card-light p-4 text-text-dark hover:border-text-dark has-[a:focus-visible]:[outline:2px_solid_var(--color-accent)] has-[a:focus-visible]:[outline-offset:2px]">
       <ul
         aria-label="Kind and category"
         className="flex flex-wrap gap-1.5 text-[12px] font-semibold"

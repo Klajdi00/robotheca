@@ -25,7 +25,7 @@ import {
 } from "@/lib/software/public";
 import { ExploreTabs } from "@/components/catalogue/explore-tabs";
 import { getExploreCounts } from "@/lib/data/explore-counts";
-import { SoftwareCard } from "./software-card";
+import { SoftwareRow } from "./software-card";
 import {
   SOFTWARE_FILTERS_FORM,
   SOFTWARE_FILTERS_PANEL,
@@ -113,10 +113,10 @@ export async function SoftwareCatalogue({
         <ExploreTabs current={kind} counts={counts} />
       </PageHead>
 
-      <Container className="py-6 lg:py-8">
+      <Container className="pt-5">
         {entries.length === 0 ? (
-          <div className="flex flex-col items-start gap-3 rounded-card border border-dashed border-muted-dark/40 p-6 text-muted-dark">
-            <p className="text-[15px]">
+          <div className="flex flex-col items-start gap-1 border-b border-border-light pb-8">
+            <p className="text-[17px] font-bold">
               No {KIND_IN_SENTENCE[kind]} {kind === "SOFTWARE" ? "is" : "are"}{" "}
               published on Robotheca yet: each entry is published once a person
               has checked its licenses.
@@ -132,7 +132,7 @@ export async function SoftwareCatalogue({
             )}
           </div>
         ) : (
-          <div className="grid items-start gap-x-8 gap-y-4 lg:grid-cols-[280px_minmax(0,1fr)]">
+          <div className="grid items-start gap-x-[clamp(28px,3vw,44px)] gap-y-5 lg:grid-cols-[232px_minmax(0,1fr)]">
             {/* A new address remounts the form and the toolbar, so no
                 field keeps a value from the previous one. */}
             <SoftwareFilters
@@ -151,24 +151,21 @@ export async function SoftwareCatalogue({
                 activeCount={active.length}
               />
 
-              <div aria-live="polite" className="mt-4">
+              <div
+                aria-live="polite"
+                className="mt-4 border-b border-border-light pb-2.5"
+              >
                 <h2
                   id="results-title"
-                  className="text-[17px] font-extrabold sm:text-[18px]"
+                  className="text-[14px] font-normal text-muted-dark"
                 >
-                  {page.total} {noun(kind, page.total)}
+                  <span className="font-bold text-text-dark">{page.total}</span>{" "}
+                  {noun(kind, page.total)}
                   {filtered && page.total !== entries.length && (
-                    <span className="font-normal text-muted-dark">
-                      {" "}
-                      of {entries.length}
-                    </span>
+                    <> of {entries.length}</>
                   )}
+                  {page.total > 0 && <span> · {SORT_NOTES[query.sort]}</span>}
                 </h2>
-                {page.total > 0 && (
-                  <p className="mt-0.5 font-mono text-[12px] text-muted-dark">
-                    Page {page.page} of {page.pages} · {SORT_NOTES[query.sort]}
-                  </p>
-                )}
               </div>
 
               {active.length > 0 && (
@@ -180,7 +177,7 @@ export async function SoftwareCatalogue({
                     <li key={f.href}>
                       <Link
                         href={f.href}
-                        className="inline-flex min-h-11 items-center gap-2 rounded-chip border border-border-light bg-card-light px-3 text-[14px] font-semibold hover:border-accent hover:glow-accent motion-safe:transition-[border-color,box-shadow]"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-button border border-border-light bg-card-light px-3 text-[14px] font-semibold hover:border-text-dark"
                       >
                         {f.label}
                         <Icon name="close" className="size-4 text-muted-dark" />
@@ -192,7 +189,7 @@ export async function SoftwareCatalogue({
                     <li>
                       <Link
                         href={KIND_PATHS[kind]}
-                        className="inline-flex min-h-11 items-center px-2 text-[14px] font-semibold text-link-light underline underline-offset-4"
+                        className="inline-flex min-h-11 items-center px-2 text-[14px] font-bold underline underline-offset-4"
                       >
                         Clear all
                       </Link>
@@ -202,16 +199,16 @@ export async function SoftwareCatalogue({
               )}
 
               {page.items.length > 0 ? (
-                <ul className="mt-4 grid gap-3 sm:grid-cols-[repeat(auto-fill,minmax(260px,1fr))] sm:gap-4">
-                  {page.items.map((entry) => (
-                    <li key={entry.slug} className="flex">
-                      <SoftwareCard entry={entry} />
+                <ol>
+                  {page.items.map((entry, i) => (
+                    <li key={entry.slug}>
+                      <SoftwareRow entry={entry} number={page.from + i} />
                     </li>
                   ))}
-                </ul>
+                </ol>
               ) : (
-                <div className="mt-4 flex flex-col items-start gap-3 rounded-card border border-dashed border-muted-dark/40 p-6 text-muted-dark">
-                  <p className="text-[15px]">
+                <div className="mt-5 flex flex-col items-start gap-1 border-b border-border-light pb-8">
+                  <p className="text-[17px] font-bold">
                     {page.total === 0
                       ? `No ${NOUNS[kind][0]} matches these filters.`
                       : `There is no page ${page.page}: these ${NOUNS[kind][1]} fit on ${page.pages} ${page.pages === 1 ? "page" : "pages"}.`}
@@ -230,7 +227,7 @@ export async function SoftwareCatalogue({
 
               <Pagination page={page.page} pages={page.pages} href={pageHref} />
               {page.items.length > 0 && page.pages > 1 && (
-                <p className="mt-3 text-center font-mono text-[12px] text-muted-dark">
+                <p className="mt-3 text-center text-[13px] text-muted-dark">
                   {NOUNS[kind][1].charAt(0).toUpperCase() +
                     NOUNS[kind][1].slice(1)}{" "}
                   {page.from}–{page.to} of {page.total}
@@ -240,14 +237,14 @@ export async function SoftwareCatalogue({
           </div>
         )}
 
-        <section
-          aria-labelledby="how-title"
-          className="mt-12 rounded-panel border border-border-light bg-card-light p-5 sm:p-6"
-        >
-          <h2 id="how-title" className="text-[20px] font-extrabold">
+        <section aria-labelledby="how-title" className="mt-14">
+          <h2
+            id="how-title"
+            className="border-b-2 border-text-dark pb-2.5 text-[clamp(20px,1.8vw,24px)] font-extrabold tracking-[-0.02em]"
+          >
             How Robotheca reads each entry
           </h2>
-          <ul className="mt-3 flex max-w-[75ch] list-disc flex-col gap-1.5 pl-5 text-[15px] leading-relaxed text-text-2">
+          <ul className="mt-4 flex max-w-[75ch] list-disc flex-col gap-1.5 pl-5 text-[15px] leading-relaxed text-text-2">
             <li>
               The code license comes from the project&apos;s license files at a
               pinned commit, never from a badge.
@@ -283,30 +280,24 @@ function Toolbar({
     <div className="flex flex-wrap items-center gap-2 sm:gap-3">
       <div
         role="search"
-        className="flex min-w-0 flex-[1_1_100%] gap-2 xl:flex-[1_1_320px]"
+        className="flex h-12 min-w-0 flex-[1_1_100%] overflow-hidden rounded-input border-2 border-text-dark bg-card-light focus-within:outline-2 focus-within:outline-offset-3 focus-within:outline-accent xl:flex-[1_1_320px]"
       >
         <label htmlFor="software-q" className="sr-only">
           Search {KIND_IN_SENTENCE[kind]}
         </label>
-        <div className="relative min-w-0 flex-1">
-          <Icon
-            name="search"
-            className="pointer-events-none absolute top-1/2 left-3 size-[18px] -translate-y-1/2 text-muted-dark"
-          />
-          <input
-            id="software-q"
-            form={SOFTWARE_FILTERS_FORM}
-            name="q"
-            type="search"
-            defaultValue={query.q}
-            placeholder="Search by name, maker or description"
-            className="h-11 w-full rounded-input border border-border-light bg-card-light pr-3 pl-10 text-[15px] text-text-dark placeholder:text-muted-dark"
-          />
-        </div>
+        <input
+          id="software-q"
+          form={SOFTWARE_FILTERS_FORM}
+          name="q"
+          type="search"
+          defaultValue={query.q}
+          placeholder="Search by name, maker or description"
+          className="min-w-0 flex-1 bg-transparent px-3 text-[15px] text-text-dark outline-none placeholder:text-muted-dark"
+        />
         <button
           type="submit"
           form={SOFTWARE_FILTERS_FORM}
-          className="h-11 flex-none rounded-button bg-accent px-4 font-bold text-white hover:brightness-110 sm:px-5"
+          className="flex-none bg-accent px-4 text-[14px] font-bold text-white hover:bg-[#1a5cc8]"
         >
           Search
         </button>
@@ -316,14 +307,13 @@ function Toolbar({
         <button
           type="button"
           popoverTarget={SOFTWARE_FILTERS_PANEL}
-          className="inline-flex h-11 flex-none items-center gap-2 rounded-button border border-border-light bg-card-light px-3 text-[15px] font-bold lg:hidden"
+          className="inline-flex h-11 flex-none items-center gap-2 rounded-button border-2 border-text-dark px-3 text-[15px] font-bold lg:hidden"
         >
-          <Icon name="filters" className="size-[18px]" />
           Filters
           {activeCount > 0 && (
-            <span className="rounded-chip bg-accent px-2 font-mono text-[13px] text-white">
-              {activeCount}
-              <span className="sr-only"> on</span>
+            <span>
+              ({activeCount}
+              <span className="sr-only"> on</span>)
             </span>
           )}
         </button>
@@ -331,22 +321,22 @@ function Toolbar({
         <div className="flex items-center gap-2 lg:ml-auto">
           <span
             id="software-sort-label"
-            className="font-mono text-[11px] tracking-[0.14em] text-muted-dark uppercase max-sm:sr-only"
+            className="text-[13px] text-muted-dark max-sm:sr-only"
           >
             Sort
           </span>
           <div
             role="group"
             aria-labelledby="software-sort-label"
-            className="inline-flex flex-none overflow-hidden rounded-button border border-border-light bg-card-light"
+            className="inline-flex flex-none overflow-hidden rounded-button border-2 border-text-dark"
           >
-            {(Object.keys(SOFTWARE_SORTS) as SoftwareSort[]).map((sort) => (
+            {(Object.keys(SOFTWARE_SORTS) as SoftwareSort[]).map((sort, i) => (
               <Link
                 key={sort}
                 href={softwareHref(kind, { ...query, sort, page: 1 })}
                 rel="nofollow"
                 aria-current={sort === query.sort ? "true" : undefined}
-                className="inline-flex h-11 items-center px-3 text-[14px] font-semibold hover:bg-bg-light aria-[current]:bg-selected aria-[current]:text-text"
+                className={`inline-flex h-11 items-center px-3 text-[14px] font-bold hover:bg-panel-2 aria-[current]:bg-text-dark aria-[current]:text-bg-light ${i > 0 ? "border-l-2 border-text-dark" : ""}`}
               >
                 {SOFTWARE_SORTS[sort]}
               </Link>

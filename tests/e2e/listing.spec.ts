@@ -116,9 +116,8 @@ test("its card says where its photo and files are", async ({ page }) => {
     hasText: "Test wheel-legged robot",
   });
   await expect(card).toContainText("Photo on OSHWHub");
-  await expect(card.getByRole("list", { name: "Labels" })).toContainText(
-    "Files on OSHWHub",
-  );
+  // The redesign's card says it in its first line.
+  await expect(card).toContainText("Files on OSHWHub");
 });
 
 // Screenshots at phone width for the owner, before any deploy.

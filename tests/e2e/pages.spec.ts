@@ -291,12 +291,11 @@ test.describe("explore", () => {
       /\/explore\?category=arm&level=advanced&sort=name$/,
     );
     expect(await names(page)).toEqual(["PAROL6", "reBot DevArm B601-DM"]);
-    await page.getByRole("link", { name: "List" }).click();
+    await page.getByRole("link", { name: "Table", exact: true }).click();
     await expect(page).toHaveURL(/sort=name&view=list$/);
-    await expect(page.getByRole("link", { name: "List" })).toHaveAttribute(
-      "aria-current",
-      "true",
-    );
+    await expect(
+      page.getByRole("link", { name: "Table", exact: true }),
+    ).toHaveAttribute("aria-current", "true");
     expect(await names(page)).toEqual(["PAROL6", "reBot DevArm B601-DM"]);
   });
 
@@ -327,7 +326,13 @@ test.describe("explore", () => {
     const card = page.getByRole("article");
     await expect(card).toContainText("$972.06");
     await expect(card).toContainText(APPROX_EUR);
-    await expect(card).toContainText(RATE_DATE);
+    // The rate's date is written once, under the results (the owner,
+    // 2026-10-28: "≈ €" on cards, the rate date in the footer).
+    await expect(
+      page.getByText(
+        /≈ € values are approximate, converted at the ECB euro reference rate of \d{1,2} [A-Z][a-z]{2} \d{4}\./,
+      ),
+    ).toBeVisible();
   });
 
   test("an empty result offers to clear the filters", async ({ page }) => {

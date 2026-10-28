@@ -95,7 +95,7 @@ export const BUILD_BANDS = {
 } as const;
 export type BuildBand = keyof typeof BUILD_BANDS;
 
-export const VIEWS = { grid: "Grid", list: "List" } as const;
+export const VIEWS = { grid: "Grid", list: "Table" } as const;
 export type View = keyof typeof VIEWS;
 
 export interface ExploreQuery {
