@@ -166,6 +166,14 @@ approval.
     (plan first).
 15. **Creators**: plans for B1 "Publish your robot" and B3 "I built this"
     when we reach them. **Ready to start** when reached.
+16. **The "assembly manual" redesign** (asked 2026-10-28: implement
+    `Robotheca Overview.dc.html` from the claude.ai/design project: Home,
+    Explore and robot pages, light theme with a dark choice). **Waiting for
+    your decision**: the plan is in docs/REDESIGN_PLAN.md (one release,
+    built in 5 steps with screenshots; proposed after fixes 5 and 6; it
+    would replace item 4 and include item 3). Five choices in it: the
+    plan's place, the featured robot, the phone tiles, the price wording,
+    the footer.
 
 ## Earlier decisions still open
 
