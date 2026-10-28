@@ -178,7 +178,12 @@ approval.
     includes item 3. Screenshots to you at each of the 5 steps; nothing
     goes live until all 5 are done and you say go. Every design file is
     saved in docs/design/ (standalone Claude Design closes by 14 December
-    2026).
+    2026). Built on the `redesign` branch:
+    - Step 1 (look, header, footer): **done** 2026-10-28, screenshots sent.
+    - Step 2 (Explore, Software, AI models): **done** 2026-10-29
+      (3bada68), full check passed, screenshots sent.
+    - Step 3 (home page, as a ready copy): **next**.
+    - Step 4 (robot page), step 5 (every other page): to come.
 
 ## Earlier decisions still open
 
