@@ -87,6 +87,21 @@ owner; the full check before the deploy.
 - **"Pinned to a commit on GitHub"**: said only of robots that are on
   GitHub (OSHWHub and MakerWorld robots link to their page).
 
+## Progress
+
+Built on the `redesign` branch; main stays deployable. Nothing goes live
+until all five steps are done and the owner says go (the owner,
+2026-10-28).
+
+- **Step 1, done 2026-10-28** (28adb72): the tokens (light and dark), the
+  fonts, the theme button, header and footer. Full check passed (unit
+  1451, db 149, browser 305); screenshots sent. Not in it yet: the rate
+  note above the footer of priced pages (with the pages, steps 2–4).
+- Step 2: Explore and the software and AI model catalogues.
+- Step 3: the home page, as a ready copy.
+- Step 4: the robot page.
+- Step 5: every other page in both themes; then the owner's go.
+
 ## The owner's decisions (2026-10-28)
 
 1. **Approved.** Started after fixes 5 and 6; it replaces queue item 4 and
