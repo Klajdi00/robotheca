@@ -1,0 +1,14 @@
+# Server alerts by email (deploy/watch.sh, capacity fix 6), started by
+# robotheca-watch.timer. Installed in /etc/systemd/system/.
+[Unit]
+Description=Robotheca server checks (disk, memory, containers, backup)
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+User=robotheca
+Group=robotheca
+WorkingDirectory=/srv/robotheca
+ExecStart=/bin/sh /srv/robotheca/watch.sh
+Nice=10

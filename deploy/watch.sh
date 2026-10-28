@@ -1,0 +1,112 @@
+#!/bin/sh
+# Server alerts by email (the owner's capacity fix 6, 2026-10-28): every 5
+# minutes (robotheca-watch.timer) this looks at the disk, the memory, the
+# five containers, both web processes and last night's backup. When the list
+# of problems changes, it sends one email to contact@robotheca.org through
+# Brevo (the site's own sender): the problems, or "all clear" once they are
+# gone. Nothing is sent while nothing changes, and at most 12 emails a day.
+# UptimeRobot watches the site from outside (deploy/README.md, Uptime check).
+#
+#   sh /srv/robotheca/watch.sh            check, email if the list changed
+#   sh /srv/robotheca/watch.sh --dry-run  print the problems and the email, send nothing
+#   sh /srv/robotheca/watch.sh --test     send one test email
+#
+# Reads BREVO_API_KEY from .env and never prints it; the key goes to curl on
+# its standard input, never on the command line. Writes watch.state (the
+# last list) and watch.log (one line per email).
+set -u
+cd /srv/robotheca || exit 1
+mode=${1:-}
+
+DISK_MAX=85        # % of / used
+MEM_MIN=500        # MB available
+BACKUP_HOURS=30    # since the last good nightly backup
+MAX_PER_DAY=12
+
+problems=""
+add() { problems="${problems}- $1
+"; }
+
+used=$(df -P / | awk 'NR==2 { sub("%", "", $5); print $5 }')
+[ "$used" -ge "$DISK_MAX" ] && add "The disk is ${used}% full (the alarm is at ${DISK_MAX}%)."
+
+avail=$(awk '/^MemAvailable:/ { print int($2 / 1024) }' /proc/meminfo)
+[ "$avail" -lt "$MEM_MIN" ] && add "Only ${avail} MB of memory available (the alarm is under ${MEM_MIN} MB)."
+
+for s in caddy db web web2 worker; do
+  state=$(docker inspect -f '{{.State.Status}}' "robotheca-$s-1" 2>/dev/null || echo missing)
+  [ "$state" = running ] || add "The $s container is $state."
+done
+
+for port in 3000 3001; do
+  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "http://127.0.0.1:$port/terms")
+  [ "$code" = 200 ] || add "The web process on port $port answers $code (expected 200)."
+done
+
+last=$(tail -n 1 backups.log 2>/dev/null)
+case "$last" in
+  *" OK "*)
+    at=$(date -u -d "${last%% *}" +%s 2>/dev/null || echo 0)
+    hours=$(( ($(date -u +%s) - at) / 3600 ))
+    [ "$hours" -ge "$BACKUP_HOURS" ] && add "The last good nightly backup is ${hours} hours old."
+    ;;
+  *) add "The last nightly backup did not succeed (backups.log: ${last:-empty})." ;;
+esac
+
+# The email, through Brevo's API (the same account as the sign-in emails).
+send() {
+  key=$(sed -n 's/^BREVO_API_KEY=//p' .env | head -n 1 | tr -d '"')
+  [ -n "$key" ] || { echo "no BREVO_API_KEY in .env: nothing sent"; return 1; }
+  text=$(printf '%s' "$2" | sed 's/\\/\\\\/g; s/"/\\"/g' | awk '{ printf "%s\\n", $0 }')
+  json="{\"sender\":{\"name\":\"Robotheca server\",\"email\":\"no-reply@robotheca.org\"},\"to\":[{\"email\":\"contact@robotheca.org\"}],\"subject\":\"$1\",\"textContent\":\"$text\"}"
+  code=$(printf 'header = "api-key: %s"\n' "$key" | curl -s -o /dev/null -w '%{http_code}' --max-time 20 \
+    --config - -H 'content-type: application/json' -X POST -d "$json" https://api.brevo.com/v3/smtp/email)
+  echo "$(date -u +%FT%TZ) email \"$1\": Brevo answered $code" >> watch.log
+  echo "email \"$1\": Brevo answered $code"
+  [ "$code" = 201 ]
+}
+
+now=$(date -u '+%d %b %Y %H:%M UTC')
+footer="Checked on robotheca-1 at $now. This email comes only when something changes; the next one says when it is fixed. What to do: docs/RELIABILITY_PLAN.md and deploy/README.md."
+
+if [ "$mode" = --test ]; then
+  send "Robotheca: server alerts are on" "This is a test. Every 5 minutes the server checks the disk, the memory, the five containers, both web processes and the nightly backup, and writes here when something goes wrong.
+
+Right now:
+${problems:-- nothing wrong.}
+$footer"
+  exit $?
+fi
+
+# Both lists without their last line break, so they compare as they are.
+before=$(cat watch.state 2>/dev/null)
+current=$(printf '%s' "$problems")
+if [ -n "$current" ]; then
+  count=$(printf '%s' "$problems" | grep -c '^- ')
+  subject="Robotheca: $count problem(s) on the server"
+  body="Something needs a look:
+${problems}
+$footer"
+else
+  subject="Robotheca: all clear again"
+  body="Everything the server checks is fine again.
+
+$footer"
+fi
+
+if [ "$mode" = --dry-run ]; then
+  echo "before: ${before:-(nothing)}"
+  echo "now: ${current:-(nothing)}"
+  [ "$current" = "$before" ] && echo "unchanged: no email" || printf 'would send "%s":\n%s\n' "$subject" "$body"
+  exit 0
+fi
+
+[ "$current" = "$before" ] && exit 0
+today=$(date -u +%F)
+sent=$(grep -c "^$today.* email " watch.log 2>/dev/null || true)
+if [ "${sent:-0}" -ge "$MAX_PER_DAY" ]; then
+  echo "$(date -u +%FT%TZ) not sent (${MAX_PER_DAY} emails today): $subject" >> watch.log
+else
+  send "$subject" "$body" || true
+fi
+printf '%s' "$current" > watch.state

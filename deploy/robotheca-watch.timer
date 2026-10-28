@@ -1,0 +1,12 @@
+# Runs the server checks every 5 minutes, from 2 minutes after the start.
+# Installed in /etc/systemd/system/.
+[Unit]
+Description=Robotheca server checks every 5 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

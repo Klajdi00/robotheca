@@ -69,16 +69,20 @@ approval.
      closed from outside. Note for the load test: one computer counts as
      one visitor, so it reaches one process; the test will load each
      process too.
-   - **Fix 6, uptime alerts and a status page: ready to start** after
-     fix 5. Free UptimeRobot monitors (a robot page, the sitemap, a
-     health check) and its free public status page, a disk and memory
-     alert email from the server, and Caddy waiting 10 s for a restarting
-     app instead of showing an error. You add the monitors in your
-     UptimeRobot account (Claude gives the steps); the status page is
-     public, so it goes live only with your go.
+   - **Fix 6, uptime alerts and a status page: built, waiting for your
+     decision.** Caddy already waits 10 s for a restarting process (fix
+     5). The server check (deploy/watch.sh: disk, memory, the five
+     containers, both web processes, last night's backup; an email to
+     contact@robotheca.org only when something changes) was tried on the
+     server without sending anything; switching it on (a test email, then
+     a timer every 5 minutes) needs your explicit go, because it is a
+     lasting change to the server. Your steps in UptimeRobot (a test
+     alert, a third monitor, the status page, public only when you
+     decide): deploy/README.md, "Uptime check".
 2. **Night load test on the live server**, ramping up slowly, results
-   sent to you: **ready to start** after fixes 4–6. CDN and Brevo
-   Starter: not now (CDN decided after the load test).
+   sent to you: **ready to start**, at night, in parallel with the
+   redesign (your order of 2026-10-28: it does not block it). CDN and
+   Brevo Starter: not now (CDN decided after the load test).
 3. **Home page as a ready copy** (the landing page for Hacker News and
    Hackaday, about 4 pages a second live today): **part of the redesign**
    (item 16, your decision of 2026-10-28): the new home page is built as a
@@ -164,11 +168,14 @@ approval.
     when we reach them. **Ready to start** when reached.
 16. **The "assembly manual" redesign** (asked 2026-10-28: implement
     `Robotheca Overview.dc.html` from the claude.ai/design project: Home,
-    Explore and robot pages, light theme with a dark choice). **Approved
-    2026-10-28, ready to start after fixes 5 and 6**: plan and your five
-    decisions in docs/REDESIGN_PLAN.md; it replaces item 4 and includes
-    item 3. Every design file is saved in docs/design/ (standalone Claude
-    Design closes by 14 December 2026).
+    Explore and robot pages, light theme with a dark choice). **In
+    progress** (your order of 2026-10-28: right after fix 6, before the
+    other items; the load test runs at night in parallel): plan and your
+    five decisions in docs/REDESIGN_PLAN.md; it replaces item 4 and
+    includes item 3. Screenshots to you at each of the 5 steps; nothing
+    goes live until all 5 are done and you say go. Every design file is
+    saved in docs/design/ (standalone Claude Design closes by 14 December
+    2026).
 
 ## Earlier decisions still open
 

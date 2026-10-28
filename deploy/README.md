@@ -308,6 +308,44 @@ checks are `HEAD` requests with "UptimeRobot" in the user agent and show
 in the access log; the first ones answered 200 at 18:54 UTC. Left: see
 one alert once (stop `web` for 10 minutes on a day that suits the owner).
 
+Since capacity fix 6 (2026-10-28), to be done by the owner in UptimeRobot:
+- **A test alert without downtime**: My Settings → Alert contacts → the
+  personal address → "Send test notification". (Stopping `web` no longer
+  shows an alert: since fix 5, Caddy sends visitors to `web2`.)
+- **A third monitor**: HTTP(s), "Robotheca robot page",
+  `https://robotheca.org/robots/so-101`, every 5 minutes, the same alert
+  contact.
+- **The status page**: Status pages → Create → the three monitors, name
+  "Robotheca status". It is a public page: the owner publishes it (and
+  links it from the site) only when they decide to.
+
+#### Server alerts (capacity fix 6, 2026-10-28)
+
+`watch.sh`, every 5 minutes by `robotheca-watch.timer`, checks the disk
+(alarm at 85% used), the memory (under 500 MB available), the five
+containers, both web processes (ports 3000 and 3001) and the last line of
+`backups.log` (a good nightly backup less than 30 hours old). When the list
+of problems changes, it emails contact@robotheca.org through Brevo (the
+site's sender): the problems, then "all clear" once fixed; at most 12 a
+day. `--dry-run` prints what it would send; `--test` sends a test email.
+Tried on the server on 2026-10-28: nothing wrong (dry run), and with the
+alarms lowered the two problems and the email text came out as expected.
+
+Switching it on changes the server (a timer that keeps running), so only
+with the owner's go: from the repository folder (PowerShell),
+
+```powershell
+scp deploy/watch.sh robotheca:/srv/robotheca/
+scp deploy/robotheca-watch.service deploy/robotheca-watch.timer robotheca:/tmp/
+ssh robotheca "cd /srv/robotheca && sh watch.sh --test && sudo cp /tmp/robotheca-watch.service /tmp/robotheca-watch.timer /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now robotheca-watch.timer"
+```
+
+(LF line endings: convert the three files first, as for every file sent to
+the server.) The test email must arrive in contact@robotheca.org;
+`systemctl list-timers | grep robotheca` then shows the watch every 5
+minutes. To switch it off: `sudo systemctl disable --now
+robotheca-watch.timer`.
+
 #### The first data: the release copy
 
 The production database starts from a clean copy of the development one,
