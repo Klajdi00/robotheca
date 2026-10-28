@@ -69,16 +69,15 @@ approval.
      closed from outside. Note for the load test: one computer counts as
      one visitor, so it reaches one process; the test will load each
      process too.
-   - **Fix 6, uptime alerts and a status page: built, waiting for your
-     decision.** Caddy already waits 10 s for a restarting process (fix
-     5). The server check (deploy/watch.sh: disk, memory, the five
-     containers, both web processes, last night's backup; an email to
-     contact@robotheca.org only when something changes) was tried on the
-     server without sending anything; switching it on (a test email, then
-     a timer every 5 minutes) needs your explicit go, because it is a
-     lasting change to the server. Your steps in UptimeRobot (a test
-     alert, a third monitor, the status page, public only when you
-     decide): deploy/README.md, "Uptime check".
+   - **Fix 6, uptime alerts and a status page: done on Claude's side;
+     your UptimeRobot steps left.** Caddy waits 10 s for a restarting
+     process (fix 5). The server check (deploy/watch.sh: disk, memory,
+     the five containers, both web processes, last night's backup; an
+     email to contact@robotheca.org only when something changes) was
+     switched on 2026-10-28 at 22:50 UTC with your go; the test email
+     went out. Your steps in UptimeRobot (a test alert, a third monitor,
+     the status page, public only when you decide): deploy/README.md,
+     "Uptime check", and in the chat of 2026-10-28.
 2. **Night load test on the live server: done** 2026-10-28, 22:25 UTC
    (docs/load-tests/2026-10-28.md). No error at any stage; one web
    process gives about 32 pages a second, then slows down without
