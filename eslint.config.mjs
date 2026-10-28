@@ -33,7 +33,31 @@ const eslintConfig = defineConfig([
           ignoreRestSiblings: true,
         },
       ],
+      // Two web processes (capacity fix 5, 2026-10-28): the site's actions
+      // refresh every process's copies through src/lib/cache/revalidate.ts.
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "next/cache",
+              importNames: ["revalidatePath", "revalidateTag", "updateTag"],
+              message:
+                "Use revalidatePath from @/lib/cache/revalidate: it refreshes every web process.",
+            },
+          ],
+        },
+      ],
     },
+  },
+  {
+    // The wrapper itself, and the routes that refresh only this process.
+    files: [
+      "src/lib/cache/revalidate.ts",
+      "src/app/api/internal/refresh/route.ts",
+      "src/app/api/test/refresh/route.ts",
+    ],
+    rules: { "no-restricted-imports": "off" },
   },
 ]);
 

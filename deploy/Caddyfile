@@ -40,7 +40,31 @@ robotheca.org {
 	encode zstd gzip
 	# Caddy replaces any X-Forwarded-For a visitor sends: the app reads the
 	# visitor's real address from it (reports, sign-in limits).
-	reverse_proxy web:3000
+	#
+	# Two web processes (capacity fix 5, 2026-10-28). Each visitor's address
+	# always goes to the same one, so the limits per connection, kept in each
+	# process's memory, still hold; sign-in (the /login form's action and
+	# Better Auth) goes to web only, so the site-wide email limits are
+	# counted in one place. When a process does not answer (a deploy restarts
+	# them one after the other), Caddy tries again for up to 10 s, on the
+	# other one when it can.
+	handle /api/internal/* {
+		# Between the two processes only (src/lib/cache/peers.ts).
+		respond 404
+	}
+	@signin path /login /login/* /api/auth/*
+	handle @signin {
+		reverse_proxy web:3000 {
+			lb_try_duration 10s
+		}
+	}
+	handle {
+		reverse_proxy web:3000 web2:3000 {
+			lb_policy client_ip_hash
+			lb_try_duration 10s
+			fail_duration 30s
+		}
+	}
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options "nosniff"

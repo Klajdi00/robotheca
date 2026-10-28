@@ -13,7 +13,9 @@
 # What it does: a database backup first (and checks it reads back), the
 # previous code kept as app.prev-<date>, the image rebuilt, migrations run
 # by the migrate service, web and worker restarted (they read .env again),
-# then the pages and the worker's health checked. Caddy is left as it is.
+# then web2 once web answers (capacity fix 5: Caddy sends visitors to the
+# process that answers, so the site stays up), then the pages of both and
+# the worker's health checked. Caddy is left as it is.
 # Every run is written to deploys.log. It stops at the first error; if a
 # migration fails, report and ask the owner before restoring the backup.
 set -eu
@@ -29,19 +31,35 @@ tables=$(docker compose exec -T db pg_restore --list < "$backup" | grep -c 'TABL
 echo "backup: $backup, $(stat -c %s "$backup") bytes, $tables tables with data"
 [ "$tables" -gt 0 ] || { echo "the backup does not read back: stopping"; exit 1; }
 
+# Waits until the web process on this port answers (60 s at most).
+answers() {
+  i=0
+  while [ $i -lt 30 ]; do
+    [ "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$1/terms")" = 200 ] && return 0
+    sleep 2
+    i=$((i + 1))
+  done
+  echo "the web process on port $1 did not answer in 60 s"
+  return 1
+}
+
 mv app "app.prev-$STAMP"
 tar -xf robotheca-app.tar
 docker compose build migrate
 docker compose up -d --force-recreate web worker
-sleep 25
+answers 3000
+docker compose up -d --force-recreate --no-deps web2
+answers 3001
 docker compose ps --format 'table {{.Service}}\t{{.Status}}'
 docker compose logs migrate 2>&1 | grep -v "npm notice" | tail -4
 
 failed=0
-for p in / /explore /terms /privacy /legal /bot /.well-known/security.txt; do
-  code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:3000$p")
-  echo "$p $code"
-  [ "$code" = 200 ] || failed=1
+for port in 3000 3001; do
+  for p in / /explore /terms /privacy /legal /bot /.well-known/security.txt; do
+    code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port$p")
+    echo "$port $p $code"
+    [ "$code" = 200 ] || failed=1
+  done
 done
 docker compose exec -T worker node -e "fetch('http://127.0.0.1:3199/health').then(r=>r.text()).then(t=>console.log('worker', t))"
 

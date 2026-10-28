@@ -336,6 +336,16 @@ for the worker's GIF-to-video job. Animated GIF photos without their
 video are made by the worker, 20 an hour, or all at once with
 `docker compose exec worker npm run robots:photo-videos`.
 
+Since capacity fix 5 (2026-10-28) the website runs as two processes,
+`web` (port 3000 on the server) and `web2` (port 3001), from the same
+image. Caddy sends each visitor's address to the same one, sign-in
+(`/login`, `/api/auth`) to `web` only, and answers 404 to `/api/internal`
+(deploy/Caddyfile). When an admin or a creator changes something, the
+process that did it tells the other to make its copy of the page again
+(`WEB_PEERS`, src/lib/cache/peers.ts). `update.sh` restarts `web`, waits
+until it answers, then `web2`, so the site stays up during a deploy;
+`web-check.sh` checks that both names reach only their live containers.
+
 From the repository folder on your computer (PowerShell), after the last
 commit and `npm run release:db`:
 

@@ -20,6 +20,7 @@ services:
       - caddy-config:/config
     depends_on:
       - web
+      - web2
 
   # PostgreSQL: no port published, only the app and the worker reach it.
   # With pgvector for the assistant's search (docs/AI_ASSISTANT.md), since
@@ -56,19 +57,42 @@ services:
         condition: service_healthy
     restart: "no"
 
-  # The website: Caddy proxies to web:3000. Port 3000 also answers on the
-  # server itself, for the deploy checks and an SSH tunnel (deploy/README.md).
+  # The website: two processes, web and web2 (capacity fix 5, 2026-10-28),
+  # each on its own core; Caddy sends each visitor to the same one, and
+  # sign-in to web only (deploy/Caddyfile). Port 3000 (web) and 3001 (web2)
+  # also answer on the server itself, for the deploy checks and an SSH
+  # tunnel (deploy/README.md).
   web:
     image: robotheca-app
     pull_policy: never
     command: ["npx", "next", "start", "-p", "3000"]
     env_file: .env
+    environment:
+      # Told when one of the site's actions makes a page's copy again
+      # (src/lib/cache/peers.ts).
+      WEB_PEERS: http://web2:3000
     ports:
       - "127.0.0.1:3000:3000"
     volumes:
       # Resized photos, kept across deploys (capacity fix 4, 2026-10-28):
       # before, every deploy started with none, and the first visitors
-      # waited while each photo was made again.
+      # waited while each photo was made again. Shared by both processes.
+      - image-cache:/app/.next/cache/images
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  web2:
+    image: robotheca-app
+    pull_policy: never
+    command: ["npx", "next", "start", "-p", "3000"]
+    env_file: .env
+    environment:
+      WEB_PEERS: http://web:3000
+    ports:
+      - "127.0.0.1:3001:3000"
+    volumes:
       - image-cache:/app/.next/cache/images
     depends_on:
       migrate:

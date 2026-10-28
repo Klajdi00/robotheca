@@ -1,7 +1,9 @@
 // A limit per key (an IP address, an email) over a sliding window, kept in
 // this process's memory only: nothing is stored, and a restart forgets it.
-// Each web process counts on its own: with two processes behind Caddy, a
-// visitor may get up to twice a limit, still bounded (2026-10-28).
+// Each web process counts on its own. With two processes (capacity fix 5,
+// 2026-10-28), Caddy sends each visitor's address to the same one, so a
+// limit per connection holds; sign-in goes to the first one only, so the
+// sign-in limits per inbox and for the whole site hold too (deploy/Caddyfile).
 
 export interface RateLimiter {
   /** Counts one attempt; false when the key has used up its limit. */

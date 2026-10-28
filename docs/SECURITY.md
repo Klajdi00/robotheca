@@ -241,8 +241,11 @@ parts-list supplier links, `ai_models` URLs.
   them too): 5 links an hour per connection (the page says so), 3 an hour
   and 6 a day per inbox whoever asks (nothing is sent, the page says the
   same), and 60 an hour and 250 a day for the whole site (room left under
-  the plan's 300 emails a day). In memory: a restart forgets them, and
-  each web process counts on its own. Sent by Brevo (DNS in docs/EMAIL_DNS.md, sender
+  the plan's 300 emails a day). In memory: a restart forgets them. With
+  two web processes (capacity fix 5, 2026-10-28), Caddy sends /login and
+  /api/auth to the first one only, so they are counted in one place, and
+  each visitor's address to the same process, so limits per connection
+  (search, reports) hold too (deploy/Caddyfile). Sent by Brevo (DNS in docs/EMAIL_DNS.md, sender
   no-reply@robotheca.org, no tracking); in test mode written to files, in
   development printed in the server log; hidden in production without Brevo.
 - Unit, database and browser tests cover the settings, the export, deletion,

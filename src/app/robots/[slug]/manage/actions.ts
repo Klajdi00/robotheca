@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath } from "@/lib/cache/revalidate";
 import { redirect } from "next/navigation";
 import { actorOf, importDeps } from "@/lib/import/deps";
 import { claimRobot, removeRobot, startEdit } from "@/lib/import/service";

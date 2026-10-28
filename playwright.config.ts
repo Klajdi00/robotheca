@@ -40,6 +40,11 @@ const testEnv = {
   // never contacted).
   GOOGLE_CLIENT_ID: "test-not-used",
   GOOGLE_CLIENT_SECRET: "test-not-used",
+  // Production runs two web processes that tell each other when an action
+  // makes a page's copy again (capacity fix 5): here the test website is
+  // its own peer, so every action in the tests sends that signed message
+  // too (src/lib/cache/peers.ts; a failure is logged as "[refresh]").
+  WEB_PEERS: E2E_BASE_URL,
 };
 
 export default defineConfig({
