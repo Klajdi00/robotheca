@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { emailSignInEnabled } from "@/lib/mail";
+import { signInLimitCode } from "@/lib/mail/sign-in-limits";
 import { googleEnabled, safeNext } from "@/lib/session";
 
 // Sign in with GitHub, Google or an email link (no passwords). Better Auth adds
@@ -59,6 +60,12 @@ export async function signInWithEmail(formData: FormData) {
       headers: await headers(),
     });
   } catch (e) {
+    // Too many links from this connection, or for the whole site
+    // (sign-in-limits.ts): the page says which.
+    const limit = signInLimitCode(e);
+    if (limit) {
+      redirect(`/login?error=${limit}&next=${encodeURIComponent(next)}`);
+    }
     console.error("Sign-in link not sent:", e);
     redirect("/login?error=unavailable");
   }

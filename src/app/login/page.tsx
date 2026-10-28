@@ -29,6 +29,12 @@ function errorMessage(code: string): string {
   if (code === "invalid_email") {
     return "Please enter a valid email address.";
   }
+  if (code === "too_many_links") {
+    return "Too many sign-in links were asked for from your connection. Please wait an hour, or sign in with GitHub or Google.";
+  }
+  if (code === "email_busy") {
+    return "Email sign-in is busy right now. Please try again later, or sign in with GitHub or Google.";
+  }
   if (code === "email_not_verified") {
     return "Your email address is not verified with this provider. Verify it there, then try again.";
   }

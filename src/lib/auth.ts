@@ -14,6 +14,10 @@ import {
 } from "./mail/sign-in-link";
 import { prisma } from "./prisma-client";
 import { testMode } from "./test-mode";
+import { clientIp, signInLimits } from "./mail/sign-in-limits";
+
+/** Browser tests send many links from one connection: far higher limits. */
+const linkLimits = signInLimits(testMode() ? 100 : 1);
 
 // Sign-in with GitHub, Google or an email link (Better Auth + Prisma),
 // routes under /api/auth, no passwords. After changing this file, regenerate the tables
@@ -133,9 +137,15 @@ export const auth = betterAuth({
       storeToken: "hashed",
       // Browser tests send several links from one address in a minute.
       rateLimit: { window: 60, max: testMode() ? 100 : 5 },
-      sendMagicLink: async ({ email, url }) => {
+      sendMagicLink: async ({ email, url }, ctx) => {
         const mail = mailer();
         if (!mail) throw new Error("Email sign-in is not configured");
+        // Per connection, per inbox and in all (sign-in-limits.ts, the
+        // owner, 2026-10-28): too many from one connection, or for the
+        // whole site, says so; an inbox that had enough gets nothing, and
+        // the page says the same.
+        const ip = clientIp(ctx?.headers ?? ctx?.request?.headers);
+        if (linkLimits.check(ip, email) === "skip") return;
         // Over the limit: nothing is sent, and the page says the same.
         if ((await pendingLinks(prisma, email)) > MAX_LINKS_PER_ADDRESS) return;
         await mail.send(signInEmail(email, url));

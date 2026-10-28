@@ -519,6 +519,17 @@ a beta step is done.
   information right after the photo when the page is narrower than 900
   px (the owner's screen at 150%). After the deploy the owner picks
   Roboto Origin on /admin/featured.
+- 2026-10-28, with the owner's go: DEPLOYED 78bcd3a (backup
+  pre-deploy-20261028-0830; migration featured_robots applied; web-check
+  OK): Task 1. Checked live as a visitor: no card until the owner picks one,
+  /admin/featured answers 404, Roboto Origin's photo credited GPL-3.0-only,
+  Koch's cost explained, "Work in progress" on cards. The owner features
+  Roboto Origin.
+- 2026-10-28: the capacity check (owner's decisions): sign-in link emails
+  limited per connection, per inbox and for the whole site
+  (src/lib/mail/sign-in-limits.ts, docs/SECURITY.md); next: shared data
+  cached, ready copies of public pages, a search limit, slower import
+  polling, then the server changes one at a time, then a night load test.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses
