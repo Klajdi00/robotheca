@@ -545,6 +545,13 @@ a beta step is done.
   day, card links never fetched in advance, and the site's publish and
   unpublish actions make the copies again. Checked with a build that has
   no database, as on the server.
+  DEPLOYED 575a223 with fix 2 (the owner's go, backup
+  pre-deploy-20261028-1237): robot pages served from the copy (HIT
+  0.19 s), /api/me private and never cached, the header shows "Log in"
+  at 390 px and on desktop. The owner's queue is now kept in
+  docs/OWNER_QUEUE.md. Next: fix 4 as corrected by the owner (GIFs kept,
+  as looping videos with the GIF as fallback; lazy images; the photo
+  cache kept across deploys).
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses
