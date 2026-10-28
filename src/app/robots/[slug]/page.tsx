@@ -795,6 +795,7 @@ export default async function RobotPage({
                             sizes="(max-width: 1024px) 100vw, 800px"
                             fit="contain"
                             eager
+                            video={photo.video}
                           />
                         ) : (
                           <NoPhoto
@@ -854,6 +855,7 @@ export default async function RobotPage({
                           sizes="(max-width: 1024px) 100vw, 800px"
                           fit="contain"
                           eager
+                          video={photo.video}
                         />
                       ) : (
                         <NoPhoto

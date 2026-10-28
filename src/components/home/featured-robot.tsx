@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { PhotoVideo } from "@/components/robots/photo-video";
 import { Price } from "@/components/robots/price";
 import type { RobotSummary } from "@/lib/robots/explore";
 import { CATEGORY_LABELS, LEVEL_LABELS } from "@/lib/robots/explore";
@@ -47,16 +48,28 @@ export function FeaturedRobot({
       <figure className="flex flex-col bg-image-bg">
         {/* Its own width and height: the box keeps its shape while the
             photo loads, so nothing on the page moves. */}
-        <Image
-          src={card.photo.src}
-          alt={card.photo.alt}
-          width={card.photo.width}
-          height={card.photo.height}
-          sizes="(max-width: 640px) calc(100vw - 34px), (max-width: 1024px) calc(100vw - 82px), 640px"
-          loading="eager"
-          fetchPriority="high"
-          className="h-auto w-full"
-        />
+        {card.photo.video ? (
+          <PhotoVideo
+            video={card.photo.video}
+            gif={card.photo.src}
+            alt={card.photo.alt}
+            width={card.photo.width}
+            height={card.photo.height}
+            eager
+            className="h-auto w-full"
+          />
+        ) : (
+          <Image
+            src={card.photo.src}
+            alt={card.photo.alt}
+            width={card.photo.width}
+            height={card.photo.height}
+            sizes="(max-width: 640px) calc(100vw - 34px), (max-width: 1024px) calc(100vw - 82px), 640px"
+            loading="eager"
+            fetchPriority="high"
+            className="h-auto w-full"
+          />
+        )}
         <figcaption className="px-4 py-2 text-[12px] text-muted lg:mt-auto">
           Photo:{" "}
           {card.creator ? (

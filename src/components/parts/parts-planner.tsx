@@ -452,7 +452,12 @@ function MatchCard({ match }: { match: RobotMatch }) {
     <article className="flex flex-col gap-4 rounded-card border border-border-light bg-card-light p-4 sm:flex-row">
       <div className="rounded-image relative h-28 w-full flex-none overflow-hidden bg-image-bg sm:w-40">
         {robot.image ? (
-          <RobotImage src={robot.image.src} alt="" sizes="160px" />
+          <RobotImage
+            src={robot.image.src}
+            alt=""
+            sizes="160px"
+            video={robot.image.video}
+          />
         ) : (
           <NoPhoto className="h-full" />
         )}

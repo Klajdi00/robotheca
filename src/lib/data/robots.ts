@@ -3,6 +3,7 @@ import { cache } from "react";
 import { connection } from "next/server";
 import { db } from "@/lib/db";
 import { freshCache } from "@/lib/data/fresh-cache";
+import { getPhotoVideos, withVideo } from "@/lib/data/photo-videos";
 import { testMode } from "@/lib/test-mode";
 import type { EurRates } from "@/lib/money/ecb";
 import { toEur } from "@/lib/money/ecb";
@@ -140,7 +141,7 @@ async function aiFilesOf(
 
 async function loadRobotSummaries(): Promise<Summaries> {
   const now = new Date();
-  const [rows, rates, snapshots] = await Promise.all([
+  const [rows, rates, snapshots, videos] = await Promise.all([
     db.robot.findMany({
       where: publicRobots(),
       // Not the file list: thousands of entries per robot.
@@ -155,6 +156,7 @@ async function loadRobotSummaries(): Promise<Summaries> {
     }),
     getEurRates(),
     recentSnapshots(db, now),
+    getPhotoVideos(),
   ]);
   const aiFilesById = await aiFilesOf(rows);
   const gains = starGains(snapshots, now);
@@ -182,7 +184,11 @@ async function loadRobotSummaries(): Promise<Summaries> {
       commercialUse: r.commercialUse,
       cost,
       costEur: cost ? toEur(cost.amount, cost.currency, rates) : null,
-      image: photo && { src: photo.src, alt: photo.alt },
+      image: photo && {
+        src: photo.src,
+        alt: photo.alt,
+        video: videos.get(photo.src),
+      },
       createdAt: r.createdAt,
       // "Works with AI" only with its proof (src/lib/robots/ai.ts).
       labels: withAiLabel(r.labels, ai),
@@ -238,7 +244,7 @@ function englishGuide(
  * `revalidate`), and so is its share image.
  */
 export const getRobotPage = cache(async (slug: string) => {
-  const [found, rates] = await Promise.all([
+  const [found, rates, videos] = await Promise.all([
     db.robot.findFirst({
       where: publicRobots({ slug }),
       include: {
@@ -272,6 +278,7 @@ export const getRobotPage = cache(async (slug: string) => {
       },
     }),
     getEurRates(),
+    getPhotoVideos(),
   ]);
   if (!found) return null;
   // The file list is read here, not shown: the project files browser has it.
@@ -303,7 +310,7 @@ export const getRobotPage = cache(async (slug: string) => {
     externalLinks: (
       (robot.externalLinks as RobotYaml["external_links"] | null) ?? []
     ).filter((l) => l.type !== "shop" || robot.commercialUse === "YES"),
-    photo: photoOf(robot),
+    photo: withVideo(photoOf(robot), videos),
     /** A photo exists in the repository, but its license keeps it there. */
     photoWithheld: photoWithheld(robot),
     /** Pictures (guides, files) may be re-encoded by Robotheca. */

@@ -2,6 +2,7 @@ import "server-only";
 import { connection } from "next/server";
 import { db } from "@/lib/db";
 import { freshCache } from "@/lib/data/fresh-cache";
+import { getPhotoVideos } from "@/lib/data/photo-videos";
 import { testMode } from "@/lib/test-mode";
 import { photoOf } from "@/lib/robots/photos";
 import { listModelNumbers } from "@/lib/parts/model-number";
@@ -44,6 +45,7 @@ const partsIndex = freshCache({
 });
 
 async function loadPartsIndex(): Promise<PartsIndex> {
+  const videos = await getPhotoVideos();
   const rows = await db.robot.findMany({
     where: publicRobots({ bomItems: { some: {} } }),
     select: {
@@ -91,7 +93,11 @@ async function loadPartsIndex(): Promise<PartsIndex> {
     robots.push({
       slug: r.slug,
       name: r.name,
-      image: photo && { src: photo.src, alt: photo.alt },
+      image: photo && {
+        src: photo.src,
+        alt: photo.alt,
+        video: videos.get(photo.src),
+      },
       lines,
       generic: r.bomItems.length - lines.length,
       tools: required,

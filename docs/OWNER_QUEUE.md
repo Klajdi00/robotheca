@@ -43,12 +43,19 @@ approval.
 ## The queue
 
 1. **Capacity fixes 4–6**, one at a time, each with a backup and your go.
-   - **Fix 4: in progress.** Keep every photo and animated GIF as it
-     looks today, but lighter: animated GIFs become looping, muted,
-     autoplaying videos with the GIF as fallback; images load only when
-     they come on screen (except the first ones at the top); the photo
-     cache is kept across deploys (a Docker volume). Before the deploy:
-     a side-by-side on a phone and the page weight before and after.
+   - **Fix 4: built, waiting for your decision (deploy go).** Every
+     photo and animated GIF looks as today, but lighter: animated GIF
+     photos become looping, muted videos with the GIF as fallback, loaded
+     only near the screen (other images already were, except the first
+     ones at the top); the photo cache is kept across deploys (a Docker
+     volume). Side-by-side and page weights sent 2026-10-28 (home page's
+     first screen on a phone: 4.8 → 0.48 MB on the same data). Before the
+     deploy: the full check (it waits for about 4 GB of free memory).
+   - **Fix 4b, GIFs inside creators' guides: waiting for your
+     decision.** The same videos for animated GIFs in guides, only for
+     robots whose licence lets Robotheca re-encode pictures (the others
+     stay straight from GitHub). Why: scrolling the whole U-Arm page
+     loads 51 MB, 45 MB of it guide GIFs.
    - **Fix 5, a second web process: ready to start** after fix 4.
      Note: each process keeps its own ready copies and its own limits.
    - **Fix 6, uptime alerts and a status page: ready to start** after
@@ -151,6 +158,11 @@ approval.
 - **hexapod-ros**: its repository (greenhand520/hexapod_ros) no longer
   exists on GitHub (404 since 2026-10-23). Keep the page with a note, or
   unpublish it? **Waiting for your decision.**
+- **EquiCycle's photo** (found 2026-10-28): the live "photo" is a screen
+  capture of its software (a code editor and a camera window), not the
+  robot, against the photo rule. Choose another picture from its
+  repository, or show "No photo yet"? **Waiting for your decision**
+  (Claude recommends looking for a real photo first).
 - **Old local database volume** on Claude's computer
   (robotheca_robotheca-pgdata, replaced on 2026-10-23, a dump is kept):
   delete it from 2026-10-30? **Waiting for your decision.**

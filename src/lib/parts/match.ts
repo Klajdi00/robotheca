@@ -3,6 +3,7 @@
 // Parts are compared by model number (model-number.ts); a robot's generic
 // lines (screws, cables, printed parts) are counted, never matched.
 
+import type { VideoRef } from "@/lib/media/video-ref";
 import type { Money } from "@/lib/robots/cost";
 import type { ToolId } from "./tools";
 
@@ -23,7 +24,7 @@ export interface ModelLine {
 export interface RobotParts {
   slug: string;
   name: string;
-  image: { src: string; alt: string } | null;
+  image: { src: string; alt: string; video?: VideoRef } | null;
   /** Lines with a model number. */
   lines: ModelLine[];
   /** Lines without one. */

@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
+import { type VideoRef, videoRef } from "@/lib/media/video-ref";
 import { frameworkName } from "./frameworks";
 import {
   type Eligibility,
@@ -104,6 +105,8 @@ export interface FeaturedCard {
     alt: string;
     license: string;
     fileUrl: string;
+    /** An animated GIF's looping video (capacity fix 4). */
+    video?: VideoRef;
   };
 }
 
@@ -135,6 +138,10 @@ export async function featuredCard(
   const src = rawUrl(row.robot, row.photoPath);
   if (!src) return null;
   const software = row.robot.software as { framework?: string } | null;
+  const video = await db.photoVideo.findFirst({
+    where: { src, outcome: "VIDEO", hash: { not: null } },
+    select: { hash: true, loop: true },
+  });
   return {
     slug: row.robot.slug,
     name: row.robot.name,
@@ -149,6 +156,7 @@ export async function featuredCard(
       alt: row.photoAlt,
       license: row.photoLicense,
       fileUrl: fileUrl(row.robot, row.photoPath),
+      ...(video && { video: videoRef(video.hash!, video.loop) }),
     },
   };
 }

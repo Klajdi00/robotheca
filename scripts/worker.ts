@@ -15,6 +15,10 @@ import type { WorkerDeps } from "../src/lib/import/jobs";
 import { claimNext, enqueue, requeueJob } from "../src/lib/jobs/queue";
 import { llmProvider } from "../src/lib/llm";
 import { importAnyOwner, testMode } from "../src/lib/test-mode";
+import {
+  PHOTO_VIDEO,
+  photoVideoCandidates,
+} from "../src/lib/media/photo-video";
 import { deleteOldModeration } from "../src/lib/reports/decide";
 import { dueRepoStatsIds } from "../src/lib/robots/repo-stats";
 import { dueSoftwareIds } from "../src/lib/software/check";
@@ -168,6 +172,12 @@ async function main() {
             await enqueue(prisma, "software.stats", { softwareId });
           }
         }
+        // Animated GIF photos without their video yet (capacity fix 4).
+        // Not in test mode: the photos are on GitHub.
+        const gifs = testMode()
+          ? []
+          : await photoVideoCandidates(prisma, PHOTO_VIDEO.perHour);
+        for (const src of gifs) await enqueue(prisma, "photo.video", { src });
         cleaned = Date.now();
       }
       while (running.size < concurrency && !stopping) {

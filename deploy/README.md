@@ -330,6 +330,11 @@ until the move) and the worker. The app is one image built on the server
 from `./app`, a copy of the committed code (`Dockerfile`): no credentials
 for GitHub on the server, nothing secret in the image. Secrets are in
 `/srv/robotheca/.env` only (`env.example` lists them, with no values).
+The website's resized photos live in the `image-cache` volume, so a
+deploy keeps them (capacity fix 4, 2026-10-28); the image carries ffmpeg
+for the worker's GIF-to-video job. Animated GIF photos without their
+video are made by the worker, 20 an hour, or all at once with
+`docker compose exec worker npm run robots:photo-videos`.
 
 From the repository folder on your computer (PowerShell), after the last
 commit and `npm run release:db`:

@@ -14,7 +14,8 @@ export type JobKind =
   | "software.check"
   | "software.stats"
   | "software.describe"
-  | "assistant.index";
+  | "assistant.index"
+  | "photo.video";
 
 export interface ClaimedJob {
   id: string;

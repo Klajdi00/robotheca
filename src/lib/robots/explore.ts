@@ -5,6 +5,7 @@ import {
   type RobotDifficulty,
 } from "@/lib/robot-yaml";
 import { scoreLabel } from "@/lib/score/buildability";
+import type { VideoRef } from "@/lib/media/video-ref";
 import { matchesWords, queryWords } from "@/lib/search/words";
 import { AI_LABEL } from "./ai";
 import type { DisplayedCost } from "./cost";
@@ -27,7 +28,8 @@ export interface RobotSummary {
   cost: DisplayedCost | null;
   /** The cost in euros, for filtering and sorting only (ECB rate). */
   costEur: number | null;
-  image: { src: string; alt: string } | null;
+  /** The photo; an animated GIF has its looping video (capacity fix 4). */
+  image: { src: string; alt: string; video?: VideoRef } | null;
   createdAt: Date;
   /**
    * Editorial labels: "work_in_progress", "competition" (Phase 7), and

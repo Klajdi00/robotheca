@@ -65,6 +65,11 @@ services:
     env_file: .env
     ports:
       - "127.0.0.1:3000:3000"
+    volumes:
+      # Resized photos, kept across deploys (capacity fix 4, 2026-10-28):
+      # before, every deploy started with none, and the first visitors
+      # waited while each photo was made again.
+      - image-cache:/app/.next/cache/images
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -106,6 +111,7 @@ services:
 volumes:
   caddy-data:
   caddy-config:
+  image-cache:
   # The PostgreSQL 17 Alpine volume (db-data) was deleted on 2026-10-21 with
   # the owner's go (docs/CATALOGUE_PLAN.md decision 1).
   db-pgvector:

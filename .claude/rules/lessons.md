@@ -331,6 +331,13 @@ corrects something.
   even on one branch (software pages with robots failed with
   DYNAMIC_SERVER_USAGE when made on a visit, which no build shows): use the
   *ForCopy loaders.
+- 2026-10-28: the first "after" measurement of fix 4 was heavier than
+  "before": the GIF kept inside each video as its fallback was downloaded
+  anyway (a browser fetches every <img> it reads, shown or not), and the
+  second server reused the first one's ready copies (same build folder,
+  kept 5 minutes). A fallback image is loading="lazy"; a before/after on
+  one build waits 5 minutes between runs and loads each ready-copy page
+  twice before measuring.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner

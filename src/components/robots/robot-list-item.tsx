@@ -25,7 +25,13 @@ export function RobotListItem({
     <article className="relative grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-3 py-3 text-text-dark hover:bg-bg-light has-[a:focus-visible]:[outline:2px_solid_var(--color-accent)] has-[a:focus-visible]:[outline-offset:-2px] sm:grid-cols-[80px_minmax(0,1fr)_minmax(0,300px)_120px] sm:gap-x-4 sm:px-4">
       <div className="relative row-span-2 h-14 overflow-hidden rounded-button border border-border-light bg-image-bg sm:row-span-1 sm:h-[60px]">
         {robot.image ? (
-          <RobotImage src={robot.image.src} alt="" sizes="80px" eager={eager} />
+          <RobotImage
+            src={robot.image.src}
+            alt=""
+            sizes="80px"
+            eager={eager}
+            video={robot.image.video}
+          />
         ) : (
           <span
             className="absolute inset-0 flex items-center justify-center blueprint-light text-muted-dark"

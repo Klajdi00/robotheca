@@ -1,5 +1,7 @@
 import Image from "next/image";
 import { cx } from "@/lib/cx";
+import type { VideoRef } from "@/lib/media/video-ref";
+import { PhotoVideo } from "./photo-video";
 
 export function NoPhotoIcon({ className }: { className?: string }) {
   return (
@@ -55,6 +57,8 @@ type RobotImageProps = {
   /** For the image that is the largest thing on screen (LCP). */
   eager?: boolean;
   className?: string;
+  /** An animated GIF's looping video (capacity fix 4): shown instead. */
+  video?: VideoRef;
 };
 
 export function RobotImage({
@@ -64,7 +68,23 @@ export function RobotImage({
   fit = "cover",
   eager,
   className,
+  video,
 }: RobotImageProps) {
+  if (video) {
+    return (
+      <PhotoVideo
+        video={video}
+        gif={src}
+        alt={alt}
+        eager={eager}
+        className={cx(
+          "absolute inset-0 size-full",
+          fit === "cover" ? "object-cover" : "object-contain",
+          className,
+        )}
+      />
+    );
+  }
   return (
     <Image
       src={src}

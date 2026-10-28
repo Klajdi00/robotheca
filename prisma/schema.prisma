@@ -442,6 +442,41 @@ model FeaturedRobot {
   updatedAt          DateTime @updatedAt
 }
 
+enum PhotoVideoOutcome {
+  /// The GIF is shown as this looping video, the GIF as its fallback.
+  VIDEO
+  /// The GIF stays as it is (reason says why: one frame, transparent,
+  /// too big, the video not lighter, unreadable).
+  KEPT
+}
+
+/// An animated GIF photo re-encoded as a looping, muted video (the owner's
+/// capacity fix 4, 2026-10-28): the same picture, a tenth of the weight.
+/// One row per photo address, a file at a pinned commit, so it never
+/// changes; made by the worker's "photo.video" job, only for photos
+/// Robotheca may show (commercial use allowed, like the photo itself).
+model PhotoVideo {
+  id        String            @id @default(cuid())
+  /// The photo's address (raw.githubusercontent.com at a pinned commit).
+  src       String            @unique
+  outcome   PhotoVideoOutcome
+  reason    String?
+  /// The video's content hash (16 hex digits): its address, /media/<hash>.mp4,
+  /// and the poster's, /media/<hash>.jpg, never change.
+  hash      String?           @unique
+  /// H.264 MP4, at most 800 px wide, no sound.
+  mp4       Bytes?
+  /// The first frame (JPEG), shown while the video loads.
+  poster    Bytes?
+  width     Int?
+  height    Int?
+  /// Whether the GIF repeats (a GIF without a loop plays once).
+  loop      Boolean           @default(true)
+  gifBytes  Int
+  mp4Bytes  Int?
+  createdAt DateTime          @default(now())
+}
+
 /// What the build assistant may answer from (docs/AI_ASSISTANT.md §1.4): a
 /// robot's facts, build steps and parts list, and the guide its page shows,
 /// at the pinned commit, cut into pieces (src/lib/assistant/pieces.ts). Made

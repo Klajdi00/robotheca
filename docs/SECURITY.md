@@ -131,6 +131,23 @@ only shown as our own glTF.
   optimizer, with a test that reads the config. Next's optimizer detects the
   real type of a fetched image, so an SVG renamed `.png` is refused too.
 
+*Animated GIF photos as videos* (capacity fix 4, 2026-10-28): the worker's
+`photo.video` job runs ffmpeg (Debian's package, in the image) on a GIF
+from a repository, untrusted input, so:
+- only photos Robotheca may show (published, commercial use allowed), only
+  from raw.githubusercontent.com or GitHub's LFS address, at most 25 MB,
+  read with a 60 s time limit;
+- Robotheca's own GIF reader checks the file's blocks first
+  (`src/lib/media/gif.ts`): anything that does not read as a GIF is never
+  given to ffmpeg;
+- ffmpeg is forced to its GIF reader (`-f gif`), reads a local file only
+  (`-protocol_whitelist file`, so no playlist or network trick), uses two
+  threads and is killed after 2 minutes;
+- the output is stored in the database (PhotoVideo) and served by
+  `/media/<hash>.mp4|jpg`: names checked against `[0-9a-f]{16}`, the right
+  type, `nosniff`, never a file path. Tests: `tests/unit/media`,
+  `tests/db/photo-video.test.ts`, `tests/e2e/photo-video.spec.ts`.
+
 ### 1.4b Translations and facts written with the LLM (Phase 7)
 Guides are untrusted text twice: as written by third parties and as the
 model's answer. The prompts mark them as data between markers (HTML comments

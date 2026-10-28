@@ -8,6 +8,7 @@ import {
   runStepPreviewJob,
   type StepPreviewJobInput,
 } from "@/lib/ingest/step-job";
+import { runPhotoVideoJob } from "@/lib/media/photo-video";
 import { recordRepoStats } from "@/lib/robots/repo-stats";
 import { runScoreJob, type ScoreJobInput } from "@/lib/score/job";
 import { checkSoftware } from "@/lib/software/check";
@@ -121,6 +122,12 @@ export async function runJob(deps: WorkerDeps, job: ClaimedJob) {
           { force: input.force },
         );
         console.log(`Software ${input.softwareId} description: ${outcome}`);
+        break;
+      }
+      case "photo.video": {
+        const input = job.input as { src: string };
+        const outcome = await runPhotoVideoJob(deps.db, input);
+        console.log(`Photo ${input.src}: ${outcome}`);
         break;
       }
       default:

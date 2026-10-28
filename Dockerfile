@@ -21,9 +21,18 @@ RUN npm run build
 FROM node:24-bookworm-slim
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
+# ffmpeg, from Debian's own packages: the worker turns animated GIF photos
+# into looping videos (the photo.video job, capacity fix 4, 2026-10-28).
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ffmpeg \
+  && rm -rf /var/lib/apt/lists/*
 # The worker runs TypeScript with tsx and the migrations run with the Prisma
 # command line: the whole build goes in, development tools included.
 COPY --from=build --chown=node:node /app ./
+# The image optimizer's resized photos live in a volume (deploy/compose.yaml)
+# so a deploy keeps them; a new volume takes this folder's owner.
+RUN mkdir -p /app/.next/cache/images \
+  && chown node:node /app/.next/cache /app/.next/cache/images
 USER node
 EXPOSE 3000
 CMD ["npx", "next", "start", "-p", "3000"]
