@@ -478,7 +478,9 @@ form) and the CLI (`npm run robot:validate <file>`).
 - **Budget filter and cost sort only**: amounts are converted to euros with
   the ECB daily reference rates (`src/lib/money`, fetched from
   ecb.europa.eu, cached 6 h, last good rates kept if the ECB is down). Next to
-  any non-euro price the page shows "≈ €X (ECB rate, <date>)". Robots without
+  any non-euro price the page shows "approx. €X (ECB rate, <date>)", or
+  "≈ €X" where space is short (cards, list rows, parts tables; the owner,
+  2026-10-28). Robots without
   a known cost are hidden when a budget is set, unless "Include robots
   without a price" is ticked: they then come after the robots within budget.
 - Explore filters and sorts in memory after one query: fine for the MVP

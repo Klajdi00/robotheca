@@ -26,9 +26,11 @@ const day = (iso: string) =>
     year: "numeric",
     timeZone: "UTC",
   });
-/** "under 356" → "under ≈ €356"; "53–89" → "≈ €53–89". */
+/** "under 356" → "under approx. €356"; "53–89" → "approx. €53–89". */
 const euros = (eur: string) =>
-  eur.startsWith("under ") ? `under ≈ €${eur.slice(6)}` : `≈ €${eur}`;
+  eur.startsWith("under ")
+    ? `under approx. €${eur.slice(6)}`
+    : `approx. €${eur}`;
 
 /** The robot's name, linked to its page when it has one. */
 function Name({ name, href }: { name: string; href?: string }) {
@@ -117,7 +119,7 @@ export default async function CheapestHumanoidsPage() {
                 The creator says
               </th>
               <th scope="col" className={head}>
-                ≈ €
+                Approx. €
               </th>
               <th scope="col" className={head}>
                 License

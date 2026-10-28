@@ -552,6 +552,21 @@ a beta step is done.
   docs/OWNER_QUEUE.md. Next: fix 4 as corrected by the owner (GIFs kept,
   as looping videos with the GIF as fallback; lazy images; the photo
   cache kept across deploys).
+  Evening: DEPLOYED 311f568, fix 4 (the owner's go once the full check
+  passed: unit 1413, db 149, browser 299, EXIT 0 twice; backup
+  pre-deploy-20261028-1906; compose.yaml backed up as
+  compose.yaml.bak-20261028-1906 and replaced, adding the image-cache
+  volume). The worker made the 8 videos at start (29.5 MB of GIFs shown
+  as 3.8 MB). Live at 390 px: the home page's first screen 14.78 →
+  0.51 MB, scrolled 19.87 → 1.36 MB; the 5 home videos load only near the
+  screen and play; /media answers 206 ranges and a year's caching. Then
+  the owner's decisions, after the backup pre-data-20261028-1921:
+  EquiCycle shows "No photo yet" (no photo or render of the robot in its
+  repository; docs/photos/photo-fix-2026-10-28-equicycle.json), and
+  hexapod-ros is back to draft, hidden and kept (its repository is gone
+  from GitHub and Software Heritage never archived it). Prices: "approx.
+  €X" where it fits, "≈ €X" on cards, list rows and parts tables (built,
+  waits for the next deploy).
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses

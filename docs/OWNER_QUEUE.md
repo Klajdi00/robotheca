@@ -24,10 +24,22 @@ approval.
 - **Capacity fixes 2 and 3** (shared data kept, search limit, slower
   import refresh; ready copies of robot and software pages): done,
   deployed 2026-10-28 (575a223, backup pre-deploy-20261028-1237).
+- **Capacity fix 4, animated GIF photos as videos**: done, deployed
+  2026-10-28 evening (311f568, backup pre-deploy-20261028-1906, the
+  server's compose.yaml backed up first). The 8 GIF photos (29.5 MB) are
+  now videos (3.8 MB); the home page's first screen on a phone went from
+  14.8 MB to 0.51 MB live; the photo cache survives deploys.
+- **EquiCycle's photo**: done 2026-10-28 (backup pre-data-20261028-1921).
+  Its repository has no photo or render of the robot (three screen
+  captures of its software, a pin table, a diagram), so its page shows
+  "This repository has no photo of the robot yet".
+- **hexapod-ros**: done 2026-10-28. Software Heritage never archived the
+  repository, so the robot is back to draft: hidden, not deleted.
 - **Euro equivalent next to foreign prices** (part of item 4): done
   before this list. Robot pages, cards and the featured card already show
   "¥49,713 ≈ €6,687 (ECB rate, 27 Oct 2026)"; stored figures are never
-  changed.
+  changed. Your wording of 2026-10-28 ("approx. €6,687", "≈ €" where it
+  doesn't fit) is built and goes out with the next deploy.
 - **"AI answers can be wrong" line** (part of item 9): done. The
   assistant's panel says "You are chatting with an AI… It can be wrong:
   check the creator's guide before you cut, solder, charge or plug
@@ -43,21 +55,15 @@ approval.
 ## The queue
 
 1. **Capacity fixes 4–6**, one at a time, each with a backup and your go.
-   - **Fix 4: built, waiting for your decision (deploy go).** Every
-     photo and animated GIF looks as today, but lighter: animated GIF
-     photos become looping, muted videos with the GIF as fallback, loaded
-     only near the screen (other images already were, except the first
-     ones at the top); the photo cache is kept across deploys (a Docker
-     volume). Side-by-side and page weights sent 2026-10-28 (home page's
-     first screen on a phone: 4.8 → 0.48 MB on the same data). Before the
-     deploy: the full check (it waits for about 4 GB of free memory).
-   - **Fix 4b, GIFs inside creators' guides: waiting for your
-     decision.** The same videos for animated GIFs in guides, only for
-     robots whose licence lets Robotheca re-encode pictures (the others
-     stay straight from GitHub). Why: scrolling the whole U-Arm page
-     loads 51 MB, 45 MB of it guide GIFs.
-   - **Fix 5, a second web process: ready to start** after fix 4.
-     Note: each process keeps its own ready copies and its own limits.
+   - **Fix 4: done** (see Done).
+   - **Fix 4b, GIFs inside creators' guides: ready to start** after fixes
+     5 and 6 (your yes of 2026-10-28). The same videos for animated GIFs
+     in guides, only for robots whose licence lets Robotheca re-encode
+     pictures (the others stay straight from GitHub). Why: opening the
+     whole U-Arm guide loads about 50 MB of GIFs.
+   - **Fix 5, a second web process: in progress.** Note: each process
+     keeps its own ready copies and its own limits. It goes out with the
+     price wording, after the full check and your go.
    - **Fix 6, uptime alerts and a status page: ready to start** after
      fix 5. Free UptimeRobot monitors (a robot page, the sitemap, a
      health check) and its free public status page, a disk and memory
@@ -76,8 +82,7 @@ approval.
    accent and icon each, the count, a clear tap target. Order on phones:
    headline + search, the 3 tiles, then the featured robot. Screenshots
    before deploying. **Ready to start.** The euro equivalent is already
-   live (see Done); one small choice for you: keep "≈ €6,687" or write
-   "approx. €6,687".
+   live, and your wording is built (see Done).
 5. **Task 2, MicroDuck and the guides**: **ready to start.** Plan
    approved 2026-10-25; first step, as you asked: a note of what the
    MicroDuck page is missing (including Microduck Replica's ¥828,
@@ -155,14 +160,7 @@ approval.
 
 ## Earlier decisions still open
 
-- **hexapod-ros**: its repository (greenhand520/hexapod_ros) no longer
-  exists on GitHub (404 since 2026-10-23). Keep the page with a note, or
-  unpublish it? **Waiting for your decision.**
-- **EquiCycle's photo** (found 2026-10-28): the live "photo" is a screen
-  capture of its software (a code editor and a camera window), not the
-  robot, against the photo rule. Choose another picture from its
-  repository, or show "No photo yet"? **Waiting for your decision**
-  (Claude recommends looking for a real photo first).
 - **Old local database volume** on Claude's computer
   (robotheca_robotheca-pgdata, replaced on 2026-10-23, a dump is kept):
-  delete it from 2026-10-30? **Waiting for your decision.**
+  approved 2026-10-28; **ready to start** on or after 2026-10-30, the
+  dump kept.

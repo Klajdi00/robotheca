@@ -617,9 +617,12 @@ test.describe("robot page", () => {
 
   test("non-euro parts show ≈ € and the rate date", async ({ page }) => {
     await page.goto("/robots/koriobots");
-    await expect(
-      page.getByRole("region", { name: "Project information" }),
-    ).toContainText(RATE_DATE);
+    const info = page.getByRole("region", { name: "Project information" });
+    await expect(info).toContainText(RATE_DATE);
+    // Wide places spell it out; cards and parts tables keep "≈ €" (the
+    // owner, 2026-10-28).
+    await expect(info).toContainText(/approx\. €\d[\d,]*/);
+    await expect(info).not.toContainText("≈");
     await expect(page.locator("#bom")).toContainText(/ECB reference rate of/);
   });
 

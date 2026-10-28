@@ -1,0 +1,11 @@
+{
+  "decided": "2026-10-28",
+  "rule": "A real photo of the assembled robot, otherwise a clean render of the whole robot, otherwise none: never a logo, a diagram, a circuit board alone, a screenshot or a single part (the owner, 2026-10-14). The owner, 2026-10-28: look for a real photo of EquiCycle in its repository; if there is none, show \"No photo yet\".",
+  "changes": [
+    {
+      "slug": "equicycle",
+      "photo": null,
+      "why": "the photo was a screen capture of its lane-detection software in a code editor (doc/README_IMAGE/Robustness_test.gif); every picture at commit e542f7f was looked at by eye: dark.gif and light.gif are screen captures of the same software, jetson_gpio.png (twice) a pin table, doc/calculate_unit/0-技术栈/image.png a software diagram; no photo or render of the robot"
+    }
+  ]
+}
