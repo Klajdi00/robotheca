@@ -567,6 +567,16 @@ a beta step is done.
   from GitHub and Software Heritage never archived it). Prices: "approx.
   €X" where it fits, "≈ €X" on cards, list rows and parts tables (built,
   waits for the next deploy).
+  Night: DEPLOYED 110692e, fix 5 with the price wording (the owner's go;
+  full check passed: unit 1422, db 149, browser 303; backups
+  pre-deploy-20261028-2032 and .bak-20261028-2032 of compose.yaml,
+  Caddyfile and web-check.sh): web and web2 both answer, Caddy reloaded
+  with the new routing, /api/internal 404 from outside, each process told
+  the other (1 each), web-check OK for both, 4.8 GB still free. The
+  rotation removed the local dumps pre-deploy-20261028-0830 and
+  pre-costfix-20261025-1834 (the nightly off-site backups keep 30 days).
+  The claude.ai/design prototype is kept in docs/design/ (f3f0652); the
+  redesign plan is approved (docs/REDESIGN_PLAN.md), after fix 6.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses
