@@ -9,9 +9,36 @@ const root = path.resolve(import.meta.dirname, "../..");
 const design = readFileSync(path.join(root, "docs/DESIGN.md"), "utf8");
 const css = readFileSync(path.join(root, "src/app/globals.css"), "utf8");
 
-function cssVar(name: string) {
-  const match = css.match(new RegExp(`--${name}:\\s*([^;]+);`));
+function cssVar(name: string, source = css) {
+  const match = source.match(new RegExp(`--${name}:\\s*([^;]+);`));
   return match?.[1].trim().toLowerCase();
+}
+
+/** The dark theme's block (the redesign, 2026-10-28). */
+const darkCss =
+  css.match(/:root\[data-theme="dark"\]\s*\{([^}]*)\}/)?.[1] ?? "";
+
+/** Dark values from the tables: the hexes after "dark" in a value. */
+function designDarkColors() {
+  const tokens = new Map<string, string>();
+  for (const line of design.split("\n")) {
+    const cells = line.split("|").map((cell) => cell.trim());
+    if (cells.length < 4 || !/^[a-z][a-z0-9-]*$/.test(cells[1])) continue;
+    const [, token, value] = cells;
+    const dark = value.split(/\bdark\b/)[1];
+    if (!dark) continue;
+    const hexes = [...dark.matchAll(/#[0-9a-f]{6}/gi)].map((m) => m[0]);
+    if (dark.trim().startsWith("bg ")) {
+      tokens.set(`${token}-bg`, hexes[0]);
+      tokens.set(token, hexes[1]);
+    } else if (dark.includes("hover")) {
+      tokens.set(token, hexes[0]);
+      tokens.set(`${token}-hover`, hexes[1]);
+    } else {
+      tokens.set(token, hexes[0]);
+    }
+  }
+  return tokens;
 }
 
 /** Color tokens from the markdown tables: `| token | value | use |`. */
@@ -57,6 +84,16 @@ describe("design tokens match docs/DESIGN.md", () => {
 
   it.each([...colors])("color %s is %s", (token, hex) => {
     expect(cssVar(`color-${token}`)).toBe(hex.toLowerCase());
+  });
+
+  const darkColors = designDarkColors();
+
+  it("finds a dark value for every color of the tables", () => {
+    expect([...darkColors.keys()].sort()).toEqual([...colors.keys()].sort());
+  });
+
+  it.each([...darkColors])("dark color %s is %s", (token, hex) => {
+    expect(cssVar(`color-${token}`, darkCss)).toBe(hex.toLowerCase());
   });
 
   it("accent color", () => {

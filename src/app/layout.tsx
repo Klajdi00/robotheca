@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { NavigationProgress } from "@/components/layout/navigation-progress";
-import { IBM_Plex_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Archivo, JetBrains_Mono } from "next/font/google";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { AssistantProvider } from "@/components/assistant/assistant";
@@ -10,23 +10,29 @@ import { siteUrl } from "@/lib/site";
 import { testMode } from "@/lib/test-mode";
 import "./globals.css";
 
-// One variable font file for every weight (instead of one file per weight).
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
-  subsets: ["latin"],
+// The redesign's one family (docs/REDESIGN_PLAN.md): Archivo, one variable
+// file for every weight and width (condensed figures, expanded titles).
+const archivo = Archivo({
+  variable: "--font-archivo",
+  subsets: ["latin", "latin-ext"],
+  axes: ["wdth"],
   // No swap after first paint: a late font must not move the page (CLS).
   // It is preloaded, so it is normally ready before the first paint.
   display: "optional",
 });
 
-// Commit hashes, file names and the spec sheets of robot cards (the
-// 2026-10-11 refresh): on most pages, so preloaded like the main font.
-const plexMono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
+// Commit hashes and file paths only.
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains",
   subsets: ["latin"],
   display: "optional",
   weight: ["400"],
 });
+
+// The visitor's theme, set before the page paints (light unless they chose
+// dark with the header's button, theme-toggle.tsx): every visitor gets the
+// same ready copy of a page, so the choice cannot come from the server.
+const THEME_SCRIPT = `try{if(localStorage.getItem("robotheca-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -45,8 +51,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${jakarta.variable} ${plexMono.variable} h-full antialiased`}
+      className={`${archivo.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      // The theme script may add data-theme before React starts.
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <a
           href="#main"

@@ -164,23 +164,36 @@ test.beforeAll(async () => {
   await refreshPages();
 });
 
-test("the Software tab lists published software only", async ({ page }) => {
+test("the Software tab lists published software only", async ({
+  page,
+}, testInfo) => {
   const { tool, model, draft } = mine();
   await page.goto("/software");
   await expect(
     page.getByRole("heading", { level: 1, name: "Software" }),
   ).toBeVisible();
-  // Explore's three tabs (2026-10-16); the menu's Explore stays current.
+  // Explore's three tabs (2026-10-16); the menu's Software is current (the
+  // redesign's menu names the three catalogues; on a phone it is in Menu).
   const tabs = page.getByRole("navigation", { name: "Explore" });
   await expect(tabs.getByRole("link", { name: /^Software/ })).toHaveAttribute(
     "aria-current",
     "page",
   );
-  await expect(
-    page
-      .getByRole("navigation", { name: "Main" })
-      .getByRole("link", { name: "Explore" }),
-  ).toHaveAttribute("aria-current", "page");
+  if (testInfo.project.name === "phone") {
+    await page.getByRole("button", { name: "Menu" }).click();
+    await expect(
+      page
+        .getByRole("navigation", { name: "Menu" })
+        .getByRole("link", { name: "Software" }),
+    ).toHaveAttribute("aria-current", "page");
+    await page.keyboard.press("Escape");
+  } else {
+    await expect(
+      page
+        .getByRole("navigation", { name: "Main" })
+        .getByRole("link", { name: "Software" }),
+    ).toHaveAttribute("aria-current", "page");
+  }
   await expect(card(page, tool.name)).toBeVisible();
   // Drafts and the other tab's entries are not listed.
   await expect(card(page, draft.name)).toHaveCount(0);

@@ -25,7 +25,7 @@ export function AccountMenu({
   const shown = user.login ? `@${user.login}` : user.name;
   return (
     <details className="group relative">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-button px-2 text-[15px] font-semibold text-text hover:bg-panel [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 shrink-0 cursor-pointer list-none items-center gap-2 rounded-button px-1 text-[15px] font-semibold text-text hover:bg-panel-2 sm:px-2 [&::-webkit-details-marker]:hidden">
         <Avatar
           src={githubAvatarUrl(user)}
           initial={initialOf(user.login ?? user.name)}

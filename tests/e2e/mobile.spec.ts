@@ -2,8 +2,9 @@ import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 import { signInAs } from "./support/session";
 
-// On a 390px phone (the owner, 2026-10-23): the header is one row (logo,
-// search, avatar) with the menu as one line that scrolls sideways;
+// On a 390px phone (the owner, 2026-10-23; the redesign, 2026-10-28): the
+// header is one row (logo, theme, avatar, Menu) and the Menu holds search
+// and the links;
 // Markdown tables scroll in their own box instead of squeezing columns to
 // one letter, and a full address shows as its site; the parts list scrolls.
 
@@ -24,7 +25,7 @@ async function expectNoA11yViolations(page: Page) {
   expect(violations).toEqual([]);
 }
 
-test("the header is one row on a phone, the menu one line", async ({
+test("the header is one row on a phone, the Menu holds the links", async ({
   page,
   context,
 }) => {
@@ -32,27 +33,49 @@ test("the header is one row on a phone, the menu one line", async ({
   await page.goto("/");
   const header = page.locator("header").first();
   const logo = header.getByRole("link", { name: /Robotheca/ }).first();
-  const search = header.getByRole("link", { name: /^Search/ });
+  const theme = header.getByRole("button", { name: /theme/ });
   const account = header.locator("summary");
+  const menu = header.getByRole("button", { name: "Menu" });
   await expect(account).toBeVisible();
-  // Logo, search and avatar on one row; only the avatar, no name.
+  // Logo, theme, avatar and Menu on one row; only the avatar, no name.
   const row = await Promise.all(
-    [logo, search, account].map(async (l) => (await l.boundingBox())!),
+    [logo, theme, account, menu].map(async (l) => (await l.boundingBox())!),
   );
   const middles = row.map((b) => b.y + b.height / 2);
   expect(Math.max(...middles) - Math.min(...middles)).toBeLessThan(12);
   expect(row[2].width).toBeLessThan(80);
+  // The avatar is never squeezed out of the row, down to a 360px phone.
+  expect(row[2].width).toBeGreaterThanOrEqual(40);
+  await page.setViewportSize({ width: 360, height: 800 });
+  const squeezed = await page.evaluate(() => {
+    const row = document.querySelector("header > div > div")!;
+    const summary = document.querySelector("header summary")!;
+    return {
+      overflow: row.scrollWidth - row.clientWidth,
+      avatar: Math.round(summary.getBoundingClientRect().width),
+    };
+  });
+  expect(squeezed.overflow).toBeLessThanOrEqual(0);
+  expect(squeezed.avatar).toBeGreaterThanOrEqual(40);
+  await page.setViewportSize({ width: 390, height: 844 });
   await expect(account).toHaveAccessibleName(/Account menu for @alice/);
-  // The menu: every link on one line.
-  const nav = header.getByRole("navigation", { name: "Main" });
-  const links = nav.getByRole("link");
-  const tops = await links.evaluateAll((els) =>
-    els.map((e) => Math.round(e.getBoundingClientRect().top)),
-  );
-  expect(new Set(tops).size).toBe(1);
-  expect((await header.boundingBox())!.height).toBeLessThan(140);
+  expect((await header.boundingBox())!.height).toBeLessThan(80);
+  // The links are in the Menu, with search; signed in, no "Log in".
+  await expect(header.getByRole("navigation", { name: "Main" })).toBeHidden();
+  await menu.click();
+  const panel = header.getByRole("navigation", { name: "Menu" });
+  await expect(panel.getByRole("link", { name: "Robots" })).toBeVisible();
+  await expect(
+    header.getByRole("searchbox", {
+      name: "Search robots, software and AI models",
+    }),
+  ).toBeVisible();
+  await expect(panel.getByRole("link", { name: "Log in" })).toHaveCount(0);
   await page.screenshot({ path: `${SHOTS}/header-signed-in.png` });
   await expectNoA11yViolations(page);
+  // Escape closes it.
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
 });
 
 test("a Markdown table scrolls on a phone, with readable columns", async ({

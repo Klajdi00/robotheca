@@ -4,7 +4,14 @@ import { siteName } from "@/lib/site";
 // The logo (chosen by the owner on 2026-10-11, "Arm R"): the letter R drawn
 // as a robot arm, with a base, two joints and a tool. The same drawing is
 // the browser-tab icon (src/app/icon.svg).
-export function LogoMark({ size = 32 }: { size?: number }) {
+export function LogoMark({
+  size = 32,
+  className,
+}: {
+  size?: number;
+  /** Sizes by screen width, over `size` (the header's phone size). */
+  className?: string;
+}) {
   return (
     <svg
       width={size}
@@ -12,7 +19,7 @@ export function LogoMark({ size = 32 }: { size?: number }) {
       viewBox="0 0 48 48"
       fill="none"
       aria-hidden="true"
-      className="shrink-0"
+      className={className ? `shrink-0 ${className}` : "shrink-0"}
     >
       <path
         d="M14 40V12h12a7.5 7.5 0 0 1 0 15H14M23 27l10.5 13"
@@ -48,13 +55,16 @@ export function LogoMark({ size = 32 }: { size?: number }) {
   );
 }
 
+// The redesign's wordmark: Archivo 800, expanded (width 125%), 19px; on a
+// phone 16px at normal width, so the header row keeps the avatar and Menu
+// on a 360px screen.
 export function Logo() {
   return (
     <Link
       href="/"
-      className="inline-flex min-h-11 items-center gap-2.5 text-[22px] font-extrabold text-text"
+      className="inline-flex min-h-11 items-center gap-1.5 text-[16px] font-extrabold tracking-[-0.01em] text-text sm:gap-2.5 sm:text-[19px] sm:[font-stretch:125%]"
     >
-      <LogoMark />
+      <LogoMark size={28} className="size-6 sm:size-7" />
       {siteName}
     </Link>
   );

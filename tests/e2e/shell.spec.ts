@@ -81,12 +81,56 @@ test("the beta says so, takes feedback, and has a security contact", async ({
   expect(await res.text()).toContain("Contact: mailto:contact@robotheca.org");
 });
 
-test("the menu lists only pages that exist", async ({ page }) => {
+test("the menu lists only pages that exist", async ({ page }, testInfo) => {
   await page.goto("/");
+  if (testInfo.project.name === "phone") {
+    // Below 1100px the links are in the Menu (the redesign's header).
+    await page.getByRole("button", { name: "Menu" }).click();
+    const links = page.getByRole("navigation", { name: "Menu" });
+    for (const item of mainNav) {
+      await expect(
+        links.getByRole("link", { name: item.label, exact: true }),
+      ).toHaveAttribute("href", item.href);
+    }
+    return;
+  }
   const links = page
     .getByRole("navigation", { name: "Main" })
     .getByRole("link");
   await expect(links).toHaveCount(mainNav.length);
+});
+
+// Light by default, dark when the visitor chooses it (the redesign, the
+// owner, 2026-10-28): set before the page paints, kept in this browser.
+test("the theme button switches to dark and the choice stays", async ({
+  page,
+}, testInfo) => {
+  await page.goto("/explore");
+  const root = page.locator("html");
+  await expect(root).not.toHaveAttribute("data-theme", "dark");
+  // The page's colour is on <html> (globals.css).
+  const light = await page.evaluate(
+    () => getComputedStyle(document.documentElement).backgroundColor,
+  );
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  await expect(
+    page.getByRole("button", { name: "Switch to light theme" }),
+  ).toBeVisible();
+  const dark = await page.evaluate(
+    () => getComputedStyle(document.documentElement).backgroundColor,
+  );
+  expect(dark).not.toBe(light);
+  // A new page opens dark, from the first paint.
+  await page.goto("/terms");
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  await page.screenshot({
+    path: `test-results/theme/${testInfo.project.name}-terms-dark.png`,
+  });
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
+  await expect(root).not.toHaveAttribute("data-theme", "dark");
+  await page.reload();
+  await expect(root).not.toHaveAttribute("data-theme", "dark");
 });
 
 for (const start of [

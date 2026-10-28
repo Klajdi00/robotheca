@@ -3,130 +3,172 @@
 /*
  * Design tokens from docs/DESIGN.md. Keep the two in sync:
  * tests/unit/design-tokens.test.ts fails when a value drifts.
+ *
+ * The "assembly manual" redesign (docs/REDESIGN_PLAN.md, the owner,
+ * 2026-10-28): light by default, dark when the visitor chooses it (the
+ * header's button; data-theme on <html>, set before the page paints by the
+ * script in src/app/layout.tsx). The names stay those of the earlier
+ * themes, so every page changes at once; the values are the design's
+ * (docs/design/Robotheca Design System.dc.html): paper, card, photo plate,
+ * ink, ink-2, hairline, index blue, blue.
  */
 @theme {
-  /* The black theme (2026-10-16): near-black, neutral grey borders, white
-     text, one blue accent. Chrome surfaces (header, hero, robot page,
-     dashboard, import) */
-  --color-bg: #0b0b0c;
-  --color-panel: #131315;
-  --color-panel-2: #18181b;
-  --color-chip: #1f1f23;
-  --color-border: #2a2a2f;
-  --color-border-strong: #3a3a41;
-  --color-text: #f5f5f6;
-  --color-text-2: #d4d4d8;
-  --color-muted: #a1a1aa;
-  --color-link: #58a6ff;
-  --color-link-hover: #8cc4ff;
-  --color-selected: #16233a;
-  --color-success-bg: #0f2a1b;
-  --color-success: #86e0aa;
-  --color-warning-bg: #2c1e0f;
-  --color-warning: #f5b47a;
+  /* Surfaces and text */
+  --color-bg: #faf9f5;
+  --color-panel: #ffffff;
+  --color-panel-2: #f1f0eb;
+  --color-chip: #eeede9;
+  --color-border: #dad8d1;
+  --color-border-strong: #8f8c84;
+  --color-text: #0b0b0c;
+  --color-text-2: #2b2d31;
+  --color-muted: #55585f;
+  --color-link: #1a5cc8;
+  --color-link-hover: #0b0b0c;
+  --color-selected: #e4ecfa;
+  --color-success-bg: #e3f3e8;
+  --color-success: #1b6b38;
+  --color-warning-bg: #fbecd9;
+  --color-warning: #8a4510;
 
-  /* Catalogue surfaces (cards, Explore, the home rows). Named "light" from
-     the earlier blue-and-white theme; black since 2026-10-16. */
-  --color-bg-light: #0b0b0c;
-  --color-card-light: #131315;
-  --color-border-light: #2a2a2f;
-  --color-text-dark: #f5f5f6;
-  --color-muted-dark: #a1a1aa;
-  --color-link-light: #58a6ff;
-  --color-image-bg: #1c1c20;
-  --color-band: #111113;
+  /* Catalogue surfaces (cards, Explore, the home rows): the same paper,
+     card and ink since the redesign. */
+  --color-bg-light: #faf9f5;
+  --color-card-light: #ffffff;
+  --color-border-light: #dad8d1;
+  --color-text-dark: #0b0b0c;
+  --color-muted-dark: #55585f;
+  --color-link-light: #1a5cc8;
+  --color-image-bg: #eeede9;
+  --color-band: #f3f2ed;
+  /* Ruled lines inside catalogue cards only */
+  --color-index: #d3dff3;
 
-  /* The stage behind photos, 3D and the simulator (a radial gradient,
-     the `stage` utility below) */
-  --color-stage: #1d1d22;
-  --color-stage-edge: #0b0b0c;
+  /* The plate behind photos, 3D and the simulator: flat, no gradient */
+  --color-stage: #eeede9;
+  --color-stage-edge: #eeede9;
 
-  /* Accent */
+  /* Accent: the same blue in both themes ("do, or measured") */
   --color-accent: #1f6feb;
 
   /* Category pills: -bg is the background, plain is the text */
-  --color-pill-humanoid-bg: #12233f;
-  --color-pill-humanoid: #9cc3ff;
-  --color-pill-quadruped-bg: #0d2a1a;
-  --color-pill-quadruped: #8ee3ae;
-  --color-pill-arm-bg: #33200b;
-  --color-pill-arm: #f7bd84;
-  --color-pill-wheeled-bg: #12233f;
-  --color-pill-wheeled: #9cc3ff;
-  --color-pill-drone-bg: #24242a;
-  --color-pill-drone: #d4d4d8;
-  --color-pill-printable-bg: #241640;
-  --color-pill-printable: #c9b5ff;
+  --color-pill-humanoid-bg: #e4ecfa;
+  --color-pill-humanoid: #1a4fa8;
+  --color-pill-quadruped-bg: #e3f3e8;
+  --color-pill-quadruped: #1b6b38;
+  --color-pill-arm-bg: #fbecd9;
+  --color-pill-arm: #8a4510;
+  --color-pill-wheeled-bg: #e4ecfa;
+  --color-pill-wheeled: #1a4fa8;
+  --color-pill-drone-bg: #eceae4;
+  --color-pill-drone: #3a3d43;
+  --color-pill-printable-bg: #eee8fb;
+  --color-pill-printable: #5b3ba8;
 
-  /* Shape */
-  --radius-chip: 6px;
-  --radius-button: 8px;
-  --radius-input: 8px;
-  --radius-card: 12px;
-  --radius-panel: 14px;
+  /* Shape: 2px corners for buttons and inputs, square cards and figures */
+  --radius-chip: 2px;
+  --radius-button: 2px;
+  --radius-input: 2px;
+  --radius-card: 0px;
+  --radius-panel: 0px;
 
-  /* Layout */
-  --container-page: 1360px;
+  /* Layout: 1296px of content and up to 56px each side */
+  --container-page: 1408px;
+  /* The header folds into a Menu button below 1100px */
+  --breakpoint-nav: 68.75rem;
 }
 
-/* Fonts come from next/font in src/app/layout.tsx */
+/* Fonts come from next/font in src/app/layout.tsx: Archivo across its width
+   axis (condensed figures, expanded titles), JetBrains Mono only for commit
+   hashes and file paths. */
 @theme inline {
-  --font-sans: var(--font-jakarta), "Helvetica Neue", Helvetica, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
 @layer base {
   html {
     background-color: var(--color-bg);
     color: var(--color-text);
-    /* Native controls and scrollbars drawn dark too */
+    /* Native controls and scrollbars in the theme's colours */
+    color-scheme: light;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The dark theme, chosen by the visitor (docs/DESIGN.md). */
+  :root[data-theme="dark"] {
     color-scheme: dark;
+    --color-bg: #111113;
+    --color-panel: #18181b;
+    --color-panel-2: #1e1e22;
+    --color-chip: #232326;
+    --color-border: #2d2d31;
+    --color-border-strong: #6b6b72;
+    --color-text: #f3f2ee;
+    --color-text-2: #d9d8d3;
+    --color-muted: #a3a39d;
+    --color-link: #6ea2f9;
+    --color-link-hover: #f3f2ee;
+    --color-selected: #1b2b47;
+    --color-success-bg: #0f2a1b;
+    --color-success: #86e0aa;
+    --color-warning-bg: #2c1e0f;
+    --color-warning: #f5b47a;
+    --color-bg-light: #111113;
+    --color-card-light: #18181b;
+    --color-border-light: #2d2d31;
+    --color-text-dark: #f3f2ee;
+    --color-muted-dark: #a3a39d;
+    --color-link-light: #6ea2f9;
+    --color-image-bg: #232326;
+    --color-band: #161618;
+    --color-index: #233350;
+    --color-stage: #232326;
+    --color-stage-edge: #232326;
+    --color-pill-humanoid-bg: #12233f;
+    --color-pill-humanoid: #9cc3ff;
+    --color-pill-quadruped-bg: #0d2a1a;
+    --color-pill-quadruped: #8ee3ae;
+    --color-pill-arm-bg: #33200b;
+    --color-pill-arm: #f7bd84;
+    --color-pill-wheeled-bg: #12233f;
+    --color-pill-wheeled: #9cc3ff;
+    --color-pill-drone-bg: #24242a;
+    --color-pill-drone: #d4d4d8;
+    --color-pill-printable-bg: #241640;
+    --color-pill-printable: #c9b5ff;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: #ffffff;
   }
 
   :focus-visible {
     outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
+    outline-offset: 3px;
   }
 }
 
-/* Technical details of the 2026-10-11 refresh (docs/DESIGN.md): blueprint
-   grids drawn with CSS gradients in the border colours, and a restrained
-   accent glow. Decoration only: no image request, nothing to read. */
+/* Decorations of the 2026-10-11 refresh, switched off by the redesign
+   ("no shadows, gradients or glows; depth comes from rules"): the classes
+   stay valid until every page is rebuilt (docs/REDESIGN_PLAN.md). */
 @utility blueprint {
-  background-image:
-    linear-gradient(to right, var(--color-border-strong) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--color-border-strong) 1px, transparent 1px),
-    linear-gradient(to right, var(--color-border) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--color-border) 1px, transparent 1px);
-  background-size:
-    96px 96px,
-    96px 96px,
-    24px 24px,
-    24px 24px;
-  background-position: -1px -1px;
+  background-image: none;
 }
 
 @utility blueprint-light {
-  background-image:
-    linear-gradient(to right, var(--color-border-light) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--color-border-light) 1px, transparent 1px);
-  background-size: 16px 16px;
-  background-position: -1px -1px;
+  background-image: none;
 }
 
-/* The stage behind a robot's photo, its 3D view and the simulator. */
+/* The plate behind a robot's photo, its 3D view and the simulator. */
 @utility stage {
-  background-image: radial-gradient(
-    ellipse at 50% 40%,
-    var(--color-stage) 0%,
-    var(--color-stage-edge) 70%
-  );
+  background-color: var(--color-stage);
 }
 
+/* A plain 1px accent ring where a glow used to be. */
 @utility glow-accent {
-  box-shadow:
-    0 0 0 1px var(--color-accent),
-    0 10px 28px -14px color-mix(in srgb, var(--color-accent) 70%, transparent);
+  box-shadow: 0 0 0 1px var(--color-accent);
 }
 
 /* Documents from robot repositories (src/components/robots/files): README,
@@ -179,19 +221,19 @@
   .markdown img {
     max-width: 100%;
     height: auto;
-    border-radius: 8px;
+    border-radius: 0;
   }
   .markdown code {
     font-family: var(--font-mono);
     font-size: 0.9em;
     background: var(--color-panel-2);
-    border-radius: 4px;
+    border-radius: 2px;
     padding: 0.1em 0.35em;
   }
   .markdown pre {
     background: var(--color-panel);
     border: 1px solid var(--color-border);
-    border-radius: 10px;
+    border-radius: 2px;
     padding: 1em;
     overflow-x: auto;
   }
@@ -228,46 +270,84 @@
     border-color: var(--color-border);
   }
 
-  /* Code colours (highlight.js), readable on the dark panels. */
+  /* Code colours (highlight.js): AA on the light panels, and on the dark
+     ones in the dark theme. */
   .hljs {
     color: var(--color-text-2);
   }
   .hljs-comment,
   .hljs-quote {
-    color: #8b9bb4;
+    color: #5c6370;
     font-style: italic;
   }
   .hljs-keyword,
   .hljs-selector-tag,
   .hljs-literal {
-    color: #d3a6ff;
+    color: #8a2a99;
   }
   .hljs-string,
   .hljs-regexp,
   .hljs-addition {
-    color: #b9e28c;
+    color: #2b6a12;
   }
   .hljs-number,
   .hljs-symbol {
-    color: #ffab70;
+    color: #9a4a00;
   }
   .hljs-title,
   .hljs-section,
   .hljs-name {
-    color: #8fb8ff;
+    color: #1a4fa8;
   }
   .hljs-attr,
   .hljs-attribute,
   .hljs-variable,
   .hljs-template-variable {
-    color: #ffd479;
+    color: #7a5600;
   }
   .hljs-built_in,
   .hljs-type,
   .hljs-meta {
-    color: #7fdbe8;
+    color: #00677a;
   }
   .hljs-deletion {
+    color: #a3161c;
+  }
+  :root[data-theme="dark"] .hljs-comment,
+  :root[data-theme="dark"] .hljs-quote {
+    color: #8b9bb4;
+  }
+  :root[data-theme="dark"] .hljs-keyword,
+  :root[data-theme="dark"] .hljs-selector-tag,
+  :root[data-theme="dark"] .hljs-literal {
+    color: #d3a6ff;
+  }
+  :root[data-theme="dark"] .hljs-string,
+  :root[data-theme="dark"] .hljs-regexp,
+  :root[data-theme="dark"] .hljs-addition {
+    color: #b9e28c;
+  }
+  :root[data-theme="dark"] .hljs-number,
+  :root[data-theme="dark"] .hljs-symbol {
+    color: #ffab70;
+  }
+  :root[data-theme="dark"] .hljs-title,
+  :root[data-theme="dark"] .hljs-section,
+  :root[data-theme="dark"] .hljs-name {
+    color: #8fb8ff;
+  }
+  :root[data-theme="dark"] .hljs-attr,
+  :root[data-theme="dark"] .hljs-attribute,
+  :root[data-theme="dark"] .hljs-variable,
+  :root[data-theme="dark"] .hljs-template-variable {
+    color: #ffd479;
+  }
+  :root[data-theme="dark"] .hljs-built_in,
+  :root[data-theme="dark"] .hljs-type,
+  :root[data-theme="dark"] .hljs-meta {
+    color: #7fdbe8;
+  }
+  :root[data-theme="dark"] .hljs-deletion {
     color: #ff9b9b;
   }
 }

@@ -1,88 +1,120 @@
 # Robotheca — Design system
 
-The mockups in `/mockups` are the visual reference. Match their layout, spacing
-and colors closely. Copy in the mockups is close to final; numbers and robot
-names in them are **examples**, never ship them as real data.
+Since 2026-10-28 the reference is the "assembly manual" design: the files in
+`docs/design/` (Turn 3: `Robotheca Design System.dc.html`, Home, Explore,
+SO-101), built in five steps (docs/REDESIGN_PLAN.md). Every page reads like an
+assembly manual: numbered, labelled and impossible to misread. Numbers and
+robot names in the design files are **examples**, never shipped as real data.
+Sections below marked "until step N" describe parts not rebuilt yet.
 
 ## Brand
 - Name: **Robotheca**. Logo ("Arm R", chosen by the owner on 2026-10-11 from
   six options): the letter R drawn as a robot arm, its strokes in the text
   color, a base, two hollow joints and a tool in the accent color, followed
-  by the word "Robotheca" (weight 800). The browser-tab icon is the same
-  drawing on a black tile (`src/app/icon.svg`). The mockups keep the first
-  placeholder (a rounded rectangle with two "eyes").
+  by the word "Robotheca" (Archivo 800, width 125%, 19px). The browser-tab
+  icon is the same drawing on a black tile (`src/app/icon.svg`).
 - Tone: confident, friendly, plain words. Sentence case. No jargon on the home page.
 - Images: robots shown on neutral backgrounds. Never put our logo on a robot.
 
-## Colors
-The black theme, chosen by the owner on 2026-10-16 from a side-by-side
-preview (near-black like GitHub's and Hugging Face's dark themes, neutral
-grey borders, white text, one blue accent); before it, navy chrome with
-white catalogue areas. Every text colour below passes WCAG AA (4.5:1) on
-its background; axe-core found no contrast failure on the home page,
-Explore and a robot page at computer and phone width.
+## Principles (the design system)
+1. Number what people act on: steps, parts, score criteria and list rows
+   carry a number; sections carry a letter.
+2. Rule, don't box: a 2px ink rule opens a section and 1px hairlines
+   separate rows; only robot cards and photos get a frame.
+3. Blue means do, or measured: the main button, step numbers, the score
+   fill and the "Ready to build" stamp, never decoration.
+4. Photos are figures: 4:3, on the light grey plate; never full-bleed.
+- No shadows, gradients, glows, blurred backgrounds, rounded boxes in boxes,
+  rows of big stat counters, monospace names, or giant display type.
 
-### Chrome surfaces (header, hero, robot page, dashboard, import)
+## Colors
+Light by default; dark when the visitor chooses it with the header's button
+(`data-theme="dark"` on `<html>`, set before the page paints, kept in the
+browser only). The blue fill is the same in both themes; only blue text
+changes tone. Every text colour passes WCAG AA (4.5:1) on its background in
+both themes: ink on paper 18.6:1, muted on paper 6.9:1 and on card 7.2:1,
+link on paper 5.8:1, white on accent 4.6:1; dark: muted on paper 7.6:1, link
+on paper 7.3:1. The accent #1F6FEB is never used for small text on paper.
+
+### Surfaces and text (light · dark)
 | Token | Hex | Use |
 |---|---|---|
-| bg | #0B0B0C | page background |
-| panel | #131315 | cards and panels |
-| panel-2 | #18181B | inputs, tool rails |
-| chip | #1F1F23 | tags, chips |
-| border | #2A2A2F | panel borders, dividers |
-| border-strong | #3A3A41 | outline buttons |
-| text | #F5F5F6 | main text |
-| text-2 | #D4D4D8 | secondary text |
-| muted | #A1A1AA | labels |
-| link | #58A6FF (hover #8CC4FF) | links |
-| selected | #16233A | active nav item |
-| success | bg #0F2A1B / text #86E0AA | "Public", "Tested", commercial OK |
-| warning | bg #2C1E0F / text #F5B47A | missing files, license needed |
+| bg | #FAF9F5 · dark #111113 | page background (paper) |
+| panel | #FFFFFF · dark #18181B | catalogue cards, inputs (card) |
+| panel-2 | #F1F0EB · dark #1E1E22 | hover backgrounds, tool rails |
+| chip | #EEEDE9 · dark #232326 | tags, chips |
+| border | #DAD8D1 · dark #2D2D31 | 1px row rules, empty score segments (hairline) |
+| border-strong | #8F8C84 · dark #6B6B72 | outlines of controls (3:1) |
+| text | #0B0B0C · dark #F3F2EE | text, 2px rules, secondary buttons (ink) |
+| text-2 | #2B2D31 · dark #D9D8D3 | long text (guides, notes) |
+| muted | #55585F · dark #A3A39D | secondary text, section letters, counts (ink-2) |
+| link | #1A5CC8 (hover #0B0B0C) · dark #6EA2F9 (hover #F3F2EE) | links, the stamp (blue ink) |
+| selected | #E4ECFA · dark #1B2B47 | selected rows |
+| success | bg #E3F3E8 / text #1B6B38 · dark bg #0F2A1B / text #86E0AA | "Public", "Tested", commercial OK |
+| warning | bg #FBECD9 / text #8A4510 · dark bg #2C1E0F / text #F5B47A | missing files, license needed |
 
 ### Catalogue surfaces (cards, Explore, the home rows)
-Named "light" from the earlier theme; black since 2026-10-16.
+The same paper, card and ink as above since the redesign.
 | Token | Hex |
 |---|---|
-| bg-light | #0B0B0C |
-| card-light | #131315 |
-| border-light | #2A2A2F |
-| text-dark | #F5F5F6 |
-| muted-dark | #A1A1AA |
-| link-light | #58A6FF |
-| image-bg | #1C1C20 |
-| band | #111113 |
+| bg-light | #FAF9F5 · dark #111113 |
+| card-light | #FFFFFF · dark #18181B |
+| border-light | #DAD8D1 · dark #2D2D31 |
+| text-dark | #0B0B0C · dark #F3F2EE |
+| muted-dark | #55585F · dark #A3A39D |
+| link-light | #1A5CC8 · dark #6EA2F9 |
+| image-bg | #EEEDE9 · dark #232326 |
+| band | #F3F2ED · dark #161618 |
+| index | #D3DFF3 · dark #233350 |
 
-### Stage (behind a robot's photo, its 3D view and the simulator)
-A radial gradient, the `stage` utility in globals.css.
+`index` is the ruled line inside catalogue cards only.
+
+### Photo plate (behind a robot's photo, its 3D view and the simulator)
+Flat, no gradient: the `stage` utility in globals.css.
 | Token | Hex |
 |---|---|
-| stage | #1D1D22 |
-| stage-edge | #0B0B0C |
+| stage | #EEEDE9 · dark #232326 |
+| stage-edge | #EEEDE9 · dark #232326 |
 
 ### Accent
-- **accent: #1F6FEB** (primary buttons, active tabs, progress). White text on it
-  passes WCAG AA (4.6:1).
+- **accent: #1F6FEB** in both themes (the main button, step numbers, the
+  score fill). White text on it passes WCAG AA (4.6:1); its hover is
+  #1A5CC8.
 
-### Category pills
-Humanoid #12233F/#9CC3FF · Quadruped #0D2A1A/#8EE3AE · Robot arm #33200B/#F7BD84 ·
-Wheeled #12233F/#9CC3FF · Drone #24242A/#D4D4D8 · 3D printable #241640/#C9B5FF
-(first value background, second text).
+### Category pills (until step 4: the redesign keeps type as plain text)
+Humanoid #E4ECFA/#1A4FA8 · Quadruped #E3F3E8/#1B6B38 · Robot arm #FBECD9/#8A4510 ·
+Wheeled #E4ECFA/#1A4FA8 · Drone #ECEAE4/#3A3D43 · 3D printable #EEE8FB/#5B3BA8
+(first value background, second text). In the dark theme the earlier ones:
+humanoid and wheeled on #12233F with #9CC3FF, quadruped on #0D2A1A with
+#8EE3AE, arm on #33200B with #F7BD84, drone on #24242A with #D4D4D8, 3D
+printable on #241640 with #C9B5FF.
 
 ## Typography
-- **Plus Jakarta Sans** 400/500/600/700/800 for everything.
-  H1 hero 38–62px/1.03 weight 800; H1 pages 32–42px; section and row
-  titles 21–26px 800; card titles 16px 700; body 15–17px; labels 13px.
-- **IBM Plex Mono** (400 only, preloaded) for file names, versions,
-  robot.yaml snippets and, since the 2026-10-11 refresh, the technical
-  details: card spec sheets, counts, eyebrows and small uppercase labels
-  (11px, letter-spacing 0.14em), page numbers. Never for sentences.
-- **Caveat** is no longer used (the handwritten hero note left with the
-  2026-10-11 refresh).
+- **Archivo** (one variable file, weights 100–900, width 62–125%) for
+  everything: condensed (width 62%) for figures, normal for reading,
+  expanded (112–125%) for the wordmark and section titles. Tabular figures.
+  Headline 32–52px 800 / 1.05, tracking −3% (the largest type on any page);
+  robot name 32–44px 800; section title 22–26px 800, tracking −2%;
+  subtitle 20–24px 700; lead 19–22px; body 16–17px / 1.55; meta and labels
+  13–15px 600; figures 800 at width 62% (quantities 26px, step numbers 30px,
+  totals 36–48px).
+- **JetBrains Mono** 400, 12–13px, only for commit hashes and file paths.
+- Plus Jakarta Sans and IBM Plex Mono left with the redesign.
 
 ## Shape and spacing
-- Radius: chips 6px, buttons and inputs 8px, cards 12px, panels 14px.
-- 4px spacing scale. Page max width 1360px; side padding 40px (28px in app pages).
-- Touch targets ≥ 44px. Visible focus ring (2px accent outline, 2px offset).
+- Radius: chips 2px, buttons and inputs 2px, cards 0px, panels 0px. Round
+  only for callout dots.
+- Lines: a 2px ink rule under the header, section titles and table heads; a
+  1px hairline between rows; a 1px index-blue line inside catalogue cards; a
+  3px double rule above a bill of materials' total.
+- 4px spacing scale. Page max width 1408px: 1296px of content and a side
+  margin of 20px on phones, 4vw, 56px at most. Sections 40px apart on
+  phones, 72px on desktops at most.
+- The header is 64px over a 2px ink rule; below 1100px its links fold into
+  a Menu button. Explore's filters fold below 960px; a bill of materials
+  stacks below 820px.
+- Touch targets ≥ 44px (the design allows 40px; the site keeps 44px).
+  Visible focus ring (2px accent outline, 3px offset).
 
 ## Components
 - **Buttons:** primary (accent bg, white, 700); outline (border-strong, text);

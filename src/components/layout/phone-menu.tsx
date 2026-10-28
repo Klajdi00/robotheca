@@ -1,0 +1,114 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useId, useState } from "react";
+import { cx } from "@/lib/cx";
+import { isLive, mainNav } from "@/lib/site";
+import { isCurrent } from "./nav-link";
+import { useSession } from "./session";
+
+/**
+ * The header's Menu button below 1100px (the redesign's header): search,
+ * the menu, Import from GitHub, and Log in and Sign up when nobody is
+ * signed in. It closes on Escape and when another page opens.
+ */
+export function PhoneMenu() {
+  const pathname = usePathname();
+  const id = useId();
+  // Open on the page where it was opened: a new page closes it.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const open = openOn === pathname;
+  const session = useSession();
+  const signedOut = !session.loading && !session.user;
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpenOn(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const row =
+    "flex min-h-[52px] items-center border-b border-border text-[18px] font-semibold";
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpenOn(open ? null : pathname)}
+        className="inline-flex h-11 shrink-0 items-center rounded-button border-2 border-text px-2.5 text-[15px] font-bold text-text hover:bg-panel-2 sm:px-3.5 nav:hidden"
+      >
+        {open ? "Close" : "Menu"}
+      </button>
+      {open && (
+        <div
+          id={id}
+          className="absolute inset-x-0 top-full z-40 border-b-2 border-text bg-bg nav:hidden"
+        >
+          <div className="mx-auto w-full max-w-page px-[clamp(20px,4vw,56px)] pt-4 pb-7">
+            <form
+              action="/search"
+              role="search"
+              className="flex h-[52px] overflow-hidden rounded-input border-2 border-text bg-panel focus-within:outline-2 focus-within:outline-offset-3 focus-within:outline-accent"
+            >
+              <label htmlFor={`${id}-q`} className="sr-only">
+                Search robots, software and AI models
+              </label>
+              <input
+                id={`${id}-q`}
+                name="q"
+                type="search"
+                placeholder="Search robots, software, AI models"
+                className="min-w-0 flex-1 bg-transparent px-3.5 text-[16px] text-text outline-none placeholder:text-muted"
+              />
+              <button
+                type="submit"
+                className="shrink-0 bg-accent px-[18px] text-[15px] font-bold text-white hover:bg-[#1a5cc8]"
+              >
+                Search
+              </button>
+            </form>
+            <nav aria-label="Menu" className="mt-3 flex flex-col">
+              {mainNav.map((item) => {
+                const current = isCurrent(pathname, item.href, item.also ?? []);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={current ? "page" : undefined}
+                    className={cx(row, current ? "text-text" : "text-muted")}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+              {isLive("/import") && (
+                <Link href="/import" className={cx(row, "text-text")}>
+                  Import from GitHub
+                </Link>
+              )}
+              {signedOut && (
+                <Link href="/login" className={cx(row, "text-text")}>
+                  Log in
+                </Link>
+              )}
+            </nav>
+            {signedOut && (
+              <Link
+                href="/login"
+                className="mt-5 flex h-[52px] items-center justify-center rounded-button bg-accent text-[16px] font-bold text-white hover:bg-[#1a5cc8]"
+              >
+                Sign up
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

@@ -346,7 +346,7 @@ function Toolbar({
                 href={softwareHref(kind, { ...query, sort, page: 1 })}
                 rel="nofollow"
                 aria-current={sort === query.sort ? "true" : undefined}
-                className="inline-flex h-11 items-center px-3 text-[14px] font-semibold hover:bg-bg-light aria-[current]:bg-selected aria-[current]:text-white"
+                className="inline-flex h-11 items-center px-3 text-[14px] font-semibold hover:bg-bg-light aria-[current]:bg-selected aria-[current]:text-text"
               >
                 {SOFTWARE_SORTS[sort]}
               </Link>

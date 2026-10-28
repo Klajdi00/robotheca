@@ -3,54 +3,60 @@ import { Logo } from "@/components/brand/logo";
 import { authLive, isLive, mainNav } from "@/lib/site";
 import { AccountArea } from "./account-area";
 import { NavLink } from "./nav-link";
+import { PhoneMenu } from "./phone-menu";
+import { ThemeToggle } from "./theme-toggle";
 
-// The same for every visitor (the owner's capacity fix 3, 2026-10-28):
-// who is signed in is filled in by the browser (account-area.tsx).
+// The redesign's header (docs/design/Manual Header.dc.html, 2026-10-28): a
+// 64px row over a 2px ink rule; the menu, Import from GitHub, search, the
+// theme button and the account on wide screens, a Menu button below 1100px.
+// The same for every visitor (capacity fix 3): who is signed in is filled
+// in by the browser (account-area.tsx).
 export function SiteHeader() {
   const searchLive = isLive("/explore");
 
   return (
-    <header className="border-b border-border bg-bg text-text">
-      {/* Below lg the menu has its own row, so the first row only needs a
-          small gap: with "Beta" it still fits beside search and Log in on a
-          390px phone (2026-10-14). */}
-      <div className="mx-auto flex w-full max-w-page flex-wrap items-center gap-x-2 gap-y-1 px-4 py-3 sm:px-10 lg:gap-x-8">
-        {/* "Beta" next to the logo for the public beta (step 7, 2026-10-14).
-            Plain text outside the logo's link, so the link keeps its name
-            and its 44px height; the footer has the feedback link. */}
-        <div className="flex items-center gap-1.5">
-          <Logo />
-          <span className="rounded-chip border border-border-strong bg-selected px-1.5 py-0.5 text-[12px] leading-none font-bold text-link-hover">
-            Beta
-          </span>
-        </div>
+    <header className="relative z-30 bg-bg text-text">
+      <div className="mx-auto w-full max-w-page px-[clamp(20px,4vw,56px)]">
+        <div className="flex h-16 items-center gap-x-2 border-b-2 border-text nav:gap-x-9">
+          {/* "Beta" next to the logo for the public beta (step 7,
+              2026-10-14), plain text outside the logo's link. */}
+          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+            <Logo />
+            <span className="rounded-chip border border-border-strong px-1 py-0.5 text-[11px] leading-none font-bold text-muted sm:text-[12px]">
+              Beta
+            </span>
+          </div>
 
-        {/* Below lg the menu is one row that scrolls sideways, under the
-            logo, search and avatar row (the owner, 2026-10-23: three lines
-            on a phone before); on a desktop it sits in the header row. */}
-        {mainNav.length > 0 && (
-          <nav
-            aria-label="Main"
-            className="order-3 flex w-full gap-x-6 overflow-x-auto whitespace-nowrap lg:order-2 lg:w-auto lg:flex-1 lg:flex-wrap lg:gap-x-7 lg:gap-y-1 lg:overflow-visible lg:whitespace-normal"
-          >
-            {mainNav.map((item) => (
-              <NavLink
-                key={item.href}
-                href={item.href}
-                label={item.label}
-                also={item.also}
-              />
-            ))}
-          </nav>
-        )}
+          {mainNav.length > 0 && (
+            <nav
+              aria-label="Main"
+              className="hidden items-center gap-x-6 nav:flex"
+            >
+              {mainNav.map((item) => (
+                <NavLink
+                  key={item.href}
+                  href={item.href}
+                  label={item.label}
+                  also={item.also}
+                />
+              ))}
+            </nav>
+          )}
 
-        {(searchLive || authLive) && (
-          <div className="order-2 ml-auto flex items-center gap-2 lg:order-3">
+          <div className="ml-auto flex items-center gap-1 sm:gap-1.5 nav:gap-3">
+            {isLive("/import") && (
+              <Link
+                href="/import"
+                className="hidden min-h-11 items-center text-[15px] font-semibold whitespace-nowrap text-text hover:text-link nav:inline-flex"
+              >
+                Import from GitHub
+              </Link>
+            )}
             {searchLive && (
               <Link
                 href="/search"
                 aria-label="Search robots, software and AI models"
-                className="inline-flex size-11 items-center justify-center rounded-button text-text hover:bg-panel"
+                className="hidden size-11 items-center justify-center rounded-button text-text hover:bg-panel-2 nav:inline-flex"
               >
                 <svg
                   width="20"
@@ -67,9 +73,11 @@ export function SiteHeader() {
                 </svg>
               </Link>
             )}
+            <ThemeToggle />
             {authLive && <AccountArea />}
+            <PhoneMenu />
           </div>
-        )}
+        </div>
       </div>
     </header>
   );

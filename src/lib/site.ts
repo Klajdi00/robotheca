@@ -20,9 +20,9 @@ export const socialLinks = [
 
 // Menu decision (2026-10-04): only link to pages that exist, never to the 404.
 // Set `live: true` in the same change that builds the page.
-// Explore holds three tabs, Robots, Software and AI models, like Hugging
-// Face (the owner, 2026-10-16): it is the current item on all of them and
-// on search results.
+// The redesign's menu (docs/REDESIGN_PLAN.md, 2026-10-28): the three
+// catalogues by name, collections and "What can I build?"; "Import from
+// GitHub" sits at the right of the header.
 const navItems: Array<{
   href: string;
   label: string;
@@ -32,19 +32,26 @@ const navItems: Array<{
 }> = [
   {
     href: "/explore",
-    label: "Explore",
+    label: "Robots",
     live: true,
-    also: ["/software", "/ai-models", "/search"],
+    also: ["/robots", "/search"],
   },
+  { href: "/software", label: "Software", live: true },
+  { href: "/ai-models", label: "AI models", live: true },
+  { href: "/collections", label: "Collections", live: true },
   { href: "/parts", label: "What can I build?", live: true },
-  { href: "/import", label: "Import from GitHub", live: true },
   { href: "/docs", label: "Docs", live: false },
 ];
 
 export const mainNav = navItems.filter((item) => item.live);
 
+/** Pages linked outside the menu (the header's right side). */
+const otherLivePages = ["/import"];
+
 export function isLive(href: string) {
-  return mainNav.some((item) => item.href === href);
+  return (
+    mainNav.some((item) => item.href === href) || otherLivePages.includes(href)
+  );
 }
 
 // GitHub login (Better Auth, Phase 5).

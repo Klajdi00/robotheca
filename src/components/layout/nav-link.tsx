@@ -14,23 +14,27 @@ export function NavLink({
   /** Other addresses where this item is the current one (Explore's tabs). */
   also?: string[];
 }) {
-  const pathname = usePathname();
-  const active = [href, ...also].some(
-    (h) => pathname === h || pathname.startsWith(`${h}/`),
-  );
+  const active = isCurrent(usePathname(), href, also);
 
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
       className={cx(
-        "inline-flex min-h-11 items-center border-b-2 text-[15px]",
+        "inline-flex min-h-11 items-center text-[15px] font-semibold whitespace-nowrap",
         active
-          ? "border-accent font-bold text-link"
-          : "border-transparent font-medium text-text-2 hover:text-text",
+          ? "text-text underline decoration-2 underline-offset-8"
+          : "text-muted hover:text-text",
       )}
     >
       {label}
     </Link>
+  );
+}
+
+/** Whether a menu item is the current page (shared with the phone menu). */
+export function isCurrent(pathname: string, href: string, also: string[]) {
+  return [href, ...also].some(
+    (h) => pathname === h || pathname.startsWith(`${h}/`),
   );
 }

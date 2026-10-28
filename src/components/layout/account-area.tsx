@@ -6,8 +6,9 @@ import { useSession } from "./session";
 
 /**
  * The header's account area, filled in by the browser (session.tsx): the
- * account menu, or Log in and Sign up. While it asks, an empty box keeps
- * the place, so the header does not move.
+ * account menu, or Log in and Sign up (below 1100px they are in the Menu,
+ * phone-menu.tsx). While it asks, an empty box keeps the place on wide
+ * screens, so the header does not move.
  */
 export function AccountArea() {
   const session = useSession();
@@ -15,7 +16,7 @@ export function AccountArea() {
     return (
       <span
         aria-hidden="true"
-        className="inline-flex h-11 w-[88px] sm:w-[190px]"
+        className="hidden h-11 w-[176px] nav:inline-flex"
       />
     );
   }
@@ -27,16 +28,15 @@ export function AccountArea() {
       {/* Both links lead to /login, which offers every way to sign in. */}
       <Link
         href="/login"
-        className="hidden h-11 items-center px-3.5 text-[15px] font-semibold text-text hover:text-link-hover sm:inline-flex"
+        className="hidden h-11 items-center text-[15px] font-semibold whitespace-nowrap text-text hover:text-link nav:inline-flex"
       >
         Log in
       </Link>
       <Link
         href="/login"
-        className="inline-flex h-11 items-center rounded-button bg-accent px-5 text-[15px] font-bold text-white hover:brightness-110"
+        className="hidden h-11 items-center rounded-button bg-accent px-[18px] text-[15px] font-bold whitespace-nowrap text-white hover:bg-[#1a5cc8] nav:inline-flex"
       >
-        <span className="sm:hidden">Log in</span>
-        <span className="hidden sm:inline">Sign up</span>
+        Sign up
       </Link>
     </>
   );
