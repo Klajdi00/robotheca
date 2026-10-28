@@ -84,14 +84,14 @@ approval.
    sent to you: **ready to start** after fixes 4–6. CDN and Brevo
    Starter: not now (CDN decided after the load test).
 3. **Home page as a ready copy** (the landing page for Hacker News and
-   Hackaday, about 4 pages a second live today): **ready to start** as a
-   plan, proposed with the load test results, before any Show HN post.
-4. **Home page from visitor feedback**: on phones, the three sections
-   (Robots / Software / AI models) become the main buttons: a colour
-   accent and icon each, the count, a clear tap target. Order on phones:
-   headline + search, the 3 tiles, then the featured robot. Screenshots
-   before deploying. **Ready to start.** The euro equivalent is already
-   live, and your wording is built (see Done).
+   Hackaday, about 4 pages a second live today): **part of the redesign**
+   (item 16, your decision of 2026-10-28): the new home page is built as a
+   ready copy; the load test results come first.
+4. **Home page from visitor feedback**: **replaced by the redesign** (item
+   16, your decision of 2026-10-28). On phones: one line "Robots ·
+   Software · AI models" with live counts under the search; the featured
+   robot becomes the first of the six home photos. The euro equivalent is
+   already live, and your wording is built (see Done).
 5. **Task 2, MicroDuck and the guides**: **ready to start.** Plan
    approved 2026-10-25; first step, as you asked: a note of what the
    MicroDuck page is missing (including Microduck Replica's ¥828,
@@ -168,12 +168,11 @@ approval.
     when we reach them. **Ready to start** when reached.
 16. **The "assembly manual" redesign** (asked 2026-10-28: implement
     `Robotheca Overview.dc.html` from the claude.ai/design project: Home,
-    Explore and robot pages, light theme with a dark choice). **Waiting for
-    your decision**: the plan is in docs/REDESIGN_PLAN.md (one release,
-    built in 5 steps with screenshots; proposed after fixes 5 and 6; it
-    would replace item 4 and include item 3). Five choices in it: the
-    plan's place, the featured robot, the phone tiles, the price wording,
-    the footer.
+    Explore and robot pages, light theme with a dark choice). **Approved
+    2026-10-28, ready to start after fixes 5 and 6**: plan and your five
+    decisions in docs/REDESIGN_PLAN.md; it replaces item 4 and includes
+    item 3. Every design file is saved in docs/design/ (standalone Claude
+    Design closes by 14 December 2026).
 
 ## Earlier decisions still open
 

@@ -5,7 +5,8 @@ from the claude.ai/design project "Robotheca site rebuild prototype"
 (Turn 3, "Assembly manual, everyday version"): the Home, Explore and robot
 (SO-101) pages at 1440 px and 390 px, built from `Robotheca Design
 System.dc.html` (version 1, 28 October 2026). This is the plan for the
-owner's OK before any code changes. Nothing is built yet.
+owner's OK before any code changes. Approved on 2026-10-28 (decisions
+below); building starts after capacity fixes 5 and 6.
 
 ## What the design changes
 
@@ -86,33 +87,29 @@ owner; the full check before the deploy.
 - **"Pinned to a commit on GitHub"**: said only of robots that are on
   GitHub (OSHWHub and MakerWorld robots link to their page).
 
-## Decisions for the owner
+## The owner's decisions (2026-10-28)
 
-1. The plan, and its place in the queue (proposed: after fixes 5 and 6;
-   it replaces item 4 and includes item 3).
-2. The featured robot (/admin/featured, deployed 2026-10-28): the design
-   has no featured card. Proposed: the owner's pick becomes the first of
-   the six home photos.
-3. The phone tiles (item 4, from visitor feedback): the design has none.
-   Proposed: under the home search on phones, one line of three large
-   links in the manual style, "Robots 475 · Software 808 · AI models 79"
-   (live counts, ink only, 44 px tall), leading to the Explore tabs.
-4. Prices: the design writes "≈ €" under the price, with the rate date in a
-   tooltip (tooltips don't work on phones) and in the footer note. The
-   owner's wording of 2026-10-28 is "approx. €" where it fits. Proposed:
-   "approx. €" in the robot page's spec sheet, "≈ €" on cards, lists and
-   tables, the rate date written in the footer note and on the robot page.
-5. The footer: the design keeps Terms of use and Privacy but drops Legal
-   notice and Contact, links github.com/robotheca (not the owner's account
-   as far as Claude knows), links a public design-system page and says
-   "Built by Klajdi". Proposed: keep Legal notice and Contact (legal
-   pages), no GitHub link until a public repository exists, no public
-   design-system page, the owner's name only if the owner wants it public.
+1. **Approved.** Started after fixes 5 and 6; it replaces queue item 4 and
+   includes item 3 (the home page as a ready copy).
+2. **Featured robot**: the admin's pick (/admin/featured) becomes the
+   first of the six home photos.
+3. **Phone tiles**: one line "Robots · Software · AI models" with live
+   counts under the home search on phones (ink only, 44 px tall), leading
+   to the Explore tabs.
+4. **Prices**: "approx. €" on robot pages, "≈ €" on cards and tables, the
+   rate date written in the footer.
+5. **Footer**: keep Legal notice and Contact. Link the GitHub organisation
+   github.com/robotheca only if it is set up and public (checked when the
+   footer is built); otherwise no GitHub link. "Built by Klajdi" (first
+   name only): yes. No public design-system page.
+
+The design files are kept in docs/design/ (standalone Claude Design closes
+by 14 December 2026).
 
 ## Sources
 
-The design files are read with the DesignSync tool (project
-f3a0c8ad-5f35-452e-8376-f27ec7ca9814): `Robotheca Design System.dc.html`,
+Every file of the design project (f3a0c8ad-5f35-452e-8376-f27ec7ca9814) is
+copied in docs/design/ (see its README): `Robotheca Design System.dc.html`,
 `Robotheca Home.dc.html`, `Robotheca Explore.dc.html`, `Robotheca
 SO-101.dc.html`, and the components they import (`Manual Header`,
-`Catalogue Card`), read again when each step is built.
+`Catalogue Card`) are the ones to build.

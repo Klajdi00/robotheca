@@ -21,6 +21,8 @@ const eslintConfig = defineConfig([
     "test-results/**",
     // Third-party code kept as published (docs/THIRD_PARTY.md).
     "public/vendor/**",
+    // The claude.ai/design prototype, kept as exported (docs/design/README.md).
+    "docs/design/**",
   ]),
   {
     rules: {

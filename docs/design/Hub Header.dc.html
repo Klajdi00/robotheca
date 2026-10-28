@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<header style="background:var(--rt-bg, #FFFFFF);color:var(--rt-text, #0B0B0C);border-bottom:1px solid var(--rt-rule, #E3E5E9);font-family:'Mona Sans',system-ui,sans-serif">
+  <div style="max-width:1440px;margin:0 auto;padding:0 clamp(16px,3vw,40px);box-sizing:border-box;height:64px;display:flex;align-items:center;gap:clamp(16px,2vw,28px)">
+    <a href="Hub Home.dc.html" aria-label="Robotheca, home" style="display:flex;align-items:center;gap:9px;flex:none;color:var(--rt-text, #0B0B0C)">
+      <svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true" style="display:block"><path d="M14 40V12h12a7.5 7.5 0 0 1 0 15H14M23 27l10.5 13" style="fill:none;stroke:var(--rt-text, #0B0B0C);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round"></path><rect x="7" y="39" width="15" height="4.5" rx="2.25" style="fill:#1F6FEB"></rect><circle cx="14" cy="12" r="3.8" style="fill:var(--rt-bg, #FFFFFF);stroke:#1F6FEB;stroke-width:3"></circle><circle cx="23" cy="27" r="3.8" style="fill:var(--rt-bg, #FFFFFF);stroke:#1F6FEB;stroke-width:3"></circle><circle cx="34.5" cy="41" r="2.8" style="fill:#1F6FEB"></circle></svg>
+      <span style="font-weight:700;font-stretch:110%;font-size:19px;letter-spacing:-0.01em">Robotheca</span>
+    </a>
+    <sc-if value="{{ showSearch }}" hint-placeholder-val="{{ true }}">
+      <form role="search" onSubmit="{{ onSearch }}" style="flex:0 1 360px;min-width:0;height:40px;display:flex;align-items:center;gap:10px;padding:0 8px 0 12px;border-radius:9px;background:var(--rt-surface, #F4F5F7);box-sizing:border-box">
+        <svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" style="flex:none;color:var(--rt-text-2, #5C6068)"><circle cx="8.5" cy="8.5" r="6" style="fill:none;stroke:currentColor;stroke-width:1.8"></circle><path d="M13 13l4.5 4.5" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round"></path></svg>
+        <label for="hub-header-q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Search robots, software and AI models</label>
+        <input id="hub-header-q" ref="{{ qRef }}" type="search" placeholder="Search robots, software, AI models" autocomplete="off" style="flex:1;min-width:0;height:100%;border:0;padding:0;background:transparent;color:var(--rt-text, #0B0B0C);font:400 15px 'Mona Sans',system-ui,sans-serif;outline:none">
+        <kbd aria-hidden="true" style="flex:none;min-width:22px;height:22px;display:grid;place-items:center;border:1px solid var(--rt-rule, #E3E5E9);border-radius:5px;font:500 12px 'Martian Mono',ui-monospace,monospace;color:var(--rt-text-2, #5C6068);background:var(--rt-bg, #FFFFFF)">/</kbd>
+      </form>
+    </sc-if>
+    <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+      <nav aria-label="Main" style="display:flex;align-items:center;gap:24px">
+        <sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
+          <a href="{{ n.href }}" aria-current="{{ n.current }}" style="font-size:15px;font-weight:{{ n.weight }};white-space:nowrap;color:{{ n.color }}" style-hover="color:var(--rt-text, #0B0B0C)">{{ n.label }}</a>
+        </sc-for>
+      </nav>
+    </sc-if>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:14px">
+      <button type="button" onClick="{{ toggleTheme }}" aria-label="{{ themeLabel }}" title="{{ themeLabel }}" style="width:40px;height:40px;flex:none;border-radius:9px;border:1px solid var(--rt-rule, #E3E5E9);background:transparent;color:var(--rt-text, #0B0B0C);display:grid;place-items:center;cursor:pointer;padding:0" style-hover="border-color:var(--rt-text-2, #5C6068)">
+        <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" style="fill:none;stroke:currentColor;stroke-width:1.6"></circle><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" style="fill:currentColor"></path></svg>
+      </button>
+      <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+        <a href="#login" style="font-size:15px;font-weight:500;white-space:nowrap">Log in</a>
+        <a href="#signup" style="height:40px;padding:0 16px;border-radius:9px;background:var(--rt-blue, #1F6FEB);color:#FFFFFF;font-size:15px;font-weight:600;display:inline-flex;align-items:center;white-space:nowrap" style-hover="color:#FFFFFF;background:#1A62D4">Sign up</a>
+      </sc-if>
+      <sc-if value="{{ slim }}">
+        <button type="button" onClick="{{ toggleMenu }}" aria-expanded="{{ open }}" aria-controls="hub-menu" style="height:40px;padding:0 14px;border-radius:9px;border:1px solid var(--rt-rule, #E3E5E9);background:transparent;color:var(--rt-text, #0B0B0C);font:500 15px 'Mona Sans',system-ui,sans-serif;cursor:pointer">{{ menuLabel }}</button>
+      </sc-if>
+    </div>
+  </div>
+  <sc-if value="{{ menuOpen }}">
+    <div id="hub-menu" style="max-width:1440px;margin:0 auto;padding:4px clamp(16px,3vw,40px) 24px;box-sizing:border-box">
+      <sc-if value="{{ menuSearch }}">
+        <form role="search" onSubmit="{{ onSearch }}" style="height:48px;display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:10px;background:var(--rt-surface, #F4F5F7)">
+          <label for="hub-menu-q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Search</label>
+          <input id="hub-menu-q" ref="{{ qRef }}" type="search" placeholder="Search robots, software, AI models" style="flex:1;min-width:0;height:100%;border:0;padding:0;background:transparent;color:var(--rt-text, #0B0B0C);font:400 16px 'Mona Sans',system-ui,sans-serif;outline:none">
+        </form>
+      </sc-if>
+      <nav aria-label="Main" style="margin-top:8px;display:flex;flex-direction:column">
+        <sc-for list="{{ menuItems }}" as="n">
+          <a href="{{ n.href }}" style="padding:14px 0;border-bottom:1px solid var(--rt-rule, #E3E5E9);font-size:17px;font-weight:500;color:{{ n.color }}">{{ n.label }}</a>
+        </sc-for>
+      </nav>
+      <a href="#signup" style="margin-top:20px;height:48px;border-radius:10px;background:var(--rt-blue, #1F6FEB);color:#FFFFFF;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center" style-hover="color:#FFFFFF">Sign up</a>
+    </div>
+  </sc-if>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:&quot;1440px&quot;,&quot;height&quot;:&quot;64px&quot;},&quot;active&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;home&quot;,&quot;robots&quot;,&quot;software&quot;,&quot;ai&quot;,&quot;collections&quot;,&quot;build&quot;],&quot;default&quot;:&quot;robots&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+class Component extends DCLogic {
+  state = { theme: 'light', w: 1440, open: false };
+  qRef = React.createRef();
+  componentDidMount() {
+    this.setState({ theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light' });
+    this.onR = () => this.setState({ w: window.innerWidth });
+    this.onR(); window.addEventListener('resize', this.onR);
+    this.onK = (e) => {
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(tag || '') && this.qRef.current) { e.preventDefault(); this.qRef.current.focus(); }
+    };
+    window.addEventListener('keydown', this.onK);
+  }
+  componentWillUnmount() { window.removeEventListener('resize', this.onR); window.removeEventListener('keydown', this.onK); }
+  toggleTheme = () => {
+    const theme = this.state.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem('robotheca-theme', theme); } catch (e) {}
+    this.setState({ theme });
+  };
+  onSearch = (e) => {
+    e.preventDefault();
+    const q = ((this.qRef.current && this.qRef.current.value) || '').trim();
+    location.href = 'Hub Explore.dc.html' + (q ? '?q=' + encodeURIComponent(q) : '');
+  };
+  renderVals() {
+    const active = this.props.active ?? 'robots';
+    const w = this.state.w, wide = w >= 1180;
+    const items = [
+      ['robots', 'Robots', 'Hub Explore.dc.html'],
+      ['software', 'Software', 'Hub Explore.dc.html?catalog=software'],
+      ['ai', 'AI models', 'Hub Explore.dc.html?catalog=ai'],
+      ['collections', 'Collections', 'Hub Home.dc.html#collections'],
+      ['build', 'What can I build?', '#build']
+    ];
+    const nav = items.map(([id, label, href]) => ({ label, href, current: id === active ? 'page' : undefined, color: id === active ? 'var(--rt-text, #0B0B0C)' : 'var(--rt-text-2, #5C6068)', weight: id === active ? 600 : 500 }));
+    const menuItems = [...nav, { label: 'Import from GitHub', href: 'Hub Home.dc.html#import', color: 'var(--rt-text, #0B0B0C)' }, { label: 'Log in', href: '#login', color: 'var(--rt-text, #0B0B0C)' }];
+    return {
+      qRef: this.qRef, onSearch: this.onSearch, toggleTheme: this.toggleTheme,
+      toggleMenu: () => this.setState(s => ({ open: !s.open })),
+      nav, menuItems, wide, slim: !wide, showSearch: w >= 720, menuSearch: w < 720,
+      open: this.state.open, menuOpen: !wide && this.state.open, menuLabel: this.state.open ? 'Close' : 'Menu',
+      themeLabel: this.state.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
+    };
+  }
+}
+</script>
+</body>
+</html>

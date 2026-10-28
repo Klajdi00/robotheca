@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<a href="{{ href }}" style="position:relative;display:flex;flex-direction:column;height:100%;min-height:100%;min-width:0;box-sizing:border-box;background:var(--card, #FFFFFF);border:1px solid var(--hair, #DAD8D1);border-top:2px solid var(--ink, #0B0B0C);color:var(--ink, #0B0B0C);font-family:'Archivo',system-ui,sans-serif;font-variant-numeric:tabular-nums;text-decoration:none" style-hover="border-color:var(--ink, #0B0B0C)">
+  <div style="position:relative;aspect-ratio:4 / 3;background:var(--photo, #EEEDE9);overflow:hidden">
+    <img src="{{ image }}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block">
+  </div>
+  <sc-if value="{{ ready }}">
+    <span style="position:absolute;right:6px;top:8px;transform:rotate(-5deg);padding:4px 6px 3px;border:1.5px solid var(--blue-ink, #1A5CC8);background:var(--card, #FFFFFF);color:var(--blue-ink, #1A5CC8);font-weight:800;font-stretch:87%;font-size:10px;line-height:1;letter-spacing:0.08em;text-transform:uppercase;white-space:nowrap">Ready to build</span>
+  </sc-if>
+  <div style="flex:1;display:flex;flex-direction:column;padding:10px 12px 8px">
+    <div style="font-size:12px;font-weight:600;color:var(--ink-2, #55585F)">Open source · free files</div>
+    <div style="margin-top:5px;font-weight:700;font-size:16px;line-height:1.25;overflow-wrap:anywhere;text-wrap:pretty">{{ robotName }}</div>
+    <div style="margin-top:2px;font-size:13px;line-height:1.4;color:var(--ink-2, #55585F)">{{ type }} · {{ level }}</div>
+    <dl style="margin:0;margin-top:auto;padding-top:10px">
+      <div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--index, #D3DFF3)">
+        <dt style="flex:none;font-size:12px;color:var(--ink-2, #55585F)">Score</dt>
+        <dd role="img" aria-label="{{ scoreLabel }}" style="flex:1;margin:0;position:relative;height:4px;background:var(--hair, #DAD8D1)"><span style="position:absolute;left:0;top:0;bottom:0;width:{{ pct }};background:var(--blue, #1F6FEB)"></span></dd>
+        <dd style="margin:0;font-size:13px;font-weight:700">{{ score }}</dd>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:7px 0 0;border-top:1px solid var(--index, #D3DFF3)">
+        <dt style="font-size:12px;color:var(--ink-2, #55585F)">Cost</dt>
+        <dd style="margin:0;text-align:right">
+          <span style="display:block;font-size:14px;font-weight:700">{{ cost }}</span>
+          <span title="{{ approxTitle }}" aria-hidden="{{ noApprox }}" style="display:block;min-height:17px;font-size:12px;line-height:17px;color:var(--ink-2, #55585F)">{{ approxText }}</span>
+        </dd>
+      </div>
+    </dl>
+  </div>
+</a>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:&quot;240px&quot;,&quot;height&quot;:&quot;350px&quot;},&quot;href&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Robotheca SO-101.dc.html&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;image&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;https://raw.githubusercontent.com/TheRobotStudio/SO-ARM100/5f6d2b876a53a4872e405b991dd925556c9e38a4/media/SO101_Follower.webp&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;robotName&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;SO-101&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;type&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Robot arm&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;level&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Beginner&quot;,&quot;Intermediate&quot;,&quot;Advanced&quot;],&quot;default&quot;:&quot;Beginner&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;score&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:98,&quot;min&quot;:0,&quot;max&quot;:100,&quot;tsType&quot;:&quot;number&quot;},&quot;cost&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;€226&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;approx&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;ready&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const score = Number(p.score ?? 98) || 0;
+    const rates = window.HUB && window.HUB.rates;
+    return {
+      href: p.href ?? 'Robotheca SO-101.dc.html',
+      image: p.image ?? 'https://raw.githubusercontent.com/TheRobotStudio/SO-ARM100/5f6d2b876a53a4872e405b991dd925556c9e38a4/media/SO101_Follower.webp',
+      robotName: p.robotName ?? 'SO-101', type: p.type ?? 'Robot arm', level: p.level ?? 'Beginner',
+      cost: p.cost || 'Not stated', approxText: p.approx || '\u00a0', noApprox: p.approx ? undefined : 'true',
+      approxTitle: 'Approximate, at the ECB reference rate of ' + ((rates && rates.date) || '27 October 2026'),
+      score, pct: Math.max(0, Math.min(100, score)) + '%',
+      ready: p.ready === true || p.ready === 'true',
+      scoreLabel: `Buildability ${score} out of 100`
+    };
+  }
+}
+</script>
+</body>
+</html>

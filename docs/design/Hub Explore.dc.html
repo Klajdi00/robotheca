@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore · Robotheca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500&amp;display=swap">
+<script>try{var t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('robotheca-theme');if(t==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<script src="hub-data.js"></script>
+<style>
+:root{--rt-bg:#FFFFFF;--rt-surface:#F4F5F7;--rt-text:#0B0B0C;--rt-text-2:#5C6068;--rt-rule:#E3E5E9;--rt-blue:#1F6FEB;--rt-blue-ink:#1F6FEB;--rt-blue-soft:#EAF1FD;color-scheme:light}
+:root[data-theme="dark"]{--rt-bg:#0B0B0C;--rt-surface:#16171A;--rt-text:#F5F5F6;--rt-text-2:#9A9CA3;--rt-rule:#26282D;--rt-blue:#1F6FEB;--rt-blue-ink:#5B97F8;--rt-blue-soft:#14213A;color-scheme:dark}
+html,body{margin:0;background:var(--rt-bg);color:var(--rt-text)}
+body{font-family:'Mona Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+a{color:inherit;text-decoration:none}
+a:hover{color:var(--rt-blue-ink)}
+::selection{background:var(--rt-blue);color:#FFFFFF}
+:focus-visible{outline:2px solid var(--rt-blue);outline-offset:2px}
+input::placeholder{color:var(--rt-text-2);opacity:1}
+input[type="search"]::-webkit-search-cancel-button{display:none}
+</style>
+</helmet>
+<div data-page-root="" style="min-height:100vh;background:var(--rt-bg);color:var(--rt-text);font-family:'Mona Sans',system-ui,sans-serif">
+  <dc-import name="Hub Header" active="{{ headerActive }}" hint-size="100%,64px"></dc-import>
+  <main id="main" ref="{{ mainRef }}" style="max-width:1440px;margin:0 auto;padding:clamp(24px,3vw,40px) clamp(16px,3vw,40px) 0;box-sizing:border-box">
+    <div style="display:flex;flex-wrap:{{ rowWrap }};align-items:flex-start;gap:32px clamp(32px,3.4vw,56px)">
+      <aside aria-label="Catalog and filters" style="flex:{{ asideFlex }};min-width:0">
+        <div role="tablist" aria-label="Catalog" style="display:flex;flex-direction:{{ tabsDir }};gap:4px;overflow-x:auto">
+          <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+            <button type="button" role="tab" aria-selected="{{ t.selected }}" onClick="{{ t.select }}" style="flex:{{ t.flex }};height:42px;padding:0 12px;border:0;border-radius:9px;background:{{ t.bg }};color:{{ t.color }};font:600 15px 'Mona Sans',system-ui,sans-serif;display:flex;align-items:center;justify-content:space-between;gap:12px;white-space:nowrap;cursor:pointer">{{ t.label }}<span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:12px;font-weight:400;color:var(--rt-text-2)">{{ t.count }}</span></button>
+          </sc-for>
+        </div>
+        <sc-if value="{{ narrow }}">
+          <button type="button" onClick="{{ toggleFilters }}" aria-expanded="{{ filtersOpen }}" style="margin-top:16px;width:100%;height:44px;border-radius:9px;border:1px solid var(--rt-rule);background:transparent;color:var(--rt-text);font:600 15px 'Mona Sans',system-ui,sans-serif;cursor:pointer">{{ filtersLabel }}</button>
+        </sc-if>
+        <sc-if value="{{ showFilters }}" hint-placeholder-val="{{ true }}">
+          <div style="margin-top:20px">
+            <sc-for list="{{ groups }}" as="g" hint-placeholder-count="5">
+              <div role="group" aria-label="{{ g.title }}" style="padding:18px 0;border-top:1px solid var(--rt-rule)">
+                <div style="margin-bottom:12px;font-size:14px;font-weight:600">{{ g.title }}</div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px">
+                  <sc-for list="{{ g.options }}" as="o">
+                    <button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.toggle }}" style="flex:none;white-space:nowrap;height:34px;padding:0 11px;border-radius:8px;border:1px solid {{ o.border }};background:{{ o.bg }};color:{{ o.color }};font:500 14px 'Mona Sans',system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;cursor:pointer">{{ o.label }}<span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:11px;color:{{ o.countColor }}">{{ o.count }}</span></button>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+            <sc-if value="{{ hasFilters }}">
+              <button type="button" onClick="{{ clearAll }}" style="height:40px;padding:0;border:0;background:none;color:var(--rt-text);font:500 15px 'Mona Sans',system-ui,sans-serif;text-decoration:underline;text-underline-offset:5px;cursor:pointer">Clear all filters</button>
+            </sc-if>
+          </div>
+        </sc-if>
+      </aside>
+
+      <div style="flex:{{ mainFlex }};min-width:0">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px">
+          <h1 style="margin:0;font-weight:700;font-stretch:110%;font-size:clamp(28px,2.6vw,38px);line-height:1.1;letter-spacing:-0.025em;display:flex;align-items:baseline;gap:12px">{{ title }}<span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:15px;font-weight:400;letter-spacing:0;color:var(--rt-text-2)">{{ total }}</span></h1>
+          <div style="margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+            <form role="search" onSubmit="{{ noop }}" style="width:clamp(200px,24vw,300px);height:40px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:9px;border:1px solid var(--rt-rule);box-sizing:border-box">
+              <label for="hx-q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Filter by name</label>
+              <input id="hx-q" type="search" value="{{ q }}" onChange="{{ onQuery }}" placeholder="Filter by name" autocomplete="off" style="flex:1;min-width:0;height:100%;border:0;padding:0;background:transparent;color:var(--rt-text);font:400 15px 'Mona Sans',system-ui,sans-serif;outline:none">
+            </form>
+            <label for="hx-sort" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Sort by</label>
+            <select id="hx-sort" value="{{ sort }}" onChange="{{ onSort }}" style="height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--rt-rule);background:var(--rt-bg);color:var(--rt-text);font:500 15px 'Mona Sans',system-ui,sans-serif;cursor:pointer">
+              <sc-for list="{{ sortOptions }}" as="s"><option value="{{ s.value }}">{{ s.label }}</option></sc-for>
+            </select>
+          </div>
+        </div>
+        <p aria-live="polite" style="margin:14px 0 0;font-size:14px;color:var(--rt-text-2)"><span style="font-family:'Martian Mono',ui-monospace,monospace;color:var(--rt-text)">{{ count }}</span> {{ countNoun }}</p>
+
+        <sc-if value="{{ showRobots }}" hint-placeholder-val="{{ true }}">
+          <div style="margin-top:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));column-gap:40px;border-top:1px solid var(--rt-rule)">
+            <sc-for list="{{ items }}" as="r" hint-placeholder-count="12">
+              <a href="Hub Robot.dc.html" style="display:flex;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--rt-rule);min-width:0">
+                <span style="flex:none;width:104px;aspect-ratio:4 / 3;border-radius:9px;overflow:hidden;background:var(--rt-surface)"><img src="{{ r.image }}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></span>
+                <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">
+                  <span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="color:var(--rt-text-2)">{{ r.owner }}/</span><span style="color:var(--rt-text);font-weight:500">{{ r.name }}</span></span>
+                  <span style="font-size:14px;line-height:1.45;color:var(--rt-text-2);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden">{{ r.desc }}</span>
+                  <span style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:13px;color:var(--rt-text-2)">
+                    <span>{{ r.type }}</span><span>{{ r.level }}</span>
+                    <span style="display:flex;align-items:center;gap:7px;font-family:'Martian Mono',ui-monospace,monospace;color:var(--rt-text)">{{ r.score }}<dc-import name="Score Bar" value="{{ r.score }}" style="width:60px;height:10px" hint-size="60px,10px"></dc-import></span>
+                    <span style="font-family:'Martian Mono',ui-monospace,monospace;color:var(--rt-text)">{{ r.cost }}</span>
+                  </span>
+                </span>
+              </a>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ showOther }}">
+          <div style="margin-top:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));column-gap:40px;border-top:1px solid var(--rt-rule)">
+            <sc-for list="{{ items }}" as="s">
+              <a href="#item" style="display:flex;flex-direction:column;gap:6px;padding:18px 0;border-bottom:1px solid var(--rt-rule);min-width:0">
+                <span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:16px;font-weight:600">{{ s.name }}</span><span style="font-size:13px;color:var(--rt-text-2);white-space:nowrap">{{ s.cat }}</span></span>
+                <span style="font-size:14px;line-height:1.5;color:var(--rt-text-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">{{ s.desc }}</span>
+                <span style="display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--rt-text-2)"><span>{{ s.diff }}</span><span style="font-family:'Martian Mono',ui-monospace,monospace;color:var(--rt-text)">{{ s.lic }}</span><span>{{ s.comLabel }}</span></span>
+              </a>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isEmpty }}">
+          <div style="margin-top:20px;padding:48px 0;border-top:1px solid var(--rt-rule);border-bottom:1px solid var(--rt-rule)">
+            <p style="margin:0;font-size:19px;font-weight:500">Nothing matches these filters.</p>
+            <p style="margin:6px 0 0;font-size:15px;color:var(--rt-text-2)">Try a wider cost or a lower buildability.</p>
+            <button type="button" onClick="{{ clearAll }}" style="margin-top:20px;height:42px;padding:0 16px;border-radius:9px;border:1px solid var(--rt-rule);background:transparent;color:var(--rt-text);font:600 15px 'Mona Sans',system-ui,sans-serif;cursor:pointer">Clear all filters</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ showPager }}">
+          <nav aria-label="Pagination" style="margin-top:40px;display:flex;align-items:center;justify-content:center;gap:6px">
+            <button type="button" onClick="{{ prev }}" disabled="{{ prevDisabled }}" style="height:40px;padding:0 14px;border-radius:9px;border:1px solid var(--rt-rule);background:transparent;color:var(--rt-text);font:500 14px 'Mona Sans',system-ui,sans-serif;cursor:pointer;opacity:{{ prevOpacity }}">Previous</button>
+            <sc-for list="{{ pages }}" as="p">
+              <button type="button" onClick="{{ p.go }}" aria-current="{{ p.current }}" aria-label="{{ p.label }}" style="width:40px;height:40px;border-radius:9px;border:1px solid {{ p.border }};background:{{ p.bg }};color:var(--rt-text);font:400 14px 'Martian Mono',ui-monospace,monospace;cursor:pointer">{{ p.n }}</button>
+            </sc-for>
+            <button type="button" onClick="{{ next }}" disabled="{{ nextDisabled }}" style="height:40px;padding:0 14px;border-radius:9px;border:1px solid var(--rt-rule);background:transparent;color:var(--rt-text);font:500 14px 'Mona Sans',system-ui,sans-serif;cursor:pointer;opacity:{{ nextOpacity }}">Next</button>
+          </nav>
+        </sc-if>
+      </div>
+    </div>
+  </main>
+  <footer style="margin-top:clamp(80px,8vw,128px);border-top:1px solid var(--rt-rule)">
+    <div style="max-width:1440px;margin:0 auto;padding:32px clamp(16px,3vw,40px) 48px;box-sizing:border-box;display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px 48px;font-size:14px;line-height:1.6;color:var(--rt-text-2)">
+      <span style="max-width:560px"><span style="color:var(--rt-text);font-weight:600">Robotheca</span>, the open-source library for physical robots. Robot designs, code and files belong to their creators and stay under their own licenses.</span>
+      <nav aria-label="Footer" style="display:flex;flex-wrap:wrap;gap:6px 22px"><a href="#start">Start here</a><a href="#score">How we score</a><a href="https://github.com/robotheca">GitHub</a><a href="#terms">Terms of use</a><a href="#privacy">Privacy</a></nav>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;perPage&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[8,12,16],&quot;default&quot;:12,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Results&quot;}}">
+const CATS = {
+  robots: { label: 'Robots', total: 475, header: 'robots', noun: ['robot', 'robots'] },
+  software: { label: 'Software', total: 808, header: 'software', noun: ['program', 'programs'] },
+  ai: { label: 'AI models', total: 79, header: 'ai', noun: ['model', 'models'] }
+};
+const EMPTY = { q: '', types: [], levels: [], minScore: 0, maxCost: 0, ready: false, commercial: false, page: 1 };
+
+class Component extends DCLogic {
+  state = { catalog: 'robots', sort: 'score', filtersOpen: false, w: 1440, ...EMPTY };
+  mainRef = React.createRef();
+  componentDidMount() {
+    const p = new URLSearchParams(location.search), s = {};
+    if (CATS[p.get('catalog')]) s.catalog = p.get('catalog');
+    if (p.get('q')) s.q = p.get('q');
+    if (p.get('type')) s.types = [p.get('type')];
+    if (p.get('level')) s.levels = [p.get('level')];
+    if (p.get('cost')) s.maxCost = Number(p.get('cost')) || 0;
+    if (p.get('ready')) s.ready = true;
+    if (p.get('license') === 'commercial') s.commercial = true;
+    this.setState(s);
+    this.onR = () => this.setState({ w: window.innerWidth });
+    this.onR(); window.addEventListener('resize', this.onR);
+    if (!window.HUB) this.poll = setInterval(() => { if (window.HUB) { clearInterval(this.poll); this.forceUpdate(); } }, 40);
+  }
+  componentWillUnmount() { window.removeEventListener('resize', this.onR); clearInterval(this.poll); }
+  set = (patch) => this.setState({ ...patch, page: 1 });
+  toggleIn = (key, v) => this.setState(s => ({ [key]: s[key].includes(v) ? s[key].filter(x => x !== v) : [...s[key], v], page: 1 }));
+  match(text, q) { const t = text.toLowerCase(); return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => t.includes(w)); }
+  pill(label, count, on, toggle) {
+    return { label, count, on, toggle,
+      border: on ? 'var(--rt-blue)' : 'var(--rt-rule)', bg: on ? 'var(--rt-blue)' : 'transparent',
+      color: on ? '#FFFFFF' : 'var(--rt-text)', countColor: on ? '#D6E4FD' : 'var(--rt-text-2)' };
+  }
+  renderVals() {
+    const st = this.state, H = window.HUB, cat = CATS[st.catalog], isRobots = st.catalog === 'robots';
+    const narrow = st.w < 900, perPage = Number(this.props.perPage ?? 12) || 12;
+    const base = {
+      mainRef: this.mainRef, headerActive: cat.header, title: cat.label, total: cat.total, narrow,
+      asideFlex: narrow ? '1 1 100%' : '0 0 272px', rowWrap: narrow ? 'wrap' : 'nowrap', mainFlex: narrow ? '1 1 100%' : '1 1 0', tabsDir: narrow ? 'row' : 'column',
+      filtersOpen: st.filtersOpen, showFilters: !narrow || st.filtersOpen,
+      toggleFilters: () => this.setState({ filtersOpen: !st.filtersOpen }),
+      tabs: Object.entries(CATS).map(([id, c]) => ({ label: c.label, count: c.total, selected: id === st.catalog, flex: narrow ? '1 0 auto' : 'none',
+        bg: id === st.catalog ? 'var(--rt-surface)' : 'transparent', color: id === st.catalog ? 'var(--rt-text)' : 'var(--rt-text-2)',
+        select: () => this.setState({ catalog: id, sort: 'score', ...EMPTY }) })),
+      q: st.q, onQuery: e => this.set({ q: e.target.value }), noop: e => e.preventDefault(),
+      sort: st.sort, onSort: e => this.set({ sort: e.target.value }),
+      sortOptions: isRobots ? [{ value: 'score', label: 'Best documented' }, { value: 'cost', label: 'Lowest cost' }, { value: 'name', label: 'Name, A to Z' }] : [{ value: 'score', label: 'Recommended' }, { value: 'name', label: 'Name, A to Z' }],
+      clearAll: () => this.setState({ ...EMPTY })
+    };
+    if (!H) return { ...base, groups: [], hasFilters: false, filtersLabel: 'Filters', count: 0, countNoun: '', items: [], showRobots: false, showOther: false, isEmpty: false, showPager: false, pages: [] };
+
+    let rows, groups;
+    if (isRobots) {
+      rows = H.robots.filter(r =>
+        (!st.types.length || st.types.includes(r.type)) && (!st.levels.length || st.levels.includes(r.level)) &&
+        r.score >= st.minScore && (!st.maxCost || (r.eur != null && r.eur <= st.maxCost)) &&
+        (!st.ready || r.ready) && (!st.commercial || r.com) &&
+        (!st.q || this.match(`${r.owner} ${r.name} ${r.type} ${r.level} ${r.desc}`, st.q)));
+      if (st.sort === 'cost') rows = [...rows].sort((a, b) => (a.eur ?? 1e9) - (b.eur ?? 1e9));
+      else if (st.sort === 'name') rows = [...rows].sort((a, b) => a.name.localeCompare(b.name));
+      else rows = [...rows].sort((a, b) => b.score - a.score);
+      const n = f => H.robots.filter(f).length;
+      groups = [
+        { title: 'Type', options: H.types.map(t => this.pill(t.label, n(r => r.type === t.id), st.types.includes(t.id), () => this.toggleIn('types', t.id))) },
+        { title: 'Level', options: H.levels.map(v => this.pill(v, n(r => r.level === v), st.levels.includes(v), () => this.toggleIn('levels', v))) },
+        { title: 'Buildability', options: [
+          ...[[50, '50+'], [70, '70+'], [90, '90+']].map(([v, l]) => this.pill(l, n(r => r.score >= v), st.minScore === v, () => this.set({ minScore: st.minScore === v ? 0 : v }))),
+          this.pill('Ready to build', n(r => r.ready), st.ready, () => this.set({ ready: !st.ready })) ] },
+        { title: 'Cost', options: [[100, 'Under €100'], [300, 'Under €300'], [1000, 'Under €1,000']].map(([v, l]) => this.pill(l, n(r => r.eur != null && r.eur <= v), st.maxCost === v, () => this.set({ maxCost: st.maxCost === v ? 0 : v }))) },
+        { title: 'License', options: [this.pill('Commercial use allowed', n(r => r.com), st.commercial, () => this.set({ commercial: !st.commercial }))] }
+      ];
+    } else {
+      const src = st.catalog === 'ai' ? H.models : H.software;
+      rows = src.filter(s => (!st.levels.length || st.levels.includes(s.diff)) && (!st.commercial || s.com) && (!st.q || this.match(`${s.name} ${s.cat} ${s.desc}`, st.q)))
+        .map(s => ({ ...s, comLabel: s.com ? 'Commercial use allowed' : 'No commercial use' }));
+      if (st.sort === 'name') rows = [...rows].sort((a, b) => a.name.localeCompare(b.name));
+      groups = [
+        { title: 'Difficulty', options: H.levels.map(v => this.pill(v, src.filter(s => s.diff === v).length, st.levels.includes(v), () => this.toggleIn('levels', v))) },
+        { title: 'License', options: [this.pill('Commercial use allowed', src.filter(s => s.com).length, st.commercial, () => this.set({ commercial: !st.commercial }))] }
+      ];
+    }
+    const active = st.types.length + st.levels.length + (st.minScore ? 1 : 0) + (st.maxCost ? 1 : 0) + (st.ready ? 1 : 0) + (st.commercial ? 1 : 0);
+    const pagesN = Math.max(1, Math.ceil(rows.length / perPage)), page = Math.min(st.page, pagesN);
+    const go = (k) => { this.setState({ page: k }); const el = this.mainRef.current; if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 8, behavior: 'smooth' }); };
+    return {
+      ...base, groups, hasFilters: active > 0,
+      filtersLabel: (st.filtersOpen ? 'Hide filters' : 'Filters') + (active ? ` (${active})` : ''),
+      count: rows.length, countNoun: (rows.length === 1 ? cat.noun[0] : cat.noun[1]) + ' in this preview',
+      items: rows.slice((page - 1) * perPage, page * perPage),
+      showRobots: isRobots && rows.length > 0, showOther: !isRobots && rows.length > 0, isEmpty: rows.length === 0,
+      showPager: pagesN > 1,
+      pages: Array.from({ length: pagesN }, (_, i) => ({ n: i + 1, label: `Page ${i + 1}`, current: i + 1 === page ? 'page' : undefined,
+        border: i + 1 === page ? 'var(--rt-text)' : 'var(--rt-rule)', bg: i + 1 === page ? 'var(--rt-surface)' : 'transparent', go: () => go(i + 1) })),
+      prev: () => page > 1 && go(page - 1), next: () => page < pagesN && go(page + 1),
+      prevDisabled: page <= 1, nextDisabled: page >= pagesN, prevOpacity: page <= 1 ? 0.4 : 1, nextOpacity: page >= pagesN ? 0.4 : 1
+    };
+  }
+}
+</script>
+</body>
+</html>

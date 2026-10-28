@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore · Robotheca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<script>try{var t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('robotheca-manual-theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light';}catch(e){}</script>
+<script src="hub-data.js"></script>
+<style>
+:root{--paper:#FAF9F5;--card:#FFFFFF;--photo:#EEEDE9;--ink:#0B0B0C;--ink-2:#55585F;--hair:#DAD8D1;--index:#D3DFF3;--blue:#1F6FEB;--blue-ink:#1A5CC8;color-scheme:light}
+:root[data-theme="dark"]{--paper:#111113;--card:#18181B;--photo:#232326;--ink:#F3F2EE;--ink-2:#A3A39D;--hair:#2D2D31;--index:#233350;--blue:#1F6FEB;--blue-ink:#6EA2F9;color-scheme:dark}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
+body{font-family:'Archivo',system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+a{color:inherit;text-decoration:none}
+a:hover{color:var(--blue-ink)}
+::selection{background:#1F6FEB;color:#FFFFFF}
+:focus-visible{outline:2px solid #1F6FEB;outline-offset:3px}
+input::placeholder{color:var(--ink-2);opacity:1}
+input[type="search"]::-webkit-search-cancel-button{display:none}
+</style>
+</helmet>
+<div data-page-root="" style="min-height:100vh;background:var(--paper);color:var(--ink);font-family:'Archivo',system-ui,sans-serif">
+  <dc-import name="Manual Header" active="{{ headerActive }}" hint-size="100%,64px"></dc-import>
+  <main id="main" ref="{{ mainRef }}" style="max-width:1296px;margin:0 auto;padding:clamp(20px,2.4vw,32px) clamp(20px,4vw,56px) 0;box-sizing:content-box">
+    <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px">
+      <h1 style="margin:0;font-weight:800;font-size:clamp(26px,2.4vw,32px);line-height:1.15;letter-spacing:-0.025em">{{ title }}</h1>
+      <p style="margin:0;max-width:640px;font-size:15px;line-height:1.5;color:var(--ink-2)">{{ intro }}</p>
+    </div>
+    <div role="tablist" aria-label="Catalogue" style="margin-top:16px;display:flex;flex-wrap:wrap;gap:4px 28px;border-bottom:2px solid var(--ink)">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+        <button type="button" role="tab" aria-selected="{{ t.selected }}" onClick="{{ t.select }}" style="flex:none;margin-bottom:-2px;padding:10px 0 9px;border:0;border-bottom:3px solid {{ t.border }};background:none;color:{{ t.color }};font:700 16px 'Archivo',system-ui,sans-serif;display:flex;align-items:baseline;gap:7px;white-space:nowrap;cursor:pointer">{{ t.label }}<span style="font-weight:500;font-size:13px;color:var(--ink-2)">{{ t.count }}</span></button>
+      </sc-for>
+    </div>
+
+    <div style="margin-top:20px;display:flex;flex-wrap:{{ rowWrap }};align-items:flex-start;gap:20px clamp(28px,3vw,44px)">
+      <aside aria-label="Filters" style="flex:{{ asideFlex }};min-width:0">
+        <form role="search" onSubmit="{{ noop }}" style="height:42px;display:flex;align-items:center;border:2px solid var(--ink);border-radius:2px;background:var(--card);box-sizing:border-box">
+          <label for="ex-q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Filter by name</label>
+          <input id="ex-q" type="search" value="{{ q }}" onChange="{{ onQuery }}" placeholder="Filter by name" autocomplete="off" style="flex:1;min-width:0;height:100%;border:0;padding:0 12px;background:transparent;color:var(--ink);font:400 15px 'Archivo',system-ui,sans-serif;outline:none">
+        </form>
+        <sc-if value="{{ narrow }}">
+          <button type="button" onClick="{{ toggleFilters }}" aria-expanded="{{ filtersOpen }}" style="margin-top:10px;width:100%;height:44px;border-radius:2px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 15px 'Archivo',system-ui,sans-serif;cursor:pointer;box-sizing:border-box">{{ filtersLabel }}</button>
+        </sc-if>
+        <sc-if value="{{ showFilters }}" hint-placeholder-val="{{ true }}">
+          <div style="margin-top:14px">
+            <sc-for list="{{ groups }}" as="g" hint-placeholder-count="5">
+              <fieldset style="margin:0;padding:12px 0 8px;border:0;border-top:1px solid var(--hair);min-width:0">
+                <legend style="float:left;width:100%;padding:0;margin-bottom:2px;font-size:14px;font-weight:700">{{ g.title }}</legend>
+                <sc-for list="{{ g.options }}" as="o">
+                  <label style="clear:both;display:flex;align-items:center;gap:10px;min-height:32px;font-size:14px;cursor:pointer">
+                    <input type="{{ o.kind }}" name="{{ o.name }}" checked="{{ o.checked }}" onChange="{{ o.toggle }}" style="flex:none;width:16px;height:16px;margin:0;accent-color:#1F6FEB;cursor:pointer">
+                    <span style="flex:1;min-width:0">{{ o.label }}</span>
+                    <span style="font-size:13px;color:var(--ink-2)">{{ o.count }}</span>
+                  </label>
+                </sc-for>
+              </fieldset>
+            </sc-for>
+            <sc-if value="{{ hasFilters }}">
+              <button type="button" onClick="{{ clearAll }}" style="margin-top:6px;height:36px;padding:0;border:0;background:none;color:var(--ink);font:700 14px 'Archivo',system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer">Clear all filters</button>
+            </sc-if>
+          </div>
+        </sc-if>
+      </aside>
+
+      <div style="flex:{{ mainFlex }};min-width:0">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding-bottom:10px;border-bottom:1px solid var(--hair)">
+          <p aria-live="polite" style="margin:0;font-size:14px;color:var(--ink-2)"><span style="font-weight:700;color:var(--ink)">{{ count }}</span> {{ countNoun }}</p>
+          <div style="display:flex;align-items:center;gap:10px">
+            <label for="ex-sort" style="font-size:13px;color:var(--ink-2)">Sort</label>
+            <select id="ex-sort" value="{{ sort }}" onChange="{{ onSort }}" style="height:36px;padding:0 8px;border-radius:2px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:600 14px 'Archivo',system-ui,sans-serif;cursor:pointer">
+              <sc-for list="{{ sortOptions }}" as="s"><option value="{{ s.value }}">{{ s.label }}</option></sc-for>
+            </select>
+            <sc-if value="{{ isRobots }}" hint-placeholder-val="{{ true }}">
+              <div role="group" aria-label="View" style="display:flex;height:36px;border:2px solid var(--ink);border-radius:2px;box-sizing:border-box;overflow:hidden">
+                <button type="button" aria-pressed="{{ isGrid }}" onClick="{{ setGrid }}" style="padding:0 12px;border:0;background:{{ gridBg }};color:{{ gridColor }};font:700 14px 'Archivo',system-ui,sans-serif;cursor:pointer">Grid</button>
+                <button type="button" aria-pressed="{{ isTable }}" onClick="{{ setTable }}" style="padding:0 12px;border:0;border-left:2px solid var(--ink);background:{{ tableBg }};color:{{ tableColor }};font:700 14px 'Archivo',system-ui,sans-serif;cursor:pointer">Table</button>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+
+        <sc-if value="{{ showGrid }}" hint-placeholder-val="{{ true }}">
+          <div style="margin-top:18px;display:grid;grid-template-columns:{{ gridCols }};gap:20px">
+            <sc-for list="{{ items }}" as="r" hint-placeholder-count="15">
+              <dc-import name="Catalogue Card" href="{{ r.href }}" image="{{ r.image }}" robot-name="{{ r.name }}" type="{{ r.type }}" level="{{ r.level }}" score="{{ r.score }}" cost="{{ r.cost }}" approx="{{ r.approx }}" ready="{{ r.ready }}" hint-size="100%,350px"></dc-import>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ showTableWide }}">
+          <div role="table" aria-label="Robots">
+            <div role="row" style="display:grid;grid-template-columns:72px minmax(0,1.6fr) minmax(0,1fr) 104px 150px 88px;gap:16px;padding:10px 0;border-bottom:1px solid var(--hair);font-size:12px;font-weight:600;color:var(--ink-2)"><span role="columnheader">Photo</span><span role="columnheader">Robot</span><span role="columnheader">Type</span><span role="columnheader">Level</span><span role="columnheader">Buildability</span><span role="columnheader" style="text-align:right">Cost</span></div>
+            <sc-for list="{{ items }}" as="r">
+              <a role="row" href="{{ r.href }}" style="display:grid;grid-template-columns:72px minmax(0,1.6fr) minmax(0,1fr) 104px 150px 88px;gap:16px;align-items:center;padding:8px 0;border-bottom:1px solid var(--hair)">
+                <span role="cell" style="position:relative;display:block;width:72px;height:54px;background:var(--photo);overflow:hidden"><img src="{{ r.image }}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block"></span>
+                <span role="cell" style="min-width:0"><span style="display:block;font-size:15px;font-weight:700;line-height:1.3">{{ r.name }}</span><span style="display:block;font-size:12px;line-height:1.4;color:var(--ink-2)">by {{ r.owner }} · Open source · free files</span></span>
+                <span role="cell" style="font-size:14px">{{ r.type }}</span>
+                <span role="cell" style="font-size:14px">{{ r.level }}</span>
+                <span role="cell" style="display:flex;align-items:center;gap:8px"><span style="flex:1;position:relative;height:4px;background:var(--hair)"><span style="position:absolute;left:0;top:0;bottom:0;width:{{ r.pct }};background:var(--blue)"></span></span><span style="font-size:13px;font-weight:700">{{ r.score }}</span></span>
+                <span role="cell" style="text-align:right"><span style="display:block;font-size:14px;font-weight:700;white-space:nowrap">{{ r.cost }}</span><sc-if value="{{ r.hasApprox }}"><span title="{{ rateTitle }}" style="display:block;font-size:12px;color:var(--ink-2);white-space:nowrap">{{ r.approx }}</span></sc-if></span>
+              </a>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ showTableNarrow }}">
+          <ul style="margin:0;padding:0;list-style:none">
+            <sc-for list="{{ items }}" as="r">
+              <li style="border-bottom:1px solid var(--hair)"><a href="{{ r.href }}" style="display:grid;grid-template-columns:80px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0">
+                <span style="position:relative;display:block;width:80px;height:60px;background:var(--photo);overflow:hidden"><img src="{{ r.image }}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block"></span>
+                <span style="min-width:0;display:flex;flex-direction:column;gap:3px">
+                  <span style="font-size:15px;font-weight:700;line-height:1.3">{{ r.name }}</span>
+                  <span style="font-size:13px;color:var(--ink-2)">{{ r.type }} · {{ r.level }}</span>
+                  <span style="display:flex;align-items:center;gap:8px"><span style="flex:1;max-width:120px;position:relative;height:4px;background:var(--hair)"><span style="position:absolute;left:0;top:0;bottom:0;width:{{ r.pct }};background:var(--blue)"></span></span><span style="font-size:13px;font-weight:700">{{ r.score }}</span><span style="margin-left:auto;text-align:right;font-size:14px;font-weight:700">{{ r.cost }}<sc-if value="{{ r.hasApprox }}"> <span title="{{ rateTitle }}" style="font-size:12px;font-weight:400;color:var(--ink-2)">{{ r.approx }}</span></sc-if></span></span>
+                </span>
+              </a></li>
+            </sc-for>
+          </ul>
+        </sc-if>
+
+        <sc-if value="{{ showOther }}">
+          <ol style="margin:0;padding:0;list-style:none">
+            <sc-for list="{{ items }}" as="s">
+              <li style="border-bottom:1px solid var(--hair)">
+                <a href="#item" style="display:grid;grid-template-columns:36px minmax(0,1fr);gap:3px 12px;padding:14px 0;align-items:baseline">
+                  <span style="font-size:14px;font-weight:700;color:var(--ink-2)">{{ s.n }}</span>
+                  <span style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 16px"><span style="font-weight:700;font-size:17px">{{ s.name }}</span><span style="font-size:13px;color:var(--ink-2)">{{ s.cat }}</span></span>
+                  <span style="grid-column:2;max-width:760px;font-size:15px;line-height:1.45;color:var(--ink-2)">{{ s.desc }}</span>
+                  <span style="grid-column:2;margin-top:2px;display:flex;flex-wrap:wrap;gap:2px 18px;font-size:13px"><span>Open source · free</span><span><span style="color:var(--ink-2)">Difficulty </span><span style="font-weight:600">{{ s.diff }}</span></span><span><span style="color:var(--ink-2)">License </span><span style="font-weight:600">{{ s.lic }}</span></span><span style="font-weight:600">{{ s.comLabel }}</span></span>
+                </a>
+              </li>
+            </sc-for>
+          </ol>
+        </sc-if>
+
+        <sc-if value="{{ isEmpty }}">
+          <div style="margin-top:20px;padding:32px 0;border-bottom:1px solid var(--hair)">
+            <p style="margin:0;font-size:18px;font-weight:700">Nothing matches these filters.</p>
+            <p style="margin:4px 0 0;font-size:15px;color:var(--ink-2)">Try a wider cost or a lower buildability.</p>
+            <button type="button" onClick="{{ clearAll }}" style="margin-top:16px;height:42px;padding:0 16px;border-radius:2px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 14px 'Archivo',system-ui,sans-serif;cursor:pointer">Clear all filters</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ showPager }}">
+          <nav aria-label="Pagination" style="margin-top:32px;padding-top:14px;border-top:2px solid var(--ink);display:flex;align-items:center;justify-content:space-between;gap:12px">
+            <button type="button" onClick="{{ prev }}" disabled="{{ prevDisabled }}" style="height:40px;padding:0 14px;border-radius:2px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 14px 'Archivo',system-ui,sans-serif;cursor:pointer;opacity:{{ prevOpacity }}">Previous</button>
+            <div style="display:flex;gap:4px">
+              <sc-for list="{{ pages }}" as="p">
+                <button type="button" onClick="{{ p.go }}" aria-current="{{ p.current }}" aria-label="{{ p.label }}" style="width:40px;height:40px;border-radius:2px;border:2px solid {{ p.border }};background:transparent;color:var(--ink);font:700 14px 'Archivo',system-ui,sans-serif;cursor:pointer">{{ p.n }}</button>
+              </sc-for>
+            </div>
+            <button type="button" onClick="{{ next }}" disabled="{{ nextDisabled }}" style="height:40px;padding:0 14px;border-radius:2px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 14px 'Archivo',system-ui,sans-serif;cursor:pointer;opacity:{{ nextOpacity }}">Next</button>
+          </nav>
+        </sc-if>
+      </div>
+    </div>
+  </main>
+  <footer style="max-width:1296px;margin:clamp(56px,6vw,88px) auto 0;padding:0 clamp(20px,4vw,56px);box-sizing:content-box">
+    <div style="border-top:2px solid var(--ink);padding:32px 0 48px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px 56px;font-size:14px;line-height:1.6;color:var(--ink-2)">
+      <p style="flex:1 1 100%;margin:0;font-size:13px;line-height:1.5;color:var(--ink-2)">≈ € values are approximate, converted at the ECB euro reference rates of 27 October 2026. The creator's original price always comes first.</p><div style="max-width:560px"><span style="color:var(--ink);font-weight:700">Robotheca</span>, the open-source library for physical robots. Robot designs, code and files belong to their creators and stay under their own licenses. Robotheca doesn't sell robots.<div style="margin-top:8px;color:var(--ink)">Built by Klajdi. <a href="#about" style="font-weight:700;text-decoration:underline;text-underline-offset:4px">About Robotheca</a></div></div>
+      <nav aria-label="Footer" style="display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px 20px;font-weight:600"><a href="#about">About</a><a href="#start">Start here</a><a href="#score">How we score</a><a href="https://github.com/robotheca">GitHub</a><a href="Robotheca Design System.dc.html">Design system</a><a href="#terms">Terms of use</a><a href="#privacy">Privacy</a></nav>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;view&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;grid&quot;,&quot;table&quot;],&quot;default&quot;:&quot;grid&quot;,&quot;tsType&quot;:&quot;'grid' | 'table'&quot;,&quot;section&quot;:&quot;Results&quot;},&quot;perPage&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[12,24],&quot;default&quot;:12,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Results&quot;}}">
+const CATS = {
+  robots: { label: 'Robots', total: 475, header: 'robots', noun: ['robot', 'robots'], intro: 'Open-source robots you build yourself: free files, code and a priced parts list from each creator.' },
+  software: { label: 'Software', total: 808, header: 'software', noun: ['program', 'programs'], intro: 'Free programs to control a robot: move its motors, plan a path, map a room, simulate it.' },
+  ai: { label: 'AI models', total: 79, header: 'ai', noun: ['model', 'models'], intro: 'Free trained skills you download and give to your robot, each with its license.' }
+};
+const EMPTY = { q: '', types: [], levels: [], minScore: 0, maxCost: 0, ready: false, commercial: false, page: 1 };
+const pageFor = n => n === 'SO-101' ? 'Robotheca SO-101.dc.html' : 'Robotheca SO-101.dc.html';
+
+class Component extends DCLogic {
+  state = { catalog: 'robots', sort: 'score', view: null, filtersOpen: false, w: 1440, ...EMPTY };
+  mainRef = React.createRef();
+  componentDidMount() {
+    const p = new URLSearchParams(location.search), s = {};
+    if (CATS[p.get('catalog')]) s.catalog = p.get('catalog');
+    if (p.get('q')) s.q = p.get('q');
+    if (p.get('type')) s.types = [p.get('type')];
+    if (p.get('level')) s.levels = [p.get('level')];
+    if (p.get('cost')) s.maxCost = Number(p.get('cost')) || 0;
+    if (p.get('ready')) s.ready = true;
+    if (p.get('license') === 'commercial') s.commercial = true;
+    this.setState(s);
+    this.onR = () => this.setState({ w: window.innerWidth });
+    this.onR(); window.addEventListener('resize', this.onR);
+    if (!window.HUB) this.poll = setInterval(() => { if (window.HUB) { clearInterval(this.poll); this.forceUpdate(); } }, 40);
+  }
+  componentWillUnmount() { window.removeEventListener('resize', this.onR); clearInterval(this.poll); }
+  set = (patch) => this.setState({ ...patch, page: 1 });
+  toggleIn = (key, v) => this.setState(s => ({ [key]: s[key].includes(v) ? s[key].filter(x => x !== v) : [...s[key], v], page: 1 }));
+  match(text, q) { const t = text.toLowerCase(); return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => t.includes(w)); }
+  renderVals() {
+    const st = this.state, H = window.HUB, cat = CATS[st.catalog], isRobots = st.catalog === 'robots';
+    const narrow = st.w < 960, perPage = Number(this.props.perPage ?? 12) || 12;
+    const cols = st.w >= 1240 ? 4 : st.w >= 640 ? 3 : 2;
+    const view = st.view || this.props.view || 'grid';
+    const on = v => view === v;
+    const base = {
+      mainRef: this.mainRef, gridCols: `repeat(${cols},minmax(0,1fr))`, rateTitle: 'Approximate, at the ECB reference rate of 27 October 2026', headerActive: cat.header, title: cat.label, intro: cat.intro, narrow, isRobots,
+      rowWrap: narrow ? 'wrap' : 'nowrap', asideFlex: narrow ? '1 1 100%' : '0 0 224px', mainFlex: narrow ? '1 1 100%' : '1 1 0',
+      filtersOpen: st.filtersOpen, showFilters: !narrow || st.filtersOpen,
+      toggleFilters: () => this.setState({ filtersOpen: !st.filtersOpen }),
+      tabs: Object.entries(CATS).map(([id, c]) => ({ label: c.label, count: c.total, selected: id === st.catalog,
+        color: id === st.catalog ? 'var(--ink)' : 'var(--ink-2)', border: id === st.catalog ? 'var(--ink)' : 'transparent',
+        select: () => this.setState({ catalog: id, sort: 'score', ...EMPTY }) })),
+      q: st.q, onQuery: e => this.set({ q: e.target.value }), noop: e => e.preventDefault(),
+      sort: st.sort, onSort: e => this.set({ sort: e.target.value }),
+      sortOptions: isRobots ? [{ value: 'score', label: 'Best documented' }, { value: 'cost', label: 'Lowest cost' }, { value: 'name', label: 'Name, A to Z' }] : [{ value: 'score', label: 'Recommended' }, { value: 'name', label: 'Name, A to Z' }],
+      isGrid: on('grid'), isTable: on('table'), setGrid: () => this.setState({ view: 'grid' }), setTable: () => this.setState({ view: 'table' }),
+      gridBg: on('grid') ? 'var(--ink)' : 'transparent', gridColor: on('grid') ? 'var(--paper)' : 'var(--ink)',
+      tableBg: on('table') ? 'var(--ink)' : 'transparent', tableColor: on('table') ? 'var(--paper)' : 'var(--ink)',
+      clearAll: () => this.setState({ ...EMPTY })
+    };
+    if (!H) return { ...base, groups: [], hasFilters: false, filtersLabel: 'Filters', count: 0, countNoun: '', items: [], showGrid: false, showTableWide: false, showTableNarrow: false, showOther: false, isEmpty: false, showPager: false, pages: [] };
+
+    const cb = (name, label, count, checked, toggle) => ({ kind: 'checkbox', name, label, count, checked, toggle });
+    const rb = (name, label, checked, toggle) => ({ kind: 'radio', name, label, count: '', checked, toggle });
+    let rows, groups;
+    if (isRobots) {
+      rows = H.robots.filter(r =>
+        (!st.types.length || st.types.includes(r.type)) && (!st.levels.length || st.levels.includes(r.level)) &&
+        r.score >= st.minScore && (!st.maxCost || (r.eur != null && r.eur <= st.maxCost)) &&
+        (!st.ready || r.ready) && (!st.commercial || r.com) &&
+        (!st.q || this.match(`${r.owner} ${r.name} ${r.type} ${r.level} ${r.desc}`, st.q)))
+        .map(r => ({ ...r, href: pageFor(r.name), pct: r.score + '%', hasApprox: !!r.approx }));
+      if (st.sort === 'cost') rows.sort((a, b) => (a.eur ?? 1e9) - (b.eur ?? 1e9));
+      else if (st.sort === 'name') rows.sort((a, b) => a.name.localeCompare(b.name));
+      else rows.sort((a, b) => b.score - a.score);
+      const n = f => H.robots.filter(f).length;
+      groups = [
+        { title: 'Type', options: H.types.map(t => cb('type', t.label, n(r => r.type === t.id), st.types.includes(t.id), () => this.toggleIn('types', t.id))) },
+        { title: 'Level', options: H.levels.map(v => cb('level', v, n(r => r.level === v), st.levels.includes(v), () => this.toggleIn('levels', v))) },
+        { title: 'Buildability', options: [
+          ...[[0, 'Any'], [50, '50 or more'], [70, '70 or more'], [90, '90 or more']].map(([v, l]) => rb('score', l, st.minScore === v, () => this.set({ minScore: v }))),
+          cb('ready', 'Ready to build only', n(r => r.ready), st.ready, () => this.set({ ready: !st.ready })) ] },
+        { title: 'Cost', options: [[0, 'Any'], [100, 'Under €100'], [300, 'Under €300'], [1000, 'Under €1,000']].map(([v, l]) => rb('cost', l, st.maxCost === v, () => this.set({ maxCost: v }))) },
+        { title: 'License', options: [cb('license', 'Commercial use allowed', n(r => r.com), st.commercial, () => this.set({ commercial: !st.commercial }))] }
+      ];
+    } else {
+      const src = st.catalog === 'ai' ? H.models : H.software;
+      rows = src.filter(s => (!st.levels.length || st.levels.includes(s.diff)) && (!st.commercial || s.com) && (!st.q || this.match(`${s.name} ${s.cat} ${s.desc}`, st.q)))
+        .map(s => ({ ...s, comLabel: s.com ? 'Commercial use allowed' : 'No commercial use' }));
+      if (st.sort === 'name') rows.sort((a, b) => a.name.localeCompare(b.name));
+      groups = [
+        { title: 'Difficulty', options: H.levels.map(v => cb('level', v, src.filter(s => s.diff === v).length, st.levels.includes(v), () => this.toggleIn('levels', v))) },
+        { title: 'License', options: [cb('license', 'Commercial use allowed', src.filter(s => s.com).length, st.commercial, () => this.set({ commercial: !st.commercial }))] }
+      ];
+    }
+    const active = st.types.length + st.levels.length + (st.minScore ? 1 : 0) + (st.maxCost ? 1 : 0) + (st.ready ? 1 : 0) + (st.commercial ? 1 : 0);
+    const pagesN = Math.max(1, Math.ceil(rows.length / perPage)), page = Math.min(st.page, pagesN);
+    const items = rows.slice((page - 1) * perPage, page * perPage).map((r, i) => ({ ...r, n: String((page - 1) * perPage + i + 1).padStart(2, '0') }));
+    const go = (k) => { this.setState({ page: k }); const el = this.mainRef.current; if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: 'smooth' }); };
+    const has = rows.length > 0;
+    return {
+      ...base, groups, hasFilters: active > 0,
+      filtersLabel: (st.filtersOpen ? 'Hide filters' : 'Show filters') + (active ? ` (${active})` : ''),
+      count: rows.length, countNoun: (rows.length === 1 ? cat.noun[0] : cat.noun[1]) + ' in this preview',
+      items,
+      showGrid: isRobots && has && on('grid'), showTableWide: isRobots && has && on('table') && st.w >= 760, showTableNarrow: isRobots && has && on('table') && st.w < 760,
+      showOther: !isRobots && has, isEmpty: !has, showPager: pagesN > 1,
+      pages: Array.from({ length: pagesN }, (_, i) => ({ n: i + 1, label: `Page ${i + 1}`, current: i + 1 === page ? 'page' : undefined, border: i + 1 === page ? 'var(--ink)' : 'transparent', go: () => go(i + 1) })),
+      prev: () => page > 1 && go(page - 1), next: () => page < pagesN && go(page + 1),
+      prevDisabled: page <= 1, nextDisabled: page >= pagesN, prevOpacity: page <= 1 ? 0.35 : 1, nextOpacity: page >= pagesN ? 0.35 : 1
+    };
+  }
+}
+</script>
+</body>
+</html>

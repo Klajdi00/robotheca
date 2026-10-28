@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robotheca: the open-source robot library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500&amp;display=swap">
+<script>try{var t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('robotheca-theme');if(t==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<style>
+:root{--rt-bg:#FFFFFF;--rt-surface:#F1F2F4;--rt-text:#0B0B0C;--rt-text-2:#5C6068;--rt-rule:#E3E5E9;--rt-blue:#1F6FEB;--rt-blue-ink:#1F6FEB;color-scheme:light}
+:root[data-theme="dark"]{--rt-bg:#0B0B0C;--rt-surface:#17181B;--rt-text:#F5F5F6;--rt-text-2:#9A9CA3;--rt-rule:#24262B;--rt-blue:#1F6FEB;--rt-blue-ink:#4D8EF7;color-scheme:dark}
+html,body{margin:0;background:var(--rt-bg);color:var(--rt-text)}
+body{font-family:'Mona Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+a{color:inherit;text-decoration:none}
+a:hover{color:var(--rt-blue-ink)}
+::selection{background:var(--rt-blue);color:#FFFFFF}
+:focus-visible{outline:2px solid var(--rt-blue);outline-offset:3px;border-radius:6px}
+input::placeholder{color:var(--rt-text-2);opacity:1}
+input[type="search"]::-webkit-search-cancel-button{display:none}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div style="min-height:100vh;background:var(--rt-bg);color:var(--rt-text);font-family:'Mona Sans',system-ui,sans-serif">
+  <dc-import name="Site Header" active="robots" hint-size="100%,84px"></dc-import>
+  <main id="main">
+
+    <section aria-labelledby="hero-title" style="max-width:1200px;margin:0 auto;padding:clamp(32px,4.4vw,64px) clamp(20px,5vw,48px) 0;box-sizing:content-box">
+      <div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:56px clamp(48px,6vw,88px)">
+        <div style="flex:1.25 1 520px;min-width:0">
+          <h1 id="hero-title" style="margin:0;font-family:'Hubot Sans','Mona Sans',system-ui,sans-serif;font-weight:700;font-stretch:112%;font-size:clamp(42px,5.3vw,76px);line-height:1;letter-spacing:-0.025em;text-wrap:balance">Open-source robots you can actually build.</h1>
+          <p style="margin:32px 0 0;max-width:520px;font-size:19px;line-height:1.55;color:var(--rt-text-2);text-wrap:pretty">Every robot comes with its licenses and its source on GitHub, and its parts, code and build guide when its creators publish them.</p>
+          <form role="search" onSubmit="{{ onSearch }}" style="margin-top:44px;max-width:580px;height:60px;display:flex;align-items:center;gap:10px;padding:0 6px 0 20px;border-radius:14px;background:var(--rt-surface);box-shadow:{{ searchRing }};transition:box-shadow 160ms ease">
+            <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" style="flex:none;color:var(--rt-text-2)"><circle cx="8.5" cy="8.5" r="6" style="fill:none;stroke:currentColor;stroke-width:1.7"></circle><path d="M13 13l4.5 4.5" style="fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round"></path></svg>
+            <label for="home-q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Search robots, software and AI models</label>
+            <input id="home-q" ref="{{ searchRef }}" type="search" name="q" autocomplete="off" placeholder="Search robots, software and AI models" onFocus="{{ onFocus }}" onBlur="{{ onBlur }}" style="flex:1;min-width:0;height:100%;border:0;background:transparent;color:var(--rt-text);font-family:'Mona Sans',system-ui,sans-serif;font-size:17px;outline:none;padding:0">
+            <button type="submit" style="flex:none;height:48px;padding:0 22px;border:0;border-radius:10px;background:var(--rt-blue);color:#FFFFFF;font-family:'Mona Sans',system-ui,sans-serif;font-size:16px;font-weight:600;cursor:pointer" style-hover="background:#1A62D4">Search</button>
+          </form>
+          <div style="margin-top:18px;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 22px;font-size:15px">
+            <span style="color:var(--rt-text-2)">Try</span>
+            <a href="Explore.dc.html?type=Robot%20arm&amp;cost=300">robot arm under €300</a>
+            <a href="Explore.dc.html?type=Quadruped&amp;level=Beginner">beginner quadruped</a>
+            <a href="Explore.dc.html?q=LeRobot">works with LeRobot</a>
+          </div>
+        </div>
+
+        <a href="Robot Page.dc.html" aria-label="SO-101, featured robot" style="flex:1 1 380px;min-width:0;display:flex;flex-direction:column;color:inherit">
+          <div style="aspect-ratio:7 / 6;border-radius:14px;overflow:hidden;background:var(--rt-surface)">
+            <img src="https://raw.githubusercontent.com/TheRobotStudio/SO-ARM100/5f6d2b876a53a4872e405b991dd925556c9e38a4/media/SO101_Follower.webp" alt="SO-101 follower arm, photo by TheRobotStudio" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform 600ms cubic-bezier(.2,.7,.2,1)" style-hover="transform:scale(1.03)">
+          </div>
+          <div style="margin-top:22px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px">
+            <span style="font-weight:700;font-stretch:110%;font-size:26px;letter-spacing:-0.01em">SO-101</span>
+            <span style="font-size:14px;color:var(--rt-text-2)">Robot arm · by TheRobotStudio</span>
+          </div>
+          <div style="margin-top:18px;overflow:hidden">
+            <div style="margin-left:-1px;display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));row-gap:16px">
+              <div style="border-left:1px solid var(--rt-rule);padding:0 16px 0 1px;display:flex;flex-direction:column;gap:6px;min-width:150px">
+                <span style="font-size:13px;color:var(--rt-text-2)">Buildability</span>
+                <span style="display:flex;align-items:center;gap:10px;font-family:'Martian Mono',ui-monospace,monospace;font-size:17px">98 <dc-import name="Score Bar" value="98" style="width:96px;height:14px" hint-size="96px,14px"></dc-import></span>
+              </div>
+              <div style="border-left:1px solid var(--rt-rule);padding:0 16px;display:flex;flex-direction:column;gap:6px">
+                <span style="font-size:13px;color:var(--rt-text-2)">Cost</span>
+                <span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:17px">€226</span>
+              </div>
+              <div style="border-left:1px solid var(--rt-rule);padding:0 16px;display:flex;flex-direction:column;gap:6px">
+                <span style="font-size:13px;color:var(--rt-text-2)">Level</span>
+                <span style="font-size:18px;line-height:1.3">Beginner</span>
+              </div>
+              <div style="border-left:1px solid var(--rt-rule);padding:0 16px;display:flex;flex-direction:column;gap:6px">
+                <span style="font-size:13px;color:var(--rt-text-2)">Parts</span>
+                <span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:17px">8</span>
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section data-reveal="" style="max-width:1200px;margin:clamp(80px,8.3vw,120px) auto 0;padding:0 clamp(20px,5vw,48px);box-sizing:content-box">
+      <p style="margin:0;padding:clamp(40px,4vw,56px) 0;border-top:1px solid var(--rt-rule);border-bottom:1px solid var(--rt-rule);font-size:clamp(22px,2.2vw,32px);line-height:1.35;letter-spacing:-0.01em;color:var(--rt-text-2);max-width:none;text-wrap:pretty"><span style="color:var(--rt-text)">475 robots, 808 programs and 79 AI models,</span> each pinned to a commit on GitHub. <span style="color:var(--rt-text)">21</span> of them are ready to build today.</p>
+    </section>
+
+    <section data-reveal="" aria-labelledby="ready-title" style="max-width:1200px;margin:clamp(96px,10.4vw,150px) auto 0;padding:0 clamp(20px,5vw,48px);box-sizing:content-box">
+      <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px 32px">
+        <h2 id="ready-title" style="margin:0;font-family:'Hubot Sans','Mona Sans',system-ui,sans-serif;font-weight:700;font-stretch:112%;font-size:clamp(32px,3.1vw,44px);line-height:1.05;letter-spacing:-0.02em">Ready to build</h2>
+        <a href="Explore.dc.html?ready=1" style="font-size:15px;font-weight:500;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px">All 21 robots</a>
+      </div>
+      <div style="margin-top:44px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(calc((100% - 96px) / 4),min(calc((100% - 32px) / 2 - 1px),calc((1000px - 100%) * 999)),calc((560px - 100%) * 999))),1fr));gap:56px 32px">
+        <dc-import name="Robot Card" href="Robot Page.dc.html" image="https://raw.githubusercontent.com/TheRobotStudio/SO-ARM100/5f6d2b876a53a4872e405b991dd925556c9e38a4/media/SO101_Follower.webp" type="Robot arm" level="Beginner" robot-name="SO-101" description="A 3D-printed arm built as a leader and follower pair, for teaching tasks by demonstration with LeRobot." score="98" cost="€226" hint-size="100%,440px"></dc-import>
+        <dc-import name="Robot Card" href="Robot Page.dc.html" image="https://raw.githubusercontent.com/SIGRobotics-UIUC/LeKiwi/efa608d7ee5a495a4803b1d28cd0c955b4f1e033/media/lekiwi_real.jpg" type="Wheeled" level="Intermediate" robot-name="LeKiwi" description="A mobile base that carries an SO-101 arm, a Raspberry Pi 5 and cameras." score="95" cost="€538" hint-size="100%,440px"></dc-import>
+        <dc-import name="Robot Card" href="Robot Page.dc.html" image="https://raw.githubusercontent.com/dorianborian/sesame-robot/d106cbc8e158c982f408db421134f23273c5f51f/docs/build-guide/assets/sesame-done.png" type="Quadruped" level="Beginner" robot-name="Sesame Robot" description="A small ESP32 quadruped with an OLED face that walks, waves and dances." score="88" cost="$50–60" hint-size="100%,440px"></dc-import>
+        <dc-import name="Robot Card" href="Robot Page.dc.html" image="https://raw.githubusercontent.com/nasa-jpl/open-source-rover/0bea824015778922d4d7e373fbf56a112efea46d/images/lit_up_shot.jpg" type="Wheeled" level="Intermediate" robot-name="JPL Open Source Rover" description="Six wheels, scaled down from the Mars rover design, built from off-the-shelf parts." score="100" cost="$1,421" hint-size="100%,440px"></dc-import>
+      </div>
+    </section>
+
+    <section data-reveal="" aria-labelledby="types-title" style="max-width:1200px;margin:clamp(96px,10.4vw,150px) auto 0;padding:0 clamp(20px,5vw,48px);box-sizing:content-box">
+      <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px 32px">
+        <h2 id="types-title" style="margin:0;font-family:'Hubot Sans','Mona Sans',system-ui,sans-serif;font-weight:700;font-stretch:112%;font-size:clamp(32px,3.1vw,44px);line-height:1.05;letter-spacing:-0.02em">Browse by type</h2>
+        <span style="font-size:15px;color:var(--rt-text-2)">From desk-sized arms to 1:10 self-driving cars.</span>
+      </div>
+      <div style="margin-top:44px;display:grid;grid-template-columns:repeat(auto-fill,minmax(max(148px,calc((100% - 96px) / 4)),1fr));gap:40px 32px">
+        <a href="Explore.dc.html?type=Robot%20arm" style="display:flex;flex-direction:column;gap:14px;min-width:0">
+          <div style="aspect-ratio:16 / 10;border-radius:14px;overflow:hidden;background:var(--rt-surface)"><img src="https://raw.githubusercontent.com/jess-moss/koch-v1-1/1a553e1fa7d5404b51bbd83b99b0f7eba54888e0/pictures/Follower_And_Leader_Arm.jpg" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform 600ms cubic-bezier(.2,.7,.2,1)" style-hover="transform:scale(1.03)"></div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:17px;font-weight:600">Robot arms</span><span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:13px;color:var(--rt-text-2)">80</span></div>
+        </a>
+        <a href="Explore.dc.html?type=Wheeled" style="display:flex;flex-direction:column;gap:14px;min-width:0">
+          <div style="aspect-ratio:16 / 10;border-radius:14px;overflow:hidden;background:var(--rt-surface)"><img src="https://raw.githubusercontent.com/LevinTamir/MARPY/79edbec15a9e35e40845a0a2c5e67aeef37e966d/docs/images/final_assembly1.jpeg" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform 600ms cubic-bezier(.2,.7,.2,1)" style-hover="transform:scale(1.03)"></div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:17px;font-weight:600">Wheeled</span><span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:13px;color:var(--rt-text-2)">93</span></div>
+        </a>
+        <a href="Explore.dc.html?type=Quadruped" style="display:flex;flex-direction:column;gap:14px;min-width:0">
+          <div style="aspect-ratio:16 / 10;border-radius:14px;overflow:hidden;background:var(--rt-surface)"><img src="https://raw.githubusercontent.com/runeharlyk/SpotMicroESP32-Leika/2b594d602ba17f9540042dee8cd755adad615dc7/images/leika.jpg" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform 600ms cubic-bezier(.2,.7,.2,1)" style-hover="transform:scale(1.03)"></div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:17px;font-weight:600">Quadrupeds</span><span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:13px;color:var(--rt-text-2)">58</span></div>
+        </a>
+        <a href="Explore.dc.html?type=Drone" style="display:flex;flex-direction:column;gap:14px;min-width:0">
+          <div style="aspect-ratio:16 / 10;border-radius:14px;overflow:hidden;background:var(--rt-surface)"><img src="https://raw.githubusercontent.com/Degas01/bio-inspired_ornithopter/5452951ff4bbd21ee3a1bd2b492d35c89593168d/robin_source/docs/figures/IMG_6206.jpg" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform 600ms cubic-bezier(.2,.7,.2,1)" style-hover="transform:scale(1.03)"></div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:17px;font-weight:600">Drones</span><span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:13px;color:var(--rt-text-2)">51</span></div>
+        </a>
+        <a href="Explore.dc.html?type=Humanoid" style="display:flex;flex-direction:column;gap:14px;min-width:0">
+          <div style="aspect-ratio:16 / 10;border-radius:14px;overflow:hidden;background:var(--rt-surface)"><img src="https://raw.githubusercontent.com/Roboparty/roboto_origin/c71fd9287d28104dca111d7c25b908fa3f45f8e4/assets/1280X1280.JPEG" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform 600ms cubic-bezier(.2,.7,.2,1)" style-hover="transform:scale(1.03)"></div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:17px;font-weight:600">Humanoids</span><span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:13px;color:var(--rt-text-2)">39</span></div>
+        </a>
+        <a href="Explore.dc.html?type=Self-driving%201%3A10" style="display:flex;flex-direction:column;gap:14px;min-width:0">
+          <div style="aspect-ratio:16 / 10;border-radius:14px;overflow:hidden;background:var(--rt-surface)"><img src="https://raw.githubusercontent.com/Jayden-boop/WRO-2025/5f06ce544e3f53c2732a72621d463a6b3f765d2d/v-photos/Car_Front.jpg" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform 600ms cubic-bezier(.2,.7,.2,1)" style-hover="transform:scale(1.03)"></div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:17px;font-weight:600">Self-driving 1:10</span><span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:13px;color:var(--rt-text-2)">20</span></div>
+        </a>
+        <a href="Explore.dc.html?type=Home" style="display:flex;flex-direction:column;gap:14px;min-width:0">
+          <div style="aspect-ratio:16 / 10;border-radius:14px;overflow:hidden;background:var(--rt-surface)"><img src="https://raw.githubusercontent.com/liyiteng/AlohaMini/17c6a98d79881a45ab869c1f392ed89c0723a298/AlohaMini1/docs/media/alohamini_git.png" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform 600ms cubic-bezier(.2,.7,.2,1)" style-hover="transform:scale(1.03)"></div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:17px;font-weight:600">Home robots</span><span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:13px;color:var(--rt-text-2)">19</span></div>
+        </a>
+        <a href="Explore.dc.html?type=Other" style="display:flex;flex-direction:column;gap:14px;min-width:0">
+          <div style="aspect-ratio:16 / 10;border-radius:14px;overflow:hidden;background:var(--rt-surface)"><img src="https://raw.githubusercontent.com/madelinegannon/koriobots/3cb1d7ebbd38546eddf231056d3d88b01f0b1c3b/assets/hardware/koriobots_cable_drum.jpg" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform 600ms cubic-bezier(.2,.7,.2,1)" style-hover="transform:scale(1.03)"></div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:17px;font-weight:600">Other robots</span><span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:13px;color:var(--rt-text-2)">115</span></div>
+        </a>
+      </div>
+    </section>
+
+    <section data-reveal="" style="max-width:1200px;margin:clamp(96px,10.4vw,150px) auto 0;padding:0 clamp(20px,5vw,48px);box-sizing:content-box">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:72px 64px">
+        <div aria-labelledby="trending-title">
+          <h2 id="trending-title" style="margin:0 0 28px;font-family:'Hubot Sans','Mona Sans',system-ui,sans-serif;font-weight:700;font-stretch:112%;font-size:clamp(26px,2.2vw,30px);line-height:1.1;letter-spacing:-0.015em">Trending this week</h2>
+          <ul style="list-style:none;margin:0;padding:0;border-bottom:1px solid var(--rt-rule)">
+            <li style="border-top:1px solid var(--rt-rule)"><a href="Robot Page.dc.html" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:20px 0"><span style="font-weight:700;font-stretch:110%;font-size:17px">OOMWOO</span><span style="font-size:14px;color:var(--rt-text-2)">Robot</span><span style="grid-column:1 / -1;font-size:15px;line-height:1.5;color:var(--rt-text-2)">An open-source home robot vacuum that maps rooms with a lidar.</span></a></li>
+            <li style="border-top:1px solid var(--rt-rule)"><a href="Explore.dc.html?catalog=software" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:20px 0"><span style="font-weight:700;font-stretch:110%;font-size:17px">Ultralytics YOLO</span><span style="font-size:14px;color:var(--rt-text-2)">Software</span><span style="grid-column:1 / -1;font-size:15px;line-height:1.5;color:var(--rt-text-2)">Computer vision models and a Python package for detection.</span></a></li>
+            <li style="border-top:1px solid var(--rt-rule)"><a href="Robot Page.dc.html" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:20px 0"><span style="font-weight:700;font-stretch:110%;font-size:17px">Tiny Engineer</span><span style="font-size:14px;color:var(--rt-text-2)">Robot</span><span style="grid-column:1 / -1;font-size:15px;line-height:1.5;color:var(--rt-text-2)">A small desktop robot that moves and changes its face.</span></a></li>
+            <li style="border-top:1px solid var(--rt-rule)"><a href="Explore.dc.html?catalog=software" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:20px 0"><span style="font-weight:700;font-stretch:110%;font-size:17px">whisper.cpp</span><span style="font-size:14px;color:var(--rt-text-2)">Software</span><span style="grid-column:1 / -1;font-size:15px;line-height:1.5;color:var(--rt-text-2)">A C/C++ port of OpenAI's Whisper speech recognition model.</span></a></li>
+            <li style="border-top:1px solid var(--rt-rule)"><a href="Robot Page.dc.html" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:20px 0"><span style="font-weight:700;font-stretch:110%;font-size:17px">Roboto Origin</span><span style="font-size:14px;color:var(--rt-text-2)">Robot</span><span style="grid-column:1 / -1;font-size:15px;line-height:1.5;color:var(--rt-text-2)">A fully open-source DIY humanoid robot.</span></a></li>
+          </ul>
+        </div>
+        <div aria-labelledby="new-title">
+          <h2 id="new-title" style="margin:0 0 28px;font-family:'Hubot Sans','Mona Sans',system-ui,sans-serif;font-weight:700;font-stretch:112%;font-size:clamp(26px,2.2vw,30px);line-height:1.1;letter-spacing:-0.015em">New on Robotheca</h2>
+          <ul style="list-style:none;margin:0;padding:0;border-bottom:1px solid var(--rt-rule)">
+            <li style="border-top:1px solid var(--rt-rule)"><a href="Robot Page.dc.html" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:20px 0"><span style="font-weight:700;font-stretch:110%;font-size:17px">EWU ASME SDC 2026 Robot</span><span style="font-size:14px;color:var(--rt-text-2)">Robot</span><span style="grid-column:1 / -1;font-size:15px;line-height:1.5;color:var(--rt-text-2)">A remotely controlled garbage truck robot.</span></a></li>
+            <li style="border-top:1px solid var(--rt-rule)"><a href="Explore.dc.html?catalog=ai" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:20px 0"><span style="font-weight:700;font-stretch:110%;font-size:17px">Being-H0.5</span><span style="font-size:14px;color:var(--rt-text-2)">AI model</span><span style="grid-column:1 / -1;font-size:15px;line-height:1.5;color:var(--rt-text-2)">A vision-language-action base model for robots.</span></a></li>
+            <li style="border-top:1px solid var(--rt-rule)"><a href="Robot Page.dc.html" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:20px 0"><span style="font-weight:700;font-stretch:110%;font-size:17px">OnesArm</span><span style="font-size:14px;color:var(--rt-text-2)">Robot</span><span style="grid-column:1 / -1;font-size:15px;line-height:1.5;color:var(--rt-text-2)">A modular serial robotic arm built from interchangeable parts.</span></a></li>
+            <li style="border-top:1px solid var(--rt-rule)"><a href="Explore.dc.html?catalog=ai" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:20px 0"><span style="font-weight:700;font-stretch:110%;font-size:17px">DECO</span><span style="font-size:14px;color:var(--rt-text-2)">AI model</span><span style="grid-column:1 / -1;font-size:15px;line-height:1.5;color:var(--rt-text-2)">A compact diffusion policy for bimanual dexterous tasks.</span></a></li>
+            <li style="border-top:1px solid var(--rt-rule)"><a href="Robot Page.dc.html" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:20px 0"><span style="font-weight:700;font-stretch:110%;font-size:17px">Delta Robot ACT vs Diffusion Policy</span><span style="font-size:14px;color:var(--rt-text-2)">Robot</span><span style="grid-column:1 / -1;font-size:15px;line-height:1.5;color:var(--rt-text-2)">A 3-DOF delta robot with an electromagnet gripper.</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="collections" data-reveal="" aria-labelledby="collections-title" style="max-width:1200px;margin:clamp(96px,10.4vw,150px) auto 0;padding:0 clamp(20px,5vw,48px);box-sizing:content-box">
+      <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px 32px">
+        <h2 id="collections-title" style="margin:0;font-family:'Hubot Sans','Mona Sans',system-ui,sans-serif;font-weight:700;font-stretch:112%;font-size:clamp(32px,3.1vw,44px);line-height:1.05;letter-spacing:-0.02em">Collections</h2>
+        <a href="#collections" style="font-size:15px;font-weight:500;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px">All collections</a>
+      </div>
+      <div style="margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:0 64px">
+        <ul style="list-style:none;margin:0;padding:0;border-top:1px solid var(--rt-rule)">
+          <li style="border-bottom:1px solid var(--rt-rule)"><a href="Explore.dc.html?ready=1" style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:20px 0;font-size:17px"><span>Ready to build</span><span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:13px;color:var(--rt-text-2)">21</span></a></li>
+          <li style="border-bottom:1px solid var(--rt-rule)"><a href="Explore.dc.html?level=Beginner" style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:20px 0;font-size:17px"><span>Beginner</span><span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:13px;color:var(--rt-text-2)">31</span></a></li>
+          <li style="border-bottom:1px solid var(--rt-rule)"><a href="Explore.dc.html?cost=200" style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:20px 0;font-size:17px"><span>Under €200</span><span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:13px;color:var(--rt-text-2)">31</span></a></li>
+          <li style="border-bottom:1px solid var(--rt-rule)"><a href="Explore.dc.html" style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:20px 0;font-size:17px"><span>3D printable</span><span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:13px;color:var(--rt-text-2)">322</span></a></li>
+          <li style="border-bottom:1px solid var(--rt-rule)"><a href="Explore.dc.html" style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:20px 0;font-size:17px"><span>Has a 3D model</span><span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:13px;color:var(--rt-text-2)">59</span></a></li>
+        </ul>
+        <ul style="list-style:none;margin:0;padding:0;border-top:1px solid var(--rt-rule)">
+          <li style="border-bottom:1px solid var(--rt-rule)"><a href="Explore.dc.html?license=commercial" style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:20px 0;font-size:17px"><span>Commercial use allowed</span><span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:13px;color:var(--rt-text-2)">355</span></a></li>
+          <li style="border-bottom:1px solid var(--rt-rule)"><a href="Explore.dc.html?q=AI" style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:20px 0;font-size:17px"><span>Works with AI</span><span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:13px;color:var(--rt-text-2)">77</span></a></li>
+          <li style="border-bottom:1px solid var(--rt-rule)"><a href="Explore.dc.html" style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:20px 0;font-size:17px"><span>Guide in English</span><span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:13px;color:var(--rt-text-2)">392</span></a></li>
+          <li style="border-bottom:1px solid var(--rt-rule)"><a href="Explore.dc.html" style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:20px 0;font-size:17px"><span>Guides in Chinese</span><span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:13px;color:var(--rt-text-2)">68</span></a></li>
+          <li style="border-bottom:1px solid var(--rt-rule)"><a href="Explore.dc.html" style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:20px 0;font-size:17px"><span>Guides in Japanese</span><span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:13px;color:var(--rt-text-2)">17</span></a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="import" data-reveal="" aria-labelledby="import-title" style="max-width:1200px;margin:clamp(96px,10.4vw,150px) auto 0;padding:0 clamp(20px,5vw,48px);box-sizing:content-box">
+      <div style="border-top:1px solid var(--rt-rule);padding:clamp(64px,7vw,100px) 0 clamp(72px,7vw,100px);display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:32px 64px">
+        <div style="max-width:780px;min-width:0">
+          <h2 id="import-title" style="margin:0;font-family:'Hubot Sans','Mona Sans',system-ui,sans-serif;font-weight:700;font-stretch:112%;font-size:clamp(34px,3.9vw,56px);line-height:1.05;letter-spacing:-0.025em;text-wrap:balance">Your robot is already on GitHub?</h2>
+          <p style="margin:22px 0 0;max-width:520px;font-size:19px;line-height:1.55;color:var(--rt-text-2);text-wrap:pretty">Paste the link. We sort your files, read your docs and prepare the robot page. You check it, then publish.</p>
+        </div>
+        <a href="#import-flow" style="height:56px;padding:0 28px;border-radius:12px;background:var(--rt-blue);color:#FFFFFF;font-size:17px;font-weight:600;display:inline-flex;align-items:center;flex:none" style-hover="color:#FFFFFF;background:#1A62D4">Import from GitHub</a>
+      </div>
+    </section>
+  </main>
+  <dc-import name="Site Footer" hint-size="100%,170px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;motion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Motion&quot;}}">
+class Component extends DCLogic {
+  state = { focus: false };
+  searchRef = React.createRef();
+  componentDidMount() {
+    const motion = this.props.motion ?? true;
+    document.documentElement.dataset.motion = motion ? 'on' : 'off';
+    const reduce = !motion || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (reduce || document.hidden || !('IntersectionObserver' in window)) return;
+    const els = [...document.querySelectorAll('[data-reveal]')].filter(el => el.getBoundingClientRect().top > innerHeight * 0.9);
+    els.forEach(el => { el.style.opacity = '0'; });
+    this.showAll = () => { els.forEach(el => { el.style.opacity = ''; }); this.io && this.io.disconnect(); };
+    window.addEventListener('beforeprint', this.showAll);
+    document.addEventListener('visibilitychange', this.onVis = () => { if (document.hidden) this.showAll(); });
+    this.safety = setTimeout(() => { if (document.hidden) this.showAll(); }, 2500);
+    this.io = new IntersectionObserver(entries => entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target; this.io.unobserve(el);
+      el.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      el.style.opacity = '';
+    }), { rootMargin: '0px 0px -8% 0px' });
+    els.forEach(el => this.io.observe(el));
+  }
+  componentWillUnmount() { this.io && this.io.disconnect(); clearTimeout(this.safety); this.showAll && window.removeEventListener('beforeprint', this.showAll); this.onVis && document.removeEventListener('visibilitychange', this.onVis); }
+  onSearch = (e) => {
+    e.preventDefault();
+    const q = (this.searchRef.current && this.searchRef.current.value || '').trim();
+    location.href = 'Explore.dc.html' + (q ? '?q=' + encodeURIComponent(q) : '');
+  };
+  renderVals() {
+    return {
+      searchRef: this.searchRef, onSearch: this.onSearch,
+      onFocus: () => this.setState({ focus: true }), onBlur: () => this.setState({ focus: false }),
+      searchRing: this.state.focus ? '0 0 0 2px var(--rt-blue)' : '0 0 0 0 transparent'
+    };
+  }
+}
+</script>
+</body>
+</html>

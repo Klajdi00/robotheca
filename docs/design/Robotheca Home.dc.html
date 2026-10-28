@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robotheca · find it, price it, build it</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<script>try{var t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('robotheca-manual-theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light';}catch(e){}</script>
+<script src="hub-data.js"></script>
+<script src="robotheca-data.js"></script>
+<style>
+:root{--paper:#FAF9F5;--card:#FFFFFF;--photo:#EEEDE9;--ink:#0B0B0C;--ink-2:#55585F;--hair:#DAD8D1;--index:#D3DFF3;--blue:#1F6FEB;--blue-ink:#1A5CC8;color-scheme:light}
+:root[data-theme="dark"]{--paper:#111113;--card:#18181B;--photo:#232326;--ink:#F3F2EE;--ink-2:#A3A39D;--hair:#2D2D31;--index:#233350;--blue:#1F6FEB;--blue-ink:#6EA2F9;color-scheme:dark}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
+body{font-family:'Archivo',system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+a{color:inherit;text-decoration:none}
+a:hover{color:var(--blue-ink)}
+::selection{background:#1F6FEB;color:#FFFFFF}
+:focus-visible{outline:2px solid #1F6FEB;outline-offset:3px}
+input::placeholder{color:var(--ink-2);opacity:1}
+input[data-on-white]::placeholder{color:#55585F}
+input[type="search"]::-webkit-search-cancel-button{display:none}
+</style>
+</helmet>
+<div data-page-root="" style="min-height:100vh;background:var(--paper);color:var(--ink);font-family:'Archivo',system-ui,sans-serif">
+  <dc-import name="Manual Header" active="home" hint-size="100%,64px"></dc-import>
+  <main>
+    <section aria-labelledby="home-title" style="max-width:1296px;margin:0 auto;padding:clamp(24px,3vw,44px) clamp(20px,4vw,56px) 0;box-sizing:content-box">
+      <div style="display:grid;grid-template-columns:{{ heroCols }};column-gap:clamp(32px,4vw,64px);row-gap:20px;align-items:start">
+        <div style="grid-column:1;grid-row:1;min-width:0">
+          <h1 id="home-title" style="margin:0;max-width:620px;font-weight:800;font-size:clamp(32px,3.7vw,52px);line-height:1.05;letter-spacing:-0.03em;text-wrap:balance">Build your own robot. The plans are free.</h1>
+          <p style="margin:16px 0 0;max-width:600px;font-size:clamp(17px,1.4vw,19px);line-height:1.5;color:var(--ink-2);text-wrap:pretty"><span style="color:var(--ink);font-weight:600">{{ robotsCount }} open-source robots</span> shared by their creators: free 3D files, code and parts lists with prices. You download, print, buy the parts and build it.</p>
+        </div>
+        <div style="grid-column:{{ photosCol }};grid-row:{{ photosRow }};min-width:0">
+          <ul aria-label="Robots in the catalogue" style="margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.4vw,18px) clamp(8px,1.2vw,16px)">
+            <sc-for list="{{ heroPhotos }}" as="p" hint-placeholder-count="6">
+              <li style="min-width:0"><a href="{{ p.href }}" style="display:flex;flex-direction:column;min-width:0">
+                <span style="position:relative;display:block;aspect-ratio:4 / 3;background:var(--photo);overflow:hidden"><img src="{{ p.image }}" alt="{{ p.alt }}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block"></span>
+                <span style="margin-top:7px;font-size:14px;font-weight:700;line-height:1.3">{{ p.name }}</span>
+                <span style="font-size:13px;line-height:1.4;color:var(--ink-2)">{{ p.kind }} · <span style="color:var(--ink);font-weight:600">{{ p.cost }}</span><sc-if value="{{ p.hasApprox }}"> <span title="{{ rateTitle }}">{{ p.approx }}</span></sc-if></span>
+              </a></li>
+            </sc-for>
+          </ul>
+          <p style="margin:10px 0 0;font-size:12px;color:var(--ink-2)">Photos from each robot's GitHub repository, under its open licence.</p>
+        </div>
+        <div style="grid-column:1;grid-row:{{ searchRow }};min-width:0">
+          <form role="search" onSubmit="{{ onSearch }}" style="max-width:600px;height:54px;display:flex;border:2px solid var(--ink);border-radius:2px;overflow:hidden;box-sizing:border-box;background:var(--card)">
+            <label for="home-q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Search robots, software and AI models</label>
+            <input id="home-q" ref="{{ qRef }}" type="search" placeholder="Search robots, software and AI models" autocomplete="off" style="flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:400 16px 'Archivo',system-ui,sans-serif;padding:0 16px;outline:none">
+            <button type="submit" style="flex:none;padding:0 22px;border:0;background:#1F6FEB;color:#FFFFFF;font:700 15px 'Archivo',system-ui,sans-serif;cursor:pointer" style-hover="background:#1A5CC8">Search</button>
+          </form>
+          <p style="margin:12px 0 0;max-width:600px;font-size:15px;line-height:1.5;text-wrap:pretty">Open source means the creator shares everything for free. Robotheca doesn't sell robots.</p>
+          <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;font-weight:500">
+            <span style="color:var(--ink-2)">Try</span>
+            <a href="Robotheca Explore.dc.html?type=Robot%20arm&amp;cost=300" style="text-decoration:underline;text-underline-offset:4px">robot arm under €300</a>
+            <a href="Robotheca Explore.dc.html?type=Quadruped&amp;level=Beginner" style="text-decoration:underline;text-underline-offset:4px">beginner quadruped</a>
+            <a href="Robotheca Explore.dc.html?q=LeRobot" style="text-decoration:underline;text-underline-offset:4px">works with LeRobot</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="How it works" style="max-width:1296px;margin:clamp(32px,3.4vw,48px) auto 0;padding:0 clamp(20px,4vw,56px);box-sizing:content-box">
+      <ol style="margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 32px;border-top:2px solid var(--ink)">
+        <li style="display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding:16px 0;border-bottom:1px solid var(--hair)"><span style="font-weight:800;font-stretch:62%;font-size:34px;line-height:0.85;color:#1F6FEB">1</span><span><span style="display:block;font-size:17px;font-weight:700">Pick a robot</span><span style="display:block;margin-top:3px;font-size:15px;line-height:1.45;color:var(--ink-2)">From {{ cheapFrom }} for {{ cheapName }} to full humanoids.</span></span></li>
+        <li style="display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding:16px 0;border-bottom:1px solid var(--hair)"><span style="font-weight:800;font-stretch:62%;font-size:34px;line-height:0.85;color:#1F6FEB">2</span><span><span style="display:block;font-size:17px;font-weight:700">Get the free files</span><span style="display:block;margin-top:3px;font-size:15px;line-height:1.45;color:var(--ink-2)">3D files, code and a parts list with prices, from the creator's GitHub.</span></span></li>
+        <li style="display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding:16px 0;border-bottom:1px solid var(--hair)"><span style="font-weight:800;font-stretch:62%;font-size:34px;line-height:0.85;color:#1F6FEB">3</span><span><span style="display:block;font-size:17px;font-weight:700">Build it</span><span style="display:block;margin-top:3px;font-size:15px;line-height:1.45;color:var(--ink-2)">Print the parts, order the rest from the list, follow the creator's guide.</span></span></li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="home-ready" style="max-width:1296px;margin:clamp(48px,5vw,72px) auto 0;padding:0 clamp(20px,4vw,56px);box-sizing:content-box">
+      <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 24px;padding-bottom:10px;border-bottom:2px solid var(--ink)">
+        <h2 id="home-ready" style="margin:0;font-weight:800;font-size:clamp(22px,2vw,26px);line-height:1.2;letter-spacing:-0.02em">Ready to build</h2>
+        <span style="font-size:14px;color:var(--ink-2)">21 robots with priced parts, a build guide and open licenses · <a href="Robotheca Explore.dc.html?ready=1" style="color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:4px">See all</a></span>
+      </div>
+      <div style="margin-top:20px;display:grid;grid-template-columns:{{ cardCols }};gap:20px">
+        <sc-for list="{{ ready }}" as="r" hint-placeholder-count="12">
+          <dc-import name="Catalogue Card" href="{{ r.href }}" image="{{ r.image }}" robot-name="{{ r.name }}" type="{{ r.type }}" level="{{ r.level }}" score="{{ r.score }}" cost="{{ r.cost }}" approx="{{ r.approx }}" ready="{{ r.ready }}" hint-size="100%,350px"></dc-import>
+        </sc-for>
+      </div>
+    </section>
+
+    <section aria-labelledby="home-types" style="max-width:1296px;margin:clamp(48px,5vw,72px) auto 0;padding:0 clamp(20px,4vw,56px);box-sizing:content-box">
+      <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 24px;padding-bottom:10px;border-bottom:2px solid var(--ink)">
+        <h2 id="home-types" style="margin:0;font-weight:800;font-size:clamp(22px,2vw,26px);line-height:1.2;letter-spacing:-0.02em">Browse by type</h2>
+        <a href="Robotheca Explore.dc.html" style="font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:4px">All 475 robots</a>
+      </div>
+      <ul style="margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(max(min(100%,240px),calc((100% - 72px) / 4)),1fr));column-gap:24px">
+        <sc-for list="{{ types }}" as="t" hint-placeholder-count="8">
+          <li style="border-bottom:1px solid var(--hair)"><a href="{{ t.href }}" style="display:flex;align-items:center;gap:12px;padding:10px 0">
+            <span style="position:relative;flex:none;width:72px;height:54px;background:var(--photo);overflow:hidden"><img src="{{ t.image }}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block"></span>
+            <span style="flex:1;min-width:0;font-size:16px;font-weight:700">{{ t.label }}</span>
+            <span style="font-size:14px;color:var(--ink-2)">{{ t.count }}</span>
+          </a></li>
+        </sc-for>
+      </ul>
+    </section>
+
+    <section style="max-width:1296px;margin:clamp(48px,5vw,72px) auto 0;padding:0 clamp(20px,4vw,56px);box-sizing:content-box">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:48px 48px">
+        <div>
+          <h2 style="margin:0;padding-bottom:10px;border-bottom:2px solid var(--ink);font-weight:800;font-size:clamp(20px,1.8vw,24px);line-height:1.2;letter-spacing:-0.02em">Trending this week</h2>
+          <ol style="margin:0;padding:0;list-style:none">
+            <sc-for list="{{ trending }}" as="t" hint-placeholder-count="5">
+              <li style="border-bottom:1px solid var(--hair)"><a href="{{ t.href }}" style="display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:2px 12px;padding:11px 0;align-items:baseline"><span style="font-size:14px;font-weight:700;color:var(--ink-2)">{{ t.n }}</span><span style="font-weight:700;font-size:16px">{{ t.name }}</span><span style="font-size:13px;color:var(--ink-2)">{{ t.kind }}</span><span style="grid-column:2 / -1;font-size:14px;line-height:1.45;color:var(--ink-2)">{{ t.desc }}</span></a></li>
+            </sc-for>
+          </ol>
+        </div>
+        <div>
+          <h2 style="margin:0;padding-bottom:10px;border-bottom:2px solid var(--ink);font-weight:800;font-size:clamp(20px,1.8vw,24px);line-height:1.2;letter-spacing:-0.02em">New this week</h2>
+          <ol style="margin:0;padding:0;list-style:none">
+            <sc-for list="{{ newest }}" as="t" hint-placeholder-count="5">
+              <li style="border-bottom:1px solid var(--hair)"><a href="{{ t.href }}" style="display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:2px 12px;padding:11px 0;align-items:baseline"><span style="font-size:14px;font-weight:700;color:var(--ink-2)">{{ t.n }}</span><span style="font-weight:700;font-size:16px">{{ t.name }}</span><span style="font-size:13px;color:var(--ink-2)">{{ t.kind }}</span><span style="grid-column:2 / -1;font-size:14px;line-height:1.45;color:var(--ink-2)">{{ t.desc }}</span></a></li>
+            </sc-for>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="collections" aria-labelledby="home-coll" style="max-width:1296px;margin:clamp(48px,5vw,72px) auto 0;padding:0 clamp(20px,4vw,56px);box-sizing:content-box">
+      <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 24px;padding-bottom:10px;border-bottom:2px solid var(--ink)">
+        <h2 id="home-coll" style="margin:0;font-weight:800;font-size:clamp(22px,2vw,26px);line-height:1.2;letter-spacing:-0.02em">Collections</h2>
+        <a href="#collections" style="font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:4px">All collections</a>
+      </div>
+      <ul style="margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(max(min(100%,240px),calc((100% - 72px) / 4)),1fr));column-gap:24px">
+        <sc-for list="{{ collections }}" as="c" hint-placeholder-count="10"><li style="border-bottom:1px solid var(--hair)"><a href="{{ c.href }}" style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 0"><span style="font-size:15px;font-weight:600">{{ c.name }}</span><span style="font-size:14px;color:var(--ink-2)">{{ c.count }}</span></a></li></sc-for>
+      </ul>
+    </section>
+
+    <section id="import" aria-labelledby="home-import" style="margin-top:clamp(56px,6vw,88px);background:#1F6FEB;color:#FFFFFF">
+      <div style="max-width:1296px;margin:0 auto;padding:clamp(40px,4.4vw,64px) clamp(20px,4vw,56px);box-sizing:content-box;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:28px 56px">
+        <div style="flex:1 1 480px;min-width:0">
+          <h2 id="home-import" style="margin:0;font-weight:800;font-size:clamp(26px,2.6vw,36px);line-height:1.1;letter-spacing:-0.025em;color:#FFFFFF">Your robot is on GitHub? Share it here.</h2>
+          <ol style="margin:18px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px 28px;font-size:16px;line-height:1.45">
+            <li style="display:flex;gap:10px;align-items:baseline"><span style="font-weight:800;font-stretch:62%;font-size:26px;line-height:0.9">1</span>Paste the link</li>
+            <li style="display:flex;gap:10px;align-items:baseline"><span style="font-weight:800;font-stretch:62%;font-size:26px;line-height:0.9">2</span>We sort your files and prepare the page</li>
+            <li style="display:flex;gap:10px;align-items:baseline"><span style="font-weight:800;font-stretch:62%;font-size:26px;line-height:0.9">3</span>You check it, then publish</li>
+          </ol>
+        </div>
+        <form onSubmit="{{ noop }}" style="flex:1 1 380px;max-width:520px;height:54px;display:flex;background:#FFFFFF;border-radius:2px;overflow:hidden">
+          <label for="home-gh" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GitHub repository link</label>
+          <input id="home-gh" data-on-white="" type="url" placeholder="github.com/you/your-robot" style="flex:1;min-width:0;border:0;background:#FFFFFF;color:#0B0B0C;font:400 16px 'Archivo',system-ui,sans-serif;padding:0 16px;outline:none">
+          <button type="submit" style="flex:none;padding:0 22px;border:0;background:#0B0B0C;color:#FFFFFF;font:700 15px 'Archivo',system-ui,sans-serif;cursor:pointer">Import</button>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer style="max-width:1296px;margin:0 auto;padding:0 clamp(20px,4vw,56px);box-sizing:content-box">
+    <div style="padding:32px 0 48px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px 56px;font-size:14px;line-height:1.6;color:var(--ink-2)">
+      <p style="flex:1 1 100%;margin:0;font-size:13px;line-height:1.5;color:var(--ink-2)">≈ € values are approximate, converted at the ECB euro reference rates of 27 October 2026. The creator's original price always comes first.</p><div style="max-width:560px"><span style="color:var(--ink);font-weight:700">Robotheca</span>, the open-source library for physical robots. Robot designs, code and files belong to their creators and stay under their own licenses. Robotheca doesn't sell robots.<div style="margin-top:8px;color:var(--ink)">Built by Klajdi. <a href="#about" style="font-weight:700;text-decoration:underline;text-underline-offset:4px">About Robotheca</a></div></div>
+      <nav aria-label="Footer" style="display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px 20px;font-weight:600"><a href="#about">About</a><a href="#start">Start here</a><a href="#score">How we score</a><a href="https://github.com/robotheca">GitHub</a><a href="Robotheca Design System.dc.html">Design system</a><a href="#terms">Terms of use</a><a href="#privacy">Privacy</a></nav>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const HERO = [['SO-101', 'Robot arm'], ['Sesame Robot', 'Quadruped'], ['JPL Open Source Rover', 'Rover'], ['Roboto Origin', 'Humanoid'], ['MARPY', 'Wheeled'], ['R.O.B.I.N. Ornithopter', 'Flying']];
+const pageFor = n => n === 'SO-101' ? 'Robotheca SO-101.dc.html' : 'Robotheca Explore.dc.html?q=' + encodeURIComponent(n);
+class Component extends DCLogic {
+  state = { w: 1440 };
+  qRef = React.createRef();
+  componentDidMount() {
+    this.onR = () => this.setState({ w: window.innerWidth });
+    this.onR(); window.addEventListener('resize', this.onR);
+    if (!window.HUB || !window.RT) this.poll = setInterval(() => { if (window.HUB && window.RT) { clearInterval(this.poll); this.forceUpdate(); } }, 40);
+  }
+  componentWillUnmount() { window.removeEventListener('resize', this.onR); clearInterval(this.poll); }
+  onSearch = (e) => {
+    e.preventDefault();
+    const q = ((this.qRef.current && this.qRef.current.value) || '').trim();
+    location.href = 'Robotheca Explore.dc.html' + (q ? '?q=' + encodeURIComponent(q) : '');
+  };
+  renderVals() {
+    const H = window.HUB, D = window.RT, w = this.state.w, stacked = w < 900;
+    const cols = w >= 1200 ? 5 : w >= 900 ? 4 : w >= 600 ? 3 : 2, rows = w >= 900 ? 2 : 3;
+    const base = {
+      qRef: this.qRef, onSearch: this.onSearch, noop: e => e.preventDefault(),
+      heroCols: stacked ? 'minmax(0,1fr)' : 'minmax(0,1fr) minmax(0,1.1fr)',
+      photosCol: stacked ? '1' : '2', photosRow: stacked ? '2' : '1 / span 2', searchRow: stacked ? '3' : '2',
+      robotsCount: H ? H.stats.robots : 475, cardCols: `repeat(${cols},minmax(0,1fr))`, rateTitle: 'Approximate, at the ECB reference rate of 27 October 2026', cheapFrom: '€17', cheapName: 'LibreRover'
+    };
+    if (!H || !D) return { ...base, heroPhotos: [], ready: [], types: [], trending: [], newest: [], collections: [] };
+    const by = n => H.robots.find(r => r.name === n);
+    const priced = H.robots.filter(r => r.eur != null).sort((a, b) => a.eur - b.eur)[0];
+    const pad = i => String(i + 1).padStart(2, '0');
+    const link = t => t.kind === 'Robot' ? 'Robotheca Explore.dc.html?q=' + encodeURIComponent(t.name) : 'Robotheca Explore.dc.html?catalog=' + (t.kind === 'Software' ? 'software' : 'ai');
+    return {
+      ...base,
+      cheapFrom: priced.cost.split('–')[0], cheapName: priced.name,
+      heroPhotos: HERO.map(([n, kind]) => { const r = by(n); return { ...r, kind, hasApprox: !!r.approx, href: pageFor(n), alt: `${r.name}, ${kind.toLowerCase()}, ${r.cost}` }; }),
+      ready: H.robots.filter(r => r.ready).sort((a, b) => b.score - a.score).slice(0, cols * rows).map(r => ({ ...r, href: pageFor(r.name) })),
+      types: H.types.map(t => ({ ...t, href: 'Robotheca Explore.dc.html?type=' + encodeURIComponent(t.id) })),
+      trending: D.trending.map((t, i) => ({ ...t, n: pad(i), href: link(t) })),
+      newest: D.newest.map((t, i) => ({ ...t, n: pad(i), href: link(t) })),
+      collections: H.collections.map(c => ({ ...c, href: c.href.replace('Hub Explore', 'Robotheca Explore') }))
+    };
+  }
+}
+</script>
+</body>
+</html>

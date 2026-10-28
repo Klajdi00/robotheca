@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robotheca · open-source robots you can actually build</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;display=swap">
+<script>try{var t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('robotheca-theme');if(t==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<script src="robotheca-data.js"></script>
+<style>
+:root{--rt-bg:#FFFFFF;--rt-surface:#F1F2F4;--rt-text:#0B0B0C;--rt-text-2:#5C6068;--rt-rule:#E3E5E9;--rt-blue:#1F6FEB;--rt-blue-ink:#1F6FEB;color-scheme:light}
+:root[data-theme="dark"]{--rt-bg:#050506;--rt-surface:#141518;--rt-text:#F5F5F6;--rt-text-2:#9A9CA3;--rt-rule:#222429;--rt-blue:#1F6FEB;--rt-blue-ink:#5B97F8;color-scheme:dark}
+html,body{margin:0;background:var(--rt-bg);color:var(--rt-text)}
+body{font-family:'Mona Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+a{color:inherit;text-decoration:none}
+a:hover{color:var(--rt-blue-ink)}
+::selection{background:var(--rt-blue);color:#FFFFFF}
+:focus-visible{outline:2px solid var(--rt-blue);outline-offset:3px}
+input::placeholder{color:var(--rt-text-2);opacity:1}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</helmet>
+<div data-page-root="" style="background:var(--rt-bg);color:var(--rt-text);font-family:'Mona Sans',system-ui,sans-serif">
+  <header style="max-width:1360px;margin:0 auto;padding:0 clamp(20px,3.4vw,48px);box-sizing:content-box">
+    <div style="height:76px;display:flex;align-items:center;gap:40px">
+      <a href="Exhibition Home.dc.html" aria-label="Robotheca, home" style="display:flex;align-items:center;gap:10px;flex:none">
+        <svg width="26" height="26" viewBox="0 0 48 48" aria-hidden="true" style="display:block"><path d="M14 40V12h12a7.5 7.5 0 0 1 0 15H14M23 27l10.5 13" style="fill:none;stroke:var(--rt-text);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round"></path><rect x="7" y="39" width="15" height="4.5" rx="2.25" style="fill:#1F6FEB"></rect><circle cx="14" cy="12" r="3.8" style="fill:var(--rt-bg);stroke:#1F6FEB;stroke-width:3"></circle><circle cx="23" cy="27" r="3.8" style="fill:var(--rt-bg);stroke:#1F6FEB;stroke-width:3"></circle><circle cx="34.5" cy="41" r="2.8" style="fill:#1F6FEB"></circle></svg>
+        <span style="font-weight:600;font-stretch:112%;font-size:18px;letter-spacing:-0.01em">Robotheca</span>
+      </a>
+      <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+        <nav aria-label="Main" style="display:flex;gap:28px;font-size:15px">
+          <a href="#robots" style="white-space:nowrap">Robots</a><a href="#software" style="white-space:nowrap;color:var(--rt-text-2)">Software</a><a href="#ai" style="white-space:nowrap;color:var(--rt-text-2)">AI models</a><a href="#collections" style="white-space:nowrap;color:var(--rt-text-2)">Collections</a><a href="#build" style="white-space:nowrap;color:var(--rt-text-2)">What can I build?</a>
+        </nav>
+      </sc-if>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:20px;font-size:15px">
+        <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}"><a href="#import" style="white-space:nowrap">Import from GitHub</a><a href="#login" style="white-space:nowrap">Log in</a></sc-if>
+        <button type="button" onClick="{{ toggleTheme }}" aria-label="{{ themeLabel }}" style="width:44px;height:44px;border-radius:999px;border:0;background:transparent;color:var(--rt-text);display:grid;place-items:center;cursor:pointer;padding:0" style-hover="background:var(--rt-surface)"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" style="fill:none;stroke:currentColor;stroke-width:1.4"></circle><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" style="fill:currentColor"></path></svg></button>
+        <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}"><a href="#signup" style="height:38px;padding:0 18px;border-radius:999px;background:var(--rt-blue);color:#FFFFFF;display:inline-flex;align-items:center;font-weight:600" style-hover="color:#FFFFFF">Sign up</a></sc-if>
+        <sc-if value="{{ slim }}"><button type="button" style="height:44px;padding:0 4px;border:0;background:transparent;color:var(--rt-text);font:500 15px 'Mona Sans',system-ui,sans-serif">Menu</button></sc-if>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section style="max-width:1360px;margin:0 auto;padding:clamp(48px,7vw,112px) clamp(20px,3.4vw,48px) 0;box-sizing:content-box">
+      <h1 style="margin:0;max-width:1240px;font-weight:300;font-stretch:125%;font-size:clamp(42px,6.8vw,112px);line-height:1;letter-spacing:-0.045em;text-wrap:balance">Open-source robots you can actually build.</h1>
+      <div style="margin-top:clamp(40px,4vw,64px);display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:32px 64px">
+        <p style="margin:0;max-width:440px;font-size:18px;line-height:1.55;color:var(--rt-text-2);text-wrap:pretty">475 robots, 808 programs and 79 AI models, each with its licenses and its source on GitHub.</p>
+        <form role="search" onSubmit="{{ noop }}" style="flex:0 1 560px;min-width:0;height:60px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--rt-text)">
+          <label for="ex-q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search the library</label>
+          <input id="ex-q" type="search" placeholder="Search the library" style="flex:1;min-width:0;border:0;background:transparent;color:var(--rt-text);font:300 clamp(20px,2vw,26px) 'Mona Sans',system-ui,sans-serif;font-stretch:112%;padding:0;outline:none">
+          <button type="submit" aria-label="Search" style="flex:none;width:44px;height:44px;border-radius:999px;border:0;background:var(--rt-blue);color:#FFFFFF;display:grid;place-items:center;cursor:pointer;padding:0"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"></path></svg></button>
+        </form>
+      </div>
+    </section>
+
+    <section aria-label="Featured robot" style="margin-top:clamp(56px,6vw,96px)">
+      <a href="Exhibition Robot.dc.html" style="display:block;aspect-ratio:{{ heroRatio }};overflow:hidden;background:var(--rt-surface)"><img src="https://raw.githubusercontent.com/TheRobotStudio/SO-ARM100/5f6d2b876a53a4872e405b991dd925556c9e38a4/media/SO101_Follower.webp" alt="The SO-101 follower arm" style="width:100%;height:100%;object-fit:cover;object-position:50% 55%;display:block;transition:transform 900ms cubic-bezier(.2,.7,.2,1)" style-hover="transform:scale(1.03)"></a>
+      <div style="max-width:1360px;margin:0 auto;padding:20px clamp(20px,3.4vw,48px) 0;box-sizing:content-box;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 40px;font-size:15px">
+        <span style="flex:0 0 auto"><span style="font-weight:600">SO-101</span><span style="color:var(--rt-text-2)">, TheRobotStudio</span></span>
+        <span style="flex:1 1 360px;min-width:0;color:var(--rt-text-2);line-height:1.5">A 3D-printed arm built as a leader and follower pair, for teaching tasks by demonstration with LeRobot.</span>
+        <span style="flex:0 0 auto">Buildability 98 · €226 · Beginner · 8 parts</span>
+        <a href="Exhibition Robot.dc.html" style="flex:0 0 auto;font-weight:600;text-decoration:underline;text-underline-offset:5px">View the robot</a>
+      </div>
+    </section>
+
+    <section aria-labelledby="ex-ready" style="max-width:1360px;margin:clamp(120px,13vw,200px) auto 0;padding:0 clamp(20px,3.4vw,48px);box-sizing:content-box">
+      <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px 32px">
+        <h2 id="ex-ready" style="margin:0;font-weight:300;font-stretch:125%;font-size:clamp(32px,3.8vw,58px);line-height:1.05;letter-spacing:-0.04em">Ready to build</h2>
+        <a href="#all" style="font-size:15px;text-decoration:underline;text-underline-offset:5px">All 21 robots</a>
+      </div>
+      <div style="margin-top:48px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:clamp(56px,6vw,96px) clamp(24px,3vw,48px)">
+        <sc-for list="{{ gallery }}" as="r" hint-placeholder-count="4">
+          <a href="Exhibition Robot.dc.html" style="flex:{{ r.flex }};min-width:0;display:flex;flex-direction:column">
+            <div style="aspect-ratio:{{ r.ratio }};overflow:hidden;background:var(--rt-surface)"><img src="{{ r.image }}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform 900ms cubic-bezier(.2,.7,.2,1)" style-hover="transform:scale(1.03)"></div>
+            <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:baseline;gap:16px"><span style="font-weight:600;font-size:17px">{{ r.name }}</span><span style="font-size:15px">{{ r.score }} · {{ r.cost }}</span></div>
+            <div style="margin-top:10px;position:relative;height:2px;background:var(--rt-rule)"><span style="position:absolute;left:0;top:0;bottom:0;width:{{ r.pct }};background:var(--rt-blue)"></span></div>
+            <div style="margin-top:10px;font-size:14px;color:var(--rt-text-2)">{{ r.type }} · {{ r.level }}</div>
+          </a>
+        </sc-for>
+      </div>
+    </section>
+
+    <section aria-labelledby="ex-types" style="max-width:1360px;margin:clamp(120px,13vw,200px) auto 0;padding:0 clamp(20px,3.4vw,48px);box-sizing:content-box">
+      <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px 32px">
+        <h2 id="ex-types" style="margin:0;font-weight:300;font-stretch:125%;font-size:clamp(32px,3.8vw,58px);line-height:1.05;letter-spacing:-0.04em">Browse by type</h2>
+        <span style="font-size:15px;color:var(--rt-text-2)">From desk-sized arms to 1:10 self-driving cars</span>
+      </div>
+      <ul style="margin:40px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));column-gap:clamp(32px,4vw,64px);border-top:1px solid var(--rt-rule)">
+        <sc-for list="{{ types }}" as="t" hint-placeholder-count="8">
+          <li style="border-bottom:1px solid var(--rt-rule)"><a href="#type" style="display:flex;align-items:center;gap:clamp(16px,2vw,28px);padding:16px 0">
+            <span style="flex:none;width:clamp(72px,7vw,112px);aspect-ratio:4 / 3;overflow:hidden;background:var(--rt-surface)"><img src="{{ t.image }}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></span>
+            <span style="flex:1;min-width:0;font-weight:300;font-stretch:125%;font-size:clamp(24px,2.6vw,40px);line-height:1.1;letter-spacing:-0.035em">{{ t.name }}</span>
+            <span style="flex:none;font-size:15px;color:var(--rt-text-2)">{{ t.count }}</span>
+          </a></li>
+        </sc-for>
+      </ul>
+    </section>
+
+    <section style="max-width:1360px;margin:clamp(120px,13vw,200px) auto 0;padding:0 clamp(20px,3.4vw,48px);box-sizing:content-box">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:72px clamp(32px,4vw,64px)">
+        <div>
+          <h2 style="margin:0;font-weight:300;font-stretch:125%;font-size:clamp(26px,2.4vw,36px);line-height:1.1;letter-spacing:-0.035em">Trending this week</h2>
+          <ul style="margin:24px 0 0;padding:0;list-style:none;border-top:1px solid var(--rt-rule)">
+            <sc-for list="{{ trending }}" as="t" hint-placeholder-count="5"><li style="border-bottom:1px solid var(--rt-rule)"><a href="#item" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:18px 0"><span style="font-weight:600;font-size:17px">{{ t.name }}</span><span style="font-size:14px;color:var(--rt-text-2)">{{ t.kind }}</span><span style="grid-column:1 / -1;font-size:15px;line-height:1.5;color:var(--rt-text-2)">{{ t.desc }}</span></a></li></sc-for>
+          </ul>
+        </div>
+        <div>
+          <h2 style="margin:0;font-weight:300;font-stretch:125%;font-size:clamp(26px,2.4vw,36px);line-height:1.1;letter-spacing:-0.035em">New on Robotheca</h2>
+          <ul style="margin:24px 0 0;padding:0;list-style:none;border-top:1px solid var(--rt-rule)">
+            <sc-for list="{{ newest }}" as="t" hint-placeholder-count="5"><li style="border-bottom:1px solid var(--rt-rule)"><a href="#item" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:18px 0"><span style="font-weight:600;font-size:17px">{{ t.name }}</span><span style="font-size:14px;color:var(--rt-text-2)">{{ t.kind }}</span><span style="grid-column:1 / -1;font-size:15px;line-height:1.5;color:var(--rt-text-2)">{{ t.desc }}</span></a></li></sc-for>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="collections" aria-labelledby="ex-coll" style="max-width:1360px;margin:clamp(120px,13vw,200px) auto 0;padding:0 clamp(20px,3.4vw,48px);box-sizing:content-box">
+      <h2 id="ex-coll" style="margin:0;font-size:15px;font-weight:500;color:var(--rt-text-2)">Collections</h2>
+      <p style="margin:20px 0 0;font-weight:300;font-stretch:118%;font-size:clamp(26px,3.2vw,48px);line-height:1.3;letter-spacing:-0.035em;text-wrap:pretty">
+        <sc-for list="{{ collections }}" as="c" hint-placeholder-count="10"><a href="#c" style="white-space:nowrap" style-hover="text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px">{{ c.name }}</a><sup style="margin:0 0.75em 0 0.2em;font-size:0.34em;font-weight:500;font-stretch:100%;letter-spacing:0;color:var(--rt-text-2);vertical-align:0.9em">{{ c.count }}</sup> </sc-for>
+      </p>
+    </section>
+
+    <section id="import" style="max-width:1360px;margin:clamp(120px,13vw,200px) auto 0;padding:0 clamp(20px,3.4vw,48px);box-sizing:content-box">
+      <div style="border-top:1px solid var(--rt-rule);padding:clamp(56px,6vw,96px) 0 clamp(80px,8vw,120px);display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:40px 64px">
+        <h2 style="margin:0;font-weight:300;font-stretch:125%;font-size:clamp(52px,8vw,132px);line-height:0.95;letter-spacing:-0.05em">Bring your robot.</h2>
+        <div style="max-width:420px">
+          <p style="margin:0;font-size:17px;line-height:1.55;color:var(--rt-text-2);text-wrap:pretty">Already on GitHub? Paste the link. We sort your files, read your docs and prepare the robot page. You check it, then publish.</p>
+          <a href="#import-flow" style="margin-top:24px;height:52px;padding:0 26px;border-radius:999px;background:var(--rt-blue);color:#FFFFFF;display:inline-flex;align-items:center;font-size:16px;font-weight:600" style-hover="color:#FFFFFF">Import from GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer style="max-width:1360px;margin:0 auto;padding:0 clamp(20px,3.4vw,48px);box-sizing:content-box">
+    <div style="border-top:1px solid var(--rt-rule);padding:32px 0 48px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px 48px;font-size:14px;line-height:1.6;color:var(--rt-text-2)">
+      <span>Robotheca, the open-source library for physical robots. Designs, code and files stay under their creators' licenses.</span>
+      <nav aria-label="Footer" style="display:flex;flex-wrap:wrap;gap:6px 22px"><a href="#score">How we score</a><a href="https://github.com/robotheca">GitHub</a><a href="#terms">Terms</a><a href="#privacy">Privacy</a></nav>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { w: 1440, theme: 'light' };
+  componentDidMount() {
+    this.onR = () => this.setState({ w: window.innerWidth });
+    this.onR(); window.addEventListener('resize', this.onR);
+    this.setState({ theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light' });
+    if (!window.RT) this.poll = setInterval(() => { if (window.RT) { clearInterval(this.poll); this.forceUpdate(); } }, 40);
+  }
+  componentWillUnmount() { window.removeEventListener('resize', this.onR); clearInterval(this.poll); }
+  toggleTheme = () => {
+    const theme = this.state.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem('robotheca-theme', theme); } catch (e) {}
+    this.setState({ theme });
+  };
+  renderVals() {
+    const D = window.RT, w = this.state.w, wide = w >= 1120, m = w < 760;
+    const base = { wide, slim: !wide, heroRatio: m ? '4 / 5' : '16 / 7', toggleTheme: this.toggleTheme, noop: e => e.preventDefault(), themeLabel: this.state.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme' };
+    if (!D) return { ...base, gallery: [], types: [], trending: [], newest: [], collections: [] };
+    const R = D.robots;
+    const layout = [['7 1 520px', '4 / 3'], ['5 1 380px', '4 / 5'], ['5 1 380px', '4 / 5'], ['7 1 520px', '4 / 3']];
+    return {
+      ...base,
+      gallery: [R.lekiwi, R.sesame, R.koch, R.jpl].map((r, i) => ({ ...r, flex: layout[i][0], ratio: m ? '4 / 3' : layout[i][1], pct: r.score + '%' })),
+      types: D.types, trending: D.trending, newest: D.newest, collections: D.collections
+    };
+  }
+}
+</script>
+</body>
+</html>

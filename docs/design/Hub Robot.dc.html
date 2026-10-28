@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TheRobotStudio/SO-101 · Robotheca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500&amp;display=swap">
+<script>try{var t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('robotheca-theme');if(t==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<script src="robotheca-data.js"></script>
+<script src="hub-data.js"></script>
+<style>
+:root{--rt-bg:#FFFFFF;--rt-surface:#F4F5F7;--rt-text:#0B0B0C;--rt-text-2:#5C6068;--rt-rule:#E3E5E9;--rt-blue:#1F6FEB;--rt-blue-ink:#1F6FEB;--rt-blue-soft:#EAF1FD;color-scheme:light}
+:root[data-theme="dark"]{--rt-bg:#0B0B0C;--rt-surface:#16171A;--rt-text:#F5F5F6;--rt-text-2:#9A9CA3;--rt-rule:#26282D;--rt-blue:#1F6FEB;--rt-blue-ink:#5B97F8;--rt-blue-soft:#14213A;color-scheme:dark}
+html,body{margin:0;background:var(--rt-bg);color:var(--rt-text)}
+body{font-family:'Mona Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+a{color:inherit;text-decoration:none}
+a:hover{color:var(--rt-blue-ink)}
+::selection{background:var(--rt-blue);color:#FFFFFF}
+:focus-visible{outline:2px solid var(--rt-blue);outline-offset:2px}
+</style>
+</helmet>
+<div data-page-root="" style="min-height:100vh;background:var(--rt-bg);color:var(--rt-text);font-family:'Mona Sans',system-ui,sans-serif">
+  <dc-import name="Hub Header" active="robots" hint-size="100%,64px"></dc-import>
+  <main>
+    <section aria-labelledby="hr-name" style="max-width:1440px;margin:0 auto;padding:clamp(24px,3vw,40px) clamp(16px,3vw,40px) 0;box-sizing:border-box">
+      <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:20px 40px">
+        <div style="min-width:0;flex:1 1 520px">
+          <h1 id="hr-name" style="margin:0;font-family:'Martian Mono',ui-monospace,monospace;font-weight:400;font-size:clamp(22px,2.4vw,32px);line-height:1.25;letter-spacing:-0.03em;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4px">
+            <a href="https://github.com/TheRobotStudio" style="color:var(--rt-text-2)">TheRobotStudio</a><span aria-hidden="true" style="color:var(--rt-text-2)">/</span><span style="font-weight:500;color:var(--rt-text)">SO-101</span>
+          </h1>
+          <div style="margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px;color:var(--rt-text-2)">
+            <span style="height:26px;padding:0 10px;border-radius:7px;background:var(--rt-blue-soft);color:var(--rt-blue-ink);display:inline-flex;align-items:center;font-weight:600;font-size:13px">Ready to build</span>
+            <span>Source <a href="https://github.com/TheRobotStudio/SO-ARM100" style="color:var(--rt-text);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rt-rule)">github.com/TheRobotStudio/SO-ARM100</a></span>
+            <span>Pinned to <a href="https://github.com/TheRobotStudio/SO-ARM100/tree/5f6d2b876a53a4872e405b991dd925556c9e38a4" style="font-family:'Martian Mono',ui-monospace,monospace;font-size:13px;color:var(--rt-text)">5f6d2b8</a></span>
+          </div>
+        </div>
+        <sc-if value="{{ wideHead }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;gap:10px">
+            <a href="https://github.com/TheRobotStudio/SO-ARM100/fork" style="height:40px;padding:0 16px;border-radius:9px;border:1px solid var(--rt-rule);display:inline-flex;align-items:center;font-size:15px;font-weight:600" style-hover="border-color:var(--rt-text-2)">Fork</a>
+            <a href="https://github.com/TheRobotStudio/SO-ARM100/archive/5f6d2b876a53a4872e405b991dd925556c9e38a4.zip" style="height:40px;padding:0 16px;border-radius:9px;background:var(--rt-blue);color:#FFFFFF;display:inline-flex;align-items:center;font-size:15px;font-weight:600" style-hover="color:#FFFFFF;background:#1A62D4">Download the files</a>
+          </div>
+        </sc-if>
+      </div>
+      <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:8px">
+        <sc-for list="{{ tags }}" as="t" hint-placeholder-count="7">
+          <a href="{{ t.href }}" style="height:30px;padding:0 10px;border-radius:7px;border:1px solid var(--rt-rule);display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500" style-hover="border-color:var(--rt-text-2)"><span style="font-size:12px;font-weight:400;color:var(--rt-text-2)">{{ t.k }}</span>{{ t.v }}</a>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{ narrow }}">
+        <div style="margin-top:22px;border:1px solid var(--rt-rule);border-radius:12px;padding:16px">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px 16px">
+            <div><div style="font-size:13px;color:var(--rt-text-2)">Buildability</div><div style="margin-top:6px;display:flex;align-items:center;gap:8px;font-family:'Martian Mono',ui-monospace,monospace;font-size:17px">98 <dc-import name="Score Bar" value="98" style="width:64px;height:12px" hint-size="64px,12px"></dc-import></div></div>
+            <div><div style="font-size:13px;color:var(--rt-text-2)">Cost</div><div style="margin-top:6px;font-family:'Martian Mono',ui-monospace,monospace;font-size:17px">€226.30</div></div>
+            <div><div style="font-size:13px;color:var(--rt-text-2)">Level</div><div style="margin-top:6px;font-size:17px">Beginner</div></div>
+            <div><div style="font-size:13px;color:var(--rt-text-2)">Parts</div><div style="margin-top:6px;font-family:'Martian Mono',ui-monospace,monospace;font-size:17px">8</div></div>
+          </div>
+          <a href="https://github.com/TheRobotStudio/SO-ARM100/archive/5f6d2b876a53a4872e405b991dd925556c9e38a4.zip" style="margin-top:16px;height:46px;border-radius:9px;background:var(--rt-blue);color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600" style-hover="color:#FFFFFF">Download the files</a>
+        </div>
+      </sc-if>
+
+      <div role="tablist" aria-label="Robot sections" style="margin-top:24px;display:flex;gap:4px;border-bottom:1px solid var(--rt-rule);overflow-x:auto;overflow-y:hidden">
+        <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+          <button type="button" role="tab" aria-selected="{{ t.selected }}" onClick="{{ t.select }}" style="flex:none;height:48px;margin-bottom:-1px;padding:0 14px;border:0;border-bottom:2px solid {{ t.border }};background:none;color:{{ t.color }};font:600 15px 'Mona Sans',system-ui,sans-serif;display:flex;align-items:center;gap:8px;white-space:nowrap;cursor:pointer">{{ t.label }}<span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:12px;font-weight:400;color:var(--rt-text-2)">{{ t.count }}</span></button>
+        </sc-for>
+      </div>
+    </section>
+
+    <div style="max-width:1440px;margin:0 auto;padding:clamp(24px,3vw,40px) clamp(16px,3vw,40px) 0;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:flex-start;gap:48px clamp(32px,3.4vw,56px)">
+      <div role="tabpanel" style="flex:1 1 640px;min-width:0">
+        <sc-if value="{{ isCard }}" hint-placeholder-val="{{ true }}">
+          <figure style="margin:0">
+            <div style="position:relative;aspect-ratio:3 / 2;border-radius:14px;overflow:hidden;background:var(--rt-surface)">
+              <img src="https://raw.githubusercontent.com/TheRobotStudio/SO-ARM100/5f6d2b876a53a4872e405b991dd925556c9e38a4/media/SO101_Follower.webp" alt="The SO-101 follower arm on a white table" style="width:100%;height:100%;object-fit:cover;display:block">
+              <a href="#view-3d" style="position:absolute;left:16px;bottom:16px;height:40px;padding:0 14px;border-radius:9px;background:var(--rt-bg);color:var(--rt-text);display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600">View in 3D<span style="font-weight:400;color:var(--rt-text-2)">1.0 MB</span></a>
+            </div>
+            <figcaption style="margin-top:10px;font-size:13px;color:var(--rt-text-2)">Photo by TheRobotStudio, Apache-2.0</figcaption>
+          </figure>
+          <p style="margin:32px 0 0;max-width:760px;font-size:clamp(19px,1.5vw,22px);line-height:1.5;text-wrap:pretty">A low-cost 3D-printed robot arm built as a leader and follower pair, for teleoperation and for teaching tasks by demonstration with LeRobot.</p>
+
+          <h2 style="margin:56px 0 0;font-weight:700;font-stretch:110%;font-size:26px;letter-spacing:-0.02em">Build guide</h2>
+          <p style="margin:8px 0 0;font-size:15px;color:var(--rt-text-2)">The creator's six steps, each linked to its instructions.</p>
+          <ol style="margin:20px 0 0;padding:0;list-style:none;border-top:1px solid var(--rt-rule)">
+            <sc-for list="{{ guide }}" as="g" hint-placeholder-count="6">
+              <li style="border-bottom:1px solid var(--rt-rule)"><a href="{{ g.href }}" style="display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:baseline;gap:6px 14px;padding:16px 0"><span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:13px;color:var(--rt-text-2)">{{ g.n }}</span><span style="font-size:17px;line-height:1.4">{{ g.title }}</span><span style="font-size:13px;color:var(--rt-text-2);white-space:nowrap">{{ g.src }}</span></a></li>
+            </sc-for>
+          </ol>
+
+          <h2 style="margin:56px 0 0;font-weight:700;font-stretch:110%;font-size:26px;letter-spacing:-0.02em">Why it scores 98</h2>
+          <p style="margin:8px 0 0;font-size:15px;color:var(--rt-text-2)">How complete the published files are for rebuilding this robot. It measures the files, not the robot.</p>
+          <ul style="margin:20px 0 0;padding:0;list-style:none;border-top:1px solid var(--rt-rule)">
+            <sc-for list="{{ criteria }}" as="c" hint-placeholder-count="7">
+              <li style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;padding:16px 0;border-bottom:1px solid var(--rt-rule)">
+                <div style="flex:1 1 280px;min-width:0"><div style="font-size:16px;font-weight:600">{{ c.name }}</div><div style="margin-top:3px;font-size:14px;line-height:1.45;color:var(--rt-text-2)">{{ c.detail }}</div></div>
+                <div style="display:flex;align-items:center;gap:14px;font-family:'Martian Mono',ui-monospace,monospace;font-size:14px"><span>{{ c.got }}<span style="color:var(--rt-text-2)">/{{ c.max }}</span></span><dc-import name="Score Bar" value="{{ c.got }}" max="{{ c.max }}" style="width:{{ c.w }};height:14px" hint-size="80px,14px"></dc-import></div>
+              </li>
+            </sc-for>
+          </ul>
+        </sc-if>
+
+        <sc-if value="{{ isFiles }}">
+          <div style="border:1px solid var(--rt-rule);border-radius:12px;overflow:hidden">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:14px 16px;background:var(--rt-surface);font-size:14px">
+              <span><span style="font-weight:600">TheRobotStudio</span><span style="color:var(--rt-text-2)"> · pinned at </span><span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:13px">5f6d2b8</span></span>
+              <a href="https://github.com/TheRobotStudio/SO-ARM100/tree/5f6d2b876a53a4872e405b991dd925556c9e38a4" style="font-weight:500">Browse on GitHub ↗</a>
+            </div>
+            <sc-for list="{{ files }}" as="f" hint-placeholder-count="8">
+              <a href="{{ f.href }}" style="display:flex;align-items:center;gap:12px;padding:13px 16px;border-top:1px solid var(--rt-rule);min-width:0" style-hover="background:var(--rt-surface)">
+                <sc-if value="{{ f.dir }}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="flex:none"><path d="M1.5 3.5h4.5l1.5 1.5h7v8.5h-13z" style="fill:var(--rt-blue);opacity:0.85"></path></svg></sc-if>
+                <sc-if value="{{ f.file }}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="flex:none"><path d="M3.5 1.5h6l3 3v10h-9z" style="fill:none;stroke:var(--rt-text-2);stroke-width:1.2"></path></svg></sc-if>
+                <span style="flex:0 1 auto;min-width:0;font-family:'Martian Mono',ui-monospace,monospace;font-size:13px;overflow-wrap:anywhere">{{ f.path }}</span>
+                <span style="flex:1 1 160px;min-width:0;text-align:right;font-size:14px;color:var(--rt-text-2)">{{ f.desc }}</span>
+              </a>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isParts }}">
+          <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px">
+            <p style="margin:0;font-size:15px;color:var(--rt-text-2)">8 parts for €226.30, read from the README at the pinned commit.</p>
+            <a href="#bom.csv" style="height:38px;padding:0 14px;border-radius:9px;border:1px solid var(--rt-rule);display:inline-flex;align-items:center;font-size:14px;font-weight:600">Export CSV</a>
+          </div>
+          <div role="table" aria-label="Parts list" style="margin-top:20px">
+            <sc-if value="{{ wideTable }}" hint-placeholder-val="{{ true }}">
+              <div role="row" style="display:grid;grid-template-columns:minmax(0,1fr) 56px 96px 104px 92px;gap:16px;padding:10px 0;border-bottom:1px solid var(--rt-rule);font-size:13px;color:var(--rt-text-2)"><span role="columnheader">Part</span><span role="columnheader" style="text-align:right">Qty</span><span role="columnheader" style="text-align:right">Unit</span><span role="columnheader" style="text-align:right">Subtotal</span><span role="columnheader" style="text-align:right">Shop</span></div>
+              <sc-for list="{{ bom }}" as="b" hint-placeholder-count="8">
+                <div role="row" style="display:grid;grid-template-columns:minmax(0,1fr) 56px 96px 104px 92px;gap:16px;align-items:baseline;padding:15px 0;border-bottom:1px solid var(--rt-rule)"><span role="cell" style="font-size:15px">{{ b.part }}</span><span role="cell" style="text-align:right;font-family:'Martian Mono',ui-monospace,monospace;font-size:13px">{{ b.qty }}</span><span role="cell" style="text-align:right;font-family:'Martian Mono',ui-monospace,monospace;font-size:13px;color:var(--rt-text-2)">{{ b.unitLabel }}</span><span role="cell" style="text-align:right;font-family:'Martian Mono',ui-monospace,monospace;font-size:13px">{{ b.sub }}</span><a role="cell" href="{{ b.href }}" style="text-align:right;font-size:14px">{{ b.shop }} ↗</a></div>
+              </sc-for>
+            </sc-if>
+            <sc-if value="{{ narrowTable }}">
+              <sc-for list="{{ bom }}" as="b">
+                <div role="row" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:14px 0;border-bottom:1px solid var(--rt-rule)"><span role="cell" style="font-size:15px">{{ b.part }}</span><span role="cell" style="font-family:'Martian Mono',ui-monospace,monospace;font-size:13px">{{ b.sub }}</span><span role="cell" style="font-family:'Martian Mono',ui-monospace,monospace;font-size:12px;color:var(--rt-text-2)">{{ b.qty }} × {{ b.unitLabel }}</span><a role="cell" href="{{ b.href }}" style="font-size:14px;text-align:right">{{ b.shop }} ↗</a></div>
+              </sc-for>
+            </sc-if>
+            <div role="row" style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:16px 0 0"><span role="cell" style="font-size:16px;font-weight:600">Total for one robot</span><span role="cell" style="font-family:'Martian Mono',ui-monospace,monospace;font-size:18px">€226.30</span></div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isCommunity }}">
+          <p style="margin:0;font-size:15px;color:var(--rt-text-2)">Questions and improvements go to the creator's repository.</p>
+          <ul style="margin:20px 0 0;padding:0;list-style:none;border-top:1px solid var(--rt-rule)">
+            <li style="border-bottom:1px solid var(--rt-rule)"><a href="https://github.com/TheRobotStudio/SO-ARM100/issues" style="display:flex;justify-content:space-between;gap:16px;padding:16px 0;font-size:16px">Issues on GitHub<span style="color:var(--rt-text-2)">↗</span></a></li>
+            <li style="border-bottom:1px solid var(--rt-rule)"><a href="https://github.com/TheRobotStudio/SO-ARM100/pulls" style="display:flex;justify-content:space-between;gap:16px;padding:16px 0;font-size:16px">Pull requests on GitHub<span style="color:var(--rt-text-2)">↗</span></a></li>
+            <li style="border-bottom:1px solid var(--rt-rule)"><a href="#manage" style="display:block;padding:16px 0;font-size:16px">Are you the creator? Manage this robot</a></li>
+            <li style="border-bottom:1px solid var(--rt-rule)"><a href="#report" style="display:block;padding:16px 0;font-size:16px;color:var(--rt-text-2)">Report this robot</a></li>
+          </ul>
+        </sc-if>
+      </div>
+
+      <aside aria-label="About this robot" style="flex:1 1 320px;max-width:{{ asideMax }};min-width:0;display:flex;flex-direction:column;gap:20px">
+        <sc-if value="{{ wideHead }}" hint-placeholder-val="{{ true }}">
+          <div style="border:1px solid var(--rt-rule);border-radius:14px;padding:20px">
+            <div style="font-size:14px;color:var(--rt-text-2)">Buildability</div>
+            <div style="margin-top:6px;display:flex;align-items:baseline;gap:6px;font-family:'Martian Mono',ui-monospace,monospace"><span style="font-size:48px;line-height:1;letter-spacing:-0.05em">98</span><span style="font-size:15px;color:var(--rt-text-2)">/100</span></div>
+            <dc-import name="Score Bar" value="98" style="margin-top:14px;width:100%;height:18px" hint-size="100%,18px"></dc-import>
+            <dl style="margin:18px 0 0">
+              <sc-for list="{{ specs }}" as="s" hint-placeholder-count="7">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-top:1px solid var(--rt-rule)"><dt style="font-size:14px;color:var(--rt-text-2)">{{ s.k }}</dt><dd style="margin:0;font-size:14px;font-family:{{ s.font }}">{{ s.v }}</dd></div>
+              </sc-for>
+            </dl>
+          </div>
+        </sc-if>
+        <div style="border:1px solid var(--rt-rule);border-radius:14px;padding:20px">
+          <div style="font-size:15px;font-weight:600">Clone the repository</div>
+          <div style="margin-top:12px;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:9px;background:var(--rt-surface)">
+            <code style="flex:1;min-width:0;font-family:'Martian Mono',ui-monospace,monospace;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">git clone https://github.com/TheRobotStudio/SO-ARM100.git</code>
+            <button type="button" onClick="{{ copy }}" style="flex:none;height:32px;padding:0 10px;border-radius:7px;border:1px solid var(--rt-rule);background:var(--rt-bg);color:var(--rt-text);font:600 13px 'Mona Sans',system-ui,sans-serif;cursor:pointer">{{ copyLabel }}</button>
+          </div>
+        </div>
+        <div style="border:1px solid var(--rt-rule);border-radius:14px;padding:8px 20px">
+          <div style="padding:12px 0;font-size:15px;font-weight:600">Works with</div>
+          <a href="Hub Explore.dc.html?catalog=software&amp;q=LeRobot" style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-top:1px solid var(--rt-rule)"><span style="font-size:15px;font-weight:500">LeRobot</span><span style="font-size:13px;color:var(--rt-text-2)">Software</span></a>
+          <a href="Hub Explore.dc.html?catalog=ai&amp;q=SmolVLA" style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-top:1px solid var(--rt-rule)"><span style="font-size:15px;font-weight:500">SmolVLA</span><span style="font-size:13px;color:var(--rt-text-2)">AI model</span></a>
+        </div>
+        <div style="border:1px solid var(--rt-rule);border-radius:14px;padding:8px 20px">
+          <div style="padding:12px 0;font-size:15px;font-weight:600">Similar robot arms</div>
+          <sc-for list="{{ similar }}" as="r" hint-placeholder-count="4">
+            <a href="Hub Robot.dc.html" style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--rt-rule);min-width:0">
+              <span style="flex:none;width:44px;height:44px;border-radius:7px;overflow:hidden;background:var(--rt-surface)"><img src="{{ r.image }}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></span>
+              <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="color:var(--rt-text-2)">{{ r.owner }}/</span><span style="color:var(--rt-text);font-weight:500">{{ r.name }}</span></span><span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:12px;color:var(--rt-text-2)">{{ r.score }}/100 · {{ r.cost }}</span></span>
+            </a>
+          </sc-for>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <footer style="margin-top:clamp(80px,8vw,128px);border-top:1px solid var(--rt-rule)">
+    <div style="max-width:1440px;margin:0 auto;padding:32px clamp(16px,3vw,40px) 48px;box-sizing:border-box;display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px 48px;font-size:14px;line-height:1.6;color:var(--rt-text-2)">
+      <span style="max-width:560px"><span style="color:var(--rt-text);font-weight:600">Robotheca</span>, the open-source library for physical robots. Robot designs, code and files belong to their creators and stay under their own licenses.</span>
+      <nav aria-label="Footer" style="display:flex;flex-wrap:wrap;gap:6px 22px"><a href="#start">Start here</a><a href="#score">How we score</a><a href="https://github.com/robotheca">GitHub</a><a href="#terms">Terms of use</a><a href="#privacy">Privacy</a></nav>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const REPO = 'https://github.com/TheRobotStudio/SO-ARM100';
+const SHA = '5f6d2b876a53a4872e405b991dd925556c9e38a4';
+const A = 'https://www.alibaba.com/product-detail/';
+const SHOPS = [
+  A + 'Top-Seller-Low-Cost-Feetech-STS3215_1600999461525.html',
+  A + 'Feetech-STS3215-SO-ARM101-Servo-7_1601430747897.html',
+  A + 'Feetech-STS3215-SO-ARM101-Servo-7_1601430760797.html',
+  'https://www.amazon.fr/-/en/dp/B0CJ6TP3TP/', 'https://www.amazon.fr/dp/B07BNF842T/',
+  'https://www.amazon.fr/-/en/dp/B01HRR9GY4/', 'https://www.amazon.fr/dp/B00NA3T2CQ', 'https://www.amazon.fr/dp/B0BNQBNFFJ'
+];
+const GUIDE_LINKS = [
+  REPO + '/blob/' + SHA + '/README.md', REPO + '/blob/' + SHA + '/README.md',
+  'https://huggingface.co/docs/lerobot/so101#install-lerobot-', 'https://huggingface.co/docs/lerobot/so101#configure-the-motors',
+  'https://huggingface.co/docs/lerobot/so101#step-by-step-assembly-instructions', 'https://huggingface.co/docs/lerobot/so101#calibrate'
+];
+const FILES = [
+  ['STEP/SO101', 'CAD files', 1], ['STL/SO101', '3D printable parts', 1], ['Simulation/SO101', 'Simulation files', 1],
+  ['3DPRINT.md', 'Print settings', 0], ['README.md', 'Build guide and parts list', 0],
+  ['Simulation/SO101/so101_new_calib.urdf', 'Robot description (URDF)', 0], ['robot.yaml', 'Robotheca metadata', 0]
+];
+const TABS = [['card', 'Robot card', ''], ['files', 'Files', ''], ['parts', 'Parts list', '8'], ['community', 'Community', '']];
+
+class Component extends DCLogic {
+  state = { tab: 'card', w: 1440, copied: false };
+  componentDidMount() {
+    const h = location.hash.slice(1);
+    if (TABS.some(t => t[0] === h)) this.setState({ tab: h });
+    this.onR = () => this.setState({ w: window.innerWidth });
+    this.onR(); window.addEventListener('resize', this.onR);
+    if (!window.RT || !window.HUB) this.poll = setInterval(() => { if (window.RT && window.HUB) { clearInterval(this.poll); this.forceUpdate(); } }, 40);
+  }
+  componentWillUnmount() { window.removeEventListener('resize', this.onR); clearInterval(this.poll); clearTimeout(this.ct); }
+  copy = () => {
+    try { navigator.clipboard && navigator.clipboard.writeText('git clone ' + REPO + '.git'); } catch (e) {}
+    this.setState({ copied: true }); clearTimeout(this.ct);
+    this.ct = setTimeout(() => this.setState({ copied: false }), 1600);
+  };
+  renderVals() {
+    const st = this.state, D = window.RT, H = window.HUB, narrow = st.w < 1000;
+    const MONO = "'Martian Mono', ui-monospace, monospace", SANS = "'Mona Sans', system-ui, sans-serif";
+    const base = {
+      narrow, wideHead: !narrow, asideMax: narrow ? 'none' : '380px', wideTable: st.w >= 700, narrowTable: st.w < 700,
+      isCard: st.tab === 'card', isFiles: st.tab === 'files', isParts: st.tab === 'parts', isCommunity: st.tab === 'community',
+      tabs: TABS.map(([id, label, count]) => ({ label, count, selected: st.tab === id, color: st.tab === id ? 'var(--rt-text)' : 'var(--rt-text-2)', border: st.tab === id ? 'var(--rt-text)' : 'transparent',
+        select: () => { this.setState({ tab: id }); try { history.replaceState(null, '', '#' + id); } catch (e) {} } })),
+      copy: this.copy, copyLabel: st.copied ? 'Copied' : 'Copy',
+      tags: [
+        { k: 'Type', v: 'Robot arm', href: 'Hub Explore.dc.html?type=Robot%20arm' },
+        { k: 'Level', v: 'Beginner', href: 'Hub Explore.dc.html?level=Beginner' },
+        { k: 'Works with', v: 'LeRobot', href: 'Hub Explore.dc.html?q=LeRobot' },
+        { k: 'AI', v: 'Works with AI', href: 'Hub Explore.dc.html?q=AI' },
+        { k: '3D model', v: 'URDF', href: 'Hub Explore.dc.html' },
+        { k: 'Make', v: '3D printable', href: 'Hub Explore.dc.html' },
+        { k: 'License', v: 'Apache-2.0', href: 'Hub Explore.dc.html?license=commercial' }
+      ],
+      files: FILES.map(([path, desc, dir]) => ({ path, desc, dir: !!dir, file: !dir, href: REPO + (dir ? '/tree/' : '/blob/') + SHA + '/' + path }))
+    };
+    if (!D || !H) return { ...base, guide: [], criteria: [], bom: [], specs: [], similar: [] };
+    const S = D.so101;
+    return {
+      ...base,
+      guide: S.guide.map((g, i) => ({ ...g, n: i + 1, href: GUIDE_LINKS[i], src: g.src === 'README.md' ? 'README.md' : 'huggingface.co ↗' })),
+      criteria: S.criteria.map(c => ({ ...c, w: Math.round(c.max * 5) + 'px' })),
+      bom: S.bom.map((b, i) => ({ ...b, href: SHOPS[i] })),
+      specs: S.specs.map(s => ({ ...s, font: s.num ? MONO : SANS })),
+      similar: ['Koch v1.1', 'PingTi Arm', 'AM-ARM200', 'SO-ARM 102'].map(n => H.robots.find(r => r.name === n))
+    };
+  }
+}
+</script>
+</body>
+</html>

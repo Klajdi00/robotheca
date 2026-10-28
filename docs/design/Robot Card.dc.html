@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<a href="{{ href }}" style="display:flex;flex-direction:column;min-width:0;color:inherit;text-decoration:none;font-family:'Mona Sans',system-ui,sans-serif">
+  <div style="position:relative;aspect-ratio:4 / 3;border-radius:14px;overflow:hidden;background:var(--rt-surface, #F1F2F4)">
+    <sc-if value="{{ hasImage }}" hint-placeholder-val="{{ true }}">
+      <img src="{{ image }}" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform 600ms cubic-bezier(.2,.7,.2,1)" style-hover="transform:scale(1.03)">
+    </sc-if>
+    <sc-if value="{{ noImage }}">
+      <span style="position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:var(--rt-text-2, #5C6068)">No photo yet</span>
+    </sc-if>
+  </div>
+  <div style="margin-top:20px;font-size:14px;line-height:1.4;color:var(--rt-text-2, #5C6068)">{{ type }} · {{ level }}</div>
+  <div style="margin-top:6px;font-weight:700;font-stretch:110%;font-size:22px;line-height:1.2;letter-spacing:-0.01em">{{ robotName }}</div>
+  <p style="margin:8px 0 0;font-size:16px;line-height:1.5;color:var(--rt-text-2, #5C6068);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:3em;text-wrap:pretty">{{ description }}</p>
+  <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--rt-rule, #E3E5E9);display:flex;align-items:center;gap:12px;font-family:'Martian Mono',ui-monospace,monospace;font-size:14px;font-variant-numeric:tabular-nums;color:var(--rt-text, #0B0B0C)">
+    <span style="min-width:2.2em">{{ score }}</span>
+    <dc-import name="Score Bar" value="{{ score }}" style="width:100px;height:12px" hint-size="100px,12px"></dc-import>
+    <span style="margin-left:auto;white-space:nowrap">{{ cost }}</span>
+  </div>
+</a>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:&quot;300px&quot;,&quot;height&quot;:&quot;440px&quot;},&quot;href&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Robot Page.dc.html&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;image&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;https://raw.githubusercontent.com/TheRobotStudio/SO-ARM100/5f6d2b876a53a4872e405b991dd925556c9e38a4/media/SO101_Follower.webp&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;type&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Robot arm&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;level&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Beginner&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;name&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;SO-101&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;description&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;A 3D-printed arm built as a leader and follower pair, for teaching tasks by demonstration with LeRobot.&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;score&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:98,&quot;tsType&quot;:&quot;number&quot;},&quot;cost&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;€226&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    const img = this.props.image;
+    return { hasImage: !!img, noImage: !img, href: this.props.href || 'Robot Page.dc.html', cost: this.props.cost || 'Not stated' };
+  }
+}
+</script>
+</body>
+</html>

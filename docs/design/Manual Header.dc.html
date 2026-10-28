@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<header style="background:var(--paper, #FAF9F5);color:var(--ink, #0B0B0C);font-family:'Archivo',system-ui,sans-serif">
+  <div style="max-width:1296px;margin:0 auto;padding:0 clamp(20px,4vw,56px);box-sizing:content-box">
+    <div style="height:64px;display:flex;align-items:center;gap:36px;border-bottom:2px solid var(--ink, #0B0B0C)">
+      <a href="Robotheca Home.dc.html" aria-label="Robotheca, home" style="display:flex;align-items:center;gap:10px;flex:none;color:var(--ink, #0B0B0C)">
+        <svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true" style="display:block"><path d="M14 40V12h12a7.5 7.5 0 0 1 0 15H14M23 27l10.5 13" style="fill:none;stroke:var(--ink, #0B0B0C);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round"></path><rect x="7" y="39" width="15" height="4.5" rx="2.25" style="fill:#1F6FEB"></rect><circle cx="14" cy="12" r="3.8" style="fill:var(--paper, #FAF9F5);stroke:#1F6FEB;stroke-width:3"></circle><circle cx="23" cy="27" r="3.8" style="fill:var(--paper, #FAF9F5);stroke:#1F6FEB;stroke-width:3"></circle><circle cx="34.5" cy="41" r="2.8" style="fill:#1F6FEB"></circle></svg>
+        <span style="font-weight:800;font-stretch:125%;font-size:19px;letter-spacing:-0.01em">Robotheca</span>
+      </a>
+      <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+        <nav aria-label="Main" style="display:flex;align-items:center;gap:26px">
+          <sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
+            <a href="{{ n.href }}" aria-current="{{ n.current }}" style="font-size:15px;font-weight:600;white-space:nowrap;color:{{ n.color }};text-decoration:{{ n.deco }};text-decoration-thickness:2px;text-underline-offset:8px" style-hover="color:var(--ink, #0B0B0C)">{{ n.label }}</a>
+          </sc-for>
+        </nav>
+      </sc-if>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:18px">
+        <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+          <a href="Robotheca Home.dc.html#import" style="font-size:15px;font-weight:600;white-space:nowrap">Import from GitHub</a>
+          <a href="#login" style="font-size:15px;font-weight:600;white-space:nowrap">Log in</a>
+        </sc-if>
+        <button type="button" onClick="{{ toggleTheme }}" aria-label="{{ themeLabel }}" title="{{ themeLabel }}" style="width:40px;height:40px;flex:none;border-radius:2px;border:2px solid var(--ink, #0B0B0C);background:transparent;color:var(--ink, #0B0B0C);display:grid;place-items:center;cursor:pointer;padding:0;box-sizing:border-box">
+          <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" style="fill:none;stroke:currentColor;stroke-width:2"></circle><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" style="fill:currentColor"></path></svg>
+        </button>
+        <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+          <a href="#signup" style="height:40px;padding:0 18px;border-radius:2px;background:#1F6FEB;color:#FFFFFF;font-size:15px;font-weight:700;display:inline-flex;align-items:center;white-space:nowrap" style-hover="color:#FFFFFF;background:#1A5CC8">Sign up</a>
+        </sc-if>
+        <sc-if value="{{ slim }}">
+          <button type="button" onClick="{{ toggleMenu }}" aria-expanded="{{ open }}" aria-controls="manual-menu" style="height:40px;padding:0 16px;border-radius:2px;border:2px solid var(--ink, #0B0B0C);background:transparent;color:var(--ink, #0B0B0C);font:700 15px 'Archivo',system-ui,sans-serif;cursor:pointer;box-sizing:border-box">{{ menuLabel }}</button>
+        </sc-if>
+      </div>
+    </div>
+  </div>
+  <sc-if value="{{ menuOpen }}">
+    <div id="manual-menu" style="max-width:1296px;margin:0 auto;padding:16px clamp(20px,4vw,56px) 28px;box-sizing:content-box">
+      <form role="search" onSubmit="{{ onSearch }}" style="height:52px;display:flex;border:2px solid var(--ink, #0B0B0C);border-radius:2px;overflow:hidden;box-sizing:border-box">
+        <label for="manual-menu-q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Search robots, software and AI models</label>
+        <input id="manual-menu-q" ref="{{ qRef }}" type="search" placeholder="Search robots, software, AI models" style="flex:1;min-width:0;border:0;background:transparent;color:var(--ink, #0B0B0C);font:400 16px 'Archivo',system-ui,sans-serif;padding:0 14px;outline:none">
+        <button type="submit" style="flex:none;padding:0 18px;border:0;background:#1F6FEB;color:#FFFFFF;font:700 15px 'Archivo',system-ui,sans-serif;cursor:pointer">Search</button>
+      </form>
+      <nav aria-label="Main" style="margin-top:12px;display:flex;flex-direction:column">
+        <sc-for list="{{ menuItems }}" as="n">
+          <a href="{{ n.href }}" style="padding:15px 0;border-bottom:1px solid var(--hair, #DAD8D1);font-size:18px;font-weight:600;color:{{ n.color }}">{{ n.label }}</a>
+        </sc-for>
+      </nav>
+      <a href="#signup" style="margin-top:20px;height:52px;border-radius:2px;background:#1F6FEB;color:#FFFFFF;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center" style-hover="color:#FFFFFF">Sign up</a>
+    </div>
+  </sc-if>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:&quot;1440px&quot;,&quot;height&quot;:&quot;72px&quot;},&quot;active&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;home&quot;,&quot;robots&quot;,&quot;software&quot;,&quot;ai&quot;,&quot;collections&quot;,&quot;build&quot;],&quot;default&quot;:&quot;robots&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+class Component extends DCLogic {
+  state = { theme: 'light', w: 1440, open: false };
+  qRef = React.createRef();
+  componentDidMount() {
+    this.setState({ theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light' });
+    this.onR = () => this.setState({ w: window.innerWidth });
+    this.onR(); window.addEventListener('resize', this.onR);
+  }
+  componentWillUnmount() { window.removeEventListener('resize', this.onR); }
+  toggleTheme = () => {
+    const theme = this.state.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem('robotheca-manual-theme', theme); } catch (e) {}
+    this.setState({ theme });
+  };
+  onSearch = (e) => {
+    e.preventDefault();
+    const q = ((this.qRef.current && this.qRef.current.value) || '').trim();
+    location.href = 'Robotheca Explore.dc.html' + (q ? '?q=' + encodeURIComponent(q) : '');
+  };
+  renderVals() {
+    const active = this.props.active ?? 'robots';
+    const wide = this.state.w >= 1100;
+    const items = [
+      ['robots', 'Robots', 'Robotheca Explore.dc.html'],
+      ['software', 'Software', 'Robotheca Explore.dc.html?catalog=software'],
+      ['ai', 'AI models', 'Robotheca Explore.dc.html?catalog=ai'],
+      ['collections', 'Collections', 'Robotheca Home.dc.html#collections'],
+      ['build', 'What can I build?', '#build']
+    ];
+    const nav = items.map(([id, label, href]) => ({ label, href, current: id === active ? 'page' : undefined,
+      color: id === active ? 'var(--ink, #0B0B0C)' : 'var(--ink-2, #55585F)', deco: id === active ? 'underline' : 'none' }));
+    const menuItems = [...nav, { label: 'Import from GitHub', href: 'Robotheca Home.dc.html#import', color: 'var(--ink, #0B0B0C)' }, { label: 'Log in', href: '#login', color: 'var(--ink, #0B0B0C)' }];
+    return {
+      nav, menuItems, wide, slim: !wide, open: this.state.open, menuOpen: !wide && this.state.open,
+      menuLabel: this.state.open ? 'Close' : 'Menu', toggleMenu: () => this.setState(s => ({ open: !s.open })),
+      toggleTheme: this.toggleTheme, onSearch: this.onSearch, qRef: this.qRef,
+      themeLabel: this.state.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
+    };
+  }
+}
+</script>
+</body>
+</html>

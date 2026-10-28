@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore robots · Robotheca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@75..125,200..900&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wdth,wght@75..125,200..900&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500&amp;display=swap">
+<script>try{var t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('robotheca-theme');if(t==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<style>
+:root{--rt-bg:#FFFFFF;--rt-surface:#F1F2F4;--rt-text:#0B0B0C;--rt-text-2:#5C6068;--rt-rule:#E3E5E9;--rt-blue:#1F6FEB;--rt-blue-ink:#1F6FEB;color-scheme:light}
+:root[data-theme="dark"]{--rt-bg:#0B0B0C;--rt-surface:#17181B;--rt-text:#F5F5F6;--rt-text-2:#9A9CA3;--rt-rule:#24262B;--rt-blue:#1F6FEB;--rt-blue-ink:#4D8EF7;color-scheme:dark}
+html,body{margin:0;background:var(--rt-bg);color:var(--rt-text)}
+body{font-family:'Mona Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+a{color:inherit;text-decoration:none}
+a:hover{color:var(--rt-blue-ink)}
+::selection{background:var(--rt-blue);color:#FFFFFF}
+:focus-visible{outline:2px solid var(--rt-blue);outline-offset:3px;border-radius:6px}
+input::placeholder{color:var(--rt-text-2);opacity:1}
+input[type="search"]::-webkit-search-cancel-button{display:none}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div style="min-height:100vh;background:var(--rt-bg);color:var(--rt-text);font-family:'Mona Sans',system-ui,sans-serif">
+  <dc-import name="Site Header" active="{{ headerActive }}" hint-size="100%,84px"></dc-import>
+  <main id="main" ref="{{ mainRef }}" style="max-width:1200px;margin:0 auto;padding:clamp(28px,3.4vw,48px) clamp(20px,5vw,48px) 0;box-sizing:content-box">
+    <h1 style="margin:0;font-family:'Hubot Sans','Mona Sans',system-ui,sans-serif;font-weight:700;font-stretch:112%;font-size:clamp(44px,5.3vw,76px);line-height:1;letter-spacing:-0.025em">{{ title }}</h1>
+    <p style="margin:24px 0 0;max-width:640px;font-size:19px;line-height:1.55;color:var(--rt-text-2);text-wrap:pretty">{{ intro }}</p>
+
+    <div role="tablist" aria-label="Catalog" style="margin-top:44px;display:flex;gap:36px;border-bottom:1px solid var(--rt-rule);overflow-x:auto">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+        <button type="button" role="tab" aria-selected="{{ t.selected }}" onClick="{{ t.select }}" style="flex:none;height:56px;padding:0;margin-bottom:-1px;border:0;border-bottom:2px solid {{ t.border }};background:none;color:{{ t.color }};font-family:'Mona Sans',system-ui,sans-serif;font-size:17px;font-weight:600;display:flex;align-items:center;gap:10px;white-space:nowrap;cursor:pointer">{{ t.label }}<span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:13px;font-weight:400;color:var(--rt-text-2)">{{ t.count }}</span></button>
+      </sc-for>
+    </div>
+
+    <sc-if value="{{ narrow }}">
+      <div style="margin-top:24px;display:flex;gap:12px">
+        <button type="button" onClick="{{ toggleFilters }}" aria-expanded="{{ filtersOpen }}" style="height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--rt-rule);background:transparent;color:var(--rt-text);font-family:'Mona Sans',system-ui,sans-serif;font-size:15px;font-weight:600;cursor:pointer">{{ filtersLabel }}</button>
+      </div>
+    </sc-if>
+
+    <div style="margin-top:clamp(24px,3vw,40px);display:flex;flex-wrap:wrap;align-items:flex-start;gap:40px 56px">
+      <sc-if value="{{ showAside }}" hint-placeholder-val="{{ true }}">
+        <aside aria-label="Filters" style="flex:{{ asideFlex }};min-width:0">
+          <sc-for list="{{ groups }}" as="g" hint-placeholder-count="5">
+            <fieldset style="margin:0;padding:18px 0 14px;border:0;border-top:1px solid var(--rt-rule);min-width:0">
+              <legend style="float:left;width:100%;padding:0;margin-bottom:8px;font-size:15px;font-weight:600">{{ g.title }}</legend>
+              <sc-for list="{{ g.options }}" as="o">
+                <label style="clear:both;display:flex;align-items:center;gap:12px;min-height:40px;font-size:16px;cursor:pointer">
+                  <input type="{{ o.kind }}" name="{{ o.name }}" checked="{{ o.checked }}" onChange="{{ o.toggle }}" style="flex:none;width:18px;height:18px;margin:0;accent-color:var(--rt-blue);cursor:pointer">
+                  <span style="flex:1;min-width:0">{{ o.label }}</span>
+                  <span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:13px;color:var(--rt-text-2)">{{ o.count }}</span>
+                </label>
+              </sc-for>
+            </fieldset>
+          </sc-for>
+          <sc-if value="{{ hasFilters }}">
+            <button type="button" onClick="{{ clearAll }}" style="margin-top:12px;height:44px;padding:0;border:0;background:none;color:var(--rt-text);font-family:'Mona Sans',system-ui,sans-serif;font-size:15px;font-weight:500;text-decoration:underline;text-underline-offset:5px;cursor:pointer">Clear all filters</button>
+          </sc-if>
+        </aside>
+      </sc-if>
+
+      <div style="flex:1 1 560px;min-width:0">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px">
+          <form role="search" onSubmit="{{ onSubmit }}" style="flex:1 1 260px;max-width:420px;height:44px;display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:10px;background:var(--rt-surface)">
+            <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" style="flex:none;color:var(--rt-text-2)"><circle cx="8.5" cy="8.5" r="6" style="fill:none;stroke:currentColor;stroke-width:1.7"></circle><path d="M13 13l4.5 4.5" style="fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round"></path></svg>
+            <label for="explore-q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Search in this catalog</label>
+            <input id="explore-q" type="search" value="{{ q }}" onChange="{{ onQuery }}" placeholder="{{ searchPlaceholder }}" autocomplete="off" style="flex:1;min-width:0;height:100%;border:0;padding:0;background:transparent;color:var(--rt-text);font-family:'Mona Sans',system-ui,sans-serif;font-size:16px;outline:none">
+          </form>
+          <div style="margin-left:auto;display:flex;align-items:center;gap:12px">
+            <label for="explore-sort" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Sort by</label>
+            <select id="explore-sort" value="{{ sort }}" onChange="{{ onSort }}" style="height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--rt-rule);background:var(--rt-bg);color:var(--rt-text);font-family:'Mona Sans',system-ui,sans-serif;font-size:15px;cursor:pointer">
+              <sc-for list="{{ sortOptions }}" as="s"><option value="{{ s.value }}">{{ s.label }}</option></sc-for>
+            </select>
+            <sc-if value="{{ isRobots }}" hint-placeholder-val="{{ true }}">
+              <div role="group" aria-label="View" style="display:flex;height:44px;border:1px solid var(--rt-rule);border-radius:10px;overflow:hidden">
+                <button type="button" aria-pressed="{{ isGrid }}" onClick="{{ setGrid }}" style="padding:0 16px;border:0;background:{{ gridBg }};color:var(--rt-text);font-family:'Mona Sans',system-ui,sans-serif;font-size:15px;font-weight:500;cursor:pointer">Grid</button>
+                <button type="button" aria-pressed="{{ isList }}" onClick="{{ setList }}" style="padding:0 16px;border:0;border-left:1px solid var(--rt-rule);background:{{ listBg }};color:var(--rt-text);font-family:'Mona Sans',system-ui,sans-serif;font-size:15px;font-weight:500;cursor:pointer">List</button>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+
+        <p aria-live="polite" style="margin:20px 0 0;font-size:15px;color:var(--rt-text-2)"><span style="font-family:'Martian Mono',ui-monospace,monospace;font-size:14px;color:var(--rt-text)">{{ count }}</span> {{ countNoun }}</p>
+
+        <sc-if value="{{ showGrid }}" hint-placeholder-val="{{ true }}">
+          <div style="margin-top:32px;display:grid;grid-template-columns:repeat(auto-fill,minmax(max(240px,calc((100% - 64px) / 3)),1fr));gap:56px 32px">
+            <sc-for list="{{ items }}" as="r" hint-placeholder-count="6">
+              <dc-import name="Robot Card" href="Robot Page.dc.html" image="{{ r.image }}" type="{{ r.type }}" level="{{ r.level }}" robot-name="{{ r.name }}" description="{{ r.desc }}" score="{{ r.score }}" cost="{{ r.cost }}" hint-size="100%,440px"></dc-import>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ showList }}">
+          <ul style="margin:28px 0 0;padding:0;list-style:none;border-top:1px solid var(--rt-rule)">
+            <sc-for list="{{ items }}" as="r">
+              <li style="border-bottom:1px solid var(--rt-rule)">
+                <a href="Robot Page.dc.html" style="display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;padding:20px 0">
+                  <span style="flex:none;width:112px;aspect-ratio:4 / 3;border-radius:10px;overflow:hidden;background:var(--rt-surface)"><img src="{{ r.image }}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></span>
+                  <span style="flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:4px">
+                    <span style="font-size:14px;color:var(--rt-text-2)">{{ r.type }} · {{ r.level }}</span>
+                    <span style="font-weight:700;font-stretch:110%;font-size:19px;line-height:1.25">{{ r.name }}</span>
+                    <span style="font-size:15px;line-height:1.5;color:var(--rt-text-2);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden">{{ r.desc }}</span>
+                  </span>
+                  <span style="flex:0 0 auto;display:flex;align-items:center;gap:12px;font-family:'Martian Mono',ui-monospace,monospace;font-size:14px;color:var(--rt-text)">
+                    <span style="min-width:2.2em">{{ r.score }}</span>
+                    <dc-import name="Score Bar" value="{{ r.score }}" style="width:100px;height:12px" hint-size="100px,12px"></dc-import>
+                    <span style="min-width:84px;text-align:right;white-space:nowrap">{{ r.cost }}</span>
+                  </span>
+                </a>
+              </li>
+            </sc-for>
+          </ul>
+        </sc-if>
+
+        <sc-if value="{{ showSoftware }}">
+          <ul style="margin:28px 0 0;padding:0;list-style:none;border-top:1px solid var(--rt-rule)">
+            <sc-for list="{{ items }}" as="s">
+              <li style="border-bottom:1px solid var(--rt-rule)">
+                <a href="#software" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;padding:24px 0">
+                  <span style="font-weight:700;font-stretch:110%;font-size:20px;line-height:1.25">{{ s.name }}</span>
+                  <span style="font-size:14px;color:var(--rt-text-2);text-align:right">{{ s.cat }}</span>
+                  <span style="grid-column:1 / -1;font-size:16px;line-height:1.5;color:var(--rt-text-2);max-width:720px;text-wrap:pretty">{{ s.desc }}</span>
+                  <span style="grid-column:1 / -1;margin-top:8px;font-size:14px;color:var(--rt-text)">{{ s.line }}</span>
+                </a>
+              </li>
+            </sc-for>
+          </ul>
+        </sc-if>
+
+        <sc-if value="{{ isEmpty }}">
+          <div style="margin-top:32px;padding:48px 0;border-top:1px solid var(--rt-rule);border-bottom:1px solid var(--rt-rule)">
+            <p style="margin:0;font-size:20px">Nothing matches these filters.</p>
+            <p style="margin:8px 0 0;font-size:16px;color:var(--rt-text-2)">Try a wider cost or a lower buildability.</p>
+            <button type="button" onClick="{{ clearAll }}" style="margin-top:24px;height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--rt-rule);background:transparent;color:var(--rt-text);font-family:'Mona Sans',system-ui,sans-serif;font-size:15px;font-weight:600;cursor:pointer">Clear all filters</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ showPager }}">
+          <nav aria-label="Pagination" style="margin-top:72px;padding-top:24px;border-top:1px solid var(--rt-rule);display:flex;align-items:center;justify-content:space-between;gap:16px">
+            <button type="button" onClick="{{ prev }}" disabled="{{ prevDisabled }}" style="height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--rt-rule);background:transparent;color:var(--rt-text);font-family:'Mona Sans',system-ui,sans-serif;font-size:15px;font-weight:500;cursor:pointer;opacity:{{ prevOpacity }}">Previous</button>
+            <div style="display:flex;gap:4px">
+              <sc-for list="{{ pages }}" as="p">
+                <button type="button" onClick="{{ p.go }}" aria-current="{{ p.current }}" aria-label="{{ p.label }}" style="width:44px;height:44px;border-radius:10px;border:1px solid {{ p.border }};background:transparent;color:var(--rt-text);font-family:'Martian Mono',ui-monospace,monospace;font-size:14px;cursor:pointer">{{ p.n }}</button>
+              </sc-for>
+            </div>
+            <button type="button" onClick="{{ next }}" disabled="{{ nextDisabled }}" style="height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--rt-rule);background:transparent;color:var(--rt-text);font-family:'Mona Sans',system-ui,sans-serif;font-size:15px;font-weight:500;cursor:pointer;opacity:{{ nextOpacity }}">Next</button>
+          </nav>
+        </sc-if>
+      </div>
+    </div>
+  </main>
+  <div style="margin-top:clamp(96px,10.4vw,150px)">
+    <dc-import name="Site Footer" hint-size="100%,170px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;view&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;grid&quot;,&quot;list&quot;],&quot;default&quot;:&quot;grid&quot;,&quot;tsType&quot;:&quot;'grid' | 'list'&quot;,&quot;section&quot;:&quot;Results&quot;},&quot;perPage&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[6,9,12],&quot;default&quot;:9,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Results&quot;}}">
+const GH = 'https://raw.githubusercontent.com/';
+// name, type, level, score, cost label, cost in €, image path, description, commercial, ready
+const ROBOTS = [
+  ['SO-101','Robot arm','Beginner',98,'€226',226,'TheRobotStudio/SO-ARM100/5f6d2b876a53a4872e405b991dd925556c9e38a4/media/SO101_Follower.webp','A 3D-printed arm built as a leader and follower pair, for teaching tasks by demonstration with LeRobot.',1,1],
+  ['JPL Open Source Rover','Wheeled','Intermediate',100,'$1,421',1275,'nasa-jpl/open-source-rover/0bea824015778922d4d7e373fbf56a112efea46d/images/lit_up_shot.jpg','Six wheels, scaled down from the Mars rover design, built from off-the-shelf parts.',1,1],
+  ['Koriobots','Other','Intermediate',98,'$972',872,'madelinegannon/koriobots/3cb1d7ebbd38546eddf231056d3d88b01f0b1c3b/assets/hardware/koriobots_cable_drum.jpg','Cable-driven robots that move objects through the air, made for art installations.',1,1],
+  ['AlohaMini2','Home','Advanced',95,'$1,000',897,'liyiteng/AlohaMini/17c6a98d79881a45ab869c1f392ed89c0723a298/AlohaMini1/docs/media/alohamini_git.png','A dual-arm mobile robot with a motorized vertical lift, for embodied AI research.',1,1],
+  ['LeKiwi','Wheeled','Intermediate',95,'€538',538,'SIGRobotics-UIUC/LeKiwi/efa608d7ee5a495a4803b1d28cd0c955b4f1e033/media/lekiwi_real.jpg','A mobile base that carries an SO-101 arm, a Raspberry Pi 5 and cameras.',1,1],
+  ['Robotic Arm','Robot arm','Intermediate',94,'¥481',65,'michaelliao/robotic-arm/d6319f920ee8f5be3fa0c125329d30c9a4fd2c7c/video.jpg','An arm driven by an ESP32-C3 and a servo board, steered with a gamepad.',1,1],
+  ['Koch v1.1','Robot arm','Beginner',91,'€673',673,'jess-moss/koch-v1-1/1a553e1fa7d5404b51bbd83b99b0f7eba54888e0/pictures/Follower_And_Leader_Arm.jpg','A leader and follower arm pair with Dynamixel servos, made for LeRobot.',1,1],
+  ['PingTi Arm','Robot arm','Intermediate',89,'€218',218,'nomorewzx/PingTi-Arm/9108729b79bc3509642386bb42948859ef4cbaf5/media/pingti_arm_demo.jpg','A human-arm-scale arm based on the SO-100, with a 600 mm reach.',1,1],
+  ['Sesame Robot','Quadruped','Beginner',88,'$50–60',54,'dorianborian/sesame-robot/d106cbc8e158c982f408db421134f23273c5f51f/docs/build-guide/assets/sesame-done.png','A small ESP32 quadruped with an OLED face that walks, waves and dances.',1,1],
+  ['Agrofelis','Wheeled','Advanced',88,'€3,730',3730,'meltoner/agrofelis/3a2ec9030c06964b0a4308c4ab5100b7a98b7040/introduction/_figures/01_agrofelis-robot-in-the-field-vineyard.jpg','A four-wheel-drive farm vehicle that carries tools for orchards and vineyards.',1,1],
+  ['Roboto Origin','Humanoid','Advanced',87,'¥49,713',6687,'Roboparty/roboto_origin/c71fd9287d28104dca111d7c25b908fa3f45f8e4/assets/1280X1280.JPEG','A fully open-source DIY humanoid robot built to walk and run.',1,0],
+  ['AM-ARM200','Robot arm','Intermediate',86,'$380',341,'liyiteng/AM-ARM/5b03af1ef6c80595bd988e0137cf8e7c35811eb6/am-arm200/media/assembly/follower/30-follower-arm-complete.jpg','A fully 3D-printable 6+1 axis arm with a 1 kg payload, ready for LeRobot.',1,1],
+  ['Hexapod','Other','Advanced',84,'€280',280,'ggldnl/Hexapod-Hardware/f8ee8084d48470283d5ca23394d5a4b9590ad9e8/media/images/preview.jpg','Six legs, 18 servos and a Raspberry Pi 5, all in 3D-printed parts.',1,1],
+  ['SO-ARM 102','Robot arm','Intermediate',84,'$414',371,'roboninecom/SO-ARM-102/8922eafd5487b6e53454dd304132891dfb6f629c/assets/images/photos/so-arm-102-live.jpg','A leader and follower kit with five axes and a gripper, for imitation learning.',1,1],
+  ['MARPY','Wheeled','Beginner',81,'$40–55',49,'LevinTamir/MARPY/79edbec15a9e35e40845a0a2c5e67aeef37e966d/docs/images/final_assembly1.jpeg','A 3D-printed two-wheel robot for learning ROS 2 on real hardware.',1,1],
+  ['R.O.B.I.N. Ornithopter','Drone','Advanced',81,'£206',246,'Degas01/bio-inspired_ornithopter/5452951ff4bbd21ee3a1bd2b492d35c89593168d/robin_source/docs/figures/IMG_6206.jpg','A flapping-wing robot bird for quiet wildlife monitoring.',1,1],
+  ['JAT Self-Driving Car','Self-driving 1:10','Intermediate',81,'$791',709,'Jayden-boop/WRO-2025/5f06ce544e3f53c2732a72621d463a6b3f765d2d/v-photos/Car_Front.jpg','A small racing car that drives laps and parks on its own with a camera and a lidar.',1,1],
+  ['Quadruped Bai Servo v1','Quadruped','Intermediate',81,'',null,'psrobotics/quadruped_bai_servo/60c67f256e8d5fcfbbe39e168c901ea47757eb8b/pic/quad_servo.jpg','A 12-axis quadruped driven by hobby servos, with a trot gait firmware.',1,0],
+  ['FORRC Robot Car','Wheeled','Beginner',79,'$37',34,'codingwithsomeguy/forrc/f4aa2e8ad31d0d14270686b386616e2948310b72/forrc-design.png','A 3D-printable remote-controlled car for learning how small cars are built.',1,0],
+  ['LibreRover','Wheeled','Beginner',79,'€17–27',27,'buchbergerd/LibreRover/2534241a720f2aa172584e4ae4bcee7a56fee686/docs/images/rover_cad_render.PNG','A cheap educational robot for Arduino workshops, with expandable sensors.',1,0],
+  ['Project Quiver','Drone','Advanced',79,'$6,590',5911,'Arrow-air/project-quiver/3ed4eb25c4fbef565b2f68804b499a328c56abe1/docs/images/quiver_wide-angle.jpg','A modular heavy-lift quadcopter with three hot-swappable attachment points.',1,0],
+  ['ASTRA','Quadruped','Advanced',76,'€1,500',1500,'fedecomi04/opensource-spinal-quadruped/41dab01c906a14dd374a10fb7f234179b8c7736c/docs/images/hero_quadruped.png','A 9.5 kg quadruped with an active spine, built to study spine control.',1,0],
+  ['Tiny Engineer','Home','Intermediate',75,'',null,'jamro/tiny-engineer/8821a07969788f52c232cab2c377d797524d4334/docs/tiny-engineer-preview.jpg','A small desktop robot that moves and changes its face as an AI assistant codes.',1,0],
+  ['LeLamp','Home','Intermediate',70,'$260',233,'humancomputerlab/LeLamp/4a0ef2c7fedc1ddf8a1d48dc1dedb184938f2dac/docs/assets/images/README/lelamp_irl.jpg','An expressive robot lamp with five servo axes, a camera and programmable lights.',1,0],
+  ['Endeavor II','Humanoid','Intermediate',69,'$600',538,'ProtoDane/EndeavorHumanoid/505f14886349d55372b30ec53242bbc46cef7fd2/media/main.jpg','A 50 cm 3D-printed humanoid built for agile combat moves and dance.',1,0],
+  ['Poppy Humanoid','Humanoid','Advanced',68,'$8,000',7175,'poppy-project/poppy-humanoid/d66c8fbd6aa3ebbf9e38399cc56aae3c155ee991/doc/img/poppy-humanoid-github.jpg','A 3D-printed humanoid for research and education, with modular parts.',0,0],
+  ['Stack-chan','Other','Beginner',63,'',null,'stack-chan/stack-chan/a01f520ef2f43e334360715b20aec7f2b5995e41/docs/images/stackchan.gif','A tiny JavaScript-driven desktop companion built on the M5Stack platform.',1,0]
+].map(([name, type, level, score, cost, eur, img, desc, com, ready]) => ({ name, type, level, score, cost: cost || 'Not stated', eur, image: GH + img, desc, com: !!com, ready: !!ready }));
+
+// name, category, license, commercial, difficulty, description
+const SOFTWARE = [
+  ['Ultralytics YOLO','Perception','AGPL-3.0-only',1,'Beginner','Computer vision models and a Python package for detection, segmentation, pose and tracking.'],
+  ['LeRobot','Robot learning','Apache-2.0',1,'Intermediate','A PyTorch library of models, datasets and tools for real-world robotics.'],
+  ['whisper.cpp','Perception','MIT',1,'Intermediate',"A C/C++ port of OpenAI's Whisper speech recognition model, for fast offline transcription."],
+  ['Piper','Speech','GPL-3.0-only',1,'Beginner','A fast, local neural text-to-speech engine, installed with pip as piper-tts.'],
+  ['easynav_nav2_bridge','Navigation and mapping','Apache-2.0',1,'Intermediate','A ROS 2 adapter that lets Nav2 clients drive EasyNav without knowing it is not Nav2.'],
+  ['Kairos','Middleware','Apache-2.0',1,'Advanced','A temporal and numeric PDDL planner in C++20, usable as a library, a command-line tool or a Python module.']
+].map(([name, cat, lic, com, diff, desc]) => ({ name, cat, lic, com: !!com, diff, desc }));
+
+const MODELS = [
+  ['SmolVLA','Robot learning','Apache-2.0',1,'Intermediate','A small vision-language-action model that runs through LeRobot on SO-100 and SO-101 arms.'],
+  ['Being-H0.5','Robot learning','Apache-2.0',1,'Advanced',"A 2B vision-language-action base model, meant to be post-trained on your own robot's data."],
+  ['DECO','Robot arms','Apache-2.0',1,'Advanced','A compact diffusion-transformer policy for bimanual dexterous manipulation, with a tactile adapter.'],
+  ['MolmoAct','Robot arms','Apache-2.0',0,'Advanced','A 7B vision-language-action model that reasons in space before it acts.'],
+  ['H-JEPA','Robot learning','MIT',1,'Advanced','Hierarchical action-conditioned world models that plan visual tasks top-down.'],
+  ['Light-O1','Humanoids','Apache-2.0',1,'Advanced','Turns a text instruction into whole-body humanoid motion, planning in language first.'],
+  ['Diffusion Planner for Autoware','Cars','Apache-2.0',1,'Advanced',"A diffusion-based trajectory planner packaged as ONNX for Autoware's planning node."]
+].map(([name, cat, lic, com, diff, desc]) => ({ name, cat, lic, com: !!com, diff, desc }));
+
+const TYPES = [['Robot arm','Robot arms'],['Wheeled','Wheeled'],['Quadruped','Quadrupeds'],['Drone','Drones'],['Humanoid','Humanoids'],['Self-driving 1:10','Self-driving 1:10'],['Home','Home robots'],['Other','Other robots']];
+const LEVELS = ['Beginner','Intermediate','Advanced'];
+const CATALOGS = {
+  robots: { label: 'Robots', total: 475, header: 'robots', intro: 'Physical robots you can rebuild, each pinned to a commit on GitHub, with its parts, licenses and guide when its creators publish them.', noun: ['robot','robots'], placeholder: 'Search robots' },
+  software: { label: 'Software', total: 808, header: 'software', intro: 'Programs you install to control a robot: move its motors, plan a path, map a room, simulate it.', noun: ['program','programs'], placeholder: 'Search software' },
+  ai: { label: 'AI models', total: 79, header: 'ai', intro: 'Trained skills you download and give to your robot. Each one with its code license, its weights license and what it runs on.', noun: ['model','models'], placeholder: 'Search AI models' }
+};
+const EMPTY = { q: '', types: [], levels: [], minScore: 0, maxCost: 0, ready: false, commercial: false, page: 1 };
+
+class Component extends DCLogic {
+  state = { catalog: 'robots', sort: 'score', view: null, filtersOpen: false, w: 1200, ...EMPTY };
+  mainRef = React.createRef();
+  componentDidMount() {
+    const p = new URLSearchParams(location.search);
+    const s = {};
+    if (CATALOGS[p.get('catalog')]) s.catalog = p.get('catalog');
+    if (p.get('q')) s.q = p.get('q');
+    if (p.get('type')) s.types = [p.get('type')];
+    if (p.get('level')) s.levels = [p.get('level')];
+    if (p.get('cost')) s.maxCost = Number(p.get('cost')) || 0;
+    if (p.get('ready')) s.ready = true;
+    if (p.get('license') === 'commercial') s.commercial = true;
+    this.setState(s);
+    this.onResize = () => { const el = this.mainRef.current; this.setState({ w: el ? el.getBoundingClientRect().width : innerWidth }); };
+    this.onResize();
+    window.addEventListener('resize', this.onResize);
+  }
+  componentWillUnmount() { window.removeEventListener('resize', this.onResize); }
+  set = (patch) => this.setState({ ...patch, page: 1 });
+  toggleIn = (key, v) => this.setState(s => ({ [key]: s[key].includes(v) ? s[key].filter(x => x !== v) : [...s[key], v], page: 1 }));
+  matches(text, q) { const t = text.toLowerCase(); return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => t.includes(w)); }
+
+  renderVals() {
+    const st = this.state;
+    const cat = CATALOGS[st.catalog];
+    const isRobots = st.catalog === 'robots';
+    const view = st.view || this.props.view || 'grid';
+    const perPage = Number(this.props.perPage ?? 9) || 9;
+    const narrow = st.w < 860;
+
+    let rows, groups;
+    if (isRobots) {
+      rows = ROBOTS.filter(r =>
+        (!st.types.length || st.types.includes(r.type)) &&
+        (!st.levels.length || st.levels.includes(r.level)) &&
+        r.score >= st.minScore &&
+        (!st.maxCost || (r.eur != null && r.eur <= st.maxCost)) &&
+        (!st.ready || r.ready) && (!st.commercial || r.com) &&
+        (!st.q || this.matches(`${r.name} ${r.type} ${r.level} ${r.desc}`, st.q)));
+      if (st.sort === 'cost') rows = [...rows].sort((a, b) => (a.eur ?? 1e9) - (b.eur ?? 1e9));
+      else if (st.sort === 'name') rows = [...rows].sort((a, b) => a.name.localeCompare(b.name));
+      else rows = [...rows].sort((a, b) => b.score - a.score);
+      const radio = (name, key, opts) => opts.map(([label, v]) => ({ kind: 'radio', name, label, count: '', checked: st[key] === v, toggle: () => this.set({ [key]: v }) }));
+      groups = [
+        { title: 'Type', options: TYPES.map(([v, label]) => ({ kind: 'checkbox', name: 'type', label, count: ROBOTS.filter(r => r.type === v).length, checked: st.types.includes(v), toggle: () => this.toggleIn('types', v) })) },
+        { title: 'Level', options: LEVELS.map(v => ({ kind: 'checkbox', name: 'level', label: v, count: ROBOTS.filter(r => r.level === v).length, checked: st.levels.includes(v), toggle: () => this.toggleIn('levels', v) })) },
+        { title: 'Buildability', options: [...radio('score', 'minScore', [['Any', 0], ['50 or more', 50], ['70 or more', 70], ['90 or more', 90]]),
+          { kind: 'checkbox', name: 'ready', label: 'Ready to build only', count: ROBOTS.filter(r => r.ready).length, checked: st.ready, toggle: () => this.set({ ready: !st.ready }) }] },
+        { title: 'Cost', options: radio('cost', 'maxCost', [['Any', 0], ['Under €100', 100], ['Under €300', 300], ['Under €1,000', 1000]]) },
+        { title: 'License', options: [{ kind: 'checkbox', name: 'license', label: 'Commercial use allowed', count: ROBOTS.filter(r => r.com).length, checked: st.commercial, toggle: () => this.set({ commercial: !st.commercial }) }] }
+      ];
+    } else {
+      const src = st.catalog === 'ai' ? MODELS : SOFTWARE;
+      rows = src.filter(s => (!st.levels.length || st.levels.includes(s.diff)) && (!st.commercial || s.com) && (!st.q || this.matches(`${s.name} ${s.cat} ${s.desc}`, st.q)))
+        .map(s => ({ ...s, line: `${s.diff} · ${s.lic} · Commercial use ${s.com ? 'allowed' : 'not allowed'}` }));
+      if (st.sort === 'name') rows = [...rows].sort((a, b) => a.name.localeCompare(b.name));
+      groups = [
+        { title: 'Difficulty', options: LEVELS.map(v => ({ kind: 'checkbox', name: 'level', label: v, count: src.filter(s => s.diff === v).length, checked: st.levels.includes(v), toggle: () => this.toggleIn('levels', v) })) },
+        { title: 'License', options: [{ kind: 'checkbox', name: 'license', label: 'Commercial use allowed', count: src.filter(s => s.com).length, checked: st.commercial, toggle: () => this.set({ commercial: !st.commercial }) }] }
+      ];
+    }
+
+    const pagesN = Math.max(1, Math.ceil(rows.length / perPage));
+    const page = Math.min(st.page, pagesN);
+    const items = rows.slice((page - 1) * perPage, page * perPage);
+    const go = (n) => { this.setState({ page: n }); const el = this.mainRef.current; if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 16, behavior: 'smooth' }); };
+    const active = st.types.length + st.levels.length + (st.minScore ? 1 : 0) + (st.maxCost ? 1 : 0) + (st.ready ? 1 : 0) + (st.commercial ? 1 : 0);
+
+    return {
+      mainRef: this.mainRef, headerActive: cat.header, title: cat.label, intro: cat.intro, searchPlaceholder: cat.placeholder,
+      tabs: Object.entries(CATALOGS).map(([id, c]) => ({ label: c.label, count: c.total, selected: id === st.catalog, color: id === st.catalog ? 'var(--rt-text)' : 'var(--rt-text-2)', border: id === st.catalog ? 'var(--rt-text)' : 'transparent', select: () => this.setState({ catalog: id, ...EMPTY, sort: 'score' }) })),
+      groups, hasFilters: active > 0, clearAll: () => this.setState({ ...EMPTY }),
+      narrow, showAside: !narrow || st.filtersOpen, asideFlex: narrow ? '1 1 100%' : '0 0 232px', filtersOpen: st.filtersOpen,
+      filtersLabel: (st.filtersOpen ? 'Hide filters' : 'Filters') + (active ? ` (${active})` : ''),
+      toggleFilters: () => this.setState({ filtersOpen: !st.filtersOpen }),
+      q: st.q, onQuery: (e) => this.set({ q: e.target.value }), onSubmit: (e) => e.preventDefault(),
+      sort: st.sort, onSort: (e) => this.set({ sort: e.target.value }),
+      sortOptions: isRobots ? [{ value: 'score', label: 'Best documented' }, { value: 'cost', label: 'Lowest cost' }, { value: 'name', label: 'Name, A to Z' }] : [{ value: 'score', label: 'Most starred' }, { value: 'name', label: 'Name, A to Z' }],
+      isRobots, isGrid: view === 'grid', isList: view === 'list',
+      gridBg: view === 'grid' ? 'var(--rt-surface)' : 'transparent', listBg: view === 'list' ? 'var(--rt-surface)' : 'transparent',
+      setGrid: () => this.setState({ view: 'grid' }), setList: () => this.setState({ view: 'list' }),
+      count: rows.length, countNoun: (rows.length === 1 ? cat.noun[0] : cat.noun[1]) + ' in this preview',
+      items, isEmpty: rows.length === 0,
+      showGrid: isRobots && view === 'grid' && rows.length > 0, showList: isRobots && view === 'list' && rows.length > 0, showSoftware: !isRobots && rows.length > 0,
+      showPager: pagesN > 1,
+      pages: Array.from({ length: pagesN }, (_, i) => ({ n: i + 1, label: `Page ${i + 1}`, current: i + 1 === page ? 'page' : undefined, border: i + 1 === page ? 'var(--rt-text)' : 'transparent', go: () => go(i + 1) })),
+      prev: () => page > 1 && go(page - 1), next: () => page < pagesN && go(page + 1),
+      prevDisabled: page <= 1, nextDisabled: page >= pagesN, prevOpacity: page <= 1 ? 0.4 : 1, nextOpacity: page >= pagesN ? 0.4 : 1
+    };
+  }
+}
+</script>
+</body>
+</html>

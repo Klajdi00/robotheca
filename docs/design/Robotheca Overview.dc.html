@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<title>Robotheca · Assembly manual, all pages</title>
+<style>
+html,body{margin:0;background:#E7E6E1;color:#0B0B0C;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+a{color:#1A5CC8;text-decoration:none}
+a:hover{color:#0B0B0C}
+</style>
+</helmet>
+<section data-screen-label="Turn 3" style="padding:120px;display:flex;flex-direction:column;gap:120px;width:max-content">
+  <div style="max-width:1600px">
+    <div style="font-size:22px;color:#55585F">Turn 3 · Assembly manual, everyday version</div>
+    <h1 style="margin:10px 0 0;font-size:72px;line-height:1;letter-spacing:-0.03em;font-weight:700">Robotheca, all pages</h1>
+    <p style="margin:20px 0 0;font-size:26px;line-height:1.45;color:#3A3D43;max-width:1300px">Denser catalogue, normal-size type, thin score bars, small photos on grey, and a home page that says in 3 seconds: open-source robots you build yourself, free files, nothing for sale. 1440 px desktop and 390 px phone, all live. Theme in Tweaks. Rules for building it: <a href="Robotheca Design System.dc.html">Design system</a>.</p>
+  </div>
+  <sc-for list="{{ pages }}" as="p" hint-placeholder-count="3">
+    <div id="{{ p.id }}" style="display:flex;flex-direction:column;gap:40px">
+      <div style="display:flex;align-items:center;gap:24px">
+        <span style="height:60px;min-width:60px;padding:0 18px;border-radius:999px;background:#0B0B0C;color:#FFFFFF;display:grid;place-items:center;font-size:28px;font-weight:700">{{ p.id }}</span>
+        <h2 style="margin:0;font-size:52px;letter-spacing:-0.02em">{{ p.title }}</h2>
+        <a href="{{ p.file }}" style="font-size:24px">Open the page</a>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:80px">
+        <div style="display:flex;flex-direction:column;gap:14px"><span style="font-size:22px;font-weight:600">Desktop · 1440</span><iframe data-auto="" title="{{ p.dTitle }}" src="{{ p.src }}" style="display:block;width:1440px;height:1600px;border:0;background:#FAF9F5;box-shadow:0 0 0 1px rgba(0,0,0,0.08)"></iframe></div>
+        <div style="display:flex;flex-direction:column;gap:14px"><span style="font-size:22px;font-weight:600">Phone · 390</span><iframe data-auto="" title="{{ p.mTitle }}" src="{{ p.src }}" style="display:block;width:390px;height:1600px;border:0;background:#FAF9F5;box-shadow:0 0 0 1px rgba(0,0,0,0.08)"></iframe></div>
+      </div>
+    </div>
+  </sc-for>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;'light' | 'dark'&quot;}}">
+class Component extends DCLogic {
+  componentDidMount() {
+    this.t = setInterval(() => {
+      document.querySelectorAll('iframe[data-auto]').forEach(f => {
+        try {
+          const r = f.contentDocument && f.contentDocument.querySelector('[data-page-root]');
+          if (!r) return;
+          const h = Math.ceil(r.getBoundingClientRect().height);
+          if (h > 300 && Math.abs(h - f.offsetHeight) > 4) f.style.height = h + 'px';
+        } catch (e) {}
+      });
+    }, 800);
+  }
+  componentWillUnmount() { clearInterval(this.t); }
+  renderVals() {
+    const th = this.props.theme ?? 'light';
+    return {
+      pages: [['3a', 'Home', 'Robotheca Home.dc.html'], ['3b', 'Explore', 'Robotheca Explore.dc.html'], ['3c', 'SO-101', 'Robotheca SO-101.dc.html']]
+        .map(([id, title, file]) => ({ id, title, file, src: file.replace(/ /g, '%20') + '?theme=' + th, dTitle: title + ', desktop', mTitle: title + ', phone' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<div ref="{{ barRef }}" role="img" aria-label="{{ label }}" style="display:flex;width:100%;height:100%;min-height:8px">
+  <sc-for list="{{ cells }}" as="c" hint-placeholder-count="20">
+    <span style="flex:1 1 0;display:flex;justify-content:flex-end;min-width:0"><span style="width:clamp(2px, 42%, 4px);height:100%;border-radius:1px;background:{{ c.bg }};transition:background-color 140ms ease {{ c.delay }}"></span></span>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:&quot;120px&quot;,&quot;height&quot;:&quot;14px&quot;},&quot;value&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:98,&quot;tsType&quot;:&quot;number&quot;,&quot;min&quot;:0,&quot;max&quot;:100},&quot;max&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:100,&quot;tsType&quot;:&quot;number&quot;},&quot;ticks&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:20,&quot;tsType&quot;:&quot;number&quot;}}">
+class Component extends DCLogic {
+  state = { on: false, instant: false };
+  barRef = React.createRef();
+  componentDidMount() {
+    const root = document.documentElement;
+    const reduce = root.dataset.motion === 'off' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (reduce || document.hidden || !('IntersectionObserver' in window) || !this.barRef.current) { this.setState({ on: true, instant: true }); return; }
+    this.fill = () => { this.setState({ on: true, instant: true }); this.io && this.io.disconnect(); };
+    window.addEventListener('beforeprint', this.fill);
+    document.addEventListener('visibilitychange', this.onVis = () => { if (document.hidden) this.fill(); });
+    this.io = new IntersectionObserver((es) => {
+      if (es.some(e => e.isIntersecting)) { this.setState({ on: true }); this.io.disconnect(); }
+    }, { threshold: 0.3 });
+    this.io.observe(this.barRef.current);
+  }
+  componentWillUnmount() { this.io && this.io.disconnect(); this.fill && window.removeEventListener('beforeprint', this.fill); this.onVis && document.removeEventListener('visibilitychange', this.onVis); }
+  renderVals() {
+    const max = Number(this.props.max ?? 100) || 100;
+    const value = Math.max(0, Math.min(max, Number(this.props.value ?? 0) || 0));
+    const ticks = Number(this.props.ticks ?? (max === 100 ? 20 : max)) || 20;
+    const filled = Math.floor((value / max) * ticks + 1e-9);
+    const { on, instant } = this.state;
+    const cells = Array.from({ length: ticks }, (_, i) => ({
+      bg: on && i < filled ? 'var(--rt-blue, #1F6FEB)' : 'var(--rt-rule, #E3E5E9)',
+      delay: instant ? '0ms' : (i * 15) + 'ms'
+    }));
+    return { cells, barRef: this.barRef, label: `${value} out of ${max}` };
+  }
+}
+</script>
+</body>
+</html>
