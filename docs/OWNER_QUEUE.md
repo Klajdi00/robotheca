@@ -61,9 +61,18 @@ approval.
      in guides, only for robots whose licence lets Robotheca re-encode
      pictures (the others stay straight from GitHub). Why: opening the
      whole U-Arm guide loads about 50 MB of GIFs.
-   - **Fix 5, a second web process: in progress.** Note: each process
-     keeps its own ready copies and its own limits. It goes out with the
-     price wording, after the full check and your go.
+   - **Fix 5, a second web process: built, waiting for your decision
+     (deploy go).** Committed 110692e with the price wording, full check
+     passed (unit 1422, database 149, browser 303), pushed. Caddy sends
+     each visitor to the same process (so limits per visitor hold), sign-in
+     to the first one only (so the email limits, 250 a day for the whole
+     site, are counted in one place), and when an admin changes something
+     the two processes tell each other, so nobody sees an old copy. Deploys
+     restart them one after the other: the site stays up. Before the
+     deploy: backups of the database, compose.yaml, the Caddyfile and
+     web-check.sh. Note for the load test: one computer counts as one
+     visitor, so it reaches one process; the test will load each process
+     too.
    - **Fix 6, uptime alerts and a status page: ready to start** after
      fix 5. Free UptimeRobot monitors (a robot page, the sitemap, a
      health check) and its free public status page, a disk and memory
