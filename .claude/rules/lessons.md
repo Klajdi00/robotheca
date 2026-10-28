@@ -315,6 +315,22 @@ corrects something.
   1420 px screenshot showed: their screen is at 150% scaling, so the page
   was 947 px wide. Before judging a layout report, read the screen's
   scaling (AppliedDPI) and test the width the page really gets.
+- 2026-10-28: a build into a new folder (NEXT_DIST_DIR=.next-nodb, a
+  build with no database as on the server) made Next.js rewrite
+  tsconfig.json, and the linter read the build's output. A new build
+  folder goes into .gitignore, .prettierignore and eslint's ignores before
+  the build, and tsconfig.json is restored after it.
+- 2026-10-28: robot and software pages became ready copies kept 5
+  minutes, and 8 browser tests failed: they changed rows with SQL and saw
+  the copy made before. A browser test that changes rows with SQL calls
+  refreshPages() (tests/e2e/support/refresh.ts) before it looks; the
+  site's own actions call revalidatePath. Before deploying a change to
+  page caching, build with no database (DATABASE_URL pointing nowhere) and
+  read the route table: a page that reads the database must not be made at
+  build time. A ready-copy page never calls a loader with connection(),
+  even on one branch (software pages with robots failed with
+  DYNAMIC_SERVER_USAGE when made on a visit, which no build shows): use the
+  *ForCopy loaders.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner

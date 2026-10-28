@@ -53,7 +53,8 @@ function currentScore(robot: {
 }
 
 // Read-only queries for the public pages. Rendered per request (connection())
-// so builds never need a database.
+// so builds never need a database; the robot page instead keeps a ready
+// copy made on its first visit (generateStaticParams returns none).
 
 const costLine = {
   quantity: true,
@@ -72,6 +73,15 @@ export const getRobotSummaries = cache(async (): Promise<Summaries> => {
   await connection();
   return testMode() ? loadRobotSummaries() : summaries.get();
 });
+
+/**
+ * The same, for a page kept as a ready copy (revalidate, the owner's
+ * capacity fix 3, 2026-10-28): connection() there would make the page fail
+ * when it is made on its first visit (DYNAMIC_SERVER_USAGE).
+ */
+export const getRobotSummariesForCopy = cache(async (): Promise<Summaries> =>
+  testMode() ? loadRobotSummaries() : summaries.get(),
+);
 
 // Kept between requests (src/lib/data/fresh-cache.ts): read again when a
 // robot is added, removed or saved (its updatedAt) or the exchange rates
@@ -222,9 +232,12 @@ function englishGuide(
   );
 }
 
-/** Cached per request: the page and its metadata share one query. */
+/**
+ * Cached per request: the page and its metadata share one query. No
+ * connection(): the robot page is a ready copy kept 5 minutes (its
+ * `revalidate`), and so is its share image.
+ */
 export const getRobotPage = cache(async (slug: string) => {
-  await connection();
   const [found, rates] = await Promise.all([
     db.robot.findFirst({
       where: publicRobots({ slug }),

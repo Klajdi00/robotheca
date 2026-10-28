@@ -5,9 +5,8 @@ import { IBM_Plex_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { AssistantProvider } from "@/components/assistant/assistant";
-import { assistantOpen } from "@/lib/assistant/flag";
-import { getUser, isAdmin } from "@/lib/session";
-import { authLive, siteUrl } from "@/lib/site";
+import { SessionProvider } from "@/components/layout/session";
+import { siteUrl } from "@/lib/site";
 import { testMode } from "@/lib/test-mode";
 import "./globals.css";
 
@@ -39,11 +38,10 @@ export const metadata: Metadata = {
     "Discover open-source physical robots: 3D models, parts lists with prices, code, AI models and build guides, all in one place.",
 };
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
-  // The assistant's mascot button, on every page while the assistant is
-  // open to this visitor (ASSISTANT_ENABLED: admins only for now).
-  const user = authLive ? await getUser() : null;
-  const assistant = assistantOpen(isAdmin(user));
+// The same for every visitor (the owner's capacity fix 3, 2026-10-28):
+// pages are ready copies, and who is signed in (the header, the assistant's
+// mascot button) is filled in by the browser from /api/me (session.tsx).
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
@@ -67,13 +65,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}>
           <NavigationProgress />
         </Suspense>
-        <AssistantProvider enabled={assistant} signedIn={user !== null}>
-          <SiteHeader />
-          <main id="main" className="flex flex-1 flex-col">
-            {children}
-          </main>
-          <SiteFooter />
-        </AssistantProvider>
+        <SessionProvider>
+          <AssistantProvider>
+            <SiteHeader />
+            <main id="main" className="flex flex-1 flex-col">
+              {children}
+            </main>
+            <SiteFooter />
+          </AssistantProvider>
+        </SessionProvider>
       </body>
     </html>
   );

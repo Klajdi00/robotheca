@@ -13,6 +13,7 @@ import {
   useState,
 } from "react";
 import type { ChatTurn, UpdateThread } from "./ask-panel";
+import { useSession } from "@/components/layout/session";
 import { Mascot } from "./mascot";
 
 // The build assistant as a floating mascot button on every page (the
@@ -26,6 +27,8 @@ interface AssistantState {
   robot: Robot | null;
   setRobot: (robot: Robot | null) => void;
   open: () => void;
+  /** Open to this visitor (ASSISTANT_ENABLED, from /api/me). */
+  enabled: boolean;
 }
 
 const AssistantContext = createContext<AssistantState | null>(null);
@@ -55,16 +58,11 @@ function markBubbleSeen() {
   }
 }
 
-export function AssistantProvider({
-  enabled,
-  signedIn,
-  children,
-}: {
-  /** ASSISTANT_ENABLED for this visitor (assistantOpen). */
-  enabled: boolean;
-  signedIn: boolean;
-  children: ReactNode;
-}) {
+export function AssistantProvider({ children }: { children: ReactNode }) {
+  // ASSISTANT_ENABLED for this visitor, from /api/me (session.tsx).
+  const session = useSession();
+  const enabled = session.assistant;
+  const signedIn = session.user !== null;
   const [robot, setRobot] = useState<Robot | null>(null);
   // The page the chat was opened on: a link in an answer leads to another
   // page, and the chat is closed there.
@@ -111,7 +109,7 @@ export function AssistantProvider({
   }, [enabled]);
 
   const state = useMemo(
-    () => ({ robot, setRobot, open: enabled ? open : () => {} }),
+    () => ({ robot, setRobot, open: enabled ? open : () => {}, enabled }),
     [robot, enabled, open],
   );
 
@@ -175,7 +173,7 @@ export function AssistantRobot({ robot }: { robot: Robot }) {
 /** "Ask the assistant" in a page's menu: opens the same chat. */
 export function AskAssistantButton({ className }: { className?: string }) {
   const state = useContext(AssistantContext);
-  if (!state) return null;
+  if (!state?.enabled) return null;
   return (
     <button
       type="button"

@@ -459,7 +459,11 @@ function MatchCard({ match }: { match: RobotMatch }) {
       </div>
       <div className="min-w-0 flex-1">
         <h3 className="text-[19px] font-extrabold">
-          <Link href={`/robots/${robot.slug}`} className="hover:underline">
+          <Link
+            href={`/robots/${robot.slug}`}
+            prefetch={false}
+            className="hover:underline"
+          >
             {robot.name}
           </Link>
         </h3>
@@ -519,6 +523,9 @@ function MatchCard({ match }: { match: RobotMatch }) {
               (screws, cables, printed parts…):{" "}
               <Link
                 href={`/robots/${robot.slug}#bom`}
+                // Robot and software pages are ready copies: Next would fetch every
+                // card's page in advance (the owner's capacity fix 3, 2026-10-28).
+                prefetch={false}
                 className="font-semibold text-link hover:underline"
               >
                 see the parts list

@@ -10,8 +10,6 @@ import {
   AssistantRobot,
 } from "@/components/assistant/assistant";
 import { BuildGuide } from "@/components/robots/sections/build-guide";
-import { assistantOpen } from "@/lib/assistant/flag";
-import { getUser, isAdmin } from "@/lib/session";
 import {
   Buildability,
   labelTone,
@@ -76,6 +74,14 @@ import { frameworkName } from "@/lib/robots/frameworks";
 import { categoryScope } from "@/lib/robots/collections";
 import { OrderBoard } from "@/components/robots/order-board";
 import { entryHref } from "@/lib/software/public";
+
+// A ready copy, the same for every visitor (the owner's capacity fix 3,
+// 2026-10-28): made on the first visit, kept 5 minutes, then made again in
+// the background. None is made when the site is built (no database there).
+export const revalidate = 300;
+export async function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({
   params,
@@ -286,15 +292,13 @@ export default async function RobotPage({
   params,
 }: PageProps<"/robots/[slug]">) {
   const { slug } = await params;
-  const [data, user] = await Promise.all([getRobotPage(slug), getUser()]);
+  const data = await getRobotPage(slug);
   if (!data) notFound();
   // A robot hosted outside GitHub: a listing typed by hand, with none of
   // the sections read from a repository (docs/HOSTED_ELSEWHERE.md).
   if (data.robot.sourcePlatform !== "GITHUB") {
     return <HostedElsewhere data={data} />;
   }
-  // The build assistant, while it is open to this visitor (ASSISTANT_ENABLED).
-  const assistant = assistantOpen(isAdmin(user));
 
   const {
     robot,
@@ -519,13 +523,11 @@ export default async function RobotPage({
             </a>
           ))}
           {/* The mascot's chat, about this robot (the owner, 2026-10-24). */}
-          {assistant && (
-            <AskAssistantButton className="inline-flex min-h-11 flex-none items-center rounded-button px-3 text-left text-[14px] font-semibold whitespace-nowrap text-link hover:bg-panel hover:text-link-hover" />
-          )}
+          {/* Shown only while the assistant is open to this visitor
+              (/api/me): the page is the same for everyone. */}
+          <AskAssistantButton className="inline-flex min-h-11 flex-none items-center rounded-button px-3 text-left text-[14px] font-semibold whitespace-nowrap text-link hover:bg-panel hover:text-link-hover" />
         </nav>
-        {assistant && (
-          <AssistantRobot robot={{ slug: robot.slug, name: robot.name }} />
-        )}
+        <AssistantRobot robot={{ slug: robot.slug, name: robot.name }} />
 
         <div className="flex min-w-0 flex-1 flex-col gap-5 px-4 pt-5 pb-14 sm:px-7">
           <nav aria-label="Breadcrumb" className="text-[13px] text-muted">

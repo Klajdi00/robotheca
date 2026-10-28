@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 import { pool } from "./support/session";
+import { refreshPages } from "./support/refresh";
 
 // Phase 10, step 8: the public catalogue, /software and /ai-models, and an
 // entry's page. Published entries only, the licenses read from the files,
@@ -157,6 +158,11 @@ async function expectNoAxeErrors(page: Page) {
   });
   expect(violations).toEqual([]);
 }
+
+// The rows above went in with SQL: the pages' ready copies are made again.
+test.beforeAll(async () => {
+  await refreshPages();
+});
 
 test("the Software tab lists published software only", async ({ page }) => {
   const { tool, model, draft } = mine();

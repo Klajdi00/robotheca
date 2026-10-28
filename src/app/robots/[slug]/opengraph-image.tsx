@@ -9,6 +9,10 @@ import { cardPhoto, shareCard } from "@/lib/share/card";
 // the site's black theme; the photo only when its license allows it (the
 // page's own rule), the facts in the words of the page's search result.
 
+// Made on the first request and kept a day (the owner's capacity fix 3,
+// 2026-10-28: about 0.9 s each, the photo downloaded every time before).
+export const revalidate = 86400;
+
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt = "The robot's name, what it is, its buildability and cost";

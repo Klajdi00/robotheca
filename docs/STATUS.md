@@ -536,6 +536,15 @@ a beta step is done.
   badges from the kept robot list, 30 searches a minute and 300 an hour per
   connection, and the import page refreshing from 3 s to every 15 s, never
   while the tab is hidden.
+  Committed 9e231cb; its deploy waits for the owner's go (the automatic
+  safety check stopped it as a production deploy). Then fix 3, built: the
+  header, the account menu and the assistant's button fill in from
+  /api/me, so robot and software pages are ready copies made on the first
+  visit and kept 5 minutes (revalidate 300, generateStaticParams none),
+  terms, privacy, legal, score and news are static, share images kept a
+  day, card links never fetched in advance, and the site's publish and
+  unpublish actions make the copies again. Checked with a build that has
+  no database, as on the server.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses

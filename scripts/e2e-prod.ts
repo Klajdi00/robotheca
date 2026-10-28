@@ -24,6 +24,9 @@ function main() {
     DATABASE_URL: E2E_DATABASE_URL,
     NEXT_PUBLIC_SITE_URL: E2E_BASE_URL,
     BETTER_AUTH_URL: E2E_BASE_URL,
+    // Pages made when the site is built (terms, privacy…) show the test
+    // banner too, as the browser tests' server does (capacity fix 3).
+    ROBOTHECA_TEST_MODE: "1",
   });
   if (built !== 0) return built;
   const args = process.argv.slice(2).join(" ");

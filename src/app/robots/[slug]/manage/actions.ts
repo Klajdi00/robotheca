@@ -130,5 +130,7 @@ export async function removeAction(
   const result = await removeRobot(importDeps(), actorOf(user), slug);
   if (!result.ok) return { error: MESSAGES[result.error] };
   revalidatePath("/explore");
+  // Its page is a ready copy (capacity fix 3, 2026-10-28): it goes at once.
+  revalidatePath(`/robots/${slug}`);
   redirect("/explore");
 }

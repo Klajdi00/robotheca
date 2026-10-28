@@ -1,15 +1,26 @@
+"use client";
+
 import Link from "next/link";
+import type { Me } from "@/app/api/me/route";
 import { signOut } from "@/app/login/actions";
 import { githubAvatarUrl, initialOf } from "@/lib/avatar";
 import { Avatar } from "./avatar";
 import { isLive } from "@/lib/site";
-import { isAdmin, type SessionUser } from "@/lib/session";
 
 const item =
   "flex min-h-11 w-full items-center rounded-button px-3 text-left text-[15px] text-text-2 hover:bg-panel-2 hover:text-text";
 
-/** The signed-in user's menu: a disclosure, usable without JavaScript. */
-export function AccountMenu({ user }: { user: SessionUser }) {
+/**
+ * The signed-in user's menu: a disclosure. Filled in by the browser from
+ * /api/me (session.tsx); admin pages check again on the server.
+ */
+export function AccountMenu({
+  user,
+  admin,
+}: {
+  user: NonNullable<Me["user"]>;
+  admin: boolean;
+}) {
   // GitHub login, or the name of someone signed in with Google only.
   const shown = user.login ? `@${user.login}` : user.name;
   return (
@@ -48,27 +59,27 @@ export function AccountMenu({ user }: { user: SessionUser }) {
         <Link href="/account" className={item}>
           Your account
         </Link>
-        {isAdmin(user) && (
+        {admin && (
           <Link href="/admin/suggestions" className={item}>
             Review suggestions
           </Link>
         )}
-        {isAdmin(user) && (
+        {admin && (
           <Link href="/admin/survey" className={item}>
             Import from surveys
           </Link>
         )}
-        {isAdmin(user) && (
+        {admin && (
           <Link href="/admin/reports" className={item}>
             Reports
           </Link>
         )}
-        {isAdmin(user) && (
+        {admin && (
           <Link href="/admin/stats" className={item}>
             Dashboard
           </Link>
         )}
-        {isAdmin(user) && (
+        {admin && (
           <Link href="/admin/featured" className={item}>
             Featured robots
           </Link>

@@ -13,7 +13,7 @@ import {
   SoftwareLabelChips,
   STATUS_TONES,
 } from "@/components/software/catalogue/software-card";
-import { getRobotSummaries } from "@/lib/data/robots";
+import { getRobotSummariesForCopy } from "@/lib/data/robots";
 import { readSearchMeta } from "@/lib/seo/line";
 import { softwareFallbackKind, softwareMeta } from "@/lib/seo/meta";
 import {
@@ -55,6 +55,14 @@ type Props = { params: Promise<{ slug: string }> };
 function describe(entry: SoftwarePageData["entry"]): string {
   const what = entry.kind === "AI_MODEL" ? "an AI model" : "software";
   return `${entry.name}, ${what} in ${CATEGORY_NAMES[entry.category]} on Robotheca: its licenses read from its license files, whether it is maintained, and the robots on Robotheca linked to it.`;
+}
+
+// A ready copy, the same for every visitor (the owner's capacity fix 3,
+// 2026-10-28): made on the first visit, kept 5 minutes, then made again in
+// the background. None is made when the site is built (no database there).
+export const revalidate = 300;
+export async function generateStaticParams() {
+  return [];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -112,7 +120,7 @@ export default async function SoftwareEntryPage({ params }: Props) {
   // Robot cards only when there are links to show.
   const linked = data.uses.length + data.canRun.length > 0;
   const { robots, rates } = linked
-    ? await getRobotSummaries()
+    ? await getRobotSummariesForCopy()
     : { robots: [], rates: null };
   const bySlug = new Map(robots.map((r) => [r.slug, r]));
   const rateDate = rates?.date ?? null;

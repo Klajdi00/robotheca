@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
-import { getUser } from "@/lib/session";
 import { authLive, isLive, mainNav } from "@/lib/site";
-import { AccountMenu } from "./account-menu";
+import { AccountArea } from "./account-area";
 import { NavLink } from "./nav-link";
 
-export async function SiteHeader() {
+// The same for every visitor (the owner's capacity fix 3, 2026-10-28):
+// who is signed in is filled in by the browser (account-area.tsx).
+export function SiteHeader() {
   const searchLive = isLive("/explore");
-  const user = authLive ? await getUser() : null;
 
   return (
     <header className="border-b border-border bg-bg text-text">
@@ -67,25 +67,7 @@ export async function SiteHeader() {
                 </svg>
               </Link>
             )}
-            {user && <AccountMenu user={user} />}
-            {authLive && !user && (
-              <>
-                {/* GitHub is the only sign-in method, so both links lead to /login. */}
-                <Link
-                  href="/login"
-                  className="hidden h-11 items-center px-3.5 text-[15px] font-semibold text-text hover:text-link-hover sm:inline-flex"
-                >
-                  Log in
-                </Link>
-                <Link
-                  href="/login"
-                  className="inline-flex h-11 items-center rounded-button bg-accent px-5 text-[15px] font-bold text-white hover:brightness-110"
-                >
-                  <span className="sm:hidden">Log in</span>
-                  <span className="hidden sm:inline">Sign up</span>
-                </Link>
-              </>
-            )}
+            {authLive && <AccountArea />}
           </div>
         )}
       </div>

@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { pool } from "./support/session";
+import { refreshPages } from "./support/refresh";
 
 // The build guide in English (Phase 7). A translation of Koch v1.1's README
 // is written into the database for this test (the worker writes real ones),
@@ -33,10 +34,12 @@ test.beforeEach(async ({}, testInfo) => {
      ON CONFLICT ("robotId", path) DO UPDATE SET text = EXCLUDED.text, sections = EXCLUDED.sections`,
     [ID, TRANSLATION, SLUG, JSON.stringify(SECTIONS)],
   );
+  await refreshPages();
 });
 test.afterEach(async ({}, testInfo) => {
   if (testInfo.project.name !== "desktop") return;
   await pool.query(`DELETE FROM "Translation" WHERE id = $1`, [ID]);
+  await refreshPages();
 });
 
 async function fakeOriginal(page: Page) {

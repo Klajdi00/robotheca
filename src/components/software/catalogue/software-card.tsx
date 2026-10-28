@@ -95,6 +95,9 @@ export function SoftwareCard({
           {/* The whole card is clickable through this link. */}
           <Link
             href={entryHref(entry.slug)}
+            // Robot and software pages are ready copies: Next would fetch every
+            // card's page in advance (the owner's capacity fix 3, 2026-10-28).
+            prefetch={false}
             className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
           >
             {entry.name}

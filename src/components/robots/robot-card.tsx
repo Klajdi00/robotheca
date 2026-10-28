@@ -93,6 +93,9 @@ export function RobotCard({
           <Link
             data-stretched
             href={`/robots/${robot.slug}`}
+            // Robot and software pages are ready copies: Next would fetch every
+            // card's page in advance (the owner's capacity fix 3, 2026-10-28).
+            prefetch={false}
             className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
           >
             {robot.name}

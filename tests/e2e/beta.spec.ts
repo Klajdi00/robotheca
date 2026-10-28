@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { pool } from "./support/session";
+import { refreshPages } from "./support/refresh";
 
 // Public beta steps 3b and 6 (2026-10-14): the "Works with AI" label with
 // its proof, and "Order this board" for a creator's own shared project.
@@ -44,6 +45,7 @@ test("Order this board opens the creator's shared project, with nothing added", 
     `UPDATE "Robot" SET "orderLinks" = $1::jsonb WHERE slug = 'koch-v1-1'`,
     [JSON.stringify(links)],
   );
+  await refreshPages();
   try {
     await page.goto("/robots/koch-v1-1");
     const order = page.getByRole("link", {
@@ -60,5 +62,6 @@ test("Order this board opens the creator's shared project, with nothing added", 
     await pool.query(
       `UPDATE "Robot" SET "orderLinks" = NULL WHERE slug = 'koch-v1-1'`,
     );
+    await refreshPages();
   }
 });

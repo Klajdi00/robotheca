@@ -61,6 +61,9 @@ export async function decideAction(
       : { error: ERRORS[result.error], values: input };
   }
   revalidatePath("/admin/reports");
+  // A robot unpublished by the decision leaves its ready copy at once
+  // (robot pages are kept 5 minutes since capacity fix 3, 2026-10-28).
+  revalidatePath("/robots/[slug]", "page");
   return {
     done: {
       statementSent: result.statementSent,
@@ -98,5 +101,6 @@ export async function restoreAction(
     };
   }
   revalidatePath("/admin/reports");
+  revalidatePath("/robots/[slug]", "page");
   return { done: { told: result.told } };
 }

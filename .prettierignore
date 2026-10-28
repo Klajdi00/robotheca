@@ -17,6 +17,7 @@ src/generated/
 .next/
 .next-e2e/
 .next-perf/
+.next-nodb/
 playwright-report/
 test-results/
 src/lib/licenses/spdx-data.json

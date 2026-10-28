@@ -145,6 +145,7 @@ export function FeaturedRobot({
         )}
         <Link
           href={href}
+          prefetch={false}
           className="mt-1 inline-flex min-h-11 items-center justify-center self-start rounded-button bg-accent px-6 font-bold text-white hover:bg-[color-mix(in_srgb,var(--color-accent)_85%,white)] max-sm:self-stretch"
         >
           See the build

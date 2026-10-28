@@ -78,6 +78,8 @@ export async function publishAction(
   revalidatePath("/admin/software");
   revalidatePath("/software");
   revalidatePath("/ai-models");
+  // Its page is a ready copy kept 5 minutes (capacity fix 3, 2026-10-28).
+  revalidatePath(`/software/${slug}`);
   return { done: "published" };
 }
 
@@ -94,5 +96,7 @@ export async function unpublishAction(
   revalidatePath("/admin/software");
   revalidatePath("/software");
   revalidatePath("/ai-models");
+  // Its page is a ready copy kept 5 minutes (capacity fix 3, 2026-10-28).
+  revalidatePath(`/software/${slug}`);
   return { done: "unpublished" };
 }

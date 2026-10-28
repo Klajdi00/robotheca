@@ -11,6 +11,8 @@ const eslintConfig = defineConfig([
     ".next/**",
     ".next-e2e/**",
     ".next-perf/**",
+    // A build with no database, as on the server (capacity fix 3).
+    ".next-nodb/**",
     "out/**",
     "build/**",
     "next-env.d.ts",

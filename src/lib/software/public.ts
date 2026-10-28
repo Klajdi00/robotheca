@@ -1089,9 +1089,12 @@ export function readRelease(
   return name ? { name, date: text(value.date) } : null;
 }
 
-/** Cached per request: the page and its metadata share one query. */
+/**
+ * Cached per request: the page and its metadata share one query. No
+ * connection(): the entry's page is a ready copy kept 5 minutes (its
+ * `revalidate`, the owner's capacity fix 3, 2026-10-28).
+ */
 export const getSoftwarePage = cache(async (slug: string) => {
-  await connection();
   const entry = await db.software.findFirst({
     where: publicSoftware({ slug }),
     select: {

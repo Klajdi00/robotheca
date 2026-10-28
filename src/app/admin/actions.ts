@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { actorOf, importDeps } from "@/lib/import/deps";
 import {
@@ -107,6 +108,9 @@ export async function publishStartedAction(form: FormData) {
       difficulty: text("difficulty", 40),
     },
   );
+  // A robot page visited before it was published keeps its "not found"
+  // copy for up to 5 minutes (capacity fix 3): made again now.
+  if (result.ok) revalidatePath("/robots/[slug]", "page");
   const query = new URLSearchParams(
     result.ok
       ? { published: name }
