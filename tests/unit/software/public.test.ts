@@ -12,7 +12,15 @@ const findMany = vi.fn();
 const findFirst = vi.fn();
 vi.mock("@/lib/db", () => ({
   db: {
-    software: { findMany, findFirst },
+    software: {
+      findMany,
+      findFirst,
+      // The kept list's version (count, last change): read before the list.
+      aggregate: async () => ({
+        _count: { _all: 0 },
+        _max: { updatedAt: null },
+      }),
+    },
     // The daily GitHub counts (mixed home rows): none here.
     softwareSnapshot: { findMany: async () => [] },
   },

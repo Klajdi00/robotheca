@@ -1,6 +1,8 @@
 import "server-only";
 import { connection } from "next/server";
 import { db } from "@/lib/db";
+import { freshCache } from "@/lib/data/fresh-cache";
+import { testMode } from "@/lib/test-mode";
 import { photoOf } from "@/lib/robots/photos";
 import { listModelNumbers } from "@/lib/parts/model-number";
 import { partCatalogue, type RobotParts } from "@/lib/parts/match";
@@ -21,6 +23,27 @@ export interface PartsIndex {
 
 export async function getPartsIndex(): Promise<PartsIndex> {
   await connection();
+  return testMode() ? loadPartsIndex() : partsIndex.get();
+}
+
+// Kept between requests (the owner's capacity fix, 2026-10-28: every parts
+// list was read on every view of /parts): read again when a public robot
+// is added, removed or saved, and at least every minute. Not in test mode:
+// browser tests change rows with SQL.
+const partsIndex = freshCache({
+  version: async () => {
+    const all = await db.robot.aggregate({
+      where: publicRobots(),
+      _count: { _all: true },
+      _max: { updatedAt: true },
+    });
+    return `${all._count._all}|${all._max.updatedAt?.toISOString() ?? ""}`;
+  },
+  load: loadPartsIndex,
+  maxAgeMs: 60_000,
+});
+
+async function loadPartsIndex(): Promise<PartsIndex> {
   const rows = await db.robot.findMany({
     where: publicRobots({ bomItems: { some: {} } }),
     select: {

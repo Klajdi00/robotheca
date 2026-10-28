@@ -1,22 +1,28 @@
 import "server-only";
-import { getRobotPage } from "@/lib/data/robots";
-import { labelFacts, scoreLabel } from "@/lib/score/buildability";
+import { getRobotSummaries } from "@/lib/data/robots";
+import { scoreLabel } from "@/lib/score/buildability";
 
 /**
  * A public robot's score and label, as its page shows them (the same
- * functions: a badge never says more than the page), null when it is not
- * scored yet, or "missing" when it is not public.
+ * score and facts: a badge never says more than the page), null when it is
+ * not scored yet, or "missing" when it is not public. Read from the robot
+ * list kept between requests (the owner's capacity fix, 2026-10-28): a
+ * badge in a popular README is asked for on every view of that README.
  */
 export async function robotBadgeScore(
   slug: string,
 ): Promise<{ total: number; label: string } | null | "missing"> {
-  const data = await getRobotPage(slug);
-  if (!data) return "missing";
-  if (!data.buildability) return null;
-  const facts = { ...labelFacts(data.robot), noCost: data.cost === null };
+  const { robots } = await getRobotSummaries();
+  const robot = robots.find((r) => r.slug === slug);
+  if (!robot) return "missing";
+  if (robot.buildability === null) return null;
   return {
-    total: data.buildability.total,
-    label: scoreLabel(data.buildability.total, facts),
+    total: robot.buildability,
+    label: scoreLabel(robot.buildability, {
+      noLicense: robot.noLicense,
+      unfinished: robot.unfinished,
+      noCost: robot.noCost,
+    }),
   };
 }
 

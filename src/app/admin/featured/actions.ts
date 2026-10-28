@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { forgetFeaturedCard } from "@/lib/data/featured";
 import { db } from "@/lib/db";
 import {
   moveFeatured,
@@ -43,6 +44,7 @@ export async function saveFeaturedAction(
     user.id,
   );
   if (!outcome.ok) return { reasons: outcome.reasons };
+  forgetFeaturedCard();
   revalidatePath("/");
   revalidatePath("/admin/featured");
   redirect("/admin/featured?saved=1");
@@ -58,6 +60,7 @@ export async function moveFeaturedAction(form: FormData): Promise<void> {
   const id = String(form.get("id") ?? "");
   const direction = form.get("direction") === "up" ? "up" : "down";
   await moveFeatured(db, id, direction);
+  forgetFeaturedCard();
   revalidatePath("/");
   revalidatePath("/admin/featured");
 }
@@ -65,6 +68,7 @@ export async function moveFeaturedAction(form: FormData): Promise<void> {
 export async function removeFeaturedAction(form: FormData): Promise<void> {
   if (!(await admin())) return;
   await removeFeatured(db, String(form.get("id") ?? ""));
+  forgetFeaturedCard();
   revalidatePath("/");
   revalidatePath("/admin/featured");
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { PageHead } from "@/components/catalogue/catalogue";
 import {
@@ -11,6 +12,9 @@ import { SiteSearchForm } from "@/components/search/site-search-form";
 import { SoftwareCard } from "@/components/software/catalogue/software-card";
 import { Icon } from "@/components/ui/icon";
 import { getRobotSummaries } from "@/lib/data/robots";
+import { clientIp } from "@/lib/rate-limit";
+import { searchLimits } from "@/lib/search/limits";
+import { testMode } from "@/lib/test-mode";
 import { exploreHref, exploreRobots, NO_FILTERS } from "@/lib/robots/explore";
 import {
   filterSoftware,
@@ -100,10 +104,27 @@ function ResultSection({
   );
 }
 
+const limits = searchLimits(testMode() ? 100 : 1);
+
 export default async function SearchPage({ searchParams }: Props) {
   const q = first((await searchParams).q)
     .trim()
     .slice(0, 100);
+  // Too many searches from this connection: a short answer, no search.
+  if (q && !limits.allow(clientIp(await headers()))) {
+    return (
+      <div className="flex-1 bg-bg-light text-text-dark">
+        <PageHead
+          title="Too many searches"
+          intro="Too many searches from your connection. Please wait a minute, then try again."
+        >
+          <div className="mt-2">
+            <SiteSearchForm id="search-page" defaultValue={q} />
+          </div>
+        </PageHead>
+      </div>
+    );
+  }
   const [{ robots, rates }, software] = await Promise.all([
     getRobotSummaries(),
     getPublishedSoftware(),

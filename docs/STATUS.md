@@ -530,6 +530,12 @@ a beta step is done.
   (src/lib/mail/sign-in-limits.ts, docs/SECURITY.md); next: shared data
   cached, ready copies of public pages, a search limit, slower import
   polling, then the server changes one at a time, then a night load test.
+  DEPLOYED 6a356da (backup pre-deploy-20261028-0852): the sign-in limits.
+  Built next: the software list, the featured card and the parts index kept
+  between requests (fresh-cache, read again on change, at most a minute),
+  badges from the kept robot list, 30 searches a minute and 300 an hour per
+  connection, and the import page refreshing from 3 s to every 15 s, never
+  while the tab is hidden.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses

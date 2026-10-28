@@ -9,15 +9,14 @@ import { FeaturedRobot } from "@/components/home/featured-robot";
 import { KindCards } from "@/components/learn/kind-cards";
 import { SiteSearchForm } from "@/components/search/site-search-form";
 import { getExploreCounts } from "@/lib/data/explore-counts";
+import { getFeaturedCard } from "@/lib/data/featured";
 import { getRobotSummaries } from "@/lib/data/robots";
-import { db } from "@/lib/db";
 import {
   catalogueHref,
   collectionLinks,
   typeLinks,
 } from "@/lib/robots/collections";
 import { isReadyToBuild, NO_FILTERS } from "@/lib/robots/explore";
-import { featuredCard } from "@/lib/robots/featured-store";
 import { themedRows, typeRows } from "@/lib/robots/home-rows";
 import { getPublishedSoftware } from "@/lib/software/public";
 import { contactEmail, siteName, siteUrl, socialLinks } from "@/lib/site";
@@ -94,7 +93,7 @@ export default async function HomePage() {
     getExploreCounts(),
     getPublishedSoftware(),
     // This week's pick of an admin (the owner, 2026-10-25).
-    featuredCard(db, now),
+    getFeaturedCard(),
   ]);
   const featuredSummary =
     featured && robots.find((r) => r.slug === featured.slug);

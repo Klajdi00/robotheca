@@ -72,7 +72,4 @@ export function signInLimits(scale = 1) {
   };
 }
 
-/** The visitor's address: Caddy replaces any X-Forwarded-For a visitor sends. */
-export function clientIp(headers: Headers | null | undefined): string {
-  return headers?.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-}
+export { clientIp } from "@/lib/rate-limit";

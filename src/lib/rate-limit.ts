@@ -1,11 +1,16 @@
 // A limit per key (an IP address, an email) over a sliding window, kept in
 // this process's memory only: nothing is stored, and a restart forgets it.
-// Robotheca runs one server process (deploy/README.md), so one memory is
-// enough.
+// Each web process counts on its own: with two processes behind Caddy, a
+// visitor may get up to twice a limit, still bounded (2026-10-28).
 
 export interface RateLimiter {
   /** Counts one attempt; false when the key has used up its limit. */
   allow(key: string, now?: number): boolean;
+}
+
+/** The visitor's address: Caddy replaces any X-Forwarded-For a visitor sends. */
+export function clientIp(headers: Headers | null | undefined): string {
+  return headers?.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 }
 
 export function rateLimiter(limit: number, windowMs: number): RateLimiter {

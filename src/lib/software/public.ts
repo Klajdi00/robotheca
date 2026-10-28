@@ -14,6 +14,8 @@ import type {
   SoftwareType,
 } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { freshCache } from "@/lib/data/fresh-cache";
+import { testMode } from "@/lib/test-mode";
 import { classifyLicense, parseSpdx, type SpdxNode } from "@/lib/licenses";
 import { PAGE_SIZE } from "@/lib/robots/explore";
 import { spdxUrl } from "@/lib/robots/links";
@@ -585,22 +587,49 @@ export function toSummary(row: SummaryRow, now: Date): SoftwareSummary {
 export const getPublishedSoftware = cache(
   async (): Promise<SoftwareSummary[]> => {
     await connection();
-    const now = new Date();
-    const [rows, snapshots] = await Promise.all([
-      db.software.findMany({
-        where: publicSoftware(),
-        select: SUMMARY_SELECT,
-        orderBy: { name: "asc" },
-      }),
-      recentSoftwareSnapshots(db, now),
-    ]);
-    const gains = starGains(snapshots, now);
-    return rows.map((row) => ({
-      ...toSummary(row, now),
-      starsThisWeek: gains.get(row.id) ?? null,
-    }));
+    return testMode() ? loadPublishedSoftware() : publishedSoftware.get();
   },
 );
+
+async function loadPublishedSoftware(): Promise<SoftwareSummary[]> {
+  const now = new Date();
+  const [rows, snapshots] = await Promise.all([
+    db.software.findMany({
+      where: publicSoftware(),
+      select: SUMMARY_SELECT,
+      orderBy: { name: "asc" },
+    }),
+    recentSoftwareSnapshots(db, now),
+  ]);
+  const gains = starGains(snapshots, now);
+  return rows.map((row) => ({
+    ...toSummary(row, now),
+    starsThisWeek: gains.get(row.id) ?? null,
+  }));
+}
+
+// Kept between requests, as the robot list is (the owner's capacity fix,
+// 2026-10-28: about 800 entries and 11,000 star counts were read on every
+// view of the home page, Explore and search): read again when an entry is
+// published, removed or saved, when the day changes (the stars of the week,
+// maintenance labels), and at least every minute. Not in test mode:
+// browser tests change rows with SQL.
+const publishedSoftware = freshCache({
+  version: async () => {
+    const all = await db.software.aggregate({
+      where: publicSoftware(),
+      _count: { _all: true },
+      _max: { updatedAt: true },
+    });
+    return [
+      all._count._all,
+      all._max.updatedAt?.toISOString() ?? "",
+      new Date().toISOString().slice(0, 10),
+    ].join("|");
+  },
+  load: loadPublishedSoftware,
+  maxAgeMs: 60_000,
+});
 
 export function matchesSoftware(
   entry: SoftwareSummary,
