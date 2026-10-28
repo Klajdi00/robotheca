@@ -69,20 +69,23 @@ approval.
      closed from outside. Note for the load test: one computer counts as
      one visitor, so it reaches one process; the test will load each
      process too.
-   - **Fix 6, uptime alerts and a status page: built, waiting for your
-     decision.** Caddy already waits 10 s for a restarting process (fix
-     5). The server check (deploy/watch.sh: disk, memory, the five
-     containers, both web processes, last night's backup; an email to
-     contact@robotheca.org only when something changes) was tried on the
-     server without sending anything; switching it on (a test email, then
-     a timer every 5 minutes) needs your explicit go, because it is a
-     lasting change to the server. Your steps in UptimeRobot (a test
-     alert, a third monitor, the status page, public only when you
-     decide): deploy/README.md, "Uptime check".
-2. **Night load test on the live server**, ramping up slowly, results
-   sent to you: **ready to start**, at night, in parallel with the
-   redesign (your order of 2026-10-28: it does not block it). CDN and
-   Brevo Starter: not now (CDN decided after the load test).
+   - **Fix 6, uptime alerts and a status page: done on Claude's side;
+     your UptimeRobot steps left.** Caddy waits 10 s for a restarting
+     process (fix 5). The server check (deploy/watch.sh: disk, memory,
+     the five containers, both web processes, last night's backup; an
+     email to contact@robotheca.org only when something changes) was
+     switched on 2026-10-28 at 22:50 UTC with your go; the test email
+     went out. Your steps in UptimeRobot (a test alert, a third monitor,
+     the status page, public only when you decide): deploy/README.md,
+     "Uptime check", and in the chat of 2026-10-28.
+2. **Night load test on the live server: done** 2026-10-28, 22:25 UTC
+   (docs/load-tests/2026-10-28.md). No error at any stage; one web
+   process gives about 32 pages a second, then slows down without
+   failing; the server stayed far from its limits. The home page and
+   Explore are the slowest (made on every visit): the redesign builds the
+   home page as a ready copy. Two web processes: about twice that with
+   many visitors (an estimate). CDN and Brevo Starter: not needed now,
+   by these numbers.
 3. **Home page as a ready copy** (the landing page for Hacker News and
    Hackaday, about 4 pages a second live today): **part of the redesign**
    (item 16, your decision of 2026-10-28): the new home page is built as a
