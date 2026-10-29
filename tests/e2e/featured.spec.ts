@@ -29,15 +29,23 @@ test.afterAll(async () => {
 test("the featured robot is the first of the six home photos (the owner, 2026-10-28)", async ({
   page,
 }, testInfo) => {
-  // The home page is a ready copy: make it again with this spec's pick.
-  await refreshPages();
-  await page.goto("/");
+  // The home page is a ready copy: make it again with this spec's pick. A
+  // copy another test's visit was already making can land just after the
+  // refresh, made before this spec's row (a full run, 2026-10-29): refresh
+  // again until the pick shows. On the site an admin's pick goes through
+  // its own action, which makes the copy again at once.
   const photos = page.getByRole("list", { name: "Robots in the catalogue" });
   const first = photos.getByRole("listitem").first();
-  await expect(first.getByRole("link")).toHaveAttribute(
-    "href",
-    "/robots/lekiwi",
-  );
+  await expect
+    .poll(
+      async () => {
+        await refreshPages();
+        await page.goto("/");
+        return first.getByRole("link").getAttribute("href");
+      },
+      { timeout: 30_000 },
+    )
+    .toBe("/robots/lekiwi");
   await expect(first).toContainText("LeKiwi");
   await expect(first).toContainText("Wheeled");
 
