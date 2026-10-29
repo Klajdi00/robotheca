@@ -236,6 +236,15 @@ approval.
   pre-data-20261029-2113): its clean render, labelled "3D render"
   wherever it shows; the home's six photos take real photos first.
 
+- **Woodpecker Writing Machine's cost** (found 2026-10-29 on the live
+  home page, step 1 "From ¥25.80 (≈ €3) for Woodpecker Writing Machine"):
+  the creator's ¥25.8 counts the parts without the controller, which the
+  README adds at "about ¥70"; the whole robot is about ¥96 (≈ €12).
+  **Waiting for your decision.** Recommendation: a hand correction in
+  src/lib/robots/cost-corrections.ts (¥95.8, "the parts ¥25.8 and the
+  controller about ¥70, as the creator gives them in README.md"), then a
+  small deploy with your go.
+
 - **Old local database volume** on Claude's computer
   (robotheca_robotheca-pgdata, replaced on 2026-10-23, a dump is kept):
   approved 2026-10-28, confirmed 2026-10-29: delete it on 2026-10-30 or
