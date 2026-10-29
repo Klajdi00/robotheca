@@ -457,6 +457,7 @@ function MatchCard({ match }: { match: RobotMatch }) {
             alt=""
             sizes="160px"
             video={robot.image.video}
+            render={robot.image.render}
           />
         ) : (
           <NoPhoto className="h-full" />

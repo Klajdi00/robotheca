@@ -97,6 +97,7 @@ async function loadPartsIndex(): Promise<PartsIndex> {
         src: photo.src,
         alt: photo.alt,
         video: videos.get(photo.src),
+        render: photo.render,
       },
       lines,
       generic: r.bomItems.length - lines.length,

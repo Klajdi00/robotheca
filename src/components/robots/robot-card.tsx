@@ -120,6 +120,7 @@ export function RobotCard({
             sizes="(max-width: 640px) 50vw, 260px"
             eager={eager}
             video={robot.image.video}
+            render={robot.image.render}
           />
         ) : (
           <NoPhoto

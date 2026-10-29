@@ -104,6 +104,7 @@ export default async function Image({
           justifyContent: "center",
           background: `radial-gradient(circle at 50% 45%, ${C.stage}, ${C.bg})`,
           borderRight: `1px solid ${C.border}`,
+          position: "relative",
         }}
       >
         {photo ? (
@@ -118,6 +119,24 @@ export default async function Image({
           // our logo where the robot would be (CLAUDE.md).
           // eslint-disable-next-line @next/next/no-img-element -- ImageResponse needs <img>
           <img src={NO_PHOTO} alt="" width={140} height={140} />
+        )}
+        {photo && data.photo?.render && (
+          // A 3D render, never passed off as a photo (the owner, 2026-10-29).
+          <div
+            style={{
+              position: "absolute",
+              left: 24,
+              bottom: 24,
+              display: "flex",
+              padding: "4px 10px",
+              background: "rgba(11, 11, 12, 0.8)",
+              color: "#ffffff",
+              fontSize: 22,
+              fontWeight: 700,
+            }}
+          >
+            3D render
+          </div>
         )}
       </div>
       <div

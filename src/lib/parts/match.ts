@@ -24,7 +24,12 @@ export interface ModelLine {
 export interface RobotParts {
   slug: string;
   name: string;
-  image: { src: string; alt: string; video?: VideoRef } | null;
+  image: {
+    src: string;
+    alt: string;
+    video?: VideoRef;
+    render?: boolean;
+  } | null;
   /** Lines with a model number. */
   lines: ModelLine[];
   /** Lines without one. */

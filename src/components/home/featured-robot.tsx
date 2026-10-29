@@ -60,6 +60,7 @@ export function HeroPhotos({
                         eager
                         lowPriority={i > 0}
                         video={robot.image.video}
+                        render={robot.image.render}
                       />
                     )
                   )}

@@ -27,6 +27,7 @@ export function CollectionTiles({
             <div className="relative aspect-[4/3] overflow-hidden bg-image-bg">
               <RobotImage
                 src={tile.pictured.image!.src}
+                render={tile.pictured.image!.render}
                 alt=""
                 sizes="(max-width: 900px) 50vw, 320px"
                 className="transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   isPhotoPath,
+  isRender,
   notAPhoto,
   photoOf,
   photoWithheld,
@@ -43,6 +44,38 @@ describe("a robot's photo", () => {
   it("is not withheld when there is none", () => {
     expect(photoWithheld(robot("UNKNOWN", false, []))).toBe(false);
     expect(isPhotoPath("logo.svg")).toBe(false);
+  });
+});
+
+// 2026-10-29: a stored picture that is a 3D render (FloatingFace has no
+// real photo) is labelled as one wherever it is shown.
+describe("a 3D render", () => {
+  const floating = {
+    ...robot("YES", false, ["pictures/full_fixed_render_2.png"]),
+    name: "FloatingFace",
+    sourceRepo: "https://github.com/mrk-fox/FloatingFace",
+  };
+
+  it("is marked as a render, and its description says so", () => {
+    const photo = photoOf(floating)!;
+    expect(photo.render).toBe(true);
+    expect(photo.alt).toBe("FloatingFace, 3D render from its repository");
+    expect(
+      isRender(
+        "https://github.com/MRK-fox/FloatingFace/",
+        "pictures/full_fixed_render_2.png",
+      ),
+    ).toBe(true);
+  });
+
+  it("a real photo is not, even in the same repository", () => {
+    expect(photoOf(robot("YES"))!.render).toBe(false);
+    expect(
+      photoOf({
+        ...floating,
+        files: { images: ["pictures/deltadrive_v1.png"] },
+      })!.render,
+    ).toBe(false);
   });
 });
 

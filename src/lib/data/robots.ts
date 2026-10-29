@@ -188,6 +188,7 @@ async function loadRobotSummaries(): Promise<Summaries> {
         src: photo.src,
         alt: photo.alt,
         video: videos.get(photo.src),
+        render: photo.render,
       },
       createdAt: r.createdAt,
       // "Works with AI" only with its proof (src/lib/robots/ai.ts).

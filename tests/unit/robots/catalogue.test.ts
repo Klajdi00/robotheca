@@ -517,6 +517,44 @@ describe("the home page (the redesign's step 3)", () => {
     expect(HOME_PHOTOS).toBe(6);
   });
 
+  it("a real photo before a 3D render: a render only when nothing else fits (the owner, 2026-10-29)", () => {
+    const render = { ...photo, render: true };
+    const list = [
+      robot("Rendered", {
+        category: "other",
+        buildability: 100,
+        image: render,
+      }),
+      robot("Photo arm", { buildability: 70, image: photo }),
+      robot("Photo dog", {
+        category: "quadruped",
+        buildability: 60,
+        image: photo,
+      }),
+    ];
+    // Three robots for six places: the render comes last.
+    expect(names(heroRobots(list))).toEqual([
+      "Photo arm",
+      "Photo dog",
+      "Rendered",
+    ]);
+    // Six photos already: no render.
+    const photos = Array.from({ length: 6 }, (_, i) =>
+      robot(`Arm ${i}`, { buildability: 60 + i, image: photo }),
+    );
+    expect(names(heroRobots([...list, ...photos]))).not.toContain("Rendered");
+    // A type's thumbnail takes a photo before a better scored render.
+    const others = typeTiles([
+      ...list,
+      robot("Photo other", {
+        category: "other",
+        buildability: 55,
+        image: photo,
+      }),
+    ]).find((t) => t.label === "Other robots")!;
+    expect(others.image).toBe(photo);
+  });
+
   it("the admin's featured robot is the first photo, and only once (the owner, 2026-10-28)", () => {
     const six = heroRobots(robots, "kiwi");
     expect(names(six)).toEqual([

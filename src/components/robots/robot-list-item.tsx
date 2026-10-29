@@ -96,6 +96,7 @@ export function RobotListItem({
             sizes="80px"
             eager={eager}
             video={robot.image.video}
+            render={robot.image.render}
           />
         ) : (
           <span

@@ -366,6 +366,7 @@ export default async function HomePage({ params }: PageProps<"/home/[copy]">) {
                             alt=""
                             sizes="72px"
                             video={t.image.video}
+                            render={t.image.render}
                           />
                         )}
                       </span>

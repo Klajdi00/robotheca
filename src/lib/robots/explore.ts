@@ -29,7 +29,13 @@ export interface RobotSummary {
   /** The cost in euros, for filtering and sorting only (ECB rate). */
   costEur: number | null;
   /** The photo; an animated GIF has its looping video (capacity fix 4). */
-  image: { src: string; alt: string; video?: VideoRef } | null;
+  /** The photo, or a 3D render labelled as one (photos.ts RENDERS). */
+  image: {
+    src: string;
+    alt: string;
+    video?: VideoRef;
+    render?: boolean;
+  } | null;
   createdAt: Date;
   /**
    * Editorial labels: "work_in_progress", "competition" (Phase 7), and

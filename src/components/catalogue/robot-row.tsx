@@ -37,6 +37,7 @@ function Photo({
           alt=""
           sizes={sizes}
           video={robot.image.video}
+          render={robot.image.render}
           className="transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
         />
       ) : (

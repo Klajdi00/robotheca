@@ -194,6 +194,12 @@ printable on #241640 with #C9B5FF.
     (lower down, stored "photos" included slides, diagrams and a joke
     picture), never the same robot, photo or name in two tiles; "Ready to
     build" has its own rule. Explore and collections are unchanged.
+  - 3D renders (the owner, 2026-10-29): a stored picture that is a render
+    (a robot with no real photo, src/lib/robots/photos.ts RENDERS) says
+    "3D render" on the image wherever it is shown (cards, home, robot
+    page caption "3D render, not a photo", the share card); the six home
+    photos, the types' thumbnails and the collection tiles take a real
+    photo first and a render only when nothing else fits.
 - Robot page (the redesign's step 4, 2026-10-29, from `docs/design/Robotheca
   SO-101.dc.html`): breadcrumb; the photo on its grey plate (credit under
   it, "View in 3D", "Try it in the browser", AR) beside the spec sheet:

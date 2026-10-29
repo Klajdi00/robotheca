@@ -138,9 +138,31 @@ export function notAPhoto(path: string): boolean {
   );
 }
 
+/**
+ * Stored "photos" that are 3D renders, not photos (the owner, 2026-10-29:
+ * "label it clearly as a 3D render (not a photo) wherever it appears"),
+ * by repository and file: a render is shown only when the repository has
+ * no real photo of the robot (docs/photos/).
+ */
+const RENDERS: Array<{ repo: string; path: string }> = [
+  // docs/photos/photo-fix-2026-10-29-floatingface.json
+  {
+    repo: "https://github.com/mrk-fox/FloatingFace",
+    path: "pictures/full_fixed_render_2.png",
+  },
+];
+
+/** Whether this file of this repository is a 3D render (RENDERS). */
+export function isRender(repo: string, path: string): boolean {
+  const key = repo.toLowerCase().replace(/\/$/, "");
+  return RENDERS.some((r) => r.repo.toLowerCase() === key && r.path === path);
+}
+
 export interface Photo {
   src: string;
   alt: string;
+  /** A 3D render, labelled as one wherever it is shown (RENDERS). */
+  render: boolean;
   /** Credit line: the repository owner, the license, and the file. */
   credit: { owner: string | null; license: string; fileUrl: string };
 }
@@ -194,9 +216,11 @@ export function photoOf(robot: {
   if (!path || !previewAllowed(robot)) return null;
   const src = rawUrl(robot, path);
   if (!src) return null;
+  const render = isRender(robot.sourceRepo, path);
   return {
     src,
-    alt: `${robot.name}, photo from its repository`,
+    alt: `${robot.name}, ${render ? "3D render" : "photo"} from its repository`,
+    render,
     // Images in a repository are design documentation: the hardware
     // license, unless the creator gives the photo's folder its own
     // (photo-licenses.ts, 2026-10-25).

@@ -455,6 +455,7 @@ export default async function RobotPage({
               fit="contain"
               eager
               video={photo.video}
+              render={photo.render}
             />
           ) : (
             <NoPhoto
@@ -480,7 +481,9 @@ export default async function RobotPage({
       )}
       {photo && (
         <figcaption className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted">
-          <span className="font-bold text-text">Photo</span>
+          <span className="font-bold text-text">
+            {photo.render ? "3D render, not a photo" : "Photo"}
+          </span>
           {photo.credit.owner ? (
             <External
               href={`https://github.com/${photo.credit.owner}`}

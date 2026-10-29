@@ -64,7 +64,22 @@ type RobotImageProps = {
   className?: string;
   /** An animated GIF's looping video (capacity fix 4): shown instead. */
   video?: VideoRef;
+  /** A 3D render, not a photo: labelled on the image (photos.ts RENDERS). */
+  render?: boolean;
 };
+
+/**
+ * "3D render" on a render shown where a photo goes (the owner, 2026-10-29:
+ * "label it clearly as a 3D render (not a photo) wherever it appears").
+ * The image's own box must be positioned (every caller's is).
+ */
+export function RenderLabel() {
+  return (
+    <span className="pointer-events-none absolute bottom-1.5 left-1.5 z-[1] bg-[#0b0b0c]/80 px-1.5 py-0.5 text-[11px] leading-tight font-bold whitespace-nowrap text-white">
+      3D render
+    </span>
+  );
+}
 
 export function RobotImage({
   src,
@@ -75,34 +90,41 @@ export function RobotImage({
   lowPriority = false,
   className,
   video,
+  render = false,
 }: RobotImageProps) {
   if (video) {
     return (
-      <PhotoVideo
-        video={video}
-        gif={src}
+      <>
+        <PhotoVideo
+          video={video}
+          gif={src}
+          alt={alt}
+          eager={eager}
+          className={cx(
+            "absolute inset-0 size-full",
+            fit === "cover" ? "object-cover" : "object-contain",
+            className,
+          )}
+        />
+        {render && <RenderLabel />}
+      </>
+    );
+  }
+  return (
+    <>
+      <Image
+        src={src}
         alt={alt}
-        eager={eager}
+        fill
+        sizes={sizes}
+        loading={eager ? "eager" : "lazy"}
+        fetchPriority={eager && !lowPriority ? "high" : "auto"}
         className={cx(
-          "absolute inset-0 size-full",
           fit === "cover" ? "object-cover" : "object-contain",
           className,
         )}
       />
-    );
-  }
-  return (
-    <Image
-      src={src}
-      alt={alt}
-      fill
-      sizes={sizes}
-      loading={eager ? "eager" : "lazy"}
-      fetchPriority={eager && !lowPriority ? "high" : "auto"}
-      className={cx(
-        fit === "cover" ? "object-cover" : "object-contain",
-        className,
-      )}
-    />
+      {render && <RenderLabel />}
+    </>
   );
 }

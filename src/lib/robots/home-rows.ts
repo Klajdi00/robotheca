@@ -41,11 +41,19 @@ export const aboveFloor = (r: RobotSummary) =>
 const byName = (a: { name: string }, b: { name: string }) =>
   a.name.localeCompare(b.name, "en");
 
+/** Real photos before 3D renders (the owner, 2026-10-29), then the order. */
+const photosFirst =
+  (order: (a: RobotSummary, b: RobotSummary) => number) =>
+  (a: RobotSummary, b: RobotSummary) =>
+    Number(!!a.image?.render) - Number(!!b.image?.render) || order(a, b);
+
 /**
  * The six photos: the admin's featured robot first (the owner,
  * 2026-10-28), then robots with a photo Robotheca may show, "Ready to
  * build" and the best documented first, one of each type before a second
- * of any, so the six show the range of the catalogue.
+ * of any, so the six show the range of the catalogue. A real photo comes
+ * before a 3D render: a render only when no photo fits (the owner,
+ * 2026-10-29).
  */
 export function heroRobots(
   robots: RobotSummary[],
@@ -56,12 +64,12 @@ export function heroRobots(
     : undefined;
   const others = robots
     .filter((r) => r.image !== null && aboveFloor(r) && r !== featured)
-    .sort(byBuildability);
+    .sort(photosFirst(byBuildability));
   const picked: RobotSummary[] = featured ? [featured] : [];
   const types = new Set(picked.map((r) => r.category));
   for (const r of others) {
     if (picked.length >= HOME_PHOTOS) break;
-    if (types.has(r.category)) continue;
+    if (types.has(r.category) || r.image?.render) continue;
     picked.push(r);
     types.add(r.category);
   }
@@ -82,7 +90,8 @@ export interface TypeTile {
   label: string;
   /** Every robot of the type, as its page lists them. */
   count: number;
-  /** The best documented robot of the type with a photo Robotheca may show. */
+  /** The best documented robot of the type with a photo Robotheca may show
+   * (a 3D render only when none has a real photo). */
   image: RobotSummary["image"];
 }
 
@@ -92,7 +101,7 @@ export function typeTiles(robots: RobotSummary[]): TypeTile[] {
     const all = robots.filter((r) => r.category === category);
     const pictured = all
       .filter((r) => r.image !== null && aboveFloor(r))
-      .sort(byBuildability)[0];
+      .sort(photosFirst(byBuildability))[0];
     return {
       href: categoryScope(category).path,
       label: CATEGORY_PLURALS[category],
@@ -256,7 +265,7 @@ export function collectionTiles(
           r.image !== null &&
           !r.image.video,
       )
-      .sort(byBuildability);
+      .sort(photosFirst(byBuildability));
     const free = candidates.filter(outside(taken));
     const picked = free.find(outside(beside)) ?? free[0];
     if (!picked) continue;
