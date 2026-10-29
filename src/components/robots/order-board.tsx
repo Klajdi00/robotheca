@@ -1,4 +1,5 @@
-import { External, panel } from "@/components/robots/page-ui";
+import { External } from "@/components/robots/page-ui";
+import { subHeading } from "@/components/robots/robot-section";
 import {
   MAKER_NAMES,
   type OrderLink,
@@ -49,12 +50,12 @@ export function OrderBoard({
     <section
       id="order"
       aria-labelledby="order-title"
-      className={`scroll-mt-4 ${panel}`}
+      className="mt-8 max-w-[820px] scroll-mt-4"
     >
-      <h2 id="order-title" className="mb-1 text-[19px] font-extrabold">
+      <h3 id="order-title" className={subHeading}>
         Order the board
-      </h2>
-      <p className="mb-3 text-[13px] text-muted">
+      </h3>
+      <p className="mt-1 mb-3 text-[14px] text-muted">
         The creator shares {several ? "these projects" : "this project"} with a
         manufacturer, which makes the board from the creator&apos;s files.
       </p>
@@ -63,12 +64,12 @@ export function OrderBoard({
           <li key={link.url} className="flex flex-col items-start gap-1.5">
             <External
               href={link.url}
-              className="inline-flex min-h-11 items-center gap-2 rounded-button bg-accent px-4 font-bold text-white hover:brightness-110"
+              className="inline-flex min-h-11 items-center gap-2 rounded-button border-2 border-text px-4 font-bold hover:bg-panel-2"
             >
               Order this board on {MAKER_NAMES[link.maker]}
               <span aria-hidden="true">↗</span>
             </External>
-            <p className="text-[13px] text-text-2">
+            <p className="text-[14px]">
               {MAKER_NAMES[link.maker]} project: {projectName(link)}.{" "}
               {SHARE[link.maker]}
             </p>
@@ -76,7 +77,7 @@ export function OrderBoard({
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-[13px] text-text-2">
+      <p className="mt-3 text-[14px] text-muted">
         No referral or affiliate code: Robotheca earns nothing from{" "}
         {several ? "these links" : "this link"}.
       </p>

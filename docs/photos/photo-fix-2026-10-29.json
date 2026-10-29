@@ -1,0 +1,26 @@
+{
+  "decided": "2026-10-29",
+  "rule": "A real photo of the assembled robot, otherwise a clean render of the whole robot, otherwise none: never a logo, a diagram, a circuit board alone, a screenshot or a single part (the owner, 2026-10-14). The owner, 2026-10-29: \"Photos that aren't of the robot: replace each with a real photo from its repository, or 'No photo yet' (backup first).\" Found while building the home page's collection tiles. Every raster image of each repository at its pinned commit was looked at by eye.",
+  "changes": [
+    {
+      "slug": "balanceball",
+      "photo": "picture/没启动.jpg",
+      "why": "the photo was a joke picture with text (picture/我是电赛组委会.png); picture/没启动.jpg (1280x960) is a real photo of the assembled ball robot on its stand, with its handheld terminal beside it; rejected: the other joke picture, video frames of another device, photos where hands hide the robot, the boards alone, exploded and block diagrams, a single motor"
+    },
+    {
+      "slug": "el-a3",
+      "photo": null,
+      "why": "the photo was an annotated screenshot of the control software (doc/image_annotated.png); the repository's only other raster image, doc/image.png, is the same screenshot without the notes; no photo or render of the arm"
+    },
+    {
+      "slug": "miniloong",
+      "photo": null,
+      "why": "the photo was a block diagram (RL_Boy_image/5.png); RL_Boy_image/1.png and 2.png are figures and a spec poster with text, holding only small photos among other panels; 3.png and 4.png are software screenshots; the other images are a wiring diagram, other robots and library icons"
+    },
+    {
+      "slug": "hand-exoskeleton",
+      "photo": "images/thumb_2.jpeg",
+      "why": "the photo was a slide with a title and four pictures (images/overview.jpg); images/thumb_2.jpeg (3,546,968 bytes, 4032x3024 with EXIF orientation 6, shown upright by the image server's rotate) is a real photo of the assembled exoskeleton on its hand model and servo base; rejected: a battery-holder slide, a screenshot, a load diagram, CAD views of single parts"
+    }
+  ]
+}

@@ -52,10 +52,13 @@ test.describe("home", () => {
   }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "Open-source robots you can actually build",
+      "Build your own robot. The plans are free.",
     );
     // The intro counts the real robots.
-    await expect(page.locator("#home-title + p")).toContainText(/^\d+ robots/);
+    // "Open-source robots" in the line under it, for search engines.
+    await expect(page.locator("#home-title + p")).toContainText(
+      /^\d+ open-source robots you can actually build/,
+    );
     const photos = page
       .getByRole("list", { name: "Robots in the catalogue" })
       .getByRole("listitem");
@@ -505,7 +508,7 @@ test.describe("robot page", () => {
     page,
   }) => {
     await page.goto("/robots/so-101");
-    const guide = page.getByRole("region", { name: "Build guide" });
+    const guide = page.getByRole("region", { name: "Build it" });
     const steps = guide.getByRole("list", { name: "Build steps" });
     await expect(steps.getByRole("listitem")).toHaveCount(6);
     // Instructions in the repository open on Robotheca (project files).
@@ -552,7 +555,7 @@ test.describe("robot page", () => {
     page,
   }) => {
     await page.goto("/robots/parol6");
-    const panel = page.getByRole("region", { name: /^Buildability/ });
+    const panel = page.getByRole("region", { name: /^Why it scores/ });
     await expect(panel).toContainText("/100");
     await expect(panel).toContainText(
       /Ready to build|Buildable with some effort|Incomplete documentation/,
@@ -577,7 +580,7 @@ test.describe("robot page", () => {
   }) => {
     await page.goto("/robots/parol6");
     await page
-      .getByRole("region", { name: /^Buildability/ })
+      .getByRole("region", { name: /^Why it scores/ })
       .getByRole("link", { name: "How we score" })
       .click();
     await expect(page).toHaveURL(/\/score$/);
@@ -672,10 +675,12 @@ test.describe("robot page", () => {
       Number(csvText.split("\r\n")[1].split(",").at(-11));
     await bom.getByRole("searchbox", { name: "Search parts" }).fill("");
     const firstQuantity = rows.first().locator("td").nth(2);
-    // The cell may name a unit after the number ("2 pcs").
-    const one = parseFloat(await firstQuantity.innerText());
+    // The cell reads "×2", and may name a unit after the number ("×2 pcs").
+    const one = parseFloat(
+      (await firstQuantity.textContent())!.replace(/^×/, ""),
+    );
     await bom.getByRole("spinbutton", { name: "Robots to build" }).fill("10");
-    await expect(firstQuantity).toHaveText(new RegExp(`^${one * 10}(\\s|$)`));
+    await expect(firstQuantity).toHaveText(new RegExp(`^×${one * 10}(\\s|$)`));
     await expect(bom).toContainText("Quantities for 10 robots");
     const ten = await (
       await request.get("/robots/lekiwi/bom.csv?robots=10")

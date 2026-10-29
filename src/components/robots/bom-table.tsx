@@ -8,6 +8,13 @@ import {
   formatRateDate,
 } from "@/lib/money/format";
 
+// The parts list (the redesign's section A, "What to buy", docs/design/
+// Robotheca SO-101.dc.html): each line's quantity in condensed figures, the
+// unit price, the line's amount and its shop; a double rule above the
+// total. A table on wide screens, a list of lines on phones (nothing
+// scrolls sideways). Filters by category, a search, and "Robots to build"
+// (the teacher's mission, 2026-10-21) for long lists.
+
 export interface BomRow {
   position: number;
   name: string;
@@ -45,6 +52,8 @@ type Props = {
   csvHref: string;
   /** Units per euro for the currencies in this list (ECB), and its date. */
   rates: { date: string; perEur: Record<string, number> } | null;
+  /** The parts total for one robot, when the list gives one. */
+  total?: { amount: number; currency: string; partial?: boolean } | null;
 };
 
 function approxEur(amount: number, currency: string, rates: Props["rates"]) {
@@ -59,7 +68,18 @@ export const MAX_ROBOTS = 100;
 const times = (quantity: number, robots: number) =>
   Math.round(quantity * robots * 1000) / 1000;
 
-export function BomTable({ rows, csvHref, rates }: Props) {
+/** The line's amount for one robot: unit price × quantity, or its total. */
+function lineAmount(row: BomRow): number | null {
+  if (row.unitPrice !== null) {
+    return row.quantity === null ? null : row.unitPrice * row.quantity;
+  }
+  return row.totalPrice;
+}
+
+/** Long lists get the category filter and the search. */
+const TOOLS_FROM = 9;
+
+export function BomTable({ rows, csvHref, rates, total = null }: Props) {
   const [category, setCategory] = useState<BomRow["category"] | "ALL">("ALL");
   const [search, setSearch] = useState("");
   // How many robots to order parts for (the teacher's mission, 2026-10-21).
@@ -80,98 +100,155 @@ export function BomTable({ rows, csvHref, rates }: Props) {
       r.name.toLowerCase().includes(search.trim().toLowerCase()),
   );
   const hasForeign = rows.some((r) => r.currency && r.currency !== "EUR");
+  const long = rows.length >= TOOLS_FROM;
 
-  const filterButton = (active: boolean) =>
-    cx(
-      "inline-flex min-h-11 items-center rounded-button px-3 text-[13px]",
-      active
-        ? "bg-accent font-bold text-white"
-        : "border border-border-strong text-text-2 hover:text-text",
+  const money = (amount: number, currency: string) => (
+    <>
+      {formatMoney(amount, currency)}
+      {approxEur(amount, currency, rates) !== null && (
+        <span className="block text-[12px] font-normal text-muted">
+          ≈ {formatApproxEur(approxEur(amount, currency, rates)!)}
+        </span>
+      )}
+    </>
+  );
+  const shop = (row: BomRow, className: string) => {
+    const link = row.euSupplierUrl ?? row.supplierUrl;
+    if (!link) {
+      return <span className="text-muted">{row.supplier ?? "–"}</span>;
+    }
+    return (
+      <a
+        href={link}
+        rel="noopener noreferrer nofollow"
+        target="_blank"
+        className={cx(
+          "inline-flex min-h-11 items-center gap-1 font-semibold underline-offset-4 hover:text-link-hover hover:underline",
+          className,
+        )}
+      >
+        {row.supplier ?? "Supplier"}
+        <span className="sr-only">
+          : buy {row.name}
+          {row.euSupplierUrl ? " (EU shop)" : ""}, opens in a new tab
+        </span>
+        <span aria-hidden="true">↗</span>
+      </a>
     );
+  };
+  const quantity = (row: BomRow) =>
+    row.quantity === null ? (
+      <span className="text-muted">–</span>
+    ) : (
+      <>
+        <span aria-hidden="true">×</span>
+        {times(row.quantity, robots)}
+        {row.unit && (
+          <span className="text-[13px] font-semibold [font-stretch:100%]">
+            {" "}
+            {row.unit}
+          </span>
+        )}
+      </>
+    );
+  // The creator's heading, when the section changes.
+  const headingAt = (i: number) =>
+    visible[i].section !== null &&
+    (i === 0 || visible[i - 1].section !== visible[i].section);
+  const groupTag = (row: BomRow) =>
+    row.group && GROUP_TAGS[row.group] ? (
+      <span className="ml-2 text-[13px] font-normal text-muted">
+        {GROUP_TAGS[row.group]}
+      </span>
+    ) : null;
+
+  const tab = (active: boolean) =>
+    cx(
+      "inline-flex min-h-11 items-center border-b-2 text-[14px]",
+      active
+        ? "border-text font-bold text-text"
+        : "border-transparent text-muted hover:text-text",
+    );
+  const totalAmount = total ? total.amount * robots : null;
 
   return (
-    <div className="flex flex-col gap-3">
-      <div
-        role="group"
-        aria-label="Filter by category"
-        className="flex flex-wrap gap-1.5"
-      >
-        <button
-          type="button"
-          aria-pressed={category === "ALL"}
-          onClick={() => setCategory("ALL")}
-          className={filterButton(category === "ALL")}
-        >
-          All ({rows.length})
-        </button>
-        {categories.length > 1 &&
-          categories.map(([c, n]) => (
-            <button
-              key={c}
-              type="button"
-              aria-pressed={category === c}
-              onClick={() => setCategory(c)}
-              className={filterButton(category === c)}
-            >
-              {CATEGORY_NAMES[c]} ({n})
-            </button>
-          ))}
-      </div>
-
-      <div className="flex flex-wrap gap-2">
-        <label htmlFor={searchId} className="sr-only">
-          Search parts
-        </label>
-        <input
-          id={searchId}
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search parts…"
-          className="h-11 min-w-0 flex-[1_1_200px] rounded-input border border-border bg-bg px-3 text-[14px] text-text placeholder:text-muted"
-        />
-        <label
-          htmlFor={robotsId}
-          className="inline-flex h-11 items-center gap-2 text-[13px] text-text-2"
-        >
-          Robots to build
-          <input
-            id={robotsId}
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={MAX_ROBOTS}
-            value={robots}
-            onChange={(e) =>
-              setRobots(
-                Math.min(
-                  MAX_ROBOTS,
-                  Math.max(1, Math.floor(Number(e.target.value)) || 1),
-                ),
-              )
-            }
-            className="h-11 w-20 rounded-input border border-border bg-bg px-3 text-[14px] text-text"
-          />
-        </label>
-        <a
-          href={robots > 1 ? `${csvHref}?robots=${robots}` : csvHref}
-          download
-          className="inline-flex h-11 items-center gap-2 rounded-button border border-border-strong px-3.5 text-[13px] font-semibold text-text hover:bg-panel-2"
-        >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            aria-hidden="true"
+    <div className="flex flex-col">
+      <div className="flex flex-wrap items-end gap-x-6 gap-y-2 border-b border-border">
+        {long && categories.length > 1 && (
+          <div
+            role="group"
+            aria-label="Filter by category"
+            className="flex flex-wrap gap-x-4"
           >
-            <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
-          </svg>
-          Export parts list (CSV)
-        </a>
+            <button
+              type="button"
+              aria-pressed={category === "ALL"}
+              onClick={() => setCategory("ALL")}
+              className={tab(category === "ALL")}
+            >
+              All ({rows.length})
+            </button>
+            {categories.map(([c, n]) => (
+              <button
+                key={c}
+                type="button"
+                aria-pressed={category === c}
+                onClick={() => setCategory(c)}
+                className={tab(category === c)}
+              >
+                {CATEGORY_NAMES[c]} ({n})
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-2 py-2">
+          {long && (
+            <>
+              <label htmlFor={searchId} className="sr-only">
+                Search parts
+              </label>
+              <input
+                id={searchId}
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search parts…"
+                className="h-11 w-[200px] max-w-full min-w-0 rounded-input border border-border-strong bg-bg px-3 text-[14px] text-text placeholder:text-muted"
+              />
+            </>
+          )}
+          <label
+            htmlFor={robotsId}
+            className="inline-flex h-11 items-center gap-2 text-[14px] text-muted"
+          >
+            Robots to build
+            <input
+              id={robotsId}
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={MAX_ROBOTS}
+              value={robots}
+              onChange={(e) =>
+                setRobots(
+                  Math.min(
+                    MAX_ROBOTS,
+                    Math.max(1, Math.floor(Number(e.target.value)) || 1),
+                  ),
+                )
+              }
+              className="h-11 w-20 rounded-input border border-border-strong bg-bg px-3 text-[14px] text-text"
+            />
+          </label>
+          <a
+            href={robots > 1 ? `${csvHref}?robots=${robots}` : csvHref}
+            download
+            className="inline-flex min-h-11 items-center text-[14px] font-bold underline underline-offset-4 hover:text-link-hover"
+          >
+            Export CSV
+            <span className="sr-only"> (parts list)</span>
+          </a>
+        </div>
       </div>
 
       <p className="sr-only" aria-live="polite">
@@ -179,139 +256,163 @@ export function BomTable({ rows, csvHref, rates }: Props) {
         {robots > 1 ? `, quantities for ${robots} robots` : ""}
       </p>
       {robots > 1 && (
-        <p className="text-[13px] text-text-2">
+        <p className="pt-2 text-[14px] text-muted">
           Quantities for {robots} robots. Prices stay per piece; packs may cover
           several robots.
         </p>
       )}
 
-      {/* relative: hidden link text stays inside the scrolling area. */}
-      <div className="relative -mx-1 overflow-x-auto px-1">
-        <table className="w-full min-w-[440px] border-collapse text-[14px]">
-          <caption className="sr-only">Parts list</caption>
-          <thead>
-            <tr className="border-b border-border text-left text-[12px] text-muted">
-              <th scope="col" className="w-10 px-2 py-2 font-semibold">
-                #
-              </th>
-              <th scope="col" className="px-2 py-2 font-semibold">
-                Component
-              </th>
-              <th scope="col" className="px-2 py-2 font-semibold">
-                Quantity
-              </th>
-              <th scope="col" className="px-2 py-2 font-semibold">
-                Est. price
-              </th>
-              <th scope="col" className="px-2 py-2 font-semibold">
-                Supplier
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {visible.map((row, i) => {
-              const price = row.unitPrice ?? row.totalPrice;
-              const eur =
-                price !== null && row.currency
-                  ? approxEur(price, row.currency, rates)
-                  : null;
-              const link = row.euSupplierUrl ?? row.supplierUrl;
-              // The creator's heading, when the section changes.
-              const heading =
-                row.section !== null &&
-                (i === 0 || visible[i - 1].section !== row.section);
-              return (
-                <Fragment key={row.position}>
-                  {heading && (
-                    <tr className="border-b border-border">
-                      <th
-                        scope="colgroup"
-                        colSpan={5}
-                        className="px-2 pt-4 pb-2 text-left text-[13px] font-bold text-text"
-                      >
-                        {row.section}
-                        {row.group && GROUP_TAGS[row.group] && (
-                          <span className="ml-2 rounded-chip bg-chip px-2 py-0.5 text-[12px] font-normal text-text-2">
-                            {GROUP_TAGS[row.group]}
-                          </span>
-                        )}
-                      </th>
-                    </tr>
-                  )}
-                  <tr className="border-b border-border/70 align-top">
-                    <td className="px-2 py-2.5 text-muted">{row.position}</td>
-                    <td className="px-2 py-2.5">{row.name}</td>
-                    <td className="px-2 py-2.5 whitespace-nowrap">
-                      {row.quantity === null
-                        ? "–"
-                        : times(row.quantity, robots)}
-                      {row.unit && ` ${row.unit}`}
-                    </td>
-                    <td className="px-2 py-2.5 whitespace-nowrap">
-                      {price !== null && row.currency ? (
-                        <>
-                          {formatMoney(price, row.currency)}
-                          {row.unitPrice === null && (
-                            <span className="text-muted"> total</span>
-                          )}
-                          {eur !== null && (
-                            <span className="block text-[12px] text-muted">
-                              ≈ {formatApproxEur(eur)}
-                            </span>
-                          )}
-                        </>
-                      ) : (
-                        <span className="text-muted">–</span>
-                      )}
-                    </td>
-                    <td className="px-2 py-1.5">
-                      {link ? (
-                        <a
-                          href={link}
-                          rel="noopener noreferrer nofollow"
-                          target="_blank"
-                          className="inline-flex min-h-11 items-center gap-1.5 text-link underline-offset-4 hover:text-link-hover hover:underline"
-                        >
-                          {row.supplier ?? "Supplier"}
-                          <span className="sr-only">
-                            : buy {row.name}
-                            {row.euSupplierUrl ? " (EU shop)" : ""}, opens in a
-                            new tab
-                          </span>
-                          <svg
-                            width="14"
-                            height="14"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            aria-hidden="true"
-                          >
-                            <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
-                          </svg>
-                        </a>
-                      ) : (
-                        <span className="text-text-2">
-                          {row.supplier ?? "–"}
-                        </span>
-                      )}
-                    </td>
+      {/* Wide screens: the table. */}
+      <table className="hidden w-full border-collapse min-[820px]:table">
+        <caption className="sr-only">Parts list</caption>
+        <thead>
+          <tr className="border-b border-border text-left text-[13px] font-semibold text-muted">
+            <th scope="col" className="w-14 py-2.5 pr-4 font-semibold">
+              Item
+            </th>
+            <th scope="col" className="py-2.5 pr-4 font-semibold">
+              Part
+            </th>
+            <th scope="col" className="w-[88px] py-2.5 pr-4 font-semibold">
+              Qty
+            </th>
+            <th
+              scope="col"
+              className="w-[110px] py-2.5 pr-4 text-right font-semibold"
+            >
+              Unit price
+            </th>
+            <th
+              scope="col"
+              className="w-[120px] py-2.5 pr-4 text-right font-semibold"
+            >
+              Amount
+            </th>
+            <th
+              scope="col"
+              className="w-[150px] py-2.5 text-right font-semibold"
+            >
+              Source
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {visible.map((row, i) => {
+            const amount = lineAmount(row);
+            return (
+              <Fragment key={row.position}>
+                {headingAt(i) && (
+                  <tr className="border-b border-border">
+                    <th
+                      scope="colgroup"
+                      colSpan={6}
+                      className="pt-5 pb-2 text-left text-[15px] font-bold"
+                    >
+                      {row.section}
+                      {groupTag(row)}
+                    </th>
                   </tr>
-                </Fragment>
-              );
-            })}
-          </tbody>
-        </table>
-        {visible.length === 0 && (
-          <p className="px-2 py-4 text-[14px] text-muted">
-            No part matches “{search}”.
-          </p>
-        )}
-      </div>
+                )}
+                <tr className="border-b border-border align-baseline">
+                  <td className="py-[13px] pr-4 text-[14px] font-semibold text-muted">
+                    {String(row.position).padStart(2, "0")}
+                  </td>
+                  <td className="py-[13px] pr-4 text-[16px]">{row.name}</td>
+                  <td className="py-[13px] pr-4 text-[26px] leading-[0.9] font-extrabold whitespace-nowrap [font-stretch:62%]">
+                    {quantity(row)}
+                  </td>
+                  <td className="py-[13px] pr-4 text-right text-[15px] whitespace-nowrap text-muted">
+                    {row.unitPrice !== null && row.currency ? (
+                      formatMoney(row.unitPrice, row.currency)
+                    ) : (
+                      <span>–</span>
+                    )}
+                  </td>
+                  <td className="py-[13px] pr-4 text-right text-[16px] font-bold whitespace-nowrap">
+                    {amount !== null && row.currency ? (
+                      money(amount * robots, row.currency)
+                    ) : (
+                      <span className="font-normal text-muted">–</span>
+                    )}
+                  </td>
+                  <td className="py-1 text-right text-[15px]">
+                    {shop(row, "justify-end")}
+                  </td>
+                </tr>
+              </Fragment>
+            );
+          })}
+        </tbody>
+      </table>
+
+      {/* Phones: one block per line. */}
+      <ul aria-label="Parts list" className="min-[820px]:hidden">
+        {visible.map((row, i) => {
+          const amount = lineAmount(row);
+          return (
+            <Fragment key={row.position}>
+              {headingAt(i) && (
+                <li className="border-b border-border pt-5 pb-2 text-[15px] font-bold">
+                  {row.section}
+                  {groupTag(row)}
+                </li>
+              )}
+              <li className="grid grid-cols-[52px_minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-0.5 border-b border-border py-[11px]">
+                <span className="row-span-2 text-[26px] leading-[0.9] font-extrabold [font-stretch:62%]">
+                  {quantity(row)}
+                </span>
+                <span className="text-[15px] [overflow-wrap:anywhere]">
+                  {row.name}
+                </span>
+                <span className="text-right text-[15px] font-bold whitespace-nowrap">
+                  {amount !== null && row.currency ? (
+                    money(amount * robots, row.currency)
+                  ) : (
+                    <span className="font-normal text-muted">–</span>
+                  )}
+                </span>
+                <span className="col-start-2 col-end-4 flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted">
+                  {row.unitPrice !== null && row.currency && (
+                    <span>
+                      {formatMoney(row.unitPrice, row.currency)} each ·
+                    </span>
+                  )}
+                  {shop(row, "text-text")}
+                </span>
+              </li>
+            </Fragment>
+          );
+        })}
+      </ul>
+
+      {visible.length === 0 && (
+        <p className="py-4 text-[14px] text-muted">
+          No part matches “{search}”.
+        </p>
+      )}
+
+      {total && totalAmount !== null && category === "ALL" && !search && (
+        <div className="mt-[3px] flex flex-wrap items-baseline justify-between gap-4 border-t-[3px] border-double border-text pt-3.5">
+          <span className="text-[17px] font-bold">
+            {total.partial ? "Priced parts" : "Total"} for{" "}
+            {robots === 1 ? "one robot" : `${robots} robots`}
+          </span>
+          <span className="text-right text-[clamp(36px,3.4vw,48px)] leading-none font-extrabold [font-stretch:62%]">
+            {formatMoney(totalAmount, total.currency)}
+            {approxEur(totalAmount, total.currency, rates) !== null && (
+              <span className="block text-[14px] leading-normal font-semibold text-muted [font-stretch:100%]">
+                ≈{" "}
+                {formatApproxEur(
+                  approxEur(totalAmount, total.currency, rates)!,
+                )}
+              </span>
+            )}
+          </span>
+        </div>
+      )}
 
       {hasForeign && rates && (
-        <p className="text-[12px] text-muted">
+        <p className="mt-3 text-[13px] text-muted">
           ≈ € amounts use the ECB reference rate of {formatRateDate(rates.date)}
           , for comparison only.
         </p>

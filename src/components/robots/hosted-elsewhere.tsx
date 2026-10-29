@@ -1,12 +1,14 @@
 import Link from "next/link";
+import { Container } from "@/components/layout/section";
 import { REASON_NOTE, USE_LABEL } from "@/components/robots/license-notes";
-import {
-  External,
-  inlineLink,
-  linkStyle,
-  panel,
-} from "@/components/robots/page-ui";
+import { External, inlineLink } from "@/components/robots/page-ui";
 import { Price } from "@/components/robots/price";
+import { RateNote } from "@/components/robots/rate-note";
+import {
+  noticeClass,
+  RobotSection,
+  Spec,
+} from "@/components/robots/robot-section";
 import { NoPhoto } from "@/components/robots/robot-photo";
 import type { RobotPageData } from "@/lib/data/robots";
 import { classifyLicense } from "@/lib/licenses";
@@ -22,7 +24,9 @@ import { OFFERS, PLATFORM_NAMES, readListing } from "@/lib/robots/listing";
 // The page of a robot hosted outside GitHub (docs/HOSTED_ELSEWHERE.md, the
 // owner, 2026-10-24): Robotheca's facts, typed by hand on the day they were
 // read, and the original page, where every file stays. Nothing here comes
-// from a script reading OSHWHub or MakerWorld.
+// from a script reading OSHWHub or MakerWorld. Laid out like a robot page
+// (the redesign's step 4): the photo plate beside the spec sheet, then the
+// lettered sections.
 
 /** "24 October 2026" for "2026-10-24". */
 function readableDay(day: string): string {
@@ -37,8 +41,6 @@ function readableDay(day: string): string {
       });
 }
 
-const chip = "rounded-chip border border-border-strong px-2.5 py-1 text-text-2";
-
 export function HostedElsewhere({ data }: { data: RobotPageData }) {
   const { robot, cost, costEur, rates } = data;
   const listing = readListing(robot.listing);
@@ -52,326 +54,298 @@ export function HostedElsewhere({ data }: { data: RobotPageData }) {
   const spdxHref = spdxUrl(robot.hardwareLicense);
   const readOn = listing?.readAt ? readableDay(listing.readAt) : null;
   const creator = listing?.creator;
-
-  const sections = [
-    { id: "overview", label: "Overview" },
-    { id: "photo", label: "Photo" },
-    { id: "files", label: "Build files" },
-    { id: "community", label: "Community" },
+  const tags = [
+    `Files on ${platform}`,
+    ...(license.reason === "allowed" ? ["Open source"] : []),
   ];
 
   return (
     <div className="flex-1 bg-bg text-text">
-      <div className="mx-auto flex w-full max-w-page flex-col lg:flex-row">
-        <nav
-          aria-label="Robot sections"
-          className="flex gap-1 overflow-x-auto border-b border-border px-4 py-2 sm:px-7 lg:sticky lg:top-0 lg:h-fit lg:w-[200px] lg:flex-none lg:flex-col lg:border-r lg:border-b-0 lg:px-3 lg:py-5"
-        >
-          {sections.map((s) => (
-            <a
-              key={s.id}
-              href={`#${s.id}`}
-              className="inline-flex min-h-11 flex-none items-center rounded-button px-3 text-[14px] whitespace-nowrap text-text-2 hover:bg-panel hover:text-text"
-            >
-              {s.label}
-            </a>
-          ))}
+      <Container className="pt-[clamp(16px,2vw,24px)]">
+        <nav aria-label="Breadcrumb" className="text-[14px] font-medium">
+          <ol className="flex flex-wrap items-center gap-x-2">
+            <li>
+              <Link
+                href="/explore"
+                className="inline-flex min-h-11 items-center text-muted hover:text-text"
+              >
+                Robots
+              </Link>
+            </li>
+            <li aria-hidden="true" className="text-muted">
+              /
+            </li>
+            <li>
+              <Link
+                href={categoryScope(robot.category).path}
+                className="inline-flex min-h-11 items-center text-muted hover:text-text"
+              >
+                {CATEGORY_PLURALS[robot.category]}
+              </Link>
+            </li>
+            <li aria-hidden="true" className="text-muted">
+              /
+            </li>
+            <li aria-current="page">{robot.name}</li>
+          </ol>
         </nav>
 
-        <div className="flex min-w-0 flex-1 flex-col gap-5 px-4 pt-5 pb-14 sm:px-7">
-          <nav aria-label="Breadcrumb" className="text-[13px] text-muted">
-            <ol className="flex flex-wrap items-center gap-2">
-              <li>
-                <Link
-                  href="/explore"
-                  className="inline-flex min-h-11 items-center text-text-2 hover:text-text"
-                >
-                  Robots
-                </Link>
-              </li>
-              <li aria-hidden="true">›</li>
-              <li>
-                <Link
-                  href={categoryScope(robot.category).path}
-                  className="inline-flex min-h-11 items-center text-text-2 hover:text-text"
-                >
-                  {CATEGORY_PLURALS[robot.category]}
-                </Link>
-              </li>
-              <li aria-hidden="true">›</li>
-              <li aria-current="page" className="text-text">
-                {robot.name}
-              </li>
-            </ol>
-          </nav>
-
-          <header
-            id="overview"
-            className="flex scroll-mt-4 flex-wrap gap-x-8 gap-y-5"
+        <header
+          id="overview"
+          className="mt-2 flex scroll-mt-4 flex-wrap items-start gap-x-[clamp(28px,3.4vw,48px)] gap-y-7"
+        >
+          <section
+            id="photo"
+            aria-labelledby="photo-title"
+            className="max-w-[600px] min-w-0 flex-[1_1_420px] scroll-mt-4"
           >
-            <div className="flex min-w-0 flex-[999_1_480px] flex-col gap-3">
-              <h1 className="text-[clamp(32px,3.4vw,42px)] leading-tight font-extrabold">
-                {robot.name}
-              </h1>
-              <p className="max-w-[65ch] text-[17px] leading-relaxed text-text-2">
-                {robot.summary}
-              </p>
-              <ul
-                aria-label="Tags"
-                className="flex flex-wrap gap-2 text-[13px]"
-              >
-                <li className={chip}>{CATEGORY_LABELS[robot.category]}</li>
-                <li className={`${chip} font-semibold`}>Files on {platform}</li>
-                {license.reason === "allowed" && (
-                  <li className={chip}>Open source</li>
-                )}
-                {robot.labels.includes("work_in_progress") && (
-                  <li className="rounded-chip bg-warning-bg px-2.5 py-1 font-semibold text-warning">
-                    Work in progress
-                  </li>
-                )}
-              </ul>
-              <p className="text-[14px] leading-relaxed text-muted">
-                Created by{" "}
-                {creator?.profileUrl ? (
-                  <External
-                    href={creator.profileUrl}
-                    className={`font-semibold ${inlineLink}`}
-                  >
-                    {creator.name}
-                  </External>
-                ) : (
-                  <span className="font-semibold">{creator?.name}</span>
-                )}{" "}
-                on{" "}
-                <External href={robot.sourceRepo} className={inlineLink}>
-                  {platform}
-                </External>
-                . The files stay on the creator&apos;s page: Robotheca hosts
-                none of them.
-                {/* How the facts were checked is kept in listing.checked,
-                    in the owner's words; the page says only when they
-                    were read (the owner, 2026-10-24). */}
-                {readOn && <> Facts read on {readOn}.</>}
-              </p>
-            </div>
-
-            <div className="flex flex-[1_1_300px] flex-col gap-4">
-              <div className="flex flex-wrap gap-2.5">
+            <h2 id="photo-title" className="sr-only">
+              Photo
+            </h2>
+            <figure>
+              <div className="bg-image-bg p-[clamp(8px,1.2vw,16px)]">
+                <div className="relative aspect-[4/3]">
+                  <NoPhoto
+                    message={
+                      use === "YES"
+                        ? `Robotheca doesn't copy photos from ${platform}.`
+                        : use === "NO"
+                          ? "Its license doesn't let Robotheca show its photos."
+                          : "Robotheca shows photos only when commercial use is clearly allowed."
+                    }
+                    className="absolute inset-0"
+                  />
+                </div>
+              </div>
+              <figcaption className="mt-1 text-[13px]">
                 <External
                   href={robot.sourceRepo}
-                  className="inline-flex h-11 items-center gap-2 rounded-button bg-accent px-4.5 text-[15px] font-bold text-white hover:brightness-110"
+                  className={`inline-flex min-h-11 items-center ${inlineLink}`}
                 >
-                  Open on {platform}
+                  See the photos on {platform}
                 </External>
-              </div>
-              <div className="flex flex-col gap-3">
-                <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 text-[14px]">
-                  <dt className="text-muted">License</dt>
-                  <dd className="flex min-h-11 flex-col justify-center py-1">
-                    <span className="font-semibold">
-                      {listing?.licenseAsStated ?? robot.hardwareLicense}
+              </figcaption>
+            </figure>
+          </section>
+
+          <div className="min-w-0 flex-[1_1_400px]">
+            <ul
+              aria-label="Tags"
+              className="flex flex-wrap items-center gap-x-1.5 text-[13px] font-bold"
+            >
+              {tags.map((tag, i) => (
+                <li key={tag}>
+                  {i > 0 && (
+                    <span aria-hidden="true" className="mr-1.5">
+                      ·
                     </span>
-                    <span className="text-[12px] text-muted">
-                      As {platform} states it, for the whole project
-                      {spdxHref && (
-                        <>
-                          {" "}
-                          (SPDX{" "}
-                          <External href={spdxHref} className={inlineLink}>
-                            {robot.hardwareLicense}
-                          </External>
-                          )
-                        </>
-                      )}
-                    </span>
-                  </dd>
-                  <dt className="text-muted">Commercial use</dt>
-                  <dd
-                    className={`flex min-h-11 items-center font-semibold ${
-                      use === "YES" ? "text-success" : "text-warning"
-                    }`}
+                  )}
+                  {tag}
+                </li>
+              ))}
+            </ul>
+            <h1 className="mt-2.5 text-[clamp(32px,3.2vw,44px)] leading-[1.05] font-extrabold tracking-[-0.03em] [overflow-wrap:anywhere]">
+              {robot.name}
+            </h1>
+            <p className="mt-1 text-[15px] text-muted">
+              {CATEGORY_LABELS[robot.category]}
+            </p>
+            {robot.summary && (
+              <p className="mt-3.5 max-w-[600px] text-[17px] leading-normal text-pretty">
+                {robot.summary}
+              </p>
+            )}
+
+            <section aria-labelledby="info-title" className="mt-[18px]">
+              <h2 id="info-title" className="sr-only">
+                Project information
+              </h2>
+              <dl className="border-t-2 border-text">
+                <Spec term="Estimated cost">
+                  {cost ? (
+                    <>
+                      <Price
+                        amount={cost.amount}
+                        min={cost.min}
+                        under={cost.under}
+                        currency={cost.currency}
+                        eur={costEur}
+                        rateDate={rates?.date ?? null}
+                        className="justify-end"
+                      />
+                      <span className="block text-[12px] font-normal text-muted">
+                        As stated by the creator on {platform}.
+                      </span>
+                    </>
+                  ) : (
+                    <span className="font-normal text-muted">Not stated</span>
+                  )}
+                </Spec>
+                <Spec term="Level">{LEVEL_LABELS[robot.difficulty]}</Spec>
+                <Spec term="Files">On {platform}</Spec>
+                <Spec term="License">
+                  {listing?.licenseAsStated ?? robot.hardwareLicense}
+                  <span className="block text-[12px] font-normal text-muted">
+                    As {platform} states it, for the whole project
+                    {spdxHref && (
+                      <>
+                        {" "}
+                        (SPDX{" "}
+                        <External href={spdxHref} className={inlineLink}>
+                          {robot.hardwareLicense}
+                        </External>
+                        )
+                      </>
+                    )}
+                  </span>
+                </Spec>
+                <Spec term="Commercial use">
+                  <span
+                    className={use === "YES" ? "text-success" : "text-warning"}
                   >
                     {USE_LABEL[use]}
-                  </dd>
-                </dl>
+                  </span>
+                </Spec>
+                {readOn && <Spec term="Facts read">{readOn}</Spec>}
+              </dl>
+            </section>
+            {(note || robot.labels.includes("work_in_progress")) && (
+              <div className="mt-4 flex flex-col gap-2.5">
+                {robot.labels.includes("work_in_progress") && (
+                  <p role="note" className={noticeClass("warning")}>
+                    Work in progress: the creator is still working on it.
+                  </p>
+                )}
                 {note && (
-                  <p
-                    role="note"
-                    className="rounded-card bg-warning-bg px-3 py-2 text-[13px] leading-snug text-warning"
-                  >
+                  <p role="note" className={noticeClass("warning")}>
                     {note}
                   </p>
                 )}
               </div>
+            )}
+
+            <div className="mt-[18px] flex flex-wrap gap-2.5">
+              <External
+                href={robot.sourceRepo}
+                className="inline-flex h-[46px] items-center rounded-button bg-accent px-5 text-[15px] font-bold text-white hover:bg-[#1a5cc8]"
+              >
+                Open on {platform}
+              </External>
             </div>
-          </header>
-
-          <div className="flex flex-wrap items-start gap-5">
-            <div className="flex min-w-0 flex-[999_1_600px] flex-col gap-5">
-              <section
-                id="photo"
-                aria-labelledby="photo-title"
-                className="scroll-mt-4 overflow-hidden rounded-panel border border-border bg-panel"
-              >
-                <h2 id="photo-title" className="sr-only">
-                  Photo
-                </h2>
-                <figure>
-                  <div className="relative h-[clamp(220px,36vw,380px)] stage">
-                    <NoPhoto
-                      tone="dark"
-                      message={
-                        use === "YES"
-                          ? `Robotheca doesn't copy photos from ${platform}.`
-                          : use === "NO"
-                            ? "Its license doesn't let Robotheca show its photos."
-                            : "Robotheca shows photos only when commercial use is clearly allowed."
-                      }
-                      className="absolute inset-0"
-                    />
-                  </div>
-                  <figcaption className="flex min-h-11 flex-wrap items-center gap-x-1.5 border-t border-border px-4 text-[13px] text-muted">
-                    <External
-                      href={robot.sourceRepo}
-                      className={`inline-flex min-h-11 items-center ${inlineLink}`}
-                    >
-                      See the photos on {platform}
-                    </External>
-                  </figcaption>
-                </figure>
-              </section>
-
-              <section
-                id="files"
-                aria-labelledby="files-title"
-                className={`min-w-0 scroll-mt-4 ${panel}`}
-              >
-                <h2
-                  id="files-title"
-                  className="mb-1 text-[19px] font-extrabold"
-                >
-                  Build files
-                </h2>
-                <p className="mb-3 text-[13px] text-muted">
-                  What the creator&apos;s page offers
-                  {readOn ? `, as read on ${readOn}` : ""}. Download them from{" "}
-                  {platform}.
-                </p>
-                {listing && listing.offers.length > 0 ? (
-                  <ul className="mb-3 flex flex-col gap-1.5 text-[15px]">
-                    {listing.offers.map((offer) => (
-                      <li key={offer} className="flex items-center gap-2">
-                        <svg
-                          width="16"
-                          height="16"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.5"
-                          strokeLinecap="round"
-                          aria-hidden="true"
-                          className="flex-none text-success"
-                        >
-                          <path d="M5 12l5 5 9-10" />
-                        </svg>
-                        {OFFERS[offer]}
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
+            <p className="mt-3 text-[13px] leading-[1.6] text-muted">
+              Created by{" "}
+              {creator?.profileUrl ? (
                 <External
-                  href={robot.sourceRepo}
-                  className={`inline-flex min-h-11 items-center font-semibold ${linkStyle}`}
+                  href={creator.profileUrl}
+                  className={`font-semibold text-text ${inlineLink}`}
                 >
-                  The files on {platform}
+                  {creator.name}
                 </External>
-              </section>
-            </div>
-
-            <aside
-              aria-label="About this robot"
-              className="flex min-w-0 flex-[1_1_280px] flex-col gap-5"
-            >
-              <section aria-labelledby="info-title" className={panel}>
-                <h2 id="info-title" className="mb-3 text-[19px] font-extrabold">
-                  Project information
-                </h2>
-                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[14px]">
-                  <dt className="text-muted">Difficulty</dt>
-                  <dd className="font-semibold">
-                    {LEVEL_LABELS[robot.difficulty]}
-                  </dd>
-                  <dt className="text-muted">Estimated cost</dt>
-                  <dd>
-                    {cost ? (
-                      <>
-                        <Price
-                          amount={cost.amount}
-                          min={cost.min}
-                          under={cost.under}
-                          currency={cost.currency}
-                          eur={costEur}
-                          rateDate={rates?.date ?? null}
-                          className="font-semibold"
-                        />
-                        <span className="block text-[12px] text-muted">
-                          As stated by the creator on {platform}.
-                        </span>
-                      </>
-                    ) : (
-                      <span className="text-muted">Not stated</span>
-                    )}
-                  </dd>
-                  <dt className="text-muted">Files</dt>
-                  <dd>On {platform}</dd>
-                  {readOn && (
-                    <>
-                      <dt className="text-muted">Facts read</dt>
-                      <dd>{readOn}</dd>
-                    </>
-                  )}
-                </dl>
-              </section>
-
-              <section
-                id="community"
-                aria-labelledby="community-title"
-                className={`scroll-mt-4 ${panel}`}
+              ) : (
+                <span className="font-semibold">{creator?.name}</span>
+              )}{" "}
+              on{" "}
+              <External
+                href={robot.sourceRepo}
+                className={`text-text ${inlineLink}`}
               >
-                <h2
-                  id="community-title"
-                  className="mb-1 text-[19px] font-extrabold"
-                >
-                  Community
-                </h2>
-                <p className="mb-2 text-[13px] text-muted">
-                  Questions and improvements go to the creator&apos;s page on{" "}
-                  {platform}.
-                </p>
-                <ul className="flex flex-col">
-                  <li>
-                    <External
-                      href={robot.sourceRepo}
-                      className={`flex min-h-11 items-center ${linkStyle}`}
-                    >
-                      The project on {platform}
-                    </External>
-                  </li>
-                  <li>
-                    <Link
-                      href={`/robots/${robot.slug}/report`}
-                      className={`flex min-h-11 items-center ${linkStyle}`}
-                    >
-                      Report this robot
-                    </Link>
-                  </li>
-                </ul>
-              </section>
-            </aside>
+                {platform}
+              </External>
+              . The files stay on the creator&apos;s page: Robotheca hosts none
+              of them.
+              {/* How the facts were checked is kept in listing.checked, in
+                  the owner's words; the page says only when they were read
+                  (the owner, 2026-10-24). */}
+              {readOn && <> Facts read on {readOn}.</>}
+            </p>
           </div>
-        </div>
-      </div>
+        </header>
+
+        <nav
+          aria-label="On this page"
+          className="mt-[clamp(28px,3vw,40px)] flex flex-wrap items-center gap-x-6 border-t-2 border-b border-text border-b-border text-[14px]"
+        >
+          {[
+            ["A", "Build files", "#files"],
+            ["B", "Community", "#community"],
+          ].map(([letter, title, href]) => (
+            <a
+              key={href}
+              href={href}
+              className="inline-flex min-h-11 items-center font-semibold whitespace-nowrap hover:text-link-hover"
+            >
+              <span
+                aria-hidden="true"
+                className="mr-1.5 font-extrabold text-muted"
+              >
+                {letter}
+              </span>
+              {title}
+            </a>
+          ))}
+        </nav>
+      </Container>
+
+      <Container className="mt-[clamp(40px,4.4vw,64px)] grid grid-cols-[repeat(auto-fit,minmax(min(100%,480px),1fr))] gap-x-12 gap-y-10 pb-4">
+        <RobotSection
+          id="files"
+          letter="A"
+          title="Build files"
+          aside={`What the creator's page offers${readOn ? `, as read on ${readOn}` : ""}`}
+        >
+          {listing && listing.offers.length > 0 && (
+            <ul className="flex flex-col">
+              {listing.offers.map((offer) => (
+                <li
+                  key={offer}
+                  className="border-b border-border py-2.5 text-[15px] font-semibold"
+                >
+                  {OFFERS[offer]}
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-3 text-[14px] text-muted">
+            Download them from{" "}
+            <External
+              href={robot.sourceRepo}
+              className={`font-semibold text-text ${inlineLink}`}
+            >
+              the creator&apos;s page on {platform}
+            </External>
+            .
+          </p>
+        </RobotSection>
+
+        <RobotSection id="community" letter="B" title="Community">
+          <ul className="flex flex-col">
+            <li className="border-b border-border">
+              <External
+                href={robot.sourceRepo}
+                className="flex min-h-11 items-center justify-between gap-4 py-1 text-[15px] font-semibold hover:text-link-hover"
+              >
+                The project on {platform}
+                <span aria-hidden="true">↗</span>
+              </External>
+            </li>
+            <li className="border-b border-border">
+              <Link
+                href={`/robots/${robot.slug}/report`}
+                className="flex min-h-11 items-center py-1 text-[15px] text-muted hover:text-link-hover"
+              >
+                Report this robot
+              </Link>
+            </li>
+          </ul>
+          <p className="mt-2 text-[13px] text-muted">
+            Questions and improvements go to the creator&apos;s page on{" "}
+            {platform}.
+          </p>
+        </RobotSection>
+      </Container>
+      <Container>
+        <RateNote rateDate={rates?.date ?? null} className="pt-8 pb-2" />
+      </Container>
     </div>
   );
 }

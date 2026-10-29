@@ -31,21 +31,21 @@ export function ExecutablesNote({
     <div
       role="note"
       aria-label="Executable files"
-      className="rounded-card bg-warning-bg px-3 py-2 text-[13px] leading-snug text-warning"
+      className="border-l-2 border-warning py-1 pl-3 text-[14px] leading-snug text-warning"
     >
       <p className="font-semibold">{EXECUTABLES_WARNING}</p>
       <details className="mt-1">
         <summary className="inline-flex min-h-11 cursor-pointer items-center underline underline-offset-4">
           Which files ({kindsSummary(files)})
         </summary>
-        <ul className="mt-1 flex flex-col gap-1 pb-1">
+        <ul className="flex flex-col pb-1">
           {files.paths.map((path) => (
             <li key={path}>
               <a
                 href={fileUrl(repo, path)}
                 rel="noopener noreferrer"
                 target="_blank"
-                className="font-mono break-all underline underline-offset-4"
+                className="inline-flex min-h-11 items-center font-mono text-[13px] break-all underline underline-offset-4"
               >
                 {path}
                 <span className="sr-only"> (opens in a new tab)</span>

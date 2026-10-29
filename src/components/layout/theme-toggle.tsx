@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { cx } from "@/lib/cx";
 
 // Light or dark (the redesign, the owner, 2026-10-28): light by default,
@@ -28,6 +28,20 @@ export function ThemeToggle({ className }: { className?: string }) {
   const theme = useSyncExternalStore(subscribe, currentTheme, () => null);
   const next: Theme = theme === "dark" ? "light" : "dark";
   const label = theme === null ? "Switch the theme" : `Switch to ${next} theme`;
+
+  // A page the browser builds by itself (Next's error shell, e.g. a
+  // missing robot's 404) never ran the head script: apply the choice here.
+  useEffect(() => {
+    try {
+      const root = document.documentElement;
+      if (localStorage.getItem(THEME_KEY) === "dark" && !root.dataset.theme) {
+        root.dataset.theme = "dark";
+        for (const listener of listeners) listener();
+      }
+    } catch {
+      // Storage blocked: the light theme stays.
+    }
+  }, []);
 
   function toggle() {
     const root = document.documentElement;

@@ -1,12 +1,8 @@
 import Link from "next/link";
 import { Collapsible } from "@/components/robots/collapsible";
 import { LazyFileView } from "@/components/robots/files/lazy-file-view";
-import {
-  External,
-  inlineLink,
-  linkStyle,
-  panel,
-} from "@/components/robots/page-ui";
+import { External, inlineLink, linkStyle } from "@/components/robots/page-ui";
+import { RobotSection, subHeading } from "@/components/robots/robot-section";
 import { languageName } from "@/components/robots/translation-note";
 import type { RobotPageData } from "@/lib/data/robots";
 import type { TranslatedSection } from "@/lib/describe/translate";
@@ -34,7 +30,13 @@ function siteOf(url: string) {
   }
 }
 
-export function BuildGuide({ data }: { data: RobotPageData }) {
+export function BuildGuide({
+  data,
+  letter,
+}: {
+  data: RobotPageData;
+  letter?: string;
+}) {
   const {
     robot,
     guide,
@@ -78,77 +80,84 @@ export function BuildGuide({ data }: { data: RobotPageData }) {
       : `${robot.hardwareLicense} (hardware) and ${robot.softwareLicense} (software)`;
 
   return (
-    <section
+    <RobotSection
       id="guide"
-      aria-labelledby="guide-title"
-      className={`min-w-0 scroll-mt-4 ${panel}`}
+      letter={letter}
+      title="Build it"
+      aside={
+        steps.length > 0
+          ? `The creator's ${steps.length === 1 ? "step" : `${steps.length} steps`}, each linked to its instructions`
+          : undefined
+      }
     >
-      <h2 id="guide-title" className="mb-3 text-[19px] font-extrabold">
-        Build guide
-      </h2>
-
       {steps.length > 0 && (
-        <>
-          <p className="mb-3 text-[13px] text-muted">
-            The creator&apos;s steps, each with its instructions.
-          </p>
-          <ol aria-label="Build steps" className="mb-5 flex flex-col gap-3">
-            {steps.map((step) => {
-              const where = step.docPath
-                ? step.docPath.replace(/\/$/, "").split("/").pop()
-                : step.url
-                  ? siteOf(step.url)
-                  : null;
-              const title = step.docPath ? (
-                <Link
-                  href={filesHref(robot.slug, step.docPath)}
-                  className={`inline-flex min-h-11 items-center font-semibold ${linkStyle}`}
+        <ol
+          aria-label="Build steps"
+          className="mb-6 grid grid-cols-[repeat(auto-fill,minmax(max(min(100%,260px),calc((100%-64px)/3)),1fr))] gap-x-8"
+        >
+          {steps.map((step) => {
+            const where = step.docPath
+              ? step.docPath.replace(/\/$/, "").split("/").pop()
+              : step.url
+                ? `${siteOf(step.url)} ↗`
+                : null;
+            const meta = [
+              where,
+              step.hours !== null && `About ${hours(step.hours)}`,
+            ]
+              .filter(Boolean)
+              .join(" · ");
+            const body = (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="text-[30px] leading-[0.85] font-extrabold text-accent [font-stretch:62%]"
                 >
-                  {step.title}
-                </Link>
-              ) : step.url ? (
-                <External
-                  href={step.url}
-                  className={`inline-flex min-h-11 items-center font-semibold ${linkStyle}`}
-                >
-                  {step.title}
-                </External>
-              ) : (
-                <span className="inline-flex min-h-11 items-center font-semibold">
+                  {step.position}
+                </span>
+                <span className="text-[16px] leading-[1.35] font-semibold">
                   {step.title}
                 </span>
-              );
-              return (
-                <li key={step.position} className="flex gap-3">
-                  <span className="inline-flex size-7 flex-none items-center justify-center rounded-full bg-accent text-[13px] font-bold text-white">
-                    {step.position}
+                {meta && (
+                  <span className="col-start-2 text-[13px] break-words text-muted">
+                    {meta}
                   </span>
-                  <span className="min-w-0">
-                    {title}
-                    {(where || step.hours !== null) && (
-                      <span className="block text-[13px] break-words text-muted">
-                        {[
-                          where,
-                          step.hours !== null && `About ${hours(step.hours)}`,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </span>
-                    )}
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-        </>
+                )}
+              </>
+            );
+            const row =
+              "grid grid-cols-[34px_minmax(0,1fr)] items-baseline gap-x-2.5 gap-y-0.5 py-[13px]";
+            return (
+              <li key={step.position} className="border-b border-border">
+                {step.docPath ? (
+                  <Link
+                    href={filesHref(robot.slug, step.docPath)}
+                    className={`${row} hover:text-link-hover`}
+                  >
+                    {body}
+                  </Link>
+                ) : step.url ? (
+                  <External
+                    href={step.url}
+                    className={`${row} hover:text-link-hover`}
+                  >
+                    {body}
+                  </External>
+                ) : (
+                  <div className={row}>{body}</div>
+                )}
+              </li>
+            );
+          })}
+        </ol>
       )}
 
       {main && guideShown && (
-        <div className="flex flex-col gap-3">
+        <div className="mt-4 flex flex-col gap-3">
           {!mainTranslation && mainLanguage && (
             <p
               role="note"
-              className="rounded-card bg-panel-2 px-3 py-2 text-[13px] text-text-2"
+              className="border-l-2 border-warning py-1 pl-3 text-[14px]"
             >
               This guide is written in {languageName(mainLanguage)}. Its English
               translation isn&apos;t ready yet.
@@ -170,13 +179,13 @@ export function BuildGuide({ data }: { data: RobotPageData }) {
             />
           </Collapsible>
           {guideReusable ? (
-            <p className="border-t border-border pt-3 text-[13px] text-muted">
+            <p className="border-t border-border pt-3 text-[14px] text-muted">
               Guide by {owner} ({main}), under {license}.
               {mainTranslation &&
                 " The English translation is by Robotheca, shared under the same license."}
             </p>
           ) : (
-            <p className="border-t border-border pt-3 text-[13px] text-muted">
+            <p className="border-t border-border pt-3 text-[14px] text-muted">
               Guide by {owner} ({main}).{" "}
               {robot.hardwareLicense === "NONE" ||
               robot.softwareLicense === "NONE"
@@ -203,7 +212,7 @@ export function BuildGuide({ data }: { data: RobotPageData }) {
       )}
 
       {main && !guideShown && (
-        <div className="flex flex-col items-start gap-2 text-[15px] text-text-2">
+        <div className="mt-4 flex max-w-[820px] flex-col items-start gap-2 text-[15px]">
           <p>
             {mainLanguage
               ? `The creator's guide is written in ${languageName(mainLanguage)}.`
@@ -228,7 +237,7 @@ export function BuildGuide({ data }: { data: RobotPageData }) {
       )}
 
       {!main && steps.length === 0 && (
-        <div className="flex flex-col items-start gap-2 text-[14px] text-text-2">
+        <div className="mt-4 flex flex-col items-start gap-2 text-[15px]">
           <p>This repository has no build guide Robotheca can read yet.</p>
           {files.docs && (
             <Link
@@ -243,13 +252,13 @@ export function BuildGuide({ data }: { data: RobotPageData }) {
 
       {others.length > 0 && (
         <>
-          <h3 className="mt-5 text-[15px] font-bold">More guides</h3>
-          <ul className="flex flex-col">
+          <h3 className={subHeading}>More guides</h3>
+          <ul className="mt-1 flex flex-col border-t border-border">
             {others.map((doc) => (
-              <li key={doc.path}>
+              <li key={doc.path} className="border-b border-border">
                 <Link
                   href={filesHref(robot.slug, doc.path)}
-                  className={`flex min-h-11 flex-wrap items-center gap-x-2 ${linkStyle}`}
+                  className="flex min-h-11 flex-wrap items-center gap-x-2 text-[15px] font-semibold hover:text-link-hover"
                 >
                   <span className="break-all">{doc.path}</span>
                   {doc.english ? (
@@ -276,6 +285,6 @@ export function BuildGuide({ data }: { data: RobotPageData }) {
           </External>
         </p>
       )}
-    </section>
+    </RobotSection>
   );
 }

@@ -356,6 +356,15 @@ corrects something.
   photos, and one robot in four tiles. A section that picks photos by
   itself takes them from robots scored 80 or more, never shows a robot
   twice, and is looked at by eye on the live data before the deploy.
+- 2026-10-29: the project files pages scrolled 650 px sideways on phones,
+  unseen since 2026-10-23: the hidden "(opens in a new tab)" text of links
+  inside a README table is placed absolutely and escaped the table's
+  scroll box. A box that scrolls sideways is `position: relative`, and
+  the redesign's sweep (every page, phone and desktop, both themes)
+  checks the page's scroll width.
+- 2026-10-29: a missing robot's 404 showed light to a visitor who chose
+  dark: Next serves it as an error shell built in the browser, where the
+  head script never runs. The theme button applies the choice too.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner

@@ -8,7 +8,7 @@ test("home page shows the layout shell", async ({ page }) => {
     page.getByRole("link", { name: "Robotheca" }).first(),
   ).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Open-source robots you can actually build",
+    "Build your own robot. The plans are free.",
   );
   await expect(page.getByRole("contentinfo")).toBeVisible();
 });
@@ -127,10 +127,36 @@ test("the theme button switches to dark and the choice stays", async ({
   await page.screenshot({
     path: `test-results/theme/${testInfo.project.name}-terms-dark.png`,
   });
+  // A missing robot's 404 is built in the browser (Next's error shell),
+  // without the head script: it turns dark too (2026-10-29).
+  await page.goto("/robots/not-a-robot");
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  await page.goto("/terms");
   await page.getByRole("button", { name: "Switch to light theme" }).click();
   await expect(root).not.toHaveAttribute("data-theme", "dark");
   await page.reload();
   await expect(root).not.toHaveAttribute("data-theme", "dark");
+});
+
+// Light for every first visit, even on a device set to dark mode: dark
+// only after a click on the button (the owner, 2026-10-29).
+test("a device in dark mode still gets the light theme first", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ colorScheme: "dark" });
+  const page = await context.newPage();
+  await page.goto("/");
+  const root = page.locator("html");
+  await expect(root).not.toHaveAttribute("data-theme", "dark");
+  await expect(
+    page.getByRole("button", { name: "Switch to dark theme" }).first(),
+  ).toBeAttached();
+  const background = await page.evaluate(
+    () => getComputedStyle(document.documentElement).backgroundColor,
+  );
+  // Paper #FAF9F5, the light theme's page colour.
+  expect(background).toBe("rgb(250, 249, 245)");
+  await context.close();
 });
 
 for (const start of [

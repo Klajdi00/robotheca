@@ -202,7 +202,7 @@ test("an admin asks about a robot from the mascot button", async ({
 
   // "Ask the assistant" in the side menu opens the same panel.
   await page
-    .getByRole("navigation", { name: "Robot sections" })
+    .getByRole("navigation", { name: "On this page" })
     .getByRole("button", { name: "Ask the assistant" })
     .click();
   await expect(chat).toBeVisible();

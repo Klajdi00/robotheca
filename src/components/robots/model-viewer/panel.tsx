@@ -603,13 +603,13 @@ export function ModelPanel({
         </details>
       )}
 
-      <div className="flex flex-col gap-2 border-t border-border px-4 py-3 text-[13px] text-muted">
+      <div className="flex flex-col gap-2 pt-3 text-[13px] text-muted">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {!active && model.mode !== "too-large" && (
             <button
               type="button"
               onClick={open}
-              className="inline-flex min-h-11 items-center gap-2 rounded-button bg-accent px-4 text-[15px] font-bold text-white hover:brightness-110"
+              className="inline-flex min-h-11 items-center gap-2 rounded-button border-2 border-text px-4 text-[15px] font-bold text-text hover:bg-panel-2"
             >
               <Icon size={18}>
                 <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" />

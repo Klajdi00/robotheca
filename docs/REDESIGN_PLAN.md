@@ -117,14 +117,30 @@ until all five steps are done and the owner says go (the owner,
   and run again). The owner, on seeing the old home page in an early
   preview, found the fonts and look "too AI"; on the finished page
   (2026-10-29): "too simple, but OK", with three changes, built the same
-  day: the headline "Open-source robots you can actually build"; the
-  trending and new text lists replaced by photos (robots with a photo
-  only; software has its own catalogue); the collections as photo tiles.
+  day: the trending and new text lists replaced by photos (robots with a
+  photo only; software has its own catalogue); the collections as photo
+  tiles. The owner, later that day: the headline stays the approved "Build
+  your own robot. The plans are free.", with "open-source robots" in the
+  line under it; light for every first visit, even on a device in dark
+  mode (it already was; a browser test now says so).
   **Before the deploy**: look by eye at the collection tiles' photos on
   the live data (they are picked by score; live has more robots than this
   computer's copy).
-- Step 4: the robot page.
-- Step 5: every other page in both themes; then the owner's go.
+- **Step 4, done 2026-10-29**: the robot page from `Robotheca
+  SO-101.dc.html` (docs/DESIGN.md), and the page of robots hosted outside
+  GitHub in the same layout.
+- **Step 5, done 2026-10-29**: every public page swept at 390 and 1440 px
+  in both themes (scratchpad sweep: sideways scroll, axe WCAG A/AA, 44 px
+  tap targets, a look at each first screen): no axe error in either
+  theme; fixed: the project files pages scrolled sideways on phones
+  (hidden link text inside a README table), small links in the home photo
+  credit, the software rows and the guide, a missing robot's 404 shown
+  light to a dark-theme visitor. Admin and account pages are covered by
+  the browser tests.
+- The owner's go in advance (2026-10-29): deploy the whole redesign in one
+  release once the full check passes, nothing scrolls sideways and the
+  pages match the design; database and server settings backed up first,
+  the previous version ready to restore in one step (deploy/rollback.sh).
 
 ## The owner's decisions (2026-10-28)
 

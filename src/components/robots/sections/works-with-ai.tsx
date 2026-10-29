@@ -1,10 +1,6 @@
 import Link from "next/link";
-import {
-  External,
-  linkStyle,
-  panel,
-  sourceNote,
-} from "@/components/robots/page-ui";
+import { External, linkStyle } from "@/components/robots/page-ui";
+import { RobotSection } from "@/components/robots/robot-section";
 import type { RobotPageData } from "@/lib/data/robots";
 import type { AiEvidence } from "@/lib/robots/ai";
 import { filesHref } from "@/lib/robots/repo-files";
@@ -56,33 +52,33 @@ function Proof({ evidence, slug }: { evidence: AiEvidence; slug: string }) {
   }
 }
 
-export function WorksWithAi({ data }: { data: RobotPageData }) {
+export function WorksWithAi({
+  data,
+  letter,
+}: {
+  data: RobotPageData;
+  letter?: string;
+}) {
   const { ai, robot } = data;
   if (ai.length === 0) return null;
   return (
-    <section
-      id="ai"
-      aria-labelledby="ai-title"
-      className={`scroll-mt-4 ${panel}`}
-    >
-      <h2 id="ai-title" className="mb-1 text-[19px] font-extrabold">
-        Works with AI
-      </h2>
-      <p className={sourceNote}>
+    <RobotSection id="ai" letter={letter} title="Works with AI">
+      <p className="mt-3 max-w-[820px] text-[14px] leading-normal text-muted">
         Found by Robotheca in the project&apos;s files at commit{" "}
         <span className="font-mono">{robot.sourceRef.slice(0, 7)}</span>, its
         robot.yaml and Robotheca&apos;s notes on its documents. Never guessed;
         Robotheca doesn&apos;t run the code.
       </p>
-      <ul className="flex flex-col gap-2">
+      <ul className="mt-2 grid gap-x-12 border-t border-border sm:grid-cols-2">
         {ai.map((evidence, i) => (
-          <li key={`${i}:${evidence.text}`} className="flex flex-col">
+          <li
+            key={`${i}:${evidence.text}`}
+            className="flex flex-col border-b border-border pt-2.5"
+          >
             {evidence.kind === "notes" ? (
-              <p className="text-[15px] leading-relaxed text-text-2">
-                “{evidence.text}”
-              </p>
+              <p className="text-[15px] leading-normal">“{evidence.text}”</p>
             ) : (
-              <p className="text-[15px] leading-relaxed font-semibold">
+              <p className="text-[15px] leading-normal font-semibold">
                 {evidence.text}
               </p>
             )}
@@ -90,6 +86,6 @@ export function WorksWithAi({ data }: { data: RobotPageData }) {
           </li>
         ))}
       </ul>
-    </section>
+    </RobotSection>
   );
 }

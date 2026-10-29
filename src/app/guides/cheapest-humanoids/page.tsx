@@ -35,7 +35,10 @@ const euros = (eur: string) =>
 /** The robot's name, linked to its page when it has one. */
 function Name({ name, href }: { name: string; href?: string }) {
   return href ? (
-    <Link href={href} className={`font-semibold ${link}`}>
+    <Link
+      href={href}
+      className={`-my-2 inline-flex min-h-11 items-center font-semibold ${link}`}
+    >
       {name}
     </Link>
   ) : (

@@ -13,10 +13,10 @@ import { BuildGuide } from "@/components/robots/sections/build-guide";
 import {
   Buildability,
   labelTone,
+  ScoreSegments,
 } from "@/components/robots/sections/buildability";
 import {
   cadSourceCount,
-  hasPrintableParts,
   labelFacts,
   printablePartsCount,
   scoreLabel,
@@ -30,15 +30,24 @@ import {
 import { Price } from "@/components/robots/price";
 import { ArButton } from "@/components/robots/model-viewer/ar-button";
 import { ModelPanel } from "@/components/robots/model-viewer/panel";
-import {
-  External,
-  inlineLink,
-  linkStyle,
-  panel,
-} from "@/components/robots/page-ui";
+import { External, inlineLink, linkStyle } from "@/components/robots/page-ui";
 import { ReadmeBadges } from "@/components/robots/readme-badges";
 import { NoPhoto, RobotImage } from "@/components/robots/robot-photo";
-import { getRobotPage, type RobotPageData } from "@/lib/data/robots";
+import {
+  noticeClass as notice,
+  RobotSection,
+  sectionLink,
+  Spec,
+  subHeading,
+} from "@/components/robots/robot-section";
+import { RateNote } from "@/components/robots/rate-note";
+import { licenseLine, RobotCard } from "@/components/robots/robot-card";
+import { Container } from "@/components/layout/section";
+import {
+  getRobotPage,
+  getRobotSummariesForCopy,
+  type RobotPageData,
+} from "@/lib/data/robots";
 import { arScale } from "@/lib/model/ar";
 import { formatMoney } from "@/lib/money/format";
 import { classifyRobotLicenses } from "@/lib/licenses";
@@ -53,6 +62,9 @@ import { filesHref } from "@/lib/robots/repo-files";
 import { chosenOnRobotheca } from "@/lib/robots/chosen-licenses";
 import type { ExternalLinkType } from "@/lib/robot-yaml";
 import {
+  BUILD_BANDS,
+  buildLabel,
+  byBuildability,
   CATEGORY_LABELS,
   CATEGORY_PLURALS,
   LEVEL_LABELS,
@@ -74,6 +86,14 @@ import { frameworkName } from "@/lib/robots/frameworks";
 import { categoryScope } from "@/lib/robots/collections";
 import { OrderBoard } from "@/components/robots/order-board";
 import { entryHref } from "@/lib/software/public";
+
+// The robot page (the redesign's step 4, docs/design/Robotheca
+// SO-101.dc.html): the photo on its plate beside a spec sheet, the two
+// buttons, "On this page", then lettered sections: what to buy, why it
+// scores, how to build it, the wiring, what it can do and its software,
+// the free files and the community; other robots of the same type last.
+// Every notice the page had stays: both licenses, commercial use, no
+// license, work in progress, closed parts, executable files.
 
 // A ready copy, the same for every visitor (the owner's capacity fix 3,
 // 2026-10-28): made on the first visit, kept 5 minutes, then made again in
@@ -138,7 +158,53 @@ function hours(n: number) {
   return `${n.toLocaleString("en")} ${n === 1 ? "hour" : "hours"}`;
 }
 
-function Licenses({ data }: { data: RobotPageData }) {
+/** Other robots of the same type, at the bottom of the page. */
+const SIMILAR = 5;
+
+/** Which of them show at each width: 2 by 2 on phones, 3, 4, then 5. */
+function similarClass(i: number): string {
+  if (i < 3) return "";
+  if (i < 4) return "min-[600px]:hidden min-[900px]:block";
+  return "hidden min-[1200px]:block";
+}
+
+function licenseValue(expression: string, custom: CustomLicenses) {
+  // NONE: the repository has no license file (Phase 7 imports).
+  if (expression.toUpperCase() === "NONE") {
+    return <span className="text-warning">No license</span>;
+  }
+  // A license an admin read by hand (2026-10-10).
+  const read = custom[expression];
+  if (read) {
+    return (
+      <span className="inline-flex flex-col items-end">
+        <External
+          href={read.url}
+          className={`inline-flex min-h-11 items-center ${inlineLink}`}
+        >
+          {read.name}
+        </External>
+        <span className="text-[12px] font-normal text-muted">
+          Custom license, read by Robotheca
+        </span>
+      </span>
+    );
+  }
+  const href = spdxUrl(expression);
+  return href ? (
+    <External
+      href={href}
+      className={`-my-3 inline-flex min-h-11 items-center ${inlineLink}`}
+    >
+      {expression}
+    </External>
+  ) : (
+    <span>{expression}</span>
+  );
+}
+
+/** What the licenses and the repository call for, under the spec sheet. */
+function LicenseNotes({ data }: { data: RobotPageData }) {
   const { robot, closedParts } = data;
   const executables = robot.executables as ExecutableFiles | null;
   // Licenses an owner chose on import, not found in a license file.
@@ -165,94 +231,47 @@ function Licenses({ data }: { data: RobotPageData }) {
         )?.reason ?? undefined);
   const note =
     robot.commercialUseNote ?? (reason ? REASON_NOTE[reason] : undefined);
-
-  const custom = (robot.customLicenses ?? {}) as unknown as CustomLicenses;
-  const licenseValue = (expression: string) => {
-    // NONE: the repository has no license file (Phase 7 imports).
-    if (expression.toUpperCase() === "NONE") {
-      return <span className="font-semibold">No license</span>;
-    }
-    // A license an admin read by hand (2026-10-10).
-    const read = custom[expression];
-    if (read) {
-      return (
-        <span className="flex flex-col py-1">
-          <External
-            href={read.url}
-            className={`inline-flex min-h-11 items-center font-semibold ${linkStyle}`}
-          >
-            {read.name}
-          </External>
-          <span className="text-[12px] text-muted">
-            Custom license, read by Robotheca
-          </span>
-        </span>
-      );
-    }
-    const href = spdxUrl(expression);
-    return href ? (
-      <External
-        href={href}
-        className={`inline-flex min-h-11 items-center font-semibold ${linkStyle}`}
-      >
-        {expression}
-      </External>
-    ) : (
-      <span className="font-semibold">{expression}</span>
-    );
-  };
-
+  const noLicense = [robot.hardwareLicense, robot.softwareLicense].some(
+    (l) => l.toUpperCase() === "NONE",
+  );
+  const wip = robot.labels.includes("work_in_progress");
+  if (
+    !note &&
+    !noLicense &&
+    !wip &&
+    chosenHere.length === 0 &&
+    folders.length === 0 &&
+    closedParts.length === 0 &&
+    !executables
+  ) {
+    return null;
+  }
   return (
-    <div className="flex flex-col gap-3">
-      <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 text-[14px]">
-        <dt className="text-muted">Hardware license</dt>
-        <dd className="flex min-h-11 items-center">
-          {licenseValue(robot.hardwareLicense)}
-        </dd>
-        <dt className="text-muted">Software license</dt>
-        <dd className="flex min-h-11 items-center">
-          {licenseValue(robot.softwareLicense)}
-        </dd>
-        {robot.documentationLicense && (
-          <>
-            <dt className="text-muted">Documentation license</dt>
-            <dd className="flex min-h-11 items-center">
-              {licenseValue(robot.documentationLicense)}
-            </dd>
-          </>
-        )}
-        <dt className="text-muted">Commercial use</dt>
-        <dd
-          className={`flex min-h-11 items-center font-semibold ${
-            use === "YES" ? "text-success" : "text-warning"
-          }`}
-        >
-          {USE_LABEL[use]}
-        </dd>
-      </dl>
+    <div className="mt-4 flex flex-col gap-2.5">
+      {noLicense && (
+        <p role="note" className={notice("warning")}>
+          No license: all rights reserved by the creator.
+        </p>
+      )}
+      {wip && (
+        <p role="note" className={notice("warning")}>
+          Work in progress: the creator is still working on it.
+        </p>
+      )}
       {note && (
-        <p
-          role="note"
-          className="rounded-card bg-warning-bg px-3 py-2 text-[13px] leading-snug text-warning"
-        >
+        <p role="note" className={notice("warning")}>
           {note}
         </p>
       )}
       {chosenHere.length > 0 && (
-        <p
-          role="note"
-          className="rounded-card bg-panel-2 px-3 py-2 text-[13px] leading-snug text-text-2"
-        >
+        <p role="note" className={notice("plain")}>
           The creator chose the {chosenHere.join(" and ")} license
           {chosenHere.length > 1 ? "s" : ""} on Robotheca; the repository has no
           license file for {chosenHere.length > 1 ? "them" : "it"} yet.
         </p>
       )}
       {folders.length > 0 && (
-        <p
-          role="note"
-          className="rounded-card bg-panel-2 px-3 py-2 text-[13px] leading-snug text-text-2"
-        >
+        <p role="note" className={notice("plain")}>
           Some folders have their own license:{" "}
           {folders.map((f, i) => (
             <span key={f.path}>
@@ -267,7 +286,7 @@ function Licenses({ data }: { data: RobotPageData }) {
         <div
           role="note"
           aria-labelledby="closed-parts-title"
-          className="rounded-card bg-warning-bg px-3 py-2 text-[13px] leading-snug text-warning"
+          className={notice("warning")}
         >
           <p id="closed-parts-title" className="font-bold">
             {closedParts.length === 1
@@ -312,10 +331,26 @@ export default async function RobotPage({
     rates,
     externalLinks,
   } = data;
+  const { robots: catalogue } = await getRobotSummariesForCopy();
+  const summary = catalogue.find((r) => r.slug === robot.slug);
+  const sameType = catalogue.filter(
+    (r) => r.category === robot.category && r.slug !== robot.slug,
+  );
+  // Robots with a photo first: the row shows them as cards.
+  const similar = [...sameType]
+    .sort(
+      (a, b) =>
+        Number(b.image !== null) - Number(a.image !== null) ||
+        byBuildability(a, b),
+    )
+    .slice(0, SIMILAR);
+  const rateDate = rates?.date ?? null;
+
   const bomLinks = externalLinks.filter((l) => l.type === "bom");
   const repoLabel = robot.sourceRepo.replace("https://", "");
   const related = (robot.relatedRepos as RelatedRepo[] | null) ?? [];
   const suggester = data.suggestedBy;
+  const custom = (robot.customLicenses ?? {}) as unknown as CustomLicenses;
   const creator = robot.sourceOwner && (
     <External
       href={`https://github.com/${robot.sourceOwner}`}
@@ -326,21 +361,16 @@ export default async function RobotPage({
   );
   const specItems = formatSpecs(specs);
   const framework = frameworkName(software?.framework);
-  const printable = hasPrintableParts(data.buildability, robot.tools);
   // What decides the score's label besides the score (scoreLabel).
   const facts = { ...labelFacts(robot), noCost: cost === null };
-  // "Open source" only when both licenses let anyone reuse the work: not
-  // for no license, non-commercial or no-derivatives terms.
-  const licenses = classifyRobotLicenses({
-    hardware: robot.hardwareLicense,
-    software: robot.softwareLicense,
-  });
-  const openSource = [licenses.hardware, licenses.software].every(
-    (c) => c.reason === "allowed",
-  );
-  const noLicense = [robot.hardwareLicense, robot.softwareLicense].some(
-    (l) => l.toUpperCase() === "NONE",
-  );
+  const ready = summary ? buildLabel(summary) === BUILD_BANDS.ready : false;
+  const worksWith = [
+    ...new Set(
+      [framework, ...data.softwareLinks.map((s) => s.name)].filter(
+        (n): n is string => !!n,
+      ),
+    ),
+  ].slice(0, 3);
   const rows: BomRow[] = robot.bomItems.map((i) => ({
     position: i.position,
     name: i.name,
@@ -386,902 +416,834 @@ export default async function RobotPage({
     { label: "Simulation files", path: files.simulation },
   ].filter((l): l is { label: string; path: string } => !!l.path);
 
-  const sections = [
-    { id: "overview", label: "Overview" },
-    { id: "photo", label: model ? "Photo and 3D" : "Photo" },
-    ...(data.about?.capabilities.length
-      ? [{ id: "abilities", label: "What it can do" }]
-      : []),
-    ...(data.ai.length ? [{ id: "ai", label: "Works with AI" }] : []),
-    { id: "bom", label: "Bill of materials" },
-    { id: "guide", label: "Build guide" },
-    ...(hasElectronics(data)
-      ? [{ id: "electronics", label: "Wiring and electronics" }]
-      : []),
+  // "On this page": each section with its letter, in the page's order.
+  const shown = [
+    { id: "bom", title: "What to buy" },
     ...(data.buildability
-      ? [{ id: "buildability", label: "Buildability" }]
+      ? [
+          {
+            id: "buildability",
+            title: `Why it scores ${data.buildability.total}`,
+          },
+        ]
       : []),
-    { id: "software", label: "Software" },
-    { id: "files", label: "Project files" },
-    { id: "community", label: "Community" },
+    { id: "guide", title: "Build it" },
+    ...(hasElectronics(data)
+      ? [{ id: "electronics", title: "Wiring and electronics" }]
+      : []),
+    ...(data.about?.capabilities.length
+      ? [{ id: "abilities", title: "What it can do" }]
+      : []),
+    ...(data.ai.length ? [{ id: "ai", title: "Works with AI" }] : []),
+    { id: "software", title: "Software" },
+    { id: "files", title: "Free files" },
+    { id: "community", title: "Community" },
   ];
+  const letters = Object.fromEntries(
+    shown.map((s, i) => [s.id, String.fromCharCode(65 + i)]),
+  );
 
-  // Project information sits beside the photo, or right after it when the
-  // side column would drop below everything (narrower than 900 px: phones,
-  // and a 1420-pixel window at 150% scaling; the owner, 2026-10-25).
-  const projectInfo = (where: "main" | "aside", className: string) => (
-    <section
-      aria-labelledby={`info-title-${where}`}
-      className={`${panel} ${className}`}
-    >
-      <h2
-        id={`info-title-${where}`}
-        className="mb-3 text-[19px] font-extrabold"
-      >
-        Project information
-      </h2>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[14px]">
-        <dt className="text-muted">Difficulty</dt>
-        <dd className="font-semibold">{LEVEL_LABELS[robot.difficulty]}</dd>
-        {robot.handsOnHours !== null && (
-          <>
-            <dt className="text-muted">Hands-on time</dt>
-            <dd>{hours(robot.handsOnHours)}</dd>
-          </>
-        )}
-        {robot.printHours !== null && (
-          <>
-            <dt className="text-muted">Print time</dt>
-            <dd>{hours(robot.printHours)}</dd>
-          </>
-        )}
-        <dt className="text-muted">Estimated cost</dt>
-        <dd>
-          {cost ? (
-            <>
-              {cost.partial && <span className="font-semibold">From </span>}
-              <Price
-                amount={cost.amount}
-                min={cost.min}
-                under={cost.under}
-                currency={cost.currency}
-                eur={costEur}
-                rateDate={rates?.date ?? null}
-                className="font-semibold"
-              />
-              {cost.note && (
-                <span className="block text-[13px] text-muted">
-                  {cost.note}.
-                </span>
-              )}
-              <span className="block text-[12px] text-muted">
-                {cost.label
-                  ? cost.label
-                  : cost.source === "stated"
-                    ? `As stated by the creator in ${cost.path}.`
-                    : cost.source === "readme"
-                      ? "As stated by the creator."
-                      : cost.partial
-                        ? "Total of the priced parts."
-                        : "Total of the parts list."}
-              </span>
-            </>
+  const figure = (
+    <figure>
+      <div className="bg-image-bg p-[clamp(8px,1.2vw,16px)]">
+        <div className="relative aspect-[4/3]">
+          {photo ? (
+            <RobotImage
+              src={photo.src}
+              alt={photo.alt}
+              sizes="(max-width: 900px) 100vw, 600px"
+              fit="contain"
+              eager
+              video={photo.video}
+            />
           ) : (
-            <span className="text-muted">Not stated</span>
+            <NoPhoto
+              message={
+                data.photoWithheld
+                  ? "Its license doesn't let Robotheca show its photos."
+                  : "This repository has no photo of the robot yet."
+              }
+              className="absolute inset-0"
+            />
           )}
-        </dd>
-        {data.buildability && (
-          <>
-            <dt className="text-muted">Buildability</dt>
-            <dd>
-              <a
-                href="#buildability"
-                className={`-my-3 inline-flex min-h-11 items-center font-semibold ${linkStyle}`}
-              >
-                {data.buildability.total}/100
-              </a>
-              <span
-                className={`block text-[13px] font-semibold ${labelTone(data.buildability.total, facts)}`}
-              >
-                {scoreLabel(data.buildability.total, facts)}
-              </span>
-            </dd>
-          </>
-        )}
-        <dt className="text-muted">Parts</dt>
-        <dd>
-          {rows.length > 0
-            ? rows.length
-            : bomLinks.length > 0
-              ? "External list"
-              : "–"}
-        </dd>
-        {robot.tools.length > 0 && (
-          <>
-            <dt className="text-muted">Tools</dt>
-            <dd>{robot.tools.join(", ")}</dd>
-          </>
-        )}
-      </dl>
-    </section>
+        </div>
+      </div>
+      {!photo && data.photoWithheld && (
+        <figcaption className="mt-1 text-[13px]">
+          <External
+            href={robot.sourceRepo}
+            className={`inline-flex min-h-11 items-center ${inlineLink}`}
+          >
+            See the photos on GitHub
+          </External>
+        </figcaption>
+      )}
+      {photo && (
+        <figcaption className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted">
+          <span className="font-bold text-text">Photo</span>
+          {photo.credit.owner ? (
+            <External
+              href={`https://github.com/${photo.credit.owner}`}
+              className={`inline-flex min-h-11 items-center text-text ${inlineLink}`}
+            >
+              @{photo.credit.owner}
+            </External>
+          ) : (
+            repoLabel
+          )}
+          <span aria-hidden="true">·</span>
+          <span>{photo.credit.license}</span>
+          <span aria-hidden="true">·</span>
+          <External
+            href={photo.credit.fileUrl}
+            className={`inline-flex min-h-11 items-center text-text ${inlineLink}`}
+          >
+            source file
+          </External>
+        </figcaption>
+      )}
+    </figure>
   );
 
   return (
     <div className="flex-1 bg-bg text-text">
-      <div className="mx-auto flex w-full max-w-page flex-col lg:flex-row">
-        <nav
-          aria-label="Robot sections"
-          className="flex gap-1 overflow-x-auto border-b border-border [mask-image:linear-gradient(to_right,black_calc(100%-48px),transparent)] px-4 py-2 sm:px-7 lg:sticky lg:top-0 lg:h-fit lg:w-[200px] lg:flex-none lg:flex-col lg:border-r lg:border-b-0 lg:[mask-image:none] lg:px-3 lg:py-5"
+      <AssistantRobot robot={{ slug: robot.slug, name: robot.name }} />
+      <Container className="pt-[clamp(16px,2vw,24px)]">
+        <nav aria-label="Breadcrumb" className="text-[14px] font-medium">
+          <ol className="flex flex-wrap items-center gap-x-2">
+            <li>
+              <Link
+                href="/explore"
+                className="inline-flex min-h-11 items-center text-muted hover:text-text"
+              >
+                Robots
+              </Link>
+            </li>
+            <li aria-hidden="true" className="text-muted">
+              /
+            </li>
+            <li>
+              <Link
+                href={categoryScope(robot.category).path}
+                className="inline-flex min-h-11 items-center text-muted hover:text-text"
+              >
+                {CATEGORY_PLURALS[robot.category]}
+              </Link>
+            </li>
+            <li aria-hidden="true" className="text-muted">
+              /
+            </li>
+            <li aria-current="page">{robot.name}</li>
+          </ol>
+        </nav>
+
+        <header
+          id="overview"
+          className="mt-2 flex scroll-mt-4 flex-wrap items-start gap-x-[clamp(28px,3.4vw,48px)] gap-y-7"
         >
-          {sections.map((s) => (
+          <section
+            id="photo"
+            aria-labelledby="photo-title"
+            className="max-w-[600px] min-w-0 flex-[1_1_420px] scroll-mt-4"
+          >
+            <h2 id="photo-title" className="sr-only">
+              {model ? "Photo and 3D model" : "Photo"}
+            </h2>
+            {model ? (
+              <ModelPanel
+                model={model}
+                robotName={robot.name}
+                hasPhoto={photo !== null}
+                actions={
+                  <>
+                    {data.canSimulate && (
+                      <Link
+                        href={`/robots/${robot.slug}/try`}
+                        className="inline-flex min-h-11 items-center rounded-button border-2 border-text px-4 text-[15px] font-bold text-text hover:bg-panel-2"
+                      >
+                        Try it in the browser
+                      </Link>
+                    )}
+                    {model.previewUrl && arScale(model) !== null && (
+                      <ArButton
+                        previewUrl={model.previewUrl}
+                        metresPerUnit={arScale(model)!}
+                        robotName={robot.name}
+                      />
+                    )}
+                  </>
+                }
+              >
+                {figure}
+              </ModelPanel>
+            ) : (
+              figure
+            )}
+            {data.stepNote && (
+              <p role="note" className="mt-2 text-[14px] text-muted">
+                {data.stepNote.note}{" "}
+                <External
+                  href={fileUrl(robot, `${data.stepNote.originalsPath}/`)}
+                  className={`inline-flex min-h-11 items-center text-text ${inlineLink}`}
+                >
+                  View the STEP files on GitHub
+                </External>
+              </p>
+            )}
+          </section>
+
+          <div className="min-w-0 flex-[1_1_400px]">
+            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
+              {summary && (
+                <span className="text-[13px] font-bold">
+                  {licenseLine(summary)}
+                </span>
+              )}
+              {ready && (
+                <span className="-rotate-[4deg] border-[1.5px] border-link px-[7px] pt-1 pb-[3px] text-[11px] leading-none font-extrabold tracking-[0.08em] whitespace-nowrap text-link uppercase [font-stretch:87%]">
+                  Ready to build
+                </span>
+              )}
+            </div>
+            <h1 className="mt-2.5 text-[clamp(32px,3.2vw,44px)] leading-[1.05] font-extrabold tracking-[-0.03em] [overflow-wrap:anywhere]">
+              {robot.name}
+            </h1>
+            <p className="mt-1 text-[15px] text-muted">
+              {CATEGORY_LABELS[robot.category]}
+              {robot.labels.includes("competition") && ", for competitions"}
+            </p>
+            {robot.summary && (
+              <p className="mt-3.5 max-w-[600px] text-[17px] leading-normal text-pretty">
+                {robot.summary}
+              </p>
+            )}
+
+            <section aria-labelledby="info-title" className="mt-[18px]">
+              <h2 id="info-title" className="sr-only">
+                Project information
+              </h2>
+              <dl className="border-t-2 border-text">
+                {data.buildability && (
+                  <div className="flex items-center gap-4 border-b border-border py-2.5">
+                    <dt className="w-[140px] flex-none text-[14px] text-muted">
+                      Buildability
+                    </dt>
+                    <dd className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-x-3 gap-y-1">
+                      <ScoreSegments
+                        score={data.buildability}
+                        className="h-[5px] max-w-[220px] min-w-[120px] flex-1"
+                      />
+                      <a
+                        href="#buildability"
+                        className="-my-3 inline-flex min-h-11 items-center text-[15px] font-bold underline-offset-4 hover:text-link-hover hover:underline"
+                      >
+                        {data.buildability.total}/100
+                      </a>
+                      <span
+                        className={`w-full text-right text-[13px] font-semibold ${labelTone(data.buildability.total, facts)}`}
+                      >
+                        {scoreLabel(data.buildability.total, facts)}
+                      </span>
+                    </dd>
+                  </div>
+                )}
+                <Spec term="Estimated cost">
+                  {cost ? (
+                    <>
+                      {cost.partial && <span>From </span>}
+                      <Price
+                        amount={cost.amount}
+                        min={cost.min}
+                        under={cost.under}
+                        currency={cost.currency}
+                        eur={costEur}
+                        rateDate={rateDate}
+                        className="justify-end"
+                      />
+                      {cost.note && (
+                        <span className="block text-[13px] font-normal text-muted">
+                          {cost.note}.
+                        </span>
+                      )}
+                      <span className="block text-[12px] font-normal text-muted">
+                        {cost.label
+                          ? cost.label
+                          : cost.source === "stated"
+                            ? `As stated by the creator in ${cost.path}.`
+                            : cost.source === "readme"
+                              ? "As stated by the creator."
+                              : cost.partial
+                                ? "Total of the priced parts."
+                                : "Total of the parts list."}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="font-normal text-muted">Not stated</span>
+                  )}
+                </Spec>
+                <Spec term="Level">{LEVEL_LABELS[robot.difficulty]}</Spec>
+                {robot.handsOnHours !== null && (
+                  <Spec term="Hands-on time">{hours(robot.handsOnHours)}</Spec>
+                )}
+                {robot.printHours !== null && (
+                  <Spec term="Print time">{hours(robot.printHours)}</Spec>
+                )}
+                <Spec term="Parts">
+                  {rows.length > 0 ? (
+                    `${rows.length} ${rows.length === 1 ? "line" : "lines"}`
+                  ) : bomLinks.length > 0 ? (
+                    "External list"
+                  ) : (
+                    <span className="font-normal text-muted">Not listed</span>
+                  )}
+                </Spec>
+                {robot.tools.length > 0 && (
+                  <Spec term="Tools">{robot.tools.join(", ")}</Spec>
+                )}
+                {robot.hardwareLicense === robot.softwareLicense ? (
+                  <Spec term="Licenses">
+                    {licenseValue(robot.hardwareLicense, custom)}
+                    <span className="font-normal">, hardware and software</span>
+                  </Spec>
+                ) : (
+                  <>
+                    <Spec term="Hardware license">
+                      {licenseValue(robot.hardwareLicense, custom)}
+                    </Spec>
+                    <Spec term="Software license">
+                      {licenseValue(robot.softwareLicense, custom)}
+                    </Spec>
+                  </>
+                )}
+                {robot.documentationLicense && (
+                  <Spec term="Documentation license">
+                    {licenseValue(robot.documentationLicense, custom)}
+                  </Spec>
+                )}
+                <Spec term="Commercial use">
+                  <span
+                    className={
+                      robot.commercialUse === "YES"
+                        ? "text-success"
+                        : "text-warning"
+                    }
+                  >
+                    {USE_LABEL[robot.commercialUse]}
+                  </span>
+                </Spec>
+                {worksWith.length > 0 && (
+                  <Spec term="Works with">{worksWith.join(", ")}</Spec>
+                )}
+                {robot.testedOnHardware && (
+                  <Spec term="Tested">On real hardware</Spec>
+                )}
+                {specItems.map((item) => (
+                  <Spec key={item.label} term={item.label}>
+                    {item.value}
+                  </Spec>
+                ))}
+              </dl>
+            </section>
+            <LicenseNotes data={data} />
+
+            <div className="mt-[18px] flex flex-wrap gap-2.5">
+              <a
+                href={archiveUrl(robot)}
+                className="inline-flex h-[46px] items-center rounded-button bg-accent px-5 text-[15px] font-bold text-white hover:bg-[#1a5cc8]"
+              >
+                Download the files, free
+                <span className="sr-only"> (.zip at the pinned commit)</span>
+              </a>
+              <External
+                href={forkUrl(robot)}
+                className="inline-flex h-[46px] items-center rounded-button border-2 border-text px-[18px] text-[15px] font-bold hover:bg-panel-2"
+              >
+                Fork on GitHub
+              </External>
+            </div>
+            <p className="mt-3 text-[13px] leading-[1.6] text-muted">
+              {robot.addedVia === "SUGGESTION" && suggester ? (
+                <>
+                  Suggested by{" "}
+                  {suggester.login ? (
+                    <External
+                      href={`https://github.com/${suggester.login}`}
+                      className={`font-semibold text-text ${inlineLink}`}
+                    >
+                      @{suggester.login}
+                    </External>
+                  ) : (
+                    <span className="font-semibold">{suggester.name}</span>
+                  )}
+                  {creator && <>, created by {creator}</>}, from{" "}
+                  <External
+                    href={robot.sourceRepo}
+                    className={`text-text ${inlineLink}`}
+                  >
+                    {repoLabel}
+                  </External>
+                </>
+              ) : robot.addedVia === "OWNER" && creator ? (
+                <>
+                  Published by its creator, {creator}, from{" "}
+                  <External
+                    href={robot.sourceRepo}
+                    className={`text-text ${inlineLink}`}
+                  >
+                    {repoLabel}
+                  </External>
+                </>
+              ) : (
+                <>
+                  From{" "}
+                  <External
+                    href={robot.sourceRepo}
+                    className={`text-text ${inlineLink}`}
+                  >
+                    {repoLabel}
+                  </External>
+                  {creator && <>, created by {creator}</>}
+                </>
+              )}
+              , pinned to commit{" "}
+              <External
+                href={treeUrl(robot)}
+                className={`font-mono text-[12px] text-text ${inlineLink}`}
+              >
+                {robot.sourceRef.slice(0, 7)}
+              </External>
+              . You buy the parts yourself; Robotheca doesn&apos;t sell robots.
+            </p>
+            {related.length > 0 && (
+              <ul
+                aria-label="Other repositories of this robot"
+                className="mt-1 flex flex-col gap-1 text-[13px] leading-[1.6] text-muted"
+              >
+                {related.map((repo) => {
+                  const elsewhere = pagePlatform(repo.url);
+                  return (
+                    <li key={repo.url}>
+                      Also on{" "}
+                      {elsewhere
+                        ? PLATFORM_NAMES[PLATFORM_COLUMN[elsewhere]]
+                        : "GitHub"}
+                      :{" "}
+                      <External
+                        href={repo.url}
+                        className={`text-text ${inlineLink}`}
+                      >
+                        {repo.url.replace(/^https:\/\/(github\.com\/)?/, "")}
+                      </External>
+                      {repo.note && <> ({repo.note})</>}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        </header>
+
+        <nav
+          aria-label="On this page"
+          className="mt-[clamp(28px,3vw,40px)] flex flex-wrap items-center gap-x-6 border-t-2 border-b border-text border-b-border text-[14px]"
+        >
+          {shown.map((s) => (
             <a
               key={s.id}
               href={`#${s.id}`}
-              className="inline-flex min-h-11 flex-none items-center rounded-button px-3 text-[14px] whitespace-nowrap text-text-2 hover:bg-panel hover:text-text"
+              className="inline-flex min-h-11 items-center font-semibold whitespace-nowrap hover:text-link-hover"
             >
-              {s.label}
+              <span
+                aria-hidden="true"
+                className="mr-1.5 font-extrabold text-muted"
+              >
+                {letters[s.id]}
+              </span>
+              {s.title}
             </a>
           ))}
-          {/* The mascot's chat, about this robot (the owner, 2026-10-24). */}
-          {/* Shown only while the assistant is open to this visitor
+          {/* The mascot's chat, about this robot (the owner, 2026-10-24),
+              shown only while the assistant is open to this visitor
               (/api/me): the page is the same for everyone. */}
-          <AskAssistantButton className="inline-flex min-h-11 flex-none items-center rounded-button px-3 text-left text-[14px] font-semibold whitespace-nowrap text-link hover:bg-panel hover:text-link-hover" />
+          <AskAssistantButton className="inline-flex min-h-11 items-center font-semibold whitespace-nowrap text-link hover:text-link-hover" />
         </nav>
-        <AssistantRobot robot={{ slug: robot.slug, name: robot.name }} />
+      </Container>
 
-        <div className="flex min-w-0 flex-1 flex-col gap-5 px-4 pt-5 pb-14 sm:px-7">
-          <nav aria-label="Breadcrumb" className="text-[13px] text-muted">
-            <ol className="flex flex-wrap items-center gap-2">
-              <li>
-                <Link
-                  href="/explore"
-                  className="inline-flex min-h-11 items-center text-text-2 hover:text-text"
-                >
-                  Robots
-                </Link>
-              </li>
-              <li aria-hidden="true">›</li>
-              <li>
-                <Link
-                  href={categoryScope(robot.category).path}
-                  className="inline-flex min-h-11 items-center text-text-2 hover:text-text"
-                >
-                  {CATEGORY_PLURALS[robot.category]}
-                </Link>
-              </li>
-              <li aria-hidden="true">›</li>
-              <li aria-current="page" className="text-text">
-                {robot.name}
-              </li>
-            </ol>
-          </nav>
-
-          <header
-            id="overview"
-            className="flex scroll-mt-4 flex-wrap gap-x-8 gap-y-5"
-          >
-            <div className="flex min-w-0 flex-[999_1_480px] flex-col gap-3">
-              <h1 className="text-[clamp(32px,3.4vw,42px)] leading-tight font-extrabold">
-                {robot.name}
-              </h1>
-              <p className="max-w-[65ch] text-[17px] leading-relaxed text-text-2">
-                {robot.summary}
-              </p>
-              <ul
-                aria-label="Tags"
-                className="flex flex-wrap gap-2 text-[13px]"
-              >
-                <li className="rounded-chip border border-border-strong px-2.5 py-1 text-text-2">
-                  {CATEGORY_LABELS[robot.category]}
-                </li>
-                {openSource && (
-                  <li className="rounded-chip border border-border-strong px-2.5 py-1 text-text-2">
-                    Open source
-                  </li>
-                )}
-                {noLicense && (
-                  <li className="rounded-chip bg-warning-bg px-2.5 py-1 font-semibold text-warning">
-                    No license: all rights reserved by the creator
-                  </li>
-                )}
-                {robot.labels.includes("work_in_progress") && (
-                  <li className="rounded-chip bg-warning-bg px-2.5 py-1 font-semibold text-warning">
-                    Work in progress
-                  </li>
-                )}
-                {robot.labels.includes("competition") && (
-                  <li className="rounded-chip border border-border-strong px-2.5 py-1 font-semibold text-text-2">
-                    Competition robot
-                  </li>
-                )}
-                {data.ai.length > 0 && (
-                  <li className="rounded-chip border border-border-strong px-2.5 py-1 font-semibold text-text-2">
-                    Works with AI
-                  </li>
-                )}
-                {framework && (
-                  <li className="rounded-chip border border-border-strong px-2.5 py-1 text-text-2">
-                    {framework}
-                  </li>
-                )}
-                {files.urdf && (
-                  <li className="rounded-chip border border-border-strong px-2.5 py-1 text-text-2">
-                    3D model (URDF)
-                  </li>
-                )}
-                {printable && (
-                  <li className="rounded-chip border border-border-strong px-2.5 py-1 text-text-2">
-                    3D printable
-                  </li>
-                )}
-                {robot.testedOnHardware && (
-                  <li className="inline-flex items-center gap-1.5 rounded-chip bg-success-bg px-2.5 py-1 font-semibold text-success">
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M5 12l5 5 9-10" />
-                    </svg>
-                    Tested on real hardware
-                  </li>
-                )}
-              </ul>
-              <p className="text-[14px] leading-relaxed text-muted">
-                {robot.addedVia === "SUGGESTION" && suggester ? (
+      <Container className="mt-[clamp(40px,4.4vw,64px)] flex flex-col gap-[clamp(40px,4.4vw,64px)] pb-4">
+        <RobotSection
+          id="bom"
+          letter={letters.bom}
+          title="What to buy"
+          aside={
+            rows.length > 0 ? (
+              <>
+                {rows.length} {rows.length === 1 ? "line" : "lines"}
+                {files.bom && (
                   <>
-                    Suggested by{" "}
-                    {suggester.login ? (
-                      <External
-                        href={`https://github.com/${suggester.login}`}
-                        className={`font-semibold ${inlineLink}`}
-                      >
-                        @{suggester.login}
-                      </External>
-                    ) : (
-                      <span className="font-semibold">{suggester.name}</span>
-                    )}
-                    {creator && <>, created by {creator}</>}, from{" "}
-                    <External href={robot.sourceRepo} className={inlineLink}>
-                      {repoLabel}
-                    </External>
-                  </>
-                ) : robot.addedVia === "OWNER" && creator ? (
-                  <>
-                    Published by its creator, {creator}, from{" "}
-                    <External href={robot.sourceRepo} className={inlineLink}>
-                      {repoLabel}
-                    </External>
-                  </>
-                ) : (
-                  <>
-                    Added from{" "}
-                    <External href={robot.sourceRepo} className={inlineLink}>
-                      {repoLabel}
-                    </External>
-                    {creator && <>, created by {creator}</>}
-                  </>
-                )}
-                . Pinned to commit{" "}
-                <External
-                  href={treeUrl(robot)}
-                  className={`font-mono ${inlineLink}`}
-                >
-                  {robot.sourceRef.slice(0, 7)}
-                </External>
-                .
-              </p>
-              {related.length > 0 && (
-                <ul
-                  aria-label="Other repositories of this robot"
-                  className="flex flex-col gap-1 text-[14px] leading-relaxed text-muted"
-                >
-                  {related.map((repo) => {
-                    const elsewhere = pagePlatform(repo.url);
-                    return (
-                      <li key={repo.url}>
-                        Also on{" "}
-                        {elsewhere
-                          ? PLATFORM_NAMES[PLATFORM_COLUMN[elsewhere]]
-                          : "GitHub"}
-                        :{" "}
-                        <External href={repo.url} className={inlineLink}>
-                          {repo.url.replace(/^https:\/\/(github\.com\/)?/, "")}
-                        </External>
-                        {repo.note && <> ({repo.note})</>}
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </div>
-
-            <div className="flex flex-[1_1_300px] flex-col gap-4">
-              <div className="flex flex-wrap gap-2.5">
-                <External
-                  href={forkUrl(robot)}
-                  className="inline-flex h-11 items-center gap-2 rounded-button border border-border-strong px-4 text-[15px] font-semibold hover:bg-panel"
-                >
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    aria-hidden="true"
-                  >
-                    <circle cx="6" cy="5" r="2" />
-                    <circle cx="18" cy="5" r="2" />
-                    <circle cx="12" cy="19" r="2" />
-                    <path d="M6 7v2a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V7M12 12v5" />
-                  </svg>
-                  Fork<span className="sr-only"> on GitHub</span>
-                </External>
-                <a
-                  href={archiveUrl(robot)}
-                  className="inline-flex h-11 items-center gap-2 rounded-button bg-accent px-4.5 text-[15px] font-bold text-white hover:brightness-110"
-                >
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
-                  </svg>
-                  Download
-                  <span className="sr-only">
-                    {" "}
-                    the files at this commit (.zip)
-                  </span>
-                </a>
-              </div>
-              <Licenses data={data} />
-            </div>
-          </header>
-
-          <div className="@container/robot flex flex-wrap items-start gap-5">
-            <div className="flex min-w-0 flex-[999_1_600px] flex-col gap-5">
-              <section
-                id="photo"
-                aria-labelledby="photo-title"
-                className="scroll-mt-4 overflow-hidden rounded-panel border border-border bg-panel"
-              >
-                <h2 id="photo-title" className="sr-only">
-                  {model ? "Photo and 3D model" : "Photo"}
-                </h2>
-                {model ? (
-                  <ModelPanel
-                    model={model}
-                    robotName={robot.name}
-                    hasPhoto={photo !== null}
-                    actions={
-                      <>
-                        {data.canSimulate && (
-                          <Link
-                            href={`/robots/${robot.slug}/try`}
-                            className="inline-flex min-h-11 items-center gap-2 rounded-button border border-border-strong px-4 text-[15px] font-semibold text-text hover:bg-selected"
-                          >
-                            Try it in the browser
-                          </Link>
-                        )}
-                        {model.previewUrl && arScale(model) !== null && (
-                          <ArButton
-                            previewUrl={model.previewUrl}
-                            metresPerUnit={arScale(model)!}
-                            robotName={robot.name}
-                          />
-                        )}
-                      </>
-                    }
-                  >
-                    <figure>
-                      <div className="relative h-[clamp(260px,42vw,440px)] stage">
-                        {photo ? (
-                          <RobotImage
-                            src={photo.src}
-                            alt={photo.alt}
-                            sizes="(max-width: 1024px) 100vw, 800px"
-                            fit="contain"
-                            eager
-                            video={photo.video}
-                          />
-                        ) : (
-                          <NoPhoto
-                            tone="dark"
-                            message={
-                              data.photoWithheld
-                                ? "Its license doesn't let Robotheca show its photos."
-                                : "This repository has no photo of the robot yet."
-                            }
-                            className="absolute inset-0"
-                          />
-                        )}
-                      </div>
-                      {!photo && data.photoWithheld && (
-                        <figcaption className="flex min-h-11 flex-wrap items-center gap-x-1.5 border-t border-border px-4 text-[13px] text-muted">
-                          <External
-                            href={robot.sourceRepo}
-                            className={`inline-flex min-h-11 items-center ${inlineLink}`}
-                          >
-                            See the photos on GitHub
-                          </External>
-                        </figcaption>
-                      )}
-                      {photo && (
-                        <figcaption className="flex min-h-11 flex-wrap items-center gap-x-1.5 border-t border-border px-4 text-[13px] text-muted">
-                          Photo:
-                          {photo.credit.owner ? (
-                            <External
-                              href={`https://github.com/${photo.credit.owner}`}
-                              className={`inline-flex min-h-11 items-center ${inlineLink}`}
-                            >
-                              @{photo.credit.owner}
-                            </External>
-                          ) : (
-                            repoLabel
-                          )}
-                          <span aria-hidden="true">·</span>
-                          <span>{photo.credit.license}</span>
-                          <span aria-hidden="true">·</span>
-                          <External
-                            href={photo.credit.fileUrl}
-                            className={`inline-flex min-h-11 items-center ${inlineLink}`}
-                          >
-                            source file
-                          </External>
-                        </figcaption>
-                      )}
-                    </figure>
-                  </ModelPanel>
-                ) : (
-                  <figure>
-                    <div className="relative h-[clamp(260px,42vw,440px)] stage">
-                      {photo ? (
-                        <RobotImage
-                          src={photo.src}
-                          alt={photo.alt}
-                          sizes="(max-width: 1024px) 100vw, 800px"
-                          fit="contain"
-                          eager
-                          video={photo.video}
-                        />
-                      ) : (
-                        <NoPhoto
-                          tone="dark"
-                          message={
-                            data.photoWithheld
-                              ? "Its license doesn't let Robotheca show its photos."
-                              : "This repository has no photo of the robot yet."
-                          }
-                          className="absolute inset-0"
-                        />
-                      )}
-                    </div>
-                    {!photo && data.photoWithheld && (
-                      <figcaption className="flex min-h-11 flex-wrap items-center gap-x-1.5 border-t border-border px-4 text-[13px] text-muted">
-                        <External
-                          href={robot.sourceRepo}
-                          className={`inline-flex min-h-11 items-center ${inlineLink}`}
-                        >
-                          See the photos on GitHub
-                        </External>
-                      </figcaption>
-                    )}
-                    {photo && (
-                      <figcaption className="flex min-h-11 flex-wrap items-center gap-x-1.5 border-t border-border px-4 text-[13px] text-muted">
-                        Photo:
-                        {photo.credit.owner ? (
-                          <External
-                            href={`https://github.com/${photo.credit.owner}`}
-                            className={`inline-flex min-h-11 items-center ${inlineLink}`}
-                          >
-                            @{photo.credit.owner}
-                          </External>
-                        ) : (
-                          repoLabel
-                        )}
-                        <span aria-hidden="true">·</span>
-                        <span>{photo.credit.license}</span>
-                        <span aria-hidden="true">·</span>
-                        <External
-                          href={photo.credit.fileUrl}
-                          className={`inline-flex min-h-11 items-center ${inlineLink}`}
-                        >
-                          source file
-                        </External>
-                      </figcaption>
-                    )}
-                  </figure>
-                )}
-                {data.stepNote && (
-                  <p
-                    role="note"
-                    className="border-t border-border px-4 py-3 text-[14px] text-text-2"
-                  >
-                    {data.stepNote.note}{" "}
-                    <External
-                      href={fileUrl(robot, `${data.stepNote.originalsPath}/`)}
-                      className={`inline-flex min-h-11 items-center ${inlineLink}`}
+                    , read from{" "}
+                    <Link
+                      href={filesHref(robot.slug, files.bom)}
+                      className={sectionLink}
                     >
-                      View the STEP files on GitHub
-                    </External>
-                  </p>
-                )}
-              </section>
-              {projectInfo("main", "hidden @max-[900px]/robot:block")}
-
-              {specItems.length > 0 && (
-                <dl
-                  aria-label="Specifications"
-                  className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2.5"
-                >
-                  {specItems.map((item) => (
-                    <div
-                      key={item.label}
-                      className="flex flex-col gap-0.5 rounded-card border border-border bg-panel p-3.5"
-                    >
-                      <dt className="text-[13px] text-muted">{item.label}</dt>
-                      <dd className="text-[16px] font-bold">{item.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-
-              <Abilities data={data} />
-              <WorksWithAi data={data} />
-
-              <section
-                id="bom"
-                aria-labelledby="bom-title"
-                className={`min-w-0 scroll-mt-4 ${panel}`}
-              >
-                <div className="mb-3 flex flex-wrap items-center gap-2.5">
-                  <h2 id="bom-title" className="text-[19px] font-extrabold">
-                    Bill of materials
-                  </h2>
-                  {rows.length > 0 && (
-                    <span className="rounded-chip bg-chip px-2 py-0.5 text-[13px] text-text-2">
-                      {rows.length} parts
+                      {files.bom}
+                    </Link>{" "}
+                    at{" "}
+                    <span className="font-mono text-[12px] text-text">
+                      {robot.sourceRef.slice(0, 7)}
                     </span>
-                  )}
-                </div>
-                {rows.length > 0 ? (
-                  <>
-                    <BomTable
-                      rows={rows}
-                      csvHref={`/robots/${robot.slug}/bom.csv`}
-                      rates={bomRates}
-                    />
-                    <p className="mt-3 text-[13px] text-text-2">
-                      {cost?.source === "parts"
-                        ? cost.partial
-                          ? `Priced parts: ${formatMoney(cost.amount, cost.currency)}; ${unpriced} of ${needed.length} needed parts have no price in the source.`
-                          : `Parts total: ${formatMoney(cost.amount, cost.currency)}${needed.length < rows.length ? ", needed parts only" : ""}.`
-                        : unpriced > 0
-                          ? `${unpriced} of ${needed.length} needed parts have no price in the source, so there is no parts total.`
-                          : currencies.size > 1
-                            ? "Prices are in several currencies, so there is no parts total."
-                            : null}{" "}
-                      {files.bom && (
-                        <>
-                          Read from{" "}
-                          <Link
-                            href={filesHref(robot.slug, files.bom)}
-                            className={inlineLink}
-                          >
-                            {files.bom}
-                          </Link>{" "}
-                          at the pinned commit.
-                        </>
-                      )}
-                    </p>
                   </>
-                ) : bomLinks.length > 0 ? (
-                  <div className="flex flex-col items-start gap-1 rounded-card border border-dashed border-border-strong p-5 text-[15px] text-text-2">
-                    <p className="mb-2">
-                      The parts list for this robot is kept outside its
-                      repository.
-                    </p>
-                    {bomLinks.map((link) => (
-                      <External
-                        key={link.url}
-                        href={link.url}
-                        className={`inline-flex min-h-11 items-center font-semibold ${linkStyle}`}
-                      >
-                        {link.label ?? "Open the parts list"}
-                      </External>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="rounded-card border border-dashed border-border-strong p-5 text-[15px] text-text-2">
-                    This repository has no parts list Robotheca can read yet.
-                  </p>
                 )}
-              </section>
-
-              <BuildGuide data={data} />
-
-              <Electronics data={data} />
-            </div>
-
-            <aside
-              aria-label="About this robot"
-              className="flex min-w-0 flex-[1_1_280px] flex-col gap-5"
-            >
-              {projectInfo("aside", "@max-[900px]/robot:hidden")}
-
-              <OrderBoard orderLinks={robot.orderLinks} />
-
-              <Buildability
-                score={data.buildability}
-                facts={facts}
-                note={
-                  <>
-                    How complete the published files are for rebuilding this
-                    robot, measured by Robotheca at commit{" "}
-                    {robot.sourceRef.slice(0, 7)}. It isn&apos;t a rating of the
-                    robot.
-                  </>
+              </>
+            ) : undefined
+          }
+        >
+          {rows.length > 0 ? (
+            <>
+              <BomTable
+                rows={rows}
+                csvHref={`/robots/${robot.slug}/bom.csv`}
+                rates={bomRates}
+                total={
+                  cost?.source === "parts"
+                    ? {
+                        amount: cost.amount,
+                        currency: cost.currency,
+                        partial: cost.partial,
+                      }
+                    : null
                 }
               />
-
-              <section
-                id="software"
-                aria-labelledby="software-title"
-                className={`scroll-mt-4 ${panel}`}
-              >
-                <h2
-                  id="software-title"
-                  className="mb-3 text-[19px] font-extrabold"
+              {(() => {
+                const line =
+                  cost?.source === "parts"
+                    ? cost.partial
+                      ? `${unpriced} of ${needed.length} needed parts have no price in the source: the total counts the priced parts only.`
+                      : needed.length < rows.length
+                        ? "The total counts the needed parts only."
+                        : null
+                    : unpriced > 0
+                      ? `${unpriced} of ${needed.length} needed parts have no price in the source, so there is no parts total.`
+                      : currencies.size > 1
+                        ? "Prices are in several currencies, so there is no parts total."
+                        : cost
+                          ? `No parts total: the cost above is the creator's own figure (${formatMoney(cost.amount, cost.currency)}).`
+                          : null;
+                return line ? (
+                  <p className="mt-3 text-[14px] text-muted">{line}</p>
+                ) : null;
+              })()}
+            </>
+          ) : bomLinks.length > 0 ? (
+            <div className="mt-4 flex flex-col items-start gap-1 text-[15px]">
+              <p>
+                The parts list for this robot is kept outside its repository.
+              </p>
+              {bomLinks.map((link) => (
+                <External
+                  key={link.url}
+                  href={link.url}
+                  className={`inline-flex min-h-11 items-center font-semibold ${linkStyle}`}
                 >
-                  Software
-                </h2>
-                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[14px]">
-                  <dt className="text-muted">Framework</dt>
-                  <dd>{framework ?? "Not stated"}</dd>
-                  {software?.ros_version && (
-                    <>
-                      <dt className="text-muted">ROS version</dt>
-                      <dd>{software.ros_version}</dd>
-                    </>
+                  {link.label ?? "Open the parts list"}
+                </External>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-4 text-[15px] text-muted">
+              This repository has no parts list Robotheca can read yet.
+            </p>
+          )}
+          <OrderBoard orderLinks={robot.orderLinks} />
+        </RobotSection>
+
+        <Buildability
+          score={data.buildability}
+          facts={facts}
+          letter={letters.buildability}
+          note={
+            <>
+              How complete the published files are for rebuilding this robot,
+              measured by Robotheca at commit {robot.sourceRef.slice(0, 7)}. It
+              isn&apos;t a rating of the robot.
+            </>
+          }
+        />
+
+        <BuildGuide data={data} letter={letters.guide} />
+        <Electronics data={data} letter={letters.electronics} />
+        <Abilities data={data} letter={letters.abilities} />
+        <WorksWithAi data={data} letter={letters.ai} />
+
+        <RobotSection id="software" letter={letters.software} title="Software">
+          <div className="mt-4 grid gap-x-12 gap-y-6 lg:grid-cols-2">
+            <div className="min-w-0">
+              <dl className="border-t border-border">
+                <Spec term="Framework">
+                  {framework ?? (
+                    <span className="font-normal text-muted">Not stated</span>
                   )}
-                  {data.languages.length > 0 && (
-                    <>
-                      <dt className="text-muted">Languages</dt>
-                      <dd>
-                        {data.languages.map((l) => l.language).join(", ")}
-                      </dd>
-                    </>
-                  )}
-                  <dt className="text-muted">License</dt>
-                  <dd className="font-mono">{robot.softwareLicense}</dd>
-                </dl>
-                <h3 className="mt-4 text-[15px] font-bold">
-                  Software that runs on this robot
-                </h3>
-                {data.softwareLinks.length > 0 ? (
-                  <ul className="mt-1 flex flex-col gap-1.5">
-                    {data.softwareLinks.map((s) => (
-                      <li key={s.slug} className="text-[14px] leading-snug">
+                </Spec>
+                {software?.ros_version && (
+                  <Spec term="ROS version">{software.ros_version}</Spec>
+                )}
+                {data.languages.length > 0 && (
+                  <Spec term="Languages">
+                    {data.languages.map((l) => l.language).join(", ")}
+                  </Spec>
+                )}
+                <Spec term="License">
+                  <span className="font-mono text-[14px]">
+                    {robot.softwareLicense}
+                  </span>
+                </Spec>
+              </dl>
+              <p role="note" className={`mt-3 ${notice("plain")}`}>
+                Robotheca doesn&apos;t review code. Read it before running it.
+              </p>
+              {(data.about?.howToRun.length ?? 0) > 0 && (
+                <>
+                  <h3 className={subHeading}>How to run it</h3>
+                  <p className="mt-0.5 mb-1.5 text-[13px] text-muted">
+                    Written by Robotheca from the project&apos;s documents.
+                  </p>
+                  <ol className="flex flex-col border-t border-border">
+                    {data.about!.howToRun.map((step, i) => (
+                      <li
+                        key={step}
+                        className="grid grid-cols-[28px_minmax(0,1fr)] border-b border-border py-2 text-[15px] leading-normal"
+                      >
+                        <span className="font-extrabold text-muted">
+                          {i + 1}
+                        </span>
+                        {step}
+                      </li>
+                    ))}
+                  </ol>
+                </>
+              )}
+            </div>
+            <div className="min-w-0">
+              <h3 className="text-[17px] font-bold">
+                Software that runs on this robot
+              </h3>
+              {data.softwareLinks.length > 0 ? (
+                <ul className="mt-1 flex flex-col border-t border-border">
+                  {data.softwareLinks.map((s) => (
+                    <li
+                      key={s.slug}
+                      className="border-b border-border pb-2 text-[14px] leading-snug"
+                    >
+                      <Link
+                        href={entryHref(s.slug)}
+                        className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold hover:text-link-hover"
+                      >
+                        {s.name}
+                        {s.kind === "AI_MODEL" && (
+                          <span className="text-[13px] font-normal text-muted">
+                            AI model
+                          </span>
+                        )}
+                      </Link>
+                      <p className="text-[13px] text-muted">
+                        {s.relation === "CAN_RUN" && s.reason ? (
+                          s.reason
+                        ) : s.evidence?.href ? (
+                          <External
+                            href={s.evidence.href}
+                            className={`break-all ${inlineLink}`}
+                          >
+                            {s.how}
+                          </External>
+                        ) : (
+                          s.how
+                        )}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-1 text-[14px] leading-snug text-muted">
+                  No software from Robotheca&apos;s catalogue found in this
+                  robot&apos;s files yet. Links come from its robot.yaml, its
+                  dependency files read as text, or Robotheca&apos;s editors.
+                </p>
+              )}
+              {data.codeFolders.length > 0 && (
+                <>
+                  <h3 className={subHeading}>The code</h3>
+                  <ul className="mt-1 flex flex-col border-t border-border">
+                    {data.codeFolders.map((folder) => (
+                      <li key={folder.path} className="border-b border-border">
                         <Link
-                          href={entryHref(s.slug)}
-                          className={`inline-flex min-h-11 items-center gap-2 font-semibold ${linkStyle}`}
+                          href={filesHref(robot.slug, folder.path)}
+                          className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 py-1 hover:text-link-hover"
                         >
-                          {s.name}
-                          {s.kind === "AI_MODEL" && (
-                            <span className="rounded-chip border border-border-strong px-1.5 py-0.5 text-[11px] font-semibold text-text-2">
-                              AI model
-                            </span>
-                          )}
+                          <span className="font-mono text-[13px] break-all">
+                            {folder.path}/
+                          </span>
+                          <span className="text-[13px] text-muted">
+                            {folder.languages.join(", ")} · {folder.files}{" "}
+                            {folder.files === 1 ? "file" : "files"}
+                          </span>
                         </Link>
-                        <p className="text-[12px] text-muted">
-                          {s.relation === "CAN_RUN" && s.reason ? (
-                            s.reason
-                          ) : s.evidence?.href ? (
-                            <External
-                              href={s.evidence.href}
-                              className={`break-all ${inlineLink}`}
-                            >
-                              {s.how}
-                            </External>
-                          ) : (
-                            s.how
-                          )}
-                        </p>
                       </li>
                     ))}
                   </ul>
-                ) : (
-                  <p className="mt-1 text-[13px] leading-snug text-muted">
-                    No software from Robotheca&apos;s catalogue found in this
-                    robot&apos;s files yet. Links come from its robot.yaml, its
-                    dependency files read as text, or Robotheca&apos;s editors.
-                  </p>
-                )}
-                {data.codeFolders.length > 0 && (
-                  <>
-                    <h3 className="mt-4 text-[15px] font-bold">The code</h3>
-                    <ul className="flex flex-col">
-                      {data.codeFolders.map((folder) => (
-                        <li key={folder.path}>
-                          <Link
-                            href={filesHref(robot.slug, folder.path)}
-                            className={`flex min-h-11 flex-wrap items-center gap-x-2 ${linkStyle}`}
-                          >
-                            <span className="font-mono break-all">
-                              {folder.path}/
-                            </span>
-                            <span className="text-[12px] text-muted">
-                              {folder.languages.join(", ")} · {folder.files}{" "}
-                              {folder.files === 1 ? "file" : "files"}
-                            </span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-                {(data.about?.howToRun.length ?? 0) > 0 && (
-                  <>
-                    <h3 className="mt-4 text-[15px] font-bold">
-                      How to run it
-                    </h3>
-                    <p className="mb-1.5 text-[13px] text-muted">
-                      Written by Robotheca from the project&apos;s documents.
-                    </p>
-                    <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-[14px] leading-snug text-text-2">
-                      {data.about!.howToRun.map((step) => (
-                        <li key={step}>{step}</li>
-                      ))}
-                    </ol>
-                  </>
-                )}
-                <p
-                  role="note"
-                  className="mt-3 rounded-card bg-panel-2 px-3 py-2 text-[13px] leading-snug text-text-2"
-                >
-                  Robotheca doesn&apos;t review code. Read it before running it.
-                </p>
-              </section>
+                </>
+              )}
+            </div>
+          </div>
+        </RobotSection>
 
-              <section
-                id="files"
-                aria-labelledby="files-title"
-                className={`scroll-mt-4 ${panel}`}
-              >
-                <h2
-                  id="files-title"
-                  className="mb-1 text-[19px] font-extrabold"
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,480px),1fr))] gap-x-12 gap-y-10">
+          <RobotSection
+            id="files"
+            letter={letters.files}
+            title="Free files"
+            aside={
+              <Link href={filesHref(robot.slug)} className={sectionLink}>
+                Browse all files
+              </Link>
+            }
+          >
+            <ul className="flex flex-col">
+              {quickLinks.map((l) => (
+                <li key={l.label} className="border-b border-border">
+                  <Link
+                    href={filesHref(robot.slug, l.path)}
+                    className="flex min-h-11 flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2.5 hover:text-link-hover"
+                  >
+                    <span className="text-[15px] font-semibold">{l.label}</span>
+                    <span className="font-mono text-[12px] [overflow-wrap:anywhere] text-muted">
+                      {l.path}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+              <li className="border-b border-border">
+                <a
+                  href={`/robots/${robot.slug}/robot.yaml`}
+                  className="flex min-h-11 flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2.5 hover:text-link-hover"
                 >
-                  Project files
-                </h2>
-                <p className="mb-2 text-[13px] text-muted">
-                  Every file of the project: code, CAD, electronics, guides, at
-                  commit {robot.sourceRef.slice(0, 7)}.
+                  <span className="text-[15px] font-semibold">
+                    Robotheca metadata
+                  </span>
+                  <span className="font-mono text-[12px] text-muted">
+                    robot.yaml
+                  </span>
+                </a>
+              </li>
+            </ul>
+            <p className="mt-2 text-[13px] text-muted">
+              Every file of the project, at commit {robot.sourceRef.slice(0, 7)}
+              .
+            </p>
+            {externalLinks.length > 0 && (
+              <>
+                <h3 className={subHeading}>Elsewhere</h3>
+                <p className="mt-0.5 text-[13px] text-muted">
+                  Listed in robot.yaml, outside the repository.
                 </p>
-                <ul className="flex flex-col">
-                  <li>
-                    <Link
-                      href={filesHref(robot.slug)}
-                      className={`flex min-h-11 items-center font-semibold ${linkStyle}`}
-                    >
-                      Browse all files
-                    </Link>
-                  </li>
-                  {quickLinks.map((l) => (
-                    <li key={l.label}>
-                      <Link
-                        href={filesHref(robot.slug, l.path)}
-                        className={`flex min-h-11 items-center ${linkStyle}`}
+                <ul className="mt-1 flex flex-col border-t border-border">
+                  {externalLinks.map((link) => (
+                    <li key={link.url} className="border-b border-border">
+                      <External
+                        href={link.url}
+                        className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 py-1 hover:text-link-hover"
                       >
-                        {l.label}
-                      </Link>
+                        <span className="text-[15px] font-semibold">
+                          {link.label ?? LINK_TYPES[link.type]}
+                        </span>
+                        {link.label && (
+                          <span className="text-[13px] text-muted">
+                            {LINK_TYPES[link.type]}
+                          </span>
+                        )}
+                      </External>
                     </li>
                   ))}
-                  <li>
-                    <a
-                      href={`/robots/${robot.slug}/robot.yaml`}
-                      className={`flex min-h-11 items-center ${linkStyle}`}
-                    >
-                      robot.yaml
-                    </a>
-                  </li>
                 </ul>
-                {externalLinks.length > 0 && (
-                  <>
-                    <h3 className="mt-4 text-[15px] font-bold">Elsewhere</h3>
-                    <p className="mb-1 text-[13px] text-muted">
-                      Listed in robot.yaml, outside the repository.
-                    </p>
-                    <ul className="flex flex-col">
-                      {externalLinks.map((link) => (
-                        <li key={link.url}>
-                          <External
-                            href={link.url}
-                            className={`flex min-h-11 items-center gap-2 ${linkStyle}`}
-                          >
-                            {link.label ?? LINK_TYPES[link.type]}
-                            {link.label && (
-                              <span className="text-[12px] text-muted">
-                                {LINK_TYPES[link.type]}
-                              </span>
-                            )}
-                          </External>
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-              </section>
+              </>
+            )}
+          </RobotSection>
 
-              <section
-                id="community"
-                aria-labelledby="community-title"
-                className={`scroll-mt-4 ${panel}`}
-              >
-                <h2
-                  id="community-title"
-                  className="mb-1 text-[19px] font-extrabold"
+          <RobotSection
+            id="community"
+            letter={letters.community}
+            title="Community"
+          >
+            <ul className="flex flex-col">
+              <li className="border-b border-border">
+                <External
+                  href={issuesUrl(robot)}
+                  className="flex min-h-11 items-center justify-between gap-4 py-1 text-[15px] font-semibold hover:text-link-hover"
                 >
-                  Community
-                </h2>
-                <p className="mb-2 text-[13px] text-muted">
-                  Questions and improvements go to the creator&apos;s
-                  repository.
-                </p>
-                <ul className="flex flex-col">
-                  <li>
-                    <External
-                      href={issuesUrl(robot)}
-                      className={`flex min-h-11 items-center ${linkStyle}`}
-                    >
-                      Issues on GitHub
-                    </External>
-                  </li>
-                  <li>
-                    <External
-                      href={pullsUrl(robot)}
-                      className={`flex min-h-11 items-center ${linkStyle}`}
-                    >
-                      Pull requests on GitHub
-                    </External>
-                  </li>
-                  <li>
-                    <Link
-                      href={`/robots/${robot.slug}/manage`}
-                      className={`flex min-h-11 items-center ${linkStyle}`}
-                    >
-                      Are you the creator? Manage this robot
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href={`/robots/${robot.slug}/report`}
-                      className={`flex min-h-11 items-center ${linkStyle}`}
-                    >
-                      Report this robot
-                    </Link>
-                  </li>
-                </ul>
-              </section>
-
-              <ReadmeBadges slug={robot.slug} />
-            </aside>
-          </div>
+                  Issues on GitHub
+                  <span aria-hidden="true">↗</span>
+                </External>
+              </li>
+              <li className="border-b border-border">
+                <External
+                  href={pullsUrl(robot)}
+                  className="flex min-h-11 items-center justify-between gap-4 py-1 text-[15px] font-semibold hover:text-link-hover"
+                >
+                  Pull requests on GitHub
+                  <span aria-hidden="true">↗</span>
+                </External>
+              </li>
+              <li className="border-b border-border">
+                <Link
+                  href={`/robots/${robot.slug}/manage`}
+                  className="flex min-h-11 items-center py-1 text-[15px] font-semibold hover:text-link-hover"
+                >
+                  Are you the creator? Manage this robot
+                </Link>
+              </li>
+              <li className="border-b border-border">
+                <Link
+                  href={`/robots/${robot.slug}/report`}
+                  className="flex min-h-11 items-center py-1 text-[15px] text-muted hover:text-link-hover"
+                >
+                  Report this robot
+                </Link>
+              </li>
+            </ul>
+            <p className="mt-2 text-[13px] text-muted">
+              Questions and improvements go to the creator&apos;s repository.
+            </p>
+            <ReadmeBadges slug={robot.slug} />
+          </RobotSection>
         </div>
-      </div>
+
+        {similar.length > 0 && (
+          <section aria-labelledby="similar-title">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1.5 border-b-2 border-text pb-2.5">
+              <h2
+                id="similar-title"
+                className="text-[clamp(22px,2vw,26px)] leading-[1.2] font-extrabold tracking-[-0.02em]"
+              >
+                Other {CATEGORY_PLURALS[robot.category].toLowerCase()}
+              </h2>
+              <Link
+                href={categoryScope(robot.category).path}
+                className={`text-[14px] ${sectionLink}`}
+              >
+                All {sameType.length + 1}{" "}
+                {CATEGORY_PLURALS[robot.category].toLowerCase()}
+              </Link>
+            </div>
+            <ul className="mt-[18px] grid grid-cols-2 gap-5 min-[600px]:grid-cols-3 min-[900px]:grid-cols-4 min-[1200px]:grid-cols-5">
+              {similar.map((r, i) => (
+                <li key={r.slug} className={similarClass(i)}>
+                  <RobotCard robot={r} rateDate={rateDate} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <RateNote rateDate={rateDate} />
+      </Container>
     </div>
   );
 }

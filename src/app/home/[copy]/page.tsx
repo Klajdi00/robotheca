@@ -157,15 +157,17 @@ export default async function HomePage({ params }: PageProps<"/home/[copy]">) {
                 id="home-title"
                 className="max-w-[620px] text-[clamp(32px,3.7vw,52px)] leading-[1.05] font-extrabold tracking-[-0.03em] text-balance"
               >
-                Open-source robots you can actually build
+                Build your own robot. The plans are free.
               </h1>
+              {/* "Open-source robots" here, for search engines (the owner,
+                  2026-10-29). */}
               <p className="mt-4 max-w-[600px] text-[clamp(17px,1.4vw,19px)] leading-normal text-pretty text-muted-dark">
                 <span className="font-semibold text-text-dark">
-                  {counts.ROBOTS} robots
+                  {counts.ROBOTS} open-source robots
                 </span>{" "}
-                shared openly by their creators: 3D files, code and parts lists,
-                free to download. You print the parts, buy the rest and build
-                it.
+                you can actually build, shared by their creators: 3D files, code
+                and parts lists, free to download. You print the parts, buy the
+                rest and build it.
               </p>
             </div>
 

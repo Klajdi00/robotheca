@@ -82,7 +82,7 @@ test("the creator imports a repository with a robot.yaml and publishes it", asyn
     page.getByRole("region", { name: "The robot.yaml that will be published" }),
   ).toContainText("name: Fixture Arm");
   // The score it will get, before publishing (Phase 9).
-  const score = page.getByRole("region", { name: /^Buildability/ });
+  const score = page.getByRole("region", { name: /^Why it scores/ });
   await expect(score).toContainText("The score this robot will get");
   await expect(score).toContainText(
     /Ready to build|Buildable with some effort|Incomplete documentation/,

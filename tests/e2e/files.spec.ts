@@ -37,7 +37,7 @@ test("the robot page leads to the files; a README shows, safely", async ({
   });
   await page.goto("/robots/so-101");
   await page
-    .getByRole("region", { name: "Project files" })
+    .getByRole("region", { name: "Free files" })
     .getByRole("link", { name: "Browse all files" })
     .click();
   await expect(page).toHaveURL(/\/robots\/so-101\/files$/, { timeout: 30_000 });

@@ -44,7 +44,7 @@ export function Collapsible({
         {collapsed && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-panel to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-bg to-transparent"
           />
         )}
       </div>
@@ -54,7 +54,7 @@ export function Collapsible({
           aria-expanded={open}
           aria-controls={id}
           onClick={() => setOpen(!open)}
-          className="inline-flex min-h-11 items-center rounded-button border border-border-strong px-4 text-[14px] font-semibold text-text hover:bg-panel-2"
+          className="inline-flex min-h-11 items-center rounded-button border-2 border-text px-4 text-[15px] font-bold text-text hover:bg-panel-2"
         >
           {open ? "Show less" : label}
         </button>

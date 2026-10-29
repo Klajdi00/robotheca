@@ -11,7 +11,8 @@
 #   sh /srv/robotheca/update.sh <commit>
 #
 # What it does: a database backup first (and checks it reads back), the
-# previous code kept as app.prev-<date>, the image rebuilt, migrations run
+# previous image kept as robotheca-app:prev and the previous code as
+# app.prev-<date> (sh rollback.sh brings both back), the image rebuilt, migrations run
 # by the migrate service, web and worker restarted (they read .env again),
 # then web2 once web answers (capacity fix 5: Caddy sends visitors to the
 # process that answers, so the site stays up), then the pages of both and
@@ -43,6 +44,9 @@ answers() {
   return 1
 }
 
+# The image running now, kept for a one-step rollback (rollback.sh, the
+# owner, 2026-10-29), with the code kept just below.
+docker image tag robotheca-app robotheca-app:prev
 mv app "app.prev-$STAMP"
 tar -xf robotheca-app.tar
 docker compose build migrate

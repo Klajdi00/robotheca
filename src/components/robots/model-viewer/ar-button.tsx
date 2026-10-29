@@ -107,7 +107,7 @@ export function ArButton({
         type="button"
         onClick={support === "quicklook" ? quickLook : webXr}
         disabled={state.status === "loading" || state.status === "ar"}
-        className="inline-flex min-h-11 items-center gap-2 rounded-button border border-border-strong px-4 text-[15px] font-semibold text-text hover:bg-selected disabled:opacity-60"
+        className="inline-flex min-h-11 items-center gap-2 rounded-button border-2 border-text px-4 text-[15px] font-bold text-text hover:bg-panel-2 disabled:opacity-60"
       >
         {state.status === "loading" ? "Preparing…" : "View in your room"}
       </button>

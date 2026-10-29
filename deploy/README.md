@@ -390,6 +390,15 @@ process that did it tells the other to make its copy of the page again
 until it answers, then `web2`, so the site stays up during a deploy;
 `web-check.sh` checks that both names reach only their live containers.
 
+Undoing a deploy in one step (the owner, 2026-10-29): before it builds,
+`update.sh` keeps the running image as `robotheca-app:prev` and the code as
+`app.prev-<date>`. `sh /srv/robotheca/rollback.sh` brings both back
+(the failed code is kept as `app.rolledback-<date>`), restarts `web`, the
+worker and `web2` on the old image without rebuilding, and checks the
+pages: about a minute. It leaves the database as it is: when the deploy's
+migrations changed it, ask the owner before restoring its `pre-deploy`
+backup.
+
 From the repository folder on your computer (PowerShell), after the last
 commit and `npm run release:db`:
 

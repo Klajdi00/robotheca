@@ -172,9 +172,10 @@ printable on #241640 with #C9B5FF.
   Components, AI models and Community from the home mockup wait for their pages.
 - Home (the redesign's step 3, 2026-10-29, from `docs/design/Robotheca
   Home.dc.html`; served at "/" from its ready copy, HOME_COPY_PATH): the
-  headline "Open-source robots you can actually build" (the owner,
-  2026-10-29) and the live robot
-  count; six robot photos (4:3, name, type, cost with "≈ €"), the admin's
+  headline "Build your own robot. The plans are free." (the approved one,
+  the owner's choice of 2026-10-29) and, under it, "N open-source robots
+  you can actually build" with the live count (for search engines); six
+  robot photos (4:3, name, type, cost with "≈ €"), the admin's
   featured robot first with its credit; the search, on phones the line
   "Robots · Software · AI models" with live counts, "Robotheca doesn't
   sell robots" and "Try" searches shown only when they find robots; the
@@ -193,6 +194,25 @@ printable on #241640 with #C9B5FF.
     (lower down, stored "photos" included slides, diagrams and a joke
     picture), never the same robot, photo or name in two tiles; "Ready to
     build" has its own rule. Explore and collections are unchanged.
+- Robot page (the redesign's step 4, 2026-10-29, from `docs/design/Robotheca
+  SO-101.dc.html`): breadcrumb; the photo on its grey plate (credit under
+  it, "View in 3D", "Try it in the browser", AR) beside the spec sheet:
+  what the license allows, the "Ready to build" stamp when it is, the
+  name, type, summary, then ruled lines (buildability as one bar per
+  scored part with its number, estimated cost with "approx. €", level,
+  times, parts, tools, both licenses, commercial use, works with, tested,
+  the creator's specs), the notices (no license, work in progress, the
+  commercial-use note, closed parts, executable files), "Download the
+  files, free" and "Fork on GitHub", where it comes from at which commit.
+  "On this page" letters the sections: What to buy (the parts table with
+  quantities in condensed figures, unit price, amount, shop, a double
+  rule above the total; a list of lines on phones; filters and search
+  from 9 lines; "Robots to build"; the board to order), Why it scores N,
+  Build it (the creator's steps, then the whole guide), Wiring and
+  electronics, What it can do, Works with AI, Software, Free files,
+  Community; then other robots of the type (with a photo first) and the
+  rate note. Robots hosted outside GitHub get the same layout with their
+  own facts (hosted-elsewhere.tsx).
 - Explore, category pages and collections (`mockups/catalogue/explore.html`,
   `explore-list.html`, `category.html`): a dark page head (breadcrumb,
   title, introduction, "Narrow down" links with counts), then the filters

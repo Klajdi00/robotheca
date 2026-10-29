@@ -93,6 +93,7 @@ export function SoftwareRow({
             // Software pages are ready copies: Next would fetch every
             // row's page in advance (the owner's capacity fix 3, 2026-10-28).
             prefetch={false}
+            data-stretched
             className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
           >
             {entry.name}
@@ -198,6 +199,7 @@ export function SoftwareCard({
             // Robot and software pages are ready copies: Next would fetch every
             // card's page in advance (the owner's capacity fix 3, 2026-10-28).
             prefetch={false}
+            data-stretched
             className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
           >
             {entry.name}

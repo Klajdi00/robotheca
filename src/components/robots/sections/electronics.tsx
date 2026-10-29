@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { linkStyle, panel, sourceNote } from "@/components/robots/page-ui";
+import { linkStyle } from "@/components/robots/page-ui";
+import { RobotSection } from "@/components/robots/robot-section";
 import type { RobotPageData } from "@/lib/data/robots";
 import { filesHref } from "@/lib/robots/repo-files";
 import { ELECTRONICS_KIND_NAMES } from "@/lib/robots/software";
@@ -17,52 +18,59 @@ export function hasElectronics(data: RobotPageData): boolean {
   );
 }
 
-const list =
-  "flex list-disc flex-col gap-1.5 pl-5 text-[15px] leading-relaxed text-text-2";
+const list = "flex flex-col border-t border-border";
+const item = "border-b border-border py-2 text-[15px] leading-normal";
 
-export function Electronics({ data }: { data: RobotPageData }) {
+export function Electronics({
+  data,
+  letter,
+}: {
+  data: RobotPageData;
+  letter?: string;
+}) {
   if (!hasElectronics(data)) return null;
   const { about, cables, electronics, robot } = data;
   const notes =
     (about?.electronics.length ?? 0) + (about?.wiring.length ?? 0) > 0;
   return (
-    <section
+    <RobotSection
       id="electronics"
-      aria-labelledby="electronics-title"
-      className={`scroll-mt-4 ${panel}`}
+      letter={letter}
+      title="Wiring and electronics"
+      aside={
+        notes
+          ? "Notes written by Robotheca from the project's documents"
+          : undefined
+      }
     >
-      <h2 id="electronics-title" className="mb-1 text-[19px] font-extrabold">
-        Wiring and electronics
-      </h2>
-      {notes && (
-        <p className={sourceNote}>
-          Notes written by Robotheca from the project&apos;s documents.
-        </p>
-      )}
-      <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+      <div className="mt-4 grid gap-x-12 gap-y-6 sm:grid-cols-2">
         {about && about.electronics.length > 0 && (
           <div>
-            <h3 className="mb-1.5 text-[15px] font-bold">Main parts</h3>
+            <h3 className="mb-1.5 text-[16px] font-bold">Main parts</h3>
             <ul className={list}>
               {about.electronics.map((e) => (
-                <li key={e}>{e}</li>
+                <li key={e} className={item}>
+                  {e}
+                </li>
               ))}
             </ul>
           </div>
         )}
         {about && about.wiring.length > 0 && (
           <div>
-            <h3 className="mb-1.5 text-[15px] font-bold">Connections</h3>
+            <h3 className="mb-1.5 text-[16px] font-bold">Connections</h3>
             <ul className={list}>
               {about.wiring.map((w) => (
-                <li key={w}>{w}</li>
+                <li key={w} className={item}>
+                  {w}
+                </li>
               ))}
             </ul>
           </div>
         )}
         {cables.length > 0 && (
           <div>
-            <h3 className="mb-1.5 text-[15px] font-bold">
+            <h3 className="mb-1.5 text-[16px] font-bold">
               Cables and connectors
             </h3>
             <p className="mb-1.5 text-[13px] text-muted">
@@ -70,7 +78,7 @@ export function Electronics({ data }: { data: RobotPageData }) {
             </p>
             <ul className={list}>
               {cables.map((c) => (
-                <li key={c.position}>
+                <li key={c.position} className={item}>
                   {c.name}
                   {c.quantity !== null && (
                     <span className="text-muted">
@@ -86,12 +94,12 @@ export function Electronics({ data }: { data: RobotPageData }) {
         )}
         {electronics.length > 0 && (
           <div>
-            <h3 className="mb-1.5 text-[15px] font-bold">
+            <h3 className="mb-1.5 text-[16px] font-bold">
               Schematics, boards and diagrams
             </h3>
-            <ul className="flex flex-col">
+            <ul className={list}>
               {electronics.map((f) => (
-                <li key={f.path}>
+                <li key={f.path} className="border-b border-border">
                   <Link
                     href={filesHref(robot.slug, f.path)}
                     className={`flex min-h-11 flex-wrap items-center gap-x-2 ${linkStyle}`}
@@ -107,6 +115,6 @@ export function Electronics({ data }: { data: RobotPageData }) {
           </div>
         )}
       </div>
-    </section>
+    </RobotSection>
   );
 }

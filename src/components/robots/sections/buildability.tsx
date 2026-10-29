@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { panel, sourceNote } from "@/components/robots/page-ui";
+import { RobotSection, sectionLink } from "@/components/robots/robot-section";
 import { cx } from "@/lib/cx";
 import {
   type Buildability as Score,
@@ -20,46 +20,97 @@ export function labelTone(total: number, facts?: LabelFacts): string {
       : "text-warning";
 }
 
-// "Buildability" (Phase 9): the score, one bar per part with why it has its
-// points, and what would make the robot easier to rebuild. The part with
-// the most points to gain is highlighted.
+/**
+ * The score as one bar per counted part, each as wide as its points (the
+ * redesign's "buildability as a 7-part bar").
+ */
+export function ScoreSegments({
+  score,
+  className,
+}: {
+  score: Score;
+  className?: string;
+}) {
+  const counted = score.components.filter((c) => c.counted !== false);
+  return (
+    <span aria-hidden="true" className={cx("flex gap-[3px]", className)}>
+      {counted.map((c) => (
+        <span
+          key={c.key}
+          className="relative block bg-border"
+          style={{ flex: `${c.max} 1 0` }}
+        >
+          <span
+            className="absolute inset-y-0 left-0 bg-accent"
+            style={{ width: `${(100 * c.points) / c.max}%` }}
+          />
+        </span>
+      ))}
+    </span>
+  );
+}
+
+// "Why it scores N" (Phase 9, the redesign's section B): the score, one
+// line per part with why it has its points and what would raise them; the
+// part with the most points to gain says so.
 
 export function Buildability({
   score,
   note,
   facts,
+  letter,
 }: {
   score: Score | null;
   /** What the score measures, and when. */
   note: React.ReactNode;
   /** License and status, which can change the label. */
   facts?: LabelFacts;
+  letter?: string;
 }) {
   if (!score) return null;
   const worst = weakest(score);
   const closed = score.closedParts;
+  const counted = score.components.filter((c) => c.counted !== false);
   return (
-    <section
+    <RobotSection
       id="buildability"
-      aria-labelledby="buildability-title"
-      className={`scroll-mt-4 ${panel}`}
+      letter={letter}
+      title={`Why it scores ${score.total}`}
+      aside={
+        <>
+          It measures the published files, not the robot ·{" "}
+          <Link href="/score" className={sectionLink}>
+            How we score
+          </Link>
+        </>
+      }
     >
-      <h2
-        id="buildability-title"
-        className="flex items-baseline justify-between gap-3 text-[19px] font-extrabold"
-      >
-        Buildability
-        <span className="text-[24px]">
+      <div className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <p className="text-[clamp(36px,3.4vw,48px)] leading-none font-extrabold [font-stretch:62%]">
           {score.total}
-          <span className="text-[15px] font-semibold text-muted">/100</span>
-        </span>
-      </h2>
-      <p
-        className={`mb-1 text-[15px] font-bold ${labelTone(score.total, facts)}`}
-      >
-        {scoreLabel(score.total, facts)}
-      </p>
-      <p className={sourceNote}>
+          <span className="text-[18px] font-semibold text-muted [font-stretch:100%]">
+            /100
+          </span>
+        </p>
+        <p className={`text-[16px] font-bold ${labelTone(score.total, facts)}`}>
+          {scoreLabel(score.total, facts)}
+        </p>
+      </div>
+      <div className="mt-3 max-w-[820px]">
+        <ScoreSegments score={score} className="h-1.5" />
+        <div aria-hidden="true" className="mt-1.5 flex gap-[3px]">
+          {counted.map((c, i) => (
+            <span
+              key={c.key}
+              className="min-w-0 text-[12px] font-bold text-muted"
+              style={{ flex: `${c.max} 1 0` }}
+            >
+              {i + 1}
+            </span>
+          ))}
+        </div>
+      </div>
+      <p className="mt-3 max-w-[820px] text-[14px] leading-normal text-muted">
         {note}
         {score.outOf !== undefined && score.outOf < 100 && (
           <>
@@ -67,87 +118,74 @@ export function Buildability({
             Counted out of {score.outOf} points and scaled to 100: the parts
             that don&apos;t apply to this robot are left out.
           </>
-        )}{" "}
-        <Link
-          href="/score"
-          className="underline underline-offset-4 hover:no-underline"
-        >
-          How we score
-        </Link>
+        )}
       </p>
-      <ul className="mt-3 flex flex-col gap-3">
+      <ol className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,520px),1fr))] gap-x-12 border-t border-border">
         {score.components.map((c) => {
+          const n = counted.indexOf(c) + 1;
           const highlight = worst?.key === c.key;
-          if (c.counted === false) {
-            return (
-              <li key={c.key} className="text-[14px]">
-                <p className="flex items-baseline justify-between gap-2">
-                  <span className="font-semibold">{c.label}</span>
-                  <span className="text-muted">Not counted</span>
-                </p>
-                <p className="mt-1 text-[13px] text-text-2">{c.reason}</p>
-                {c.hint && (
-                  <p className="mt-0.5 text-[13px] text-text-2">{c.hint}</p>
-                )}
-              </li>
-            );
-          }
           return (
             <li
               key={c.key}
-              className={cx(
-                "text-[14px]",
-                highlight && "rounded-button border border-warning/60 p-2.5",
-              )}
+              className="grid grid-cols-[28px_minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-0.5 border-b border-border py-[11px]"
             >
-              <p className="flex items-baseline justify-between gap-2">
-                <span className="font-semibold">{c.label}</span>
-                <span className="tabular-nums">
-                  {c.points}
-                  <span className="text-muted">/{c.max}</span>
+              <span className="text-[14px] font-extrabold text-muted">
+                {c.counted === false ? "–" : n}
+              </span>
+              <span>
+                <span className="block text-[15px] font-bold">{c.label}</span>
+                <span className="mt-px block text-[14px] leading-[1.45] text-muted">
+                  {c.reason}
                 </span>
-              </p>
-              <div
-                aria-hidden="true"
-                className="mt-1 h-1.5 overflow-hidden rounded-full bg-border"
-              >
-                <div
-                  className={cx(
-                    "h-full rounded-full",
-                    c.points === c.max ? "bg-success" : "bg-accent",
-                  )}
-                  style={{ width: `${(100 * c.points) / c.max}%` }}
-                />
-              </div>
-              <p className="mt-1 text-[13px] text-text-2">{c.reason}</p>
-              {c.hint && (
-                <p className="mt-0.5 text-[13px] text-warning">
-                  {highlight && (
-                    <strong className="font-semibold">
-                      Most points to gain:{" "}
-                    </strong>
-                  )}
-                  {c.hint}
-                </p>
-              )}
+                {c.hint && (
+                  <span
+                    className={cx(
+                      "mt-0.5 block text-[14px] leading-[1.45]",
+                      c.counted === false ? "text-muted" : "text-warning",
+                    )}
+                  >
+                    {highlight && (
+                      <strong className="font-semibold">
+                        Most points to gain:{" "}
+                      </strong>
+                    )}
+                    {c.hint}
+                  </span>
+                )}
+              </span>
+              <span className="text-[15px] font-bold whitespace-nowrap">
+                {c.counted === false ? (
+                  <span className="font-medium text-muted">Not counted</span>
+                ) : (
+                  <>
+                    {c.points}
+                    <span className="font-medium text-muted">/{c.max}</span>
+                  </>
+                )}
+              </span>
             </li>
           );
         })}
         {closed.names.length > 0 && (
-          <li className="text-[14px]">
-            <p className="flex items-baseline justify-between gap-2">
-              <span className="font-semibold">Closed parts</span>
-              <span className="tabular-nums">{closed.points}</span>
-            </p>
-            <p className="mt-1 text-[13px] text-text-2">
-              Their design is not published: {closed.names.join(", ")}.
-            </p>
-            {closed.hint && (
-              <p className="mt-0.5 text-[13px] text-warning">{closed.hint}</p>
-            )}
+          <li className="grid grid-cols-[28px_minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-0.5 border-b border-border py-[11px]">
+            <span className="text-[14px] font-extrabold text-muted">–</span>
+            <span>
+              <span className="block text-[15px] font-bold">Closed parts</span>
+              <span className="mt-px block text-[14px] leading-[1.45] text-muted">
+                Their design is not published: {closed.names.join(", ")}.
+              </span>
+              {closed.hint && (
+                <span className="mt-0.5 block text-[14px] leading-[1.45] text-warning">
+                  {closed.hint}
+                </span>
+              )}
+            </span>
+            <span className="text-[15px] font-bold whitespace-nowrap">
+              {closed.points}
+            </span>
           </li>
         )}
-      </ul>
-    </section>
+      </ol>
+    </RobotSection>
   );
 }

@@ -252,6 +252,9 @@
   .markdown .md-table {
     max-width: 100%;
     overflow-x: auto;
+    /* Hidden link text ("opens in a new tab") is placed absolutely: kept
+       inside the box, or it widens the page on phones (2026-10-29). */
+    position: relative;
   }
   .markdown table {
     border-collapse: collapse;

@@ -91,29 +91,36 @@ export function HeroPhotos({
         })}
       </ul>
       <figcaption className="mt-2.5 text-[12px] leading-normal text-muted-dark">
-        Photos from each robot&apos;s repository, shown under its license;
-        credits on each robot&apos;s page.
-        {featured && featured.slug === robots[0].slug && (
-          <>
-            {" "}
-            First photo:{" "}
-            {featured.creator ? (
+        {/* A sentence: its links are inline (WCAG 2.5.8's exception). */}
+        <p>
+          Photos from each robot&apos;s repository, shown under its license;
+          credits on each robot&apos;s page.
+          {featured && featured.slug === robots[0].slug && (
+            <>
+              {" "}
+              First photo:{" "}
+              {featured.creator ? (
+                <a
+                  href={`https://github.com/${featured.creator}`}
+                  className={credit}
+                  rel="noopener"
+                >
+                  @{featured.creator}
+                </a>
+              ) : (
+                "its creator"
+              )}{" "}
+              · {featured.photo.license} ·{" "}
               <a
-                href={`https://github.com/${featured.creator}`}
+                href={featured.photo.fileUrl}
                 className={credit}
                 rel="noopener"
               >
-                @{featured.creator}
+                source file
               </a>
-            ) : (
-              "its creator"
-            )}{" "}
-            · {featured.photo.license} ·{" "}
-            <a href={featured.photo.fileUrl} className={credit} rel="noopener">
-              source file
-            </a>
-          </>
-        )}
+            </>
+          )}
+        </p>
       </figcaption>
     </figure>
   );

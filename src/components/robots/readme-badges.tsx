@@ -1,4 +1,3 @@
-import { panel } from "@/components/robots/page-ui";
 import { siteUrl } from "@/lib/site";
 
 // "Add a badge to your README" (docs/RELIABILITY_PLAN.md, step A3): the two
@@ -11,12 +10,12 @@ export function ReadmeBadges({ slug }: { slug: string }) {
     `[![Robotheca buildability](${page}/score.svg)](${page})`,
   ].join("\n");
   return (
-    <section aria-labelledby="badges-title" className={panel}>
+    <section aria-labelledby="badges-title" className="border-b border-border">
       <details>
-        <summary className="flex min-h-11 cursor-pointer items-center">
-          <h2 id="badges-title" className="text-[16px] font-extrabold">
+        <summary className="flex min-h-11 cursor-pointer items-center py-1">
+          <h3 id="badges-title" className="text-[15px] font-semibold">
             Add a badge to your README
-          </h2>
+          </h3>
         </summary>
         <p className="mb-3 text-[13px] text-muted">
           For the creator: two badges that link back here. The second always
@@ -41,7 +40,7 @@ export function ReadmeBadges({ slug }: { slug: string }) {
         </p>
         <pre
           aria-labelledby="badges-snippet-title"
-          className="overflow-x-auto rounded-lg border border-border bg-panel-2 p-3 font-mono text-[12px] break-all whitespace-pre-wrap select-all"
+          className="mb-3 overflow-x-auto border border-border bg-panel-2 p-3 font-mono text-[12px] break-all whitespace-pre-wrap select-all"
         >
           {snippet}
         </pre>
