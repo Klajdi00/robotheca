@@ -24,7 +24,15 @@ const STATUS: Record<string, string> = {
   PENDING: "Draft",
 };
 
-export default async function ImportPage() {
+/** The link typed in the home page's import band, only to fill the box. */
+function linkFrom(value: string | string[] | undefined): string {
+  return typeof value === "string" ? value.trim().slice(0, 300) : "";
+}
+
+export default async function ImportPage({
+  searchParams,
+}: PageProps<"/import">) {
+  const repository = linkFrom((await searchParams).repository);
   const user = await getUser();
   const jobs = user
     ? await db.importJob.findMany({
@@ -77,7 +85,7 @@ export default async function ImportPage() {
             </p>
           )}
           {user ? (
-            <StartForm />
+            <StartForm initial={repository} />
           ) : (
             <div className="flex flex-col items-start gap-4 rounded-card border border-border bg-panel p-6">
               <p className="max-w-[60ch] text-[16px] leading-relaxed text-text-2">

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useSitePath } from "@/components/layout/use-site-path";
 import { cx } from "@/lib/cx";
 
 export function NavLink({
@@ -14,7 +14,7 @@ export function NavLink({
   /** Other addresses where this item is the current one (Explore's tabs). */
   also?: string[];
 }) {
-  const active = isCurrent(usePathname(), href, also);
+  const active = isCurrent(useSitePath(), href, also);
 
   return (
     <Link

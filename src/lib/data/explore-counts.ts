@@ -1,17 +1,29 @@
 import "server-only";
 import type { ExploreTab } from "@/components/catalogue/explore-tabs";
 import { getRobotSummaries } from "@/lib/data/robots";
-import { getPublishedSoftware } from "@/lib/software/public";
+import type { RobotSummary } from "@/lib/robots/explore";
+import {
+  getPublishedSoftware,
+  type SoftwareSummary,
+} from "@/lib/software/public";
 
 // The real number of published robots, software and AI models: Explore's
-// tabs and the home page's hero (the owner, 2026-10-16). Both lists are
-// read once per request.
+// tabs and the home page (the owner, 2026-10-16). Both lists are read once
+// per request.
 
 export async function getExploreCounts(): Promise<Record<ExploreTab, number>> {
   const [{ robots }, software] = await Promise.all([
     getRobotSummaries(),
     getPublishedSoftware(),
   ]);
+  return exploreCounts(robots, software);
+}
+
+/** The counts from lists already read (the home page's ready copy). */
+export function exploreCounts(
+  robots: RobotSummary[],
+  software: SoftwareSummary[],
+): Record<ExploreTab, number> {
   return {
     ROBOTS: robots.length,
     SOFTWARE: software.filter((e) => e.kind === "SOFTWARE").length,

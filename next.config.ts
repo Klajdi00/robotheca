@@ -6,6 +6,14 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
   // The floating dev badge covers page content in phone-sized tests.
   devIndicators: false,
+  // The home page is a ready copy (the redesign's step 3): "/" is served
+  // from an address with a part that changes, so the copy is made on its
+  // first visit and kept 5 minutes, never at build time (no database
+  // there). The destination is HOME_COPY_PATH in src/lib/site.ts (a test
+  // checks they match).
+  async rewrites() {
+    return { beforeFiles: [{ source: "/", destination: "/home/latest" }] };
+  },
   // Send metadata (title, description) in the <head> for every client, not
   // streamed later: robot pages are small and SEO tools must always see it.
   htmlLimitedBots: /.*/,

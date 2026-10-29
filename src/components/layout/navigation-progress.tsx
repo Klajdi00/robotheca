@@ -1,6 +1,7 @@
 "use client";
 
-import { usePathname, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useSitePath } from "@/components/layout/use-site-path";
 import { useEffect, useState } from "react";
 
 // Instant feedback when a link is followed or a search is sent (2026-10-11:
@@ -21,7 +22,7 @@ const addressKey = (pathname: string, search: string) =>
   `${pathname}?${new URLSearchParams(search).toString()}`;
 
 export function NavigationProgress() {
-  const here = addressKey(usePathname(), useSearchParams().toString());
+  const here = addressKey(useSitePath(), useSearchParams().toString());
   // The address the navigation started from: it runs until the address
   // changes (the new page is on screen) or the safety delay ends.
   const [startedOn, setStartedOn] = useState<string | null>(null);

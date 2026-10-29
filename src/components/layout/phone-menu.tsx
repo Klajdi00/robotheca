@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useSitePath } from "@/components/layout/use-site-path";
 import { useEffect, useId, useState } from "react";
 import { cx } from "@/lib/cx";
 import { isLive, mainNav } from "@/lib/site";
@@ -14,7 +14,7 @@ import { useSession } from "./session";
  * signed in. It closes on Escape and when another page opens.
  */
 export function PhoneMenu() {
-  const pathname = usePathname();
+  const pathname = useSitePath();
   const id = useId();
   // Open on the page where it was opened: a new page closes it.
   const [openOn, setOpenOn] = useState<string | null>(null);

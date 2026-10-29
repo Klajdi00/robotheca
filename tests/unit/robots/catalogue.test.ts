@@ -31,11 +31,16 @@ import {
 } from "@/lib/robots/collections";
 import { KNOWN_ORIGINS } from "@/lib/robots/origin";
 import {
+  cheapestRobot,
+  heroRobots,
   HOME_FLOOR,
+  HOME_PHOTOS,
   type HomeItem,
-  ROW_SIZE,
-  themedRows,
-  typeRows,
+  homeLists,
+  LIST_SIZE,
+  READY_SHOWN,
+  readyRobots,
+  typeTiles,
 } from "@/lib/robots/home-rows";
 import type { SoftwareSummary } from "@/lib/software/public";
 
@@ -74,8 +79,6 @@ const robot = (
 
 const photo = { src: "/p.jpg", alt: "" };
 const names = (robots: RobotSummary[]) => robots.map((r) => r.name);
-/** Long after every test robot was added: no "this week" row. */
-const LATER = new Date("2027-06-01");
 
 describe("the address of Explore", () => {
   it("reads the new filters, the view and the default sort", () => {
@@ -447,7 +450,7 @@ describe("search engines", () => {
   });
 });
 
-describe("home rows", () => {
+describe("the home page (the redesign's step 3)", () => {
   const robots = [
     ...Array.from({ length: 20 }, (_, i) =>
       robot(`Arm ${String(i + 1).padStart(2, "0")}`, {
@@ -470,8 +473,8 @@ describe("home rows", () => {
       difficulty: "advanced",
       buildability: 60,
     }),
-    // Under the floor, or not scored yet: never in a row but Featured,
-    // though they would come first in New, Easiest, Beginner and Under €200.
+    // Under the floor, or not scored yet: never shown, though they would
+    // come first in some lists.
     robot("Flimsy", {
       category: "rover",
       difficulty: "beginner",
@@ -488,179 +491,167 @@ describe("home rows", () => {
       createdAt: new Date("2026-12-02"),
     }),
     ...Array.from({ length: 3 }, (_, i) =>
-      robot(`Dog ${i + 1}`, { category: "quadruped", buildability: 60 }),
+      robot(`Dog ${i + 1}`, {
+        category: "quadruped",
+        buildability: 60 + i,
+        image: i === 0 ? photo : null,
+      }),
     ),
   ];
 
-  it("themed rows hold at most 8 robots, and no robot twice in the first three", () => {
-    const rows = themedRows(robots, LATER);
-    expect(rows.map((r) => r.title)).toEqual([
-      "Best documented",
-      "New on Robotheca",
-      "Easiest to build",
-      "Beginner picks",
-      "Under €200",
-    ]);
-    for (const row of rows) {
-      expect(row.robots.length).toBeLessThanOrEqual(ROW_SIZE);
-    }
-    const top = rows.slice(0, 3).flatMap((r) => r.robots.map((x) => x.slug));
-    expect(new Set(top).size).toBe(top.length);
-    // Featured: a photo and 70 or more, the best first.
-    expect(names(rows[0].robots)).toEqual([
+  it("six photos: one robot of each type first, the best documented first, a photo and the floor", () => {
+    const six = heroRobots(robots);
+    expect(names(six)).toEqual([
       "Arm 20",
+      "Dog 1",
+      "Kiwi",
       "Arm 19",
       "Arm 18",
       "Arm 17",
-      "Arm 16",
-      "Arm 15",
-      "Arm 14",
-      "Arm 13",
     ]);
-    // New: the newest of the others above the floor (not Flimsy, Unscored).
-    expect(rows[1].robots[0].name).toBe("Arm 12");
-    // Easiest to build: beginner first.
-    expect(rows[2].robots[0].name).toBe("Kiwi");
-    // Under €200: the cheapest first, photo or not.
-    expect(names(rows[4].robots)).toEqual(["Cheap", "Kiwi"]);
-    expect(rows[4].href).toBe("/collections/under-200");
-    expect(rows[3].note).toBe(
-      "Robots marked beginner with a buildability of 50 or more (1 robot so far)",
-    );
-    expect(names(rows[3].robots)).toEqual(["Kiwi"]);
-  });
-
-  it("every row but Featured has a floor of 50; Featured keeps 70 and a photo (2026-10-15)", () => {
-    const rows = [...themedRows(robots, LATER), ...typeRows(robots)];
-    const shown = rows.flatMap((r) => r.robots);
-    expect(shown.length).toBeGreaterThan(0);
-    for (const r of shown) {
-      expect(r.buildability).not.toBeNull();
+    for (const r of six) {
+      expect(r.image).not.toBeNull();
       expect(r.buildability!).toBeGreaterThanOrEqual(HOME_FLOOR);
     }
-    expect(names(shown)).not.toContain("Flimsy");
-    expect(names(shown)).not.toContain("Unscored");
-    // A score of exactly 50 is in.
-    const fifty = robot("Fifty", { difficulty: "beginner", buildability: 50 });
-    expect(
-      themedRows([fifty], LATER).find((r) => r.id === "beginner")?.robots,
-    ).toEqual([fifty]);
-    const featured = themedRows(robots, LATER).find(
-      (r) => r.id === "best-documented",
-    )!;
-    for (const r of featured.robots) {
-      expect(r.image).not.toBeNull();
-      expect(r.buildability!).toBeGreaterThanOrEqual(70);
-    }
+    expect(HOME_PHOTOS).toBe(6);
   });
 
-  it("empty rows are left out", () => {
-    expect(themedRows([robot("Lonely")], LATER)).toEqual([]);
-    // Robots only under the floor: no row at all.
-    expect(
-      themedRows(
-        [
-          robot("Low", {
-            difficulty: "beginner",
-            buildability: 30,
-            costEur: 9,
-          }),
-        ],
-        LATER,
-      ),
-    ).toEqual([]);
+  it("the admin's featured robot is the first photo, and only once (the owner, 2026-10-28)", () => {
+    const six = heroRobots(robots, "kiwi");
+    expect(names(six)).toEqual([
+      "Kiwi",
+      "Arm 20",
+      "Dog 1",
+      "Arm 19",
+      "Arm 18",
+      "Arm 17",
+    ]);
+    // A pick that is not in the list (unpublished since): no gap.
+    expect(names(heroRobots(robots, "gone"))[0]).toBe("Arm 20");
   });
 
-  describe("the dated rows (2026-10-16)", () => {
+  it("Ready to build: only robots with the label, the best first", () => {
+    const priced = (name: string, score: number, extra = {}) =>
+      robot(name, { buildability: score, ...extra });
+    const list = readyRobots([
+      priced("Good", 85),
+      priced("Better", 92),
+      priced("No license", 95, { noLicense: true }),
+      priced("Unfinished", 95, { unfinished: true }),
+      priced("No cost", 95, { noCost: true }),
+      priced("Almost", 79),
+    ]);
+    expect(names(list)).toEqual(["Better", "Good"]);
+    expect(READY_SHOWN).toBe(10);
+  });
+
+  it("one line per type with its count and the best photo of the type", () => {
+    const tiles = typeTiles(robots);
+    expect(tiles.map((t) => [t.label, t.count, t.href])).toEqual([
+      ["Robot arms", 20, "/explore/robot-arms"],
+      ["Quadrupeds", 3, "/explore/quadrupeds"],
+      ["Wheeled robots", 3, "/explore/wheeled"],
+      ["Drones", 1, "/explore/drones"],
+    ]);
+    // The drone has no photo: a grey plate, never another type's photo.
+    expect(tiles.find((t) => t.label === "Drones")!.image).toBeNull();
+    expect(tiles.find((t) => t.label === "Quadrupeds")!.image).toBe(photo);
+  });
+
+  it("From the cheapest whole-robot cost above the floor", () => {
+    const usd = (amount: number) => ({
+      amount,
+      currency: "USD",
+      source: "readme" as const,
+    });
+    const list = [
+      robot("Range", {
+        buildability: 60,
+        costEur: 10,
+        cost: { ...usd(30), min: 10 },
+      }),
+      robot("Bound", {
+        buildability: 60,
+        costEur: 12,
+        cost: { ...usd(14), under: true },
+      }),
+      robot("Part", {
+        buildability: 60,
+        costEur: 14,
+        cost: { ...usd(16), partial: true },
+      }),
+      robot("Low", { buildability: 40, costEur: 5, cost: usd(6) }),
+      robot("Fair", { buildability: 60, costEur: 40, cost: usd(45) }),
+      robot("Dear", { buildability: 90, costEur: 400, cost: usd(450) }),
+    ] as RobotSummary[];
+    expect(cheapestRobot(list)?.name).toBe("Fair");
+    expect(cheapestRobot([robot("Unpriced", { buildability: 90 })])).toBeNull();
+  });
+
+  describe("the dated lists (2026-10-16)", () => {
     const NOW = new Date("2026-10-16T12:00:00Z");
     const day = (n: number) => new Date(NOW.getTime() - n * 86_400_000);
     const good = (name: string, extra: Partial<RobotSummary> = {}) =>
-      robot(name, {
-        image: photo,
-        buildability: 60,
-        createdAt: day(30),
-        ...extra,
-      });
+      robot(name, { buildability: 60, createdAt: day(30), ...extra });
+    const entry = (
+      name: string,
+      extra: Partial<SoftwareSummary>,
+    ): SoftwareSummary => ({
+      slug: name.toLowerCase(),
+      name,
+      originalName: null,
+      summary: null,
+      kind: "SOFTWARE",
+      category: "MIDDLEWARE",
+      type: "LIBRARY",
+      role: null,
+      difficulty: "BEGINNER",
+      organisation: null,
+      codeLicense: "MIT",
+      weightsLicense: null,
+      assetsLicense: null,
+      perPackage: false,
+      commercialUse: "YES",
+      labels: [],
+      status: "active",
+      lastCommitAt: null,
+      ...extra,
+    });
+    const lines = (list?: { items: HomeItem[] }) =>
+      (list?.items ?? []).map((i) =>
+        i.kind === "robot"
+          ? `robot:${i.robot.name}`
+          : `software:${i.entry.name}`,
+      );
 
-    it("Trending this week: the most new GitHub stars, with no count shown", () => {
-      const rows = themedRows(
+    it("Trending this week: the most new GitHub stars, no count shown, at most 5", () => {
+      const lists = homeLists(
         [
           good("Calm", { starsThisWeek: 0 }),
           good("Hot", { starsThisWeek: 120 }),
           good("Warm", { starsThisWeek: 15 }),
           good("Mild", { starsThisWeek: 3 }),
+          good("Low", { starsThisWeek: 900, buildability: 40 }),
           good("Unknown", { starsThisWeek: null }),
         ],
         NOW,
       );
-      const trending = rows.find((r) => r.id === "trending")!;
-      expect(names(trending.robots)).toEqual(["Hot", "Warm", "Mild"]);
-      expect(trending.href).toBeUndefined();
-      expect(trending.note).not.toMatch(/\d+ stars/);
+      const trending = lists.find((l) => l.id === "trending");
+      expect(lines(trending)).toEqual([
+        "robot:Hot",
+        "robot:Warm",
+        "robot:Mild",
+      ]);
+      expect(trending!.note).not.toMatch(/\d+ stars/);
+      // Fewer than 3: left out.
+      expect(
+        homeLists([good("Hot", { starsThisWeek: 1 })], NOW).map((l) => l.id),
+      ).not.toContain("trending");
+      expect(LIST_SIZE).toBe(5);
     });
 
-    it("a dated row with fewer than 3 robots is left out", () => {
-      const rows = themedRows(
-        [
-          good("Hot", { starsThisWeek: 120 }),
-          good("Warm", { starsThisWeek: 15 }),
-        ],
-        NOW,
-      );
-      expect(rows.map((r) => r.id)).not.toContain("trending");
-    });
-
-    it("New this week when 3 robots or more were added in the last 7 days", () => {
-      const week = [
-        good("Monday", { createdAt: day(4) }),
-        good("Tuesday", { createdAt: day(3) }),
-        good("Today", { createdAt: day(0) }),
-        good("Old", { createdAt: day(20) }),
-      ];
-      const fresh = themedRows(week, NOW).find((r) => r.id === "new")!;
-      expect(fresh.title).toBe("New this week");
-      expect(names(fresh.robots)).toEqual(["Today", "Tuesday", "Monday"]);
-      // Otherwise the latest robots added, as before.
-      const quiet = themedRows(
-        [good("Today", { createdAt: day(0) }), good("Old")],
-        NOW,
-      ).find((r) => r.id === "new")!;
-      expect(quiet.title).toBe("New on Robotheca");
-      expect(names(quiet.robots)).toEqual(["Today", "Old"]);
-    });
-
-    it("the dated rows mix robots and software, in turn, each in its own order", () => {
-      const entry = (
-        name: string,
-        extra: Partial<SoftwareSummary>,
-      ): SoftwareSummary => ({
-        slug: name.toLowerCase(),
-        name,
-        originalName: null,
-        summary: null,
-        kind: "SOFTWARE",
-        category: "MIDDLEWARE",
-        type: "LIBRARY",
-        role: null,
-        difficulty: "BEGINNER",
-        organisation: null,
-        codeLicense: "MIT",
-        weightsLicense: null,
-        assetsLicense: null,
-        perPackage: false,
-        commercialUse: "YES",
-        labels: [],
-        status: "active",
-        lastCommitAt: null,
-        ...extra,
-      });
-      const cards = (row: { items?: HomeItem[] }) =>
-        (row.items ?? []).map((i) =>
-          i.kind === "robot"
-            ? `robot:${i.robot.name}`
-            : `software:${i.entry.name}`,
-        );
-      const rows = themedRows(
+    it("robots and software in turn, so software's many stars never push the robots out", () => {
+      const lists = homeLists(
         [
           good("Hot", { starsThisWeek: 50 }),
           good("Warm", { starsThisWeek: 5 }),
@@ -673,70 +664,50 @@ describe("home rows", () => {
           entry("Fresh", { publishedAt: day(0) }),
         ],
       );
-      const trending = rows.find((r) => r.id === "trending")!;
-      // Software's many more stars never push the robots out.
-      expect(cards(trending)).toEqual([
+      expect(lines(lists.find((l) => l.id === "trending"))).toEqual([
         "robot:Hot",
         "software:Nav2",
         "robot:Warm",
         "software:Zenoh",
       ]);
-      expect(names(trending.robots)).toEqual(["Hot", "Warm"]);
-      // New this week: the software published in the last 7 days.
-      const fresh = rows.find((r) => r.id === "new")!;
+      const fresh = lists.find((l) => l.id === "new")!;
       expect(fresh.title).toBe("New this week");
-      expect(cards(fresh)).toEqual([
+      expect(lines(fresh)).toEqual([
         "software:Fresh",
         "software:Nav2",
         "software:Zenoh",
       ]);
     });
 
-    it("Just open-sourced: repositories created on GitHub in the last 6 months", () => {
-      const rows = themedRows(
-        [
-          good("Fresh", { repoCreatedAt: day(10) }),
-          good("Spring", { repoCreatedAt: day(150) }),
-          good("Summer", { repoCreatedAt: day(60) }),
-          good("Ancient", { repoCreatedAt: day(900) }),
-          good("Unread", { repoCreatedAt: null }),
-        ],
+    it("New this week, or else the latest robots added", () => {
+      const week = [
+        good("Monday", { createdAt: day(4) }),
+        good("Tuesday", { createdAt: day(3) }),
+        good("Today", { createdAt: day(0) }),
+        good("Old", { createdAt: day(20) }),
+        good("Thin", { createdAt: day(1), buildability: 30 }),
+      ];
+      const fresh = homeLists(week, NOW).find((l) => l.id === "new")!;
+      expect(fresh.title).toBe("New this week");
+      expect(lines(fresh)).toEqual([
+        "robot:Today",
+        "robot:Tuesday",
+        "robot:Monday",
+      ]);
+      const quiet = homeLists(
+        [good("Today", { createdAt: day(0) }), good("Old")],
         NOW,
-      );
-      const open = rows.find((r) => r.id === "open-sourced")!;
-      expect(names(open.robots)).toEqual(["Fresh", "Summer", "Spring"]);
-      expect(open.title).toBe("Just open-sourced");
+      ).find((l) => l.id === "new")!;
+      expect(quiet.title).toBe("New on Robotheca");
+      expect(lines(quiet)).toEqual(["robot:Today", "robot:Old"]);
+      // Nothing above the floor: no list at all.
+      expect(homeLists([good("Thin", { buildability: 10 })], NOW)).toEqual([]);
     });
-  });
-
-  it("one row per type with 4 robots or more above the floor, the largest first", () => {
-    const rows = typeRows(robots);
-    expect(rows.map((r) => [r.title, r.note, r.href])).toEqual([
-      [
-        "Robot arms",
-        "20 robots; shown here: buildability 50 or more",
-        "/explore/robot-arms",
-      ],
-    ]);
-    expect(rows[0].robots).toHaveLength(ROW_SIZE);
-    const dog = (score: number | null) =>
-      robot("Dog 4", { category: "quadruped", buildability: score });
-    expect(typeRows([...robots, dog(60)]).map((r) => r.title)).toEqual([
-      "Robot arms",
-      "Quadrupeds",
-    ]);
-    // Four quadrupeds, but only three at 50 or more: no row.
-    expect(typeRows([...robots, dog(30)]).map((r) => r.title)).toEqual([
-      "Robot arms",
-    ]);
-    expect(typeRows([...robots, dog(null)]).map((r) => r.title)).toEqual([
-      "Robot arms",
-    ]);
   });
 
   it("collections are unchanged: every robot, with real counts, empty ones hidden", () => {
     const links = collectionLinks(robots);
-    // Under €200 lists Flimsy and Unscored too (the row does not).
+    // Under €200 lists Flimsy and Unscored too.
     expect(links).toContainEqual({
       href: "/collections/under-200",
       label: "Under €200",

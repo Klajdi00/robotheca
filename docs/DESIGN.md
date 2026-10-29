@@ -153,9 +153,10 @@ printable on #241640 with #C9B5FF.
   accent), first, last and the neighbours of the current page, "…" for the
   rest; Previous/Next with rel prev/next; on phones "Page 2 of 8" between
   the arrows.
-- **Rows** (home): title, a monospace note saying what the row holds, "See
-  all" before the cards; at most 8 cards that scroll sideways with
-  snapping (220px cards, 158px on phones).
+- **Home lists** (the redesign, 2026-10-29): a section title on a 2px ink
+  rule with what sits at its right (a count, "See all"); numbered lines
+  under hairlines (01, 02…), the whole line a link; a one-line note under
+  each list saying what it holds.
 - **Panels:** panel bg, 1px border, 14px radius, 20px padding, title 18–19px 800.
 - **Tabs:** text buttons with a 2px accent underline when selected.
 - **3D viewer:** dark radial background, vertical tool rail on the left
@@ -168,20 +169,21 @@ printable on #241640 with #C9B5FF.
 - **Navigation:** the menu only links to pages that exist (Explore, Import from
   GitHub, Docs, each added when its page is built). Never link to a 404.
   Components, AI models and Community from the home mockup wait for their pages.
-- Home (`mockups/catalogue/home.html`, built 2026-10-11): a shorter dark
-  hero on a blueprint grid with circuit traces (monospace eyebrow, H1,
-  subtitle, search, type chips with real counts, a spec strip of real
-  counts) → light body with rows: Featured, New on Robotheca, Easiest to
-  build (no robot twice in these three), Beginner picks, Under €200, the
-  Collections band, then one row per type with 4 robots or more → dark
-  import call-to-action. Replaces the photo hero with the handwritten note,
-  "Browse by category" and "How it works" of the first home mockup
-  (removed 2026-10-11).
-  - Quality floor (built 2026-10-15): Featured keeps its rule (a photo and
-    a buildability of 70 or more); every other row holds only robots with a
-    buildability of 50 or more (never one not scored yet), and its note
-    says so; a type gets a row from 4 robots at 50 or more. "See all" still
-    leads to every robot of the list: Explore and collections are unchanged.
+- Home (the redesign's step 3, 2026-10-29, from `docs/design/Robotheca
+  Home.dc.html`; served at "/" from its ready copy, HOME_COPY_PATH): the
+  headline "Build your own robot. The plans are free." and the live robot
+  count; six robot photos (4:3, name, type, cost with "≈ €"), the admin's
+  featured robot first with its credit; the search, on phones the line
+  "Robots · Software · AI models" with live counts, "Robotheca doesn't
+  sell robots" and "Try" searches shown only when they find robots; the
+  three steps; "Ready to build" cards (two rows of 5 or 4, three of 3 or
+  2); "Browse by type" (thumbnail, name, count); "Trending this week" and
+  "New this week" (or "New on Robotheca") as numbered lists, robots and
+  software in turn; the collections; the blue import band, whose box fills
+  the import page's; the rate note.
+  - Quality floor (2026-10-15): the photos, the types' thumbnails and the
+    lists hold only robots with a buildability of 50 or more; "Ready to
+    build" has its own rule. Explore and collections are unchanged.
 - Explore, category pages and collections (`mockups/catalogue/explore.html`,
   `explore-list.html`, `category.html`): a dark page head (breadcrumb,
   title, introduction, "Narrow down" links with counts), then the filters

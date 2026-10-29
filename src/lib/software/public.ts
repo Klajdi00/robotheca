@@ -591,6 +591,16 @@ export const getPublishedSoftware = cache(
   },
 );
 
+/**
+ * The same, for a page kept as a ready copy (the home page, the redesign's
+ * step 3): connection() there would make the page fail when it is made on
+ * its first visit (DYNAMIC_SERVER_USAGE).
+ */
+export const getPublishedSoftwareForCopy = cache(
+  async (): Promise<SoftwareSummary[]> =>
+    testMode() ? loadPublishedSoftware() : publishedSoftware.get(),
+);
+
 async function loadPublishedSoftware(): Promise<SoftwareSummary[]> {
   const now = new Date();
   const [rows, snapshots] = await Promise.all([

@@ -47,102 +47,137 @@ function expectReadyFirst(cards: Array<{ ready: boolean; score: number }>) {
 }
 
 test.describe("home", () => {
-  test("shows real robots and the import section", async ({ page }) => {
-    await page.goto("/");
-    const cards = page.getByRole("article");
-    await expect(cards.first()).toBeVisible();
-    // SO-101 shows in several rows (Featured, Beginner picks, Robot arms).
-    await expect(
-      page.getByRole("link", { name: "SO-101", exact: true }).first(),
-    ).toBeVisible();
-    await expect(
-      page
-        .getByRole("region", { name: "Your robot is already on GitHub?" })
-        .getByRole("link", { name: "Import from GitHub" }),
-    ).toHaveAttribute("href", "/import");
-    await expect(page.getByRole("button", { name: /star/i })).toHaveCount(0);
-  });
-
-  test("featured robots have a photo and a buildability of 70 or more", async ({
+  test("the headline, six robot photos with their costs, the search and the import band", async ({
     page,
   }) => {
     await page.goto("/");
-    const featured = page
-      .getByRole("region", { name: "Best documented", exact: true })
-      .getByRole("article");
-    await expect(featured.first()).toBeVisible();
-    const cards = await cardScores(featured);
-    expect(cards.length).toBeLessThanOrEqual(8);
-    for (const card of cards) {
-      expect(card.photo).toBe(true);
-      expect(card.score).toBeGreaterThanOrEqual(70);
-    }
-    expectReadyFirst(cards);
-    await expect(featured.first()).toContainText(
-      /Ready to build|Buildable with some effort|Incomplete documentation/,
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Build your own robot. The plans are free.",
     );
+    // The intro counts the real robots.
+    await expect(page.locator("#home-title + p")).toContainText(/^\d+ robots/);
+    const photos = page
+      .getByRole("list", { name: "Robots in the catalogue" })
+      .getByRole("listitem");
+    const count = await photos.count();
+    expect(count).toBeGreaterThan(0);
+    expect(count).toBeLessThanOrEqual(6);
+    for (const link of await photos.getByRole("link").all()) {
+      await expect(link).toHaveAttribute("href", /^\/robots\/[a-z0-9-]+$/);
+    }
+    // One image asks to load first: the first photo.
+    await expect(page.locator('img[fetchpriority="high"]')).toHaveCount(1);
+    // The import band sends the typed link to the import page's box.
+    const band = page.getByRole("region", {
+      name: "Your robot is on GitHub? Share it here.",
+    });
+    await band
+      .getByRole("textbox", { name: "GitHub repository link" })
+      .fill("github.com/e2e/robot");
+    await band.getByRole("button", { name: "Import" }).click();
+    await expect(page).toHaveURL(
+      /\/import\?repository=github\.com%2Fe2e%2Frobot$/,
+    );
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: /star/i })).toHaveCount(0);
+    await expectNoA11yViolations(page);
   });
 
-  test("rows of at most 8 robots, each with See all", async ({ page }) => {
+  test("Ready to build: only robots with the label, the best first", async ({
+    page,
+  }) => {
     await page.goto("/");
-    // Beginner picks: the robots marked beginner (the seed has two).
-    const beginners = page.getByRole("region", { name: "Beginner picks" });
-    await expect(beginners.getByRole("article")).toHaveCount(2);
+    const ready = page.getByRole("region", { name: "Ready to build" });
+    const cards = await cardScores(ready.getByRole("article"));
+    expect(cards.length).toBeGreaterThan(0);
+    expect(cards.length).toBeLessThanOrEqual(10);
+    for (const card of cards) expect(card.ready).toBe(true);
+    expect(cards.map((c) => c.score)).toEqual(
+      cards.map((c) => c.score).sort((a, b) => b - a),
+    );
+    await expect(ready).toContainText(
+      /\d+ robots?: well documented, with a license and a known cost/,
+    );
     await expect(
-      beginners.getByRole("link", { name: "See all Beginner picks" }),
-    ).toHaveAttribute("href", "/collections/beginner");
-    // One row per type with 4 robots or more: only the arms in the seed.
-    const arms = page.getByRole("region", { name: "Robot arms" });
+      ready.getByRole("link", { name: "See all Ready to build robots" }),
+    ).toHaveAttribute("href", "/collections/ready-to-build");
+  });
+
+  test("types, the dated lists and the collections, with real counts", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const types = page.getByRole("region", { name: "Browse by type" });
+    await expect(types.getByRole("link", { name: /^Robot arms/ })).toHaveText(
+      /Robot arms\s*4/,
+    );
     await expect(
-      arms.getByRole("link", { name: "See all Robot arms" }),
+      types.getByRole("link", { name: /^Robot arms/ }),
     ).toHaveAttribute("href", "/explore/robot-arms");
     await expect(
-      page.getByRole("region", { name: "Wheeled robots" }),
-    ).toHaveCount(0);
-    for (const row of await page
-      .locator("section[aria-labelledby^=row-]")
-      .all()) {
-      expect(await row.getByRole("article").count()).toBeLessThanOrEqual(8);
-    }
-    // The type chips show real counts.
+      types.getByRole("link", { name: /^All \d+ robots$/ }),
+    ).toHaveAttribute("href", "/explore");
+    // New this week, or the latest robots added: at most 5, numbered.
+    const fresh = page.getByRole("region", {
+      name: /^New (this week|on Robotheca)$/,
+    });
+    const lines = fresh.getByRole("listitem");
+    expect(await lines.count()).toBeGreaterThan(0);
+    expect(await lines.count()).toBeLessThanOrEqual(5);
+    await expect(lines.first()).toContainText(/^01/);
+    const collections = page.getByRole("region", { name: "Collections" });
     await expect(
-      page
-        .getByRole("list", { name: "Browse by type" })
-        .getByRole("link", { name: /^Robot arms/ }),
-    ).toHaveText(/Robot arms\s*4/);
+      collections.getByRole("link", { name: "All collections" }),
+    ).toHaveAttribute("href", "/collections");
+    await expect(
+      collections.getByRole("link", { name: /^Beginner/ }),
+    ).toHaveAttribute("href", "/collections/beginner");
   });
 
-  test("beginners learn the body, the tools and the brain (2026-10-17)", async ({
+  test("on phones, the three catalogues with their counts under the search (the owner, 2026-10-28)", async ({
     page,
-  }) => {
+  }, testInfo) => {
     await page.goto("/");
-    // The emoji are hidden from screen readers: the names start with words.
+    const line = page.getByRole("navigation", { name: "Catalogues" });
+    if (testInfo.project.name !== "phone") {
+      // Wider screens have them in the header.
+      await expect(line).toBeHidden();
+      return;
+    }
     for (const [name, href] of [
-      [/^Robots The body/, "/explore"],
-      [/^Software The nervous system/, "/software"],
-      [/^AI models The learned skills/, "/ai-models"],
+      [/^Robots \d+$/, "/explore"],
+      [/^Software \d+$/, "/software"],
+      [/^AI models \d+$/, "/ai-models"],
     ] as const) {
-      await expect(page.getByRole("link", { name })).toHaveAttribute(
-        "href",
-        href,
-      );
+      const link = line.getByRole("link", { name });
+      await expect(link).toHaveAttribute("href", href);
+      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
-    await page.getByRole("link", { name: /^New here\? Start here/ }).click();
-    await expect(page).toHaveURL(/\/start$/);
+    // The search box comes right before it.
+    const search = (await page.locator("#search-home").boundingBox())!;
+    expect((await line.boundingBox())!.y).toBeGreaterThan(search.y);
+    // New here: the footer still leads to "Start here" (2026-10-17).
     await expect(
-      page.getByRole("heading", {
-        level: 1,
-        name: "Robots, software and AI models: what's the difference?",
-      }),
-    ).toBeVisible();
-    for (const name of [/^Robots/, /^Software/, /^AI models/]) {
-      await expect(page.getByRole("region", { name })).toBeVisible();
-    }
-    // Each Explore tab says in one line what it holds.
-    await page.goto("/explore");
-    await expect(
-      page.getByRole("link", { name: "What's the difference?" }),
+      page.getByRole("contentinfo").getByRole("link", { name: "Start here" }),
     ).toHaveAttribute("href", "/start");
+  });
+
+  test("a ready copy at /, made once and kept (queue item 3)", async ({
+    request,
+  }) => {
+    // Only a production build keeps copies (`npm run test:e2e:prod`).
+    test.skip(
+      !process.env.E2E_PROD && !process.env.CI,
+      "production build only",
+    );
+    await request.get("/");
+    const second = await request.get("/");
+    expect(second.status()).toBe(200);
+    expect(second.headers()["x-nextjs-cache"]).toBe("HIT");
+    expect(await second.text()).toContain('<link rel="canonical" href="http');
+    // The copy's own address answers too, and nothing else under it.
+    expect((await request.get("/home/latest")).status()).toBe(200);
+    expect((await request.get("/home/other")).status()).toBe(404);
   });
 
   test("search covers robots, software and AI models (2026-10-16)", async ({
@@ -158,6 +193,22 @@ test.describe("home", () => {
       page
         .getByRole("region", { name: /^Robots/ })
         .getByRole("link", { name: "LeKiwi" }),
+    ).toBeVisible();
+  });
+
+  test("Explore says what each tab holds and where to learn more (2026-10-17)", async ({
+    page,
+  }) => {
+    await page.goto("/explore");
+    await expect(
+      page.getByRole("link", { name: "What's the difference?" }),
+    ).toHaveAttribute("href", "/start");
+    await page.goto("/start");
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: "Robots, software and AI models: what's the difference?",
+      }),
     ).toBeVisible();
   });
 });
@@ -660,7 +711,9 @@ test.describe("SEO", () => {
     expect(text).toContain("Disallow: /login");
     expect(text).toContain("Disallow: /robots/*/files");
     expect(text).toMatch(/Sitemap: \S+\/sitemap\.xml/);
-    expect(text.match(/Disallow:/g)).toHaveLength(2);
+    // The home page's ready copy keeps its own address out of search.
+    expect(text).toContain("Disallow: /home/latest");
+    expect(text.match(/Disallow:/g)).toHaveLength(3);
   });
 
   test("robot pages have a title, description, canonical and image", async ({

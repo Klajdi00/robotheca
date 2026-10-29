@@ -1,69 +1,72 @@
 import Link from "next/link";
-import { RobotCard } from "@/components/robots/robot-card";
-import { SoftwareCard } from "@/components/software/catalogue/software-card";
-import { Icon } from "@/components/ui/icon";
-import type { HomeRow } from "@/lib/robots/home-rows";
+import { SectionHead } from "@/components/home/section-head";
+import { CATEGORY_LABELS } from "@/lib/robots/explore";
+import type { HomeItem, HomeList } from "@/lib/robots/home-rows";
+import { entryHref } from "@/lib/software/public";
 
-// A home page row (docs/CATALOGUE_REDESIGN.md): at most 8 cards that
-// scroll sideways with snapping, so it shows that the row goes on.
-// "See all" comes before the cards; every card is a real link, so Tab
-// moves through the row and scrolls it (no focus trap).
+// A home list (the redesign's step 3: "Trending this week" and "New this
+// week" as numbered lists): robots and software in turn, each line its
+// number, name, kind and summary, the whole line a link.
 
-export function RobotRow({
-  row,
-  rateDate,
-  eager = 0,
-}: {
-  row: HomeRow;
-  rateDate: string | null;
-  /** How many photos load first (the first row only). */
-  eager?: number;
-}) {
-  const titleId = `row-${row.id}`;
+const KIND_NAMES = { SOFTWARE: "Software", AI_MODEL: "AI model" } as const;
+
+function line(item: HomeItem) {
+  return item.kind === "robot"
+    ? {
+        key: `robot:${item.robot.slug}`,
+        href: `/robots/${item.robot.slug}`,
+        name: item.robot.name,
+        kind: CATEGORY_LABELS[item.robot.category],
+        summary: item.robot.summary,
+      }
+    : {
+        key: `software:${item.entry.slug}`,
+        href: entryHref(item.entry.slug),
+        name: item.entry.name,
+        kind: KIND_NAMES[item.entry.kind],
+        summary: item.entry.summary,
+      };
+}
+
+export function HomeListBlock({ list }: { list: HomeList }) {
+  const titleId = `home-${list.id}`;
   return (
-    <section aria-labelledby={titleId}>
-      <div className="flex items-end justify-between gap-4">
-        <div className="min-w-0">
-          <h2
-            id={titleId}
-            className="text-[21px] leading-tight font-extrabold sm:text-[23px]"
-          >
-            {row.title}
-          </h2>
-          <p className="mt-1 font-mono text-[12px] text-muted-dark">
-            {row.note}
-          </p>
-        </div>
-        {row.href && (
-          <Link
-            href={row.href}
-            className="inline-flex min-h-11 flex-none items-center gap-1.5 text-[15px] font-semibold text-link-light underline-offset-4 hover:underline"
-          >
-            See all<span className="sr-only"> {row.title}</span>
-            <Icon name="arrowRight" className="size-4" />
-          </Link>
-        )}
-      </div>
-      <ul className="-mx-4 mt-2 grid snap-x snap-mandatory [scroll-padding-inline:1rem] auto-cols-[158px] grid-flow-col gap-3 overflow-x-auto overscroll-x-contain px-4 pt-1.5 pb-4 sm:-mx-10 sm:[scroll-padding-inline:2.5rem] sm:auto-cols-[220px] sm:gap-4 sm:px-10">
-        {(
-          row.items ??
-          row.robots.map((robot) => ({ kind: "robot" as const, robot }))
-        ).map((item, i) =>
-          item.kind === "robot" ? (
-            <li key={`robot-${item.robot.slug}`} className="flex snap-start">
-              <RobotCard
-                robot={item.robot}
-                rateDate={rateDate}
-                eager={i < eager}
-              />
+    <section aria-labelledby={titleId} className="min-w-0">
+      <SectionHead id={titleId} title={list.title} size="small" />
+      <ol>
+        {list.items.map((item, i) => {
+          const l = line(item);
+          return (
+            <li key={l.key} className="border-b border-border-light">
+              <Link
+                href={l.href}
+                // Robot and software pages are ready copies (capacity fix 3).
+                prefetch={false}
+                className="group grid grid-cols-[32px_minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-0.5 py-[11px]"
+              >
+                <span
+                  aria-hidden="true"
+                  className="text-[14px] font-bold text-muted-dark"
+                >
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="text-[16px] font-bold [overflow-wrap:anywhere] group-hover:text-link-hover">
+                  {l.name}
+                </span>
+                <span className="text-[13px] text-muted-dark">{l.kind}</span>
+                {l.summary && (
+                  <span className="col-start-2 col-end-4 line-clamp-2 text-[14px] leading-[1.45] text-muted-dark">
+                    {l.summary}
+                  </span>
+                )}
+              </Link>
             </li>
-          ) : (
-            <li key={`software-${item.entry.slug}`} className="flex snap-start">
-              <SoftwareCard entry={item.entry} />
-            </li>
-          ),
-        )}
-      </ul>
+          );
+        })}
+      </ol>
+      <p className="mt-2 text-[12px] leading-normal text-muted-dark">
+        {list.note}
+      </p>
     </section>
   );
 }

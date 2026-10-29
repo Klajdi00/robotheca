@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { usePathname } from "next/navigation";
+import { useSitePath } from "@/components/layout/use-site-path";
 import {
   createContext,
   type ReactNode,
@@ -72,7 +72,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
   // keeps it; a reload or another page starts afresh. Nothing is stored.
   const [threads, setThreads] = useState<Record<string, ChatTurn[]>>({});
   const button = useRef<HTMLButtonElement>(null);
-  const pathname = usePathname();
+  const pathname = useSitePath();
   const isOpen = openOn === pathname;
   // A question keeps the update of the page it was asked on: an answer
   // still streaming after a link was followed lands in that page's chat.

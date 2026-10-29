@@ -338,6 +338,18 @@ corrects something.
   kept 5 minutes). A fallback image is loading="lazy"; a before/after on
   one build waits 5 minutes between runs and loads each ready-copy page
   twice before measuring.
+- 2026-10-29: after src/app/page.tsx was moved (the home page's ready
+  copy), every page of the dev server reloaded itself about once a second
+  (Turbopack's cache still held the old page: "reloadPage ... Failed to
+  write app endpoint /page"), and screenshots failed at random. After
+  moving or removing a page file, stop the dev server and start it with
+  `npm run dev:clean`.
+- 2026-10-29: the owner opened the redesign preview on its home page,
+  which was still the old layout (the preview was built before step 3),
+  and judged the whole redesign by it ("you didn't even change most of
+  the things"). A preview for the owner shows finished pages only: build
+  it after the step that changes the page they land on, give the address
+  of a finished page, and rebuild it after each step.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner

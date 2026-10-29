@@ -1,7 +1,6 @@
-import { Icon } from "@/components/ui/icon";
-
 // The search across robots, software and AI models (the owner, 2026-10-16):
-// on the home page and on /search, which shows the results by kind.
+// on the home page and on /search, which shows the results by kind. The
+// redesign's box (2026-10-29): 54px, a 2px ink frame, the blue button.
 
 export const SITE_SEARCH_LABEL = "Search robots, software and AI models";
 
@@ -18,26 +17,26 @@ export function SiteSearchForm({
     <form
       action="/search"
       role="search"
-      className="flex max-w-[640px] rounded-[10px] border border-border-strong bg-card-light p-1.5 focus-within:glow-accent"
+      className="flex h-[54px] max-w-[600px] overflow-hidden rounded-input border-2 border-text-dark bg-card-light focus-within:[outline:2px_solid_var(--color-accent)] focus-within:[outline-offset:3px]"
     >
       <label htmlFor={id} className="sr-only">
         {SITE_SEARCH_LABEL}
       </label>
-      <div className="flex min-w-0 flex-1 items-center gap-2.5 px-2.5 text-muted-dark">
-        <Icon name="search" />
-        <input
-          id={id}
-          name="q"
-          type="search"
-          defaultValue={defaultValue}
-          autoFocus={autoFocus}
-          placeholder="Robots, software, AI models…"
-          className="h-12 min-w-0 flex-1 bg-transparent text-[16px] text-text-dark placeholder:text-muted-dark focus-visible:outline-offset-4"
-        />
-      </div>
+      <input
+        id={id}
+        name="q"
+        type="search"
+        defaultValue={defaultValue}
+        autoFocus={autoFocus}
+        autoComplete="off"
+        // Short enough to show whole on a phone; the label says it all.
+        placeholder="Robots, software, AI models…"
+        // The frame shows the focus (focus-within above).
+        className="min-w-0 flex-1 bg-transparent px-4 text-[16px] text-text-dark placeholder:text-muted-dark focus-visible:outline-none"
+      />
       <button
         type="submit"
-        className="h-12 flex-none rounded-button bg-accent px-5 text-[16px] font-bold text-white hover:brightness-110 sm:px-7"
+        className="flex-none bg-accent px-[22px] text-[15px] font-bold text-white hover:brightness-90"
       >
         Search
       </button>

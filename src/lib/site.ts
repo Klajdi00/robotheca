@@ -56,3 +56,11 @@ export function isLive(href: string) {
 
 // GitHub login (Better Auth, Phase 5).
 export const authLive = true;
+
+/**
+ * Where the home page's ready copy lives (the redesign's step 3): "/" is
+ * rewritten here (next.config.ts), so the page is made on its first visit
+ * and kept 5 minutes, never at build time (the build has no database).
+ * Visitors only ever see "/"; useSitePath() maps it back for components.
+ */
+export const HOME_COPY_PATH = "/home/latest";

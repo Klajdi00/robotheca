@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { siteUrl } from "@/lib/site";
+import { HOME_COPY_PATH, siteUrl } from "@/lib/site";
 
 // Search engines skip the sign-in page and the project-file pages (already
 // "noindex", but about 60% of Googlebot's visits in October 2026), so they
@@ -10,7 +10,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/login", "/robots/*/files"],
+      // HOME_COPY_PATH: the home page's own address inside the site.
+      disallow: ["/login", "/robots/*/files", HOME_COPY_PATH],
     },
     sitemap: `${siteUrl}/sitemap.xml`,
   };

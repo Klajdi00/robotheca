@@ -1,9 +1,11 @@
 import { expect, test } from "@playwright/test";
+import { refreshPages } from "./support/refresh";
 import { pool, signInAs } from "./support/session";
 
-// The featured robot under the home page's headline (the owner,
-// 2026-10-25), picked on /admin/featured. The seed robot LeKiwi stands in
-// for Roboto Origin; the row is this spec's own, added and removed here.
+// The featured robot (the owner, 2026-10-25), picked on /admin/featured:
+// the first of the home page's six photos since the redesign (2026-10-28).
+// The seed robot LeKiwi stands in for Roboto Origin; the row is this
+// spec's own, added and removed here.
 test.describe.configure({ mode: "default" });
 
 const ROW = "e2e-featured-lekiwi";
@@ -24,51 +26,37 @@ test.afterAll(async () => {
   await pool.query(`DELETE FROM "FeaturedRobot" WHERE id = $1`, [ROW]);
 });
 
-test("the featured robot sits under the headline, its photo first", async ({
+test("the featured robot is the first of the six home photos (the owner, 2026-10-28)", async ({
   page,
 }, testInfo) => {
+  // The home page is a ready copy: make it again with this spec's pick.
+  await refreshPages();
   await page.goto("/");
-  const card = page.getByRole("region", { name: "LeKiwi" });
-  await expect(card).toBeVisible();
-  // Under the headline, before the subtitle and the search box.
-  const h1 = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
-  const box = (await card.boundingBox())!;
-  const search = (await page.locator("#search-home").boundingBox())!;
-  expect(box.y).toBeGreaterThan(h1.y + h1.height - 1);
-  expect(search.y).toBeGreaterThan(box.y + box.height - 1);
+  const photos = page.getByRole("list", { name: "Robots in the catalogue" });
+  const first = photos.getByRole("listitem").first();
+  await expect(first.getByRole("link")).toHaveAttribute(
+    "href",
+    "/robots/lekiwi",
+  );
+  await expect(first).toContainText("LeKiwi");
+  await expect(first).toContainText("Wheeled");
 
-  // The photo: described, loaded at once, the only image that is.
-  const photo = card.getByRole("img", { name: ALT });
+  // The chosen photo: described, loaded at once, the only image asked first.
+  const photo = first.getByRole("img", { name: ALT });
   await expect(photo).toHaveAttribute("loading", "eager");
   await expect(photo).toHaveAttribute("fetchpriority", "high");
-  await expect(photo).toHaveAttribute("width", "4032");
   await expect(page.locator('img[fetchpriority="high"]')).toHaveCount(1);
-  await expect(card.locator("figcaption")).toContainText(
-    "Photo: @SIGRobotics-UIUC · Apache-2.0 · source file",
+  // Its credit under the photos, and LeKiwi only once among the six.
+  await expect(page.locator("figure").filter({ has: photos })).toContainText(
+    "First photo: @SIGRobotics-UIUC · Apache-2.0 · source file",
   );
-
-  // A plain link search engines follow, and what the card says.
-  const link = card.getByRole("link", { name: "See the build of LeKiwi" });
-  await expect(link).toHaveAttribute("href", "/robots/lekiwi");
-  await expect(card).toContainText("Featured robot");
-  await expect(card).toContainText("Created by @SIGRobotics-UIUC");
-  await expect(card).toContainText("Apache-2.0 (hardware)");
-  await expect(card.getByRole("list", { name: "Tags" })).toContainText(
-    "Wheeled",
-  );
-  // One "Featured" on the page: the automatic row is "Best documented".
-  await expect(
-    page.getByRole("region", { name: "Best documented", exact: true }),
-  ).toBeVisible();
+  await expect(photos.getByRole("link", { name: /^LeKiwi/ })).toHaveCount(1);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true);
 
-  await link.focus();
-  await expect(link).toBeFocused();
-  await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({
     path: `${SHOTS}/${testInfo.project.name}-home.png`,
   });
@@ -111,14 +99,14 @@ test("an admin sees the picks and why a robot cannot be featured", async ({
   });
 });
 
-test("no featured robot: the home page has no card", async ({ page }) => {
+test("no featured robot: the six photos are the best documented", async ({
+  page,
+}) => {
   await pool.query(`DELETE FROM "FeaturedRobot" WHERE id = $1`, [ROW]);
+  await refreshPages();
   await page.goto("/");
-  await expect(page.getByText("Featured robot", { exact: true })).toHaveCount(
-    0,
-  );
-  // The first row's photos load first again.
-  expect(
-    await page.locator('img[fetchpriority="high"]').count(),
-  ).toBeGreaterThan(0);
+  await expect(page.getByRole("img", { name: ALT })).toHaveCount(0);
+  await expect(page.getByText(/First photo:/)).toHaveCount(0);
+  // The first photo still loads first.
+  await expect(page.locator('img[fetchpriority="high"]')).toHaveCount(1);
 });

@@ -56,6 +56,11 @@ type RobotImageProps = {
   fit?: "cover" | "contain";
   /** For the image that is the largest thing on screen (LCP). */
   eager?: boolean;
+  /**
+   * Loaded at once but not first (the home page's photos after the first):
+   * only one image of a page asks for high priority.
+   */
+  lowPriority?: boolean;
   className?: string;
   /** An animated GIF's looping video (capacity fix 4): shown instead. */
   video?: VideoRef;
@@ -67,6 +72,7 @@ export function RobotImage({
   sizes,
   fit = "cover",
   eager,
+  lowPriority = false,
   className,
   video,
 }: RobotImageProps) {
@@ -92,7 +98,7 @@ export function RobotImage({
       fill
       sizes={sizes}
       loading={eager ? "eager" : "lazy"}
-      fetchPriority={eager ? "high" : "auto"}
+      fetchPriority={eager && !lowPriority ? "high" : "auto"}
       className={cx(
         fit === "cover" ? "object-cover" : "object-contain",
         className,

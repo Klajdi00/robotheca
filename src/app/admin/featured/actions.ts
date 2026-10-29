@@ -10,6 +10,7 @@ import {
   saveFeatured,
 } from "@/lib/robots/featured-store";
 import { getUser, isAdmin } from "@/lib/session";
+import { HOME_COPY_PATH } from "@/lib/site";
 
 // The admin picks the home page's featured robots (the owner, 2026-10-25).
 // Every action checks the admin list again; a save checks every rule
@@ -45,7 +46,7 @@ export async function saveFeaturedAction(
   );
   if (!outcome.ok) return { reasons: outcome.reasons };
   forgetFeaturedCard();
-  revalidatePath("/");
+  revalidatePath(HOME_COPY_PATH);
   revalidatePath("/admin/featured");
   redirect("/admin/featured?saved=1");
 }
@@ -61,7 +62,7 @@ export async function moveFeaturedAction(form: FormData): Promise<void> {
   const direction = form.get("direction") === "up" ? "up" : "down";
   await moveFeatured(db, id, direction);
   forgetFeaturedCard();
-  revalidatePath("/");
+  revalidatePath(HOME_COPY_PATH);
   revalidatePath("/admin/featured");
 }
 
@@ -69,6 +70,6 @@ export async function removeFeaturedAction(form: FormData): Promise<void> {
   if (!(await admin())) return;
   await removeFeatured(db, String(form.get("id") ?? ""));
   forgetFeaturedCard();
-  revalidatePath("/");
+  revalidatePath(HOME_COPY_PATH);
   revalidatePath("/admin/featured");
 }

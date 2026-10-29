@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { useSitePath } from "@/components/layout/use-site-path";
 import {
   createContext,
   type ReactNode,
@@ -31,7 +31,7 @@ const NOBODY: Session = {
 const SessionContext = createContext<Session>(NOBODY);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
+  const pathname = useSitePath();
   const [session, setSession] = useState<Session>(NOBODY);
   useEffect(() => {
     let live = true;

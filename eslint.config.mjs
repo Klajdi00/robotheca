@@ -47,15 +47,22 @@ const eslintConfig = defineConfig([
               message:
                 "Use revalidatePath from @/lib/cache/revalidate: it refreshes every web process.",
             },
+            {
+              name: "next/navigation",
+              importNames: ["usePathname"],
+              message:
+                "Use useSitePath from @/components/layout/use-site-path: the home page's ready copy has another address (HOME_COPY_PATH).",
+            },
           ],
         },
       ],
     },
   },
   {
-    // The wrapper itself, and the routes that refresh only this process.
+    // The wrappers themselves, and the routes that refresh only this process.
     files: [
       "src/lib/cache/revalidate.ts",
+      "src/components/layout/use-site-path.ts",
       "src/app/api/internal/refresh/route.ts",
       "src/app/api/test/refresh/route.ts",
     ],

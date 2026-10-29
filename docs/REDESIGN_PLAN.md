@@ -105,7 +105,19 @@ until all five steps are done and the owner says go (the owner,
   licenses allow reuse; "No license yet", "Non-commercial license", or
   "Files on OSHWHub"). Full check passed (unit 1451, db 149, browser
   305); screenshots sent.
-- Step 3: the home page, as a ready copy.
+- **Step 3, built 2026-10-29, waiting for the owner's look decision**: the
+  home page from `Robotheca Home.dc.html`, served at "/" from a ready copy
+  (HOME_COPY_PATH; made on its first visit, kept 5 minutes, never at
+  build time). The featured robot is the first of six photos; phones get
+  the "Robots · Software · AI models" line with live counts; "Ready to
+  build" cards, types, trending and new lists, collections, the import
+  band (its box fills the import page's), the rate note. The page is
+  about a third of the old one's size (176 KB against 509 KB, local
+  data). Full check passed (unit and db, then browser 296 + the 4 fixed
+  and run again). The owner, on seeing the old home page in an early
+  preview, found the fonts and look "too AI"; steps 4 and 5 wait for
+  their choice (keep the look and change the font, keep it, or a new
+  direction).
 - Step 4: the robot page.
 - Step 5: every other page in both themes; then the owner's go.
 
