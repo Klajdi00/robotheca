@@ -331,8 +331,9 @@ day. `--dry-run` prints what it would send; `--test` sends a test email.
 Tried on the server on 2026-10-28: nothing wrong (dry run), and with the
 alarms lowered the two problems and the email text came out as expected.
 **Switched on 2026-10-28 at 22:50 UTC** with the owner's go ("Go: switch
-on the server alerts"): the test email was accepted by Brevo (201), the
-timer is enabled, its first run found nothing wrong. `watch.state` is
+on the server alerts"): the test email was accepted by Brevo (201) and
+reached the owner's inbox, not spam (the owner, 2026-10-29); the timer is
+enabled, its first run found nothing wrong. `watch.state` is
 written when the list of problems first changes; `watch.log` has one line
 per email.
 
