@@ -182,7 +182,11 @@ approval.
     - Step 1 (look, header, footer): **done** 2026-10-28, screenshots sent.
     - Step 2 (Explore, Software, AI models): **done** 2026-10-29
       (3bada68), full check passed, screenshots sent.
-    - Step 3 (home page, as a ready copy): **in progress**.
+    - Step 3 (home page, as a ready copy): **built** 2026-10-29, with
+      your three changes of the same day: the headline "Open-source
+      robots you can actually build", photos instead of the trending and
+      new text lists, and photo tiles for the collections. **Waiting for
+      your OK on the home page before step 4.**
     - Step 4 (robot page), step 5 (every other page): to come.
 17. **100 "Ready to build" robots by the end of 2026** (asked 2026-10-29:
     quality over quantity; your top priority right after the redesign,
@@ -218,6 +222,19 @@ approval.
        to start** after the redesign.
 
 ## Earlier decisions still open
+
+- **Four robot photos on the live site are not photos of the robot**
+  (found 2026-10-29 while building the collection tiles):
+  BalanceBall shows a joke picture (file "我是电赛组委会.png", with the
+  text "电赛组委会 我是你爹", roughly "competition committee, I'm your
+  dad"); EL-A3 an annotated software screenshot; MiniLoong a flowchart;
+  Hand Exoskeleton a slide. **Waiting for your decision.** Recommendation:
+  a real photo from each repository where one exists, otherwise "No photo
+  yet" (backup first, as for EquiCycle).
+- **ElectronBot is listed twice**: gropery/ElectronBot (electronbot-2) is
+  a copy of peng-zhihui/ElectronBot (the same photo file, byte for byte;
+  not a GitHub fork, its README differs). **Waiting for your decision.**
+  Recommendation: back to draft (hidden, not deleted, like hexapod-ros).
 
 - **Old local database volume** on Claude's computer
   (robotheca_robotheca-pgdata, replaced on 2026-10-23, a dump is kept):
