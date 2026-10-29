@@ -75,7 +75,7 @@ approval.
      the five containers, both web processes, last night's backup; an
      email to contact@robotheca.org only when something changes) was
      switched on 2026-10-28 at 22:50 UTC with your go; the test email
-     went out. Your steps in UptimeRobot (a test alert, a third monitor,
+     reached your inbox (you, 2026-10-29). Your steps in UptimeRobot (a test alert, a third monitor,
      the status page, public only when you decide): deploy/README.md,
      "Uptime check", and in the chat of 2026-10-28.
 2. **Night load test on the live server: done** 2026-10-28, 22:25 UTC
@@ -182,8 +182,34 @@ approval.
     - Step 1 (look, header, footer): **done** 2026-10-28, screenshots sent.
     - Step 2 (Explore, Software, AI models): **done** 2026-10-29
       (3bada68), full check passed, screenshots sent.
-    - Step 3 (home page, as a ready copy): **next**.
+    - Step 3 (home page, as a ready copy): **in progress**.
     - Step 4 (robot page), step 5 (every other page): to come.
+17. **100 "Ready to build" robots by the end of 2026** (asked 2026-10-29:
+    quality over quantity; your top priority right after the redesign,
+    before items 5–15; the count you gave: 21 of 475, checked against the
+    live data in the audit). **Plan first: nothing changes on the site or
+    in the data until you say OK.** Usual rules: licences read from each
+    project's own files, no weapons.
+    1. **Audit** of every robot scoring 70–90: exactly what each one
+       lacks to become "Ready to build" (guide, parts list, prices,
+       licence, photos), including guides that exist elsewhere but are
+       not linked (documentation sites, PDFs, wikis, YouTube); sorted by
+       effort. **In progress** (started early, in the background, as you
+       allowed: it does not slow the redesign).
+    2. **Candidates**: 50 high-quality open-source robots not in the
+       catalogue yet: complete CAD files, a parts list with prices, a
+       step-by-step guide, photos of real builds, a clear licence, an
+       active community (university labs, LeRobot-compatible robots,
+       Hackaday Prize projects, well-known maker projects). For each: the
+       licence, the guide's quality, the cost, why it is good. **Ready to
+       start** after the redesign.
+    3. **Guides on Robotheca**: how full step-by-step guides are hosted on
+       robot pages, by licence. Open licences (CC BY, CC BY-SA, MIT,
+       Apache, GPL): rewritten into clear steps, translated to English,
+       the creator credited. Non-commercial: a link and a summary, unless
+       the creator agrees. No licence: a link and Robotheca's own summary
+       only. With one example on a robot whose licence allows it. **Ready
+       to start** after the redesign.
 
 ## Earlier decisions still open
 
