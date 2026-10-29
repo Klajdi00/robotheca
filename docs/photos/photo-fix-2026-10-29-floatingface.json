@@ -1,0 +1,11 @@
+{
+  "decided": "2026-10-29",
+  "rule": "A real photo of the assembled robot, otherwise a clean render of the whole robot, otherwise none: never a logo, a diagram, a circuit board alone, a screenshot or a single part (the owner, 2026-10-14). The owner, 2026-10-29: \"Photos that aren't of the robot: replace each with a real photo from its repository, or 'No photo yet' (backup first).\" Found while checking by eye, before the redesign's deploy, every live photo a home page collection tile may show (robots scored 80 or more).",
+  "changes": [
+    {
+      "slug": "floatingface",
+      "photo": "pictures/full_fixed_render_2.png",
+      "why": "the photo was a render of the robot's circuit board alone (pictures/delta_drive_v1.1_chem.png); the repository has no real photo of the robot (looked at by eye: pictures/delta_drive_v1.1.jpg is the board render too, overview_v1.1.png a schematic, fallout_zine.png a poster with text and QR codes, first_plate.png and the other full_* files CAD views with grids or cut planes, the inventor_models images an ESP32 module); pictures/full_fixed_render_2.png (1037x488) is a clean render of the whole robot on a plain background"
+    }
+  ]
+}

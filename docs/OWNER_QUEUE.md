@@ -182,12 +182,15 @@ approval.
     - Step 1 (look, header, footer): **done** 2026-10-28, screenshots sent.
     - Step 2 (Explore, Software, AI models): **done** 2026-10-29
       (3bada68), full check passed, screenshots sent.
-    - Step 3 (home page, as a ready copy): **built** 2026-10-29, with
-      your three changes of the same day: the headline "Open-source
-      robots you can actually build", photos instead of the trending and
-      new text lists, and photo tiles for the collections. **Waiting for
-      your OK on the home page before step 4.**
-    - Step 4 (robot page), step 5 (every other page): to come.
+    - Step 3 (home page, as a ready copy): **done** 2026-10-29, with your
+      changes: photos instead of the trending and new text lists, photo
+      tiles for the collections, the approved headline "Build your own
+      robot. The plans are free." with "open-source robots" under it.
+    - Step 4 (robot page) and step 5 (every other page in both themes):
+      **done** 2026-10-29 (781de2b, merged with main as 74cef7a).
+    - Your go in advance for the deploy (2026-10-29), once the full check
+      passes, nothing scrolls sideways and the pages match the design,
+      with backups and a one-step rollback (deploy/rollback.sh).
 17. **100 "Ready to build" robots by the end of 2026** (asked 2026-10-29:
     quality over quantity; your top priority right after the redesign,
     before items 5–15; the count you gave: 21 of 475, checked against the
@@ -223,18 +226,18 @@ approval.
 
 ## Earlier decisions still open
 
-- **Four robot photos on the live site are not photos of the robot**
-  (found 2026-10-29 while building the collection tiles):
-  BalanceBall shows a joke picture (file "我是电赛组委会.png", with the
-  text "电赛组委会 我是你爹", roughly "competition committee, I'm your
-  dad"); EL-A3 an annotated software screenshot; MiniLoong a flowchart;
-  Hand Exoskeleton a slide. **Waiting for your decision.** Recommendation:
-  a real photo from each repository where one exists, otherwise "No photo
-  yet" (backup first, as for EquiCycle).
-- **ElectronBot is listed twice**: gropery/ElectronBot (electronbot-2) is
-  a copy of peng-zhihui/ElectronBot (the same photo file, byte for byte;
-  not a GitHub fork, its README differs). **Waiting for your decision.**
-  Recommendation: back to draft (hidden, not deleted, like hexapod-ros).
+- **Four robot photos and ElectronBot's copy**: **done** 2026-10-29 on
+  the live site, after the backup pre-data-20261029-1956: BalanceBall and
+  Hand Exoskeleton show a real photo from their repositories, EL-A3 and
+  MiniLoong "No photo yet" (no photo or render in theirs);
+  gropery/ElectronBot back to draft (hidden, not deleted), peng-zhihui's
+  original kept (docs/photos/photo-fix-2026-10-29.json).
+- **FloatingFace's photo is a circuit board render** (found 2026-10-29
+  while checking every photo a collection tile may show): its repository
+  has no real photo; pictures/full_fixed_render_2.png is a clean render
+  of the whole robot (docs/photos/photo-fix-2026-10-29-floatingface.json,
+  dry run passed on the server). **Waiting for your decision.**
+  Recommendation: use that render (backup first).
 
 - **Old local database volume** on Claude's computer
   (robotheca_robotheca-pgdata, replaced on 2026-10-23, a dump is kept):

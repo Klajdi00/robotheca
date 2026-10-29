@@ -64,7 +64,7 @@ test("the robot page shows the photo's video, playing, the GIF as fallback", asy
   ).toEqual([true, true]);
   // The photo's credit is unchanged.
   await expect(page.locator("figure figcaption").first()).toContainText(
-    "Photo:",
+    /^Photo.*source file/,
   );
 });
 

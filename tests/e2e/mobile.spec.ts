@@ -123,21 +123,30 @@ test("a Markdown table scrolls on a phone, with readable columns", async ({
   await expectNoA11yViolations(page);
 });
 
-test("the parts list scrolls on a phone", async ({ page }) => {
+// The redesign (2026-10-29): on a phone the parts list is one block per
+// line (quantity, part, amount, unit price and shop), never a table that
+// scrolls sideways; the table is for wide screens.
+test("the parts list fits a phone: one block per line, nothing sideways", async ({
+  page,
+}) => {
   await page.goto("/robots/so-101");
-  const table = page.locator("table", {
-    has: page.locator("caption", { hasText: "Parts list" }),
-  });
-  await table.scrollIntoViewIfNeeded();
-  const component = table.getByRole("columnheader", { name: "Component" });
-  expect((await component.boundingBox())!.width).toBeGreaterThan(110);
+  const bom = page.locator("#bom");
+  await expect(bom.locator("table")).toBeHidden();
+  const list = bom.getByRole("list", { name: "Parts list" });
+  await list.scrollIntoViewIfNeeded();
+  // One block per line of the table (section headings aside).
+  const lines = await bom.locator("tbody tr:has(td)").count();
+  expect(lines).toBeGreaterThan(0);
+  await expect(
+    list.getByRole("listitem").filter({ hasText: /^×/ }),
+  ).toHaveCount(lines);
+  await expect(bom).toContainText("Total for one robot");
   expect(
-    await table.evaluate(
-      (el) => el.parentElement!.scrollWidth >= el.parentElement!.clientWidth,
+    await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
     ),
-  ).toBe(true);
-  await component.evaluate((el) =>
-    el.scrollIntoView({ block: "start", inline: "nearest" }),
-  );
+  ).toBe(0);
   await page.screenshot({ path: `${SHOTS}/parts-list.png` });
 });
