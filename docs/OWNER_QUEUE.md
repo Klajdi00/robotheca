@@ -194,8 +194,14 @@ approval.
        lacks to become "Ready to build" (guide, parts list, prices,
        licence, photos), including guides that exist elsewhere but are
        not linked (documentation sites, PDFs, wikis, YouTube); sorted by
-       effort. **In progress** (started early, in the background, as you
-       allowed: it does not slow the redesign).
+       effort. **Done 2026-10-29, waiting for your decisions**
+       (docs/ready-to-build/audit-2026-10-29.md; live count checked: 21
+       of 474). Of 77 robots at 70–90, 12 are already Ready; of the other
+       66 (FloatingFace at 100 included): 12 need a link or a fact on our
+       side, 10 a re-read after a reader fix, 39 the creator, 5 are
+       unfinished. 19 could become Ready with our work only (21 → 40);
+       the way to 100 needs creators and the 124 robots at 60–69 (not
+       audited yet). Its six decisions are at the top of the file.
     2. **Candidates**: 50 high-quality open-source robots not in the
        catalogue yet: complete CAD files, a parts list with prices, a
        step-by-step guide, photos of real builds, a clear licence, an

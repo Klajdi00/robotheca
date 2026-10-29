@@ -1,0 +1,2660 @@
+[
+ {
+  "slug": "amazinghand",
+  "name": "AmazingHand",
+  "repo": "https://github.com/pollen-robotics/AmazingHand",
+  "score": 88,
+  "pointsTo80": 0,
+  "componentPointsNeeded": 0,
+  "componentPoints": "75/85",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 10/20: Put the parts list in the repository too (a CSV or a Markdown table) so its prices and shop links can be checked."
+  ],
+  "missing": [
+   "No cost shown (the only blocker)",
+   "Parts list only in Google Sheets (10 pts)"
+  ],
+  "found": [
+   {
+    "url": "https://huggingface.co/blog/pollen-robotics/amazing-hand",
+    "what": "Pollen Robotics (the creator): \"costs less than €200 in off-the-shelf parts\", \"Cost < 200€\" (one hand)",
+    "seen": "seen"
+   },
+   {
+    "url": "https://github.com/pollen-robotics/AmazingHand/blob/main/docs/AmazingHand_Assembly.pdf",
+    "what": "Assembly guide PDF in the repo (also 3D printing tips PDF)",
+    "seen": "seen"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=U0TfeG3ZUto",
+    "what": "Video linked in README",
+    "seen": "README link, not opened"
+   },
+   {
+    "url": "https://docs.google.com/spreadsheets/d/1QH2ePseqXjAhkWdS9oBYAcHPrxaxkSRCgM_kOK0m52E/edit",
+    "what": "BOM sheet (already linked on Robotheca)",
+    "seen": "content not checked"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "A",
+  "readyWithAB": "yes",
+  "fix": "cost fact",
+  "scoreAfter": "88 (Ready)",
+  "note": "Cost source is outside the repo: enter it like the other hand checks (cost-corrections.ts), label 'under €200, as stated by Pollen Robotics'.",
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "project-quiver",
+  "name": "Project Quiver",
+  "repo": "https://github.com/Arrow-air/project-quiver",
+  "score": 79,
+  "pointsTo80": 1,
+  "componentPointsNeeded": 1,
+  "componentPoints": "63/80",
+  "blockers": [],
+  "scoreHints": [
+   "parts 13/20: Add quantities and prices to 94 lines. Add shop links to 10 lines.",
+   "software 10/15: Say which software framework it uses (ROS 2, LeRobot, Arduino…).",
+   "docs 10/15: Split the build into at least 3 steps."
+  ],
+  "missing": [
+   "Software framework not recorded (5 pts)",
+   "Build split into steps (5 pts)",
+   "Prices on 94 parts lines (7 pts)"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/Arrow-air/project-quiver#readme",
+    "what": "README line 17: \"ArduPilot firmware\" (the framework fact)",
+    "seen": "seen"
+   },
+   {
+    "url": "https://arrowair.com/quiver/category/manufacturing/",
+    "what": "Creator's 'Assembly Guides: step-by-step build instructions' (linked in README)",
+    "seen": "README link, page not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "A",
+  "readyWithAB": "yes",
+  "fix": "framework +5",
+  "scoreAfter": "85 (Ready)",
+  "note": "Repo changed since pinned (HEAD 65f46e3, 2026-10-24): a re-read may change counts.",
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "cosi-measure",
+  "name": "COSI Measure",
+  "repo": "https://github.com/opensourceimaging/cosi-measure",
+  "score": 75,
+  "pointsTo80": 5,
+  "componentPointsNeeded": 4,
+  "componentPoints": "60/80",
+  "blockers": [],
+  "scoreHints": [
+   "parts 10/20: Add quantities and prices to 42 lines. Add shop links to 4 lines.",
+   "software 10/15: Say which software framework it uses (ROS 2, LeRobot, Arduino…).",
+   "docs 10/15: Split the build into at least 3 steps."
+  ],
+  "missing": [
+   "Software framework not recorded (5 pts)",
+   "Build split into steps (5 pts)",
+   "Prices on 42 parts lines (10 pts)"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/opensourceimaging/cosi-measure/blob/master/Software/README.md",
+    "what": "Line 17: \"COSI Measure is using the open source 3D-printer firmware klipper\" (framework fact)",
+    "seen": "seen"
+   },
+   {
+    "url": "https://github.com/opensourceimaging/cosi-measure/tree/master/Mechanical%20System",
+    "what": "Mechanical assembly instructions (PDF, 2018/2019) and mechanical BoM (.ods/.pdf) in the repo",
+    "seen": "seen"
+   },
+   {
+    "url": "https://www.opensourceimaging.org/project/cosi-measure/",
+    "what": "Project page (README link)",
+    "seen": "README link, page not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "A",
+  "readyWithAB": "yes",
+  "fix": "framework +5",
+  "scoreAfter": "81 (Ready)",
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "hex-b12-hexapod",
+  "name": "HEX-B12 Hexapod",
+  "repo": "https://github.com/Josh4minee/HEX-B12.V1",
+  "score": 75,
+  "pointsTo80": 5,
+  "componentPointsNeeded": 4,
+  "componentPoints": "60/80",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part."
+  ],
+  "missing": [
+   "Reader cannot open the parts list (.xlsx) (20 pts)",
+   "No cost shown"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/Josh4minee/HEX-B12.V1/blob/main/BOM/HEX_BOM_college.xlsx",
+    "what": "Priced parts list; creator's cells: 'Total: 300.23' (F48, 'Based on Canadian tax'), 'After tax: 345.26' (F51), '243.58$ USD' (E53)",
+    "seen": "seen"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=I4sm94-dwU4",
+    "what": "Video linked in README",
+    "seen": "README link, not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "A",
+  "readyWithAB": "yes",
+  "fix": "parts link +10, cost fact",
+  "scoreAfter": "88 (Ready)",
+  "note": "Owner picks which creator figure to show (243.58 USD is the one with a currency written).",
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "omnix",
+  "name": "Omnix",
+  "repo": "https://github.com/manojeetc/Omnix",
+  "score": 75,
+  "pointsTo80": 5,
+  "componentPointsNeeded": 4,
+  "componentPoints": "60/80",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part."
+  ],
+  "missing": [
+   "Reader cannot open the parts list (.xlsx) (20 pts)",
+   "No cost shown"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/manojeetc/Omnix/blob/main/misc/BOM.xlsx",
+    "what": "README: \"See the bill of materials\"; sheet has Unit Cost / Total Cost per line and 'Grand Total' = 249.7 (cell G26, SUM). No currency written; every shop link is amazon.com",
+    "seen": "seen"
+   },
+   {
+    "url": "https://github.com/manojeetc/Omnix/blob/main/assembly.md",
+    "what": "Assembly guide in the repo",
+    "seen": "seen"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "A",
+  "readyWithAB": "yes",
+  "fix": "parts link +10, cost fact",
+  "scoreAfter": "88 (Ready)",
+  "note": null,
+  "checkByHand": "Currency of the 249.7 total is not written (likely USD from amazon.com links).",
+  "band": "70-90"
+ },
+ {
+  "slug": "openeai-arm",
+  "name": "OpenEAI-Arm",
+  "repo": "https://github.com/eai-yeslab/OpenEAI-Arm",
+  "score": 75,
+  "pointsTo80": 5,
+  "componentPointsNeeded": 5,
+  "componentPoints": "75/100",
+  "blockers": [],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part.",
+   "docs 10/15: Split the build into at least 3 steps."
+  ],
+  "missing": [
+   "Reader cannot open the parts list (.xlsx) (20 pts)",
+   "Build split into steps (5 pts)"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/eai-yeslab/OpenEAI-Arm/blob/main/hardware/bom/BOM.xlsx",
+    "what": "Parts list with Quantity, Price(RMB), Price(USD) columns (e.g. '<1400' / '<200')",
+    "seen": "seen"
+   },
+   {
+    "url": "https://github.com/eai-yeslab/OpenEAI-Arm/blob/main/hardware/assembly/README.md",
+    "what": "Assembly guide in the repo (not in README, so no steps counted)",
+    "seen": "seen"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "A",
+  "readyWithAB": "yes",
+  "fix": "parts link +10",
+  "scoreAfter": "85 (Ready)",
+  "note": "Link to a file inside the repo: see decision 2.",
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "u-arm",
+  "name": "U-Arm",
+  "repo": "https://github.com/MINT-SJTU/LeRobot-Anything-U-Arm",
+  "score": 75,
+  "pointsTo80": 5,
+  "componentPointsNeeded": 5,
+  "componentPoints": "75/100",
+  "blockers": [],
+  "scoreHints": [
+   "description 10/15: Add the missing mesh files of the URDF to the repository.",
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part."
+  ],
+  "missing": [
+   "No parts list linked (20 pts)",
+   "3D-description meshes missing (5 pts)"
+  ],
+  "found": [
+   {
+    "url": "https://docs.google.com/document/d/1TjhJOeJXsD5kmoYF-kuWfPju6WSUeSnivJiU7TH4vWs/edit",
+    "what": "README: \"Buy your parts: Bill of Materials\" and \"Hardware Guide\" (Google Doc)",
+    "seen": "README link; document content not checked"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=-gpYuN2LlVs",
+    "what": "Video linked in README",
+    "seen": "README link, not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "A",
+  "readyWithAB": "yes",
+  "fix": "parts link +10",
+  "scoreAfter": "85 (Ready)",
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "hack-fly-32",
+  "name": "HACK FLY 32",
+  "repo": "https://github.com/minhazislamnafi/HACK-FLY-32",
+  "score": 74,
+  "pointsTo80": 6,
+  "componentPointsNeeded": 5,
+  "componentPoints": "59/80",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 9/20: Add quantities and prices to 32 lines. Add shop links to 4 lines.",
+   "software 5/15: Link to your code, or add it to this repository. Say which software framework it uses (ROS 2, LeRobot, Arduino…)."
+  ],
+  "missing": [
+   "Software framework not recorded (5 pts)",
+   "Code in other repositories not linked (5 pts)",
+   "Prices on 32 lines (reader took bom.csv, whose prices have no currency) (11 pts)",
+   "No cost shown (removed by the 2026-10-25 correction)"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/minhazislamnafi/HACK-FLY-32/blob/main/docs/Bill%20of%20material/BOM.md",
+    "what": "Fully priced list in $ ending 'Esteemed Cost Around (~105$)' (creator's whole-drone figure)",
+    "seen": "seen"
+   },
+   {
+    "url": "https://github.com/minhazislamnafi/HACK-FLY-32#readme",
+    "what": "README line 42: \"Firmware: Betaflight.\"",
+    "seen": "seen"
+   },
+   {
+    "url": "https://github.com/rtlopez/esp-fc",
+    "what": "Flight-controller firmware the README links (code link)",
+    "seen": "seen"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "A",
+  "readyWithAB": "yes",
+  "fix": "framework +5, cost fact (+code link +3)",
+  "scoreAfter": "80 (Ready); 84 with the code link",
+  "note": "Needs your OK to replace the 2026-10-25 cost correction (it removed 'less than 1$', the frame reprint) with the ~105$ figure.",
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "rapid-hand",
+  "name": "RAPID Hand",
+  "repo": "https://github.com/SYSU-RoboticsLab/RAPID-Hand",
+  "score": 74,
+  "pointsTo80": 6,
+  "componentPointsNeeded": 6,
+  "componentPoints": "70/95",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part.",
+   "docs 10/15: Split the build into at least 3 steps."
+  ],
+  "missing": [
+   "Parts list is a PDF the reader cannot open (20 pts)",
+   "No cost shown",
+   "Build split into steps (5 pts)"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/SYSU-RoboticsLab/RAPID-Hand/blob/main/RapidHandHardware/mechanical_structure/BOM_and_Assembly_Guide.pdf",
+    "what": "BOM and assembly guide (PDF) in the repo",
+    "seen": "seen",
+    "licence": "CC-BY-NC-SA-4.0 (repo licence file)"
+   },
+   {
+    "url": "https://arxiv.org/html/2506.07490v1",
+    "what": "Creators' paper, Appendix A.1.2: components \"total approximately $3,500\"; Table 2 'Cost (USD) 3,500' (hand only)",
+    "seen": "seen"
+   },
+   {
+    "url": "https://rapid-hand.github.io/",
+    "what": "Project page (README link)",
+    "seen": "README link, not opened"
+   }
+  ],
+  "photo": "withheld",
+  "commercialUse": "NO",
+  "effort": "A",
+  "readyWithAB": "yes",
+  "fix": "parts link +10, cost fact",
+  "scoreAfter": "84 (Ready)",
+  "note": "Non-commercial licence: photo stays withheld, label is allowed.",
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "lelamp",
+  "name": "LeLamp",
+  "repo": "https://github.com/humancomputerlab/LeLamp",
+  "score": 70,
+  "pointsTo80": 10,
+  "componentPointsNeeded": 10,
+  "componentPoints": "70/100",
+  "blockers": [],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part.",
+   "software 5/15: Link to your code, or add it to this repository. Say which software framework it uses (ROS 2, LeRobot, Arduino…)."
+  ],
+  "missing": [
+   "No parts list linked (20 pts)",
+   "Code lives in another repository (5 pts)",
+   "Software framework not recorded (5 pts)"
+  ],
+  "found": [
+   {
+    "url": "https://docs.google.com/spreadsheets/d/1C50qqSxJjCHEnh6j_Dcfx8JzyLlGobKSOYA0ePJUDVk/edit",
+    "what": "docs/0. Prerequisites.md: \"Bill of materials for LeLamp can be found here\"",
+    "seen": "link seen in repo docs; sheet content not checked"
+   },
+   {
+    "url": "https://github.com/humancomputerlab/lelamp_runtime",
+    "what": "The robot's code ('Runtime for LeLamp'), linked from README",
+    "seen": "seen"
+   },
+   {
+    "url": "https://github.com/humancomputerlab/LeLamp/tree/master/docs",
+    "what": "Six numbered build guides (0. Prerequisites to 6. Common Issues)",
+    "seen": "seen"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "A",
+  "readyWithAB": "yes",
+  "fix": "parts link +10, code link +3",
+  "scoreAfter": "80 (Ready); 83 with the code link",
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "nanoloong-bipedal",
+  "name": "NanoLoong Bipedal",
+  "repo": "https://github.com/loongOpen/NanoLoong-Bipedal",
+  "score": 70,
+  "pointsTo80": 10,
+  "componentPointsNeeded": 10,
+  "componentPoints": "70/100",
+  "blockers": [],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part.",
+   "software 10/15: Say which software framework it uses (ROS 2, LeRobot, Arduino…).",
+   "docs 10/15: Show the robot and its assembly in pictures in the README."
+  ],
+  "missing": [
+   "No parts list linked (20 pts)",
+   "Software framework not recorded (5 pts)",
+   "No pictures in README (5 pts)"
+  ],
+  "found": [
+   {
+    "url": "https://hcn64ij2s2xr.feishu.cn/wiki/DPWDwNWaZiGNvpkbRrGcBXCHn7d",
+    "what": "README '# BOM': \"You can get the BOM list at the link below\" (Feishu wiki)",
+    "seen": "README link; Feishu not fetched"
+   },
+   {
+    "url": "https://hcn64ij2s2xr.feishu.cn/wiki/FqmXwnRYliwYFbkXCO7csSHWnfh",
+    "what": "README '## Assembly Guide' (Feishu wiki)",
+    "seen": "README link; not fetched"
+   },
+   {
+    "url": "https://www.bilibili.com/video/BV1FRZoY1ExW/",
+    "what": "Video linked in README",
+    "seen": "README link, not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "A",
+  "readyWithAB": "yes",
+  "fix": "parts link +10",
+  "scoreAfter": "80 (Ready); 85 with a framework",
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "popi",
+  "name": "POPI",
+  "repo": "https://github.com/popi-mkx3/popi_project",
+  "score": 70,
+  "pointsTo80": 10,
+  "componentPointsNeeded": 10,
+  "componentPoints": "70/100",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part.",
+   "docs 5/15: Split the build into at least 3 steps. Show the robot and its assembly in pictures in the README."
+  ],
+  "missing": [
+   "Reader cannot open the parts list (.xlsx) (20 pts)",
+   "No build steps / pictures in README (10 pts)",
+   "No cost shown"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/popi-mkx3/popi_project#readme",
+    "what": "README line 10: \"building your own quad will cost around 2,7k€ altogether (without the camera module though)\" (the cost reader missed '2,7k€')",
+    "seen": "seen"
+   },
+   {
+    "url": "https://github.com/popi-mkx3/popi_project/blob/master/popi_reports/POPI_bill_of_materials.xlsx",
+    "what": "Purchase list linked from README, prices per line; 'Cout total sans subvention' 5052.33, 'COUT TOTAL' 3625.23 (no currency written)",
+    "seen": "seen"
+   },
+   {
+    "url": "https://github.com/popi-mkx3/popi_project/blob/master/popi_reports/POPI_user_manual.pdf",
+    "what": "User manual PDF in the repo",
+    "seen": "seen"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=yvZBiybOPDk",
+    "what": "Video linked in README",
+    "seen": "README link, not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "A",
+  "readyWithAB": "yes",
+  "fix": "parts link +10, cost fact",
+  "scoreAfter": "80 (Ready)",
+  "note": "Owner decides whether '2,7k€ without the camera module' counts as the whole robot.",
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "roboto-origin",
+  "name": "Roboto Origin",
+  "repo": "https://github.com/Roboparty/roboto_origin",
+  "score": 87,
+  "pointsTo80": 0,
+  "componentPointsNeeded": 0,
+  "componentPoints": "87/100",
+  "blockers": [
+   "unfinished"
+  ],
+  "scoreHints": [
+   "parts 12/20: Add quantities and prices to 23 lines. Add shop links to 52 lines.",
+   "docs 10/15: Split the build into at least 3 steps."
+  ],
+  "missing": [
+   "Labelled 'work in progress' (only blocker)",
+   "Build split into steps (5 pts)",
+   "Prices/links on parts lines (8 pts)"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/Roboparty/roboto_origin#readme",
+    "what": "README: 'completed the prototype ROBOTO_ORIGIN', 'open-source this running and jumping prototype', repo is a 'daily-updated snapshot'",
+    "seen": "seen"
+   },
+   {
+    "url": "https://roboparty.com/roboto_origin/doc",
+    "what": "Creator's documentation site (README link)",
+    "seen": "README link, not opened"
+   },
+   {
+    "url": "https://github.com/Roboparty/roboto_origin/blob/main/modules/rpo_hardware/V1.0/atom01_mechanic/00_Docs/Assembly_Guide_v1.14.pdf",
+    "what": "Assembly guide PDF in the repo",
+    "seen": "seen"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "B",
+  "readyWithAB": "yes",
+  "fix": "label check",
+  "scoreAfter": "87 (Ready) if the label is removed",
+  "note": "Owner's call: a finished prototype or still in progress?",
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "giraffe",
+  "name": "Giraffe",
+  "repo": "https://github.com/carpit680/giraffe",
+  "score": 80,
+  "pointsTo80": 0,
+  "componentPointsNeeded": 0,
+  "componentPoints": "80/100",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part."
+  ],
+  "missing": [
+   "No cost shown (only blocker)",
+   "Parts list 0/20: README tables not read"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/carpit680/giraffe#readme",
+    "what": "README 'Follower Arm BOM' and 'Leader Arm BOM' tables, priced in ₹ with shop links; creator totals '₹12,935' (line 79) and '₹1,651' (line 94)",
+    "seen": "seen"
+   },
+   {
+    "url": "https://docs.openbot.co.in/docs/Giraffe/giraffe_intro",
+    "what": "Creator's docs site (README link)",
+    "seen": "README link, not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "B",
+  "readyWithAB": "yes",
+  "fix": "reader: rupee prices",
+  "scoreAfter": "80+ (Ready)",
+  "note": "The reader knows no ₹ and no 'Quantity Per Arm' header. Quicker alternative (A): enter the two arm totals by hand like Koch's.",
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "librerover",
+  "name": "LibreRover",
+  "repo": "https://github.com/buchbergerd/LibreRover",
+  "score": 79,
+  "pointsTo80": 1,
+  "componentPointsNeeded": 1,
+  "componentPoints": "63/80",
+  "blockers": [],
+  "scoreHints": [
+   "cad 10/20: Add the parts to print (STL or 3MF files).",
+   "parts 13/20: Add quantities and prices to 2 lines. Add shop links to 9 lines."
+  ],
+  "missing": [
+   "Parts 13/20: 2 lines counted unpriced ('Jumper Wires | Several | 3.80 €', 'Others | - | 1.00 €')",
+   "No printable STL files (10 pts; repo has STEP only)"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/buchbergerd/LibreRover#readme",
+    "what": "README parts table: every line has a price; 'Estimated Total Cost: ~17 to 27 €'",
+    "seen": "seen"
+   },
+   {
+    "url": "https://github.com/buchbergerd/LibreRover/blob/main/docs/Arduino-Robo-Workhop.pdf",
+    "what": "Workshop PDF in the repo",
+    "seen": "seen"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "B",
+  "readyWithAB": "yes",
+  "fix": "reader: lump-sum lines",
+  "scoreAfter": "81 (Ready)",
+  "note": "Rule question for the owner: does a priced line with quantity 'Several' or '-' count as one lot? Otherwise needs the creator's STL files (C).",
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "rc-wheelleg",
+  "name": "RC WheelLeg",
+  "repo": "https://github.com/zeitvex/RC_WheelLeg",
+  "score": 76,
+  "pointsTo80": 4,
+  "componentPointsNeeded": 3,
+  "componentPoints": "65/85",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part."
+  ],
+  "missing": [
+   "Reader cannot open the parts list (.xlsx) (20 pts)",
+   "No cost shown"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/zeitvex/RC_WheelLeg/blob/main/03_hardware/%E8%BD%AE%E8%B6%B3BOM%E8%A1%A8%EF%BC%88%E5%88%9D%E7%89%88%EF%BC%89.xlsx",
+    "what": "Purchase record '轮足BOM表（初版）' (first version): quantity, unit price (元), amount paid; some lines without an amount; no total",
+    "seen": "seen"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "B",
+  "readyWithAB": "maybe",
+  "fix": "reader: .xlsx (or link +10)",
+  "scoreAfter": "88 with a link; cost only 'from' at best",
+  "note": null,
+  "checkByHand": "Whether 75% of lines would be priced.",
+  "band": "70-90"
+ },
+ {
+  "slug": "digiarm-prosthetic-hand",
+  "name": "DigiArm Prosthetic Hand",
+  "repo": "https://github.com/deanzadok/digiarm",
+  "score": 75,
+  "pointsTo80": 5,
+  "componentPointsNeeded": 4,
+  "componentPoints": "60/80",
+  "blockers": [],
+  "scoreHints": [
+   "parts 5/20: Add quantities and prices to 12 lines. Add shop links to 12 lines.",
+   "docs 10/15: Split the build into at least 3 steps."
+  ],
+  "missing": [
+   "Build steps 0 (README has none; the guide file has 4) (5 pts)",
+   "Shop links not counted (links sit in the Component column) (5 pts)",
+   "Prices on 12 lines (10 pts)"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/deanzadok/digiarm/blob/main/mechanical_design/assembly_manual.md",
+    "what": "Assembly manual with 'Step 1: Finger Module' to 'Step 4: Bringing It All Together'",
+    "seen": "seen"
+   },
+   {
+    "url": "https://arxiv.org/abs/2503.17846",
+    "what": "Creators' paper (README link)",
+    "seen": "README link, not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "B",
+  "readyWithAB": "yes",
+  "fix": "re-read guide (+5), shop links (+5)",
+  "scoreAfter": "81-88 (Ready)",
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "hand-exoskeleton",
+  "name": "Hand Exoskeleton",
+  "repo": "https://github.com/MengyangGao/hand_exoskeleton",
+  "score": 75,
+  "pointsTo80": 5,
+  "componentPointsNeeded": 4,
+  "componentPoints": "60/80",
+  "blockers": [],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part."
+  ],
+  "missing": [
+   "Parts list 0/20: the README lists parts as bullets, not a table"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/MengyangGao/hand_exoskeleton#readme",
+    "what": "README bullets with unit price, quantity and Taobao/Tmall links (e.g. 'SC09舵机 单价47元，7个'), '以上共需要427.09元'; line 5 '约500元'",
+    "seen": "seen"
+   },
+   {
+    "url": "https://www.bilibili.com/video/BV1YzUzY8ETY/",
+    "what": "Build/demo video (README link)",
+    "seen": "README link, not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "B",
+  "readyWithAB": "yes",
+  "fix": "reader: bullet-list parts",
+  "scoreAfter": "81-100 (Ready)",
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "sawppy-the-rover",
+  "name": "Sawppy the Rover",
+  "repo": "https://github.com/Roger-random/Sawppy_Rover",
+  "score": 75,
+  "pointsTo80": 5,
+  "componentPointsNeeded": 4,
+  "componentPoints": "60/80",
+  "blockers": [],
+  "scoreHints": [
+   "parts 5/20: Add quantities and prices to 39 lines. Add shop links to 39 lines.",
+   "docs 10/15: Split the build into at least 3 steps."
+  ],
+  "missing": [
+   "Build steps 0 (steps are in docs/Assemble*.md, not the README) (5 pts)",
+   "Prices on 39 lines (15 pts)"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/Roger-random/Sawppy_Rover/blob/main/docs/Price%20breakdown.md",
+    "what": "Full price table, 'Total $500' (no quantity column, so the reader used 'Parts List.md' without prices)",
+    "seen": "seen"
+   },
+   {
+    "url": "https://github.com/Roger-random/Sawppy_Rover/tree/main/docs",
+    "what": "Step-by-step guides: AssembleBody, AssembleBogie, AssembleRocker, Print ... (.md)",
+    "seen": "seen"
+   },
+   {
+    "url": "http://sawppy.com",
+    "what": "Creator's site (repo homepage)",
+    "seen": "not opened"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=SEBBMDWgtC4",
+    "what": "Video linked in README",
+    "seen": "README link, not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "B",
+  "readyWithAB": "yes",
+  "fix": "re-read guide (+5)",
+  "scoreAfter": "81 (Ready)",
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "d1-quadruped",
+  "name": "D1 Quadruped",
+  "repo": "https://github.com/NavBotHub/D1",
+  "score": 70,
+  "pointsTo80": 10,
+  "componentPointsNeeded": 10,
+  "componentPoints": "70/100",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part.",
+   "software 10/15: Say which software framework it uses (ROS 2, LeRobot, Arduino…).",
+   "docs 10/15: Split the build into at least 3 steps."
+  ],
+  "missing": [
+   "Reader cannot open the parts list (.xlsx) (20 pts)",
+   "Framework not recorded (5 pts)",
+   "Build steps (5 pts)",
+   "No cost shown"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/NavBotHub/D1/blob/main/bom/BOM.xlsx",
+    "what": "Parts list with 'Price（$)' per line (e.g. 'DM-6248P Motor', 12, 2082); no total row",
+    "seen": "seen"
+   },
+   {
+    "url": "https://github.com/NavBotHub/D1_rl_sar",
+    "what": "Control code repository linked in README",
+    "seen": "README link, repository not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "B",
+  "readyWithAB": "maybe",
+  "fix": "reader: .xlsx (or link +10)",
+  "scoreAfter": "80 with a link; Ready only if a reader totals the sheet",
+  "note": null,
+  "checkByHand": "No creator total: cost only via an .xlsx reader.",
+  "band": "70-90"
+ },
+ {
+  "slug": "miniloong",
+  "name": "MiniLoong",
+  "repo": "https://github.com/loongOpen/MiniLoong",
+  "score": 70,
+  "pointsTo80": 10,
+  "componentPointsNeeded": 10,
+  "componentPoints": "70/100",
+  "blockers": [
+   "unfinished",
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part.",
+   "software 10/15: Say which software framework it uses (ROS 2, LeRobot, Arduino…).",
+   "docs 10/15: Show the robot and its assembly in pictures in the README."
+  ],
+  "missing": [
+   "Labelled 'work in progress' (README has no such wording)",
+   "Parts list 0/20: README 'BOM List - Components and Prices (RMB)' table skipped (no quantity column; 3 lines 'Inquiry')",
+   "Framework not recorded (5 pts)",
+   "No pictures counted (5 pts)"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/loongOpen/MiniLoong#readme",
+    "what": "README priced table (unit prices in RMB, Taobao links), screws table",
+    "seen": "seen"
+   },
+   {
+    "url": "https://hcn64ij2s2xr.feishu.cn/wiki/EKkhwVXq4ip1C3ks36fc7MlInZg",
+    "what": "Creator's Feishu wiki (README link)",
+    "seen": "README link; not fetched"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "B",
+  "readyWithAB": "maybe",
+  "fix": "reader + label check",
+  "scoreAfter": "about 88 with a 'from' cost, if both fixes land",
+  "note": null,
+  "checkByHand": "Whether quantities can be read from the 'Attribute' column.",
+  "band": "70-90"
+ },
+ {
+  "slug": "rebot-devarm-b601-dm",
+  "name": "reBot DevArm B601-DM",
+  "repo": "https://github.com/Seeed-Projects/reBot-DevArm",
+  "score": 89,
+  "pointsTo80": 0,
+  "componentPointsNeeded": 0,
+  "componentPoints": "85/95",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 10/20: Add quantities and prices to 57 lines. Add shop links to 49 lines."
+  ],
+  "missing": [
+   "No cost shown (only blocker): screws unpriced, printed/CNC parts given as averages, some lines in CNY"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/Seeed-Projects/reBot-DevArm/blob/main/hardware/reBot_B601_DM/readme.md",
+    "what": "Parts list with reference prices ('120 $/unit' motors; 'Average 50$' printing; 'Average 250$' CNC); no total",
+    "seen": "seen"
+   },
+   {
+    "url": "https://wiki.seeedstudio.com/rebot_b601_dm_getting_started/",
+    "what": "Seeed getting-started wiki (README link)",
+    "seen": "README link, not opened"
+   },
+   {
+    "url": "https://www.seeedstudio.com/reBot-Arm-B601-DM-Bundle.html",
+    "what": "Creator's kit page (sale price, not a build cost)",
+    "seen": "README link, not opened"
+   }
+  ],
+  "photo": "withheld",
+  "commercialUse": "UNKNOWN",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: total or screw prices",
+  "scoreAfter": null,
+  "note": "Repo changed today (HEAD 40388a8): re-read after the creator adds a total.",
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "alohascorpion",
+  "name": "AlohaScorpion",
+  "repo": "https://github.com/k1000dai/AlohaScorpion",
+  "score": 88,
+  "pointsTo80": 0,
+  "componentPointsNeeded": 0,
+  "componentPoints": "70/80",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 10/20: Put the parts list in the repository too (a CSV or a Markdown table) so its prices and shop links can be checked."
+  ],
+  "missing": [
+   "No cost shown (only blocker)",
+   "Parts list only in Google Sheets (10 pts)"
+  ],
+  "found": [
+   {
+    "url": "https://docs.google.com/spreadsheets/d/1W7IXB0Fid7SDyZUYEEcC63fRW-HXA5QO-rrAWQz4-Ek/edit",
+    "what": "README: 'The complete Bill of Materials (BOM) can be found in this Google Sheet' (already linked)",
+    "seen": "sheet content not checked"
+   },
+   {
+    "url": "https://github.com/pollen-robotics/PincOpen",
+    "what": "Gripper BOM and assembly (README link)",
+    "seen": "README link, repository not opened"
+   }
+  ],
+  "photo": "none",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "check",
+  "fix": "creator cost (or sheet total)",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": "Open the Google Sheet: if it has a total, this becomes A (score 88, Ready).",
+  "band": "70-90"
+ },
+ {
+  "slug": "humblearm",
+  "name": "HumbleArm",
+  "repo": "https://github.com/XiangxingZ/HumbleArm-Simplest-Desktop-Six-Axis-Robotic-Arm-",
+  "score": 83,
+  "pointsTo80": 0,
+  "componentPointsNeeded": 0,
+  "componentPoints": "83/100",
+  "blockers": [
+   "no licence"
+  ],
+  "scoreHints": [
+   "parts 13/20: Add quantities and prices to 2 lines. Add shop links to 9 lines.",
+   "licenses 0/10: Add a license for the hardware (e.g. CERN-OHL-S-2.0 or CC-BY-SA-4.0). Add a license for the software (e.g. MIT or Apache-2.0)."
+  ],
+  "missing": [
+   "No licence file and no licence statement in README (hardware and software)"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/XiangxingZ/HumbleArm-Simplest-Desktop-Six-Axis-Robotic-Arm-#readme",
+    "what": "README states a cost (about ¥200) and a priced parts table; no licence",
+    "seen": "seen"
+   }
+  ],
+  "photo": "withheld",
+  "commercialUse": "UNKNOWN",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: licence",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "agipix-quadrotor",
+  "name": "Agipix Quadrotor",
+  "repo": "https://github.com/SasaKuruppuarachchi/agipix",
+  "score": 82,
+  "pointsTo80": 0,
+  "componentPointsNeeded": 0,
+  "componentPoints": "70/85",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 5/20: Add quantities and prices to 18 lines. Add shop links to 18 lines."
+  ],
+  "missing": [
+   "No cost: bom.md has 18 lines without prices (15 pts)"
+  ],
+  "found": [
+   {
+    "url": "https://sasakuruppuarachchi.github.io/agipix/",
+    "what": "Creator's docs site (README link)",
+    "seen": "README link, not opened"
+   },
+   {
+    "url": "https://github.com/SasaKuruppuarachchi/agipix/blob/main/docs/real/1_hardware_assembly.md",
+    "what": "Hardware assembly guide in the repo",
+    "seen": "seen"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: prices",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "quadruped-bai-servo-v1",
+  "name": "Quadruped Bai Servo v1",
+  "repo": "https://github.com/psrobotics/quadruped_bai_servo",
+  "score": 81,
+  "pointsTo80": 0,
+  "componentPointsNeeded": 0,
+  "componentPoints": "65/80",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 5/20: Add quantities and prices to 32 lines. Add shop links to 30 lines."
+  ],
+  "missing": [
+   "No cost: README parts table has no prices (15 pts)"
+  ],
+  "found": [
+   {
+    "url": "https://projecthub.arduino.cc/shuang_peng/quadruped-bai-servo-e690a6",
+    "what": "Build page on Arduino Project Hub",
+    "seen": "search result only"
+   },
+   {
+    "url": "https://www.pcbway.ru/project/shareproject/Quadruped_bai_servo_96942d0e.html",
+    "what": "PCB share page",
+    "seen": "search result only"
+   },
+   {
+    "url": "https://hackaday.io/project/183900",
+    "what": "Hackaday.io page (not opened: no permission)",
+    "seen": "search result only"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=fsc0w1NeIVk",
+    "what": "Video linked in README",
+    "seen": "README link, not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: prices",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "rc-drone-and-controller-nano-esp32",
+  "name": "RC Drone and Controller (Nano ESP32)",
+  "repo": "https://github.com/twodoot/RC-Drone",
+  "score": 81,
+  "pointsTo80": 0,
+  "componentPointsNeeded": 0,
+  "componentPoints": "65/80",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 10/20: Add quantities and prices to 36 lines. Add shop links to 1 line.",
+   "software 10/15: Say which software framework it uses (ROS 2, LeRobot, Arduino…)."
+  ],
+  "missing": [
+   "No cost: BOM.csv has no price column",
+   "Framework not recorded (5 pts; README says Arduino Nano ESP32)"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/twodoot/RC-Drone/blob/main/BOM.csv",
+    "what": "36-line parts list without prices",
+    "seen": "seen"
+   },
+   {
+    "url": "https://youtube.com/shorts/FMnVdksYT60",
+    "what": "Video linked in README",
+    "seen": "README link, not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: prices (framework is A)",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "super-mav",
+  "name": "SUPER MAV",
+  "repo": "https://github.com/hku-mars/SUPER-Hardware",
+  "score": 80,
+  "pointsTo80": 0,
+  "componentPointsNeeded": 0,
+  "componentPoints": "64/80",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 9/20: Add quantities and prices to 13 lines. Add shop links to 2 lines.",
+   "software 10/15: Link to your code, or add it to this repository."
+  ],
+  "missing": [
+   "No cost: README parts table (13 lines) has no prices",
+   "Code repository not linked (5 pts)"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/hku-mars/SUPER",
+    "what": "The robot's code (README link) - an A fix for score only",
+    "seen": "README link, repository not opened"
+   },
+   {
+    "url": "https://www.livoxtech.com/mid-360",
+    "what": "LiDAR product page (README link)",
+    "seen": "README link, not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: prices (code link is A)",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "el-a3",
+  "name": "EL-A3",
+  "repo": "https://github.com/RobStride/EDULITE_A3",
+  "score": 79,
+  "pointsTo80": 1,
+  "componentPointsNeeded": 1,
+  "componentPoints": "75/95",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part."
+  ],
+  "missing": [
+   "No parts list (20 pts)",
+   "No cost"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/RobStride/EDULITE_A3/blob/main/hardware/assembly_sop/A3_Assembly_SOP.pdf",
+    "what": "Assembly SOP PDF in the repo (EN and CN)",
+    "seen": "seen"
+   },
+   {
+    "url": "https://aifitlab.com/products/robstride-edulite-a3-arm",
+    "what": "Reseller price of the finished arm ($965), not a build cost",
+    "seen": "search result only"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: parts list with prices",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "forrc-robot-car",
+  "name": "FORRC Robot Car",
+  "repo": "https://github.com/codingwithsomeguy/forrc",
+  "score": 79,
+  "pointsTo80": 1,
+  "componentPointsNeeded": 1,
+  "componentPoints": "63/80",
+  "blockers": [],
+  "scoreHints": [
+   "parts 18/20: Add quantities and prices to 3 lines. Add shop links to 4 lines.",
+   "software 5/15: Link to your code, or add it to this repository. Say which software framework it uses (ROS 2, LeRobot, Arduino…).",
+   "docs 10/15: Split the build into at least 3 steps."
+  ],
+  "missing": [
+   "3 parts lines without a price (M2 nuts, servo horns, push buttons) (2 pts)",
+   "No code (an RC car) (10 pts)",
+   "Build steps (5 pts)"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/codingwithsomeguy/forrc/blob/main/bom/exported/rccar-bom-v1.csv",
+    "what": "Creator's priced list with 'subtotal without USB programme $20.64'",
+    "seen": "seen"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: 3 prices",
+  "scoreAfter": null,
+  "note": "Smallest creator ask in the list: 3 prices give 80-81 (cost already shown as 'from').",
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "kmids-gfm-self-driving-car-wro-2025",
+  "name": "KMIDS-GFM Self-Driving Car (WRO 2025)",
+  "repo": "https://github.com/Chayanon-Ninyawee/KMIDS-GFM-Future-Engineer-2025",
+  "score": 78,
+  "pointsTo80": 2,
+  "componentPointsNeeded": 2,
+  "componentPoints": "62/80",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 7/20: Add quantities and prices to 40 lines. Add shop links to 28 lines.",
+   "docs 10/15: Split the build into at least 3 steps."
+  ],
+  "missing": [
+   "No cost: 40-line parts table without prices",
+   "Build steps (5 pts)"
+  ],
+  "found": [
+   {
+    "url": "https://youtu.be/gOz7pKEmLP0",
+    "what": "Video linked in README",
+    "seen": "README link, not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: prices",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "astra",
+  "name": "ASTRA",
+  "repo": "https://github.com/fedecomi04/opensource-spinal-quadruped",
+  "score": 76,
+  "pointsTo80": 4,
+  "componentPointsNeeded": 3,
+  "componentPoints": "65/85",
+  "blockers": [],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part."
+  ],
+  "missing": [
+   "No parts list (20 pts); cost ~€1.5k already shown"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/fedecomi04/opensource-spinal-quadruped/blob/main/docs/thesis_ASTRA_quadruped.pdf",
+    "what": "Thesis PDF in the repo",
+    "seen": "not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "check",
+  "fix": "parts list (thesis?)",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": "If the thesis has a parts list, linking it gives 88 (Ready).",
+  "band": "70-90"
+ },
+ {
+  "slug": "inverted-pendulum-balancing-robot-esp32",
+  "name": "Inverted Pendulum Balancing Robot (ESP32)",
+  "repo": "https://github.com/SHuttooo/robot-pendule-inverse",
+  "score": 76,
+  "pointsTo80": 4,
+  "componentPointsNeeded": 3,
+  "componentPoints": "65/85",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part."
+  ],
+  "missing": [
+   "No parts list (20 pts)",
+   "No cost"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/SHuttooo/robot-pendule-inverse/blob/main/hardware/wiring.md",
+    "what": "Wiring notes in the repo",
+    "seen": "seen"
+   },
+   {
+    "url": "https://matthieu-vinet.fr/",
+    "what": "Creator's site (README link)",
+    "seen": "not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: parts list + prices",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "open-yta-hand",
+  "name": "Open-Yta Hand",
+  "repo": "https://github.com/gigalgi/open-yta-hand",
+  "score": 76,
+  "pointsTo80": 4,
+  "componentPointsNeeded": 3,
+  "componentPoints": "65/85",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part."
+  ],
+  "missing": [
+   "No parts list (20 pts)",
+   "No cost ('~$8 per finger' removed on purpose, 2026-10-25)"
+  ],
+  "found": [
+   {
+    "url": "https://ieeexplore.ieee.org/document/10773068",
+    "what": "Creator's paper (README link)",
+    "seen": "not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: parts list + total",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "acrobot-workshop-bot",
+  "name": "Acrobot Workshop Bot",
+  "repo": "https://github.com/hapiel/workshop_bot",
+  "score": 75,
+  "pointsTo80": 5,
+  "componentPointsNeeded": 4,
+  "componentPoints": "60/80",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part."
+  ],
+  "missing": [
+   "No parts list (20 pts)",
+   "No cost"
+  ],
+  "found": [
+   {
+    "url": "https://Acrobot.nl",
+    "what": "Creator's site (repo homepage)",
+    "seen": "not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: parts list + prices",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "arduino-simplefoc-balancer",
+  "name": "Arduino SimpleFOC Balancer",
+  "repo": "https://github.com/simplefoc/Arduino-FOC-balancer",
+  "score": 75,
+  "pointsTo80": 5,
+  "componentPointsNeeded": 4,
+  "componentPoints": "60/80",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part."
+  ],
+  "missing": [
+   "Parts list 0/20: README tables have $ prices for alternative parts but no quantity column and no total",
+   "No cost"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/simplefoc/Arduino-FOC-balancer#readme",
+    "what": "README tables 'Component | Description | Link | Price' (e.g. 'GM4108H-120T 35$')",
+    "seen": "seen"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=f9GJqqUpL2w",
+    "what": "Video linked in README",
+    "seen": "README link, not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: quantities/total",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "ax2wdrobot-esp32-rover",
+  "name": "Ax2WDRobot ESP32 Rover",
+  "repo": "https://github.com/abrantix/2wdrobot",
+  "score": 75,
+  "pointsTo80": 5,
+  "componentPointsNeeded": 4,
+  "componentPoints": "60/80",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 5/20: Add quantities and prices to 48 lines. Add shop links to 48 lines.",
+   "docs 10/15: Show the robot and its assembly in pictures in the README."
+  ],
+  "missing": [
+   "No cost: 48-line parts list without prices",
+   "No pictures in README (5 pts)"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/abrantix/2wdrobot/blob/main/Doc/assembly_instructions.md",
+    "what": "Assembly instructions in the repo",
+    "seen": "seen"
+   }
+  ],
+  "photo": "none",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: prices",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "bipedal-self-balancing-robot",
+  "name": "Bipedal Self-Balancing Robot",
+  "repo": "https://github.com/kairobyte/bipedal_self_balance",
+  "score": 75,
+  "pointsTo80": 5,
+  "componentPointsNeeded": 4,
+  "componentPoints": "60/80",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part."
+  ],
+  "missing": [
+   "README 'Components' is a short bullet list without quantities or prices (20 pts)",
+   "No cost"
+  ],
+  "found": [],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: parts list + prices",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "cenk-ai-desk-robot",
+  "name": "Cenk AI Desk Robot",
+  "repo": "https://github.com/Marcoss53/cenk-desktop-robot",
+  "score": 75,
+  "pointsTo80": 5,
+  "componentPointsNeeded": 4,
+  "componentPoints": "60/80",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part."
+  ],
+  "missing": [
+   "Parts table in README ('Parça | Adet | Not') not read (Turkish headers) and has no prices",
+   "No cost"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/Marcoss53/cenk-desktop-robot#readme",
+    "what": "README '🧩 Malzeme Listesi (BOM)' table (a reader fix gives +5 only)",
+    "seen": "seen"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: prices",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "esp32-stepper-self-balancing-robot",
+  "name": "ESP32 Stepper Self-Balancing Robot",
+  "repo": "https://github.com/FineBeer21/ESP32-self-balancing-robot",
+  "score": 75,
+  "pointsTo80": 5,
+  "componentPointsNeeded": 4,
+  "componentPoints": "60/80",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part."
+  ],
+  "missing": [
+   "No parts list (20 pts)",
+   "No cost"
+  ],
+  "found": [],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: parts list + prices",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "g-arm",
+  "name": "G-Arm",
+  "repo": "https://github.com/vidalperezbohoyo/g-arm",
+  "score": 75,
+  "pointsTo80": 5,
+  "componentPointsNeeded": 4,
+  "componentPoints": "60/80",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part."
+  ],
+  "missing": [
+   "No parts list linked (20 pts)",
+   "No cost"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/vidalperezbohoyo/g-arm/wiki/List-of-purchasable-parts",
+    "what": "README link 'List of purchasable parts' (GitHub wiki)",
+    "seen": "README link; wiki not fetched (no API)"
+   },
+   {
+    "url": "https://github.com/vidalperezbohoyo/g-arm/blob/main/documentation/ProjectMemory(Spanish).pdf",
+    "what": "Project report (Spanish) in the repo",
+    "seen": "seen"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "check",
+  "fix": "parts link +10 (A), cost unknown",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": "Open the wiki page: the link alone gives 88; with prices or a total it is Ready.",
+  "band": "70-90"
+ },
+ {
+  "slug": "lokabot",
+  "name": "LokaBot",
+  "repo": "https://github.com/faajmid/Loka",
+  "score": 75,
+  "pointsTo80": 5,
+  "componentPointsNeeded": 4,
+  "componentPoints": "60/80",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part."
+  ],
+  "missing": [
+   "No parts list (20 pts)",
+   "No cost"
+  ],
+  "found": [],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: parts list + prices",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "m5stack-walk-chan",
+  "name": "M5Stack Walk-chan",
+  "repo": "https://github.com/tomorrow56/M5Stack_Walk-chan",
+  "score": 75,
+  "pointsTo80": 5,
+  "componentPointsNeeded": 4,
+  "componentPoints": "60/80",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part."
+  ],
+  "missing": [
+   "Parts table in README (部品 | 数量 | 備考) not read, no prices",
+   "No cost"
+  ],
+  "found": [
+   {
+    "url": "https://note.com/tomorrow56/n/nf83f81b76e1e",
+    "what": "Creator's article (README link)",
+    "seen": "README link; not fetched"
+   },
+   {
+    "url": "https://www.printables.com/model/687241-m5stack-walk-chan",
+    "what": "Printables page (no permission to open)",
+    "seen": "README link only"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "check",
+  "fix": "creator cost (note.com?)",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": "Read the note.com article for a parts list with prices.",
+  "band": "70-90"
+ },
+ {
+  "slug": "onesarm",
+  "name": "OnesArm",
+  "repo": "https://github.com/Robusr/OnesArm",
+  "score": 75,
+  "pointsTo80": 5,
+  "componentPointsNeeded": 4,
+  "componentPoints": "60/80",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 5/20: Add quantities and prices to 46 lines. Add shop links to 46 lines.",
+   "software 10/15: Say which software framework it uses (ROS 2, LeRobot, Arduino…)."
+  ],
+  "missing": [
+   "No cost: 46-line parts list without prices",
+   "Framework not recorded (5 pts; README: STM32CubeIDE + MicroPython)"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/Robusr/OnesArm/blob/main/docs/en/assembly_and_replication.md",
+    "what": "Assembly and replication guide in the repo",
+    "seen": "seen"
+   },
+   {
+    "url": "https://github.com/Robusr/OnesArm/blob/main/docs/report/onesarm_report_2025_en.pdf",
+    "what": "Project report PDF",
+    "seen": "not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: prices (framework is A)",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "scribbot",
+  "name": "Scribbot",
+  "repo": "https://github.com/imjbassi/Scribbot",
+  "score": 75,
+  "pointsTo80": 5,
+  "componentPointsNeeded": 4,
+  "componentPoints": "60/80",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part."
+  ],
+  "missing": [
+   "No parts list (20 pts)",
+   "No cost"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/imjbassi/Scribbot/blob/main/design/rotating-base-v1/ASSEMBLY.md",
+    "what": "Assembly guide in the repo",
+    "seen": "seen"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: parts list + prices",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "simplefoc-balance-car",
+  "name": "SimpleFOC Balance Car",
+  "repo": "https://github.com/FranHawk/simplefoc_balance_car",
+  "score": 75,
+  "pointsTo80": 5,
+  "componentPointsNeeded": 4,
+  "componentPoints": "60/80",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 5/20: Add quantities and prices to 10 lines. Add shop links to 10 lines.",
+   "docs 10/15: Show the robot and its assembly in pictures in the README."
+  ],
+  "missing": [
+   "No cost: only PCB component lists; README Taobao links have no prices",
+   "No pictures in README (5 pts)"
+  ],
+  "found": [
+   {
+    "url": "https://www.bilibili.com/video/BV1Sv4y137FG/",
+    "what": "Video (README link)",
+    "seen": "README link, not opened"
+   },
+   {
+    "url": "https://oshwhub.com/FranHawk/balance_car_esp32_simplefoc",
+    "what": "OSHWHub page (never fetched by rule)",
+    "seen": "README link only"
+   }
+  ],
+  "photo": "none",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: prices",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "spot-micro-leika",
+  "name": "Spot Micro - Leika",
+  "repo": "https://github.com/runeharlyk/SpotMicroESP32-Leika",
+  "score": 75,
+  "pointsTo80": 5,
+  "componentPointsNeeded": 5,
+  "componentPoints": "75/100",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "cad 10/20: Add the CAD source (STEP, or the CAD program's own files) so people can change the design.",
+   "parts 5/20: Add quantities and prices to 16 lines. Add shop links to 16 lines."
+  ],
+  "missing": [
+   "No cost: docs/1_components.md has no prices",
+   "CAD source missing (10 pts)"
+  ],
+  "found": [
+   {
+    "url": "https://runeharlyk.github.io/SpotMicroESP32-Leika/",
+    "what": "Creator's docs site (repo homepage)",
+    "seen": "not opened"
+   },
+   {
+    "url": "https://grabcad.com/library/diy-quadruped-robot-1",
+    "what": "Original Spot Micro CAD the README credits (a CAD link would add 10 pts; owner to judge)",
+    "seen": "README link, not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: prices",
+  "scoreAfter": null,
+  "note": "Repo changed since pinned (HEAD 1df3e26, 2026-10-28).",
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "stm32-blackpill-quadcopter",
+  "name": "STM32 Blackpill Quadcopter",
+  "repo": "https://github.com/I-M-Robotics-Lab/STM32-Quadcopter",
+  "score": 75,
+  "pointsTo80": 5,
+  "componentPointsNeeded": 4,
+  "componentPoints": "60/80",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 5/20: Add quantities and prices to 22 lines. Add shop links to 22 lines.",
+   "software 10/15: Say which software framework it uses (ROS 2, LeRobot, Arduino…)."
+  ],
+  "missing": [
+   "No cost: 1.Electronics/BOM.md lists PCB components only",
+   "Framework not recorded (5 pts)"
+  ],
+  "found": [
+   {
+    "url": "https://www.imroboticslab.com/docs/stm32-quadcopter",
+    "what": "Creator's docs: 'INAV 6.0 firmware' (framework fact); no parts prices",
+    "seen": "seen"
+   },
+   {
+    "url": "https://makerworld.com/en/models/1695470",
+    "what": "MakerWorld page (not opened)",
+    "seen": "README link only"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: prices (framework is A)",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "tiny-engineer",
+  "name": "Tiny Engineer",
+  "repo": "https://github.com/jamro/tiny-engineer",
+  "score": 75,
+  "pointsTo80": 5,
+  "componentPointsNeeded": 4,
+  "componentPoints": "60/80",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part."
+  ],
+  "missing": [
+   "No parts list read (docs/shopping.md and docs/hardware/components.md have no prices)",
+   "No cost"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/jamro/tiny-engineer/blob/main/docs/shopping.md",
+    "what": "Shopping guide without prices",
+    "seen": "seen"
+   },
+   {
+    "url": "https://youtu.be/RX_QRxdXMjg",
+    "what": "Video (README link)",
+    "seen": "README link, not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: prices",
+  "scoreAfter": null,
+  "note": "Repo changed since pinned (HEAD 4cf5de3, 2026-10-28).",
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "armikochan-v2-8-axis-arm",
+  "name": "ARMIKOCHAN V2 8-Axis Arm",
+  "repo": "https://github.com/kairobyte/armikochan",
+  "score": 74,
+  "pointsTo80": 6,
+  "componentPointsNeeded": 6,
+  "componentPoints": "70/95",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part.",
+   "docs 10/15: Split the build into at least 3 steps."
+  ],
+  "missing": [
+   "No parts list (20 pts)",
+   "Build steps (5 pts)",
+   "No cost"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/kairobyte/armikochan/blob/version_2_8DOF/4.%20docs/documentation.pdf",
+    "what": "Documentation PDF in the repo",
+    "seen": "not opened"
+   },
+   {
+    "url": "https://kairobyte.com",
+    "what": "Creator's site (README link)",
+    "seen": "not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: parts list + prices",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "open-quadruped",
+  "name": "Open Quadruped",
+  "repo": "https://github.com/adham-elarabawy/open-quadruped",
+  "score": 74,
+  "pointsTo80": 6,
+  "componentPointsNeeded": 6,
+  "componentPoints": "70/95",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part.",
+   "docs 10/15: Split the build into at least 3 steps."
+  ],
+  "missing": [
+   "No parts list linked (20 pts)",
+   "Build steps (5 pts)",
+   "No cost"
+  ],
+  "found": [
+   {
+    "url": "https://docs.google.com/spreadsheets/d/12QX1ca9LHZEThukprlz0DARR9_lmf6FJI8Tg-O4qcdc/edit",
+    "what": "Google Sheet linked from README (parts list)",
+    "seen": "sheet content not checked"
+   },
+   {
+    "url": "https://github.com/adham-elarabawy/open-quadruped/wiki",
+    "what": "Project wiki (README link)",
+    "seen": "not fetched"
+   },
+   {
+    "url": "https://www.youtube.com/watch?v=z8j-Z9Bwn58",
+    "what": "Videos (README links)",
+    "seen": "README link, not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "check",
+  "fix": "parts link +10 (A), cost unknown",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": "Open the sheet: the link alone gives 84; with a total it is Ready.",
+  "band": "70-90"
+ },
+ {
+  "slug": "thing-tendon-hand",
+  "name": "THING Tendon Hand",
+  "repo": "https://github.com/SeMinKong/THING",
+  "score": 74,
+  "pointsTo80": 6,
+  "componentPointsNeeded": 6,
+  "componentPoints": "70/95",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "cad 10/20: Add the CAD source (STEP, or the CAD program's own files) so people can change the design.",
+   "parts 5/20: Add quantities and prices to 10 lines. Add shop links to 10 lines."
+  ],
+  "missing": [
+   "CAD source missing (10 pts)",
+   "No cost: BOM.csv items marked 'planned', no prices"
+  ],
+  "found": [],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: CAD source + prices",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "ewu-asme-sdc-2026-robot",
+  "name": "EWU ASME SDC 2026 Robot",
+  "repo": "https://github.com/SethHibpshman/EWU-ASME-SDC-2026-Robot",
+  "score": 73,
+  "pointsTo80": 7,
+  "componentPointsNeeded": 6,
+  "componentPoints": "58/80",
+  "blockers": [],
+  "scoreHints": [
+   "cad 10/20: Add the parts to print (STL or 3MF files).",
+   "parts 13/20: Add quantities and prices to 2 lines. Add shop links to 10 lines.",
+   "docs 10/15: Split the build into at least 3 steps."
+  ],
+  "missing": [
+   "No printable STL files (10 pts)",
+   "Build steps (5 pts)",
+   "Shop links (5 pts)"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/SethHibpshman/EWU-ASME-SDC-2026-Robot#readme",
+    "what": "README priced table 'Grand Total $97.00' (cost already shown)",
+    "seen": "seen"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: STL + steps",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "parol6",
+  "name": "PAROL6",
+  "repo": "https://github.com/Source-Robotics/PAROL6-Desktop-robot-arm",
+  "score": 73,
+  "pointsTo80": 7,
+  "componentPointsNeeded": 7,
+  "componentPoints": "79/95",
+  "blockers": [
+   "no cost",
+   "closed part"
+  ],
+  "scoreHints": [
+   "parts 9/20: Add quantities and prices to 62 lines. Add shop links to 17 lines.",
+   "software 10/15: Say which software framework it uses (ROS 2, LeRobot, Arduino…).",
+   "closed parts -10: Publish the design of PAROL6 control board."
+  ],
+  "missing": [
+   "Closed part: control board (-10)",
+   "No cost: 62 lines without prices",
+   "Framework not recorded (5 pts)"
+  ],
+  "found": [
+   {
+    "url": "https://source-robotics.github.io/PAROL-docs/",
+    "what": "Creator's docs site (README link)",
+    "seen": "not opened"
+   },
+   {
+    "url": "https://github.com/PCrnjak/PAROL6-ROS2-MOVEIT",
+    "what": "ROS 2 / MoveIt code (README link)",
+    "seen": "README link, repository not opened"
+   },
+   {
+    "url": "https://youtube.com/playlist?list=PLSueoDrBt5MMTL9O8qAWZiJrNIf8-29Qz",
+    "what": "Build video playlist (README link)",
+    "seen": "README link, not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: open control board + prices",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "aira",
+  "name": "AIRA",
+  "repo": "https://github.com/robertorobotics/Nextis-AIRA-3D",
+  "score": 71,
+  "pointsTo80": 9,
+  "componentPointsNeeded": 7,
+  "componentPoints": "57/80",
+  "blockers": [],
+  "scoreHints": [
+   "cad 10/20: Add the parts to print (STL or 3MF files).",
+   "parts 7/20: Add quantities and prices to 30 lines. Add shop links to 37 lines."
+  ],
+  "missing": [
+   "No printable STL files (10 pts)",
+   "Prices only on 7 of 37 lines (printed parts and screws unpriced) (13 pts)"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/robertorobotics/Nextis-AIRA-3D/blob/main/hardware/BOM.md",
+    "what": "Cost summary: 'Full teleop kit €2,000 – €2,500'",
+    "seen": "seen"
+   },
+   {
+    "url": "https://www.nextis.tech/hardware",
+    "what": "Creator's site (repo homepage)",
+    "seen": "not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: STL files",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "bumperbot",
+  "name": "Bumperbot",
+  "repo": "https://github.com/AntoBrandi/Bumper-Bot",
+  "score": 71,
+  "pointsTo80": 9,
+  "componentPointsNeeded": 8,
+  "componentPoints": "60/85",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part.",
+   "docs 10/15: Split the build into at least 3 steps."
+  ],
+  "missing": [
+   "No parts list (20 pts)",
+   "Build steps (5 pts)",
+   "No cost"
+  ],
+  "found": [
+   {
+    "url": "https://learnbydoing.dev/",
+    "what": "Creator's course site (repo homepage; paid Udemy course)",
+    "seen": "not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: parts list",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "flix",
+  "name": "Flix",
+  "repo": "https://github.com/okalachev/flix",
+  "score": 71,
+  "pointsTo80": 9,
+  "componentPointsNeeded": 8,
+  "componentPoints": "60/85",
+  "blockers": [
+   "no licence",
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 5/20: Add quantities and prices to 18 lines. Add shop links to 18 lines.",
+   "licenses 0/10: Add a license for the hardware (e.g. CERN-OHL-S-2.0 or CC-BY-SA-4.0). Add a license for the software (e.g. MIT or Apache-2.0)."
+  ],
+  "missing": [
+   "No licence file and no licence statement",
+   "No cost: 18 lines without prices"
+  ],
+  "found": [
+   {
+    "url": "https://quadcopter.dev",
+    "what": "Creator's site (README link)",
+    "seen": "not opened"
+   },
+   {
+    "url": "https://youtu.be/hT46CZ1CgC4",
+    "what": "Videos (README links)",
+    "seen": "README link, not opened"
+   }
+  ],
+  "photo": "withheld",
+  "commercialUse": "UNKNOWN",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: licence + prices",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "jetbot",
+  "name": "JetBot",
+  "repo": "https://github.com/NVIDIA-AI-IOT/jetbot",
+  "score": 71,
+  "pointsTo80": 9,
+  "componentPointsNeeded": 7,
+  "componentPoints": "57/80",
+  "blockers": [],
+  "scoreHints": [
+   "parts 17/20: Add quantities and prices to 4 lines. Add shop links to 4 lines.",
+   "software 10/15: Say which software framework it uses (ROS 2, LeRobot, Arduino…).",
+   "docs 0/15: Write a README of at least 1,500 characters: what the robot does and how to build it. Split the build into at least 3 steps. Show the robot and its assembly in pictures in the README."
+  ],
+  "missing": [
+   "README under 1,500 characters, no pictures, no steps (15 pts)",
+   "Framework (5 pts)",
+   "4 unpriced lines (3 pts)"
+  ],
+  "found": [
+   {
+    "url": "https://jetbot.org",
+    "what": "Documentation site (README link)",
+    "seen": "not opened"
+   },
+   {
+    "url": "https://github.com/NVIDIA-AI-IOT/jetbot/blob/master/docs/hardware_setup.md",
+    "what": "Hardware setup guide in docs/",
+    "seen": "seen"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: README",
+  "scoreAfter": null,
+  "note": "A guide re-read (B) gives +5 only; still short of 80.",
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "openscout-robot",
+  "name": "OpenScout Robot",
+  "repo": "https://github.com/cbedio/OpenScout",
+  "score": 71,
+  "pointsTo80": 9,
+  "componentPointsNeeded": 8,
+  "componentPoints": "60/85",
+  "blockers": [],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part.",
+   "docs 10/15: Split the build into at least 3 steps."
+  ],
+  "missing": [
+   "No parts list (20 pts)",
+   "Build steps (5 pts; a guide exists outside the README)"
+  ],
+  "found": [
+   {
+    "url": "https://zenodo.org/records/10263676",
+    "what": "Zenodo record: '(350USD) buildable'; licence on Zenodo: CERN-OHL-W-2.0",
+    "seen": "seen"
+   },
+   {
+    "url": "https://github.com/cbedio/OpenScout/blob/main/Documentation/CAD_Files/Instruction_Manual/InstructionManual.pdf",
+    "what": "Instruction manual PDF",
+    "seen": "not opened"
+   },
+   {
+    "url": "https://github.com/cbedio/OpenScout/blob/main/Hardware/robot_with_lazy_susan_bearing/assembling_the_system.md",
+    "what": "Assembly guide in the repo",
+    "seen": "seen"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "check",
+  "fix": "parts list",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": "If the instruction manual has a parts list, link it (88, Ready). Licence: Zenodo says CERN-OHL-W-2.0, Robotheca shows GPL-3.0-only.",
+  "band": "70-90"
+ },
+ {
+  "slug": "homebot",
+  "name": "HomeBot",
+  "repo": "https://github.com/choco-robot/HomeBot",
+  "score": 70,
+  "pointsTo80": 10,
+  "componentPointsNeeded": 10,
+  "componentPoints": "70/100",
+  "blockers": [
+   "unfinished",
+   "no cost"
+  ],
+  "scoreHints": [
+   "cad 10/20: Add the CAD source (STEP, or the CAD program's own files) so people can change the design.",
+   "parts 5/20: Add quantities and prices to 12 lines. Add shop links to 12 lines.",
+   "software 10/15: Say which software framework it uses (ROS 2, LeRobot, Arduino…)."
+  ],
+  "missing": [
+   "Labelled 'work in progress' (README: only the SLAM module is 'in development' on a branch)",
+   "CAD source missing (10 pts)",
+   "No cost: BOM without prices",
+   "Framework (5 pts)"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/choco-robot/HomeBot/blob/main/docs/HomeBot_BOM%E7%89%A9%E6%96%99%E6%B8%85%E5%8D%95.md",
+    "what": "Parts list without prices",
+    "seen": "seen"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "C",
+  "readyWithAB": "no",
+  "fix": "creator: prices + CAD",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "par6-collaborative-robot-arm",
+  "name": "PAR6 Collaborative Robot Arm",
+  "repo": "https://github.com/Source-Robotics/PAR6-Collaborative-Robot-Arm",
+  "score": 78,
+  "pointsTo80": 2,
+  "componentPointsNeeded": 2,
+  "componentPoints": "78/100",
+  "blockers": [
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 8/20: Add quantities and prices to 74 lines. Add shop links to 27 lines.",
+   "software 10/15: Link to your code, or add it to this repository.",
+   "docs 10/15: Show the robot and its assembly in pictures in the README."
+  ],
+  "missing": [
+   "README: 'This is a BETA release ... still under active development'",
+   "No cost: 74 lines without prices",
+   "Code link (5 pts), README pictures (5 pts)"
+  ],
+  "found": [
+   {
+    "url": "https://source-robotics.github.io/PAROL-docs/",
+    "what": "Creator's docs (README link)",
+    "seen": "not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "D",
+  "readyWithAB": "no",
+  "fix": "unfinished (beta)",
+  "scoreAfter": null,
+  "note": "Not labelled 'work in progress' on Robotheca although the README says beta: owner may want to add the label.",
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "2-1-korobo-2-1-gen",
+  "name": "〈第2.1世代〉ころボ / KOROBO (2.1 Gen)",
+  "repo": "https://github.com/KORokoro-rOBOt-project/KOROBO_2-1",
+  "score": 75,
+  "pointsTo80": 5,
+  "componentPointsNeeded": 4,
+  "componentPoints": "60/80",
+  "blockers": [
+   "unfinished",
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part."
+  ],
+  "missing": [
+   "Labelled 'work in progress' (README: '開発中', under development)",
+   "No parts list read (a PDF is in the repo)",
+   "No cost"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/KORokoro-rOBOt-project/KOROBO_2-1/blob/main/Document/Parts-List_KOROBO_2-1.pdf",
+    "what": "Parts list PDF in the repo",
+    "seen": "not opened"
+   },
+   {
+    "url": "https://korokoro-robot.booth.pm/",
+    "what": "Creator's shop (README link)",
+    "seen": "not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "D",
+  "readyWithAB": "no",
+  "fix": "unfinished",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "berkeley-humanoid-lite-arm-bhl-v1-5",
+  "name": "Berkeley Humanoid Lite Arm (BHL v1.5)",
+  "repo": "https://github.com/berkeley-humanoids/berkeley-humanoid-lite-arm",
+  "score": 75,
+  "pointsTo80": 5,
+  "componentPointsNeeded": 5,
+  "componentPoints": "75/100",
+  "blockers": [
+   "unfinished",
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part.",
+   "docs 10/15: Split the build into at least 3 steps."
+  ],
+  "missing": [
+   "Labelled 'work in progress' (README: 'under active development. API-breaking changes are likely')",
+   "No parts list (20 pts)",
+   "No cost"
+  ],
+  "found": [
+   {
+    "url": "https://cad.onshape.com/documents/a91acc2c2b9072230d69b3af",
+    "what": "Onshape CAD (README link)",
+    "seen": "not opened"
+   },
+   {
+    "url": "https://github.com/HybridRobotics/Berkeley-Humanoid-Lite",
+    "what": "Parent project (README link)",
+    "seen": "README link, repository not opened"
+   }
+  ],
+  "photo": "none",
+  "commercialUse": "YES",
+  "effort": "D",
+  "readyWithAB": "no",
+  "fix": "unfinished",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "zuko",
+  "name": "Zuko",
+  "repo": "https://github.com/reubenstr/zuko",
+  "score": 74,
+  "pointsTo80": 6,
+  "componentPointsNeeded": 6,
+  "componentPoints": "70/95",
+  "blockers": [
+   "unfinished",
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part.",
+   "docs 10/15: Split the build into at least 3 steps."
+  ],
+  "missing": [
+   "Labelled 'work in progress' (README: 'Complete ROS2 tasks - in progress')",
+   "docs/bom.xlsx: 'Not fully updated for v2.2', no prices",
+   "No cost"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/reubenstr/zuko/blob/main/docs/bom.xlsx",
+    "what": "Hardware list without prices",
+    "seen": "seen"
+   },
+   {
+    "url": "https://youtu.be/D2snHtP22o0",
+    "what": "Video (README link)",
+    "seen": "README link, not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "D",
+  "readyWithAB": "no",
+  "fix": "unfinished",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "botzo",
+  "name": "BOTZO",
+  "repo": "https://github.com/IERoboticsAILab/botzo",
+  "score": 70,
+  "pointsTo80": 10,
+  "componentPointsNeeded": 10,
+  "componentPoints": "70/100",
+  "blockers": [
+   "unfinished",
+   "no cost"
+  ],
+  "scoreHints": [
+   "parts 0/20: Link to your parts list, or add it to the repository (a CSV or a Markdown table) with quantities, prices and where to buy each part.",
+   "docs 5/15: Write a README of at least 1,500 characters: what the robot does and how to build it. Split the build into at least 3 steps."
+  ],
+  "missing": [
+   "README: 'Project Under Construction!'",
+   "No parts list, README short",
+   "No cost (README aim: 'replicate under 500€')"
+  ],
+  "found": [
+   {
+    "url": "https://IERoboticsAILab.github.io/botzo/",
+    "what": "New documentation site (README link)",
+    "seen": "not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "D",
+  "readyWithAB": "no",
+  "fix": "unfinished",
+  "scoreAfter": null,
+  "note": null,
+  "checkByHand": null,
+  "band": "70-90"
+ },
+ {
+  "slug": "floatingface",
+  "name": "FloatingFace",
+  "repo": "https://github.com/mrk-fox/FloatingFace",
+  "score": 100,
+  "pointsTo80": 0,
+  "componentPointsNeeded": 0,
+  "componentPoints": "80/80",
+  "blockers": [
+   "unfinished"
+  ],
+  "scoreHints": [],
+  "missing": [
+   "Labelled 'work in progress' (only blocker; score 100, priced parts list)"
+  ],
+  "found": [
+   {
+    "url": "https://github.com/mrk-fox/FloatingFace#readme",
+    "what": "README: 'v1.0 aka Floaty', 'I built this project as proof-of-concept'; also calls it a 'cable roboter concept'. No 'work in progress' wording found",
+    "seen": "seen"
+   },
+   {
+    "url": "https://youtu.be/A8Sq22G1rsY",
+    "what": "Video linked in README",
+    "seen": "README link, not opened"
+   }
+  ],
+  "photo": "shown",
+  "commercialUse": "YES",
+  "effort": "B",
+  "readyWithAB": "yes",
+  "fix": "label check",
+  "scoreAfter": "100 (Ready) if the label is removed",
+  "note": "Owner's call: finished v1.0 or a concept?",
+  "checkByHand": null,
+  "band": ">90"
+ }
+]
