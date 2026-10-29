@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { HomeListBlock } from "@/components/catalogue/robot-row";
+import { NewRow, TrendingBlock } from "@/components/catalogue/robot-row";
+import { CollectionTiles } from "@/components/home/collection-tiles";
 import { HeroPhotos } from "@/components/home/featured-robot";
 import { asideLink, SectionHead } from "@/components/home/section-head";
 import { Container } from "@/components/layout/section";
@@ -14,7 +15,7 @@ import { exploreCounts } from "@/lib/data/explore-counts";
 import { getFeaturedCard } from "@/lib/data/featured";
 import { getRobotSummariesForCopy } from "@/lib/data/robots";
 import { formatCostAmount } from "@/lib/money/format";
-import { catalogueHref, collectionLinks } from "@/lib/robots/collections";
+import { catalogueHref } from "@/lib/robots/collections";
 import {
   exploreRobots,
   NO_FILTERS,
@@ -22,6 +23,7 @@ import {
 } from "@/lib/robots/explore";
 import {
   cheapestRobot,
+  collectionTiles,
   heroRobots,
   homeLists,
   READY_SHOWN,
@@ -39,8 +41,8 @@ import {
 
 // The home page (the redesign's step 3, docs/design/Robotheca Home.dc.html):
 // the headline with six robot photos and the search, the three steps,
-// "Ready to build", the types, what is trending and new, the collections,
-// and the import band. Served at "/" (next.config.ts rewrites it here).
+// "Ready to build", the types, the trending and new robots, the collection
+// tiles, and the import band. Served at "/" (next.config.ts rewrites it here).
 
 export const metadata: Metadata = {
   title: { absolute: "Robotheca: the open-source robot library" },
@@ -118,8 +120,10 @@ export default async function HomePage({ params }: PageProps<"/home/[copy]">) {
   const photos = heroRobots(robots, featured?.slug ?? null);
   const ready = readyRobots(robots);
   const types = typeTiles(robots);
-  const lists = homeLists(robots, now, software);
-  const collections = collectionLinks(robots);
+  const lists = homeLists(robots, now);
+  const trending = lists.find((l) => l.id === "trending");
+  const fresh = lists.find((l) => l.id === "new");
+  const collections = collectionTiles(robots, photos);
   const cheapest = cheapestRobot(robots);
   const tries = TRIES.filter((t) => exploreRobots(robots, t.query).length > 0);
   const hasHumanoids = robots.some((r) => r.category === "humanoid");
@@ -153,7 +157,7 @@ export default async function HomePage({ params }: PageProps<"/home/[copy]">) {
                 id="home-title"
                 className="max-w-[620px] text-[clamp(32px,3.7vw,52px)] leading-[1.05] font-extrabold tracking-[-0.03em] text-balance"
               >
-                Build your own robot. The plans are free.
+                Open-source robots you can actually build
               </h1>
               <p className="mt-4 max-w-[600px] text-[clamp(17px,1.4vw,19px)] leading-normal text-pretty text-muted-dark">
                 <span className="font-semibold text-text-dark">
@@ -377,15 +381,29 @@ export default async function HomePage({ params }: PageProps<"/home/[copy]">) {
             </section>
           )}
 
-          {lists.length > 0 && (
-            <div className="mt-[clamp(48px,5vw,72px)] grid gap-12 lg:grid-cols-2">
-              {lists.map((list) => (
-                <HomeListBlock key={list.id} list={list} />
-              ))}
+          {trending && (
+            <div className="mt-[clamp(48px,5vw,72px)]">
+              <TrendingBlock list={trending} />
             </div>
           )}
 
-          {collections.length > 0 && (
+          {fresh && (
+            <div className="mt-[clamp(48px,5vw,72px)]">
+              <NewRow
+                list={fresh}
+                aside={
+                  <Link
+                    href={catalogueHref(query({ sort: "newest" }))}
+                    className={asideLink}
+                  >
+                    All robots, newest first
+                  </Link>
+                }
+              />
+            </div>
+          )}
+
+          {collections.tiles.length + collections.others.length > 0 && (
             <section
               aria-labelledby="home-collections"
               className="mt-[clamp(48px,5vw,72px)]"
@@ -399,24 +417,10 @@ export default async function HomePage({ params }: PageProps<"/home/[copy]">) {
                   </Link>
                 }
               />
-              <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-4">
-                {collections.map((c) => (
-                  <li key={c.href} className="border-b border-border-light">
-                    <Link
-                      href={c.href}
-                      className="flex min-h-11 items-baseline justify-between gap-3 py-[11px] hover:text-link-hover"
-                    >
-                      <span className="text-[15px] font-semibold">
-                        {c.label}
-                      </span>
-                      <span className="text-[14px] text-muted-dark">
-                        {c.count}
-                        <span className="sr-only"> robots</span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <CollectionTiles
+                tiles={collections.tiles}
+                others={collections.others}
+              />
             </section>
           )}
         </Container>

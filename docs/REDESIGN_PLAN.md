@@ -115,9 +115,14 @@ until all five steps are done and the owner says go (the owner,
   about a third of the old one's size (176 KB against 509 KB, local
   data). Full check passed (unit and db, then browser 296 + the 4 fixed
   and run again). The owner, on seeing the old home page in an early
-  preview, found the fonts and look "too AI"; steps 4 and 5 wait for
-  their choice (keep the look and change the font, keep it, or a new
-  direction).
+  preview, found the fonts and look "too AI"; on the finished page
+  (2026-10-29): "too simple, but OK", with three changes, built the same
+  day: the headline "Open-source robots you can actually build"; the
+  trending and new text lists replaced by photos (robots with a photo
+  only; software has its own catalogue); the collections as photo tiles.
+  **Before the deploy**: look by eye at the collection tiles' photos on
+  the live data (they are picked by score; live has more robots than this
+  computer's copy).
 - Step 4: the robot page.
 - Step 5: every other page in both themes; then the owner's go.
 

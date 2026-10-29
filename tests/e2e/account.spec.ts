@@ -23,7 +23,7 @@ async function home(page: Page) {
   await page.goto("/");
   // The page itself rendered, not an error screen.
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Build your own robot. The plans are free.",
+    "Open-source robots you can actually build",
   );
   return page.locator("summary").filter({ hasText: "Account menu for" });
 }

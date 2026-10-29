@@ -8,7 +8,7 @@ test("home page shows the layout shell", async ({ page }) => {
     page.getByRole("link", { name: "Robotheca" }).first(),
   ).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Build your own robot. The plans are free.",
+    "Open-source robots you can actually build",
   );
   await expect(page.getByRole("contentinfo")).toBeVisible();
 });

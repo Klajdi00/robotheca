@@ -1,70 +1,184 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { SectionHead } from "@/components/home/section-head";
-import { CATEGORY_LABELS } from "@/lib/robots/explore";
-import type { HomeItem, HomeList } from "@/lib/robots/home-rows";
-import { entryHref } from "@/lib/software/public";
+import { NoPhoto, RobotImage } from "@/components/robots/robot-photo";
+import { cx } from "@/lib/cx";
+import { CATEGORY_LABELS, type RobotSummary } from "@/lib/robots/explore";
+import type { HomeList } from "@/lib/robots/home-rows";
 
-// A home list (the redesign's step 3: "Trending this week" and "New this
-// week" as numbered lists): robots and software in turn, each line its
-// number, name, kind and summary, the whole line a link.
+// The home page's trending and new robots, as photos (the owner found the
+// numbered text lists lifeless, 2026-10-29): "Trending this week" puts the
+// first robot large beside the next four; "New" is a row of photos with
+// the day each was added. Each tile is a link to its robot page.
 
-const KIND_NAMES = { SOFTWARE: "Software", AI_MODEL: "AI model" } as const;
+const ADDED = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  timeZone: "Europe/Paris",
+});
 
-function line(item: HomeItem) {
-  return item.kind === "robot"
-    ? {
-        key: `robot:${item.robot.slug}`,
-        href: `/robots/${item.robot.slug}`,
-        name: item.robot.name,
-        kind: CATEGORY_LABELS[item.robot.category],
-        summary: item.robot.summary,
-      }
-    : {
-        key: `software:${item.entry.slug}`,
-        href: entryHref(item.entry.slug),
-        name: item.entry.name,
-        kind: KIND_NAMES[item.entry.kind],
-        summary: item.entry.summary,
-      };
+const rankClass =
+  "leading-[0.85] font-extrabold text-accent [font-stretch:62%]";
+
+function Photo({
+  robot,
+  sizes,
+  className,
+}: {
+  robot: RobotSummary;
+  sizes: string;
+  className?: string;
+}) {
+  return (
+    <div className={cx("relative overflow-hidden bg-image-bg", className)}>
+      {robot.image ? (
+        <RobotImage
+          src={robot.image.src}
+          alt=""
+          sizes={sizes}
+          video={robot.image.video}
+          className="transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
+        />
+      ) : (
+        <NoPhoto
+          className="absolute inset-0"
+          message={robot.photoWithheld ? "Photo on GitHub" : undefined}
+        />
+      )}
+    </div>
+  );
 }
 
-export function HomeListBlock({ list }: { list: HomeList }) {
+/** The whole tile is clickable through its name. */
+function NameLink({ robot }: { robot: RobotSummary }) {
+  return (
+    <Link
+      data-stretched
+      href={`/robots/${robot.slug}`}
+      // Robot pages are ready copies (capacity fix 3): no prefetch.
+      prefetch={false}
+      className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+    >
+      {robot.name}
+    </Link>
+  );
+}
+
+const tileClass =
+  "group relative min-w-0 flex-col has-[a:focus-visible]:[outline:2px_solid_var(--color-accent)] has-[a:focus-visible]:[outline-offset:4px]";
+
+export function TrendingBlock({ list }: { list: HomeList }) {
   const titleId = `home-${list.id}`;
   return (
-    <section aria-labelledby={titleId} className="min-w-0">
-      <SectionHead id={titleId} title={list.title} size="small" />
-      <ol>
-        {list.items.map((item, i) => {
-          const l = line(item);
-          return (
-            <li key={l.key} className="border-b border-border-light">
-              <Link
-                href={l.href}
-                // Robot and software pages are ready copies (capacity fix 3).
-                prefetch={false}
-                className="group grid grid-cols-[32px_minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-0.5 py-[11px]"
-              >
+    <section aria-labelledby={titleId}>
+      <SectionHead id={titleId} title={list.title} />
+      {/* The first robot spans two columns on wide screens, and two rows
+          when the others fill a second one. */}
+      <ol className="mt-5 grid grid-cols-2 gap-x-5 gap-y-7 min-[900px]:grid-cols-4">
+        {list.robots.map((robot, i) =>
+          i === 0 ? (
+            <li
+              key={robot.slug}
+              className={cx(
+                tileClass,
+                "col-span-2 flex min-[900px]:pr-3",
+                list.robots.length > 3 && "min-[900px]:row-span-2",
+              )}
+            >
+              <Photo
+                robot={robot}
+                sizes="(max-width: 900px) 100vw, 640px"
+                className="aspect-[4/3] min-[900px]:aspect-auto min-[900px]:min-h-[280px] min-[900px]:flex-1"
+              />
+              <div className="mt-3 flex items-start gap-3">
                 <span
                   aria-hidden="true"
-                  className="text-[14px] font-bold text-muted-dark"
+                  className={cx(rankClass, "text-[52px]")}
                 >
-                  {String(i + 1).padStart(2, "0")}
+                  1
                 </span>
-                <span className="text-[16px] font-bold [overflow-wrap:anywhere] group-hover:text-link-hover">
-                  {l.name}
-                </span>
-                <span className="text-[13px] text-muted-dark">{l.kind}</span>
-                {l.summary && (
-                  <span className="col-start-2 col-end-4 line-clamp-2 text-[14px] leading-[1.45] text-muted-dark">
-                    {l.summary}
-                  </span>
-                )}
-              </Link>
+                <div className="min-w-0">
+                  <h3 className="text-[22px] leading-tight font-extrabold tracking-[-0.01em] [overflow-wrap:anywhere] group-hover:text-link-hover">
+                    <NameLink robot={robot} />
+                  </h3>
+                  <p className="mt-0.5 text-[14px] text-muted-dark">
+                    {CATEGORY_LABELS[robot.category]}
+                  </p>
+                  {robot.summary && (
+                    <p className="mt-1.5 line-clamp-3 text-[15px] leading-[1.45] text-pretty">
+                      {robot.summary}
+                    </p>
+                  )}
+                </div>
+              </div>
             </li>
-          );
-        })}
+          ) : (
+            <li key={robot.slug} className={cx(tileClass, "flex")}>
+              <Photo
+                robot={robot}
+                sizes="(max-width: 900px) 50vw, 300px"
+                className="aspect-[4/3]"
+              />
+              <div className="mt-2.5 flex items-start gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className={cx(rankClass, "text-[34px]")}
+                >
+                  {i + 1}
+                </span>
+                <div className="min-w-0">
+                  <h3 className="text-[16px] leading-tight font-bold [overflow-wrap:anywhere] group-hover:text-link-hover">
+                    <NameLink robot={robot} />
+                  </h3>
+                  <p className="mt-0.5 text-[13px] text-muted-dark">
+                    {CATEGORY_LABELS[robot.category]}
+                  </p>
+                </div>
+              </div>
+            </li>
+          ),
+        )}
       </ol>
-      <p className="mt-2 text-[12px] leading-normal text-muted-dark">
+      <p className="mt-4 text-[12px] leading-normal text-muted-dark">
+        {list.note}
+      </p>
+    </section>
+  );
+}
+
+/** Which new robots show at each width: 2 by 2 on phones, 3, then 5. */
+function newTileClass(i: number): string {
+  if (i < 3) return "flex";
+  if (i < 4) return "flex min-[600px]:hidden min-[900px]:flex";
+  return "hidden min-[900px]:flex";
+}
+
+export function NewRow({ list, aside }: { list: HomeList; aside?: ReactNode }) {
+  const titleId = `home-${list.id}`;
+  return (
+    <section aria-labelledby={titleId}>
+      <SectionHead id={titleId} title={list.title} aside={aside} />
+      <ul className="mt-5 grid grid-cols-2 gap-x-5 gap-y-7 min-[600px]:grid-cols-3 min-[900px]:grid-cols-5">
+        {list.robots.map((robot, i) => (
+          <li key={robot.slug} className={cx(tileClass, newTileClass(i))}>
+            <Photo
+              robot={robot}
+              sizes="(max-width: 600px) 50vw, (max-width: 900px) 33vw, 260px"
+              className="aspect-[4/3]"
+            />
+            <h3 className="mt-2.5 text-[16px] leading-tight font-bold [overflow-wrap:anywhere] group-hover:text-link-hover">
+              <NameLink robot={robot} />
+            </h3>
+            <p className="mt-0.5 text-[13px] text-muted-dark">
+              {CATEGORY_LABELS[robot.category]} · Added{" "}
+              <time dateTime={robot.createdAt.toISOString()}>
+                {ADDED.format(robot.createdAt)}
+              </time>
+            </p>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 text-[12px] leading-normal text-muted-dark">
         {list.note}
       </p>
     </section>

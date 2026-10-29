@@ -350,6 +350,12 @@ corrects something.
   the things"). A preview for the owner shows finished pages only: build
   it after the step that changes the page they land on, give the address
   of a finished page, and rebuild it after each step.
+- 2026-10-29: the home page's collection tiles first picked robots'
+  photos down to a score of 50 and showed a joke picture (BalanceBall), a
+  slide, a software screenshot and a flowchart, all stored as robots'
+  photos, and one robot in four tiles. A section that picks photos by
+  itself takes them from robots scored 80 or more, never shows a robot
+  twice, and is looked at by eye on the live data before the deploy.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner

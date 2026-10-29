@@ -32,17 +32,18 @@ import {
 import { KNOWN_ORIGINS } from "@/lib/robots/origin";
 import {
   cheapestRobot,
+  collectionTiles,
   heroRobots,
   HOME_FLOOR,
   HOME_PHOTOS,
-  type HomeItem,
   homeLists,
   LIST_SIZE,
   READY_SHOWN,
   readyRobots,
+  TILE_COLLECTIONS,
+  TILE_FLOOR,
   typeTiles,
 } from "@/lib/robots/home-rows";
-import type { SoftwareSummary } from "@/lib/software/public";
 
 // The catalogue redesign (docs/CATALOGUE_REDESIGN.md, the owner's
 // decisions of 2026-10-11).
@@ -588,41 +589,18 @@ describe("the home page (the redesign's step 3)", () => {
     expect(cheapestRobot([robot("Unpriced", { buildability: 90 })])).toBeNull();
   });
 
-  describe("the dated lists (2026-10-16)", () => {
+  describe("the dated lists (2026-10-16), robots only (2026-10-29)", () => {
     const NOW = new Date("2026-10-16T12:00:00Z");
     const day = (n: number) => new Date(NOW.getTime() - n * 86_400_000);
     const good = (name: string, extra: Partial<RobotSummary> = {}) =>
-      robot(name, { buildability: 60, createdAt: day(30), ...extra });
-    const entry = (
-      name: string,
-      extra: Partial<SoftwareSummary>,
-    ): SoftwareSummary => ({
-      slug: name.toLowerCase(),
-      name,
-      originalName: null,
-      summary: null,
-      kind: "SOFTWARE",
-      category: "MIDDLEWARE",
-      type: "LIBRARY",
-      role: null,
-      difficulty: "BEGINNER",
-      organisation: null,
-      codeLicense: "MIT",
-      weightsLicense: null,
-      assetsLicense: null,
-      perPackage: false,
-      commercialUse: "YES",
-      labels: [],
-      status: "active",
-      lastCommitAt: null,
-      ...extra,
-    });
-    const lines = (list?: { items: HomeItem[] }) =>
-      (list?.items ?? []).map((i) =>
-        i.kind === "robot"
-          ? `robot:${i.robot.name}`
-          : `software:${i.entry.name}`,
-      );
+      robot(name, {
+        buildability: 60,
+        createdAt: day(30),
+        image: photo,
+        ...extra,
+      });
+    const lines = (list?: { robots: RobotSummary[] }) =>
+      names(list?.robots ?? []);
 
     it("Trending this week: the most new GitHub stars, no count shown, at most 5", () => {
       const lists = homeLists(
@@ -633,50 +611,27 @@ describe("the home page (the redesign's step 3)", () => {
           good("Mild", { starsThisWeek: 3 }),
           good("Low", { starsThisWeek: 900, buildability: 40 }),
           good("Unknown", { starsThisWeek: null }),
+          // No photo Robotheca may show: left out of the photo rows.
+          good("Unseen", { starsThisWeek: 500, image: null }),
         ],
         NOW,
       );
       const trending = lists.find((l) => l.id === "trending");
-      expect(lines(trending)).toEqual([
-        "robot:Hot",
-        "robot:Warm",
-        "robot:Mild",
-      ]);
+      expect(lines(trending)).toEqual(["Hot", "Warm", "Mild"]);
       expect(trending!.note).not.toMatch(/\d+ stars/);
       // Fewer than 3: left out.
       expect(
         homeLists([good("Hot", { starsThisWeek: 1 })], NOW).map((l) => l.id),
       ).not.toContain("trending");
+      expect(
+        homeLists(
+          Array.from({ length: 8 }, (_, i) =>
+            good(`Star ${i}`, { starsThisWeek: 10 + i }),
+          ),
+          NOW,
+        ).find((l) => l.id === "trending")!.robots,
+      ).toHaveLength(LIST_SIZE);
       expect(LIST_SIZE).toBe(5);
-    });
-
-    it("robots and software in turn, so software's many stars never push the robots out", () => {
-      const lists = homeLists(
-        [
-          good("Hot", { starsThisWeek: 50 }),
-          good("Warm", { starsThisWeek: 5 }),
-        ],
-        NOW,
-        [
-          entry("Nav2", { starsThisWeek: 900, publishedAt: day(1) }),
-          entry("Zenoh", { starsThisWeek: 40, publishedAt: day(2) }),
-          entry("Quiet", { starsThisWeek: 0, publishedAt: day(30) }),
-          entry("Fresh", { publishedAt: day(0) }),
-        ],
-      );
-      expect(lines(lists.find((l) => l.id === "trending"))).toEqual([
-        "robot:Hot",
-        "software:Nav2",
-        "robot:Warm",
-        "software:Zenoh",
-      ]);
-      const fresh = lists.find((l) => l.id === "new")!;
-      expect(fresh.title).toBe("New this week");
-      expect(lines(fresh)).toEqual([
-        "software:Fresh",
-        "software:Nav2",
-        "software:Zenoh",
-      ]);
     });
 
     it("New this week, or else the latest robots added", () => {
@@ -689,19 +644,149 @@ describe("the home page (the redesign's step 3)", () => {
       ];
       const fresh = homeLists(week, NOW).find((l) => l.id === "new")!;
       expect(fresh.title).toBe("New this week");
-      expect(lines(fresh)).toEqual([
-        "robot:Today",
-        "robot:Tuesday",
-        "robot:Monday",
-      ]);
+      expect(lines(fresh)).toEqual(["Today", "Tuesday", "Monday"]);
+      // Fewer than 3 this week: the latest robots added.
       const quiet = homeLists(
         [good("Today", { createdAt: day(0) }), good("Old")],
         NOW,
       ).find((l) => l.id === "new")!;
       expect(quiet.title).toBe("New on Robotheca");
-      expect(lines(quiet)).toEqual(["robot:Today", "robot:Old"]);
+      expect(lines(quiet)).toEqual(["Today", "Old"]);
       // Nothing above the floor: no list at all.
       expect(homeLists([good("Thin", { buildability: 10 })], NOW)).toEqual([]);
+    });
+  });
+
+  describe("the collection tiles (the owner, 2026-10-29)", () => {
+    const still = (n: number) => ({ src: `/p${n}.jpg`, alt: "" });
+    const video = { src: "/g.gif", alt: "", video: { src: "/g.mp4" } };
+    const tileRobots = [
+      robot("Easy A", {
+        difficulty: "beginner",
+        buildability: 90,
+        image: still(1),
+      }),
+      robot("Easy B", {
+        difficulty: "beginner",
+        buildability: 88,
+        image: still(2),
+        costEur: 150,
+      }),
+      robot("Easy C", {
+        difficulty: "beginner",
+        buildability: 82,
+        image: still(3),
+        costEur: 120,
+      }),
+      robot("Easy D", {
+        difficulty: "beginner",
+        buildability: 85,
+        image: still(4),
+      }),
+      robot("Moving", {
+        difficulty: "beginner",
+        buildability: 99,
+        image: video as unknown as RobotSummary["image"],
+      }),
+      robot("Thin", {
+        difficulty: "beginner",
+        buildability: 79,
+        image: still(5),
+      }),
+      robot("Hidden photo", { difficulty: "beginner", buildability: 95 }),
+      robot("From China", { origin: "CN", buildability: 60 }),
+    ];
+
+    it("tiles in their order, with real counts; Ready to build and origins are not tiles", () => {
+      const { tiles, others } = collectionTiles(tileRobots);
+      expect(tiles.map((t) => [t.label, t.count])).toEqual([
+        ["Beginner", 7],
+        ["Under €200", 2],
+        ["Commercial use allowed", 8],
+      ]);
+      expect(tiles.map((t) => t.href)).toContain("/collections/beginner");
+      expect(others.map((o) => o.label)).not.toContain("Ready to build");
+      expect(others.map((o) => o.label)).toContain("Guide in English");
+      for (const t of tiles) {
+        expect(TILE_COLLECTIONS).toContain(t.href.split("/").pop());
+      }
+    });
+
+    it("a photo each: a still photo above TILE_FLOOR, the best first, a robot no other tile shows", () => {
+      const { tiles } = collectionTiles(tileRobots);
+      const pictured = (label: string, list = tiles) =>
+        list.find((t) => t.label === label)!.pictured.name;
+      // The smallest collection chooses first; no video, nothing under
+      // TILE_FLOOR, no robot without a photo.
+      expect(pictured("Under €200")).toBe("Easy B");
+      expect(pictured("Beginner")).toBe("Easy A");
+      expect(pictured("Commercial use allowed")).toBe("Easy D");
+      expect(TILE_FLOOR).toBe(80);
+      // A robot beside the headline is pictured only when no other can be.
+      const { tiles: withShown } = collectionTiles(
+        tileRobots,
+        tileRobots.filter((r) => r.name === "Easy A"),
+      );
+      expect(pictured("Beginner", withShown)).toBe("Easy D");
+      expect(pictured("Commercial use allowed", withShown)).toBe("Easy C");
+      const { tiles: allShown } = collectionTiles(tileRobots, tileRobots);
+      expect(pictured("Beginner", allShown)).toBe("Easy A");
+    });
+
+    it("never the same robot in two tiles: a collection left without one is a link", () => {
+      const { tiles, others } = collectionTiles([
+        robot("Only", {
+          difficulty: "beginner",
+          buildability: 90,
+          image: still(1),
+          costEur: 100,
+        }),
+      ]);
+      // Three collections of one robot: the first by name pictures it.
+      expect(tiles.map((t) => [t.label, t.pictured.name])).toEqual([
+        ["Beginner", "Only"],
+      ]);
+      expect(others.map((o) => o.label)).toEqual(
+        expect.arrayContaining(["Under €200", "Commercial use allowed"]),
+      );
+    });
+
+    it("never the same photo or name twice; a collection without a photo is a link", () => {
+      const { tiles, others } = collectionTiles([
+        robot("Duck", {
+          buildability: 90,
+          image: still(1),
+          costEur: 100,
+        }),
+        // A fork with its original's photo, and one with its name.
+        robot("Duck fork", {
+          difficulty: "beginner",
+          buildability: 85,
+          image: still(1),
+        }),
+        robot("DUCK", {
+          slug: "duck-2",
+          difficulty: "beginner",
+          buildability: 80,
+          image: still(2),
+        }),
+        robot("Gear", {
+          difficulty: "beginner",
+          buildability: 82,
+          image: still(3),
+        }),
+        robot("Fighter", { labels: ["competition"], buildability: 95 }),
+      ]);
+      const pictured = (label: string) =>
+        tiles.find((t) => t.label === label)!.pictured.name;
+      expect(pictured("Under €200")).toBe("Duck");
+      expect(pictured("Beginner")).toBe("Gear");
+      expect(tiles.map((t) => t.label)).not.toContain("Competition robots");
+      expect(others).toContainEqual({
+        href: "/collections/competition-robots",
+        label: "Competition robots",
+        count: 1,
+      });
     });
   });
 

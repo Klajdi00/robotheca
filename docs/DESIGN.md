@@ -153,10 +153,11 @@ printable on #241640 with #C9B5FF.
   accent), first, last and the neighbours of the current page, "…" for the
   rest; Previous/Next with rel prev/next; on phones "Page 2 of 8" between
   the arrows.
-- **Home lists** (the redesign, 2026-10-29): a section title on a 2px ink
-  rule with what sits at its right (a count, "See all"); numbered lines
-  under hairlines (01, 02…), the whole line a link; a one-line note under
-  each list saying what it holds.
+- **Home sections** (the redesign, 2026-10-29): a section title on a 2px
+  ink rule with what sits at its right (a count, "See all"); robots shown
+  as photos, each tile a link, never as text lists (the owner found the
+  numbered lists lifeless, 2026-10-29); a one-line note under a dated row
+  saying what it holds.
 - **Panels:** panel bg, 1px border, 14px radius, 20px padding, title 18–19px 800.
 - **Tabs:** text buttons with a 2px accent underline when selected.
 - **3D viewer:** dark radial background, vertical tool rail on the left
@@ -171,18 +172,26 @@ printable on #241640 with #C9B5FF.
   Components, AI models and Community from the home mockup wait for their pages.
 - Home (the redesign's step 3, 2026-10-29, from `docs/design/Robotheca
   Home.dc.html`; served at "/" from its ready copy, HOME_COPY_PATH): the
-  headline "Build your own robot. The plans are free." and the live robot
+  headline "Open-source robots you can actually build" (the owner,
+  2026-10-29) and the live robot
   count; six robot photos (4:3, name, type, cost with "≈ €"), the admin's
   featured robot first with its credit; the search, on phones the line
   "Robots · Software · AI models" with live counts, "Robotheca doesn't
   sell robots" and "Try" searches shown only when they find robots; the
   three steps; "Ready to build" cards (two rows of 5 or 4, three of 3 or
-  2); "Browse by type" (thumbnail, name, count); "Trending this week" and
-  "New this week" (or "New on Robotheca") as numbered lists, robots and
-  software in turn; the collections; the blue import band, whose box fills
-  the import page's; the rate note.
+  2); "Browse by type" (thumbnail, name, count); "Trending this week" (the
+  first robot large with its summary, the next four smaller, ranked) and
+  "New this week" (or "New on Robotheca", a row of photos with the day
+  each was added), robots with a photo only; the collections as photo
+  tiles (one robot's photo, name, count, "SO-101 and 10 others"), the
+  collections by origin and guide language and any without a photo as a
+  line of links; the blue import band, whose box fills the import page's;
+  the rate note.
   - Quality floor (2026-10-15): the photos, the types' thumbnails and the
-    lists hold only robots with a buildability of 50 or more; "Ready to
+    trending and new rows hold only robots with a buildability of 50 or
+    more; a collection tile's photo comes from a robot scored 80 or more
+    (lower down, stored "photos" included slides, diagrams and a joke
+    picture), never the same robot, photo or name in two tiles; "Ready to
     build" has its own rule. Explore and collections are unchanged.
 - Explore, category pages and collections (`mockups/catalogue/explore.html`,
   `explore-list.html`, `category.html`): a dark page head (breadcrumb,

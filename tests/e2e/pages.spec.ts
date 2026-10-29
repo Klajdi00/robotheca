@@ -52,7 +52,7 @@ test.describe("home", () => {
   }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "Build your own robot. The plans are free.",
+      "Open-source robots you can actually build",
     );
     // The intro counts the real robots.
     await expect(page.locator("#home-title + p")).toContainText(/^\d+ robots/);
@@ -117,14 +117,22 @@ test.describe("home", () => {
     await expect(
       types.getByRole("link", { name: /^All \d+ robots$/ }),
     ).toHaveAttribute("href", "/explore");
-    // New this week, or the latest robots added: at most 5, numbered.
+    // New this week, or the latest robots added: at most 5 photos, each
+    // with the day it was added, and a link to all robots, newest first.
     const fresh = page.getByRole("region", {
       name: /^New (this week|on Robotheca)$/,
     });
-    const lines = fresh.getByRole("listitem");
-    expect(await lines.count()).toBeGreaterThan(0);
-    expect(await lines.count()).toBeLessThanOrEqual(5);
-    await expect(lines.first()).toContainText(/^01/);
+    const tiles = fresh.getByRole("listitem");
+    expect(await tiles.count()).toBeGreaterThan(0);
+    expect(await tiles.count()).toBeLessThanOrEqual(5);
+    await expect(tiles.first()).toContainText(/Added \d{1,2} [A-Z][a-z]{2}/);
+    await expect(tiles.first().getByRole("link")).toHaveAttribute(
+      "href",
+      /^\/robots\/[a-z0-9-]+$/,
+    );
+    await expect(
+      fresh.getByRole("link", { name: "All robots, newest first" }),
+    ).toHaveAttribute("href", "/explore?sort=newest");
     const collections = page.getByRole("region", { name: "Collections" });
     await expect(
       collections.getByRole("link", { name: "All collections" }),
@@ -132,6 +140,10 @@ test.describe("home", () => {
     await expect(
       collections.getByRole("link", { name: /^Beginner/ }),
     ).toHaveAttribute("href", "/collections/beginner");
+    // A tile per collection, with its count and the robots pictured.
+    await expect(
+      collections.getByRole("heading", { name: /^Beginner \d+ robots$/ }),
+    ).toBeVisible();
   });
 
   test("on phones, the three catalogues with their counts under the search (the owner, 2026-10-28)", async ({
