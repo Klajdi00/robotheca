@@ -577,6 +577,23 @@ a beta step is done.
   pre-costfix-20261025-1834 (the nightly off-site backups keep 30 days).
   The claude.ai/design prototype is kept in docs/design/ (f3f0652); the
   redesign plan is approved (docs/REDESIGN_PLAN.md), after fix 6.
+- 2026-10-29: the "assembly manual" redesign DEPLOYED, d2fadfd (the
+  owner's go in advance, on their conditions: full check passed, unit
+  1458, db 149, browser 311, EXIT 0; nothing scrolls sideways; the pages
+  match the design). Backups first: the server's settings in
+  settings-backup-20261029-2107, the database pre-deploy-20261029-2108;
+  the previous image kept as robotheca-app:prev and the code as
+  app.prev-20261029-2108 (deploy/rollback.sh brings both back in one
+  step). No migration. Both web processes and the worker answered. Live:
+  the light theme, the new header and footer, Explore, the home page as
+  a ready copy (headline "Build your own robot. The plans are free.",
+  photo rows and collection tiles), the robot page with lettered
+  sections. Data, the owner's decisions, each after a backup:
+  pre-data-20261029-1956 (BalanceBall and Hand Exoskeleton real photos,
+  EL-A3 and MiniLoong "No photo yet", gropery/ElectronBot back to draft)
+  and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
+  render" wherever it shows; the home's six photos take real photos
+  first).
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses

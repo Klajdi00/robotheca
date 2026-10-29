@@ -365,6 +365,11 @@ corrects something.
 - 2026-10-29: a missing robot's 404 showed light to a visitor who chose
   dark: Next serves it as an error shell built in the browser, where the
   head script never runs. The theme button applies the choice too.
+- 2026-10-29: the featured browser test failed once in a full run (phone
+  only): after it refreshed the home page's ready copy, a copy another
+  test's visit was already making landed, made before its row. A browser
+  test that changes rows with SQL and reads a ready copy refreshes until
+  its change shows (expect.poll), never once.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner

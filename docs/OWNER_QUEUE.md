@@ -171,8 +171,8 @@ approval.
     when we reach them. **Ready to start** when reached.
 16. **The "assembly manual" redesign** (asked 2026-10-28: implement
     `Robotheca Overview.dc.html` from the claude.ai/design project: Home,
-    Explore and robot pages, light theme with a dark choice). **In
-    progress** (your order of 2026-10-28: right after fix 6, before the
+    Explore and robot pages, light theme with a dark choice). **Done,
+    live since 2026-10-29** (your order of 2026-10-28: right after fix 6, before the
     other items; the load test runs at night in parallel): plan and your
     five decisions in docs/REDESIGN_PLAN.md; it replaces item 4 and
     includes item 3. Screenshots to you at each of the 5 steps; nothing
@@ -188,9 +188,9 @@ approval.
       robot. The plans are free." with "open-source robots" under it.
     - Step 4 (robot page) and step 5 (every other page in both themes):
       **done** 2026-10-29 (781de2b, merged with main as 74cef7a).
-    - Your go in advance for the deploy (2026-10-29), once the full check
-      passes, nothing scrolls sideways and the pages match the design,
-      with backups and a one-step rollback (deploy/rollback.sh).
+    - **DEPLOYED** 2026-10-29 (d2fadfd), on your go: full check passed,
+      the settings and the database backed up first, the previous version
+      kept for `sh rollback.sh`. Screenshots of the live site sent.
 17. **100 "Ready to build" robots by the end of 2026** (asked 2026-10-29:
     quality over quantity; your top priority right after the redesign,
     before items 5–15; the count you gave: 21 of 475, checked against the
@@ -232,14 +232,11 @@ approval.
   MiniLoong "No photo yet" (no photo or render in theirs);
   gropery/ElectronBot back to draft (hidden, not deleted), peng-zhihui's
   original kept (docs/photos/photo-fix-2026-10-29.json).
-- **FloatingFace's photo is a circuit board render** (found 2026-10-29
-  while checking every photo a collection tile may show): its repository
-  has no real photo; pictures/full_fixed_render_2.png is a clean render
-  of the whole robot (docs/photos/photo-fix-2026-10-29-floatingface.json,
-  dry run passed on the server). **Waiting for your decision.**
-  Recommendation: use that render (backup first).
+- **FloatingFace's photo**: **done** 2026-10-29 (backup
+  pre-data-20261029-2113): its clean render, labelled "3D render"
+  wherever it shows; the home's six photos take real photos first.
 
 - **Old local database volume** on Claude's computer
   (robotheca_robotheca-pgdata, replaced on 2026-10-23, a dump is kept):
-  approved 2026-10-28; **ready to start** on or after 2026-10-30, the
-  dump kept.
+  approved 2026-10-28, confirmed 2026-10-29: delete it on 2026-10-30 or
+  later, the dump kept.
