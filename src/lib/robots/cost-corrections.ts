@@ -2,6 +2,7 @@ import {
   type CostLine,
   type DisplayedCost,
   displayedCost,
+  lotsCount,
   type Money,
   type StatedCost,
 } from "./cost";
@@ -93,6 +94,16 @@ export const COST_CORRECTIONS: CostCorrection[] = [
     leavesOut: "without the gamepad you drive it with",
     why: "README.md line 13 lists a “WIreless Game Controller that supports Bluetooth”; the parts list (DirtCheapRobot_BOM.csv at 4c59dcb) prices everything else",
   },
+  {
+    // Decision 6's dry run (2026-10-30): the creator's own total, written in
+    // the parts table's last row, which the reader does not take; the lines
+    // add up to $177.
+    repo: "https://github.com/nikivanov/watney",
+    readme: { amount: 170, currency: "USD" },
+    stated: null,
+    label: "About this, as the creator totals the parts list in BOM.md.",
+    why: "“**Total**: ~$170” (BOM.md line 28 at 95ab8e0)",
+  },
   // Costs the creators state outside the repository (item 17, decision 3:
   // the owner's yes, 2026-10-30, "with a link to the blog post and the
   // paper as the source"). Both sentences read again that day.
@@ -129,15 +140,15 @@ function correctionOf(repo: string | null | undefined) {
 }
 
 /** The cost a robot's pages show, with the corrections above. */
-export function robotCost(
-  robot: {
-    sourceRepo?: string | null;
-    estimatedCost: number | null;
-    estimatedCostCurrency: string | null;
-    statedCost: unknown;
-  },
-  lines: CostLine[],
-): DisplayedCost | null {
+type CostRobot = {
+  sourceRepo?: string | null;
+  estimatedCost: number | null;
+  estimatedCostCurrency: string | null;
+  statedCost: unknown;
+};
+
+/** The creator's figures, with the corrections above. */
+function creatorInputs(robot: CostRobot) {
   const fix = correctionOf(robot.sourceRepo);
   const readme =
     fix && fix.readme !== undefined
@@ -149,6 +160,20 @@ export function robotCost(
     fix && fix.stated !== undefined
       ? fix.stated
       : ((robot.statedCost as StatedCost | null) ?? null);
+  return { fix, readme, stated };
+}
+
+/** Whether the score counts prices without a count as lots (cost.ts lotsCount). */
+export function robotLotsCount(robot: CostRobot, lines: CostLine[]): boolean {
+  const { readme, stated } = creatorInputs(robot);
+  return lotsCount(readme, lines, stated);
+}
+
+export function robotCost(
+  robot: CostRobot,
+  lines: CostLine[],
+): DisplayedCost | null {
+  const { fix, readme, stated } = creatorInputs(robot);
   const cost = displayedCost(readme, lines, stated);
   return cost && fix
     ? {

@@ -104,6 +104,23 @@ describe("file classification", () => {
     ]);
   });
 
+  // Sawppy prices its parts in docs/Price breakdown.md (2026-10-30).
+  it("reads a price breakdown as a parts list", () => {
+    const c = classifyTree(
+      new Map([
+        ["README.md", 4000],
+        ["docs/Parts List.md", 9000],
+        ["docs/Price breakdown.md", 1500],
+        ["docs/Pricing strategy notes.md", 900],
+      ]),
+    );
+    expect(c.bomCandidates).toEqual([
+      "docs/Parts List.md",
+      "docs/Price breakdown.md",
+      "README.md",
+    ]);
+  });
+
   // Thor: 49 parts in stl/ and 23 in mods/stl/; no folder holds 80 %.
   it("points to the folder with the most parts, never to the whole repository", () => {
     const split = new Map<string, number>([

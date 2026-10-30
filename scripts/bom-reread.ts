@@ -73,10 +73,9 @@ function countLines(
 ): Counts {
   return {
     lines: lines.length,
-    priced: lines.filter(
-      (l) =>
-        l.quantity != null && (l.unitPrice != null || l.totalPrice != null),
-    ).length,
+    // A price without a count is one priced lot (decision 5, 2026-10-30).
+    priced: lines.filter((l) => l.unitPrice != null || l.totalPrice != null)
+      .length,
     linked: lines.filter((l) => l.supplierUrl || l.euSupplierUrl).length,
   };
 }

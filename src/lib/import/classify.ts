@@ -33,8 +33,9 @@ const ELECTRONICS =
   /\.(kicad_pcb|kicad_sch|kicad_pro|brd|gbr|gtl|gbl|gerber)$/i;
 const SOFTWARE =
   /(^|\/)(package\.xml|CMakeLists\.txt|setup\.py|pyproject\.toml|platformio\.ini|requirements\.txt)$|\.(ino)$/i;
+// "Price breakdown.md" too (Sawppy's priced budget, 2026-10-30).
 const BOM_NAME =
-  /(^|[/_ -])(bom|bill[_ -]?of[_ -]?materials|parts[_ -]?list|parts|components)([_ -][^/]*)?\.(csv|tsv|md)$|(^|\/)[^/]*清单[^/]*\.(csv|tsv|md)$|(^|[/_ -])bom[㐀-鿿][^/]*\.(csv|tsv|md)$/i;
+  /(^|[/_ -])(bom|bill[_ -]?of[_ -]?materials|parts[_ -]?list|parts|components)([_ -][^/]*)?\.(csv|tsv|md)$|(^|\/)[^/]*清单[^/]*\.(csv|tsv|md)$|(^|[/_ -])bom[㐀-鿿][^/]*\.(csv|tsv|md)$|(^|[/_ -])(price|prices|cost|costs|budget)([_ -](breakdown|list|sheet))?\.(csv|tsv|md)$/i;
 const BOM_FOLDER_README =
   /(^|\/)(bom|bill[_ -]?of[_ -]?materials|parts[_ -]?list|parts|components)\/README\.md$/i;
 /** LICENSE, COPYING, LICENSE-MIT…, and a role first: HARDWARE-LICENSE.txt. */

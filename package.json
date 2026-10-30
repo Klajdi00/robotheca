@@ -51,6 +51,7 @@
     "robots:photo-fix": "tsx scripts/photo-fix.ts",
     "robots:photo-videos": "tsx scripts/photo-videos.ts",
     "robots:steps-fix": "tsx scripts/steps-fix.ts",
+    "robots:guide-steps": "tsx scripts/guide-steps.ts",
     "assistant:test-export": "tsx scripts/assistant-test-export.ts",
     "assistant:test": "tsx scripts/assistant-model-test.ts",
     "assistant:conversations": "tsx scripts/assistant-conversation-test.ts",

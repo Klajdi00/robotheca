@@ -30,7 +30,8 @@ export function cellLink(raw: string): string | undefined {
   return undefined;
 }
 
-export type Currency = "EUR" | "USD" | "GBP" | "CNY" | "JPY";
+/** INR since 2026-10-30 (Giraffe's "₹1,949.99", item 17 decision 6). */
+export type Currency = "EUR" | "USD" | "GBP" | "CNY" | "JPY" | "INR";
 
 /**
  * Every currency a column header names: "Unit Cost (EU)" one, "Unit Cost
@@ -50,6 +51,7 @@ export function headerCurrencies(header: string): Currency[] {
     found.push("CNY");
   }
   if (/\bJPY\b|\bJP\b/.test(h)) found.push("JPY");
+  if (/\bINR\b|₹/.test(h)) found.push("INR");
   return found;
 }
 
@@ -65,9 +67,12 @@ export function headerCurrency(header: string): Currency | undefined {
 
 /** Currency shown in a value. "¥" is left out: it can mean yuan or yen. */
 export function valueCurrency(value: string): Currency | undefined {
-  const code = value.toUpperCase().match(/\b(EUR|USD|GBP|CNY|RMB|JPY)\b/)?.[1];
+  const code = value
+    .toUpperCase()
+    .match(/\b(EUR|USD|GBP|CNY|RMB|JPY|INR)\b/)?.[1];
   if (code) return code === "RMB" ? "CNY" : (code as Currency);
   if (/人民币|\d\s*元/.test(value)) return "CNY";
+  if (value.includes("₹")) return "INR";
   if (value.includes("€")) return "EUR";
   if (value.includes("£")) return "GBP";
   if (value.includes("$")) return "USD";

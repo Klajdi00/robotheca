@@ -8,6 +8,7 @@ import {
   buildabilityScore,
   type ScoreFacts,
 } from "./buildability";
+import { robotLotsCount } from "@/lib/robots/cost-corrections";
 import {
   isCodeLink,
   partsListDocument,
@@ -44,11 +45,18 @@ const ROBOT = {
   about: true,
   readmeFacts: true,
   model: { select: { kind: true, urdfPath: true, files: true, missing: true } },
+  estimatedCost: true,
+  estimatedCostCurrency: true,
+  statedCost: true,
   bomItems: {
     select: {
       quantity: true,
       unitPrice: true,
       totalPrice: true,
+      currency: true,
+      group: true,
+      section: true,
+      choice: true,
       supplierUrl: true,
       euSupplierUrl: true,
     },
@@ -80,6 +88,9 @@ export function factsFromRobot(robot: RobotRow): ScoreFacts | null {
     RobotYaml["closed_parts"]
   >;
   const lines = robot.bomItems;
+  // Prices without a count are lots, unless with them the list adds up to
+  // far less than the creator's own total (decision 5, 2026-10-30).
+  const lots = robotLotsCount(robot, lines);
   return {
     // A folder robot.yaml names counts even if its files have other types.
     printableParts: Math.max(found.printableParts, files.parts_3d ? 1 : 0),
@@ -95,7 +106,9 @@ export function factsFromRobot(robot: RobotRow): ScoreFacts | null {
           // A price without a count ("Several", "-") is one priced lot
           // (item 17, decision 5, the owner, 2026-10-30).
           priced: lines.filter(
-            (l) => l.unitPrice !== null || l.totalPrice !== null,
+            (l) =>
+              (lots || l.quantity !== null) &&
+              (l.unitPrice !== null || l.totalPrice !== null),
           ).length,
           linked: lines.filter((l) => l.supplierUrl || l.euSupplierUrl).length,
         }

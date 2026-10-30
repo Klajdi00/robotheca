@@ -703,3 +703,168 @@ describe("costs stated as an upper bound (2026-10-21)", () => {
     expect(proseTotal("The BOM cost is $400.", true)).toBeUndefined();
   });
 });
+
+// Item 17, decision 6 (the owner, 2026-10-30): five things the reader
+// missed, each from the creator's own file at its pinned commit.
+describe("reader fixes of decision 6 (2026-10-30)", () => {
+  it("reads rupees and a 'Quantity Per Arm' column (Giraffe)", () => {
+    const r = read(
+      md(
+        "#### Follower Arm BOM",
+        "",
+        "| Item Name | Quantity Per Arm | Unit Cost (incl GST) | Buy (India) |",
+        "| --- | --- | --- | --- |",
+        "| Waveshare 30KG Serial Bus Servo | 6 | ₹1,949.99 | [Think Robotics](https://thinkrobotics.com/products/30kg) |",
+        "| Serial Bus Servo Driver Board | 1 | ₹508.86 | [Sharvi](https://sharvielectronics.com/product/driver) |",
+      ),
+    );
+    expect(r.lines[0]).toMatchObject({
+      name: "Waveshare 30KG Serial Bus Servo",
+      quantity: 6,
+      unitPrice: 1949.99,
+      currency: "INR",
+      supplierUrl: "https://thinkrobotics.com/products/30kg",
+    });
+  });
+
+  it("reads parts written as bullets with a unit price and a count (hand exoskeleton)", () => {
+    const r = read(
+      md(
+        "## Cost 成本",
+        "",
+        "* SC09舵机 单价47元，7个，[微雪 SC09串行总线舵机](https://detail.tmall.com/item.htm?id=714639378997)",
+        "",
+        "* ESP32开发板 单价80元，1个，[微雪 ESP32舵机驱动扩展板](https://detail.tmall.com/item.htm?id=667483395387)",
+        "",
+        "* 鱼眼轴承 单价1.9元，8个，[气缸鱼眼接头](https://item.taobao.com/item.htm?id=725305319897)",
+        "",
+        "* 线 单价2.89元，一次10米长，[304不锈钢钢丝绳](https://detail.tmall.com/item.htm?id=727898238439)",
+      ),
+    );
+    expect(r.lines).toHaveLength(4);
+    expect(r.lines[0]).toMatchObject({
+      name: "SC09舵机",
+      quantity: 7,
+      unitPrice: 47,
+      currency: "CNY",
+      supplierUrl: "https://detail.tmall.com/item.htm?id=714639378997",
+    });
+    // No count ("10 metres at a time"): one lot.
+    expect(r.lines[3].quantity).toBeUndefined();
+    expect(r.lines[3].unitPrice).toBe(2.89);
+    // Two bullets are not a parts list.
+    expect(
+      parseBom(md("* A 单价1元，1个", "* B 单价2元，1个"), "markdown").ok,
+    ).toBe(false);
+  });
+
+  it("takes a shop link on the part's name, never a link to the repository (DigiArm)", () => {
+    const r = read(
+      md(
+        "| Qty | Component | Specs | Used for |",
+        "|-----|-----------|-------|----------|",
+        "| 4 | [Micro metal gear DC motor with encoder](https://www.pololu.com/product/5188) | 6V, 1:75 | Fingers |",
+        "| 1 | [Printed palm](https://github.com/deanzadok/digiarm/blob/main/palm.stl) | PLA | Palm |",
+      ),
+    );
+    expect(r.lines[0].supplierUrl).toBe("https://www.pololu.com/product/5188");
+    expect(r.lines[1].supplierUrl).toBeUndefined();
+    // Documentation, spec pages and chats are not shops (Borinot, Flix).
+    const docs = read(
+      md(
+        "| Qty | Component |",
+        "|-----|-----------|",
+        "| 1 | [NUC i7](https://ark.intel.com/content/www/us/en/ark/products/series/217835/intel-nuc.html) |",
+        "| 1 | [PixHawk5](https://docs.px4.io/main/en/flight_controller/pixhawk5x.html) |",
+        "| 1 | [MOSFET](https://t.me/opensourcequadcopter/33) |",
+        "| 1 | [Motor](https://www.datasheets.example.com/datasheets/motor.pdf) |",
+        "| 4 | [TMotor F90-1300KV](https://store.tmotor.com/goods.php?id=1064) |",
+      ),
+    );
+    expect(docs.lines.map((l) => l.supplierUrl)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      "https://store.tmotor.com/goods.php?id=1064",
+    ]);
+  });
+
+  it("reads a priced table without a count, each price the line's own (Sawppy)", () => {
+    const r = read(
+      md(
+        "| Component | Price | Notes |",
+        "|:---------:|:-----:|:-----:|",
+        "| Raspberry Pi 3 | $50 | Including microSD card |",
+        "| LewanSoul LX-16A servos | $150 | 10 x $15 each |",
+        "| LewanSoul USB interface board | $10 | Sometimes called BusLinker |",
+      ),
+    );
+    expect(r.lines[1]).toMatchObject({
+      name: "LewanSoul LX-16A servos",
+      totalPrice: 150,
+      currency: "USD",
+    });
+    expect(r.lines[1].quantity).toBeUndefined();
+    // A unit price without a count says nothing about the line (MiniLoong).
+    expect(
+      parseBom(
+        md(
+          "| Project | Attribute | Link | Unit Price |",
+          "|---|---|---|---|",
+          "| 6006 Motor | 4 | [Link](https://item.taobao.com/item.htm?id=1) | 799 |",
+          "| 8006 Motor | 6 | [Link](https://item.taobao.com/item.htm?id=2) | 1009 |",
+          "| Battery | 24v7ah | [Link](https://item.taobao.com/item.htm?id=3) | 199 |",
+        ),
+        "markdown",
+      ).ok,
+    ).toBe(false);
+    // Fewer than three priced lines: not a parts list.
+    expect(
+      parseBom(
+        md("| Component | Price |", "|---|---|", "| A | $1 |", "| B | $2 |"),
+        "markdown",
+      ).ok,
+    ).toBe(false);
+  });
+
+  it("reads 'Qty per JetBot' and 'Cost per JetBot' as the robot's own line (JetBot)", () => {
+    const r = read(
+      md(
+        "|  **Part** | **Qty per JetBot** | **Qty per pack** | **Cost per JetBot** | **URL** | **Notes** |",
+        "| --- | --- | --: | --: | --: | --- |",
+        "|  M2 screw | 20 | 100 | $1.29 | [Amazon](http://amzn.com/B00YBMRAH4) | 8mm long |",
+        "|  M3 nut | 4 | 100 | $0.24 | [Amazon](https://amzn.to/2tb8PMo) |  |",
+      ),
+    );
+    expect(r.lines[0]).toMatchObject({
+      name: "M2 screw",
+      quantity: 20,
+      totalPrice: 1.29,
+      currency: "USD",
+    });
+    expect(r.lines[0].unitPrice).toBeUndefined();
+  });
+
+  it("reads 'price (total)' as the line's price and skips heading rows (HACK-FLY-32)", () => {
+    const r = read(
+      md(
+        "| Name | Qty | footprint | Source | price (total)|",
+        "| --- | :---: | :---: | :---: | :---: |",
+        "| **(For flight controller)** |  |  |  |  |",
+        "| `Mpu6050M QFN-24` | *2 | QFN-24 | [AliExpress](https://s.click.aliexpress.com/e/_c2JBpdQt)  | 3.40$ |",
+        "| `MP1584EN-LF` | 1 | SOIC-8 | [AliExpress](https://s.click.aliexpress.com/e/_c4m1MzqZ) | 3.00$ |",
+      ),
+    );
+    expect(r.lines.map((l) => l.name)).toEqual([
+      "Mpu6050M QFN-24",
+      "MP1584EN-LF",
+    ]);
+    expect(r.lines[0]).toMatchObject({
+      quantity: 2,
+      totalPrice: 3.4,
+      currency: "USD",
+    });
+    expect(r.lines[0].unitPrice).toBeUndefined();
+  });
+});

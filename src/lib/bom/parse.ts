@@ -188,8 +188,8 @@ const TOTAL_WORDS =
 const EXAMPLE = /\b(for example|for instance|e\.g\.|such as)|例如|比如/i;
 const NUMBER = String.raw`\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?`;
 const MONEY = new RegExp(
-  String.raw`(US\$|\$|€|£|¥|￥)\s?(${NUMBER})(?:\s?(?:-|–|~|to)\s?(?:US\$|\$|€|£|¥|￥)?\s?(${NUMBER}))?(?:\s?(USD|EUR|GBP|CNY|RMB|JPY))?` +
-    String.raw`|(${NUMBER})(?:\s?(?:-|–|~|to)\s?(${NUMBER}))?\s?(USD|EUR|GBP|CNY|RMB|JPY|元|\$|€|£)`,
+  String.raw`(US\$|\$|€|£|¥|￥|₹)\s?(${NUMBER})(?:\s?(?:-|–|~|to)\s?(?:US\$|\$|€|£|¥|￥|₹)?\s?(${NUMBER}))?(?:\s?(USD|EUR|GBP|CNY|RMB|JPY|INR))?` +
+    String.raw`|(${NUMBER})(?:\s?(?:-|–|~|to)\s?(${NUMBER}))?\s?(USD|EUR|GBP|CNY|RMB|JPY|INR|元|\$|€|£|₹)`,
   "gi",
 );
 const PER_PIECE = /^\s*(each|per\b|\/\s*(pc|pcs|piece|unit|ea)\b|a piece)/i;
@@ -197,9 +197,10 @@ const PER_PIECE = /^\s*(each|per\b|\/\s*(pc|pcs|piece|unit|ea)\b|a piece)/i;
 function currencyOf(mark: string, cjk: boolean): Currency | undefined {
   const code = mark.toUpperCase();
   if (code === "RMB" || mark === "元") return "CNY";
-  if (["USD", "EUR", "GBP", "CNY", "JPY"].includes(code))
+  if (["USD", "EUR", "GBP", "CNY", "JPY", "INR"].includes(code))
     return code as Currency;
   if (mark === "€") return "EUR";
+  if (mark === "₹") return "INR";
   if (mark === "£") return "GBP";
   if (mark === "$" || code === "US$") return "USD";
   // "¥" alone: yuan in Chinese text, otherwise unknown (yuan or yen).
@@ -340,6 +341,16 @@ function roleOf(header: string): Role | undefined {
   const h = normalHeader(header);
   if (/^(line )?total( cost| price)?$|^subtotal$|^extended/.test(h))
     return "totalPrice";
+  // "price (total)": the line's price, not one piece's (HACK-FLY-32's
+  // BOM.md, item 17 decision 6, 2026-10-30).
+  if (/^(price|cost)$/.test(h) && /\(\s*total\s*\)/i.test(header))
+    return "totalPrice";
+  // "Cost per JetBot": what the line costs for one robot, its total
+  // ("per unit", "per piece" stay a piece's price, below).
+  if (
+    /^(cost|price) per (?!(unit|part|item|piece|pc|pcs|each)$)[a-z]+$/.test(h)
+  )
+    return "totalPrice";
   if (
     /^unit (cost|price)|^((reference|ref|estimated|est|approx|approximate|typical) )?(cost|price)( each| per (unit|part|item|piece)| usd| eur)?$|^(cost|price) [a-z]{2,3}$/.test(
       h,
@@ -352,7 +363,9 @@ function roleOf(header: string): Role | undefined {
   if (
     /^(qty|qnty|qtd|quantity|quantidade|cantidad|amount|count|pcs|number|nr|no|#|units needed|needed|required|(total )?(# ?req|# ?required|qty req(uired)?|quantity required|# needed|qty needed)|total qty|qty total)$/.test(
       h,
-    )
+    ) ||
+    // "Quantity Per Arm" (Giraffe, 2026-10-30).
+    /^(qty|quantity) per [a-z]+$/.test(h)
   )
     return "quantity";
   if (
@@ -384,7 +397,12 @@ const PER_UNIT_HEADER =
 interface Columns {
   /** Columns joined to form the part name. */
   name: number[];
-  quantity: number;
+  /**
+   * Absent: a table with a part name and the line's own price but no count
+   * ("| Component | Price | Notes |", Sawppy's budget, 2026-10-30): each
+   * price is that line's, one lot.
+   */
+  quantity?: number;
   /**
    * The price and shop columns of a role, preferred first: a line takes the
    * first one that has a value (AM-ARM200 gives a China price and Taobao
@@ -445,12 +463,21 @@ function columnsOf(headers: string[]): Columns | undefined {
       description,
     ];
   }
-  if (name.length === 0 || quantity === undefined) return undefined;
+  const unitPrices = ordered(byRole.get("unitPrice") ?? [], headers);
+  if (name.length === 0) return undefined;
+  // No count: only when every price column gives the line's own price (a
+  // "Unit price" without a count says nothing about the line: MiniLoong).
+  if (
+    quantity === undefined &&
+    (unitPrices.length === 0 ||
+      unitPrices.some((i) => PER_UNIT_HEADER.test(headers[i])))
+  ) {
+    return undefined;
+  }
 
   const links = byRole.get("link") ?? [];
   const euLink = links.find((i) => headerCurrency(headers[i]) === "EUR");
   const otherLinks = links.filter((i) => i !== euLink);
-  const unitPrices = ordered(byRole.get("unitPrice") ?? [], headers);
   return {
     name,
     quantity,
@@ -533,6 +560,14 @@ type ReadLine = Omit<BomLine, "position"> & {
 
 const cents = (n: number) => Math.round(n * 100) / 100;
 
+/**
+ * Links on a part's name that lead to its documentation, not to a shop:
+ * the repository, docs and wiki sites, spec pages, chats and videos (the
+ * dry run of 2026-10-30: Intel's spec page, PX4's docs, a Telegram post).
+ */
+const NOT_A_SHOP =
+  /^https?:\/\/(([^/]*\.)?(github|githubusercontent|wikipedia|youtube|readthedocs)\.(com|org|io)|(docs|wiki|ark|developer|developers)\.[^/]+|t\.me|youtu\.be)(\/|$)|\/(docs?|wiki|datasheets?)\/|\.pdf($|[?#])/i;
+
 function linesOf(table: Table, columns: Columns): ReadLine[] {
   const at = (row: string[], i?: number) =>
     i === undefined ? "" : (row[i] ?? "");
@@ -544,6 +579,14 @@ function linesOf(table: Table, columns: Columns): ReadLine[] {
       .filter((part) => part && part !== "—" && part !== "-")
       .join(" ");
     if (!name || TOTAL_ROW.test(name)) continue;
+    // A heading inside the table: a bold name and nothing else on the row
+    // ("**(For flight controller)**", HACK-FLY-32, 2026-10-30).
+    if (
+      /^\s*(\*\*|__)[\s\S]*(\*\*|__)\s*$/.test(at(row, columns.name[0])) &&
+      row.every((cell, i) => columns.name.includes(i) || !cellText(cell))
+    ) {
+      continue;
+    }
 
     const line: ReadLine = {
       name,
@@ -583,7 +626,10 @@ function linesOf(table: Table, columns: Columns): ReadLine[] {
     // The line total in the same currency as the unit price.
     const totalPrice = priceIn(columns.totalPrices, unitPrice?.currency);
     if (totalPrice) line.totalPrice = totalPrice.value;
-    if (unitPrice) {
+    if (unitPrice && columns.quantity === undefined) {
+      // No count: the price is the line's own, one lot (decision 5).
+      line.totalPrice ??= unitPrice.value;
+    } else if (unitPrice) {
       const cell = cellText(at(row, unitPrice.index));
       const pack = packSize(cell);
       if (totalPrice || PER_PIECE_CELL.test(cell)) {
@@ -618,7 +664,14 @@ function linesOf(table: Table, columns: Columns): ReadLine[] {
         : (columns.supplierLinks
             .map((i) => at(row, i))
             .find((cell) => cellLink(cell)) ?? "");
-    const supplierUrl = cellLink(linkCell) ?? cellLink(supplierCell);
+    // Else a link on the part's name, when it leads to a shop rather than to
+    // the repository ("[Micro metal gear motor](https://www.pololu.com/…)",
+    // DigiArm, 2026-10-30).
+    const nameLink = cellLink(at(row, columns.name[0]));
+    const supplierUrl =
+      cellLink(linkCell) ??
+      cellLink(supplierCell) ??
+      (nameLink && !NOT_A_SHOP.test(nameLink) ? nameLink : undefined);
     if (supplierUrl) line.supplierUrl = supplierUrl;
     const euSupplierUrl = cellLink(at(row, columns.euLink));
     if (euSupplierUrl) line.euSupplierUrl = euSupplierUrl;
@@ -633,6 +686,13 @@ function linesOf(table: Table, columns: Columns): ReadLine[] {
     if (table.choice !== undefined) line.choice = table.choice;
 
     out.push(line);
+  }
+
+  // A table without a count is a parts list only when it prices its lines:
+  // at least three, and every line it keeps (2026-10-30).
+  if (columns.quantity === undefined) {
+    const priced = out.filter((l) => l.totalPrice !== undefined);
+    return priced.length >= 3 ? priced : [];
   }
 
   // Quantities the prices contradict (Roboto Origin's row numbers, 2026-10-21):
@@ -732,6 +792,36 @@ function priced(lines: Omit<BomLine, "position">[]): boolean {
  * repeats "Arduino UNO"). When that guess is wrong (two different arms
  * sharing parts), pass `tables` explicitly.
  */
+/**
+ * A parts list written as bullets, each with its unit price and count:
+ * "* SC09舵机 单价47元，7个，[shop](https://…)" (the hand exoskeleton,
+ * 2026-10-30). Read only when the document has no parts table; a bullet
+ * without a count ("一次10米长") is one lot (decision 5).
+ */
+const BULLET_PRICE =
+  /^\s*[*-]\s+(.+?)\s*单价\s*(\d+(?:\.\d+)?)\s*元(?:[，,]\s*(\d+)\s*(?:个|只|件|套|根|片|块))?/;
+
+function bulletLines(text: string): ReadLine[] {
+  const out: ReadLine[] = [];
+  for (const raw of text.split(/\r?\n/)) {
+    const m = raw.match(BULLET_PRICE);
+    if (!m) continue;
+    const name = cellText(m[1]).replace(/[，,:：]+$/, "");
+    if (!name) continue;
+    const line: ReadLine = {
+      name,
+      category: categoryOf(name),
+      unitPrice: Number(m[2]),
+      currency: "CNY",
+    };
+    if (m[3]) line.quantity = Number(m[3]);
+    const link = cellLink(raw);
+    if (link) line.supplierUrl = link;
+    out.push(line);
+  }
+  return out.length >= 3 ? out : [];
+}
+
 export function parseBom(
   text: string,
   format: BomFormat,
@@ -777,6 +867,14 @@ export function parseBom(
     }
   }
 
+  if (lines.length === 0 && format === "markdown" && !options.tables) {
+    const bullets = bulletLines(text);
+    if (bullets.length > 0) {
+      partsTables = 1;
+      used.push(1);
+      lines.push(...bullets);
+    }
+  }
   if (lines.length === 0) return { ok: false, reason: "no_parts_table" };
   const statedTotal =
     format === "markdown"

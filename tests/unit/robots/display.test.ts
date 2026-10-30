@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { bomToCsv } from "@/lib/bom/csv";
-import { displayedCost, partsTotal } from "@/lib/robots/cost";
+import { displayedCost, lotsCount, partsTotal } from "@/lib/robots/cost";
 import { libraryNumbers, percent } from "@/lib/robots/numbers";
 import {
   exploreRobots,
@@ -83,6 +83,16 @@ describe("displayed cost", () => {
         path: "README.md",
       }),
     ).toMatchObject({ amount: 27, min: 17, source: "stated" });
+  });
+
+  // Agrofelis: nine lots adding up to €485 against the creator's
+  // €3,729.58 (the owner, 2026-10-30): the lots don't count for the score.
+  it("counts lots for the score unless they add up to far less than the creator's total", () => {
+    const lots = [line(null, 300), line(null, 100), line(null, 85.34)];
+    const creator = { amount: 3729.58, currency: "EUR" };
+    expect(lotsCount(creator, lots)).toBe(false);
+    expect(lotsCount({ amount: 500, currency: "EUR" }, lots)).toBe(true);
+    expect(lotsCount(null, lots)).toBe(true);
   });
 
   it("leaves out optional parts and tools, and counts the cheapest option", () => {
@@ -268,11 +278,18 @@ describe("displayed cost", () => {
   });
 
   it("uses a line total when given, and needs a quantity otherwise", () => {
-    expect(
-      partsTotal([
-        { quantity: null, unitPrice: null, totalPrice: 30, currency: "USD" },
-      ]),
-    ).toEqual({ amount: 30, currency: "USD" });
+    const total = {
+      quantity: 2,
+      unitPrice: null,
+      totalPrice: 30,
+      currency: "USD",
+    };
+    expect(partsTotal([total])).toEqual({ amount: 30, currency: "USD" });
+    // Without a count, a price is a lot: counted only when asked for
+    // (decision 5: when the creator states no figure, 2026-10-30).
+    const lot = { ...total, quantity: null };
+    expect(partsTotal([lot])).toBeNull();
+    expect(partsTotal([lot], true)).toEqual({ amount: 30, currency: "USD" });
     expect(partsTotal([line(null, 5)])).toBeNull();
   });
 

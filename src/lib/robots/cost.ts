@@ -99,11 +99,12 @@ const cents = (n: number) => Math.round(n * 100) / 100;
  * no figure of their own, which otherwise stays the cost shown.
  */
 function linePrice(line: CostLine, lots = false): number | null {
-  if (line.totalPrice !== null) return line.totalPrice;
-  if (line.unitPrice !== null && line.quantity !== null) {
-    return line.unitPrice * line.quantity;
+  // Any price without a count is a lot, its line total or not.
+  if (line.quantity === null) {
+    return lots ? (line.totalPrice ?? line.unitPrice) : null;
   }
-  if (lots && line.unitPrice !== null) return line.unitPrice;
+  if (line.totalPrice !== null) return line.totalPrice;
+  if (line.unitPrice !== null) return line.unitPrice * line.quantity;
   return null;
 }
 
@@ -229,6 +230,24 @@ function creatorText(creator: Creator): string {
   return creator.min < creator.max
     ? `${formatMoney(creator.min, creator.currency)}–${high}`
     : high;
+}
+
+/**
+ * Whether lines priced without a count count as priced lots in the score
+ * (decision 5): not when, with them, the list adds up to far less than the
+ * creator's own total (Agrofelis: €485 of lots against €3,729.58, the
+ * owner, 2026-10-30), the same "far" as the cost shown.
+ */
+export function lotsCount(
+  readme: Money | null,
+  lines: CostLine[],
+  stated: StatedCost | null = null,
+): boolean {
+  const creator = creatorOf(readme, stated);
+  if (!creator) return true;
+  const parts = partsTotal(lines, true);
+  if (!parts || parts.currency !== creator.currency) return true;
+  return parts.amount * 1.5 >= creator.min;
 }
 
 export function displayedCost(
