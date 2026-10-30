@@ -41,6 +41,26 @@ readable without an account; an account only saves things for you.
 - **Effort**: 2–3 days. **Running cost**: none (a few rows per person).
 - **Privacy page**: one line ("your favourites, kept until you remove them
   or your account").
+- **The owner's answer (2026-10-30)**: Favourites first and alone; My
+  workshop and "I'm building this" after item 17's guides; "I built this"
+  after the privacy and terms texts.
+- **The exact /privacy changes, for the owner's OK before anything goes
+  live** (four places on the page; nothing else changes):
+  1. "When you sign in", a new item after "Your parts": "**Your
+     favourites:** the robots, software and AI models you mark with the
+     heart, and when. Only you see them; tapping the heart again deletes
+     it."
+  2. "Why we may use it", first item: "Your profile, sign-in accounts,
+     imports, parts list and favourites: to provide the service you ask
+     for (GDPR Art. 6(1)(b))."
+  3. "How long we keep it", first item: "Your profile, sign-in accounts,
+     imports, parts list and favourites: until you delete them or your
+     account."
+  4. "Download my data": "(profile, sign-ins, sessions, imports, the robots
+     you manage or suggested, your favourites, your questions to the build
+     assistant)"; "Delete my account": "your profile, sign-ins, sessions,
+     imports, favourites and questions to the build assistant are
+     deleted."
 
 ## b. My workshop
 

@@ -354,8 +354,11 @@ approval.
       (deployed 2026-10-30 on your go, cbea763, backup
       pre-deploy-20261030-2227), with ExoMy's "End of life" note. The next
       layer (counts per day, a trap field, a minimum time, throwaway
-      domains): **your yes 2026-10-30, in progress** (the daily counts add
-      columns to the sign-in day table, approved with it).
+      domains): **your yes 2026-10-30; built and tested, waiting for your
+      deploy go** (docs/SIGNUP_SPAM.md "Built"). Also built: Better Auth's
+      own link address answers 404, so bots cannot skip the form; a form
+      left open over an hour asks for the address again instead of
+      silently sending nothing.
     - **B. Accounts** (replaces item 10): **plan written, waiting for your
       OK** (docs/ACCOUNTS_PLAN.md). Everything stays readable without an account.
       First version in this order: favourites (a heart on robot, software
@@ -369,9 +372,13 @@ approval.
       each: what is stored, phone screens, effort, running cost; minimal
       data, export and delete. **Your answer 2026-10-30: Favourites only
       first** (2–3 days; traffic is still small and only 9 accounts exist,
-      so "Ready to build" and the guides come first). **Ready to start**
-      after A. My workshop and "I'm building this" come after item 17's
-      guides (point 3); "I built this" after the privacy and terms texts.
+      so "Ready to build" and the guides come first). **In progress.** It
+      needs four small changes on /privacy, **waiting for your OK on their
+      exact text** (docs/ACCOUNTS_PLAN.md, "The exact /privacy changes");
+      the old unused Star table (0 rows live, read 2026-10-30) becomes the
+      favourites table, nothing deleted. My workshop and "I'm building
+      this" come after item 17's guides (point 3); "I built this" after
+      the privacy and terms texts.
     - **C. "Wow" projects, research only** (running in parallel since
       2026-10-30, two helpers): (1) moonshots, hardware and software
       (flying vehicles and eVTOL drones, exoskeletons, self-driving kits,

@@ -594,6 +594,10 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-10-30 (night, 3): built after the owner's yes, waiting for a deploy
+  go: the sign-in form's checks against bots (trap field, a signed 2-second
+  minimum, throwaway domains, Better Auth's link address closed) and the
+  daily link counts on /admin/stats (docs/SIGNUP_SPAM.md "Built").
 - 2026-10-30 (late night, 2): DEPLOYED cbea763 on the owner's go (backup
   pre-deploy-20261030-2227; full check: unit 1486, database 149, browser
   313): Next.js 16.4.3 (the server actions denial-of-service flaw,
