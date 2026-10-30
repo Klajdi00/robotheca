@@ -287,4 +287,20 @@ describe("cost corrections", () => {
       label: expect.stringContaining("follower arm (368€) added up"),
     });
   });
+
+  it("adds Woodpecker's controller to its parts", () => {
+    expect(
+      robotCost(
+        robot("https://github.com/toddzhoufeng/woodpecker---writing-machine", {
+          estimatedCost: 25.8,
+          estimatedCostCurrency: "CNY",
+        }),
+        [],
+      ),
+    ).toMatchObject({
+      amount: 95.8,
+      currency: "CNY",
+      label: expect.stringContaining("the controller (about ¥70)"),
+    });
+  });
 });

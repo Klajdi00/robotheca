@@ -53,6 +53,15 @@ export const COST_CORRECTIONS: CostCorrection[] = [
       "The leader arm (305€) and the follower arm (368€) added up, as the creator gives them in README.md.",
     why: "The creator states each arm's cost, not the pair's",
   },
+  {
+    // The owner's go, 2026-10-30.
+    repo: "https://github.com/ToddZhouFeng/Woodpecker---writing-machine",
+    readme: { amount: 95.8, currency: "CNY" },
+    stated: null,
+    label:
+      "The parts (¥25.80) and the controller (about ¥70) added up, as the creator gives them in README.md.",
+    why: "“总共：￥25.8” counts the parts without the controller, which “大概要花费 ￥70” (README lines 50 and 52 at 982346d)",
+  },
 ];
 
 function correctionOf(repo: string | null | undefined) {
