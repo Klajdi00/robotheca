@@ -594,6 +594,15 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-10-30 (evening): DEPLOYED 007042d (the parts-list fix, backup
+  pre-deploy-20261030-1553), every robot scored again (backup
+  pre-data-20261030-1558: 74 up, none down), then 2645e5b (backup
+  pre-deploy-20261030-1623; full check: unit 1468, database 149, browser
+  311): checked README photos and photos kept on GitHub count as the
+  proof for "Ready to build" (linked, never copied); AmazingHand's and
+  RAPID Hand's costs from their creators' blog and paper, linked; Search
+  Console plan: nofollow on file links, noindex on Try pages, the parts
+  CSV and badges, /favicon.ico. 21 Ready to build live.
 - 2026-10-30 (afternoon): DEPLOYED 10a4e08 on the owner's go (full check:
   unit 1466, database 149, browser 311; backup pre-deploy-20261030-1450,
   the previous version kept for rollback.sh). Cost notes for parts left
