@@ -65,3 +65,33 @@ Each costs nothing to run and changes no legal page.
 
 Effort: about 1 day for 1–4 with tests. Recommendation: 1–4 together, in
 the next deploy batch after the owner's OK on the column change.
+
+## Built (the owner's yes, 2026-10-30)
+
+1–4 as proposed, waiting for a deploy go:
+
+- **Counts:** five columns on `SignInDay` (migration
+  20261030230000_sign_in_link_counts): links sent, held (that inbox had
+  enough), refused (one connection or the whole site), stopped by the
+  form's checks, throwaway domains. Shown beside the sign-ins on
+  /admin/stats ("Sign-ins and email links per day"); a failed count never
+  stops a sign-in.
+- **Trap field and minimum time:** src/lib/mail/sign-in-form.ts. The
+  login page signs the moment it is shown (a key derived from
+  BETTER_AUTH_SECRET, no cookie); under 2 seconds, without a valid
+  signature, or with the trap field filled: "check your email" and
+  nothing sent. One change from the proposal: a form left open over an
+  hour says "This page was open for more than an hour. Please enter your
+  email address again." instead of the silent answer, since a person who
+  left the tab open would otherwise wait for a link that never comes.
+- **Throwaway domains:** src/lib/mail/throwaway.ts and
+  throwaway-domains.json (10,083 domains, commit e2254bf of 2026-10-30,
+  CC0 1.0 read from its LICENSE.txt; `npm run mail:throwaway` reads it
+  again). Checked: none of 48 common providers (Gmail, Outlook, iCloud,
+  Proton, Yahoo Japan, QQ, Naver, GMX, DuckDuckGo and Firefox relays…) is
+  on it.
+- **No way around the form:** Better Auth's own address for asking a link
+  (/api/auth/sign-in/magic-link) now answers 404 (`disabledPaths`), so a
+  bot cannot skip the checks; the link in the email still works.
+- No legal page changes: nothing new is stored about anyone (totals only;
+  the address is checked against the list and not kept).

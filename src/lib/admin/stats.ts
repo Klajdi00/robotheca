@@ -11,6 +11,8 @@ import { assistantBudgetEur, batchBudgetUsd } from "@/lib/llm/spend";
 const DAY = 24 * 60 * 60 * 1000;
 export const WEEKS = 8;
 export const SIGN_IN_DAYS = 14;
+/** The migration that added the sign-in link counts to SignInDay. */
+export const LINK_COUNTS_MIGRATION = "20261030230000_sign_in_link_counts";
 
 /** Monday 00:00 UTC of the week holding `date`. */
 export function weekStart(date: Date): Date {
@@ -69,8 +71,18 @@ export interface AdminStats {
   now: Date;
   accounts: { total: number; byMethod: Record<SignInMethod, number> };
   weeks: WeekRow[];
-  /** The last SIGN_IN_DAYS days, newest first; days with none are 0. */
-  signIns: Array<{ day: Date; count: number }>;
+  /**
+   * The last SIGN_IN_DAYS days, newest first; days with none are 0. The
+   * link counts mean something only from `linksCountedFrom`'s day on.
+   */
+  signIns: Array<
+    { day: Date; count: number; linksCounted: boolean } & Record<
+      SignInLinkOutcome,
+      number
+    >
+  >;
+  /** When the link counts began (their migration ran), or null. */
+  linksCountedFrom: Date | null;
   queue: {
     suggestions: number;
     survey: number;
@@ -139,6 +151,7 @@ export async function adminStats(
     visits,
     answers,
     fallbacks,
+    linkMigration,
   ] = await Promise.all([
     db.user.findMany({
       where: notRobotheca,
@@ -208,6 +221,12 @@ export async function adminStats(
         fallback: { not: Prisma.DbNull },
       },
     }),
+    // The link counts began when their columns were added: before that
+    // day, a 0 would be a number nobody counted.
+    db.$queryRaw<Array<{ finished_at: Date | null }>>`
+      SELECT finished_at FROM "_prisma_migrations"
+       WHERE migration_name = ${LINK_COUNTS_MIGRATION}
+         AND rolled_back_at IS NULL`,
   ]);
 
   const empty = () => ({ github: 0, google: 0, email: 0 });
@@ -247,15 +266,34 @@ export async function adminStats(
     else rows[i].published.software++;
   }
 
-  const counts = new Map(signIns.map((s) => [s.day.getTime(), s.count]));
+  const counts = new Map(signIns.map((s) => [s.day.getTime(), s]));
+  const linksFrom = linkMigration[0]?.finished_at ?? null;
+  const linksFromDay = linksFrom
+    ? Date.UTC(
+        linksFrom.getUTCFullYear(),
+        linksFrom.getUTCMonth(),
+        linksFrom.getUTCDate(),
+      )
+    : Infinity;
   const [suggestions, survey, softwareDrafts, openReports] = queue;
   return {
     now,
     accounts: { total: users.length, byMethod },
     weeks: rows,
+    linksCountedFrom: linksFrom,
     signIns: Array.from({ length: SIGN_IN_DAYS }, (_, i) => {
       const day = new Date(today - i * DAY);
-      return { day, count: counts.get(day.getTime()) ?? 0 };
+      const s = counts.get(day.getTime());
+      return {
+        day,
+        count: s?.count ?? 0,
+        linksCounted: day.getTime() >= linksFromDay,
+        linksSent: s?.linksSent ?? 0,
+        linksHeld: s?.linksHeld ?? 0,
+        linksRefused: s?.linksRefused ?? 0,
+        formsStopped: s?.formsStopped ?? 0,
+        throwaway: s?.throwaway ?? 0,
+      };
     }),
     visits: visits.map((v) => ({
       day: v.day,
@@ -320,5 +358,28 @@ export async function countSignIn(
     where: { day },
     create: { day, count: 1 },
     update: { count: { increment: 1 } },
+  });
+}
+
+/**
+ * What happened to one sign-in link request (docs/SIGNUP_SPAM.md, the
+ * owner, 2026-10-30), a column of SignInDay.
+ */
+export type SignInLinkOutcome =
+  "linksSent" | "linksHeld" | "linksRefused" | "formsStopped" | "throwaway";
+
+/** Counts one sign-in link request today (UTC): a number only. */
+export async function countSignInLink(
+  db: Pick<PrismaClient, "signInDay">,
+  outcome: SignInLinkOutcome,
+  now: Date = new Date(),
+): Promise<void> {
+  const day = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()),
+  );
+  await db.signInDay.upsert({
+    where: { day },
+    create: { day, [outcome]: 1 },
+    update: { [outcome]: { increment: 1 } },
   });
 }

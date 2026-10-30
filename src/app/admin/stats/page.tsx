@@ -20,6 +20,22 @@ const day = new Intl.DateTimeFormat("en-GB", {
   month: "short",
   timeZone: "UTC",
 });
+const fullDay = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+/** A count from before counting began is not a 0. */
+function LinkCount({ counted, n }: { counted: boolean; n: number }) {
+  if (counted) return <>{n}</>;
+  return (
+    <>
+      <span aria-hidden="true">–</span>
+      <span className="sr-only">not counted yet</span>
+    </>
+  );
+}
 const usd = (n: number) => `$${n.toFixed(2)}`;
 const eur = (n: number) => `€${n.toFixed(2)}`;
 const METHODS: Array<[SignInMethod, string]> = [
@@ -293,15 +309,23 @@ export default async function StatsPage() {
 
         <section aria-labelledby="signins-title" className={panel}>
           <h2 id="signins-title" className="text-[17px] font-extrabold">
-            Sign-ins per day
+            Sign-ins and email links per day
           </h2>
           <p className="mt-1 text-[13px] text-muted">
-            A number only: never who signed in, from where or with what browser.
-            Counted since 21 October 2026.
+            Numbers only: never who signed in, from where or with what browser.
+            Sign-ins counted since 21 October 2026; email links since{" "}
+            {stats.linksCountedFrom
+              ? fullDay.format(stats.linksCountedFrom)
+              : "their counting starts"}
+            . Held: that inbox already had enough links. Refused: too many from
+            one connection, or for the whole site. Stopped: the form&apos;s
+            checks against bots (nothing sent, the page looks the same).
           </p>
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[320px] border-collapse text-[14px]">
-              <caption className="sr-only">Sign-ins per day</caption>
+          <div className="relative mt-3 overflow-x-auto">
+            <table className="w-full min-w-[560px] border-collapse text-[14px]">
+              <caption className="sr-only">
+                Sign-ins and email sign-in links per day
+              </caption>
               <thead>
                 <tr className="border-b border-border text-[12px] text-muted">
                   <th scope="col" className="px-2 py-2 text-left font-semibold">
@@ -309,6 +333,21 @@ export default async function StatsPage() {
                   </th>
                   <th scope="col" className={head}>
                     Sign-ins
+                  </th>
+                  <th scope="col" className={head}>
+                    Links sent
+                  </th>
+                  <th scope="col" className={head}>
+                    Held
+                  </th>
+                  <th scope="col" className={head}>
+                    Refused
+                  </th>
+                  <th scope="col" className={head}>
+                    Stopped
+                  </th>
+                  <th scope="col" className={head}>
+                    Throwaway
                   </th>
                 </tr>
               </thead>
@@ -322,6 +361,19 @@ export default async function StatsPage() {
                       {day.format(s.day)}
                     </th>
                     <td className={cell}>{s.count}</td>
+                    {(
+                      [
+                        "linksSent",
+                        "linksHeld",
+                        "linksRefused",
+                        "formsStopped",
+                        "throwaway",
+                      ] as const
+                    ).map((column) => (
+                      <td key={column} className={cell}>
+                        <LinkCount counted={s.linksCounted} n={s[column]} />
+                      </td>
+                    ))}
                   </tr>
                 ))}
               </tbody>

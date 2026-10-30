@@ -65,6 +65,14 @@ describe("auth options", { timeout: 60_000 }, () => {
     });
   });
 
+  it("sends email links through the sign-in form only (2026-10-30)", async () => {
+    // The form checks for bots first (src/app/login/actions.ts); the
+    // plugin's own address would skip them. The link itself still works.
+    const disabled = (await options()).disabledPaths ?? [];
+    expect(disabled).toContain("/sign-in/magic-link");
+    expect(disabled).not.toContain("/magic-link/verify");
+  });
+
   it("offers Google only when it is configured", async () => {
     vi.stubEnv("GOOGLE_CLIENT_ID", "");
     expect((await google())?.enabled).toBe(false);

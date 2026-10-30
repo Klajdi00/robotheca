@@ -31,9 +31,27 @@ test("the stats page is for admins only", async ({ page, browser }) => {
     stats.getByRole("heading", { level: 1, name: "Stats" }),
   ).toBeVisible();
   await expect(stats.getByRole("region", { name: "By week" })).toBeVisible();
-  await expect(
-    stats.getByRole("region", { name: "Sign-ins per day" }),
-  ).toContainText("A number only");
+  const signIns = stats.getByRole("region", {
+    name: "Sign-ins and email links per day",
+  });
+  await expect(signIns).toContainText("Numbers only");
+  // The day the link counts began (their migration); days before it show
+  // "–", not 0.
+  await expect(signIns).toContainText(
+    /email links since \d{1,2} [A-Z][a-z]+ \d{4}\./,
+  );
+  // What happened to email sign-in links (the owner, 2026-10-30).
+  for (const column of [
+    "Links sent",
+    "Held",
+    "Refused",
+    "Stopped",
+    "Throwaway",
+  ]) {
+    await expect(
+      signIns.getByRole("columnheader", { name: column, exact: true }),
+    ).toBeVisible();
+  }
   await expect(
     stats.getByRole("region", { name: "Waiting for review" }),
   ).toContainText("Open reports");

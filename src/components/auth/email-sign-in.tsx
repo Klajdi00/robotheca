@@ -1,13 +1,34 @@
 import { signInWithEmail } from "@/app/login/actions";
+import { STAMP_FIELD, TRAP_FIELD } from "@/lib/mail/sign-in-form";
 
-/** "Email me a sign-in link": a plain form, works without JavaScript. */
-export function EmailSignIn({ next }: { next: string }) {
+/**
+ * "Email me a sign-in link": a plain form, works without JavaScript.
+ * `stamp` is the signed moment the page was shown (formStamp()).
+ */
+export function EmailSignIn({ next, stamp }: { next: string; stamp: string }) {
   return (
     <form
       action={signInWithEmail}
       className="flex flex-col gap-2 rounded-card border border-border bg-panel p-5"
     >
       <input type="hidden" name="next" value={next} />
+      <input type="hidden" name={STAMP_FIELD} value={stamp} />
+      {/* A trap for bots (sign-in-form.ts): off screen, hidden from screen
+          readers and the keyboard, so people never fill it. */}
+      <div
+        aria-hidden="true"
+        className="absolute -left-[10000px] h-px w-px overflow-hidden"
+      >
+        <label htmlFor="sign-in-website">Leave this empty</label>
+        <input
+          id="sign-in-website"
+          name={TRAP_FIELD}
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          defaultValue=""
+        />
+      </div>
       <label htmlFor="sign-in-email" className="text-[15px] font-semibold">
         Email address
       </label>

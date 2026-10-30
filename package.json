@@ -42,6 +42,7 @@
     "seo:write": "tsx scripts/search-meta.ts",
     "software:publish": "tsx scripts/software-publish.ts",
     "licenses:check": "tsx scripts/check-licenses.ts",
+    "mail:throwaway": "tsx scripts/throwaway-domains.ts",
     "robots:describe": "tsx scripts/describe.ts",
     "robots:retranslate": "tsx scripts/retranslate.ts",
     "robots:origin": "tsx scripts/origin.ts",

@@ -550,8 +550,19 @@ model AssistantQuestion {
 /// number only, never who signed in, from where or with what browser.
 model SignInDay {
   /// The UTC day.
-  day   DateTime @id @db.Date
-  count Int      @default(0)
+  day          DateTime @id @db.Date
+  count        Int      @default(0)
+  /// Sign-in link requests (docs/SIGNUP_SPAM.md, the owner, 2026-10-30),
+  /// numbers only. Links emailed.
+  linksSent    Int      @default(0)
+  /// Held back: that inbox had enough links (nothing sent).
+  linksHeld    Int      @default(0)
+  /// Refused: too many from one connection, or for the whole site.
+  linksRefused Int      @default(0)
+  /// Stopped by the form's checks (the trap field, sent too fast, unsigned).
+  formsStopped Int      @default(0)
+  /// Refused: a known throwaway email domain.
+  throwaway    Int      @default(0)
 }
 
 /// One day's visits, counted from the access log (src/lib/admin/visits.ts,

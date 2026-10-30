@@ -2,9 +2,11 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { auth, countLinkRequest } from "@/lib/auth";
 import { emailSignInEnabled } from "@/lib/mail";
+import { checkForm, STAMP_FIELD, TRAP_FIELD } from "@/lib/mail/sign-in-form";
 import { signInLimitCode } from "@/lib/mail/sign-in-limits";
+import { isThrowaway } from "@/lib/mail/throwaway";
 import { googleEnabled, safeNext } from "@/lib/session";
 
 // Sign in with GitHub, Google or an email link (no passwords). Better Auth adds
@@ -36,16 +38,35 @@ const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,63}$/;
 
 /**
  * Email a sign-in link, then say the same thing whatever happened: an
- * account or not, a link sent or held back by the per-address limit.
+ * account or not, a link sent or held back by the per-address limit or
+ * the checks against bots.
  */
 export async function signInWithEmail(formData: FormData) {
   if (!emailSignInEnabled()) redirect("/login");
   const next = safeNext(formData.get("next"));
+  const back = (error: string) =>
+    `/login?error=${error}&next=${encodeURIComponent(next)}`;
+  // The checks against bots (sign-in-form.ts): a filled trap field, a form
+  // sent too fast or not signed by this site get the usual answer and
+  // nothing is sent; a form left open over an hour asks again.
+  const form = checkForm({
+    trap: formData.get(TRAP_FIELD),
+    stamp: formData.get(STAMP_FIELD),
+  });
+  if (form === "expired") redirect(back("form_expired"));
+  if (form !== "ok") {
+    await countLinkRequest("formsStopped");
+    redirect("/login/check-email");
+  }
   const email = String(formData.get("email") ?? "")
     .trim()
     .toLowerCase();
   if (!EMAIL.test(email) || email.length > 254) {
-    redirect(`/login?error=invalid_email&next=${encodeURIComponent(next)}`);
+    redirect(back("invalid_email"));
+  }
+  if (isThrowaway(email)) {
+    await countLinkRequest("throwaway");
+    redirect(back("throwaway_email"));
   }
   try {
     await auth.api.signInMagicLink({
@@ -63,9 +84,7 @@ export async function signInWithEmail(formData: FormData) {
     // Too many links from this connection, or for the whole site
     // (sign-in-limits.ts): the page says which.
     const limit = signInLimitCode(e);
-    if (limit) {
-      redirect(`/login?error=${limit}&next=${encodeURIComponent(next)}`);
-    }
+    if (limit) redirect(back(limit));
     console.error("Sign-in link not sent:", e);
     redirect("/login?error=unavailable");
   }

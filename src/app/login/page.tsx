@@ -6,6 +6,7 @@ import { EmailSignIn } from "@/components/auth/email-sign-in";
 import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { Container } from "@/components/layout/section";
 import { emailSignInEnabled } from "@/lib/mail";
+import { formStamp } from "@/lib/mail/sign-in-form";
 import { getUser, googleEnabled, safeNext } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -34,6 +35,12 @@ function errorMessage(code: string): string {
   }
   if (code === "email_busy") {
     return "Email sign-in is busy right now. Please try again later, or sign in with GitHub or Google.";
+  }
+  if (code === "throwaway_email") {
+    return "Please use an email address you keep: throwaway addresses can't receive sign-in links here. You can also sign in with GitHub or Google.";
+  }
+  if (code === "form_expired") {
+    return "This page was open for more than an hour. Please enter your email address again.";
   }
   if (code === "email_not_verified") {
     return "Your email address is not verified with this provider. Verify it there, then try again.";
@@ -109,7 +116,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <p className="text-[14px] text-muted">
             Wrong GitHub account? Switch accounts on github.com first.
           </p>
-          {email && <EmailSignIn next={next} />}
+          {email && <EmailSignIn next={next} stamp={formStamp()} />}
           <div className="flex flex-col gap-2 text-[14px] leading-relaxed text-muted">
             <p>
               Robotheca asks for your public profile (name, and your login and

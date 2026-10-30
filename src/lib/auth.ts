@@ -2,7 +2,11 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { magicLink } from "better-auth/plugins";
-import { countSignIn } from "./admin/stats";
+import {
+  countSignIn,
+  countSignInLink,
+  type SignInLinkOutcome,
+} from "./admin/stats";
 import { githubReader } from "./github";
 import { syncGitHubIdentity } from "./github-identity";
 import { mailer } from "./mail";
@@ -19,6 +23,20 @@ import { clientIp, signInLimits } from "./mail/sign-in-limits";
 /** Browser tests send many links from one connection: far higher limits. */
 const linkLimits = signInLimits(testMode() ? 100 : 1);
 
+/**
+ * Counts what happened to a sign-in link request (admin stats, the owner,
+ * 2026-10-30): a number only. A failure never stops anyone signing in.
+ */
+export async function countLinkRequest(
+  outcome: SignInLinkOutcome,
+): Promise<void> {
+  try {
+    await countSignInLink(prisma, outcome);
+  } catch (e) {
+    console.error("sign-in link count failed", e);
+  }
+}
+
 // Sign-in with GitHub, Google or an email link (Better Auth + Prisma),
 // routes under /api/auth, no passwords. After changing this file, regenerate the tables
 // with `npm run auth:schema`.
@@ -29,6 +47,12 @@ const linkLimits = signInLimits(testMode() ? 100 : 1);
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, { provider: "postgresql" }),
+  // Sign-in links are asked for through the sign-in form only
+  // (src/app/login/actions.ts), which checks for bots first
+  // (sign-in-form.ts, throwaway.ts): the plugin's own web address answers
+  // 404, so no request can skip those checks. The link in the email
+  // (/magic-link/verify) still works.
+  disabledPaths: ["/sign-in/magic-link"],
   socialProviders: {
     github: {
       clientId: process.env.GITHUB_CLIENT_ID ?? "",
@@ -145,10 +169,23 @@ export const auth = betterAuth({
         // whole site, says so; an inbox that had enough gets nothing, and
         // the page says the same.
         const ip = clientIp(ctx?.headers ?? ctx?.request?.headers);
-        if (linkLimits.check(ip, email) === "skip") return;
+        let verdict: "send" | "skip";
+        try {
+          verdict = linkLimits.check(ip, email);
+        } catch (e) {
+          await countLinkRequest("linksRefused");
+          throw e;
+        }
         // Over the limit: nothing is sent, and the page says the same.
-        if ((await pendingLinks(prisma, email)) > MAX_LINKS_PER_ADDRESS) return;
+        if (
+          verdict === "skip" ||
+          (await pendingLinks(prisma, email)) > MAX_LINKS_PER_ADDRESS
+        ) {
+          await countLinkRequest("linksHeld");
+          return;
+        }
         await mail.send(signInEmail(email, url));
+        await countLinkRequest("linksSent");
       },
     }),
     // Lets Server Actions set and clear the session cookies (keep last).

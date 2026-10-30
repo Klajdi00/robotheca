@@ -193,7 +193,13 @@ parts-list supplier links, `ai_models` URLs.
   first. Suggesting a robot works with any account.
 - **Magic links.** Valid 10 minutes, single use, rate-limited per address and
   per IP. The answer is the same whether or not the address has an account
-  ("If this address can sign in, we sent a link").
+  ("If this address can sign in, we sent a link"). Since 2026-10-30
+  (docs/SIGNUP_SPAM.md): asked for through the sign-in form only (Better
+  Auth's /sign-in/magic-link answers 404), which stops a filled trap
+  field, a form sent within 2 seconds of the page or without the page's
+  signed time (the usual answer, nothing sent), and known throwaway
+  domains (said plainly); what happens to each request is counted per day,
+  numbers only, on /admin/stats.
 - **Email service (needs your approval).** Proposed: **Brevo**, a French
   company hosting data in the EU, with 300 free emails a day and SMTP/API
   access ([Brevo free SMTP](https://www.brevo.com/free-smtp-server/)).

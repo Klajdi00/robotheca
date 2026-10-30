@@ -38,6 +38,8 @@ async function fresh(address: string) {
 async function askForLink(page: Page, address: string) {
   await page.goto("/login?next=/explore");
   await page.getByLabel("Email address").fill(address);
+  // People take more than 2 seconds (src/lib/mail/sign-in-form.ts).
+  await page.waitForTimeout(2_100);
   await page.getByRole("button", { name: "Email me a sign-in link" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Check your email",
@@ -153,4 +155,108 @@ test("a link opens only the account of its own address, even when someone is sig
     page.getByText(`You are still signed in as ${other}.`),
   ).toBeVisible();
   await gina.close();
+});
+
+// The checks against bots (src/lib/mail/sign-in-form.ts, the owner's yes
+// of 2026-10-30): numbers only, per UTC day.
+async function todaysCount(column: "formsStopped" | "throwaway") {
+  const { rows } = await pool.query(
+    `SELECT "${column}" AS n FROM "SignInDay"
+      WHERE day = (now() AT TIME ZONE 'utc')::date`,
+  );
+  return Number(rows[0]?.n ?? 0);
+}
+
+/** The usual answer, whatever happened. */
+async function checkEmailPage(page: Page) {
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Check your email",
+    { timeout: 30_000 },
+  );
+}
+
+test("a bot's form gets the usual answer and no email", async ({
+  page,
+}, info) => {
+  const button = page.getByRole("button", { name: "Email me a sign-in link" });
+  const stoppedBefore = await todaysCount("formsStopped");
+
+  // The trap field, filled the way simple bots fill every field.
+  const trapped = `e2e-trap-${info.project.name}@example.com`;
+  await fresh(trapped);
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill(trapped);
+  await page
+    .locator('input[name="website"]')
+    .evaluate((el: HTMLInputElement) => (el.value = "https://spam.example"));
+  await page.waitForTimeout(2_100);
+  await button.click();
+  await checkEmailPage(page);
+  // The action sends before it answers: no email now means none at all.
+  expect(await emailsTo(trapped)).toHaveLength(0);
+
+  // Sent within 2 seconds of the page: a fresh stamp put in just before.
+  const fast = `e2e-fast-${info.project.name}@example.com`;
+  await fresh(fast);
+  await page.goto("/login");
+  const html = await (await page.request.get("/login")).text();
+  const stamp = /name="shown" value="([^"]+)"/.exec(html)?.[1];
+  expect(stamp).toBeTruthy();
+  await page
+    .locator('input[name="shown"]')
+    .evaluate((el: HTMLInputElement, v) => (el.value = v), stamp!);
+  await page.getByLabel("Email address").fill(fast);
+  await button.click();
+  await checkEmailPage(page);
+  expect(await emailsTo(fast)).toHaveLength(0);
+
+  // Without this site's signature.
+  const unsigned = `e2e-unsigned-${info.project.name}@example.com`;
+  await fresh(unsigned);
+  await page.goto("/login");
+  await page
+    .locator('input[name="shown"]')
+    .evaluate(
+      (el: HTMLInputElement) => (el.value = `${Date.now() - 10_000}.x`),
+    );
+  await page.getByLabel("Email address").fill(unsigned);
+  await page.waitForTimeout(2_100);
+  await button.click();
+  await checkEmailPage(page);
+  expect(await emailsTo(unsigned)).toHaveLength(0);
+
+  expect(await todaysCount("formsStopped")).toBeGreaterThanOrEqual(
+    stoppedBefore + 3,
+  );
+});
+
+test("a throwaway address is told plainly, and gets nothing", async ({
+  page,
+}, info) => {
+  const address = `e2e-throwaway-${info.project.name}@mailinator.com`;
+  await fresh(address);
+  const before = await todaysCount("throwaway");
+  await page.goto("/login?next=/explore");
+  await page.getByLabel("Email address").fill(address);
+  await page.waitForTimeout(2_100);
+  await page.getByRole("button", { name: "Email me a sign-in link" }).click();
+  await expect(
+    page.getByRole("alert").filter({
+      hasText:
+        "Please use an email address you keep: throwaway addresses can't receive sign-in links here.",
+    }),
+  ).toBeVisible({ timeout: 30_000 });
+  await expect(page).toHaveURL(/error=throwaway_email&next=%2Fexplore/);
+  expect(await emailsTo(address)).toHaveLength(0);
+  expect(await todaysCount("throwaway")).toBeGreaterThanOrEqual(before + 1);
+});
+
+test("links are asked for through the form only", async ({ page }, info) => {
+  const address = `e2e-direct-${info.project.name}@example.com`;
+  await fresh(address);
+  const response = await page.request.post("/api/auth/sign-in/magic-link", {
+    data: { email: address },
+  });
+  expect(response.status()).toBe(404);
+  expect(await emailsTo(address)).toHaveLength(0);
 });
