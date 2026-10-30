@@ -31,10 +31,16 @@ interface CostCorrection {
 
 export const COST_CORRECTIONS: CostCorrection[] = [
   {
+    // Item 17, decision 4 (the owner's yes, 2026-10-30): the creator's own
+    // total, with what it leaves out; until then no cost (2026-10-25).
     repo: "https://github.com/minhazislamnafi/HACK-FLY-32",
-    readme: null,
+    readme: { amount: 105, currency: "USD" },
     stated: null,
-    why: "“less than 1$” is the cost of reprinting the frame (README line 62), not of the drone",
+    label:
+      "About this, as the creator totals the parts list in docs/Bill of material/BOM.md.",
+    leavesOut:
+      "without the battery, the FPV camera and the radio you fly it with",
+    why: "“less than 1$” is the cost of reprinting the frame (README line 62), not of the drone; the parts list ends “Esteemed Cost Around(~105$)” (BOM.md line 49 at 3923878) but prices no battery (the README suggests a 3S LiPo), no FPV camera (the frame has a camera mount) and no radio",
   },
   {
     repo: "https://github.com/gigalgi/open-yta-hand",

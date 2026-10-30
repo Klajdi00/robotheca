@@ -250,6 +250,18 @@ describe("cost corrections", () => {
   it("keeps a wrong figure off the page even if a re-read brings it back", () => {
     expect(
       robotCost(
+        robot("https://github.com/gigalgi/open-yta-hand", {
+          estimatedCost: 8,
+          estimatedCostCurrency: "USD",
+        }),
+        [],
+      ),
+    ).toBeNull();
+    // HACK-FLY-32's "less than 1$" (the frame's reprint) never comes back:
+    // its creator's total shows instead, with what it leaves out
+    // (decision 4, 2026-10-30).
+    expect(
+      robotCost(
         robot("https://github.com/minhazislamnafi/HACK-FLY-32", {
           statedCost: {
             min: 0,
@@ -261,7 +273,12 @@ describe("cost corrections", () => {
         }),
         [],
       ),
-    ).toBeNull();
+    ).toMatchObject({
+      amount: 105,
+      currency: "USD",
+      leavesOut:
+        "without the battery, the FPV camera and the radio you fly it with",
+    });
     expect(
       robotCost(
         robot("https://github.com/mangdangroboticsclub/QuadrupedRobot", {
