@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SectionHead } from "@/components/home/section-head";
+import { licenseLine } from "@/components/robots/robot-card";
 import { NoPhoto, RobotImage } from "@/components/robots/robot-photo";
 import { cx } from "@/lib/cx";
 import { CATEGORY_LABELS, type RobotSummary } from "@/lib/robots/explore";
@@ -9,7 +10,8 @@ import type { HomeList } from "@/lib/robots/home-rows";
 // The home page's trending and new robots, as photos (the owner found the
 // numbered text lists lifeless, 2026-10-29): "Trending this week" puts the
 // first robot large beside the next four; "New" is a row of photos with
-// the day each was added. Each tile is a link to its robot page.
+// the day each was added. Each tile is a link to its robot page, and says
+// what its license allows, as the "Ready to build" cards do (2026-10-30).
 
 const ADDED = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
@@ -65,6 +67,15 @@ function NameLink({ robot }: { robot: RobotSummary }) {
   );
 }
 
+/** "Open source · free files", "No license yet"… (licenseLine). */
+function License({ robot }: { robot: RobotSummary }) {
+  return (
+    <p className="text-[12px] font-semibold text-muted-dark">
+      {licenseLine(robot)}
+    </p>
+  );
+}
+
 const tileClass =
   "group relative min-w-0 flex-col has-[a:focus-visible]:[outline:2px_solid_var(--color-accent)] has-[a:focus-visible]:[outline-offset:4px]";
 
@@ -99,7 +110,8 @@ export function TrendingBlock({ list }: { list: HomeList }) {
                   1
                 </span>
                 <div className="min-w-0">
-                  <h3 className="text-[22px] leading-tight font-extrabold tracking-[-0.01em] [overflow-wrap:anywhere] group-hover:text-link-hover">
+                  <License robot={robot} />
+                  <h3 className="mt-1 text-[22px] leading-tight font-extrabold tracking-[-0.01em] [overflow-wrap:anywhere] group-hover:text-link-hover">
                     <NameLink robot={robot} />
                   </h3>
                   <p className="mt-0.5 text-[14px] text-muted-dark">
@@ -128,7 +140,8 @@ export function TrendingBlock({ list }: { list: HomeList }) {
                   {i + 1}
                 </span>
                 <div className="min-w-0">
-                  <h3 className="text-[16px] leading-tight font-bold [overflow-wrap:anywhere] group-hover:text-link-hover">
+                  <License robot={robot} />
+                  <h3 className="mt-1 text-[16px] leading-tight font-bold [overflow-wrap:anywhere] group-hover:text-link-hover">
                     <NameLink robot={robot} />
                   </h3>
                   <p className="mt-0.5 text-[13px] text-muted-dark">
@@ -167,7 +180,10 @@ export function NewRow({ list, aside }: { list: HomeList; aside?: ReactNode }) {
               sizes="(max-width: 600px) 50vw, (max-width: 900px) 33vw, 260px"
               className="aspect-[4/3]"
             />
-            <h3 className="mt-2.5 text-[16px] leading-tight font-bold [overflow-wrap:anywhere] group-hover:text-link-hover">
+            <div className="mt-2.5">
+              <License robot={robot} />
+            </div>
+            <h3 className="mt-1 text-[16px] leading-tight font-bold [overflow-wrap:anywhere] group-hover:text-link-hover">
               <NameLink robot={robot} />
             </h3>
             <p className="mt-0.5 text-[13px] text-muted-dark">

@@ -129,6 +129,10 @@ test.describe("home", () => {
     expect(await tiles.count()).toBeGreaterThan(0);
     expect(await tiles.count()).toBeLessThanOrEqual(5);
     await expect(tiles.first()).toContainText(/Added \d{1,2} [A-Z][a-z]{2}/);
+    // What the license allows, as on the "Ready to build" cards.
+    await expect(tiles.first()).toContainText(
+      /Open source · free files|No license yet|Non-commercial license|Free files, check the license|Files on /,
+    );
     await expect(tiles.first().getByRole("link")).toHaveAttribute(
       "href",
       /^\/robots\/[a-z0-9-]+$/,
