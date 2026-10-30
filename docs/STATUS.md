@@ -594,6 +594,14 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-10-30: costs and license lines DEPLOYED, 1613e25 (the owner's go;
+  full check: unit 1460, database 149, browser 311; backup
+  pre-deploy-20261030-1052, the previous version kept for rollback.sh).
+  Woodpecker's cost ¥95.80 (its parts and controller added up, in the
+  creator's words); TatamiRacer and OpenBot show no cost (their figures
+  leave out their computer); the home's step 1 reads "From ¥40 (≈ €5)
+  for MCar"; the Trending and New tiles carry the cards' license line.
+  The old local database volume deleted as approved, its dump kept.
 - 2026-10-16: Phase 10 continued on the owner's computer (not deployed):
   steps 1b (kind, difficulty, "can run" links), 1c (the 37 new flagship
   entries as drafts: 78 in the seed) and 2-3 (the weekly check: licenses

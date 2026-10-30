@@ -208,7 +208,9 @@ approval.
        side, 10 a re-read after a reader fix, 39 the creator, 5 are
        unfinished. 19 could become Ready with our work only (21 → 40);
        the way to 100 needs creators and the 124 robots at 60–69 (not
-       audited yet). Its six decisions are at the top of the file.
+       audited yet). Its six decisions are at the top of the file; you
+       answer them one at a time (asked 2026-10-30): **decision 1
+       (labels) sent 2026-10-30, waiting for your yes or no.**
     2. **Candidates**: 50 high-quality open-source robots not in the
        catalogue yet: complete CAD files, a parts list with prices, a
        step-by-step guide, photos of real builds, a clear licence, an
@@ -236,16 +238,34 @@ approval.
   pre-data-20261029-2113): its clean render, labelled "3D render"
   wherever it shows; the home's six photos take real photos first.
 
-- **Woodpecker Writing Machine's cost** (found 2026-10-29 on the live
-  home page, step 1 "From ¥25.80 (≈ €3) for Woodpecker Writing Machine"):
-  the creator's ¥25.8 counts the parts without the controller, which the
-  README adds at "about ¥70"; the whole robot is about ¥96 (≈ €12).
-  **Waiting for your decision.** Recommendation: a hand correction in
-  src/lib/robots/cost-corrections.ts (¥95.8, "the parts ¥25.8 and the
-  controller about ¥70, as the creator gives them in README.md"), then a
-  small deploy with your go.
+- **Woodpecker Writing Machine's cost**: **done**, deployed 2026-10-30
+  on your go (1613e25, backup pre-deploy-20261030-1052): ¥95.80 (≈ €13),
+  "The parts (¥25.80) and the controller (about ¥70) added up, as the
+  creator gives them in README.md." The home's step 1 now reads "From
+  ¥40 (≈ €5) for MCar" (the creator's "不到40元", board, motors and
+  battery included).
+- **The next 10 cheapest robots** (step 1's candidates, checked
+  2026-10-30 against the creators' own files): TatamiRacer ("without
+  Raspberry Pi and micro SD card") and OpenBot ($50 "robot body", the
+  smartphone is its brain) now show no cost, by the rule of 2026-10-25
+  (deployed with Woodpecker). MCar, MindPaw, LogoBot, HumbleArm and Open
+  Source Turtle Robot price the whole robot. **For you** (no figure from
+  the creator, nothing changed): Dirt Cheap Robot ($22.15, without the
+  Bluetooth gamepad it is driven with); Penny#3 (€10, the 4 AAA cells
+  unpriced); EzRover ("Sub-$40", no battery in its parts list);
+  MindPaw (¥50 runs on a USB cable; a battery is "¥30+"); HumbleArm
+  (¥200 without the computer that drives it).
+- **License line on Trending and New**: left out by mistake in the
+  redesign; **done**, deployed 2026-10-30 (1613e25).
+- **Photos seen on the live home page, 2026-10-30** (nothing changed):
+  OOMWOO (Trending no. 1) shows a 3D render without the "3D render"
+  label; Roboto Origin's picture is its parts laid out flat, and EWU ASME
+  SDC 2026 Robot's a render of loose parts (the photo rule: never a
+  single part). **Waiting for your decision.** Recommendation: a review
+  of every stored picture for renders and loose parts, labels and
+  replacements as for FloatingFace, after a backup.
 
-- **Old local database volume** on Claude's computer
-  (robotheca_robotheca-pgdata, replaced on 2026-10-23, a dump is kept):
-  approved 2026-10-28, confirmed 2026-10-29: delete it on 2026-10-30 or
-  later, the dump kept.
+- **Old local database volume** (robotheca_robotheca-pgdata): **done**,
+  deleted 2026-10-30 as approved. Its dump was checked to read back (25
+  tables with data) and is kept in
+  C:\Users\klajd\projets\robotheca-local-backups\.
