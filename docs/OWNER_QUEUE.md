@@ -255,11 +255,20 @@ approval.
        - Decision 4 (your yes, 2026-10-30): HACK-FLY-32 shows "~$105,
          without the battery, the FPV camera and the radio you fly it
          with" (its creator's total, BOM.md line 49), never the home's
-         "From …". **Built, full check green, pushed (471983b): waiting for
-         your deploy go** (the deploy was stopped by the permission check
-         without your explicit go).
-       - Decision 5 (LibreRover's "Several" and "-" lines): **sent
-         2026-10-30, waiting for your yes or no.**
+         "From …". **Done, live** (4355325, backup
+         pre-deploy-20261030-1648; the home's step 1 unchanged).
+       - Decision 5 (your yes, 2026-10-30): a price without a count is one
+         priced lot for the score; the creator's own figure stays the cost
+         shown. **Built (e5307e7, not pushed), dry run sent**: 7 robots,
+         no cost shown changes; LibreRover 79 → 81 (stays out of Ready:
+         its only picture is a render), K2 68 → 70, HumbleArm 83 → 85,
+         EWU 73 → 75, OpenKidCar 60 → 61, Project Quiver unchanged;
+         Agrofelis 88 → 100 although its 9 lots add up to €485 against the
+         creator's €3,729.58: **your question** (recommendation: lots don't
+         count when the list is far from the creator's own total).
+       - Decision 6 (reader fixes): **sent 2026-10-30.** You asked to group
+         small changes into one deploy with one go per batch: decisions 5
+         and 6 go out together.
     2. **Candidates**: 50 high-quality open-source robots not in the
        catalogue yet: complete CAD files, a parts list with prices, a
        step-by-step guide, photos of real builds, a clear licence, an
