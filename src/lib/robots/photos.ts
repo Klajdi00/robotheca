@@ -169,6 +169,93 @@ const RENDERS: Array<{ repo: string; path: string }> = [
     repo: "https://github.com/makerspet/oomwoo",
     path: "assets/vacuum_model_top.webp",
   },
+  {
+    repo: "https://github.com/lshil00/Quadruped_robot",
+    path: "README.assets/三维渲染图2.jpg",
+  },
+  {
+    repo: "https://github.com/waodfi/Combat-Robot",
+    path: "assets/hero_view.png",
+  },
+  {
+    repo: "https://github.com/minhazislamnafi/HACK-FLY-32",
+    path: "docs/Images/Drone_frame_full_assembly.png",
+  },
+  { repo: "https://github.com/kapalikkhanal/K2", path: "images/k2_robot.png" },
+  {
+    repo: "https://github.com/Jshulgach/Mini-Arm",
+    path: "assets/assembly2_nocamera.jpg",
+  },
+  { repo: "https://github.com/manojeetc/Omnix", path: "imgs/render.png" },
+  {
+    repo: "https://github.com/patmakesapps/PROBE-LX-3",
+    path: "docs/images/hero.png",
+  },
+  {
+    repo: "https://github.com/MarkMakies/Roverling-Mk-II",
+    path: "Code/Desktop/RovTop6.png",
+  },
+  {
+    repo: "https://github.com/JunSotohigashi/stepping-balancer",
+    path: "3D_design/Assy_2020-Jul-10_01-13-46PM-000_CustomizedView43924316332.png",
+  },
+  {
+    repo: "https://github.com/ChristianMarzi/Tendon-Driven-Continuum-Robot",
+    path: "images/tdcr.png",
+  },
+  {
+    repo: "https://github.com/simplefoc/Arduino-FOC-balancer",
+    path: "images/balancer_s.JPG",
+  },
+  { repo: "https://github.com/NavBotHub/D1", path: "d1-render.png" },
+  {
+    repo: "https://github.com/AlexanderJFDR/hexapod_robot",
+    path: "readmeimage/六足机器人.png",
+  },
+  {
+    repo: "https://github.com/buchbergerd/LibreRover",
+    path: "docs/images/rover_cad_render.PNG",
+  },
+  {
+    repo: "https://github.com/Yangtao123droid/SCARA_Parallel",
+    path: "Docs/SCARA_Model.png",
+  },
+  {
+    repo: "https://github.com/IWIN-FINS/FinsROV-An-Underwater-Camera-Based-Multi-Robot-Platform",
+    path: "Structure/Images/7b80ec35-c6fb-4c0f-8c48-df3105a3505e.png",
+  },
+  {
+    repo: "https://github.com/Enabotech/YAO",
+    path: "docs/enabot_arm_r_perspect_b_800.JPG",
+  },
+  {
+    repo: "https://github.com/Marcoss53/cenk-desktop-robot",
+    path: "docs/images/hero.png",
+  },
+  {
+    repo: "https://github.com/txp666/electronBot-docs",
+    path: "static/img/electronBot.webp",
+  },
+  {
+    repo: "https://github.com/swindonmakers/LogoBot",
+    path: "hardware/images/LogoBot_view.png",
+  },
+  {
+    repo: "https://github.com/yousseftamer-eng/Ratatouille_3_Micromouse",
+    path: "CAD/Remi_3_CAD.png",
+  },
+  {
+    repo: "https://github.com/smile-robotics-lab/SoftRafts",
+    path: "CAD/softraft.png",
+  },
+  {
+    repo: "https://github.com/little-red-rover/little-red-rover",
+    path: "HARDWARE/assets/lrr_cad_top.png",
+  },
+  {
+    repo: "https://github.com/surynek/RR1",
+    path: "rev.1.5/Model/RR1_rev-1.5_model_002.png",
+  },
 ];
 
 /** Whether this file of this repository is a 3D render (RENDERS). */

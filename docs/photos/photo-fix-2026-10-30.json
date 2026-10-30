@@ -21,6 +21,267 @@
       "slug": "ewu-asme-sdc-2026-robot",
       "photo": null,
       "why": "the photo was a gallery of CAD views of parts (assets/fig06-chassis-final-gallery.png); every picture in the repository is a CAD editor view with grid lines and editor icons (cover-cad-render.png included), none a real photo or a clean render"
+    },
+    {
+      "slug": "explora-tailsitter-vtol",
+      "photo": "resources/explora_vtol_001.jpg",
+      "why": "Current resources/explora_vtol_000.jpg is a SolidWorks render with a large 'marcopter' logo. resources/explora_vtol_001.jpg is a real photo of the assembled VTOL on paving with a corner watermark logo. Also checked: eXplora_Realflight.jpg (simulator screenshot) and gyroid.jpg (science figure)."
+    },
+    {
+      "slug": "mini-arm",
+      "photo": "assets/assembly2_nocamera.jpg",
+      "why": "Current assets/assembly2.jpg is a CAD view with visible axis/centre lines on a dark backdrop. No real photo exists: also checked MiniArm Assembly.PNG (faceted CAD screenshot), assembly2.PNG (same axis lines), robotic-arm-3d-model-2023.png and rviz_view.png (RViz UI). assets/assembly2_nocamera.jpg is a clean render of the whole arm, without lines (and without the optional camera)."
+    },
+    {
+      "slug": "openperseverance",
+      "photo": "images/progress/IMG_2082.jpeg",
+      "why": "Current images/progress/state_2021-09-22-13.20.24.png is a Fusion 360 screenshot with grid and axes. images/progress/IMG_2082.jpeg (4.5 MB) is a real photo of the assembled rover with mast, arm and all six wheels. Also checked IMG_1283/1419/1653 (earlier or close-up builds) and the state_*.png CAD shots. The two 2021-09-08 JPGs are over 5 MB and were skipped. The file is an iPhone MPO JPEG; frame 1 is the photo."
+    },
+    {
+      "slug": "zuko",
+      "photo": "images/v2.1/testing/zuko-v2.1-first-time-standing-2.jpg",
+      "why": "Current images/v2.1/assembling/zuko-v2.1-robot-dog-legs-assembled.jpg is a real photo of four loose legs only. images/v2.1/testing/zuko-v2.1-first-time-standing-2.jpg (used in the README) is a real photo of the complete robot dog standing. Also checked: first-time-standing-1.jpg, the v1 angle/side photos (robot on a stand), the v2.2 CAD render and the README's dog photo (a real puppy)."
+    },
+    {
+      "slug": "atlas-rover-mk-1",
+      "photo": null,
+      "why": "Current docs/初始原型设计.png is a design poster with text, tables and dimension lines; its pictures look like concept images, not photos of a build. The repo's only other pictures are eye-animation graphics (assets/dualeye_sdcard_v0_1/*): no photo or clean render of the robot."
+    },
+    {
+      "slug": "desk-roomba",
+      "photo": "Media/desk-roomba-main-demo-3.gif",
+      "why": "Current Media/duster-3d-model.PNG is a CAD view of a single part (the duster). Media/desk-roomba-main-demo-3.gif (7.5 MB, the README's first image) is real footage of the assembled robot driving on a desk. Also checked desk-roomba-main-demo.gif (a three-panel collage) and roomba-schematic.PNG (Fritzing diagram). portrait-photo.png (20 MB) and dusting-demo.png (8 MB) are over 5 MB and were skipped."
+    },
+    {
+      "slug": "faze4-robotic-arm",
+      "photo": "ruka_good_slika.jpg",
+      "why": "Current docs/images/IMG_20181220_075159.jpg shows a single part on a 3D printer. ruka_good_slika.jpg (repo root, 3024x4032) is a real photo of the assembled 6-axis arm on a white cut-out background. Also checked: docs/images/3138651566306324113.jpg (real but cluttered lab photo), 6163881566306270006.jpg (render), robot_dim.png (dimension drawing), plocica_v1.jpg (board)."
+    },
+    {
+      "slug": "mindpaw",
+      "photo": null,
+      "why": "Current Picture/demo.jpg is a screenshot of the GitHub repo page with hand-drawn red circles. It is the only picture in the repo; the README's other images are badges and an OLED .bmp."
+    },
+    {
+      "slug": "mujina",
+      "photo": "Media/Mujina_model02.png",
+      "why": "Current Media/Mujina_model01.png is a render with an arrow and text (前方向). Media/Mujina_model02.png is a composite of three real photos of the assembled robot (top, front, side), with a small one-line Japanese caption at the bottom; 578x418. Other Media files are cable/motor build close-ups, an IMU board and diagrams."
+    },
+    {
+      "slug": "openscout-robot",
+      "photo": "Documentation/Images/agriscout_on_concrete.png",
+      "why": "Current Documentation/Images/front_compartment_semi_final.jpeg is an annotated build-step photo of the bare frame. Documentation/Images/agriscout_on_concrete.png (used in the README) is a real photo of the complete robot with wheels and electronics on paving. Also checked agriscout_incline/sideshot/front_lazysusan_shot.png, robot_chassis_complete.jpeg and robot_with_hinge_01.png: all real, but less clear."
+    },
+    {
+      "slug": "poppy-humanoid",
+      "photo": "software/samples/notebooks/image/poppy_humanoid.jpg",
+      "why": "Current doc/img/poppy-humanoid-github.jpg is a poster with a large title, text and logo. software/samples/notebooks/image/poppy_humanoid.jpg is the same real photo of the assembled humanoid without any text (480x640, small). Also checked poppy_humanoid_motors.png (labelled diagram); the vrep-*.png files are simulator screenshots."
+    },
+    {
+      "slug": "robotic-arm",
+      "photo": null,
+      "why": "Current video.jpg is a video cover: a real photo of the arm with a play-button logo and an inset CAD screenshot. The only other robot picture, model.png, is a SolidWorks screenshot with full UI. docs/ holds an ABB IRB-460 dimension drawing and board pictures, and logo.png is a logo. There is no clean photo or render."
+    },
+    {
+      "slug": "spotmicro-esp32",
+      "photo": "spotmicroESP32.jpg",
+      "why": "Current assembly/images/027_spotmicroesp32_complete.png is a FreeCAD viewport screenshot. spotmicroESP32.jpg (repo root, the README's main image) is a real photo of the assembled robot dog on a desk. Also checked: electronics/circuitry_working.jpg and electronics_0008.jpg (electronics only). The parts/ and assembly/ folders are CAD part and step images."
+    },
+    {
+      "slug": "whalebot",
+      "photo": null,
+      "why": "Current 天问ASRPRO.png is a screenshot of graphical code blocks. It is the only picture in the repo; the README's photos are user-attachment links outside the repository."
+    },
+    {
+      "slug": "arduino-simplefoc-balancer",
+      "photo": "images/balancer_s.JPG",
+      "why": "Current balancer_three.jpg is a clean render shown as three views side by side. The repo has no real photo: balancer_yt.png is a YouTube cover with a play button, balancer.JPG is exploded, gibalo.png is an app screenshot. balancer_s.JPG is a single clean 3/4 render of the whole robot on white, better as a card picture."
+    },
+    {
+      "slug": "cambot",
+      "photo": "3dprint/CamBot_HomePose.jpg",
+      "why": "Current CamBot_v2.png is a Fusion 360 viewport screenshot with the grid floor. 3dprint/CamBot_HomePose.jpg is a real studio photo of the assembled black arm with its camera on a white backdrop (braided cables, print layer lines visible); small file (896x1200)."
+    },
+    {
+      "slug": "giraffe",
+      "photo": "assets/giraffe_leader_follower.jpeg",
+      "why": "Current giraffe_follower.png is a clean render. assets/giraffe_leader_follower.jpeg is a real photo of the assembled white 3D-printed arm on a cutting mat (4160x3120). giraffe_leader.png is also a render."
+    },
+    {
+      "slug": "normacore",
+      "photo": "hardware/elrobot/images/elrobot-1.jpg",
+      "why": "Current is the Lamp render (hardware/lamp/images/render_iso.png); the Lamp has only renders (render_side, render_head, init-pose). The entry's summary and category (arm) lead with the ElRobot arm, and hardware/elrobot/images/elrobot-1.jpg is a real photo of the assembled ElRobot arm over a salmon fillet (low resolution, 373x400); elrobot.gif is real footage but mostly gripper close-ups. If the entry is meant to show the Lamp, use label-render on the current picture instead."
+    },
+    {
+      "slug": "open-quadruped",
+      "photo": "media/bodyik_demo.gif",
+      "why": "Current media/SideView.png is a clean render (OpenQuadruped.png too). media/bodyik_demo.gif (16.9 MB) is real footage of the assembled quadruped on a rug, robot centred and sharp; media/trot_demo.gif (7.5 MB) is lighter real footage of it walking but blurrier."
+    },
+    {
+      "slug": "penny-3",
+      "photo": "doc/ir-leds-on-camera.gif",
+      "why": "Current doc/penny-body-model.jpg is a flat red render. doc/ir-leds-on-camera.gif is real footage of the assembled hexapod (legs, body, sensor board) held in a hand. doc/A_playing_with_penny.jpg is also real but the child is the subject and the robot is tiny; the other GIFs show a breadboard and oscilloscope."
+    },
+    {
+      "slug": "reasonable-outdoor-mobile-robot",
+      "photo": null,
+      "why": "Current figs/reasonable_robot.png is a Fusion 360 editor screenshot with grid and axis lines. The only other picture, schematics/schematics.png, is a schematic, so there is neither a real photo nor a clean render."
+    },
+    {
+      "slug": "2-1-korobo-2-1-gen",
+      "photo": "Document/Movie/korobo_2-1_making_no5.gif",
+      "why": "Current image_korobo-2-1.jpg shows loose parts with overlaid text and a logo. Document/Movie/korobo_2-1_making_no5.gif is real footage of the last assembly step: the nearly finished orange ball robot in hand, ending with the complete robot in its clear shell. korobo_2-1_3d-movie_small.gif is a render with exploded frames and korobo-2-1_pop.png is a text poster; korobo-1--2_pop.png (8.4 MB) was skipped."
+    },
+    {
+      "slug": "bambot",
+      "photo": null,
+      "why": "Current website/public/bambot_v0_base.png is a CAD viewport screenshot on a dark grid floor; website/public/bambot_v0.jpg is the same viewport. Other repo pictures are a logo, a servo and other robots (so-arm100, unitree-g1, unitree-go2); README photos are external attachments."
+    },
+    {
+      "slug": "electric-sheep-humanoid-robot-platform-v1",
+      "photo": null,
+      "why": "Current electronics/img_20190629_050906.jpg is an electronics bench (board, multimeter, battery). The other repo pictures are a bare PCB (img_20190520_172351_1024.jpg), servo product shots and ad sheets (hardware/design/res/04-connected.jpg, 08-overview.jpg, 08-details.jpg), a Darwin-OP servo layout (darwin-op-asm.png) and a logo; no picture of the robot."
+    },
+    {
+      "slug": "kayra",
+      "photo": null,
+      "why": "Current Pics/kayra_assembled.png is a FreeCAD viewport capture of a single leg, not the whole humanoid. The other Pics files (3F_shin, 4R_knee, 5R_hipjoint_design, parts_naming, ...) are single parts or a naming chart; README photos are YouTube covers."
+    },
+    {
+      "slug": "mini-pupper",
+      "photo": "Doc/imgs/Jump.gif",
+      "why": "Current Doc/imgs/MiniPupper2.jpg is a screenshot of an IEEE Spectrum article with a YouTube player. Doc/imgs/Jump.gif is clean real footage of the assembled Mini Pupper jumping (856x480, 2.6 MB). MiniPupper.png is a render; 20210928110637.jpg is a real photo with overlaid icons and text."
+    },
+    {
+      "slug": "openeai-arm",
+      "photo": null,
+      "why": "Current assets/images/openeai-arm-overview.png is a poster with charts and text. The only other picture, assets/images/openEAI-Arm.jpg, is 10 MB and was skipped by the size rule, so it is unchecked and may be a real photo worth a manual look."
+    },
+    {
+      "slug": "par6-collaborative-robot-arm",
+      "photo": null,
+      "why": "Current PAR6 Description/PAR6_MSG_image.png is a MuJoCo simulator view on a checkered floor (PAR6_SSG48_img.png too); Photos/Wireframe*.png are line drawings. The only real photo, BOM/BOM reference images/PAR6_with_flange.jpg, is a close-up of the wrist flange (J5/J6), not the whole arm."
+    },
+    {
+      "slug": "q8bot-quadruped",
+      "photo": "docs/public/Q8bot_10s_cropped.gif",
+      "why": "Current Q8bot_Components.jpg shows unassembled parts. docs/public/Q8bot_10s_cropped.gif (21.7 MB) is real footage of the assembled robot, opening on a sharp close-up with no text. Real stills exist but have issues: Q8bot_Hero_With_Dimension.jpg has dimension arrows, Q8bot_RoMeLa.jpg has a large lab wordmark behind the robot, Q8bot_Weight.jpg shows it on a kitchen scale; ShortforGIF-ezgif.com-optimize.gif has a Crowd Supply text overlay."
+    },
+    {
+      "slug": "roomi",
+      "photo": null,
+      "why": "Current assets/Roomibanner.png is a poster with large text and a date over a render. The only other picture, assets/Banner2.png, is a wordmark banner; no real photo and no clean render."
+    },
+    {
+      "slug": "toddlerbot",
+      "photo": "docs/_static/banner.png",
+      "why": "Current docs/_static/battery_pics/IMG_2970.jpg is a battery pack. docs/_static/banner.png (the README banner, 3 MB) is a real photo of three assembled ToddlerBots standing (names shown on their chest plates). cartwheel.gif is also real footage; keyframe.gif is a GUI screenshot."
+    },
+    {
+      "slug": "yao",
+      "photo": "docs/enabot_arm_r_perspect_b_800.JPG",
+      "why": "Current enabot_arm_r_bomb_perspect_800.JPG is an exploded render of parts. docs/enabot_arm_r_perspect_b_800.JPG is a clean render of the whole assembled arm on white with a shadow (without the pedestal). enabot_yao_views.jpg is a multi-view sheet with an axis marker, enabot_yao_prj_spec.jpg a drawing with tables, bomb_top exploded; no real photo in the repo."
+    },
+    {
+      "slug": "asimov-1",
+      "photo": null,
+      "why": "UNSURE: current assets/asimov-v1.jpg (Canva export) shows only the head, torso and arms on an orange backdrop; its very smooth surfaces look like a CGI render, but it could be a studio photo. If it is a render it is not the whole robot; the only other picture, mechanical/naming_convention.png, is a part-naming diagram. Pick keep instead only if the lead knows it is a real photo."
+    },
+    {
+      "slug": "botzo",
+      "photo": "docs/assets/BOTZO_BEAUTY.jpeg",
+      "why": "Current botzo_new_final_design.png is a Fusion 360 view on a grid. BOTZO_BEAUTY.jpeg is a real photo of the finished black quadruped standing by a window (hero.jpg is another good real photo on a workbench); botzo_appearence/final_full_body are CAD, walking.gif shows the old green version."
+    },
+    {
+      "slug": "grasshopper",
+      "photo": "images/left_side.jpg",
+      "why": "Current images/grasshopper_cad.png is a clean CAD render. images/left_side.jpg is a real photo of the complete mower robot on a carpet (front.jpg, right_side.jpg, tilt.jpg are other real photos)."
+    },
+    {
+      "slug": "jbr-001-desktop-companion",
+      "photo": null,
+      "why": "Current img/JBR-001-readme.jpg is a glossy CGI marketing image on a sci-fi grid/circuit background with a 'syntheticAIdata' wordmark, so not a clean render; the only other picture, schematics/JBR-001-schematics.png, is a wiring diagram."
+    },
+    {
+      "slug": "m5stack-walk-chan",
+      "photo": null,
+      "why": "Current img/Walk_chan.png is a Fusion 360 screenshot with grid and coloured axes; the only other picture, pcb/Schematic.png, is a schematic."
+    },
+    {
+      "slug": "omnirobot",
+      "photo": null,
+      "why": "UNSURE: current images/OmniRobot.png is a real but tiny (400x400, transparent background) product-style photo of a bare 3-wheel omni chassis with a metal plate; it looks like a vendor stock photo and does not match the README build (PETG printed parts, 40 mm plastic omni wheels, laser and servo). Other repo pictures are logos (asrob.png, logo_Uc3m.png, by-sa.png). Use keep instead if the lead accepts it as the creator's own robot."
+    },
+    {
+      "slug": "openkidcar-ganbei-no-1",
+      "photo": null,
+      "why": "every picture looks like AI-made concept art whose design changes from view to view: not a render of this robot (lead's check)"
+    },
+    {
+      "slug": "printpupper",
+      "photo": null,
+      "why": "Current etc/fig_ppv02_mainView.png is a CAD screenshot with a grid. Other pictures are UML diagrams and quote_sources/StanfordQuadruped/imgs/diagram1.jpg and diagram2.jpg (software block diagrams); no photo or clean render."
+    },
+    {
+      "slug": "alto-3d-printed-6-axis-robotic-arm",
+      "photo": "image/preview1.jpg",
+      "why": "Current image/3D_view.png is a Fusion 360 view with grid and ruler. image/preview1.jpg is a real photo of the complete printed arm on its optical table (preview2.jpg similar; controller_preview.jpg is the control box; side_view.png is CAD)."
+    },
+    {
+      "slug": "cubotino-autonomous",
+      "photo": null,
+      "why": "Current images/title.jpg is a video cover with large overlaid text. Checked connections_board IMG_20220806_172817/172827.jpg and Cubotino_Rev_1.1_Front_View.jpg (bare PCB), Waveshare-assm.jpg and Waveshare-wiring.jpg (close-ups of the display wiring); no clean photo of the whole robot."
+    },
+    {
+      "slug": "escornabot-makech",
+      "photo": null,
+      "why": "Current escornabot.jpg is the Escornabot logo. Other pictures are KiCad renders of boards (CatNINA.png, CatNINA_back.png, Makech_front.png), a schematic (Ogaki.png) and the OSHWA logo; no robot photo or render."
+    },
+    {
+      "slug": "forrc-robot-car",
+      "photo": null,
+      "why": "UNSURE (borderline): current forrc-design.png, the only picture in the repo, is a small (495x300) FreeCAD viewport capture with the editor's gradient background and a yellow highlighted edge across the car; I judged it a CAD screenshot rather than a clean render. If the lead accepts cropped viewport captures (as for rr1), label-render would apply."
+    },
+    {
+      "slug": "little-red-rover",
+      "photo": "HARDWARE/assets/lrr_cad_top.png",
+      "why": "Current HARDWARE/assets/front_glam.jpg is a render of the bare PCB (back_glam.jpg is the same board). No real photo in the repo; lrr_cad_top.png is a clean whole-robot render on white (lrr_cad_bottom.png similar; lrr_hardware_splash.png is a two-view banner; lrr_ecad.png and inverted_lrr.png are PCB/wireframe)."
+    },
+    {
+      "slug": "moss",
+      "photo": "media/images/build_08_arm_gripper_reach_20260926.jpg",
+      "why": "Current build_02_chassis_real_20260918.jpg is a build-log slide with big text and loose parts. build_08_arm_gripper_reach_20260926.jpg is a real photo of the complete tracked robot with bin and arm; the README's moss_v05_pickup.gif is a render animation with captions, and build_bin_on/tracks_on/first_drive show earlier, incomplete stages."
+    },
+    {
+      "slug": "openfigure",
+      "photo": null,
+      "why": "Current img/腿部组装完成.jpeg is a MuJoCo-style simulator screenshot (robot lying on a checkerboard floor); the only other picture, img/站起来.png, is the same simulator with the robot standing. No real photo or clean render."
+    },
+    {
+      "slug": "pogobot",
+      "photo": null,
+      "why": "UNSURE: current docs/Images/cut_tab.jpg shows one part being trimmed with a knife. Checked assembly.jpg (loose parts next to one robot), charger.jpg (several robots upside down on the charger, cropped; the charger is the subject), pogobject.jpg (the separate Pogobject tool), ir_remote*.jpg, lattice_board_connection.jpg, remote_wall.jpg (boards/tools), motors.jpg (motors). charger.jpg is the closest thing to a robot photo if the lead wants one."
+    },
+    {
+      "slug": "robotheater",
+      "photo": "assets/robots.jpg",
+      "why": "Current assets/stage.jpg is a dim theatre scene where the costumed robots are small. assets/robots.jpg is a clear real photo of four assembled tabletop robots on a plain background."
+    },
+    {
+      "slug": "trlc-dk1",
+      "photo": "media/demo.gif",
+      "why": "Current media/xray.jpg is a translucent CAD drawing on a grid. media/demo.gif (3.2 MB) is real footage of the assembled follower arm being teleoperated with the leader arm; parts of the arm leave the frame at times. follower_cad.png and leader_cad.png are clean renders, follower_urdf.png is a simulator view."
+    },
+    {
+      "slug": "hyun",
+      "photo": null,
+      "why": "Current 图片/9.jpg is a video cover with a play button. Checked 1-8, 10-13.jpg and the PNGs: shop images of parts (board, IMU, buck converter, OLED, bearing, servo, gimbal motor, rubber bands, magnets, battery), PCB layouts, and two more video covers with text and play buttons (12.jpg, 13.jpg)."
+    },
+    {
+      "slug": "alohamini2",
+      "photo": null,
+      "why": "the photo (AlohaMini1/docs/media/alohamini_git.png) is a render with a large title, \"AlohaMini Based on LeRobot\", and shows the first AlohaMini, not this version; the repository has real photos of AlohaMini2 only as close-ups of assembly steps (AlohaMini2/docs/media/assembly/*, e.g. follower-arms-mounted.jpg, display-mounted.jpg), never the whole robot, and its one clip (examples/pi0.5_openpi/video/deploy.gif) is 71 MB, over the limit (lead, 2026-10-30)"
     }
-  ]
+  ],
+  "checked": "All 252 photos the live site showed on 2026-10-30, looked at by eye on contact sheets; 91 flagged and checked at full size against their repositories (three helpers, every pick looked at again by the lead). Video covers with a play button or big overlaid text count as screenshots. Renders kept as photos are listed in src/lib/robots/photos.ts RENDERS."
 }
