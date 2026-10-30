@@ -374,6 +374,12 @@ corrects something.
   committed as whole-file rewrites before `git diff --stat` caught it.
   Edit code with the Edit tool; check `git diff --stat` before every
   commit.
+- 2026-10-30: the "parts list as a spreadsheet or PDF" rule was tested on
+  the local data only and deployed; the live dry run then showed about 10
+  wrong files (a motor-connector list, a harness, a sensor board, another
+  project's boards, an empty file), already named on their robot pages.
+  A rule that picks files by name is run on the live file lists, and each
+  pick read, before the deploy.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner

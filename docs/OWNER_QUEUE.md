@@ -213,20 +213,35 @@ approval.
        - Decision 1 (labels): **yes** for Roboto Origin and PAR6, applied
          2026-10-30 (backup pre-data-20261030-1123): Roboto Origin no
          longer "Work in progress" (now Ready to build, 87), PAR6 marked.
-         FloatingFace: the label comes off too, but only once you answer
-         the photo question below.
-       - Your question: should "Ready to build" need a real photo or
-         video of the built robot? Counted 2026-10-30 on the 21 (after
-         the picture check): 14 pass (13 today, Physical Ant once its
-         real footage is its photo); Koriobots passes once its seed entry
-         takes its real footage; 6 fail (AlohaMini2 and Robotic Arm, whose
-         only pictures break the photo rule; Microban, JetRacer and Open
-         Duck Mini v2, real photos only as README uploads, which
-         Robotheca cannot show; Dual Scorpion, no picture at all).
-         Roboto Origin, Ready since decision 1, passes with its footage.
-         **Waiting for your yes or no.**
-       - Decision 2 (parts lists as .xlsx or PDF in the repository):
-         **sent 2026-10-30, waiting for your yes or no.**
+         FloatingFace's label came off too (backup pre-data-20261030-1457);
+         it shows "Well documented, no build photo yet" until a real
+         photo is found.
+       - The photo rule (your yes, 2026-10-30): "Ready to build" needs a
+         real photo or video of the built robot in its repository; a
+         render alone or no picture shows "Well documented, no build
+         photo yet". **Done, live** (10a4e08): 16 Ready to build on the
+         live site. A photo its licence keeps on GitHub still counts (the
+         proof is in the repository).
+       - Decision 2 (your yes, 2026-10-30): a parts list kept in the
+         repository as a spreadsheet or PDF counts like a linked one (10
+         of 20), with a plain note and a link to the file on the robot
+         page. **Live, scores not re-counted yet**: the live dry run (81
+         robots) found about 10 wrong picks (a motor-connector list, a
+         harness, a sensor board, another project's boards under
+         software/, an empty file, three other builds). The fix (74750fd)
+         **waits for your deploy go**; then the dry run again, each newly
+         Ready robot's file opened, and the scores stored (backup first).
+       - Decision 3 (costs from outside the repository: AmazingHand,
+         RAPID Hand): **sent 2026-10-30, waiting for your yes or no.**
+       - README uploads (your question, 2026-10-30): they are not
+         repository files (no commit pins them, their links expire after
+         5 minutes, so Robotheca would have to copy them, and no licence
+         clearly covers them). 14 robots would gain a real photo (JetRacer
+         and Open Duck Mini v2 among them; Microban's are real but its
+         licence keeps photos on GitHub). **Waiting for your decision**
+         (recommendation: don't copy them; let a hand-checked README photo
+         count as the proof for "Ready to build"; ask the 14 creators to
+         add a photo file).
     2. **Candidates**: 50 high-quality open-source robots not in the
        catalogue yet: complete CAD files, a parts list with prices, a
        step-by-step guide, photos of real builds, a clear licence, an
@@ -264,18 +279,23 @@ approval.
   2026-10-30 against the creators' own files): TatamiRacer and OpenBot
   were hidden in 1613e25; your answer the same day: show their figures
   with a clear note, and add one to Dirt Cheap Robot; a figure with a
-  note is never the home page's "From …". **Ready, waiting for your
-  deploy go** (62b8d4b, full check part 1 passed): "¥6,000 without the
-  Raspberry Pi and micro SD card", "$50 + your smartphone (not
+  note is never the home page's "From …". **Done, deployed 2026-10-30**
+  on your go (10a4e08, backup pre-deploy-20261030-1450): "¥6,000 without
+  the Raspberry Pi and micro SD card", "$50 + your smartphone (not
   included)", "$22.15 without the gamepad you drive it with", wherever a
   cost shows. Penny#3, EzRover, MindPaw and HumbleArm stay as they are
   (your answer).
 - **License line on Trending and New**: left out by mistake in the
   redesign; **done**, deployed 2026-10-30 (1613e25).
 - **Picture check** (your yes, 2026-10-30: backup first, as for
-  FloatingFace; Roboto Origin first, for the featured robot): **decided,
-  applied after the deploy** (with one backup, so pictures and labels
-  change together). All 252 shown photos looked at by eye; 91 flagged
+  FloatingFace; Roboto Origin first, for the featured robot): **done,
+  live 2026-10-30** after the deploy of 10a4e08 (backup
+  pre-data-20261030-1457): 55 photos changed, the 25 renders labelled,
+  Koriobots' footage (its seed entry and its row, your yes), 10 new GIF
+  photos made into videos; before-and-after boards of the 78 robots sent.
+  Featured slot: empty; the featured card takes still photos only, so
+  Roboto Origin's clip there needs a small change, then your pick on
+  /admin/featured. All 252 shown photos looked at by eye; 91 flagged
   and checked at full size against their repositories (three helpers,
   every pick looked at again). Result (docs/photos/photo-fix-2026-10-30.json,
   88e2909): 26 get a real photo or real footage of the robot (Roboto

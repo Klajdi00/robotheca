@@ -594,6 +594,16 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-10-30 (afternoon): DEPLOYED 10a4e08 on the owner's go (full check:
+  unit 1466, database 149, browser 311; backup pre-deploy-20261030-1450,
+  the previous version kept for rollback.sh). Cost notes for parts left
+  out (TatamiRacer, OpenBot, Dirt Cheap Robot; never the home's "From"),
+  GIF photos up to 25 MB, "Ready to build" needs a real photo or video of
+  the built robot (16 live), spreadsheet and PDF parts lists count like
+  linked ones. Then, backup pre-data-20261030-1457: the picture check (55
+  photos, 25 renders labelled, 10 new videos), Koriobots' footage,
+  FloatingFace's label off. Scores not re-counted: the fix of the parts
+  list rule (74750fd) waits for the owner's go.
 - 2026-10-30: costs and license lines DEPLOYED, 1613e25 (the owner's go;
   full check: unit 1460, database 149, browser 311; backup
   pre-deploy-20261030-1052, the previous version kept for rollback.sh).
