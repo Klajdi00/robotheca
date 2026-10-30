@@ -82,14 +82,17 @@ export function partsListDocument(
   if (named && PARTS_LIST_DOCUMENT.test(named)) return named;
   const found = tree
     .filter(([path, bytes]) => {
-      const name = camelWords(path.slice(path.lastIndexOf("/") + 1));
+      const raw = path.slice(path.lastIndexOf("/") + 1);
+      const name = camelWords(raw);
       return (
         bytes >= MIN_DOCUMENT_BYTES &&
         !VENDORED.test(path) &&
         !BOARD_ONLY.test(path) &&
         !OTHER_BUILD.test(path) &&
         PARTS_LIST_DOCUMENT.test(path) &&
-        PARTS_LIST_NAME.test(name) &&
+        // "BoM.ods" as written; "UKMARSbotBOM.xlsx" with its words split
+        // (Reasonable Outdoor Robot, 2026-10-30).
+        (PARTS_LIST_NAME.test(raw) || PARTS_LIST_NAME.test(name)) &&
         !PART_OF_THE_LIST.test(name)
       );
     })

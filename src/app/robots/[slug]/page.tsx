@@ -474,9 +474,11 @@ export default async function RobotPage({
               message={
                 data.photoWithheld
                   ? "Its license doesn't let Robotheca show its photos."
-                  : data.checkedPhoto
-                    ? "Its photos are only inside its README, so Robotheca links to them."
-                    : "This repository has no photo of the robot yet."
+                  : data.checkedPhoto?.where === "website"
+                    ? "Its repository has no photo; its creators show it built on their website."
+                    : data.checkedPhoto
+                      ? "Its photos are only inside its README, so Robotheca links to them."
+                      : "This repository has no photo of the robot yet."
               }
               className="absolute inset-0"
             />
@@ -528,7 +530,9 @@ export default async function RobotPage({
           >
             {data.checkedPhoto.where === "readme"
               ? "A photo of it built, in its README"
-              : "A photo of it built, on GitHub"}
+              : data.checkedPhoto.where === "website"
+                ? `A ${data.checkedPhoto.video ? "video" : "photo"} of it built, on its website`
+                : "A photo of it built, on GitHub"}
           </External>
         </p>
       )}

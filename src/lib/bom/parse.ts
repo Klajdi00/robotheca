@@ -158,8 +158,22 @@ function markdownTables(text: string): Table[] {
     if (!lines[i].includes("|") || !SEPARATOR.test(lines[i + 1])) continue;
     const headers = splitRow(lines[i]);
     const rows: string[][] = [];
+    // A table written without outer pipes may put a plain line between its
+    // rows as a heading ("Motors and electronics", Manuel 1.0, 2026-10-30).
+    const pipeless = !lines[i].trim().startsWith("|");
     let j = i + 2;
-    for (; j < lines.length && lines[j].includes("|"); j++) {
+    for (; j < lines.length; j++) {
+      if (!lines[j].includes("|")) {
+        if (
+          pipeless &&
+          lines[j].trim() &&
+          !HEADING.test(lines[j]) &&
+          (lines[j + 1] ?? "").includes("|")
+        ) {
+          continue;
+        }
+        break;
+      }
       if (!SEPARATOR.test(lines[j])) rows.push(splitRow(lines[j]));
     }
     const named = headings.filter(Boolean);
@@ -176,6 +190,52 @@ function markdownTables(text: string): Table[] {
     i = j - 1;
   }
   return tables;
+}
+
+/**
+ * Parts tables written in HTML inside a Markdown file (LazyBot's README,
+ * 2026-10-30): rows and cells, links kept as Markdown so cellLink and
+ * cellText read them; images and other tags are dropped by cellText.
+ */
+const HTML_TABLE = /<table[\s\S]*?<\/table>/gi;
+
+function htmlCell(raw: string): string {
+  return raw
+    .replace(
+      /<a\s[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi,
+      (_, href: string, text: string) => `[${text}](${href})`,
+    )
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, MAX_CELL);
+}
+
+function htmlTables(text: string): Table[] {
+  const out: Table[] = [];
+  for (const m of text.matchAll(HTML_TABLE)) {
+    const rows = [...m[0].matchAll(/<tr[\s\S]*?<\/tr>/gi)].map((tr) =>
+      [...tr[0].matchAll(/<t([hd])[^>]*>([\s\S]*?)<\/t\1>/gi)].map((c) =>
+        htmlCell(c[2]),
+      ),
+    );
+    if (rows.length < 2) continue;
+    const from = text.slice(0, m.index).split(/\r?\n/).length - 1;
+    out.push({
+      headers: rows[0],
+      rows: rows.slice(1),
+      from,
+      to: from + m[0].split(/\r?\n/).length,
+    });
+  }
+  return out;
+}
+
+/** A Markdown document's tables, Markdown and HTML, in reading order. */
+function documentTables(text: string): Table[] {
+  return [...markdownTables(text), ...htmlTables(text)].sort(
+    (a, b) => (a.from ?? 0) - (b.from ?? 0),
+  );
 }
 
 // A total written in prose ("a Microban robot costs approximately $567",
@@ -254,7 +314,7 @@ export function proseTotal(
   text: string,
   strict = false,
 ): StatedTotal | undefined {
-  const spans = markdownTables(text).map((t) => ({
+  const spans = documentTables(text).map((t) => ({
     from: t.from ?? 0,
     to: t.to ?? 0,
   }));
@@ -304,7 +364,8 @@ function chineseRoleOf(header: string): Role | undefined {
     return "link";
   if (/^(供应商|商家|店铺|卖家)$/.test(h)) return "supplier";
   if (
-    /^(名称|名字|零件|零件名称|物料|物料名称|器件|器件名称|元件|元器件|部件|部件名称|材料|材料名称|品名|商品|商品名称)$/.test(
+    // "物料名" too (Venus-1, 2026-10-30).
+    /^(名称|名字|零件|零件名|零件名称|物料|物料名|物料名称|器件|器件名|器件名称|元件|元器件|部件|部件名|部件名称|材料|材料名|材料名称|品名|商品|商品名称)$/.test(
       h,
     )
   ) {
@@ -354,7 +415,9 @@ function roleOf(header: string): Role | undefined {
   if (
     /^unit (cost|price)|^((reference|ref|estimated|est|approx|approximate|typical) )?(cost|price)( each| per (unit|part|item|piece)| usd| eur)?$|^(cost|price) [a-z]{2,3}$/.test(
       h,
-    )
+    ) ||
+    // "Price in Germany (Euro)" (AcroMonk, 2026-10-30).
+    /^(cost|price) in [a-z ]+$/.test(h)
   ) {
     return "unitPrice";
   }
@@ -364,8 +427,8 @@ function roleOf(header: string): Role | undefined {
     /^(qty|qnty|qtd|quantity|quantidade|cantidad|amount|count|pcs|number|nr|no|#|units needed|needed|required|(total )?(# ?req|# ?required|qty req(uired)?|quantity required|# needed|qty needed)|total qty|qty total)$/.test(
       h,
     ) ||
-    // "Quantity Per Arm" (Giraffe, 2026-10-30).
-    /^(qty|quantity) per [a-z]+$/.test(h)
+    // "Quantity Per Arm" (Giraffe), "Minimum needed" (Manuel 1.0), 2026-10-30.
+    /^(qty|quantity) per [a-z]+$|^min(imum)? (needed|qty|quantity)$/.test(h)
   )
     return "quantity";
   if (
@@ -377,7 +440,9 @@ function roleOf(header: string): Role | undefined {
   }
   if (/^(supplier|vendor|seller|distributor)$/.test(h)) return "supplier";
   if (
-    /^(part|part name|parts|name|short name|item|item name|items|component|components|article|product|part description)$/.test(
+    // "Material" (AcroMonk, 2026-10-30): taken only when no other column names
+    // the part (the first name column wins).
+    /^(part|part name|parts|name|short name|item|item name|items|component|components|article|product|part description|material)$/.test(
       h,
     )
   ) {
@@ -465,11 +530,12 @@ function columnsOf(headers: string[]): Columns | undefined {
   }
   const unitPrices = ordered(byRole.get("unitPrice") ?? [], headers);
   if (name.length === 0) return undefined;
-  // No count: only when every price column gives the line's own price (a
-  // "Unit price" without a count says nothing about the line: MiniLoong).
+  // No count: only when every price column gives the line's own price, a
+  // plain "Price" or a "Total Price" (Just1, 2026-10-30); a "Unit price"
+  // without a count says nothing about the line (MiniLoong).
   if (
     quantity === undefined &&
-    (unitPrices.length === 0 ||
+    ((unitPrices.length === 0 && !byRole.has("totalPrice")) ||
       unitPrices.some((i) => PER_UNIT_HEADER.test(headers[i])))
   ) {
     return undefined;
@@ -610,9 +676,14 @@ function linesOf(table: Table, columns: Columns): ReadLine[] {
         const cell = at(row, index);
         const value = cellNumber(cell);
         if (value === undefined) continue;
+        const named = headerCurrency(table.headers[index]);
+        const written = valueCurrency(cell);
+        // "539.00 $" under "Price in Germany (Euro)" (AcroMonk, 2026-10-30):
+        // the column and the cell disagree, so the price is left out.
+        if (named && written && named !== written) continue;
         const found =
-          headerCurrency(table.headers[index]) ??
-          valueCurrency(cell) ??
+          named ??
+          written ??
           // "¥12" in a table with Chinese column names: yuan.
           (/[¥￥]/.test(cell) && CJK.test(table.headers.join(""))
             ? "CNY"
@@ -829,7 +900,7 @@ export function parseBom(
 ): BomResult {
   if (text.length > MAX_BOM_BYTES) return { ok: false, reason: "too_large" };
 
-  const tables = format === "csv" ? csvTable(text) : markdownTables(text);
+  const tables = format === "csv" ? csvTable(text) : documentTables(text);
   const lines: ReadLine[] = [];
   const seen = new Set<string>();
   const used: number[] = [];

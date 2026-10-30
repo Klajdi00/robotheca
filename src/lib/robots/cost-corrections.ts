@@ -104,6 +104,143 @@ export const COST_CORRECTIONS: CostCorrection[] = [
     label: "About this, as the creator totals the parts list in BOM.md.",
     why: "“**Total**: ~$170” (BOM.md line 28 at 95ab8e0)",
   },
+  // Batch 11 (the owner's yes, 2026-10-30: "entered by hand with their
+  // source and in their own wording"); every sentence read again that day.
+  {
+    repo: "https://github.com/dfki-ric-underactuated-lab/acromonk",
+    readme: null,
+    stated: {
+      min: 950,
+      max: 1000,
+      currency: "EUR",
+      path: "hardware/bills-of-materials.md",
+    },
+    leavesOut: "without shipping and 3D printing",
+    why: "“|Total estimated cost|950-1000|” under the header “Price in Germany (Euro)”, and “The shipping and 3D printing expenses are excluded from the total cost.” (hardware/bills-of-materials.md lines 22 and 27 at ea0b53d)",
+  },
+  {
+    repo: "https://github.com/track-tech/Venus-1__Four-link-wheel-legged-robot",
+    readme: { amount: 2877, currency: "CNY" },
+    stated: null,
+    label:
+      "The total in the creator's README table: ¥2,877, or ¥2,576 without the remote control.",
+    why: "“合计 | 2877（除去遥控为2576）” (README.md line 132 at d64bdc0)",
+  },
+  {
+    repo: "https://github.com/norma-core/norma-core",
+    readme: { amount: 220, currency: "USD" },
+    stated: null,
+    label:
+      "About $220 per arm, as the creator writes in hardware/elrobot/README.md.",
+    why: "“| **Estimated cost** | ~$220 per arm |” (hardware/elrobot/README.md line 40 at 0d17bb3)",
+  },
+  {
+    repo: "https://github.com/pol-valero/openrover-robotic-platform",
+    readme: { amount: 900, currency: "EUR" },
+    stated: null,
+    label:
+      "Around 900€ for the rover, as the creator estimates in hardware_components/README.md.",
+    leavesOut: "without the remote control",
+    why: "“For the rover, around 900€” and “For the first remote control option (custom RC PCB), around 120€” (hardware_components/README.md lines 86-90 at d06a0a3)",
+  },
+  {
+    repo: "https://github.com/GuybrushTreep/PlayBot",
+    readme: null,
+    stated: { min: 100, max: 120, currency: "USD", path: "hardware/README.md" },
+    label:
+      "Around $100–120 per bot, without shipping, as the creator writes in hardware/README.md.",
+    why: "“**Price range**: Around 100/120 $ (without shipping) **per bot**.” (hardware/README.md line 65 at 376147d)",
+  },
+  {
+    repo: "https://github.com/hijimasa/reasonable-outdoor-mobile-robot",
+    readme: { amount: 200000, currency: "JPY" },
+    stated: null,
+    label: "About ¥200,000 in materials, as the creator writes in README.md.",
+    why: "“材料費は20万円程度となってしまった” (README.md line 8 at c09d5a7); its parts sheet BoM.ods totals ¥207,130",
+  },
+  {
+    repo: "https://github.com/hshi74/toddlerbot",
+    readme: null,
+    stated: { min: 0, max: 6000, currency: "USD", path: "", under: true },
+    label: "As stated by its creators, for the whole robot:",
+    sourceLink: {
+      text: "their paper",
+      url: "https://arxiv.org/abs/2502.00893",
+    },
+    why: "“keeping the total cost under 6,000 USD” (the creators' paper, arXiv 2502.00893, abstract)",
+  },
+  // Batch 11's dry run: parts tables read for the first time that leave out
+  // a main part (the owner's rule of 2026-10-30: a clear note, never "From …").
+  {
+    repo: "https://github.com/A-N-M-Noor/LazyGo_WRO2025",
+    leavesOut: "without the 3S LiPo battery and the custom circuit board",
+    why: "The README's parts table prices 12 parts but gives the “Custom Secondary PCB” as “N/A” (README.md lines 235-236 at 643f82a) and lists no battery, which “1. Power Source: 3-Cell Lithium Polymer Battery” describes (line 363)",
+  },
+  {
+    repo: "https://github.com/timqian/bambot",
+    leavesOut:
+      "without the power bank, and the computer and camera it runs with",
+    why: "“Other tools needed: 20000mAH Power bank … (MacBook + iPhone) or (PC + camera module)” (hardware/README.md lines 47-50 at eba23eb); the parts table prices the rest",
+  },
+  // Batch 10's cards (the owner's yes, 2026-10-30).
+  {
+    repo: "https://github.com/Versatilerobot/CALOU_self_balancing_robot",
+    readme: { amount: 98.54, currency: "EUR" },
+    stated: null,
+    label:
+      "The total of the creator's parts list (BOM CALOU-GYROSKATE.pdf), battery included.",
+    leavesOut: "+ your smartphone (not included)",
+    why: "“Total 98,54” (BOM CALOU-GYROSKATE.pdf, page 1, with the 500 mAh LiPo); it is driven from a phone over Bluetooth",
+  },
+  {
+    repo: "https://github.com/WilliTourt/ArmSync",
+    readme: { amount: 1500, currency: "CNY" },
+    stated: null,
+    label:
+      "About this, as the creator estimates in Hardware/Parts BOM.md (the table's 1,240.5 RMB leaves out screws, extrusion, printing, PCBs and shipping).",
+    why: "“The actual estimated cost is RMB 1,500.” (Hardware/Parts BOM.md line 179)",
+  },
+  {
+    repo: "https://github.com/golaced/OmniBotSeries-Tinker",
+    readme: null,
+    stated: {
+      min: 0,
+      max: 15000,
+      currency: "CNY",
+      path: "README.md",
+      under: true,
+    },
+    label:
+      "As the creator writes in README.md; the repository with its parts list and guide says “under 20,000 RMB”:",
+    sourceLink: {
+      text: "Yuexuan9/Tinker",
+      url: "https://github.com/Yuexuan9/Tinker",
+    },
+    why: "“The cost of the whole machine is less than 15,000 RMB!” (README.md line 12) and “The total BOM cost is under 20,000 RMB” (Yuexuan9/Tinker README.md line 20); the owner: show both",
+  },
+  {
+    repo: "https://github.com/esa-prl/ExoMy",
+    readme: null,
+    stated: { min: 250, max: 500, currency: "EUR", path: "" },
+    label: "As stated on its creators' website:",
+    sourceLink: {
+      text: "ExoMy's website",
+      url: "https://esa-prl.github.io/ExoMy/",
+    },
+    why: "“Price 250-500€” under Specifications on ESA's ExoMy website (index.html line 157 on the gh-pages branch)",
+  },
+  {
+    repo: "https://github.com/uastw-embsys/comet",
+    readme: null,
+    stated: {
+      min: 0,
+      max: 600,
+      currency: "USD",
+      path: "README.md",
+      under: true,
+    },
+    why: "“Build it for less than $600 in total” (README.md line 18)",
+  },
   // Costs the creators state outside the repository (item 17, decision 3:
   // the owner's yes, 2026-10-30, "with a link to the blog post and the
   // paper as the source"). Both sentences read again that day.

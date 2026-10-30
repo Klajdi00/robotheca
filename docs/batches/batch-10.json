@@ -69,7 +69,6 @@
     "stars": 198,
     "status": "finished",
     "summary": "A small bipedal robot with a head, made of printed, carbon-cut and machined parts.",
-    "notes": "Item 17 point 2 (the owner's yes, 2026-10-30: 'show both of the creator's figures'). README line 12: 'less than 15,000 RMB'; companion repository README line 20: 'under 20,000 RMB'. Real photo Home_Image/3.jpg, checked by eye.",
-    "review": "Held until both of the creator's figures show (a cost correction in the next deploy), as the owner asked."
+    "notes": "Item 17 point 2 (the owner's yes, 2026-10-30: 'show both of the creator's figures'). README line 12: 'less than 15,000 RMB'; companion repository README line 20: 'under 20,000 RMB'. Real photo Home_Image/3.jpg, checked by eye. Both figures show from batch 11 on (cost-corrections.ts)."
   }
 ]

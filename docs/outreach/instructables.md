@@ -42,7 +42,7 @@ Our questions:
 2. Is there an API or a feed we should use, and a request rate you would like us to keep to?
 3. What credit wording would you like?
 4. Should we list only some licenses? For example, only projects whose license allows sharing with attribution.
-5. Robotheca is run by one person in France and is not commercial today. It may become commercial later (for example, links to buy parts). We would ask you again before that; is that the right way to proceed?
+5. Robotheca is run by one person and is currently non-commercial, with no revenue. It may become commercial later (for example, links to buy parts). We would ask you again before that; is that the right way to proceed?
 
 Thank you for considering it. I am happy to answer any question.
 

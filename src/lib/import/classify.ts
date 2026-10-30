@@ -33,11 +33,14 @@ const ELECTRONICS =
   /\.(kicad_pcb|kicad_sch|kicad_pro|brd|gbr|gtl|gbl|gerber)$/i;
 const SOFTWARE =
   /(^|\/)(package\.xml|CMakeLists\.txt|setup\.py|pyproject\.toml|platformio\.ini|requirements\.txt)$|\.(ino)$/i;
-// "Price breakdown.md" too (Sawppy's priced budget, 2026-10-30).
+// "Price breakdown.md" too (Sawppy's priced budget), and "Bill_of_material"
+// or "bills-of-materials" (Just1, AcroMonk), 2026-10-30.
 const BOM_NAME =
-  /(^|[/_ -])(bom|bill[_ -]?of[_ -]?materials|parts[_ -]?list|parts|components)([_ -][^/]*)?\.(csv|tsv|md)$|(^|\/)[^/]*清单[^/]*\.(csv|tsv|md)$|(^|[/_ -])bom[㐀-鿿][^/]*\.(csv|tsv|md)$|(^|[/_ -])(price|prices|cost|costs|budget)([_ -](breakdown|list|sheet))?\.(csv|tsv|md)$/i;
+  /(^|[/_ -])(bom|bills?[_ -]?of[_ -]?materials?|parts[_ -]?list|parts|components)([_ -][^/]*)?\.(csv|tsv|md)$|(^|\/)[^/]*清单[^/]*\.(csv|tsv|md)$|(^|[/_ -])bom[㐀-鿿][^/]*\.(csv|tsv|md)$|(^|[/_ -])(price|prices|cost|costs|budget)([_ -](breakdown|list|sheet))?\.(csv|tsv|md)$/i;
+// A hardware or design folder's README too (Yertle's design/README.md,
+// PlayBot's hardware/README.md, 2026-10-30).
 const BOM_FOLDER_README =
-  /(^|\/)(bom|bill[_ -]?of[_ -]?materials|parts[_ -]?list|parts|components)\/README\.md$/i;
+  /(^|\/)(bom|bills?[_ -]?of[_ -]?materials?|parts[_ -]?list|parts|components|hardware|design)\/README\.md$/i;
 /** LICENSE, COPYING, LICENSE-MIT…, and a role first: HARDWARE-LICENSE.txt. */
 const LICENSE =
   /(^|\/)((hardware|hw|software|sw|firmware|code|docs?|documentation|cad|mechanical|electronics|pcb)[-_.])?(LICEN[CS]E|COPYING)([-_.][A-Za-z0-9._-]*)?(\.(md|txt|rst))?$/i;

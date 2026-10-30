@@ -284,15 +284,30 @@ approval.
       candidates-2026-10-30.md): 13 passed the helpers, 4 recommended;
       your yes for those 4 plus ExoMy (shown as archived, End of life)
       and Tinker (both of the creator's figures), no for Rhea. Batch file
-      docs/batches/batch-10.json; **dry run and sample next**. Tinker is
-      held until its two figures show; ExoMy's only real footage is on its
-      website branch (to be listed as its checked photo, next code batch).
-    - **Audit of the 120 robots at 60–69: in progress** (two helpers).
+      docs/batches/batch-10.json; server dry run done (ArmSync, CALOU and
+      LIS Vision Flight pass; COMET waits for your licence choice on
+      /admin/survey; ExoMy goes out as "End of life"; Tinker waits on
+      /admin/survey for its 37 .dll files).
+    - **Audit of the 120 robots at 60–69: done**
+      (docs/ready-to-build/audit-2026-10-30-60-69.md).
+    - **Batch 11** (your yes, 2026-10-30: batch 10's publishing and cards,
+      the audit's fixes, fixes 1–3: ToddlerBot's licence, ESP-Drone's copy
+      hidden, the creators' cost sentences, ProtoBot's and HOPEJr's
+      pictures removed): **built, dry run done on a copy of the live data,
+      waiting for your one go.** Ready to build 27 → 35 on the copy (Just1,
+      LazyBot, Manuel 1.0, Poppy Humanoid, Thor, ToddlerBot, Venus-1,
+      Yertle; none lost), before batch 10's new robots. AcroMonk stays at
+      74: its motors are priced in dollars under a euro header, so the
+      lines read add up to €278 against the creator's €950–1,000 (your
+      Agrofelis rule). Two "without …" notes added in the dry run:
+      LazyBot (battery and circuit board) and BamBot (power bank, computer
+      and camera).
     - **Creator requests:** the GitHub issue template is drafted
       (docs/outreach/creator-request.md): **waiting for your OK**; nothing
       is posted without it.
-    - **Other sites** (Hackaday.io, Printables, Instructables, GitLab,
-      Codeberg): which allow what, and rough counts: **in progress**.
+    - **Other sites: done** (docs/outreach/other-sites-2026-10-30.md).
+      You send the letters to Hackaday.io, Printables and Instructables
+      from contact@robotheca.org (your answer, 2026-10-30); GitLab later.
     2. **Candidates**: 50 high-quality open-source robots not in the
        catalogue yet: complete CAD files, a parts list with prices, a
        step-by-step guide, photos of real builds, a clear licence, an

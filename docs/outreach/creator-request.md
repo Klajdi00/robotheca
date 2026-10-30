@@ -24,17 +24,16 @@ three of the items below}:
   your parts list, or one sentence with what the whole robot cost you
   ("about $350 in parts, battery included").
 - **A photo of the finished robot.** One picture of a built {robot name},
-  saved in the repository (for example `images/robot.jpg`). Pictures pasted
-  into the README are not files of the repository, so they cannot be
-  credited to it.
+  in the repository (for example `images/robot.jpg`) or in its README.
+  It shows builders that the design has really been built.
 - **A licence file.** A `LICENSE` file says what others may do with your
   design and code. Without one, nobody may reuse them, even to build their
   own. Any open licence you choose works (for example CERN-OHL for
   hardware and MIT or GPL for code).
 
-That's all: no account or form needed, and Robotheca reads the update
-from the repository by itself. If you'd rather not have {robot name} on
-Robotheca, just say so here and we will take the page down.
+That's all: no account or form needed; we read the update from the
+repository. If you'd rather not have {robot name} on Robotheca, just say
+so here and we will take the page down.
 
 Thanks again for publishing it,
 {owner's name}, Robotheca (contact@robotheca.org)
@@ -49,3 +48,7 @@ Thanks again for publishing it,
   an answer.
 - Never more than one issue per repository, and no follow-up unless the
   creator answers.
+- 2026-10-30: the photo item no longer says README pictures don't count
+  (your decision of that day: a README photo checked by eye counts), and
+  "Robotheca reads the update by itself" became "we read the update":
+  Robotheca re-reads a repository only when we run it.

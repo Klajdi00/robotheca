@@ -41,7 +41,7 @@ Our questions:
 2. Should we use your API, and at what rate? Its documentation gives no rate, and its developer-terms link opens a user profile: which terms apply?
 3. What credit wording would you like?
 4. Should we list only some licenses? For example, only projects that state an open license.
-5. Robotheca is run by one person in France and is not commercial today. It may become commercial later (for example, links to buy parts). We would ask you again before that; is that the right way to proceed?
+5. Robotheca is run by one person and is currently non-commercial, with no revenue. It may become commercial later (for example, links to buy parts). We would ask you again before that; is that the right way to proceed?
 
 If this is not the right address, please pass it on.
 

@@ -320,6 +320,8 @@ export function photoWithheld(robot: {
 const CHECKED_BUILD_PHOTOS: Array<
   | { repo: string; where: "readme"; url: string }
   | { repo: string; where: "repository"; path: string }
+  /** On the creators' own website (ExoMy's only footage, batch 10). */
+  | { repo: string; where: "website"; url: string; video?: boolean }
 > = [
   {
     repo: "https://github.com/AntoBrandi/Arduino-Bot",
@@ -402,6 +404,20 @@ const CHECKED_BUILD_PHOTOS: Array<
     path: "RapidTeleop/assets/images/leader_follower_1_00.png",
     where: "repository",
   },
+  {
+    // Three built robots; its design licence (non-commercial) keeps it on
+    // GitHub (the owner's decision, 2026-10-30).
+    repo: "https://github.com/hshi74/toddlerbot",
+    path: "docs/_static/banner.png",
+    where: "repository",
+  },
+  {
+    // The rover driving on rocks; its repository holds no photo of it.
+    repo: "https://github.com/esa-prl/ExoMy",
+    url: "https://esa-prl.github.io/ExoMy/",
+    where: "website",
+    video: true,
+  },
 ];
 
 const checkedEntry = (repo: string) => {
@@ -416,12 +432,19 @@ const checkedEntry = (repo: string) => {
 export function checkedBuildPhoto(robot: {
   sourceRepo: string;
   sourceRef: string;
-}): { url: string; where: "readme" | "repository" } | null {
+}): {
+  url: string;
+  where: "readme" | "repository" | "website";
+  video?: boolean;
+} | null {
   const found = checkedEntry(robot.sourceRepo);
   if (!found) return null;
-  return found.where === "readme"
-    ? { url: found.url, where: "readme" }
-    : { url: fileUrl(robot, found.path), where: "repository" };
+  if (found.where === "repository") {
+    return { url: fileUrl(robot, found.path), where: "repository" };
+  }
+  return found.where === "website"
+    ? { url: found.url, where: "website", ...(found.video && { video: true }) }
+    : { url: found.url, where: "readme" };
 }
 
 /**

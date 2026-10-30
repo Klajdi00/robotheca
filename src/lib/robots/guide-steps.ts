@@ -13,8 +13,12 @@ export interface GuideStep {
   doc: string;
 }
 
-/** "## Step 2: Thumb Module", "### Step 3 - Solder motor driver". */
-const STEP_HEADING = /^#{1,6}\s*step\s*(\d+)\s*[:.)\-–—]\s*(.+?)\s*#*\s*$/i;
+/**
+ * "## Step 2: Thumb Module", "### Step 3 - Solder motor driver", and
+ * "## Part1: Legs" (Yertle's design/README.md, 2026-10-30).
+ */
+const STEP_HEADING =
+  /^#{1,6}\s*(?:step|part)\s*(\d+)\s*[:.)\-–—]\s*(.+?)\s*#*\s*$/i;
 
 /** The guide's "Step N" headings, when they run 1, 2, 3… (three at least). */
 export function stepHeadings(markdown: string, path: string): GuideStep[] {
@@ -82,7 +86,7 @@ export function indexSteps(
 
 /** Guide files worth reading for steps, by name: assembly, build, setup. */
 export const GUIDE_NAME =
-  /(^|\/)[^/]*(assembl|hardware[_ -]?setup|build[_ -]?(guide|instructions?)|instructions?)[^/]*\.md$/i;
+  /(^|\/)[^/]*(assembl|hardware[_ -]?setup|build[_ -]?(guide|instructions?)|instructions?)[^/]*\.md$|(^|\/)(hardware|design)\/README\.md$/i;
 /** Indexes of a docs folder. */
 export const GUIDE_INDEX =
   /(^|\/)(docs?|documentation|instructions)\/(readme|index)\.md$/i;

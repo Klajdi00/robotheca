@@ -40,7 +40,7 @@ export type Currency = "EUR" | "USD" | "GBP" | "CNY" | "JPY" | "INR";
 export function headerCurrencies(header: string): Currency[] {
   const h = header.toUpperCase();
   const found: Currency[] = [];
-  if (/\bEUR?\b|€/.test(h)) found.push("EUR");
+  if (/\bEUR?\b|\bEUROS?\b|€/.test(h)) found.push("EUR");
   if (/\bUSD?\b|\$/.test(h)) found.push("USD");
   if (/\bGBP\b|\bUK\b|£/.test(h)) found.push("GBP");
   if (

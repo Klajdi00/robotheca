@@ -1,0 +1,9 @@
+{
+  "decided": "The owner, 2026-10-30: remove ProtoBot's and HOPEJr's pictures (not photos of the built robot), and ExoMy's (a CAD template screenshot picked by the import; its only real footage is on its website, linked as its proof in src/lib/robots/photos.ts).",
+  "rule": "A real photo of the assembled robot, otherwise a clean render of the whole robot, otherwise none.",
+  "changes": [
+    { "slug": "protobot-2", "photo": null, "why": "hardware/robot/Motors/specifications.png is a motor datasheet drawing (the 60–69 audit, checked)" },
+    { "slug": "hopejr", "photo": null, "why": "Humanoid/Artwork/IMG_1786.jpeg is a concept image of humanoids on hoverboards, not the built robot (the 60–69 audit, checked)" },
+    { "slug": "exomy", "photo": null, "why": "Mechanical Design/Templates/CopyTemplateToDefaultLocationAndChangeDefaultTemplate.PNG is a CAD template screenshot; the repository holds no photo of the rover" }
+  ]
+}

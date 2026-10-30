@@ -1,0 +1,47 @@
+{
+  "decided": "The owner, 2026-10-30: the 60–69 audit's fixes on our side (docs/ready-to-build/audit-2026-10-30-60-69.md), ToddlerBot's hardware licence CC BY-NC-SA 4.0 with commercial use no, and the ESP-Drone copy hidden (draft, not deleted). Every link and fact read in the creator's own files at the pinned commit.",
+  "changes": [
+    {
+      "slug": "thor",
+      "repo": "https://github.com/AngelLM/Thor",
+      "add_links": [
+        { "type": "bom", "url": "http://thor.angel-lm.com/documentation/bom/", "label": "Bill of Materials (the creator's site)" },
+        { "type": "docs", "url": "https://github.com/AngelLM/Thor-ROS", "label": "Thor-ROS: ROS 2 and MoveIt 2 packages" },
+        { "type": "docs", "url": "https://github.com/AngelLM/Asgard", "label": "Asgard: control software" }
+      ],
+      "why": "README lines 52-62 at 286b081: 'Related Repositories' Thor-ROS and Asgard; 'Get the Hardware: Take a look to the Bill of Materials'"
+    },
+    {
+      "slug": "poppy-humanoid",
+      "repo": "https://github.com/poppy-project/poppy-humanoid",
+      "add_links": [
+        { "type": "bom", "url": "https://docs.poppy-project.org/en/assembly-guides/poppy-humanoid/bom.html", "label": "Bill of Material (the creator's docs)" }
+      ],
+      "framework": "pypot",
+      "why": "README line 34 at d66c8fb: 'The full BOM is available here >> Bill Of Material'; software/setup.py line 18: install_requires=['pypot >= 4.0.0']"
+    },
+    {
+      "slug": "toddlerbot",
+      "repo": "https://github.com/hshi74/toddlerbot",
+      "add_links": [
+        { "type": "cad", "url": "https://cad.onshape.com/documents/565bc33af293a651f66e88d2", "label": "Onshape CAD" },
+        { "type": "bom", "url": "https://docs.google.com/spreadsheets/d/e/2PACX-1vQmoxJnTnUaQ_-WAAjnchBhaX5HZ4ElUV5pXksEV6GEbeEjiie1E_BdN9XCMt6FtfBaopXoaeSOeMDg/pubhtml", "label": "Bill of Materials (Google Sheets)" }
+      ],
+      "hardware_license": "CC-BY-NC-SA-4.0",
+      "commercial_use": { "value": "NO", "note": "The design (Onshape document, STL files) is CC BY-NC-SA 4.0, as the creator's README states (lines 163-167 at e337f3b); the LICENSE file (MIT) covers the code. The owner's decision, 2026-10-30." },
+      "why": "README line 10 (Onshape link) and lines 163-167 (licences) at e337f3b; docs/hardware/01_bill_of_materials.rst line 13 (the BOM sheet)"
+    },
+    {
+      "slug": "openbot",
+      "repo": "https://github.com/ob-f/OpenBot",
+      "framework": "Arduino",
+      "why": "README line 33 at 216ecb0: 'Flash the Arduino Firmware'"
+    },
+    {
+      "slug": "esp-drone-2",
+      "repo": "https://github.com/HoneyGrant/UAV",
+      "hide": true,
+      "why": "No licence at the repository's root (only ESP_Drone/ is GPL-3.0); a collection of copies of other projects (Espressif's ESP-Drone, OLDX-FC, ALIENTEK F405); the original ESP-Drone stays listed. Hidden, not deleted (the owner, 2026-10-30)."
+    }
+  ]
+}

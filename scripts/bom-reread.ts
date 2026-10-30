@@ -40,7 +40,7 @@ import { formatMoney } from "../src/lib/money/format";
 const GITHUB_REPO = /^https:\/\/github\.com\/([^/]+)\/([^/]+)$/;
 /** A README inside a parts folder: the JPL Open Source Rover's tables. */
 const FOLDER_README =
-  /(^|\/)(bom|bill[_ -]?of[_ -]?materials|parts[_ -]?list|parts|components)\/README\.md$/i;
+  /(^|\/)(bom|bills?[_ -]?of[_ -]?materials?|parts[_ -]?list|parts|components|hardware|design)\/README\.md$/i;
 const MAX_TRIES = 8;
 
 type Files = { bom?: string } & Record<string, unknown>;
