@@ -1,0 +1,75 @@
+[
+  {
+    "name": "COMET",
+    "card_name": "COMET",
+    "url": "https://github.com/uastw-embsys/comet",
+    "platform": "github",
+    "category": "drone",
+    "license": "CAD CERN-OHL-W-2.0, scripts LGPL-3.0, flight-controller settings CC0-1.0, documentation and photos CC-BY-SA-4.0 (LICENSES/ folder; mapping in README 'Licenses')",
+    "stars": 15,
+    "status": "finished",
+    "summary": "A low-cost open-source quadcopter for embedded-systems teaching, by FH Technikum Wien.",
+    "notes": "Item 17 point 2 (the owner's yes, 2026-10-30). Creator: 'Build it for less than $600 in total' (README line 18). Parts list docs/bill_of_materials.ods (a spreadsheet: counts like a linked list). Real photo docs/assets/images/finished_build.jpg, checked by eye."
+  },
+  {
+    "name": "CALOU self-balancing robot",
+    "card_name": "CALOU",
+    "url": "https://github.com/Versatilerobot/CALOU_self_balancing_robot",
+    "platform": "github",
+    "category": "other",
+    "license": "MIT (LICENSE, repeated in README)",
+    "stars": 4,
+    "status": "finished",
+    "summary": "A small 3D-printed self-balancing robot on two wheels, driven from a phone over Bluetooth.",
+    "notes": "Item 17 point 2 (the owner's yes, 2026-10-30). Parts list PDF (BOM CALOU-GYROSKATE.pdf) with its own total 98,54 EUR; 36-page manual in English and French. Real photo img/Photo Calou.png, checked by eye."
+  },
+  {
+    "name": "LIS Vision Flight",
+    "card_name": "LIS Vision Flight",
+    "url": "https://github.com/lis-epfl/lis-vision-flight",
+    "platform": "github",
+    "category": "drone",
+    "license": "MIT (LICENSE, Laboratory of Intelligent Systems @ EPFL)",
+    "stars": 36,
+    "status": "finished",
+    "summary": "A fixed-wing drone for vision-based flight research, built by EPFL's Laboratory of Intelligent Systems on a foam airframe.",
+    "notes": "Item 17 point 2 (the owner's yes, 2026-10-30). hardware/README.md prices every part with section subtotals (EUR, prices of 2022-03-11), no overall total; 11 build steps. Built on a bought airframe (H-King Bixler 3, priced). Real photo hardware/imgs/top_view.png, checked by eye."
+  },
+  {
+    "name": "ArmSync",
+    "card_name": "ArmSync",
+    "url": "https://github.com/WilliTourt/ArmSync",
+    "platform": "github",
+    "category": "arm",
+    "license": "MIT (LICENSE)",
+    "stars": 4,
+    "status": "finished",
+    "summary": "A stepper-driven 6-axis desktop robot arm with a per-joint build guide.",
+    "notes": "Item 17 point 2 (the owner's yes, 2026-10-30). Hardware/Parts BOM.md: table total 1,240.5 RMB; line 179: 'The actual estimated cost is RMB 1,500' (the table leaves out screws, extrusion, printing, PCBs, shipping). Real photos, checked by eye. A competition project, 4 stars."
+  },
+  {
+    "name": "ExoMy",
+    "card_name": "ExoMy",
+    "url": "https://github.com/esa-prl/ExoMy",
+    "platform": "github",
+    "category": "rover",
+    "license": "GPL-3.0 (LICENSE covers the design files); software in esa-prl/ExoMy_Software (GPL-3.0)",
+    "stars": 294,
+    "status": "finished",
+    "summary": "ESA's 3D-printed six-wheeled rover, a small model of the ExoMars rover.",
+    "notes": "Item 17 point 2 (the owner's yes, 2026-10-30: 'a well-known build; show that its repository is archived and no longer updated'). Archived on GitHub: the batch's review agent publishes it as End of life. Cost on its own site: '250-500€'; purchasing BOM total 514.54 EUR. Real footage (img/one_stone.mp4 on its gh-pages branch), checked by eye."
+  },
+  {
+    "name": "Tinker",
+    "card_name": "Tinker",
+    "url": "https://github.com/golaced/OmniBotSeries-Tinker",
+    "platform": "github",
+    "category": "other",
+    "license": "Apache-2.0 (LICENSE, covers the STEP files); parts list and 24-step guide in the companion repository Yuexuan9/Tinker (AGPL-3.0)",
+    "stars": 198,
+    "status": "finished",
+    "summary": "A small bipedal robot with a head, made of printed, carbon-cut and machined parts.",
+    "notes": "Item 17 point 2 (the owner's yes, 2026-10-30: 'show both of the creator's figures'). README line 12: 'less than 15,000 RMB'; companion repository README line 20: 'under 20,000 RMB'. Real photo Home_Image/3.jpg, checked by eye.",
+    "review": "Held until both of the creator's figures show (a cost correction in the next deploy), as the owner asked."
+  }
+]
