@@ -12,7 +12,7 @@ import {
 } from "@/lib/licenses";
 import { batchBudgetUsd, batchSpentUsd } from "@/lib/llm/spend";
 import { CATEGORIES } from "@/lib/robot-yaml";
-import { photoOf, photoWithheld } from "@/lib/robots/photos";
+import { hasBuildPhoto, photoOf, photoWithheld } from "@/lib/robots/photos";
 import { labelFacts, scoreLabel } from "@/lib/score/buildability";
 import { siteUrl } from "@/lib/site";
 import type { Analysis } from "./analyse";
@@ -883,7 +883,10 @@ export async function runBatch(
       scoreLabel:
         robot.buildabilityScore === null
           ? null
-          : scoreLabel(robot.buildabilityScore, labelFacts(robot)),
+          : scoreLabel(robot.buildabilityScore, {
+              ...labelFacts(robot),
+              noBuildPhoto: !hasBuildPhoto(robot),
+            }),
       photo: photoOf(robot)
         ? "shown"
         : photoWithheld(robot)

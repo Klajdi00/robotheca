@@ -7,7 +7,12 @@ import {
   scoreLabel,
   weakest,
 } from "@/lib/score/buildability";
-import { isCodeLink, readmeFacts, treeFacts } from "@/lib/score/facts";
+import {
+  isCodeLink,
+  partsListDocument,
+  readmeFacts,
+  treeFacts,
+} from "@/lib/score/facts";
 
 const complete: ScoreFacts = {
   printableParts: 30,
@@ -307,6 +312,7 @@ describe("treeFacts", () => {
       cadFiles: 2,
       simulationFiles: 3,
       code: true,
+      partsListDocument: null,
     });
   });
 
@@ -463,6 +469,93 @@ describe("Ready to build needs a known cost (the missions, 2026-10-21)", () => {
     expect(scoreLabel(81, facts)).toBe("Ready to build");
     expect(scoreLabel(60, { ...facts, noCost: true })).toBe(
       "Buildable with some effort",
+    );
+  });
+});
+
+describe("Ready to build needs a build photo (the owner, 2026-10-30)", () => {
+  it("a well-scored robot with only a render or no picture is not Ready to build", () => {
+    const facts = { noLicense: false, unfinished: false, noCost: false };
+    expect(scoreLabel(92, { ...facts, noBuildPhoto: true })).toBe(
+      "Well documented, no build photo yet",
+    );
+    expect(scoreLabel(92, { ...facts, noBuildPhoto: false })).toBe(
+      "Ready to build",
+    );
+    // The other reasons come first.
+    expect(scoreLabel(92, { ...facts, noCost: true, noBuildPhoto: true })).toBe(
+      "Well documented, cost unknown",
+    );
+    expect(scoreLabel(70, { ...facts, noBuildPhoto: true })).toBe(
+      "Buildable with some effort",
+    );
+  });
+});
+
+describe("a parts list kept as a spreadsheet or PDF (the owner, 2026-10-30)", () => {
+  it("is found by its own name, nearest the top, never in a copied project", () => {
+    expect(
+      partsListDocument([
+        ["README.md", 1],
+        ["docs/servo-datasheet.pdf", 1],
+        ["vendor/lib/bom.xlsx", 1],
+        ["hardware/bom/BOM.xlsx", 1],
+        ["misc/BOM.xlsx", 1],
+      ]),
+    ).toBe("misc/BOM.xlsx");
+    for (const path of [
+      "BOM/HEX_BOM_college.xlsx",
+      "popi_reports/POPI_bill_of_materials.xlsx",
+      "RapidHandHardware/mechanical_structure/BOM_and_Assembly_Guide.pdf",
+      "03_hardware/轮足BOM表（初版）.xlsx",
+      "docs/parts-list.ods",
+    ]) {
+      expect(partsListDocument([[path, 1]])).toBe(path);
+    }
+    // Not a parts list by its name, or not a document.
+    for (const path of [
+      "docs/bombardier.pdf",
+      "bom/assembly.pdf",
+      "BOM.csv",
+      "Reference/RoboMaster manual.pdf",
+      // A circuit board's own parts, not the robot's.
+      "pcb/uno-BOM.xlsx",
+      "hardware/kicad/main_board_BOM.xlsx",
+    ]) {
+      expect(partsListDocument([[path, 1]])).toBeNull();
+    }
+    // robot.yaml's own choice wins.
+    expect(partsListDocument([["a/BOM.xlsx", 1]], "parts/list.pdf")).toBe(
+      "parts/list.pdf",
+    );
+    expect(partsListDocument([["a/BOM.xlsx", 1]], "BOM.md")).toBe("a/BOM.xlsx");
+  });
+
+  it("counts 10 of 20 like a linked one, and says what it is", () => {
+    const doc = buildabilityScore({
+      ...empty,
+      partsListDocument: "hardware/bom/BOM.xlsx",
+    });
+    expect(doc.components[2]).toMatchObject({
+      points: 10,
+      reason:
+        "A parts list in the repository as a spreadsheet (BOM.xlsx): Robotheca can't read its quantities, prices or shop links.",
+    });
+    expect(
+      buildabilityScore({ ...empty, partsListDocument: "BOM_guide.pdf" })
+        .components[2].reason,
+    ).toContain("as a PDF (BOM_guide.pdf)");
+    // A thin list Robotheca reads: the document counts instead.
+    const thin = buildabilityScore({
+      ...empty,
+      partsListDocument: "BOM.xlsx",
+      bom: { lines: 10, priced: 0, linked: 0 },
+    }).components[2];
+    expect(thin.points).toBe(10);
+    expect(thin.reason).toContain("The list Robotheca reads: 10 lines");
+    // A full list keeps its own points.
+    expect(points({ ...complete, partsListDocument: "BOM.xlsx" }).parts).toBe(
+      20,
     );
   });
 });

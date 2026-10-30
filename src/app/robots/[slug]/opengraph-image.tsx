@@ -76,6 +76,7 @@ export default async function Image({
           label: scoreLabel(data.buildability.total, {
             ...labelFacts(robot),
             noCost: data.cost === null,
+            noBuildPhoto: data.noBuildPhoto,
           }),
         }
       : null,

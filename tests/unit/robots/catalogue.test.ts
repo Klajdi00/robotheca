@@ -68,6 +68,7 @@ const robot = (
   labels: [],
   noLicense: false,
   noCost: false,
+  noBuildPhoto: false,
   photoWithheld: false,
   openSource: true,
   englishGuide: true,
@@ -177,11 +178,13 @@ describe("filters", () => {
     robot("Effort", { buildability: 60, labels: ["competition"] }),
     robot("Sketchy", { buildability: 20, origin: "HK" }),
     robot("Unmeasured"),
+    // A 3D render or no picture: no proof that someone built it (2026-10-30).
+    robot("Render only", { buildability: 92, noBuildPhoto: true }),
   ];
   const shown = (params: Record<string, string | string[]>) =>
     names(exploreRobots(robots, parseExploreQuery(params)));
 
-  it("Ready to build needs a license and a finished design", () => {
+  it("Ready to build needs a license, a finished design and a build photo", () => {
     expect(robots.filter(isReadyToBuild).map((r) => r.name)).toEqual(["Ready"]);
     expect(shown({ build: "ready" })).toEqual(["Ready"]);
     expect(shown({ build: "effort" })).toEqual(["Effort"]);

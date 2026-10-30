@@ -220,8 +220,8 @@ export function CatalogueFilters({
                 />
               ))}
               <p className="mt-1 text-[13px] leading-snug text-muted-dark">
-                Ready to build: a score of 80 or more, a license and a finished
-                design.
+                Ready to build: a score of 80 or more, a license, a finished
+                design, a known cost and a real photo of it built.
               </p>
             </fieldset>
           )}

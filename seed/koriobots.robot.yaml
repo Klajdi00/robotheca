@@ -20,7 +20,8 @@ files:
   parts_3d: hardware/cad_files/
   bom: hardware/BOM.md
   docs: hardware/README.md
-  images: ["assets/hardware/koriobots_cable_drum.jpg"]
+  # Footage of the built robots, not a single part (picture check, 2026-10-30).
+  images: ["assets/readme/atonaton_koriobots_lighting_test.gif"]
 software:
   framework: openframeworks
 # README

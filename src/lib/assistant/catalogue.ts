@@ -2,6 +2,7 @@ import { type EurRates, toEur } from "@/lib/money/ecb";
 import { formatCostAmount } from "@/lib/money/format";
 import type { CostLine } from "@/lib/robots/cost";
 import { robotCost } from "@/lib/robots/cost-corrections";
+import { hasBuildPhoto } from "@/lib/robots/photos";
 import {
   hasPrintableParts,
   labelFacts,
@@ -52,6 +53,8 @@ export interface CatalogueEntry {
 export interface CatalogueRobot {
   /** For the hand corrections of costs (cost-corrections.ts). */
   sourceRepo?: string | null;
+  /** Its photo, for "Ready to build" (hasBuildPhoto); absent: not known. */
+  files?: unknown;
   /** The card's tools ("3D printer", "Soldering iron"). */
   tools?: string[];
   /** A listing's facts (listing.ts): its offers say whether parts are printed. */
@@ -134,7 +137,16 @@ export function catalogueEntry(robot: CatalogueRobot): CatalogueEntry {
     label:
       score === null
         ? null
-        : scoreLabel(score, { ...labelFacts(robot), noCost: cost === null }),
+        : scoreLabel(score, {
+            ...labelFacts(robot),
+            noCost: cost === null,
+            ...(robot.files !== undefined && {
+              noBuildPhoto: !hasBuildPhoto({
+                files: robot.files,
+                sourceRepo: robot.sourceRepo ?? "",
+              }),
+            }),
+          }),
     score,
     parts,
     filesOn: PLATFORMS[robot.sourcePlatform] ?? null,

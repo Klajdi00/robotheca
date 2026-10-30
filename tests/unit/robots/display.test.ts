@@ -325,6 +325,7 @@ const robot = (
   labels: [],
   noLicense: false,
   noCost: false,
+  noBuildPhoto: false,
   photoWithheld: false,
   openSource: true,
   englishGuide: true,

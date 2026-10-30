@@ -22,6 +22,7 @@ export async function robotBadgeScore(
       noLicense: robot.noLicense,
       unfinished: robot.unfinished,
       noCost: robot.noCost,
+      noBuildPhoto: robot.noBuildPhoto,
     }),
   };
 }

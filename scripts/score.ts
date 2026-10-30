@@ -4,20 +4,22 @@
 //   npm run robots:score -- <slug> [<slug>...]   score these robots
 //   npm run robots:score -- --all               every published robot
 //   npm run robots:score -- --report            the scores, lowest first
+//   npm run robots:score -- --all --dry         what a new score would change, stored nowhere
 // A robot whose README was not measured at its commit is queued for the
 // worker ("robot.score" reads the README in a sandbox); the others are
 // scored here, from the database.
 
 import "dotenv/config";
 
-const USAGE = "Usage: npm run robots:score -- <slug>... | --all | --report";
+const USAGE =
+  "Usage: npm run robots:score -- <slug>... | --all | --report [--dry]";
 
 async function main() {
   const args = process.argv.slice(2);
   const flags = new Set(args.filter((a) => a.startsWith("--")));
   const slugs = args.filter((a) => !a.startsWith("--"));
   if (
-    [...flags].some((f) => f !== "--all" && f !== "--report") ||
+    [...flags].some((f) => !["--all", "--report", "--dry"].includes(f)) ||
     (flags.size === 0 && slugs.length === 0)
   ) {
     console.error(USAGE);
@@ -25,7 +27,7 @@ async function main() {
   }
   const { prisma } = await import("../src/lib/prisma-client");
   const { enqueue } = await import("../src/lib/jobs/queue");
-  const { needsReadme, refreshBuildability } =
+  const { measureBuildability, needsReadme, refreshBuildability } =
     await import("../src/lib/score/store");
   try {
     const robots = await prisma.robot.findMany({
@@ -41,6 +43,7 @@ async function main() {
         slug: true,
         sourceRef: true,
         readmeFacts: true,
+        buildability: true,
         buildabilityScore: true,
       },
       orderBy: { slug: "asc" },
@@ -61,6 +64,40 @@ async function main() {
       const total = scored.reduce((n, r) => n + r.buildabilityScore!, 0);
       console.log(
         `${scored.length} scored, ${robots.length - scored.length} not yet; average ${scored.length ? Math.round(total / scored.length) : 0}.`,
+      );
+      return 0;
+    }
+
+    if (flags.has("--dry")) {
+      // What a new score would change, stored nowhere: each changed total,
+      // and each robot whose parts list reads otherwise.
+      let changed = 0;
+      let waiting = 0;
+      for (const robot of robots) {
+        if (needsReadme(robot)) {
+          waiting++;
+          continue;
+        }
+        const measured = await measureBuildability(prisma, robot.id);
+        if (!measured) continue;
+        const before = robot.buildability as {
+          components?: Array<{ key: string; reason: string }>;
+        } | null;
+        const parts = (b: typeof before) =>
+          b?.components?.find((c) => c.key === "parts")?.reason ?? "";
+        const total = measured.score.total;
+        if (
+          total === robot.buildabilityScore &&
+          parts(before) === parts(measured.score)
+        )
+          continue;
+        changed++;
+        console.log(
+          `${robot.slug}: ${robot.buildabilityScore ?? "none"} -> ${total} | parts: ${parts(measured.score)}`,
+        );
+      }
+      console.log(
+        `${changed} would change; ${waiting} wait for their README (not measured here). Nothing stored.`,
       );
       return 0;
     }

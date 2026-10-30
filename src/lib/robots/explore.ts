@@ -47,6 +47,8 @@ export interface RobotSummary {
   noLicense: boolean;
   /** No cost shown: no priced parts list, no figure from the creator. */
   noCost: boolean;
+  /** No real photo or video of it built, only a render or none (2026-10-30). */
+  noBuildPhoto: boolean;
   /** A photo exists, but its license keeps it on GitHub (2026-10-11). */
   photoWithheld: boolean;
   /**
@@ -324,7 +326,10 @@ export function isFiltered(query: ExploreQuery): boolean {
   return filterKey(query) !== "";
 }
 
-/** "Ready to build": 80 or more, licensed and finished (scoreLabel). */
+/**
+ * "Ready to build": 80 or more, licensed, finished, a known cost and a real
+ * photo of it built (scoreLabel).
+ */
 export function isReadyToBuild(robot: RobotSummary): boolean {
   return buildBand(robot) === "ready";
 }
@@ -336,6 +341,7 @@ export function buildLabel(robot: RobotSummary): string | null {
         noLicense: robot.noLicense,
         unfinished: robot.unfinished,
         noCost: robot.noCost,
+        noBuildPhoto: robot.noBuildPhoto,
       });
 }
 

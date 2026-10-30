@@ -8,7 +8,12 @@ import {
   buildabilityScore,
   type ScoreFacts,
 } from "./buildability";
-import { isCodeLink, type ReadmeFacts, treeFacts } from "./facts";
+import {
+  isCodeLink,
+  partsListDocument,
+  type ReadmeFacts,
+  treeFacts,
+} from "./facts";
 
 // The buildability score of a published robot (Phase 9), from what the
 // database holds for its pinned commit. Recomputed after every publish and
@@ -81,6 +86,7 @@ export function factsFromRobot(robot: RobotRow): ScoreFacts | null {
     cadFiles: Math.max(found.cadFiles, files.cad ? 1 : 0),
     cadLink: links.some((l) => l.type === "cad"),
     linkedPartsList: links.some((l) => l.type === "bom"),
+    partsListDocument: partsListDocument(tree, files.bom),
     linkedCode: links.some((l) => isCodeLink(l, robot.sourceRepo)),
     urdf: urdf ? { missing: urdf.missing.length } : null,
     bom: lines.length
@@ -112,13 +118,13 @@ export function factsFromRobot(robot: RobotRow): ScoreFacts | null {
 }
 
 /**
- * Measure a robot again from the database and store the score. Returns
- * null (and stores nothing) while its README is not measured.
+ * Measure a robot again from the database without storing anything (a dry
+ * run); null while its README is not measured.
  */
-export async function refreshBuildability(
+export async function measureBuildability(
   db: PrismaClient,
   robotId: string,
-): Promise<Buildability | null> {
+): Promise<{ robot: RobotRow; score: Buildability } | null> {
   const robot = await db.robot.findUnique({
     where: { id: robotId },
     select: ROBOT,
@@ -127,7 +133,20 @@ export async function refreshBuildability(
   if (!robot || robot.sourcePlatform !== "GITHUB") return null;
   const facts = factsFromRobot(robot);
   if (!facts) return null;
-  const score = buildabilityScore(facts);
+  return { robot, score: buildabilityScore(facts) };
+}
+
+/**
+ * Measure a robot again from the database and store the score. Returns
+ * null (and stores nothing) while its README is not measured.
+ */
+export async function refreshBuildability(
+  db: PrismaClient,
+  robotId: string,
+): Promise<Buildability | null> {
+  const measured = await measureBuildability(db, robotId);
+  if (!measured) return null;
+  const { robot, score } = measured;
   const stored: StoredBuildability = {
     ...score,
     commitSha: robot.sourceRef,

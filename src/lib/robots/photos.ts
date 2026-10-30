@@ -307,6 +307,21 @@ export function photoWithheld(robot: {
   return photoPath(robot) !== null && !previewAllowed(robot);
 }
 
+/**
+ * Whether the repository's photo shows the robot built (a photo or footage,
+ * not a 3D render): "Ready to build" needs one (the owner, 2026-10-30: "it's
+ * the proof that someone built it"). A photo its license keeps on GitHub
+ * counts too: the proof is in the repository either way.
+ */
+export function hasBuildPhoto(robot: {
+  files: unknown;
+  addedVia?: AddedVia;
+  sourceRepo: string;
+}): boolean {
+  const path = photoPath(robot);
+  return path !== null && !isRender(robot.sourceRepo, path);
+}
+
 export function photoOf(robot: {
   name: string;
   files: unknown;

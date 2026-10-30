@@ -8,6 +8,7 @@ import {
   strong,
 } from "@/components/legal/legal-page";
 import {
+  BUILD_PHOTO_NEEDED_SINCE,
   BUILD_STEPS,
   LINKED_CODE_POINTS,
   LINKED_PARTS_LIST_POINTS,
@@ -38,8 +39,9 @@ const day = (iso: string) =>
 export default function ScorePage() {
   const since = day(NOT_COUNTED_SINCE);
   const costSince = day(COST_NEEDED_SINCE);
+  const photoSince = day(BUILD_PHOTO_NEEDED_SINCE);
   return (
-    <LegalPage title="How we score" updated={costSince}>
+    <LegalPage title="How we score" updated={photoSince}>
       <p>
         Every robot on Robotheca has a buildability score from 0 to 100: how
         complete its published files are for someone who wants to rebuild it.
@@ -60,8 +62,9 @@ export default function ScorePage() {
           <strong className={strong}>Parts list, 20 points:</strong> 5 for a
           parts list in the repository, up to 10 more as lines have a quantity
           and a price, and up to 5 more as lines have a shop link. A parts list
-          kept outside the repository counts {LINKED_PARTS_LIST_POINTS}, because
-          Robotheca can&apos;t check it.
+          kept outside the repository, or in it as a spreadsheet or a PDF,
+          counts {LINKED_PARTS_LIST_POINTS}, because Robotheca can&apos;t check
+          it.
         </li>
         <li>
           <strong className={strong}>Software, 15 points:</strong> code in the
@@ -108,11 +111,14 @@ export default function ScorePage() {
       <ul className={list}>
         <li>
           <strong className={strong}>80 and more: Ready to build</strong>, when
-          the robot has a license, is finished, and its cost is known: a parts
-          list with prices, or the cost its creator states. Without a license it
-          shows &ldquo;Well documented, no license&rdquo;; when it isn&apos;t
-          finished, &ldquo;Well documented, not finished yet&rdquo;; when nobody
-          can tell what it costs, &ldquo;Well documented, cost unknown&rdquo;.
+          the robot has a license, is finished, its cost is known (a parts list
+          with prices, or the cost its creator states), and its repository has a
+          real photo or video of it built, the proof that someone built it.
+          Without a license it shows &ldquo;Well documented, no license&rdquo;;
+          when it isn&apos;t finished, &ldquo;Well documented, not finished
+          yet&rdquo;; when nobody can tell what it costs, &ldquo;Well
+          documented, cost unknown&rdquo;; with only a 3D render or no picture,
+          &ldquo;Well documented, no build photo yet&rdquo;.
         </li>
         <li>
           <strong className={strong}>50 to 79:</strong> Buildable with some
@@ -134,6 +140,12 @@ export default function ScorePage() {
 
       <h2 className={h2}>Changes</h2>
       <ul className={list}>
+        <li>
+          {photoSince}: &ldquo;Ready to build&rdquo; also needs a real photo or
+          video of the built robot in its repository; a 3D render alone is not
+          enough. A parts list kept in the repository as a spreadsheet or a PDF
+          counts like one linked outside it.
+        </li>
         <li>
           {costSince}: &ldquo;Ready to build&rdquo; also needs a known cost, and
           MuJoCo simulation models are found under more folder names.

@@ -17,6 +17,11 @@ export const NOT_COUNTED_SINCE = "2026-10-21";
  * were found under more names (shown on /score; the day it went live).
  */
 export const COST_NEEDED_SINCE = "2026-10-21";
+/**
+ * When "Ready to build" started to need a real photo or video of the built
+ * robot (the owner, 2026-10-30: "it's the proof that someone built it").
+ */
+export const BUILD_PHOTO_NEEDED_SINCE = "2026-10-30";
 
 export interface ScoreFacts {
   /** STL and 3MF files that are not the URDF's meshes. */
@@ -30,6 +35,12 @@ export interface ScoreFacts {
   bom: { lines: number; priced: number; linked: number } | null;
   /** A parts list linked outside the repository (a spreadsheet: external_links bom). */
   linkedPartsList: boolean;
+  /**
+   * A parts list in the repository as a spreadsheet or PDF, which the
+   * reader can't open (facts.ts partsListDocument): counted like a linked
+   * one (the owner, 2026-10-30). Absent: not looked for.
+   */
+  partsListDocument?: string | null;
   code: boolean;
   /** Code in another repository, linked in external_links (e.g. LeRobot). */
   linkedCode: boolean;
@@ -102,6 +113,12 @@ export interface LabelFacts {
    * Absent where the cost is not known to the caller (an import's review).
    */
   noCost?: boolean;
+  /**
+   * No real photo or video of the built robot in its repository: none, or
+   * only a 3D render (BUILD_PHOTO_NEEDED_SINCE). Absent where the photo is
+   * not known to the caller.
+   */
+  noBuildPhoto?: boolean;
 }
 
 /**
@@ -157,14 +174,17 @@ export function labelFacts(robot: {
 
 /**
  * What a score means, shown next to it (decided 2026-10-07). "Ready to
- * build" never goes to a robot without a license, one not finished, or
- * (2026-10-21) one whose cost nobody can tell.
+ * build" never goes to a robot without a license, one not finished,
+ * (2026-10-21) one whose cost nobody can tell, or (2026-10-30) one without
+ * a real photo or video of it built.
  */
 export function scoreLabel(total: number, facts?: LabelFacts): string {
   if (total >= 80 && facts?.noLicense) return "Well documented, no license";
   if (total >= 80 && facts?.unfinished)
     return "Well documented, not finished yet";
   if (total >= 80 && facts?.noCost) return "Well documented, cost unknown";
+  if (total >= 80 && facts?.noBuildPhoto)
+    return "Well documented, no build photo yet";
   if (total >= 80) return "Ready to build";
   if (total >= 50) return "Buildable with some effort";
   return "Incomplete documentation";
@@ -241,15 +261,41 @@ const LINKED_LIST_REASON =
 const LINKED_LIST_HINT =
   "Put the parts list in the repository too (a CSV or a Markdown table) so its prices and shop links can be checked.";
 
+/**
+ * A parts list Robotheca can't read: a spreadsheet or PDF in the
+ * repository (the owner, 2026-10-30), else one linked outside it.
+ */
+function unreadList(
+  f: ScoreFacts,
+): { reason: string; hint: string; readLabel: string } | null {
+  const doc = f.partsListDocument;
+  if (doc) {
+    const kind = /\.pdf$/i.test(doc) ? "a PDF" : "a spreadsheet";
+    return {
+      reason: `A parts list in the repository as ${kind} (${doc.slice(doc.lastIndexOf("/") + 1)}): Robotheca can't read its quantities, prices or shop links.`,
+      hint: "Add the parts list as a CSV or a Markdown table too, so its prices and shop links can be checked.",
+      readLabel: "The list Robotheca reads:",
+    };
+  }
+  return f.linkedPartsList
+    ? {
+        reason: LINKED_LIST_REASON,
+        hint: LINKED_LIST_HINT,
+        readLabel: "In the repository:",
+      }
+    : null;
+}
+
 function parts(f: ScoreFacts): ScoreComponent {
   const base = { key: "parts" as const, label: "Parts list", max: 20 };
+  const unread = unreadList(f);
   if (!f.bom || f.bom.lines === 0) {
-    return f.linkedPartsList
+    return unread
       ? {
           ...base,
           points: LINKED_PARTS_LIST_POINTS,
-          reason: LINKED_LIST_REASON,
-          hint: LINKED_LIST_HINT,
+          reason: unread.reason,
+          hint: unread.hint,
         }
       : {
           ...base,
@@ -262,13 +308,13 @@ function parts(f: ScoreFacts): ScoreComponent {
   const points =
     5 + Math.round((10 * priced) / lines) + Math.round((5 * linked) / lines);
   const read = `${plural(lines, "line", "lines")}: ${priced} with a quantity and a price, ${linked} with a shop link.`;
-  // A fuller list linked elsewhere counts when the repository's is thin.
-  if (f.linkedPartsList && points < LINKED_PARTS_LIST_POINTS) {
+  // A fuller list it can't read counts when the one it reads is thin.
+  if (unread && points < LINKED_PARTS_LIST_POINTS) {
     return {
       ...base,
       points: LINKED_PARTS_LIST_POINTS,
-      reason: `${LINKED_LIST_REASON} In the repository: ${read}`,
-      hint: LINKED_LIST_HINT,
+      reason: `${unread.reason} ${unread.readLabel} ${read}`,
+      hint: unread.hint,
     };
   }
   return {

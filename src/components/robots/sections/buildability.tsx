@@ -13,7 +13,8 @@ export function labelTone(total: number, facts?: LabelFacts): string {
   return total >= 80 &&
     !facts?.noLicense &&
     !facts?.unfinished &&
-    !facts?.noCost
+    !facts?.noCost &&
+    !facts?.noBuildPhoto
     ? "text-success"
     : total >= 50
       ? "text-text"

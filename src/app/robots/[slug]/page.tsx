@@ -347,6 +347,14 @@ export default async function RobotPage({
   const rateDate = rates?.date ?? null;
 
   const bomLinks = externalLinks.filter((l) => l.type === "bom");
+  // A parts list kept as a spreadsheet or PDF: linked, not read (2026-10-30).
+  const listDoc = data.partsListDocument && {
+    href: fileUrl(robot, data.partsListDocument),
+    name: data.partsListDocument.slice(
+      data.partsListDocument.lastIndexOf("/") + 1,
+    ),
+    kind: /\.pdf$/i.test(data.partsListDocument) ? "PDF" : "spreadsheet",
+  };
   const repoLabel = robot.sourceRepo.replace("https://", "");
   const related = (robot.relatedRepos as RelatedRepo[] | null) ?? [];
   const suggester = data.suggestedBy;
@@ -362,7 +370,11 @@ export default async function RobotPage({
   const specItems = formatSpecs(specs);
   const framework = frameworkName(software?.framework);
   // What decides the score's label besides the score (scoreLabel).
-  const facts = { ...labelFacts(robot), noCost: cost === null };
+  const facts = {
+    ...labelFacts(robot),
+    noCost: cost === null,
+    noBuildPhoto: data.noBuildPhoto,
+  };
   const ready = summary ? buildLabel(summary) === BUILD_BANDS.ready : false;
   const worksWith = [
     ...new Set(
@@ -701,6 +713,8 @@ export default async function RobotPage({
                     `${rows.length} ${rows.length === 1 ? "line" : "lines"}`
                   ) : bomLinks.length > 0 ? (
                     "External list"
+                  ) : listDoc ? (
+                    `A ${listDoc.kind}`
                   ) : (
                     <span className="font-normal text-muted">Not listed</span>
                   )}
@@ -941,6 +955,29 @@ export default async function RobotPage({
                 ) : null;
               })()}
             </>
+          ) : listDoc ? (
+            <div className="mt-4 flex flex-col items-start gap-1 text-[15px]">
+              <p>
+                The parts list is a {listDoc.kind} in the repository. Robotheca
+                can&apos;t read this file, so its quantities and prices are not
+                checked here.
+              </p>
+              <External
+                href={listDoc.href}
+                className={`inline-flex min-h-11 items-center font-semibold ${linkStyle}`}
+              >
+                Open {listDoc.name}
+              </External>
+              {bomLinks.map((link) => (
+                <External
+                  key={link.url}
+                  href={link.url}
+                  className={`inline-flex min-h-11 items-center font-semibold ${linkStyle}`}
+                >
+                  {link.label ?? "Open the parts list"}
+                </External>
+              ))}
+            </div>
           ) : bomLinks.length > 0 ? (
             <div className="mt-4 flex flex-col items-start gap-1 text-[15px]">
               <p>

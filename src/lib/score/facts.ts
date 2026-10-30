@@ -37,12 +37,55 @@ const NAMES_MUJOCO = /mujoco|mjcf/i;
 /** Copies of other projects inside a repository. */
 const VENDORED = /(^|\/)(node_modules|third[_-]?party|vendor|external)\//i;
 
+/**
+ * A parts list the reader can't open: a spreadsheet or a PDF whose own name
+ * says it is one ("BOM.xlsx", "POPI_bill_of_materials.xlsx",
+ * "BOM_and_Assembly_Guide.pdf", "轮足BOM表.xlsx"). It counts like a parts
+ * list linked outside the repository (the owner, 2026-10-30).
+ */
+const PARTS_LIST_DOCUMENT = /\.(xlsx|xls|ods|pdf)$/i;
+const PARTS_LIST_NAME =
+  /(?<![a-z])bom(?![a-z])|bill[-_ ]?of[-_ ]?materials?|parts?[-_ ]?list|物料|材料表|部品表/i;
+/** A circuit board's own parts ("pcb/uno-BOM.xlsx"), not the robot's. */
+const BOARD_ONLY =
+  /(?<![a-z])(pcbs?|pcba|kicad|gerbers?|easyeda|altium|schematics?)(?![a-z])/i;
+
+/**
+ * The repository's parts list kept as a spreadsheet or PDF, nearest the
+ * top first; robot.yaml's `files.bom` when it names one.
+ */
+export function partsListDocument(
+  tree: TreeEntry[],
+  named?: string | null,
+): string | null {
+  if (named && PARTS_LIST_DOCUMENT.test(named)) return named;
+  const found = tree
+    .map(([path]) => path)
+    .filter(
+      (path) =>
+        !VENDORED.test(path) &&
+        !BOARD_ONLY.test(path) &&
+        PARTS_LIST_DOCUMENT.test(path) &&
+        PARTS_LIST_NAME.test(path.slice(path.lastIndexOf("/") + 1)),
+    )
+    // Nearest the top, then the shortest; between versions, the latest.
+    .sort(
+      (a, b) =>
+        a.split("/").length - b.split("/").length ||
+        a.length - b.length ||
+        b.localeCompare(a),
+    );
+  return found[0] ?? null;
+}
+
 export interface TreeFacts {
   /** STL and 3MF files that are not the URDF's own meshes. */
   printableParts: number;
   cadFiles: number;
   simulationFiles: number;
   code: boolean;
+  /** partsListDocument; absent in analyses stored before 2026-10-30. */
+  partsListDocument?: string | null;
 }
 
 /**
@@ -90,6 +133,7 @@ export function treeFacts(
     cadFiles,
     simulationFiles,
     code: codeLanguages(tree).length > 0,
+    partsListDocument: partsListDocument(tree),
   };
 }
 

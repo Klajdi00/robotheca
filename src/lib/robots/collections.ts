@@ -176,7 +176,7 @@ const LIST: Entry[] = [
     short: "Ready to build",
     title: "Ready to build",
     description:
-      "Robots with a buildability of 80 or more, a license, a finished design and a known cost: the most complete documentation on Robotheca.",
+      "Robots with a buildability of 80 or more, a license, a finished design, a known cost and a real photo of one built: the most complete documentation on Robotheca.",
     filters: { build: ["ready"] },
   },
   {

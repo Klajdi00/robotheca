@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  hasBuildPhoto,
   isPhotoPath,
   isRender,
   notAPhoto,
@@ -75,6 +76,14 @@ describe("a 3D render", () => {
         "pictures/full_fixed_render_2.png",
       ),
     ).toBe(true);
+  });
+
+  it("is no proof that someone built the robot; a photo is, shown or not (2026-10-30)", () => {
+    expect(hasBuildPhoto(floating)).toBe(false);
+    expect(hasBuildPhoto(robot("YES"))).toBe(true);
+    // Kept on GitHub by its license: the proof is in the repository.
+    expect(hasBuildPhoto(robot("NO"))).toBe(true);
+    expect(hasBuildPhoto(robot("YES", false, []))).toBe(false);
   });
 
   it("a real photo is not, even in the same repository", () => {

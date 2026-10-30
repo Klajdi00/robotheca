@@ -1,7 +1,7 @@
 import type { Analysis } from "@/lib/import/analyse";
 import type { Draft } from "@/lib/import/draft";
 import type { ScoreFacts } from "./buildability";
-import { isCodeLink } from "./facts";
+import { isCodeLink, partsListDocument } from "./facts";
 
 // The score an import will get when published (Phase 9), from the
 // repository's analysis and the robot card being edited. Install and run
@@ -27,6 +27,10 @@ export function factsFromImport(
     cadFiles: Math.max(measured.tree.cadFiles, files.cad ? 1 : 0),
     cadLink: links.some((l) => l.type === "cad"),
     linkedPartsList: links.some((l) => l.type === "bom"),
+    partsListDocument:
+      partsListDocument([], files.bom) ??
+      measured.tree.partsListDocument ??
+      null,
     linkedCode: links.some((l) => isCodeLink(l, analysis.repo.url)),
     urdf: urdf ? { missing: urdf.missing } : null,
     // The parts list measured is the one the card keeps.
