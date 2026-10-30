@@ -252,8 +252,14 @@ approval.
          only once checked the same way: RAPID Hand's stored picture was a
          headset app's screenshot (its real photo of the built hand is
          listed instead). **Built and tested, deploying.**
-       - Decision 4 (HACK-FLY-32's cost): **sent 2026-10-30, waiting for
-         your yes or no.**
+       - Decision 4 (your yes, 2026-10-30): HACK-FLY-32 shows "~$105,
+         without the battery, the FPV camera and the radio you fly it
+         with" (its creator's total, BOM.md line 49), never the home's
+         "From …". **Built, full check green, pushed (471983b): waiting for
+         your deploy go** (the deploy was stopped by the permission check
+         without your explicit go).
+       - Decision 5 (LibreRover's "Several" and "-" lines): **sent
+         2026-10-30, waiting for your yes or no.**
     2. **Candidates**: 50 high-quality open-source robots not in the
        catalogue yet: complete CAD files, a parts list with prices, a
        step-by-step guide, photos of real builds, a clear licence, an
