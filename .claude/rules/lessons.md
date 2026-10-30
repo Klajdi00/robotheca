@@ -397,6 +397,11 @@ corrects something.
   (eslint, prettier) from node_modules, and the next check failed on
   "eslint not found". Run `npm audit fix` without `--omit=dev`, and
   `npm install` after any audit fix before checking.
+- 2026-10-30: `git -C <worktree> archive -o robotheca-app.tar` wrote the
+  archive inside the worktree, and the deploy folder still held the
+  previous one (aaf2cbd): caught by `git get-tar-commit-id` before the
+  upload. Give `-o` an absolute path, and check the archive's commit
+  before every upload.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner

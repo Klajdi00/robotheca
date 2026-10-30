@@ -333,8 +333,8 @@ approval.
        Apache, GPL): rewritten into clear steps, translated to English,
        the creator credited. Non-commercial: a link and a summary, unless
        the creator agrees. No licence: a link and Robotheca's own summary
-       only. With one example on a robot whose licence allows it. **Ready
-       to start** after the redesign.
+       only. With one example on a robot whose licence allows it. **Next
+       after Favourites** (your order, 2026-10-30).
 18. **After batch 11** (asked 2026-10-30): plans and lists to you before
     anything is built or added.
     - **A. Sign-up spam.** How many sign-in emails were sent and blocked
@@ -350,9 +350,12 @@ approval.
       email sent and none blocked since the limits went live; 9 accounts,
       all GitHub or Google; one scanner sent the form 72 times, all
       refused. It pointed at a published Next.js flaw (denial of service
-      through server actions): **the upgrade to Next.js 16.4.3 is built
-      and tested, waiting for your go.** The next layer (counts per day, a
-      trap field, a minimum time, throwaway domains) waits for your OK.
+      through server actions): **the upgrade to Next.js 16.4.3 is live**
+      (deployed 2026-10-30 on your go, cbea763, backup
+      pre-deploy-20261030-2227), with ExoMy's "End of life" note. The next
+      layer (counts per day, a trap field, a minimum time, throwaway
+      domains): **your yes 2026-10-30, in progress** (the daily counts add
+      columns to the sign-in day table, approved with it).
     - **B. Accounts** (replaces item 10): **plan written, waiting for your
       OK** (docs/ACCOUNTS_PLAN.md). Everything stays readable without an account.
       First version in this order: favourites (a heart on robot, software
@@ -364,7 +367,11 @@ approval.
       Later: email alerts (a weekly digest at most: Brevo's 300 a day are
       shared with sign-in emails) and creators claiming their pages. For
       each: what is stored, phone screens, effort, running cost; minimal
-      data, export and delete. **Ready to start** after A.
+      data, export and delete. **Your answer 2026-10-30: Favourites only
+      first** (2–3 days; traffic is still small and only 9 accounts exist,
+      so "Ready to build" and the guides come first). **Ready to start**
+      after A. My workshop and "I'm building this" come after item 17's
+      guides (point 3); "I built this" after the privacy and terms texts.
     - **C. "Wow" projects, research only** (running in parallel since
       2026-10-30, two helpers): (1) moonshots, hardware and software
       (flying vehicles and eVTOL drones, exoskeletons, self-driving kits,
@@ -376,9 +383,17 @@ approval.
       Hugging Face we don't list yet: linked, never hosted, licence
       checked, weights really downloadable. Top 20 of each, best first,
       then a proposed home page collection ("Moonshots"), separate from
-      Ready to build. **Research done, waiting for your choices**
-      (docs/wow/: moonshots-2026-10-30.md, ai-models-2026-10-30.md,
-      MOONSHOTS_COLLECTION.md).
+      Ready to build. **Research done** (docs/wow/:
+      moonshots-2026-10-30.md, ai-models-2026-10-30.md,
+      MOONSHOTS_COLLECTION.md). **Your yes 2026-10-30** to the "Moonshots"
+      row: imported in batches with a dry run each, and I look at every
+      video myself before anything reaches the home page. KungfuBot stays
+      out of the Moonshots row; it is not a weapon, so it can be listed
+      normally if its licence is clear. **Alongside** the items below.
+    - **Order after the security deploy** (yours, 2026-10-30): sign-up
+      protections (A), Favourites (B), then item 17 point 3 (guides on
+      Robotheca), with the creator requests and the Moonshots batches
+      alongside.
 
 ## Earlier decisions still open
 

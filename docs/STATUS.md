@@ -594,6 +594,13 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-10-30 (late night, 2): DEPLOYED cbea763 on the owner's go (backup
+  pre-deploy-20261030-2227; full check: unit 1486, database 149, browser
+  313): Next.js 16.4.3 (the server actions denial-of-service flaw,
+  GHSA-p3m5-59mp-jv5r), zod 4.6.7, fast-uri 3.1.9, and the robot page's
+  "End of life" note. Checked live: both web servers run 16.4.3, ExoMy
+  shows the note (phone and desktop), SO-101 does not, no sideways scroll.
+  The owner's decisions on item 18 recorded in docs/OWNER_QUEUE.md.
 - 2026-10-30 (late night): DEPLOYED aaf2cbd, batch 11, on the owner's one
   go (full check: unit 1486, database 149, browser 311; backups
   pre-deploy-20261030-2042, pre-data-20261030-2047 and -2051): the 60–69
