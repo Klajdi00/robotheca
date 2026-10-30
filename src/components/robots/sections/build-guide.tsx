@@ -132,6 +132,7 @@ export function BuildGuide({
                 {step.docPath ? (
                   <Link
                     href={filesHref(robot.slug, step.docPath)}
+                    rel="nofollow"
                     className={`${row} hover:text-link-hover`}
                   >
                     {body}
@@ -223,6 +224,7 @@ export function BuildGuide({
           </p>
           <Link
             href={filesHref(robot.slug, main)}
+            rel="nofollow"
             className={`inline-flex min-h-11 items-center font-semibold ${linkStyle}`}
           >
             Read the creator&apos;s guide
@@ -242,6 +244,7 @@ export function BuildGuide({
           {files.docs && (
             <Link
               href={filesHref(robot.slug, files.docs)}
+              rel="nofollow"
               className={`inline-flex min-h-11 items-center font-semibold ${linkStyle}`}
             >
               Read the documentation
@@ -258,6 +261,7 @@ export function BuildGuide({
               <li key={doc.path} className="border-b border-border">
                 <Link
                   href={filesHref(robot.slug, doc.path)}
+                  rel="nofollow"
                   className="flex min-h-11 flex-wrap items-center gap-x-2 text-[15px] font-semibold hover:text-link-hover"
                 >
                   <span className="break-all">{doc.path}</span>

@@ -55,6 +55,8 @@ export interface CatalogueRobot {
   sourceRepo?: string | null;
   /** Its photo, for "Ready to build" (hasBuildPhoto); absent: not known. */
   files?: unknown;
+  commercialUse?: "YES" | "NO" | "UNKNOWN";
+  previewOptOut?: boolean;
   /** The card's tools ("3D printer", "Soldering iron"). */
   tools?: string[];
   /** A listing's facts (listing.ts): its offers say whether parts are printed. */
@@ -140,12 +142,15 @@ export function catalogueEntry(robot: CatalogueRobot): CatalogueEntry {
         : scoreLabel(score, {
             ...labelFacts(robot),
             noCost: cost === null,
-            ...(robot.files !== undefined && {
-              noBuildPhoto: !hasBuildPhoto({
-                files: robot.files,
-                sourceRepo: robot.sourceRepo ?? "",
+            ...(robot.files !== undefined &&
+              robot.commercialUse !== undefined && {
+                noBuildPhoto: !hasBuildPhoto({
+                  files: robot.files,
+                  sourceRepo: robot.sourceRepo ?? "",
+                  commercialUse: robot.commercialUse,
+                  previewOptOut: robot.previewOptOut ?? false,
+                }),
               }),
-            }),
           }),
     score,
     parts,

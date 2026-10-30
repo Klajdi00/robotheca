@@ -102,6 +102,7 @@ export function Electronics({
                 <li key={f.path} className="border-b border-border">
                   <Link
                     href={filesHref(robot.slug, f.path)}
+                    rel="nofollow"
                     className={`flex min-h-11 flex-wrap items-center gap-x-2 ${linkStyle}`}
                   >
                     <span className="break-all">{f.path}</span>

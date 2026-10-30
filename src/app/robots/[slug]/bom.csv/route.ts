@@ -53,6 +53,8 @@ export async function GET(
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": `attachment; filename="${name}-parts.csv"`,
+      // A download, not a page to find (Search Console plan, 2026-10-30).
+      "X-Robots-Tag": "noindex",
     },
   });
 }

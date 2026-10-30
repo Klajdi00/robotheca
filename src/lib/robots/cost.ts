@@ -83,6 +83,11 @@ export interface DisplayedCost extends Money {
    * home page's "From …" (cost-corrections.ts, the owner, 2026-10-30).
    */
   leavesOut?: string;
+  /**
+   * A figure the creator states outside the repository: where it was read,
+   * linked after the label (cost-corrections.ts, the owner, 2026-10-30).
+   */
+  sourceLink?: { text: string; url: string };
 }
 
 const cents = (n: number) => Math.round(n * 100) / 100;

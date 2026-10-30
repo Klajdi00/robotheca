@@ -474,7 +474,9 @@ export default async function RobotPage({
               message={
                 data.photoWithheld
                   ? "Its license doesn't let Robotheca show its photos."
-                  : "This repository has no photo of the robot yet."
+                  : data.checkedPhoto
+                    ? "Its photos are only inside its README, so Robotheca links to them."
+                    : "This repository has no photo of the robot yet."
               }
               className="absolute inset-0"
             />
@@ -516,6 +518,19 @@ export default async function RobotPage({
             source file
           </External>
         </figcaption>
+      )}
+      {/* A checked photo of it built, linked, not shown (2026-10-30). */}
+      {data.checkedPhoto && (!photo || photo.render) && (
+        <p className="text-[13px]">
+          <External
+            href={data.checkedPhoto.url}
+            className={`inline-flex min-h-11 items-center ${inlineLink}`}
+          >
+            {data.checkedPhoto.where === "readme"
+              ? "A photo of it built, in its README"
+              : "A photo of it built, on GitHub"}
+          </External>
+        </p>
       )}
     </figure>
   );
@@ -695,6 +710,18 @@ export default async function RobotPage({
                               : cost.partial
                                 ? "Total of the priced parts."
                                 : "Total of the parts list."}
+                        {cost.sourceLink && (
+                          <>
+                            {" "}
+                            <External
+                              href={cost.sourceLink.url}
+                              className={inlineLink}
+                            >
+                              {cost.sourceLink.text}
+                            </External>
+                            .
+                          </>
+                        )}
                       </span>
                     </>
                   ) : (
@@ -905,6 +932,7 @@ export default async function RobotPage({
                     , read from{" "}
                     <Link
                       href={filesHref(robot.slug, files.bom)}
+                      rel="nofollow"
                       className={sectionLink}
                     >
                       {files.bom}
@@ -1121,6 +1149,7 @@ export default async function RobotPage({
                       <li key={folder.path} className="border-b border-border">
                         <Link
                           href={filesHref(robot.slug, folder.path)}
+                          rel="nofollow"
                           className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 py-1 hover:text-link-hover"
                         >
                           <span className="font-mono text-[13px] break-all">
@@ -1146,7 +1175,11 @@ export default async function RobotPage({
             letter={letters.files}
             title="Free files"
             aside={
-              <Link href={filesHref(robot.slug)} className={sectionLink}>
+              <Link
+                href={filesHref(robot.slug)}
+                rel="nofollow"
+                className={sectionLink}
+              >
                 Browse all files
               </Link>
             }
@@ -1156,6 +1189,7 @@ export default async function RobotPage({
                 <li key={l.label} className="border-b border-border">
                   <Link
                     href={filesHref(robot.slug, l.path)}
+                    rel="nofollow"
                     className="flex min-h-11 flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2.5 hover:text-link-hover"
                   >
                     <span className="text-[15px] font-semibold">{l.label}</span>

@@ -62,7 +62,10 @@ export function RepoMarkdown({
             const inside = resolveRepoPath(context.path, href);
             if (inside !== null) {
               return (
-                <Link href={`${context.filesBase}/${encodePath(inside)}`}>
+                <Link
+                  href={`${context.filesBase}/${encodePath(inside)}`}
+                  rel="nofollow"
+                >
                   {children}
                 </Link>
               );

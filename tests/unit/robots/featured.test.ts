@@ -330,4 +330,26 @@ describe("cost corrections", () => {
       leavesOut: "+ your smartphone (not included)",
     });
   });
+
+  it("shows a creator's cost read outside the repository, with its source (decision 3)", () => {
+    expect(
+      robotCost(robot("https://github.com/pollen-robotics/AmazingHand"), []),
+    ).toMatchObject({
+      amount: 200,
+      currency: "EUR",
+      under: true,
+      label: expect.stringContaining("Pollen Robotics"),
+      sourceLink: {
+        text: "their blog post",
+        url: "https://huggingface.co/blog/pollen-robotics/amazing-hand",
+      },
+    });
+    expect(
+      robotCost(robot("https://github.com/SYSU-RoboticsLab/RAPID-Hand"), []),
+    ).toMatchObject({
+      amount: 3500,
+      currency: "USD",
+      sourceLink: { url: "https://arxiv.org/abs/2506.07490" },
+    });
+  });
 });

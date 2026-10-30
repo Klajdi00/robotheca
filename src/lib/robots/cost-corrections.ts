@@ -24,6 +24,8 @@ interface CostCorrection {
    * leavesOut): never the home page's "From …" (the owner, 2026-10-30).
    */
   leavesOut?: string;
+  /** Where a figure from outside the repository was read, linked after the label. */
+  sourceLink?: { text: string; url: string };
   why: string;
 }
 
@@ -85,6 +87,33 @@ export const COST_CORRECTIONS: CostCorrection[] = [
     leavesOut: "without the gamepad you drive it with",
     why: "README.md line 13 lists a “WIreless Game Controller that supports Bluetooth”; the parts list (DirtCheapRobot_BOM.csv at 4c59dcb) prices everything else",
   },
+  // Costs the creators state outside the repository (item 17, decision 3:
+  // the owner's yes, 2026-10-30, "with a link to the blog post and the
+  // paper as the source"). Both sentences read again that day.
+  {
+    repo: "https://github.com/pollen-robotics/AmazingHand",
+    readme: null,
+    stated: { min: 0, max: 200, currency: "EUR", path: "", under: true },
+    label:
+      "As stated by Pollen Robotics, its creator, for one hand in off-the-shelf parts:",
+    sourceLink: {
+      text: "their blog post",
+      url: "https://huggingface.co/blog/pollen-robotics/amazing-hand",
+    },
+    why: "“costs less than €200 in off-the-shelf parts” (Pollen Robotics' blog on Hugging Face); the repository states no cost",
+  },
+  {
+    repo: "https://github.com/SYSU-RoboticsLab/RAPID-Hand",
+    readme: { amount: 3500, currency: "USD" },
+    stated: null,
+    label:
+      "As stated by its creators: the hand's motors, sensors, printed parts and electronics, approximately:",
+    sourceLink: {
+      text: "their paper",
+      url: "https://arxiv.org/abs/2506.07490",
+    },
+    why: "“total approximately $3,500” for the primary components, and Table 2's “Cost (USD) 3,500” (the creators' paper, appendix A.1.2); the repository states no cost",
+  },
 ];
 
 function correctionOf(repo: string | null | undefined) {
@@ -120,6 +149,7 @@ export function robotCost(
         ...cost,
         ...(fix.label && { label: fix.label }),
         ...(fix.leavesOut && { leavesOut: fix.leavesOut }),
+        ...(fix.sourceLink && { sourceLink: fix.sourceLink }),
       }
     : cost;
 }

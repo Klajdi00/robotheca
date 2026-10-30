@@ -39,6 +39,8 @@ export function svgResponse(svg: string, status = 200): Response {
       "Content-Type": "image/svg+xml; charset=utf-8",
       "Cache-Control": "no-cache, max-age=0, must-revalidate",
       "X-Content-Type-Options": "nosniff",
+      // An image for READMEs, not one to find (Search Console plan, 2026-10-30).
+      "X-Robots-Tag": "noindex",
       "Content-Security-Policy":
         "default-src 'none'; style-src 'unsafe-inline'",
     },

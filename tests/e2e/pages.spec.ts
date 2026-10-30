@@ -619,11 +619,22 @@ test.describe("robot page", () => {
     );
   });
 
-  test("a robot without a photo or parts file", async ({ page }) => {
+  // Open Duck Mini v2's only photos are uploads inside its README: checked
+  // by eye, linked, never copied (photos.ts CHECKED_BUILD_PHOTOS, 2026-10-30).
+  test("a robot whose photos are only in its README, without a parts file", async ({
+    page,
+  }) => {
     await page.goto("/robots/open-duck-mini-v2");
+    const figure = page.locator("#photo figure");
+    await expect(figure).toContainText(
+      "Its photos are only inside its README, so Robotheca links to them.",
+    );
     await expect(
-      page.getByText("This repository has no photo of the robot yet."),
-    ).toBeVisible();
+      figure.getByRole("link", { name: /A photo of it built, in its README/ }),
+    ).toHaveAttribute(
+      "href",
+      "https://github.com/user-attachments/assets/2a407765-70ad-48dd-8a5d-488f82503716",
+    );
     // The spreadsheet link comes from robot.yaml external_links (type bom).
     const bom = page.locator("#bom");
     await expect(

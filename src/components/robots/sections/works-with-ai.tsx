@@ -17,7 +17,11 @@ function Proof({ evidence, slug }: { evidence: AiEvidence; slug: string }) {
   switch (evidence.source) {
     case "files":
       return evidence.path ? (
-        <Link href={filesHref(slug, evidence.path)} className={proofLink}>
+        <Link
+          href={filesHref(slug, evidence.path)}
+          rel="nofollow"
+          className={proofLink}
+        >
           <span className="sr-only">In the project files: </span>
           <span className="font-mono text-[13px] break-all">
             {evidence.path}

@@ -13,7 +13,12 @@ import type { RobotYaml } from "@/lib/robot-yaml";
 import { aiEvidence, aiFiles, withAiLabel } from "@/lib/robots/ai";
 import type { DisplayedCost } from "@/lib/robots/cost";
 import type { RobotSummary } from "@/lib/robots/explore";
-import { hasBuildPhoto, photoOf, photoWithheld } from "@/lib/robots/photos";
+import {
+  checkedBuildPhoto,
+  hasBuildPhoto,
+  photoOf,
+  photoWithheld,
+} from "@/lib/robots/photos";
 import { PLATFORM_NAMES } from "@/lib/robots/listing";
 import { robotCost } from "@/lib/robots/cost-corrections";
 import { recentSnapshots, starGains } from "@/lib/robots/repo-stats";
@@ -318,6 +323,8 @@ export const getRobotPage = cache(async (slug: string) => {
     photoWithheld: photoWithheld(robot),
     /** No real photo or video of it built: never "Ready to build". */
     noBuildPhoto: !hasBuildPhoto(robot),
+    /** A checked photo of it built that Robotheca links to, not shows. */
+    checkedPhoto: checkedBuildPhoto(robot),
     /** Its parts list as a spreadsheet or PDF Robotheca can't read. */
     partsListDocument: partsListDocument(
       tree,

@@ -308,18 +308,143 @@ export function photoWithheld(robot: {
 }
 
 /**
- * Whether the repository's photo shows the robot built (a photo or footage,
- * not a 3D render): "Ready to build" needs one (the owner, 2026-10-30: "it's
- * the proof that someone built it"). A photo its license keeps on GitHub
- * counts too: the proof is in the repository either way.
+ * Real photos or videos of the built robot that Robotheca does not show,
+ * each checked by eye on 2026-10-30 (the owner: "A README photo you checked
+ * by hand counts as proof for 'Ready to build', with a link to it"):
+ * - "readme": an upload inside the README, not a file of the repository,
+ *   so it is linked, never copied (docs/OWNER_QUEUE.md, item 17);
+ * - "repository": a file whose license keeps it on GitHub. Those photos
+ *   are not looked at otherwise: RAPID Hand's stored one turned out to be a
+ *   headset app's screenshot.
+ */
+const CHECKED_BUILD_PHOTOS: Array<
+  | { repo: string; where: "readme"; url: string }
+  | { repo: string; where: "repository"; path: string }
+> = [
+  {
+    repo: "https://github.com/AntoBrandi/Arduino-Bot",
+    url: "https://github.com/user-attachments/assets/74157eb4-2f9c-4c7f-95d8-00c09da898f3",
+    where: "readme",
+  },
+  {
+    repo: "https://github.com/berkeley-humanoids/berkeley-humanoid-lite-arm",
+    url: "https://github.com/user-attachments/assets/84104020-76b0-4cef-8ed8-7ea395ef2de8",
+    where: "readme",
+  },
+  {
+    repo: "https://github.com/ALwtg/Cute-Table-Pet",
+    url: "https://github.com/user-attachments/assets/20685b7f-ca69-4a37-ab86-58e8c782d8ef",
+    where: "readme",
+  },
+  {
+    repo: "https://github.com/minhazislamnafi/HACK-FLY-32",
+    url: "https://github.com/user-attachments/assets/be098dd2-32f8-47a0-a8e6-6cb3d9618ddf",
+    where: "readme",
+  },
+  {
+    repo: "https://github.com/NVIDIA-AI-IOT/jetracer",
+    url: "https://user-images.githubusercontent.com/25759564/67250038-b1c22e00-f41e-11e9-82d2-bbb17526310b.jpg",
+    where: "readme",
+  },
+  {
+    repo: "https://github.com/makerspet/makerspet_loki",
+    url: "https://github.com/makerspet/makerspet_loki/assets/143911662/9e3857b0-df87-4fda-9d94-bfc53fed399d",
+    where: "readme",
+  },
+  {
+    repo: "https://github.com/makerspet/makerspet_snoopy",
+    url: "https://github.com/makerspet/makerspet_snoopy/assets/143911662/689842a7-321f-4944-9b04-38ad58f68a2c",
+    where: "readme",
+  },
+  {
+    repo: "https://github.com/Rhoban/microban",
+    url: "https://github.com/user-attachments/assets/e7bc975c-ab70-4ce5-a882-225468f9ffff",
+    where: "readme",
+  },
+  {
+    repo: "https://github.com/apirrone/Open_Duck_Mini",
+    url: "https://github.com/user-attachments/assets/2a407765-70ad-48dd-8a5d-488f82503716",
+    where: "readme",
+  },
+  {
+    repo: "https://github.com/dorianborian/penbot-mini",
+    url: "https://github.com/user-attachments/assets/dda5b474-d050-449c-b7d1-ec6a3b3e0ea9",
+    where: "readme",
+  },
+  {
+    repo: "https://github.com/yousseftamer-eng/Ratatouille_3_Micromouse",
+    url: "https://github.com/user-attachments/assets/68fd329b-e386-4ed5-91f8-458a0754965d",
+    where: "readme",
+  },
+  {
+    repo: "https://github.com/MarkMakies/Roverling-Mk-II",
+    url: "https://github.com/MarkMakies/Roverling-Mk-II/assets/105891859/53bcc2d5-a095-483d-891b-787f3cfac39f",
+    where: "readme",
+  },
+  {
+    repo: "https://github.com/Misha999777/triangle",
+    url: "https://github.com/user-attachments/assets/0581bb6a-d331-43c2-a018-158344336e4d",
+    where: "readme",
+  },
+  {
+    repo: "https://github.com/upkie/upkie",
+    url: "https://github.com/upkie/upkie/assets/1189580/2fc5ee4a-81b0-425c-83df-558c7147cc59",
+    where: "readme",
+  },
+  {
+    repo: "https://github.com/Jerome-Graves/yertle",
+    url: "https://user-images.githubusercontent.com/12387040/159661633-2cda4357-3ed2-483c-bc63-b13c3e34d269.gif",
+    where: "readme",
+  },
+  {
+    // The built hand on a robot arm, with labels; non-commercial license.
+    repo: "https://github.com/SYSU-RoboticsLab/RAPID-Hand",
+    path: "RapidTeleop/assets/images/leader_follower_1_00.png",
+    where: "repository",
+  },
+];
+
+const checkedEntry = (repo: string) => {
+  const key = repo.toLowerCase().replace(/\/$/, "");
+  return CHECKED_BUILD_PHOTOS.find((p) => p.repo.toLowerCase() === key);
+};
+
+/**
+ * A checked photo of the built robot that Robotheca links to and does not
+ * show: the README upload, or the file at the pinned commit.
+ */
+export function checkedBuildPhoto(robot: {
+  sourceRepo: string;
+  sourceRef: string;
+}): { url: string; where: "readme" | "repository" } | null {
+  const found = checkedEntry(robot.sourceRepo);
+  if (!found) return null;
+  return found.where === "readme"
+    ? { url: found.url, where: "readme" }
+    : { url: fileUrl(robot, found.path), where: "repository" };
+}
+
+/**
+ * Whether there is a real photo or video of the robot built: "Ready to
+ * build" needs one (the owner, 2026-10-30: "it's the proof that someone
+ * built it"). The repository's photo counts when Robotheca shows it and it
+ * is not a 3D render (the picture check); otherwise only a photo checked by
+ * eye (CHECKED_BUILD_PHOTOS).
  */
 export function hasBuildPhoto(robot: {
   files: unknown;
   addedVia?: AddedVia;
   sourceRepo: string;
+  commercialUse: "YES" | "NO" | "UNKNOWN";
+  previewOptOut: boolean;
 }): boolean {
   const path = photoPath(robot);
-  return path !== null && !isRender(robot.sourceRepo, path);
+  return (
+    (path !== null &&
+      previewAllowed(robot) &&
+      !isRender(robot.sourceRepo, path)) ||
+    checkedEntry(robot.sourceRepo) !== undefined
+  );
 }
 
 export function photoOf(robot: {

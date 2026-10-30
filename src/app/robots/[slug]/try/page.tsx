@@ -18,6 +18,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `Try ${found.robot.name} in the browser`,
     description: `Move ${found.robot.name}'s joints in a physics simulation (MuJoCo) running in your browser, from the creator's files on GitHub.`,
     alternates: { canonical: `/robots/${slug}/try` },
+    // A tool on one template, not a page to find on its own: the robot
+    // page is (Search Console plan, the owner's OK, 2026-10-30).
+    robots: { index: false, follow: true },
   };
 }
 

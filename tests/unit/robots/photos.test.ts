@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  checkedBuildPhoto,
   hasBuildPhoto,
   isPhotoPath,
   isRender,
@@ -78,12 +79,41 @@ describe("a 3D render", () => {
     ).toBe(true);
   });
 
-  it("is no proof that someone built the robot; a photo is, shown or not (2026-10-30)", () => {
+  it("is no proof that someone built the robot; a shown photo is (2026-10-30)", () => {
     expect(hasBuildPhoto(floating)).toBe(false);
     expect(hasBuildPhoto(robot("YES"))).toBe(true);
-    // Kept on GitHub by its license: the proof is in the repository.
-    expect(hasBuildPhoto(robot("NO"))).toBe(true);
     expect(hasBuildPhoto(robot("YES", false, []))).toBe(false);
+    // Kept on GitHub by its license, and never looked at: no proof (RAPID
+    // Hand's stored picture was a headset app's screenshot).
+    expect(hasBuildPhoto(robot("NO"))).toBe(false);
+    expect(hasBuildPhoto(robot("YES", true))).toBe(false);
+  });
+
+  it("a photo checked by eye counts, linked and not shown (2026-10-30)", () => {
+    const sha = "b".repeat(40);
+    // A README upload: Open Duck Mini v2 has no photo file of its own.
+    const duck = {
+      ...robot("YES", false, []),
+      sourceRepo: "https://github.com/apirrone/Open_Duck_Mini",
+      sourceRef: sha,
+    };
+    expect(hasBuildPhoto(duck)).toBe(true);
+    expect(checkedBuildPhoto(duck)).toEqual({
+      url: "https://github.com/user-attachments/assets/2a407765-70ad-48dd-8a5d-488f82503716",
+      where: "readme",
+    });
+    // A file its license keeps on GitHub, linked at the pinned commit.
+    const rapid = {
+      ...robot("NO", false, ["RapidTeleop/assets/images/visionpro_main.png"]),
+      sourceRepo: "https://github.com/SYSU-RoboticsLab/RAPID-Hand",
+      sourceRef: sha,
+    };
+    expect(hasBuildPhoto(rapid)).toBe(true);
+    expect(checkedBuildPhoto(rapid)).toEqual({
+      url: `https://github.com/SYSU-RoboticsLab/RAPID-Hand/blob/${sha}/RapidTeleop/assets/images/leader_follower_1_00.png`,
+      where: "repository",
+    });
+    expect(checkedBuildPhoto(robot("YES"))).toBeNull();
   });
 
   it("a real photo is not, even in the same repository", () => {
