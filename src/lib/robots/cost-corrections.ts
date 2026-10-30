@@ -19,6 +19,11 @@ interface CostCorrection {
   stated?: StatedCost | null;
   /** Shown under the cost instead of "As stated by the creator." */
   label?: string;
+  /**
+   * What the figure leaves out, shown right after it (DisplayedCost
+   * leavesOut): never the home page's "From …" (the owner, 2026-10-30).
+   */
+  leavesOut?: string;
   why: string;
 }
 
@@ -63,18 +68,22 @@ export const COST_CORRECTIONS: CostCorrection[] = [
     why: "“总共：￥25.8” counts the parts without the controller, which “大概要花费 ￥70” (README lines 50 and 52 at 982346d)",
   },
   // The next ten cheapest robots, checked the same day: the creator's
-  // figure leaves out the robot's own computer, and gives no price for it.
+  // figure leaves out a main part and gives no price for it. The owner:
+  // keep the figure with a clear note, never for "From …".
   {
     repo: "https://github.com/covao/TatamiRacer",
-    readme: null,
-    stated: null,
+    leavesOut: "without the Raspberry Pi and micro SD card",
     why: "“Approximate cost (without Raspberry Pi and micro SD card) | 6,000 yen” (README.md line 48 at 9aa07f5): the Raspberry Pi is its computer",
   },
   {
     repo: "https://github.com/ob-f/OpenBot",
-    readme: null,
-    stated: null,
+    leavesOut: "+ your smartphone (not included)",
     why: "“OpenBot leverages smartphones as brains … a small electric vehicle that costs about $50 and serves as a robot body” (README.md line 27 at 216ecb0): the phone is not priced",
+  },
+  {
+    repo: "https://github.com/paulemccabe1/DirtCheapRobot",
+    leavesOut: "without the gamepad you drive it with",
+    why: "README.md line 13 lists a “WIreless Game Controller that supports Bluetooth”; the parts list (DirtCheapRobot_BOM.csv at 4c59dcb) prices everything else",
   },
 ];
 
@@ -106,5 +115,11 @@ export function robotCost(
       ? fix.stated
       : ((robot.statedCost as StatedCost | null) ?? null);
   const cost = displayedCost(readme, lines, stated);
-  return cost && fix?.label ? { ...cost, label: fix.label } : cost;
+  return cost && fix
+    ? {
+        ...cost,
+        ...(fix.label && { label: fix.label }),
+        ...(fix.leavesOut && { leavesOut: fix.leavesOut }),
+      }
+    : cost;
 }

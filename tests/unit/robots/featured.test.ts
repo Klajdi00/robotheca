@@ -304,7 +304,7 @@ describe("cost corrections", () => {
     });
   });
 
-  it("shows no cost that leaves out the robot's own computer", () => {
+  it("keeps a figure that leaves out a part, saying which", () => {
     expect(
       robotCost(
         robot("https://github.com/covao/TatamiRacer", {
@@ -313,7 +313,10 @@ describe("cost corrections", () => {
         }),
         [],
       ),
-    ).toBeNull();
+    ).toMatchObject({
+      amount: 6000,
+      leavesOut: "without the Raspberry Pi and micro SD card",
+    });
     expect(
       robotCost(
         robot("https://github.com/ob-f/OpenBot", {
@@ -322,6 +325,9 @@ describe("cost corrections", () => {
         }),
         [{ quantity: 2, unitPrice: null, totalPrice: null, currency: null }],
       ),
-    ).toBeNull();
+    ).toMatchObject({
+      amount: 50,
+      leavesOut: "+ your smartphone (not included)",
+    });
   });
 });

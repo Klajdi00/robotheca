@@ -30,6 +30,8 @@ export interface CatalogueEntry {
     under?: boolean;
     partial?: boolean;
     source: string;
+    /** "without the Raspberry Pi…" (cost-corrections.ts). */
+    leavesOut?: string;
   } | null;
   /** "Ready to build" and the others (scoreLabel); null: not measured. */
   label: string | null;
@@ -127,6 +129,7 @@ export function catalogueEntry(robot: CatalogueRobot): CatalogueEntry {
       ...(cost.under ? { under: true } : {}),
       ...(cost.partial ? { partial: true } : {}),
       source: cost.source,
+      ...(cost.leavesOut ? { leavesOut: cost.leavesOut } : {}),
     },
     label:
       score === null
@@ -170,9 +173,11 @@ function costWords(cost: NonNullable<CatalogueEntry["cost"]>): string {
     cost.min,
     cost.under,
   );
-  return cost.source === "parts"
-    ? `${cost.partial ? "from " : ""}${amount} (${cost.partial ? "its priced parts" : "total of its parts list"})`
-    : `${amount} (as stated by its creator)`;
+  const words =
+    cost.source === "parts"
+      ? `${cost.partial ? "from " : ""}${amount} (${cost.partial ? "its priced parts" : "total of its parts list"})`
+      : `${amount} (as stated by its creator)`;
+  return cost.leavesOut ? `${words}, ${cost.leavesOut}` : words;
 }
 
 /** "Cost: €21 (total of its parts list)." as the robot page gives it. */

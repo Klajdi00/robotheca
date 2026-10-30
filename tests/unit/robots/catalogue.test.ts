@@ -619,6 +619,11 @@ describe("the home page (the redesign's step 3)", () => {
         costEur: 14,
         cost: { ...usd(16), partial: true },
       }),
+      robot("Without", {
+        buildability: 60,
+        costEur: 20,
+        cost: { ...usd(22), leavesOut: "without the Raspberry Pi" },
+      }),
       robot("Low", { buildability: 40, costEur: 5, cost: usd(6) }),
       robot("Fair", { buildability: 60, costEur: 40, cost: usd(45) }),
       robot("Dear", { buildability: 90, costEur: 400, cost: usd(450) }),

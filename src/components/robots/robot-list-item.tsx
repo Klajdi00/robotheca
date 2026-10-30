@@ -56,6 +56,11 @@ function Cost({
           {approx}
         </span>
       )}
+      {robot.cost.leavesOut && (
+        <span className="block text-[12px] font-semibold">
+          {robot.cost.leavesOut}
+        </span>
+      )}
     </>
   );
 }

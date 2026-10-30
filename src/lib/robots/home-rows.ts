@@ -287,7 +287,8 @@ export function collectionTiles(
 /**
  * The robot with the lowest known cost (in euros, at the day's rate), for
  * "From €X for … to full humanoids": a figure for the whole robot, never
- * a range or an "under" bound.
+ * a range, an "under" bound, or one that leaves out a part ("without the
+ * Raspberry Pi", the owner, 2026-10-30).
  */
 export function cheapestRobot(robots: RobotSummary[]): RobotSummary | null {
   return (
@@ -299,6 +300,7 @@ export function cheapestRobot(robots: RobotSummary[]): RobotSummary | null {
           r.costEur !== null &&
           !r.cost.under &&
           !r.cost.partial &&
+          !r.cost.leavesOut &&
           (r.cost.min === undefined || r.cost.min === r.cost.amount),
       )
       .sort((a, b) => a.costEur! - b.costEur! || byName(a, b))[0] ?? null

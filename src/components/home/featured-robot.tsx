@@ -83,6 +83,7 @@ export function HeroPhotos({
                         )}
                       </span>
                       {approx && <> {approx}</>}
+                      {robot.cost.leavesOut && <> {robot.cost.leavesOut}</>}
                     </>
                   )}
                 </span>

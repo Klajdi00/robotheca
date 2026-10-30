@@ -14,7 +14,7 @@ import {
   findExecutables,
   type RepoTree,
 } from "@/lib/robots/executables";
-import { isPhotoPath } from "@/lib/robots/photos";
+import { isPhotoPath, photoTooLarge } from "@/lib/robots/photos";
 import {
   partLinkProblems,
   type RobothecaPartLinks,
@@ -113,7 +113,6 @@ export interface RobotCheck {
   statedCost?: StatedCost | null;
 }
 
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 /** Files kept for the project files browser (more are rare and huge). */
 export const MAX_TREE_FILES = 5000;
 
@@ -215,8 +214,10 @@ export async function checkRobot(
     // none, or reported above as missing
   } else if (!isPhotoPath(imagePath)) {
     check.problems.push(`${imagePath} is not an image`);
-  } else if (imageSize > MAX_IMAGE_BYTES) {
-    check.problems.push(`${imagePath} is larger than 5 MB`);
+  } else if (photoTooLarge(imagePath, imageSize)) {
+    check.problems.push(
+      `${imagePath} is too large (5 MB at most, 25 MB for an animated GIF)`,
+    );
   } else {
     check.image = { path: imagePath, sizeKb: Math.round(imageSize / 1024) };
   }

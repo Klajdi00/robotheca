@@ -56,6 +56,15 @@ describe("a 3D render", () => {
     sourceRepo: "https://github.com/mrk-fox/FloatingFace",
   };
 
+  it("OOMWOO's photo is a render too (no real photo in its repository)", () => {
+    expect(
+      isRender(
+        "https://github.com/makerspet/OOMWOO",
+        "assets/vacuum_model_top.webp",
+      ),
+    ).toBe(true);
+  });
+
   it("is marked as a render, and its description says so", () => {
     const photo = photoOf(floating)!;
     expect(photo.render).toBe(true);

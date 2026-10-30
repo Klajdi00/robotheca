@@ -123,7 +123,15 @@ describe("checkRobot", () => {
 
   it("rejects images over 5 MB", async () => {
     const check = await checkRobot("arm.robot.yaml", yaml(), fakeRepo({ ...complete, "img/arm.jpg": 6 * 1024 * 1024 }));
-    expect(check.problems).toEqual(["img/arm.jpg is larger than 5 MB"]);
+    expect(check.problems).toEqual(["img/arm.jpg is too large (5 MB at most, 25 MB for an animated GIF)"]);
+  });
+
+  it("takes an animated GIF up to 25 MB, shown as a video", async () => {
+    const files: Record<string, string | number> = { ...complete, "img/arm.gif": 24 * 1024 * 1024 };
+    delete files["img/arm.jpg"];
+    const check = await checkRobot("arm.robot.yaml", yaml().replace("img/arm.jpg", "img/arm.gif"), fakeRepo(files));
+    expect(check.problems).toEqual([]);
+    expect(check.image?.path).toBe("img/arm.gif");
   });
 
   it("an unreadable BOM leaves the parts list empty but does not block the robot", async () => {

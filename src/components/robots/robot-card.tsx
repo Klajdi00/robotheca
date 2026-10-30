@@ -197,6 +197,11 @@ export function RobotCard({
                   <span className="block min-h-[17px] text-[12px] leading-[17px] text-muted-dark">
                     {approx}
                   </span>
+                  {robot.cost.leavesOut && (
+                    <span className="block text-[12px] leading-[17px] font-semibold">
+                      {robot.cost.leavesOut}
+                    </span>
+                  )}
                 </>
               ) : (
                 <span className="block min-h-[38px] text-[13px] text-muted-dark">

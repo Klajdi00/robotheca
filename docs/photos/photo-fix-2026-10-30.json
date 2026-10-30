@@ -1,0 +1,26 @@
+{
+  "decided": "2026-10-30",
+  "rule": "A real photo of the assembled robot, otherwise a clean render of the whole robot, otherwise none: never a logo, a diagram, a circuit board alone, a screenshot or a single part (the owner, 2026-10-14). The owner, 2026-10-30: \"Picture check: yes, backup first, same treatment as FloatingFace. Start with Roboto Origin: I want it as the featured robot, so look in the creator's own repository and pages for a real photo of the assembled robot.\" A render kept as a robot's photo is labelled \"3D render\" (src/lib/robots/photos.ts RENDERS). Animated GIFs up to 25 MB are allowed: pages show them as videos.",
+  "changes": [
+    {
+      "slug": "roboto-origin",
+      "photo": "assets/atom01-01.gif",
+      "why": "the photo was the robot's parts laid out flat (assets/1280X1280.JPEG); the repository's only real pictures of the built robot are two clips of it walking outdoors (README: \"Robot Demo GIF\"), assets/atom01-01.gif (426x240, 67 frames, 5.7 MB) and atom01-02.gif (9.1 MB); its sharp pictures (assets/1280X1280.PNG, modules/rpo_hardware/atom_id.png) are renders with a large ROBO PARTY wordmark. The creator's site (roboparty.com) is marked \"All rights reserved\": nothing taken from it"
+    },
+    {
+      "slug": "physical-ant",
+      "photo": "imgs/traj_ppo.gif",
+      "why": "no photo; imgs/traj_ppo.gif (1920x1080, 79 frames, 24 MB, shown in the README) is real footage of the built robot walking on a mat; imgs/robots.png is a labelled diagram of the setup"
+    },
+    {
+      "slug": "koriobots",
+      "photo": "assets/readme/atonaton_koriobots_lighting_test.gif",
+      "why": "the photo was a close-up of one part (assets/hardware/koriobots_cable_drum.jpg); the creator's clip assets/readme/atonaton_koriobots_lighting_test.gif (450x450, 2.7 MB) shows the built robots, cable-driven discs, moving on stage, with no one in the shot"
+    },
+    {
+      "slug": "ewu-asme-sdc-2026-robot",
+      "photo": null,
+      "why": "the photo was a gallery of CAD views of parts (assets/fig06-chassis-final-gallery.png); every picture in the repository is a CAD editor view with grid lines and editor icons (cover-cad-render.png included), none a real photo or a clean render"
+    }
+  ]
+}

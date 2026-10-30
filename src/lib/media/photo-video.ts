@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { BOT_USER_AGENT } from "@/lib/bot";
-import { photoOf } from "@/lib/robots/photos";
+import { MAX_GIF_PHOTO_BYTES, photoOf } from "@/lib/robots/photos";
 import { rawUrl } from "@/lib/robots/links";
 import { publicRobots } from "@/lib/robots/visibility";
 import { gifInfo } from "./gif";
@@ -23,8 +23,8 @@ import { gifInfo } from "./gif";
 // limit (docs/SECURITY.md §1.4).
 
 export const PHOTO_VIDEO = {
-  /** GIFs larger than this are kept as they are (none on 2026-10-28: 5 MB). */
-  maxGifBytes: 25 * 1024 * 1024,
+  /** GIFs larger than this are kept as they are (none: photos.ts). */
+  maxGifBytes: MAX_GIF_PHOTO_BYTES,
   /** Videos are at most this wide: the robot page's photo is 800 px. */
   maxWidth: 800,
   /** A video must be at most this share of the GIF's weight. */

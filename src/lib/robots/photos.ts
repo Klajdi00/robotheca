@@ -14,6 +14,19 @@ export function isPhotoPath(path: string): boolean {
   return PHOTO.test(path) && !/\.svgz?$/i.test(path);
 }
 
+/** The largest photo a robot may have. */
+export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+/**
+ * The largest animated GIF: pages show it as a light looping video
+ * (src/lib/media/photo-video.ts). Some creators' only real footage of
+ * their robot is a GIF over 5 MB (Roboto Origin, Physical Ant, 2026-10-30).
+ */
+export const MAX_GIF_PHOTO_BYTES = 25 * 1024 * 1024;
+
+export function photoTooLarge(path: string, bytes: number): boolean {
+  return bytes > (/\.gif$/i.test(path) ? MAX_GIF_PHOTO_BYTES : MAX_PHOTO_BYTES);
+}
+
 // Pictures whose names say they are not a photo (or a 3D render) of the
 // robot (2026-10-14: sesame-robot showed a line drawing named
 // "sesame-topdown", others a logo, a schematic, a QR code, a Unity texture or
@@ -149,6 +162,12 @@ const RENDERS: Array<{ repo: string; path: string }> = [
   {
     repo: "https://github.com/mrk-fox/FloatingFace",
     path: "pictures/full_fixed_render_2.png",
+  },
+  // The picture check of 2026-10-30 (docs/photos/photo-fix-2026-10-30.json):
+  // repositories with no real photo of the robot, only a clean render.
+  {
+    repo: "https://github.com/makerspet/oomwoo",
+    path: "assets/vacuum_model_top.webp",
   },
 ];
 

@@ -663,6 +663,11 @@ export default async function RobotPage({
                         rateDate={rateDate}
                         className="justify-end"
                       />
+                      {cost.leavesOut && (
+                        <span className="block text-[14px] font-semibold">
+                          {cost.leavesOut}
+                        </span>
+                      )}
                       {cost.note && (
                         <span className="block text-[13px] font-normal text-muted">
                           {cost.note}.

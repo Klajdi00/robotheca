@@ -77,6 +77,12 @@ export interface DisplayedCost extends Money {
    * explaining (cost-corrections.ts, 2026-10-25).
    */
   label?: string;
+  /**
+   * What the figure leaves out, shown right after it wherever it shows
+   * ("+ your smartphone (not included)"); such a cost never stands for the
+   * home page's "From …" (cost-corrections.ts, the owner, 2026-10-30).
+   */
+  leavesOut?: string;
 }
 
 const cents = (n: number) => Math.round(n * 100) / 100;

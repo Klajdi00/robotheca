@@ -189,17 +189,27 @@ export interface RobotMetaInput {
   commercialUse: "YES" | "NO" | "UNKNOWN";
 }
 
-function costWords(cost: DisplayedCost): string {
+function amountWords(cost: DisplayedCost): string {
   return `${cost.partial ? "from " : ""}${formatCostAmount(cost.amount, cost.currency, cost.min, cost.under)}`;
 }
 
-/** "Parts total €226.30.", "$50–$60 as stated by its creator." (also the share card). */
+/** "$50 + your smartphone (not included)": with what it leaves out. */
+function costWords(cost: DisplayedCost): string {
+  const amount = amountWords(cost);
+  return cost.leavesOut ? `${amount} ${cost.leavesOut}` : amount;
+}
+
+/**
+ * "Parts total €226.30.", "$50–$60 as stated by its creator.", "¥6,000 as
+ * stated by its creator, without the Raspberry Pi…" (also the share card).
+ */
 export function costSentence(cost: DisplayedCost): string {
-  const amount = costWords(cost);
-  if (cost.source === "parts") {
-    return cost.partial ? `Priced parts ${amount}.` : `Parts total ${amount}.`;
-  }
-  return `${amount[0].toUpperCase()}${amount.slice(1)} as stated by its creator.`;
+  const amount = amountWords(cost);
+  const sentence =
+    cost.source === "parts"
+      ? `${cost.partial ? "Priced parts" : "Parts total"} ${amount}`
+      : `${amount[0].toUpperCase()}${amount.slice(1)} as stated by its creator`;
+  return cost.leavesOut ? `${sentence}, ${cost.leavesOut}.` : `${sentence}.`;
 }
 
 const plural = (n: number, one: string, many: string) =>

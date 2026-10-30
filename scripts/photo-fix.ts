@@ -5,7 +5,8 @@
 // robot, the photo in its card (Robot.files), its robot.yaml (Robot.robotYaml)
 // and its published import's draft, so a later re-publish keeps the choice.
 // A path must be in the robot's stored file list at its commit, a raster
-// image, and at most 5 MB (the publish check's limit). Robots a creator or
+// image, and at most 5 MB, or 25 MB for an animated GIF shown as a video
+// (the publish check's limits, src/lib/robots/photos.ts). Robots a creator or
 // the seed added are refused: their photo is a person's choice. Nothing is
 // downloaded; the photo still loads from GitHub when a page is shown.
 
@@ -13,9 +14,7 @@ import { readFile } from "node:fs/promises";
 import "dotenv/config";
 import type { Prisma } from "../src/generated/prisma/client";
 import { generateRobotYaml, parseRobotYaml } from "../src/lib/robot-yaml";
-import { isPhotoPath } from "../src/lib/robots/photos";
-
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+import { isPhotoPath, photoTooLarge } from "../src/lib/robots/photos";
 
 interface Decision {
   slug: string;
@@ -95,8 +94,8 @@ async function main() {
           refuse(`${d.photo} is not a raster image`);
           continue;
         }
-        if (size > MAX_IMAGE_BYTES) {
-          refuse(`${d.photo} is larger than 5 MB`);
+        if (photoTooLarge(d.photo, size)) {
+          refuse(`${d.photo} is too large (5 MB, 25 MB for a GIF)`);
           continue;
         }
       }
