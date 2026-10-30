@@ -276,9 +276,23 @@ approval.
          self-balancing vehicle (would switch to its "full" list), EzRover
          and MicroDuck replica (costs removed by hand would come back);
          MiniLoong and the SimpleFOC balancer (their lists can't be read
-         right). Two questions (Sawppy's budget list, HACK-FLY-32's cost
-         "without …" counting for Ready), then **one go for decisions 5
-         and 6 together** (your rule: one go per batch).
+         right). Your answers: Sawppy's budget list yes (linked); a cost
+         with a "without …" note counts as known for Ready, never for
+         "From …". **Done, live 2026-10-30** (d05c371, backups
+         pre-deploy-20261030-1814 and pre-data-20261030-1819).
+    - **Point 2, candidates: research done** (docs/ready-to-build/
+      candidates-2026-10-30.md): 13 passed the helpers, 4 recommended;
+      your yes for those 4 plus ExoMy (shown as archived, End of life)
+      and Tinker (both of the creator's figures), no for Rhea. Batch file
+      docs/batches/batch-10.json; **dry run and sample next**. Tinker is
+      held until its two figures show; ExoMy's only real footage is on its
+      website branch (to be listed as its checked photo, next code batch).
+    - **Audit of the 120 robots at 60–69: in progress** (two helpers).
+    - **Creator requests:** the GitHub issue template is drafted
+      (docs/outreach/creator-request.md): **waiting for your OK**; nothing
+      is posted without it.
+    - **Other sites** (Hackaday.io, Printables, Instructables, GitLab,
+      Codeberg): which allow what, and rough counts: **in progress**.
     2. **Candidates**: 50 high-quality open-source robots not in the
        catalogue yet: complete CAD files, a parts list with prices, a
        step-by-step guide, photos of real builds, a clear licence, an

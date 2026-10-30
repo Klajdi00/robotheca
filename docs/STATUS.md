@@ -594,6 +594,15 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-10-30 (night): DEPLOYED d05c371 on the owner's one go for item 17's
+  decisions 5 and 6 (full check: unit 1479, database 149, browser 311 on a
+  fresh test database; backup pre-deploy-20261030-1814), then the data
+  (backup pre-data-20261030-1819): 8 robots' parts lists read again
+  (rupees, bullets, price tables without a count, name shop links,
+  "price (total)"), steps from guides for DigiArm, JetBot and Sawppy, every
+  robot scored again. Dry run first on a copy of the live data without
+  personal data (local test database): the live run matched it line by
+  line. Ready to build 21 → 27.
 - 2026-10-30 (evening): DEPLOYED 007042d (the parts-list fix, backup
   pre-deploy-20261030-1553), every robot scored again (backup
   pre-data-20261030-1558: 74 up, none down), then 2645e5b (backup
