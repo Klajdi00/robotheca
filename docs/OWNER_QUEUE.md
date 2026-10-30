@@ -216,12 +216,14 @@ approval.
          FloatingFace: the label comes off too, but only once you answer
          the photo question below.
        - Your question: should "Ready to build" need a real photo or
-         video of the built robot? Counted 2026-10-30 on the 21: 14 show
-         one; Koriobots and Physical Ant will once their real footage is
-         their photo (the picture check); 5 would fail (AlohaMini2, a
-         render and assembly close-ups only; Microban, JetRacer and Open
+         video of the built robot? Counted 2026-10-30 on the 21 (after
+         the picture check): 14 pass (13 today, Physical Ant once its
+         real footage is its photo); Koriobots passes once its seed entry
+         takes its real footage; 6 fail (AlohaMini2 and Robotic Arm, whose
+         only pictures break the photo rule; Microban, JetRacer and Open
          Duck Mini v2, real photos only as README uploads, which
          Robotheca cannot show; Dual Scorpion, no picture at all).
+         Roboto Origin, Ready since decision 1, passes with its footage.
          **Waiting for your yes or no.**
        - Decision 2 (parts lists as .xlsx or PDF in the repository):
          **sent 2026-10-30, waiting for your yes or no.**
@@ -271,17 +273,20 @@ approval.
 - **License line on Trending and New**: left out by mistake in the
   redesign; **done**, deployed 2026-10-30 (1613e25).
 - **Picture check** (your yes, 2026-10-30: backup first, as for
-  FloatingFace; Roboto Origin first, for the featured robot): **in
-  progress.** All 252 shown photos looked at by eye; 91 flagged (about 55
-  unlabelled renders, 36 pictures that are not the assembled robot:
-  logos, posters, screenshots, loose parts) and being checked against
-  their repositories. Decided so far (docs/photos/photo-fix-2026-10-30.json):
-  Roboto Origin gets its creator's real footage of it walking (a 5.7 MB
-  GIF, shown as a video; 426×240, the only real footage in its
-  repository; the creator's site is "All rights reserved"); Physical Ant
-  its real footage; Koriobots a clip of the robots instead of one part;
-  EWU ASME "No photo yet"; OOMWOO labelled "3D render". GIFs up to 25 MB
-  are now allowed (62b8d4b). Needs the deploy first.
+  FloatingFace; Roboto Origin first, for the featured robot): **decided,
+  applied after the deploy** (with one backup, so pictures and labels
+  change together). All 252 shown photos looked at by eye; 91 flagged
+  and checked at full size against their repositories (three helpers,
+  every pick looked at again). Result (docs/photos/photo-fix-2026-10-30.json,
+  88e2909): 26 get a real photo or real footage of the robot (Roboto
+  Origin: its creator's clip of it walking, 426×240, the only real
+  footage in its repository; the creator's site is "All rights
+  reserved"); 4 a cleaner render; 25 "No photo yet" (logos, posters,
+  screenshots, single parts, concept art, with nothing better in their
+  repositories); 25 renders labelled "3D render"; 20 were fine. The
+  server's dry run: 49 ready, 6 GIFs over 5 MB wait for the deploy's 25
+  MB rule. Koriobots was entered by hand (seed/koriobots.robot.yaml):
+  its clip needs that entry changed, a small separate change.
 
 - **Old local database volume** (robotheca_robotheca-pgdata): **done**,
   deleted 2026-10-30 as approved. Its dump was checked to read back (25
