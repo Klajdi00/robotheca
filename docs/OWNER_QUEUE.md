@@ -266,9 +266,19 @@ approval.
          Agrofelis 88 → 100 although its 9 lots add up to €485 against the
          creator's €3,729.58: **your question** (recommendation: lots don't
          count when the list is far from the creator's own total).
-       - Decision 6 (reader fixes): **sent 2026-10-30.** You asked to group
-         small changes into one deploy with one go per batch: decisions 5
-         and 6 go out together.
+         Your answer: yes, lots don't count then (Agrofelis stays 88).
+       - Decision 6 (your yes, all five reader fixes plus HACK-FLY-32's
+         currency): **built (b00576e), dry run done** on a copy of the live
+         data without personal data (local test database): Ready to build
+         21 → 27 (DigiArm, Giraffe, HACK-FLY-32, Hand Exoskeleton, Sawppy,
+         Watney), none lost; JetBot "from $262.76"; steps for DigiArm (4),
+         JetBot (15), Sawppy (7). Left out of the re-read: the
+         self-balancing vehicle (would switch to its "full" list), EzRover
+         and MicroDuck replica (costs removed by hand would come back);
+         MiniLoong and the SimpleFOC balancer (their lists can't be read
+         right). Two questions (Sawppy's budget list, HACK-FLY-32's cost
+         "without …" counting for Ready), then **one go for decisions 5
+         and 6 together** (your rule: one go per batch).
     2. **Candidates**: 50 high-quality open-source robots not in the
        catalogue yet: complete CAD files, a parts list with prices, a
        step-by-step guide, photos of real builds, a clear licence, an
