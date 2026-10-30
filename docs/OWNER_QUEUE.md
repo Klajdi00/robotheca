@@ -157,7 +157,7 @@ approval.
     approval, opt-in email alerts, creators claim and correct their
     pages. Everything stays readable without an account; minimal data,
     export and delete. Privacy page changes need your approval.
-    **Ready to start.**
+    **Moved to item 18 B** (your order of 2026-10-30).
 11. **Add-ons, plan only** ("Parts & modules" phase): compatible grippers,
     tool holders, sensors and upgrades per robot, same licence rules,
     starting with SO-101 (asked for by a LeRobot user). **Ready to
@@ -293,8 +293,15 @@ approval.
     - **Batch 11** (your yes, 2026-10-30: batch 10's publishing and cards,
       the audit's fixes, fixes 1–3: ToddlerBot's licence, ESP-Drone's copy
       hidden, the creators' cost sentences, ProtoBot's and HOPEJr's
-      pictures removed): **built, dry run done on a copy of the live data,
-      waiting for your one go.** Ready to build 27 → 35 on the copy (Just1,
+      pictures removed): **done, live 2026-10-30** (aaf2cbd, backups
+      pre-deploy-20261030-2042, pre-data-20261030-2047 and -2051):
+      **36 Ready to build live** (the 35 below plus ArmSync from batch 10).
+      Batch 10: ArmSync, CALOU, LIS Vision Flight published; ExoMy
+      published as "End of life" (a second run with the review agent: the
+      first run left it waiting); COMET (licences) and Tinker (.dll files)
+      wait for you on /admin/survey. ExoMy's page does not say "archived"
+      yet: the note is built and goes out with the next deploy.
+      Ready to build 27 → 35 on the copy (Just1,
       LazyBot, Manuel 1.0, Poppy Humanoid, Thor, ToddlerBot, Venus-1,
       Yertle; none lost), before batch 10's new robots. AcroMonk stays at
       74: its motors are priced in dollars under a euro header, so the
@@ -302,12 +309,18 @@ approval.
       Agrofelis rule). Two "without …" notes added in the dry run:
       LazyBot (battery and circuit board) and BamBot (power bank, computer
       and camera).
-    - **Creator requests:** the GitHub issue template is drafted
-      (docs/outreach/creator-request.md): **waiting for your OK**; nothing
-      is posted without it.
+    - **Creator requests:** template OK'd 2026-10-30 with your three
+      changes (docs/outreach/creator-request.md): a personal sentence per
+      robot, never the same twice; at most 5 issues a day, only
+      repositories active in the last 12 months, never archived ones; one
+      at a time, each after your OK. **Ready to start**: the first
+      proposals come to you one by one.
     - **Other sites: done** (docs/outreach/other-sites-2026-10-30.md).
-      You send the letters to Hackaday.io, Printables and Instructables
-      from contact@robotheca.org (your answer, 2026-10-30); GitLab later.
+      **Letters sent 2026-10-30** by you from contact@robotheca.org to
+      Hackaday.io, Printables and Instructables, with your added sentence
+      on links back. Nothing is read from those sites before a written
+      yes; one short follow-up each around 2026-11-13 if no answer.
+      GitLab later.
     2. **Candidates**: 50 high-quality open-source robots not in the
        catalogue yet: complete CAD files, a parts list with prices, a
        step-by-step guide, photos of real builds, a clear licence, an
@@ -322,6 +335,50 @@ approval.
        the creator agrees. No licence: a link and Robotheca's own summary
        only. With one example on a robot whose licence allows it. **Ready
        to start** after the redesign.
+18. **After batch 11** (asked 2026-10-30): plans and lists to you before
+    anything is built or added.
+    - **A. Sign-up spam.** How many sign-in emails were sent and blocked
+      since the limits went live (fix 1, 2026-10-28), and any sign of
+      abuse (many addresses from one place, throwaway domains). Note: the
+      limits count in memory only and nothing logs a refusal, so the
+      numbers are rebuilt from the stored sign-in links and the 7 days of
+      server logs, counts only. Then a proposal for the next layer without
+      a third party: a hidden trap field, a minimum time on the form,
+      refusing known throwaway domains. A captcha (Cloudflare Turnstile)
+      only if abuse continues: it needs a privacy page change you approve.
+      **Findings and proposal done** (docs/SIGNUP_SPAM.md): no sign-in
+      email sent and none blocked since the limits went live; 9 accounts,
+      all GitHub or Google; one scanner sent the form 72 times, all
+      refused. It pointed at a published Next.js flaw (denial of service
+      through server actions): **the upgrade to Next.js 16.4.3 is built
+      and tested, waiting for your go.** The next layer (counts per day, a
+      trap field, a minimum time, throwaway domains) waits for your OK.
+    - **B. Accounts** (replaces item 10): **plan written, waiting for your
+      OK** (docs/ACCOUNTS_PLAN.md). Everything stays readable without an account.
+      First version in this order: favourites (a heart on robot, software
+      and AI model cards, a "My favourites" page); "My workshop" (tools,
+      3D printer, budget, parts owned, used by "What can I build?" and the
+      assistant); "I'm building this" (a checklist from the parts list and
+      guide, progress saved); "I built this" (a build photo shown after
+      admin approval, which also counts as proof for Ready to build).
+      Later: email alerts (a weekly digest at most: Brevo's 300 a day are
+      shared with sign-in emails) and creators claiming their pages. For
+      each: what is stored, phone screens, effort, running cost; minimal
+      data, export and delete. **Ready to start** after A.
+    - **C. "Wow" projects, research only** (running in parallel since
+      2026-10-30, two helpers): (1) moonshots, hardware and software
+      (flying vehicles and eVTOL drones, exoskeletons, self-driving kits,
+      humanoid controllers, simulators): a real licence, real footage, no
+      weapons; "experimental, check your local rules" on anything that
+      carries a person or flies heavy; (2) AI models for robots not on
+      Hugging Face (ModelScope, OpenXLab, GitHub releases, Zenodo, Kaggle,
+      lab pages, this year's CoRL/RSS/ICRA/IROS) and robot models on
+      Hugging Face we don't list yet: linked, never hosted, licence
+      checked, weights really downloadable. Top 20 of each, best first,
+      then a proposed home page collection ("Moonshots"), separate from
+      Ready to build. **Research done, waiting for your choices**
+      (docs/wow/: moonshots-2026-10-30.md, ai-models-2026-10-30.md,
+      MOONSHOTS_COLLECTION.md).
 
 ## Earlier decisions still open
 

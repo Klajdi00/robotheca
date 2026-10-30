@@ -235,10 +235,15 @@ function LicenseNotes({ data }: { data: RobotPageData }) {
     (l) => l.toUpperCase() === "NONE",
   );
   const wip = robot.labels.includes("work_in_progress");
+  // Published by the review agent although archived (batch.ts
+  // ARCHIVED_REASON); the owner, 2026-10-30: "show that its repository is
+  // archived and no longer updated".
+  const ended = robot.labels.includes("end_of_life");
   if (
     !note &&
     !noLicense &&
     !wip &&
+    !ended &&
     chosenHere.length === 0 &&
     folders.length === 0 &&
     closedParts.length === 0 &&
@@ -256,6 +261,12 @@ function LicenseNotes({ data }: { data: RobotPageData }) {
       {wip && (
         <p role="note" className={notice("warning")}>
           Work in progress: the creator is still working on it.
+        </p>
+      )}
+      {ended && (
+        <p role="note" className={notice("warning")}>
+          End of life: its repository is archived on GitHub and no longer
+          updated.
         </p>
       )}
       {note && (

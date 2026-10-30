@@ -594,6 +594,15 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-10-30 (late night): DEPLOYED aaf2cbd, batch 11, on the owner's one
+  go (full check: unit 1486, database 149, browser 311; backups
+  pre-deploy-20261030-2042, pre-data-20261030-2047 and -2051): the 60–69
+  audit's reader fixes, the creators' costs in their own words, card
+  fixes (ToddlerBot CC BY-NC-SA 4.0, ESP-Drone's copy hidden), ProtoBot,
+  HOPEJr and ExoMy pictures removed, batch 10 (ArmSync, CALOU, LIS Vision
+  Flight; ExoMy as End of life; COMET and Tinker wait on /admin/survey).
+  **36 Ready to build live.** Built after it, waiting for a go: the
+  Next.js 16.4.3 security upgrade and the robot page's "End of life" note.
 - 2026-10-30 (night): DEPLOYED d05c371 on the owner's one go for item 17's
   decisions 5 and 6 (full check: unit 1479, database 149, browser 311 on a
   fresh test database; backup pre-deploy-20261030-1814), then the data

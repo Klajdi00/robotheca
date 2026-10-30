@@ -1,9 +1,11 @@
-# Printables: letter draft (NOT SENT)
+# Printables: letter (SENT 2026-10-30)
 
-**STATUS: READY TO SEND (owner sends).** Terms re-read on 2026-10-21 (Printables
-terms in force from 2026-10-15; General Terms in force from 2026-04-20): every
-article number and quote in the letter and below is still right, the contact
-still stands, and the letter is 346 words. Nothing has been sent.
+**STATUS: SENT 2026-10-30 by the owner** from contact@robotheca.org, the
+text below plus one sentence the owner added: "Every listing would link
+back to the project's page, so it would send builders to Printables and
+credit its creators." Nothing is read from Printables until a written yes.
+Terms re-read on 2026-10-21 (Printables terms in force from 2026-10-15;
+General Terms in force from 2026-04-20).
 
 - **To:** Prusa Research a.s. (operator of Printables), **info@prusa3d.com**.
   This is the address Printables' own terms give for reaching the operator

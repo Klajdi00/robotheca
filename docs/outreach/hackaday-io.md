@@ -1,7 +1,11 @@
-# Hackaday.io: letter draft (NOT SENT)
+# Hackaday.io: letter (SENT 2026-10-30)
 
-**STATUS: DRAFT 2026-10-21: the owner reviews and sends.** Nothing has been
-sent, no account was created and no API key was requested.
+**STATUS: SENT 2026-10-30 by the owner** from contact@robotheca.org, the
+text below plus one sentence the owner added: "Every listing would link
+back to the project's page, so it would send builders to Hackaday.io and
+credit its creators." No account was created and no API key was
+requested. Nothing is read from Hackaday.io until a written yes; with no
+answer, one short follow-up around 2026-11-13.
 
 - **To:** **projects-contact@hackaday.com**, with **dev@hackaday.io** in copy.
   - projects-contact@hackaday.com is the "Contact Hackaday.io" link in the

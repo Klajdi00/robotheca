@@ -388,6 +388,15 @@ corrects something.
   downloads after it (`;`, not `&&`) landed in the project folder. Chain
   every command after a `cd` with `&&`, and create folders with absolute
   paths.
+- 2026-10-30: the owner was told ExoMy would go out as "End of life", but
+  the server script ran `batch:import … --publish` without `--agent`, so
+  it waited on /admin/survey; and robot pages never showed that label.
+  Before promising what a script does, read its flags in the script
+  itself, and check the page shows the result.
+- 2026-10-30: `npm audit fix --omit=dev` removed every developer tool
+  (eslint, prettier) from node_modules, and the next check failed on
+  "eslint not found". Run `npm audit fix` without `--omit=dev`, and
+  `npm install` after any audit fix before checking.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner

@@ -1,9 +1,10 @@
-# Instructables: letter draft (NOT SENT)
+# Instructables: letter (SENT 2026-10-30)
 
-**STATUS: READY TO SEND (owner sends).** Optional 2-minute check first: open
-https://www.instructables.com/Contact-Staff/ in your own browser; if it names a
-business or partnership address, send there instead (it could not be read by
-machine). Nothing has been sent.
+**STATUS: SENT 2026-10-30 by the owner** from contact@robotheca.org, the
+text below plus one sentence the owner added: "Every listing would link
+back to the project's page, so it would send builders to Instructables
+and credit its creators." Nothing is read from Instructables until a
+written yes.
 
 - **To:** **service@instructables.com** (Instructables / Autodesk). This is the only
   Instructables e-mail address in Instructables' own terms. The terms give it
