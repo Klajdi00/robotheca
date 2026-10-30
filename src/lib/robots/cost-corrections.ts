@@ -62,6 +62,20 @@ export const COST_CORRECTIONS: CostCorrection[] = [
       "The parts (¥25.80) and the controller (about ¥70) added up, as the creator gives them in README.md.",
     why: "“总共：￥25.8” counts the parts without the controller, which “大概要花费 ￥70” (README lines 50 and 52 at 982346d)",
   },
+  // The next ten cheapest robots, checked the same day: the creator's
+  // figure leaves out the robot's own computer, and gives no price for it.
+  {
+    repo: "https://github.com/covao/TatamiRacer",
+    readme: null,
+    stated: null,
+    why: "“Approximate cost (without Raspberry Pi and micro SD card) | 6,000 yen” (README.md line 48 at 9aa07f5): the Raspberry Pi is its computer",
+  },
+  {
+    repo: "https://github.com/ob-f/OpenBot",
+    readme: null,
+    stated: null,
+    why: "“OpenBot leverages smartphones as brains … a small electric vehicle that costs about $50 and serves as a robot body” (README.md line 27 at 216ecb0): the phone is not priced",
+  },
 ];
 
 function correctionOf(repo: string | null | undefined) {

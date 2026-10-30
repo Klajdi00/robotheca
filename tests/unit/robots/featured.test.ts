@@ -303,4 +303,25 @@ describe("cost corrections", () => {
       label: expect.stringContaining("the controller (about ¥70)"),
     });
   });
+
+  it("shows no cost that leaves out the robot's own computer", () => {
+    expect(
+      robotCost(
+        robot("https://github.com/covao/TatamiRacer", {
+          estimatedCost: 6000,
+          estimatedCostCurrency: "JPY",
+        }),
+        [],
+      ),
+    ).toBeNull();
+    expect(
+      robotCost(
+        robot("https://github.com/ob-f/OpenBot", {
+          estimatedCost: 50,
+          estimatedCostCurrency: "USD",
+        }),
+        [{ quantity: 2, unitPrice: null, totalPrice: null, currency: null }],
+      ),
+    ).toBeNull();
+  });
 });

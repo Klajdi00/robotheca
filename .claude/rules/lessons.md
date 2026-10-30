@@ -367,9 +367,13 @@ corrects something.
   head script never runs. The theme button applies the choice too.
 - 2026-10-29: the featured browser test failed once in a full run (phone
   only): after it refreshed the home page's ready copy, a copy another
-  test's visit was already making landed, made before its row. A browser
   test that changes rows with SQL and reads a ready copy refreshes until
   its change shows (expect.poll), never once.
+- 2026-10-30: a Python `read_text`/`write_text` edit turned four LF files
+  into CRLF on Windows (`write_text` writes "\r\n"), and the change was
+  committed as whole-file rewrites before `git diff --stat` caught it.
+  Edit code with the Edit tool; check `git diff --stat` before every
+  commit.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner
