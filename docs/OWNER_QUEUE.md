@@ -124,7 +124,8 @@ approval.
      better title and description for the toppra page (many impressions,
      0 clicks). For the first one Claude will need an export from you
      (Search Console → Pages → each reason → Export).
-   - **Audit done 2026-10-30, plan waiting for your OK**
+   - **Audit done 2026-10-30; plan OK'd the same day. Code part built and
+     tested, deploying; your part in Search Console that day**
      (docs/SEARCH_CONSOLE_PLAN.md): the redesign is fine for Google
      (titles, descriptions, canonical links, robots.txt, sitemap valid
      with 1,399 links, robot pages' full text without JavaScript). The
@@ -234,23 +235,25 @@ approval.
        - Decision 2 (your yes, 2026-10-30): a parts list kept in the
          repository as a spreadsheet or PDF counts like a linked one (10
          of 20), with a plain note and a link to the file on the robot
-         page. **Live, scores not re-counted yet**: the live dry run (81
-         robots) found about 10 wrong picks (a motor-connector list, a
-         harness, a sensor board, another project's boards under
-         software/, an empty file, three other builds). The fix (74750fd)
-         **waits for your deploy go**; then the dry run again, each newly
-         Ready robot's file opened, and the scores stored (backup first).
-       - Decision 3 (costs from outside the repository: AmazingHand,
-         RAPID Hand): **sent 2026-10-30, waiting for your yes or no.**
-       - README uploads (your question, 2026-10-30): they are not
-         repository files (no commit pins them, their links expire after
-         5 minutes, so Robotheca would have to copy them, and no licence
-         clearly covers them). 14 robots would gain a real photo (JetRacer
-         and Open Duck Mini v2 among them; Microban's are real but its
-         licence keeps photos on GitHub). **Waiting for your decision**
-         (recommendation: don't copy them; let a hand-checked README photo
-         count as the proof for "Ready to build"; ask the 14 creators to
-         add a photo file).
+         page. **Done, live**: the fix (74750fd, about 10 wrong picks left
+         out) deployed on your go (007042d, backup
+         pre-deploy-20261030-1553); every robot scored again (backup
+         pre-data-20261030-1558): 74 scores went up, none down; 16 crossed
+         80, none became Ready by it (no known cost, no build photo, or
+         work in progress).
+       - Decision 3 (your yes, 2026-10-30): AmazingHand "under €200"
+         (Pollen Robotics' blog post) and RAPID Hand $3,500 (the creators'
+         paper), each linked to its source; both sentences read again.
+         **Built and tested, deploying.**
+       - README photos (your yes, 2026-10-30): never copied; a README photo
+         checked by eye counts as the proof for "Ready to build", with a
+         link to it: 15 robots checked (JetRacer, Open Duck Mini v2 and
+         Microban among them). A photo a licence keeps on GitHub now counts
+         only once checked the same way: RAPID Hand's stored picture was a
+         headset app's screenshot (its real photo of the built hand is
+         listed instead). **Built and tested, deploying.**
+       - Decision 4 (HACK-FLY-32's cost): **sent 2026-10-30, waiting for
+         your yes or no.**
     2. **Candidates**: 50 high-quality open-source robots not in the
        catalogue yet: complete CAD files, a parts list with prices, a
        step-by-step guide, photos of real builds, a clear licence, an
@@ -302,9 +305,11 @@ approval.
   pre-data-20261030-1457): 55 photos changed, the 25 renders labelled,
   Koriobots' footage (its seed entry and its row, your yes), 10 new GIF
   photos made into videos; before-and-after boards of the 78 robots sent.
-  Featured slot: empty; the featured card takes still photos only, so
-  Roboto Origin's clip there needs a small change, then your pick on
-  /admin/featured. All 252 shown photos looked at by eye; 91 flagged
+  Featured slot: your answer, Roboto Origin's clip is too soft there (it
+  stays its photo and Ready to build); a robot with a sharp real photo
+  instead. Recommended: LeKiwi (media/lekiwi_real.jpg, 4032×3024, a real
+  photo, Apache-2.0). **Your step** on /admin/featured (the page records
+  who confirms "not a weapon"). All 252 shown photos looked at by eye; 91 flagged
   and checked at full size against their repositories (three helpers,
   every pick looked at again). Result (docs/photos/photo-fix-2026-10-30.json,
   88e2909): 26 get a real photo or real footage of the robot (Roboto

@@ -380,6 +380,14 @@ corrects something.
   project's boards, an empty file), already named on their robot pages.
   A rule that picks files by name is run on the live file lists, and each
   pick read, before the deploy.
+- 2026-10-30: the build-photo rule counted photos a licence keeps on
+  GitHub without anyone looking at them; RAPID Hand's was a headset app's
+  screenshot, and a new cost would have made it "Ready to build". A photo
+  Robotheca does not show counts as proof only after a check by eye.
+- 2026-10-30: a `cd` into a folder that did not exist failed, and the
+  downloads after it (`;`, not `&&`) landed in the project folder. Chain
+  every command after a `cd` with `&&`, and create folders with absolute
+  paths.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner
