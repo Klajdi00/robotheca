@@ -209,8 +209,22 @@ approval.
        unfinished. 19 could become Ready with our work only (21 → 40);
        the way to 100 needs creators and the 124 robots at 60–69 (not
        audited yet). Its six decisions are at the top of the file; you
-       answer them one at a time (asked 2026-10-30): **decision 1
-       (labels) sent 2026-10-30, waiting for your yes or no.**
+       answer them one at a time (asked 2026-10-30).
+       - Decision 1 (labels): **yes** for Roboto Origin and PAR6, applied
+         2026-10-30 (backup pre-data-20261030-1123): Roboto Origin no
+         longer "Work in progress" (now Ready to build, 87), PAR6 marked.
+         FloatingFace: the label comes off too, but only once you answer
+         the photo question below.
+       - Your question: should "Ready to build" need a real photo or
+         video of the built robot? Counted 2026-10-30 on the 21: 14 show
+         one; Koriobots and Physical Ant will once their real footage is
+         their photo (the picture check); 5 would fail (AlohaMini2, a
+         render and assembly close-ups only; Microban, JetRacer and Open
+         Duck Mini v2, real photos only as README uploads, which
+         Robotheca cannot show; Dual Scorpion, no picture at all).
+         **Waiting for your yes or no.**
+       - Decision 2 (parts lists as .xlsx or PDF in the repository):
+         **sent 2026-10-30, waiting for your yes or no.**
     2. **Candidates**: 50 high-quality open-source robots not in the
        catalogue yet: complete CAD files, a parts list with prices, a
        step-by-step guide, photos of real builds, a clear licence, an
@@ -245,25 +259,29 @@ approval.
   ¥40 (≈ €5) for MCar" (the creator's "不到40元", board, motors and
   battery included).
 - **The next 10 cheapest robots** (step 1's candidates, checked
-  2026-10-30 against the creators' own files): TatamiRacer ("without
-  Raspberry Pi and micro SD card") and OpenBot ($50 "robot body", the
-  smartphone is its brain) now show no cost, by the rule of 2026-10-25
-  (deployed with Woodpecker). MCar, MindPaw, LogoBot, HumbleArm and Open
-  Source Turtle Robot price the whole robot. **For you** (no figure from
-  the creator, nothing changed): Dirt Cheap Robot ($22.15, without the
-  Bluetooth gamepad it is driven with); Penny#3 (€10, the 4 AAA cells
-  unpriced); EzRover ("Sub-$40", no battery in its parts list);
-  MindPaw (¥50 runs on a USB cable; a battery is "¥30+"); HumbleArm
-  (¥200 without the computer that drives it).
+  2026-10-30 against the creators' own files): TatamiRacer and OpenBot
+  were hidden in 1613e25; your answer the same day: show their figures
+  with a clear note, and add one to Dirt Cheap Robot; a figure with a
+  note is never the home page's "From …". **Ready, waiting for your
+  deploy go** (62b8d4b, full check part 1 passed): "¥6,000 without the
+  Raspberry Pi and micro SD card", "$50 + your smartphone (not
+  included)", "$22.15 without the gamepad you drive it with", wherever a
+  cost shows. Penny#3, EzRover, MindPaw and HumbleArm stay as they are
+  (your answer).
 - **License line on Trending and New**: left out by mistake in the
   redesign; **done**, deployed 2026-10-30 (1613e25).
-- **Photos seen on the live home page, 2026-10-30** (nothing changed):
-  OOMWOO (Trending no. 1) shows a 3D render without the "3D render"
-  label; Roboto Origin's picture is its parts laid out flat, and EWU ASME
-  SDC 2026 Robot's a render of loose parts (the photo rule: never a
-  single part). **Waiting for your decision.** Recommendation: a review
-  of every stored picture for renders and loose parts, labels and
-  replacements as for FloatingFace, after a backup.
+- **Picture check** (your yes, 2026-10-30: backup first, as for
+  FloatingFace; Roboto Origin first, for the featured robot): **in
+  progress.** All 252 shown photos looked at by eye; 91 flagged (about 55
+  unlabelled renders, 36 pictures that are not the assembled robot:
+  logos, posters, screenshots, loose parts) and being checked against
+  their repositories. Decided so far (docs/photos/photo-fix-2026-10-30.json):
+  Roboto Origin gets its creator's real footage of it walking (a 5.7 MB
+  GIF, shown as a video; 426×240, the only real footage in its
+  repository; the creator's site is "All rights reserved"); Physical Ant
+  its real footage; Koriobots a clip of the robots instead of one part;
+  EWU ASME "No photo yet"; OOMWOO labelled "3D render". GIFs up to 25 MB
+  are now allowed (62b8d4b). Needs the deploy first.
 
 - **Old local database volume** (robotheca_robotheca-pgdata): **done**,
   deleted 2026-10-30 as approved. Its dump was checked to read back (25
