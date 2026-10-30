@@ -124,6 +124,15 @@ approval.
      better title and description for the toppra page (many impressions,
      0 clicks). For the first one Claude will need an export from you
      (Search Console → Pages → each reason → Export).
+   - **Audit done 2026-10-30, plan waiting for your OK**
+     (docs/SEARCH_CONSOLE_PLAN.md): the redesign is fine for Google
+     (titles, descriptions, canonical links, robots.txt, sitemap valid
+     with 1,399 links, robot pages' full text without JavaScript). The
+     20,163 are most likely the project file pages (200,022 exist; blocked
+     for Google since 2026-10-24) plus filtered lists and search pages.
+     Plan: nofollow on file links, noindex on "Try it in the browser"
+     pages, the parts CSV and badges; a favicon.ico; you resubmit the
+     sitemap and ask Google to read /, /explore and Ready to build again.
 7. **Visitor sources report**: visits per referring site per day,
    aggregated, no IP addresses. The counting is built and on since
    2026-10-24 (see Done), so this is the report itself, from the stored
