@@ -46,9 +46,30 @@ const VENDORED = /(^|\/)(node_modules|third[_-]?party|vendor|external)\//i;
 const PARTS_LIST_DOCUMENT = /\.(xlsx|xls|ods|pdf)$/i;
 const PARTS_LIST_NAME =
   /(?<![a-z])bom(?![a-z])|bill[-_ ]?of[-_ ]?materials?|parts?[-_ ]?list|物料|材料表|部品表/i;
-/** A circuit board's own parts ("pcb/uno-BOM.xlsx"), not the robot's. */
+/**
+ * A circuit board's own parts ("pcb/uno-BOM.xlsx", "boards/robotling2_BOM.pdf"),
+ * not the robot's; nor a list under the code ("software/OpenPilot-…/hardware/
+ * …BOM.xlsx", another project's boards copied in).
+ */
 const BOARD_ONLY =
-  /(?<![a-z])(pcbs?|pcba|kicad|gerbers?|easyeda|altium|schematics?)(?![a-z])/i;
+  /(?<![a-z])(pcbs?|pcba|boards?|kicad|gerbers?|easyeda|altium|schematics?)(?![a-z])|(^|\/)(software|firmware)\//i;
+/**
+ * Only some of the parts, by its name: a motor connectors, harness, cable or
+ * sensor list, or the parts to print (the dry run of 2026-10-30).
+ */
+const PART_OF_THE_LIST =
+  /(?<![a-z])(harness(es)?|connectors?|cables?|sensors?|print[-_ ]?part[-_ ]?list)(?![a-z])/i;
+/**
+ * Other builds' lists, checked on 2026-10-30: Agipix's flapping-wing
+ * vehicle, TARS's static version without motors, the ESP-Drone's add-on
+ * flow deck.
+ */
+const OTHER_BUILD = /(^|\/)flappy_wings\/|\(no motors\)|flow_deck/i;
+/** Smaller is empty or a Git LFS pointer, not the list itself. */
+const MIN_DOCUMENT_BYTES = 1024;
+
+/** "UKMARSbotBOM" → "UKMARSbot-BOM": a capital starts a word. */
+const camelWords = (name: string) => name.replace(/([a-z])([A-Z])/g, "$1-$2");
 
 /**
  * The repository's parts list kept as a spreadsheet or PDF, nearest the
@@ -60,14 +81,19 @@ export function partsListDocument(
 ): string | null {
   if (named && PARTS_LIST_DOCUMENT.test(named)) return named;
   const found = tree
-    .map(([path]) => path)
-    .filter(
-      (path) =>
+    .filter(([path, bytes]) => {
+      const name = camelWords(path.slice(path.lastIndexOf("/") + 1));
+      return (
+        bytes >= MIN_DOCUMENT_BYTES &&
         !VENDORED.test(path) &&
         !BOARD_ONLY.test(path) &&
+        !OTHER_BUILD.test(path) &&
         PARTS_LIST_DOCUMENT.test(path) &&
-        PARTS_LIST_NAME.test(path.slice(path.lastIndexOf("/") + 1)),
-    )
+        PARTS_LIST_NAME.test(name) &&
+        !PART_OF_THE_LIST.test(name)
+      );
+    })
+    .map(([path]) => path)
     // Nearest the top, then the shortest; between versions, the latest.
     .sort(
       (a, b) =>

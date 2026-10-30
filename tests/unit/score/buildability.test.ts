@@ -494,13 +494,14 @@ describe("Ready to build needs a build photo (the owner, 2026-10-30)", () => {
 
 describe("a parts list kept as a spreadsheet or PDF (the owner, 2026-10-30)", () => {
   it("is found by its own name, nearest the top, never in a copied project", () => {
+    const kb = 5000;
     expect(
       partsListDocument([
-        ["README.md", 1],
-        ["docs/servo-datasheet.pdf", 1],
-        ["vendor/lib/bom.xlsx", 1],
-        ["hardware/bom/BOM.xlsx", 1],
-        ["misc/BOM.xlsx", 1],
+        ["README.md", kb],
+        ["docs/servo-datasheet.pdf", kb],
+        ["vendor/lib/bom.xlsx", kb],
+        ["hardware/bom/BOM.xlsx", kb],
+        ["misc/BOM.xlsx", kb],
       ]),
     ).toBe("misc/BOM.xlsx");
     for (const path of [
@@ -509,8 +510,10 @@ describe("a parts list kept as a spreadsheet or PDF (the owner, 2026-10-30)", ()
       "RapidHandHardware/mechanical_structure/BOM_and_Assembly_Guide.pdf",
       "03_hardware/轮足BOM表（初版）.xlsx",
       "docs/parts-list.ods",
+      "docs/UKMARSbotBOM.xlsx",
+      "BOM and Instructions/BOM & Wiring Instructions.xlsx",
     ]) {
-      expect(partsListDocument([[path, 1]])).toBe(path);
+      expect(partsListDocument([[path, kb]])).toBe(path);
     }
     // Not a parts list by its name, or not a document.
     for (const path of [
@@ -521,14 +524,33 @@ describe("a parts list kept as a spreadsheet or PDF (the owner, 2026-10-30)", ()
       // A circuit board's own parts, not the robot's.
       "pcb/uno-BOM.xlsx",
       "hardware/kicad/main_board_BOM.xlsx",
+      "boards/robotling2_BOM_v4.pdf",
+      // Another project's boards, copied in with its code.
+      "software/OpenPilot-RELEASE-15.02.02/hardware/beta/OpenPilot_BOM.xlsx",
+      // Only some of the parts.
+      "orca_v2/electronics/ORCA_Motor_Connectors_BOM.xls",
+      "03_Harness/RP1_Harness_BOM.xlsx",
+      "hardware/wall-sensors/ukmarsbot-wall-sensor-basic-BOM.xlsx",
+      "etc/PrintPupper_v02_PrintPartList.xlsx",
+      // Another build's list (checked by hand, 2026-10-30).
+      "cad/model_exports/flappy_wings/Parts_Lists_Flappingwing.pdf",
+      "Static Version (no motors)/Static_BOM.xlsx",
+      "hardware/ESP32_S2_Drone_Flow_Deck/Bom/BOM_200616.xlsx",
     ]) {
-      expect(partsListDocument([[path, 1]])).toBeNull();
+      expect(partsListDocument([[path, kb]])).toBeNull();
     }
+    // An empty file or a Git LFS pointer is not the list.
+    expect(partsListDocument([["mechanical/bom.xlsx", 0]])).toBeNull();
+    expect(
+      partsListDocument([["fiberglass/fiberglass-bom.xlsx", 129]]),
+    ).toBeNull();
     // robot.yaml's own choice wins.
-    expect(partsListDocument([["a/BOM.xlsx", 1]], "parts/list.pdf")).toBe(
+    expect(partsListDocument([["a/BOM.xlsx", kb]], "parts/list.pdf")).toBe(
       "parts/list.pdf",
     );
-    expect(partsListDocument([["a/BOM.xlsx", 1]], "BOM.md")).toBe("a/BOM.xlsx");
+    expect(partsListDocument([["a/BOM.xlsx", kb]], "BOM.md")).toBe(
+      "a/BOM.xlsx",
+    );
   });
 
   it("counts 10 of 20 like a linked one, and says what it is", () => {
