@@ -361,8 +361,9 @@ Built in Phase 9 (`src/lib/score`), measured from what Robotheca reads:
   tags, image or link addresses; Chinese counted character by character)
   and pictures (from the repository, or attached on GitHub).
 - URDF: read at publish; 10 instead of 15 when mesh files are missing.
-  Parts list: "with a quantity and a price" = quantity and a unit or total
-  price. Install and run instructions: the facts read from the documents
+  Parts list: "with a price" = a unit or total price; a line priced
+  without a count ("Several", "-") is one lot (the owner, 2026-10-30; the
+  cost shown counts lots only when the creator states no figure). Install and run instructions: the facts read from the documents
   (`Robot.about.howToRun`, Phase 7) for the pinned commit; 0 until read.
 - `buildability.ts`: the pure score (same facts, same score), each part with
   its reason and hint; the part with the most points missing is

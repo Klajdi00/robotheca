@@ -264,10 +264,9 @@ export async function analyseRepo(
         bom = { path, lines: result.lines.length, currencies };
         bomCounts = {
           lines: result.lines.length,
+          // A price without a count is one priced lot (decision 5, 2026-10-30).
           priced: result.lines.filter(
-            (l) =>
-              l.quantity !== undefined &&
-              (l.unitPrice !== undefined || l.totalPrice !== undefined),
+            (l) => l.unitPrice !== undefined || l.totalPrice !== undefined,
           ).length,
           linked: result.lines.filter((l) => l.supplierUrl || l.euSupplierUrl)
             .length,

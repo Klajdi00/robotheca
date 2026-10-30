@@ -60,11 +60,11 @@ export default function ScorePage() {
         </li>
         <li>
           <strong className={strong}>Parts list, 20 points:</strong> 5 for a
-          parts list in the repository, up to 10 more as lines have a quantity
-          and a price, and up to 5 more as lines have a shop link. A parts list
-          kept outside the repository, or in it as a spreadsheet or a PDF,
-          counts {LINKED_PARTS_LIST_POINTS}, because Robotheca can&apos;t check
-          it.
+          parts list in the repository, up to 10 more as lines have a price (a
+          price without a count, such as &ldquo;Several&rdquo;, counts as one
+          lot), and up to 5 more as lines have a shop link. A parts list kept
+          outside the repository, or in it as a spreadsheet or a PDF, counts{" "}
+          {LINKED_PARTS_LIST_POINTS}, because Robotheca can&apos;t check it.
         </li>
         <li>
           <strong className={strong}>Software, 15 points:</strong> code in the
@@ -144,7 +144,8 @@ export default function ScorePage() {
           {photoSince}: &ldquo;Ready to build&rdquo; also needs a real photo or
           video of the built robot in its repository; a 3D render alone is not
           enough. A parts list kept in the repository as a spreadsheet or a PDF
-          counts like one linked outside it.
+          counts like one linked outside it, and a price without a count counts
+          as one lot.
         </li>
         <li>
           {costSince}: &ldquo;Ready to build&rdquo; also needs a known cost, and

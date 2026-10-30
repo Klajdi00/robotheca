@@ -101,8 +101,8 @@ describe("buildabilityScore", () => {
     // 5 + round(10 × 12/20) + round(5 × 3/20) = 5 + 6 + 1
     expect(score.components[2]).toMatchObject({
       points: 12,
-      reason: "20 lines: 12 with a quantity and a price, 3 with a shop link.",
-      hint: "Add quantities and prices to 8 lines. Add shop links to 17 lines.",
+      reason: "20 lines: 12 with a price, 3 with a shop link.",
+      hint: "Add prices to 8 lines. Add shop links to 17 lines.",
     });
   });
 

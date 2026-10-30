@@ -307,7 +307,8 @@ function parts(f: ScoreFacts): ScoreComponent {
   const { lines, priced, linked } = f.bom;
   const points =
     5 + Math.round((10 * priced) / lines) + Math.round((5 * linked) / lines);
-  const read = `${plural(lines, "line", "lines")}: ${priced} with a quantity and a price, ${linked} with a shop link.`;
+  // A price without a count is one priced lot (decision 5, 2026-10-30).
+  const read = `${plural(lines, "line", "lines")}: ${priced} with a price, ${linked} with a shop link.`;
   // A fuller list it can't read counts when the one it reads is thin.
   if (unread && points < LINKED_PARTS_LIST_POINTS) {
     return {
@@ -323,7 +324,7 @@ function parts(f: ScoreFacts): ScoreComponent {
     reason: read,
     hint: hints([
       priced < lines &&
-        `Add quantities and prices to ${plural(lines - priced, "line", "lines")}.`,
+        `Add prices to ${plural(lines - priced, "line", "lines")}.`,
       linked < lines &&
         `Add shop links to ${plural(lines - linked, "line", "lines")}.`,
     ]),

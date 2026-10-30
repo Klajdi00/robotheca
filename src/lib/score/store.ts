@@ -92,10 +92,10 @@ export function factsFromRobot(robot: RobotRow): ScoreFacts | null {
     bom: lines.length
       ? {
           lines: lines.length,
+          // A price without a count ("Several", "-") is one priced lot
+          // (item 17, decision 5, the owner, 2026-10-30).
           priced: lines.filter(
-            (l) =>
-              l.quantity !== null &&
-              (l.unitPrice !== null || l.totalPrice !== null),
+            (l) => l.unitPrice !== null || l.totalPrice !== null,
           ).length,
           linked: lines.filter((l) => l.supplierUrl || l.euSupplierUrl).length,
         }

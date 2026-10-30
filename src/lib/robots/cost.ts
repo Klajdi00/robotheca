@@ -92,12 +92,18 @@ export interface DisplayedCost extends Money {
 
 const cents = (n: number) => Math.round(n * 100) / 100;
 
-/** A line's price, or null when it has none. */
-function linePrice(line: CostLine): number | null {
+/**
+ * A line's price, or null when it has none. With `lots`, a line priced
+ * without a count ("Jumper Wires | Several | 3.80 €") is one lot (item 17,
+ * decision 5, the owner, 2026-10-30): counted only when the creator states
+ * no figure of their own, which otherwise stays the cost shown.
+ */
+function linePrice(line: CostLine, lots = false): number | null {
   if (line.totalPrice !== null) return line.totalPrice;
   if (line.unitPrice !== null && line.quantity !== null) {
     return line.unitPrice * line.quantity;
   }
+  if (lots && line.unitPrice !== null) return line.unitPrice;
   return null;
 }
 
@@ -106,7 +112,7 @@ function linePrice(line: CostLine): number | null {
  * least one option) is priced in one currency; partial when three quarters
  * of the needed parts are; otherwise null.
  */
-export function partsTotal(lines: CostLine[]): PartsTotal | null {
+export function partsTotal(lines: CostLine[], lots = false): PartsTotal | null {
   const needed = lines.filter((l) => !l.group);
   // Options by choice (the heading above them), then by option (section).
   const choices = new Map<string, Map<string, CostLine[]>>();
@@ -124,7 +130,7 @@ export function partsTotal(lines: CostLine[]): PartsTotal | null {
     ...[...choices.values()].flatMap((c) => [...c.values()].flat()),
   ];
   const currencies = new Set(
-    counted.filter((l) => linePrice(l) !== null).map((l) => l.currency),
+    counted.filter((l) => linePrice(l, lots) !== null).map((l) => l.currency),
   );
   if (currencies.size !== 1) return null;
   const [currency] = [...currencies];
@@ -133,7 +139,7 @@ export function partsTotal(lines: CostLine[]): PartsTotal | null {
   let total = 0;
   let priced = 0;
   for (const line of needed) {
-    const price = linePrice(line);
+    const price = linePrice(line, lots);
     if (price === null) continue;
     total += price;
     priced++;
@@ -144,7 +150,7 @@ export function partsTotal(lines: CostLine[]): PartsTotal | null {
   for (const options of choices.values()) {
     let best: { name: string; total: number } | null = null;
     for (const [name, optionLines] of options) {
-      const prices = optionLines.map(linePrice);
+      const prices = optionLines.map((l) => linePrice(l, lots));
       if (prices.some((p) => p === null)) continue;
       const sum = prices.reduce<number>((n, p) => n + (p ?? 0), 0);
       if (!best || sum < best.total) best = { name, total: sum };
@@ -230,8 +236,10 @@ export function displayedCost(
   lines: CostLine[],
   stated: StatedCost | null = null,
 ): DisplayedCost | null {
-  const parts = partsTotal(lines);
   const creator = creatorOf(readme, stated);
+  // Lines priced without a count are lots only when the creator states no
+  // figure: theirs stays the cost shown (the owner, 2026-10-30).
+  const parts = partsTotal(lines, creator === null);
   if (parts && !parts.partial) {
     const parts$ = formatMoney(parts.amount, parts.currency);
     if (

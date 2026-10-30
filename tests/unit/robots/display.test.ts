@@ -54,6 +54,37 @@ describe("displayed cost", () => {
     });
   });
 
+  // Item 17, decision 5 (the owner, 2026-10-30): "Jumper Wires | Several |
+  // 3.80 €" is one priced lot, but the creator's own figure stays the cost
+  // shown; the lot is then for the score only.
+  it("counts a price without a count as one lot, unless the creator states a figure", () => {
+    const libre = [
+      line(1, 3.4),
+      line(1, 2.5),
+      line(1, 3.5),
+      line(null, 3.8),
+      line(null, 1),
+    ];
+    // Without lots, 3 of 5 lines are priced: too few for a "from" total.
+    expect(partsTotal(libre)).toBeNull();
+    expect(partsTotal(libre, true)).toEqual({ amount: 14.2, currency: "EUR" });
+    // No figure from the creator: the lots count.
+    expect(displayedCost(null, libre)).toEqual({
+      amount: 14.2,
+      currency: "EUR",
+      source: "parts",
+    });
+    // LibreRover's "~17 to 27 €": the creator's range stays.
+    expect(
+      displayedCost(null, libre, {
+        min: 17,
+        max: 27,
+        currency: "EUR",
+        path: "README.md",
+      }),
+    ).toMatchObject({ amount: 27, min: 17, source: "stated" });
+  });
+
   it("leaves out optional parts and tools, and counts the cheapest option", () => {
     const grouped = [
       { ...line(2, 10), group: null, section: "Robot" },
