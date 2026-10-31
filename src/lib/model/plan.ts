@@ -147,8 +147,11 @@ const stepEntries = (folder: string, tree: Map<string, number>) =>
     .filter(([p, size]) => inFolder(folder, p) && STEP.test(p) && size > 0)
     .sort(([a], [b]) => a.localeCompare(b));
 
-const isAssembly = ([p]: [string, number]) =>
-  ASSEMBLY.test(p.split("/").pop() ?? p);
+/** A file whose name says it is the whole robot (an assembly). */
+export const isAssemblyPath = (path: string) =>
+  ASSEMBLY.test(path.split("/").pop() ?? path);
+
+const isAssembly = ([p]: [string, number]) => isAssemblyPath(p);
 
 /** The whole robot in one file: the largest assembly, whatever its size. */
 const wholeRobot = (steps: Array<[string, number]>) =>

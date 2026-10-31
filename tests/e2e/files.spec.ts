@@ -116,7 +116,10 @@ test("an STL part opens in the 3D view", async ({ page }) => {
   await page.goto(
     "/robots/so-101/files/Optional/4040_Base_Mount/stl/4040_base_mount.stl",
   );
-  await expect(page.getByRole("button", { name: /^View in 3D/ })).toBeVisible({
+  // The one file opened, never "the robot".
+  await expect(
+    page.getByRole("button", { name: /^View this file in 3D/ }),
+  ).toBeVisible({
     timeout: 30_000,
   });
 });

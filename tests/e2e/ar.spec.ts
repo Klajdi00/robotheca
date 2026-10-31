@@ -11,7 +11,7 @@ test.describe("View in your room", () => {
   test("not offered where the browser can't do AR", async ({ page }) => {
     await page.goto("/robots/so-101");
     await expect(
-      page.getByRole("button", { name: /View in 3D/ }),
+      page.getByRole("button", { name: /^View the robot in 3D/ }),
     ).toBeVisible();
     await expect(
       page.getByRole("button", { name: "View in your room" }),

@@ -6,8 +6,10 @@ import {
   formatBytes,
   linkBom,
   meshBom,
+  partsNote,
   type ViewerBomLine,
   type ViewerModel,
+  viewLabel,
 } from "@/lib/model/viewer";
 import { fileUrl, treeUrl } from "@/lib/robots/links";
 import type { ViewerErrorCode } from "./download";
@@ -546,10 +548,24 @@ export function ModelPanel({
         </div>
       )}
 
+      {active && model.scope === "parts" && (
+        <p
+          role="note"
+          className="border-t border-border px-4 py-2 text-[14px] leading-snug text-text-2"
+        >
+          {partsNote(model)}
+        </p>
+      )}
+
       {ready && parts.length > 0 && (
-        <details className="border-t border-border px-4 py-1">
+        <details
+          open={model.scope === "parts"}
+          className="border-t border-border px-4 py-1"
+        >
           <summary className="flex min-h-11 cursor-pointer items-center text-[14px] font-semibold">
-            Parts in the 3D model ({parts.length})
+            {model.scope === "parts"
+              ? `The parts, not the whole robot (${parts.length})`
+              : `Parts in the 3D model (${parts.length})`}
           </summary>
           <ul className="mb-3 grid max-h-[300px] grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-x-3 overflow-y-auto">
             {parts.map((p) => {
@@ -561,11 +577,18 @@ export function ModelPanel({
                     aria-pressed={selected === p.key}
                     title={p.label}
                     onClick={() => choose(selected === p.key ? null : p.key)}
-                    className={`min-h-11 min-w-0 flex-1 truncate rounded-button px-2 text-left text-[14px] hover:bg-selected aria-pressed:bg-selected aria-pressed:font-semibold ${
+                    className={`min-h-11 min-w-0 flex-1 rounded-button px-2 py-1 text-left text-[14px] hover:bg-selected aria-pressed:bg-selected aria-pressed:font-semibold ${
                       isHidden ? "text-muted line-through" : "text-text-2"
                     }`}
                   >
-                    {p.label}
+                    <span className="block truncate">{p.label}</span>
+                    {model.scope === "parts" && (
+                      <span className="block text-[12px] font-normal text-muted">
+                        {model.partKind === "printed"
+                          ? "One printed part, not the whole robot"
+                          : "One part from the CAD files, not the whole robot"}
+                      </span>
+                    )}
                   </button>
                   <button
                     type="button"
@@ -615,9 +638,7 @@ export function ModelPanel({
                 <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" />
                 <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" />
               </Icon>
-              {preview
-                ? `View in 3D (${formatBytes(model.previewBytes ?? 0)})`
-                : `View in 3D (${formatBytes(model.originalBytes)}, original files from GitHub)`}
+              {viewLabel(model, preview)}
             </button>
           )}
           {!active && actions}

@@ -111,7 +111,11 @@ test("the creator imports a repository with a robot.yaml and publishes it", asyn
       /Published by its creator, @alice.*, from github\.com\/alice\/arm-with-yaml/,
     ),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: /^View in 3D/ })).toBeVisible();
+  await expect(
+    page.getByRole("button", {
+      name: /^View (the robot|the parts|the incomplete model) in 3D/,
+    }),
+  ).toBeVisible();
   // The repository has a script: the warning sits with the licenses.
   await expect(
     page.getByRole("note", { name: "Executable files" }),

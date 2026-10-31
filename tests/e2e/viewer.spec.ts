@@ -11,7 +11,11 @@ const cubeStl = () => Buffer.from(cubeStl3d(0.05));
 
 async function open3d(page: Page, slug: string) {
   await page.goto(`/robots/${slug}`);
-  await page.getByRole("button", { name: /^View in 3D/ }).click();
+  await page
+    .getByRole("button", {
+      name: /^View (the robot|the parts|the incomplete model) in 3D/,
+    })
+    .click();
 }
 
 test.describe("3D viewer", () => {
@@ -41,7 +45,9 @@ test.describe("3D viewer", () => {
     const preview = page.waitForResponse((r) =>
       r.url().includes("preview.glb"),
     );
-    await page.getByRole("button", { name: "View in 3D (1.0 MB)" }).click();
+    await page
+      .getByRole("button", { name: "View the robot in 3D (1.0 MB)" })
+      .click();
     const response = await preview;
     expect(response.headers()["content-type"]).toBe("model/gltf-binary");
     expect(response.headers()["cache-control"]).toContain("immutable");
@@ -73,7 +79,9 @@ test.describe("3D viewer", () => {
       /^https:\/\/github\.com\/TheRobotStudio\/SO-ARM100\/tree\/[0-9a-f]{40}\/Simulation\/SO101$/,
     );
 
-    await panel.getByRole("button", { name: "View in 3D (1.0 MB)" }).click();
+    await panel
+      .getByRole("button", { name: "View the robot in 3D (1.0 MB)" })
+      .click();
     await expect(page.locator(READY)).toBeVisible({ timeout: 60_000 });
     // The link to the originals stays under the 3D view.
     await expect(
@@ -128,7 +136,7 @@ test.describe("3D viewer", () => {
       .click();
     await expect(panel.getByRole("img", { name: /SO-101/ })).toBeVisible();
     await expect(
-      panel.getByRole("button", { name: "View in 3D (1.0 MB)" }),
+      panel.getByRole("button", { name: "View the robot in 3D (1.0 MB)" }),
     ).toBeVisible();
   });
 
@@ -136,7 +144,10 @@ test.describe("3D viewer", () => {
     await open3d(page, "koch-v1-1");
     await expect(page.locator(READY)).toBeVisible({ timeout: 60_000 });
     const panel = page.locator("#photo");
-    await panel.getByText("Parts in the 3D model (17)").click();
+    // Loose parts: their list is open and says they are not the robot.
+    await expect(
+      panel.getByText("The parts, not the whole robot (17)"),
+    ).toBeVisible();
     await panel
       .getByRole("button", { name: "Follower_Base.STL", exact: true })
       .click();
@@ -167,13 +178,42 @@ test.describe("3D viewer", () => {
     ).toBeVisible();
     await panel
       .getByRole("button", {
-        name: "View in 3D (21.6 MB, original files from GitHub)",
+        name: /^View the (robot|incomplete model) in 3D \(.*21\.6 MB, original files from GitHub\)$/,
       })
       .click();
     await expect(page.locator(READY)).toBeVisible({ timeout: 60_000 });
     await panel.getByText(/Parts in the 3D model \(\d+\)/).click();
     await expect(
       panel.getByRole("button", { name: "link2", exact: true }),
+    ).toBeVisible();
+  });
+
+  test("loose parts are never shown as the robot (the owner, 2026-10-31)", async ({
+    page,
+  }) => {
+    // KorioBots has printable parts and no model of the whole robot.
+    const cube = cubeStl();
+    await page.route(/raw\.githubusercontent\.com\/.*\.stl$/i, (route) =>
+      route.fulfill({ body: cube, contentType: "application/octet-stream" }),
+    );
+    await page.goto("/robots/koriobots");
+    const panel = page.locator("#photo");
+    await expect(
+      panel.getByRole("button", { name: /View the robot in 3D/ }),
+    ).toHaveCount(0);
+    await panel
+      .getByRole("button", { name: /^View the parts in 3D \(\d+ files?, / })
+      .click();
+    await expect(page.locator(READY)).toBeVisible({ timeout: 60_000 });
+    await expect(panel.getByRole("note").first()).toContainText(
+      "These are the robot's printed parts, one by one: its repository has no 3D model of the whole robot.",
+    );
+    // The list is open, each part labelled.
+    await expect(
+      panel.getByText(/^The parts, not the whole robot \(\d+\)$/),
+    ).toBeVisible();
+    await expect(
+      panel.getByText("One printed part, not the whole robot").first(),
     ).toBeVisible();
   });
 
@@ -249,7 +289,9 @@ test.describe("3D viewer", () => {
       await open3d(page, slug);
       await expect(page.locator(READY), slug).toBeVisible({ timeout: 120_000 });
       await expect(
-        page.getByText(/Parts in the 3D model \(\d+\)/),
+        page.getByText(
+          /^(Parts in the 3D model|The parts, not the whole robot) \(\d+\)$/,
+        ),
       ).toBeVisible();
     }
   });

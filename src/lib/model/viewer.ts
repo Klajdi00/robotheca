@@ -3,7 +3,7 @@ import {
   type PartLinkSource,
   type RobothecaPartLinks,
 } from "@/lib/robots/part-links";
-import { isStepPath, type ModelFile } from "./plan";
+import { isAssemblyPath, isStepPath, type ModelFile } from "./plan";
 
 // What the robot page hands to the 3D viewer. Pure data, safe in the browser:
 // every file the viewer may download is listed here, decided at seed/import
@@ -28,8 +28,38 @@ export interface ViewerBomLine {
   addedBy: PartLinkSource;
 }
 
+/**
+ * What the 3D model shows (the owner, 2026-10-31: never one part as if it
+ * were the robot): "robot", the whole assembled robot (a URDF with all its
+ * meshes, or one assembly file); "incomplete", a URDF with meshes missing;
+ * "parts", the robot's parts one by one (its printable STL files, or CAD
+ * parts without an assembly); "file", the one file a visitor opened in the
+ * project files.
+ */
+export type ModelScope = "robot" | "incomplete" | "parts" | "file";
+
+export function modelScope(model: {
+  kind: "URDF" | "PARTS";
+  meshes: Array<{ path: string }>;
+  missing: string[];
+}): Exclude<ModelScope, "file"> {
+  if (model.kind === "URDF")
+    return model.missing.length === 0 ? "robot" : "incomplete";
+  const [only] = model.meshes;
+  return model.meshes.length === 1 &&
+    isStepPath(only.path) &&
+    isAssemblyPath(only.path)
+    ? "robot"
+    : "parts";
+}
+
 export interface ViewerModel {
   kind: "URDF" | "PARTS";
+  scope: ModelScope;
+  /** The part files the model is made of (meshes, without the URDF). */
+  partFiles: number;
+  /** Printed parts (STL) or parts from the CAD files (STEP). */
+  partKind: "printed" | "cad";
   mode: ViewerMode;
   /** Same-origin URL of the stored preview (mode "preview"). */
   previewUrl: string | null;
@@ -130,6 +160,13 @@ export function viewerModel(robot: {
 
   return {
     kind: model.kind,
+    scope: modelScope({
+      kind: model.kind,
+      meshes,
+      missing: model.missing,
+    }),
+    partFiles: meshes.length,
+    partKind: meshes.every((f) => /\.stl$/i.test(f.path)) ? "printed" : "cad",
     mode,
     previewUrl: hasPreview
       ? `/robots/${robot.slug}/preview.glb?v=${robot.sourceRef}-${model.converterVersion}`
@@ -166,6 +203,37 @@ export function stepViewNote(
 export function formatBytes(bytes: number): string {
   if (bytes < 1e6) return `${Math.max(1, Math.round(bytes / 1e3))} KB`;
   return `${(bytes / 1e6).toFixed(1)} MB`;
+}
+
+const count = (n: number, one: string, many: string) =>
+  `${n} ${n === 1 ? one : many}`;
+
+/**
+ * The button says what opens (the owner, 2026-10-31): "the robot" only for
+ * the whole assembled robot; an incomplete model or loose parts say so.
+ */
+export function viewLabel(
+  model: Pick<
+    ViewerModel,
+    "scope" | "partFiles" | "missing" | "previewBytes" | "originalBytes"
+  >,
+  preview: boolean,
+): string {
+  const size = preview
+    ? formatBytes(model.previewBytes ?? 0)
+    : `${formatBytes(model.originalBytes)}, original files from GitHub`;
+  if (model.scope === "robot") return `View the robot in 3D (${size})`;
+  if (model.scope === "file") return `View this file in 3D (${size})`;
+  if (model.scope === "incomplete")
+    return `View the incomplete model in 3D (${count(model.missing.length, "part", "parts")} missing, ${size})`;
+  return `View the parts in 3D (${count(model.partFiles, "file", "files")}, ${size})`;
+}
+
+/** Said above loose parts: they are not the robot. */
+export function partsNote(model: Pick<ViewerModel, "partKind">): string {
+  return model.partKind === "printed"
+    ? "These are the robot's printed parts, one by one: its repository has no 3D model of the whole robot."
+    : "These are parts from the robot's CAD files, one by one: its repository has no 3D model of the whole robot.";
 }
 
 /** The parts-list line a whole 3D link (or printable part) is linked to. */

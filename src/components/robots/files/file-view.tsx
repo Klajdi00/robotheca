@@ -263,6 +263,10 @@ export function FileView(props: FileViewProps) {
   if (kind === "mesh" && /\.stl$/i.test(path) && size <= MAX_MESH_BYTES) {
     const model: ViewerModel = {
       kind: "PARTS",
+      // The one file the visitor opened: neither the robot nor its parts list.
+      scope: "file",
+      partFiles: 1,
+      partKind: "printed",
       mode: "originals",
       previewUrl: null,
       previewBytes: null,
