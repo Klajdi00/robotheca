@@ -417,7 +417,10 @@ corrects something.
   confirmations as strength differences, and heading numbers ("### 1.")
   counted as facts. A check that blocks publishing is tried on a real
   guide, and each of its findings read, before anyone is told a guide
-  is blocked or clean.
+  is blocked or clean. The same day the server's run found other false
+  alarms ("Step 1:" headings, the parts table, "need to" vs "must"): the
+  model's output changes from run to run, so such a check is tried on
+  two or three runs before a deploy, not one.
 - 2026-10-31: the guide review page scrolled 816 px sideways on phones
   with SO-101's real differences (a long shop address), while the browser
   test's small sample passed. A page that shows text from repositories

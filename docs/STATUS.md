@@ -594,6 +594,18 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-10-31 (evening, 2): DEPLOYED 8cff1ea on the owner's go (backup
+  pre-deploy-20261031-1252; full check: unit 1515, database 165, browser
+  331): the guides, migration 20261031150000_robot_guides applied;
+  /admin/guides answers 404 signed out; SO-101 shows no guide until one
+  is published. SO-101 written on the server (draft
+  cmvwew80i001a3xrs0wsgqfdv, 33 steps, $0.68): 4 problems block it, none
+  real ("Step 1:" heading numbers counted as facts; the second check
+  calling the parts table "missing"). Two local runs then found "You can
+  now plug…" turned into "Plug…" (a real strength change the writer's
+  own rule caused) and "need to" not read as "must". All fixed in
+  d9eec75 (unit tests for each), waiting for a deploy go; the server
+  draft is then written again and left for the owner.
 - 2026-10-31 (evening): step-by-step guides built, waiting for a deploy
   go (docs/GUIDES_PLAN.md "Built"): the RobotGuide table (migration
   20261031150000_robot_guides), `npm run guides:write` with its code
