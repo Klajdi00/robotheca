@@ -93,6 +93,15 @@ once online) before the review.
   treat the code as being made available under the MIT License"
   (docs/outreach/replies/2026-10-31-hiwonder.md). Is such an email enough
   for Robotheca to show the code as MIT, and what would make it enough?
+- **Affiliate links on a non-commercial robot's page?** (the owner,
+  2026-10-31) May a robot under a non-commercial licence (CC BY-NC) show
+  affiliate links on its page? The links would sit on the parts list
+  (motors, boards, screws bought from shops), never on the creator's
+  files, which stay on GitHub (shops and programs: docs/affiliates/).
+- **A licence stated only on the creator's website?** (2026-10-31) Open
+  Source Leg's repository has no hardware licence file; its official
+  website states one. Is a website statement, saved with its date, enough
+  for Robotheca to show that licence, or only a file in the repository?
 - **Providers' terms for a private individual.** Brevo's and Anthropic's
   terms are written for professional customers, and Robotheca's publisher
   is a private individual on a non-professional basis (docs/DPA.md, found

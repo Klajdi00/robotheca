@@ -432,6 +432,18 @@ corrects something.
   ignored .prettierignore and rewrote spdx-data.json. Both were caught in
   `git diff --stat` before the push and restored. Before writing a new
   file, check its name is free (`ls`); run Prettier on named files only.
+- 2026-10-31: guides batch 2 stopped after 3 of 10 guides on "Your credit
+  balance is too low to access the Anthropic API": the batch budget
+  ($20.80) had room, the provider's prepaid credit did not. Before a paid
+  batch, make one tiny request with the server's key; a budget in the
+  code is not the balance on the account.
+- 2026-10-31: `git add docs` swept a helper's half-written guide spec into
+  a commit: stage named files only (`git add <path>…`), and read `git
+  status --short` before each commit.
+- 2026-10-31: the Agipix creator request held an amount I made up as an
+  example ("$2,500"); it was caught and removed before posting. A letter
+  to another person holds only numbers read from a source, never an
+  example figure.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner

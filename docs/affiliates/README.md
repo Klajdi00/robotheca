@@ -1,0 +1,140 @@
+# Shops in Robotheca's parts lists: affiliate and partner programs (2026-10-31)
+
+Research only. Nothing was signed up for, no account was created, no form
+was filled. Details per shop: [shops-2026-10-31.csv](shops-2026-10-31.csv).
+
+## How the list was made
+
+- **Input:** every shop link in the published robots' parts lists, read
+  from the live database on 2026-10-31 (151 domains, 1,107 lines). Values
+  are the priced lines only, converted to euros at the ECB rates of
+  2026-10-30 (about €35,000 in total). Lines without a price count as €0.
+- **Grouped into 124 shops.** Amazon is one line per country store,
+  because Amazon Associates is one programme per store. Amazon short links
+  (amzn.eu, a.co, amzn.to) are on their own line: they were not opened, so
+  their store is not known.
+- **"robots"** is the highest count among a shop's domains. A robot can
+  link to several domains of the same shop, so the real number may be a
+  little higher.
+- **Sources:** each site's robots.txt was read first, on its own. Then
+  only the shop's own program, help or about pages (or a network's public
+  merchant page: Awin, FlexOffers). No product page was opened. A shop was
+  skipped when its robots.txt blocks AI crawlers or could not be read.
+  Taobao and Tmall were skipped under the project's rule. Terms of use were
+  not read shop by shop.
+- **"yes"** covers affiliate programs (a commission on sales) and partner
+  programs (coupons, sponsorship, co-promotion). The network column says
+  which.
+- **"none found"** means no program on the pages listed in pages_checked.
+  Some shops were only searched on the web (marked "only web search"), so
+  a program may still exist.
+
+## Results
+
+| Result | Shops | Value of priced lines |
+|---|---|---|
+| Program found ("yes") | 18 | €14,592 |
+| of which a commission on sales | 15 | €4,632 |
+| of which partner only (ROBOTIS, RapidDirect, JLCPCB) | 3 | €9,960 |
+| None found | 36 | €6,027 |
+| Skipped (robots.txt or project rule) | 38 | €12,649 |
+| Not a shop | 8 | €1,548 |
+| Not researched (small, or site down) | 24 | €209 |
+
+## Top 20 shops by value
+
+GitHub (€1,166) is left out: it is not a shop.
+
+1. **ROBOTIS** (€9,594, in contact): partner only. Its "Power User
+   Program" offers co-promotion and no commission. The old 8% affiliate
+   page (ShareASale) now returns "not found".
+2. **Taobao** (€4,467): skipped (project rule).
+3. **Banggood** (€2,337): yes, its own programme. "Up to 25% commission
+   for specific catagories". No big website needed. Cookie and payment
+   terms are not on the page.
+4. **Amazon short links** (€2,042): skipped (robots.txt blocks AI
+   crawlers).
+5. **Amazon.com (US)** (€1,583): skipped (robots.txt blocks AI crawlers).
+6. **Alibaba.com** (€1,567): skipped (robots.txt blocks GPTBot).
+7. **goBILDA** (€1,191): none found (web search only).
+8. **AliExpress** (€1,076): skipped (robots.txt blocks AI crawlers).
+9. **Seeed Studio** (€920): yes, its own programme. "A 3% commission
+   rate applies to all eligible products", 8% on the XIAO boards, 45-day
+   cookie. Paid quarterly by PayPal, minimum $50.
+10. **Teknic** (€732): none found.
+11. **Nanuk** (€537): yes, on Awin. No rate shown, 30-day cookie.
+12. **RJX Hobby** (€510): none found (dealer scheme only).
+13. **Hobbywing** (€501): none found on hobbywing.com (distributors
+    only). A US-store ambassador scheme was seen in search, not read.
+14. **SIYI** (€478): none found.
+15. **Nanoradar** (€470): none found (web search only).
+16. **IR-LOCK** (€367): none found.
+17. **DFRobot** (€340): yes, its own programme. 3% (6% after $5,000 of
+    sales, 8% after $10,000). No website needed. Paid ads need its
+    permission. Minimum payout $50.
+18. **RapidDirect** (€333): partner only. Sponsorship gives coupons up to
+    100% off, in return for its logo on the robot and social posts.
+19. **Adafruit** (€295): none found.
+20. **Holybro** (€265): none found (dealer scheme only).
+
+Smaller shops with an affiliate program:
+
+- Logitech: Impact, 4–10%, 30-day cookie.
+- RadioMaster: UpPromote, "3% average commission".
+- Think Robotics (India): GoAffPro. No pay-per-click ads, and pages must
+  say they take part. Paid in rupees by Indian bank transfer.
+- Bambu Lab: Awin, rate not shown, 15-day cookie.
+- Rapala: FlexOffers, 6.4%, status unclear.
+- Reichelt: Awin, 5%, private customers only.
+- Prusa Research: 3%, 30-day cookie (in contact).
+- Petoi: Shopify Collabs, 5%, a small hand-picked group of creators.
+- ASUS: Awin, US and Canada only, 1%.
+- Shopee Thailand: "up to 60%".
+- Lazada Thailand: up to 13%.
+
+JLCPCB (in contact) has a partner programme: coupons or money for
+creators, with no rate given.
+
+## Skipped, and why
+
+- **Project rule (terms forbid automated reading):** Taobao, Tmall.
+- **robots.txt blocks AI crawlers:** all Amazon stores (US, Canada,
+  France, UK, Germany, India, short links), Alibaba.com, AliExpress,
+  eBay, BotBlox, Skroutz, HobbyTown, Nettop, McMaster-Carr, GRobotronics,
+  Waveshare, TME, RoboticsDNA, RC Innovations, Drone FPV Racer, eSUN,
+  PJRC, newscrewdriver.com.
+- **robots.txt could not be read:** Great Hobbies (refused), Mouser
+  (timed out), Conrad (refused), GetFPV, Home Depot, RobotShop, Arrow
+  (timed out), Grainger (error page), Sharvi Electronics, Marutsu, Cytron,
+  Screwfix.
+
+Skipped does not mean "no program". Many of these shops are known to run
+one: Amazon Associates, AliExpress Portals, the eBay Partner Network. The
+owner can check them by hand in a browser.
+
+## Doubtful points
+
+- Two shops were skipped although they do not block Claude. Alibaba.com
+  blocks only GPTBot and Google-Extended. Waveshare blocks only
+  ChatGPT-User. The brief counts "or similar" crawlers, so both were
+  skipped. Waveshare's program page (waveshare.com/join_affiliate.html)
+  showed up in search but was not opened.
+- Hellas Digital asks robots to wait 100,000 seconds between visits, so
+  only a web search was done.
+- 20 of the 36 "none found" rest on a web search alone, with no page of
+  the shop read (goBILDA, VEX, Matek, Nanoradar, Furitek and others).
+  Search missed Think Robotics' program, which was found later in its
+  footer. Treat "only web search" as "unknown".
+- Commission figures are as each page stated them on 2026-10-31. "Up to"
+  rates (Banggood 25%, Shopee 60%, Lazada 13%) are best cases, not usual
+  rates.
+- Each Awin programme covers given markets only (for example Reichelt:
+  Germany; ASUS: US and Canada).
+- PCBWay and Elecrow are not in today's parts lists. The planned "Order
+  this board" links to creators' shared projects there would carry no
+  affiliate code. The affiliate questions for those two shops are in
+  docs/outreach/pcbway.md and elecrow.md.
+
+## Next step
+
+Nothing is applied for. Before any affiliate link goes live: the owner's decision, a clear 'affiliate link' notice on pages, /privacy and /terms changes, and a check of non-commercial licences.

@@ -458,8 +458,36 @@ approval.
     moving). Live counts (477 robots): 365 have a 3D model (60 from a
     URDF, 51 of them with a preview; 305 from parts, 236 with a preview);
     78 have none (69 because commercial use is not confirmed, 9 failed or
-    too large); 385 have STL/3MF/STEP files.
+    too large); 385 have STL/3MF/STEP files. **Plan written**
+    (docs/VIEWER_PLAN.md, 2026-10-31); its step 1 is item 21 A.
+    **SO-101 prototype in progress** (joints within the URDF's limits,
+    the guide steps that name a part).
 20. **"My workshop"** (accounts b), after item 19.
+21. **The owner's message of 2026-10-31 evening**, in the owner's order:
+    1. **A, "View in 3D" only for a whole robot: built, tested, waiting
+       for your go** (with the guide check's false-alarm fix). Live, 296
+       of 365 models are loose parts (28 a single part, like SUPER MAV's
+       bracket): they now say "View the parts in 3D (N files)", open
+       their list of parts by name, and each part says "One printed part,
+       not the whole robot".
+    2. The Publish fix: **done**, live since 2026-10-31 (697dd6e).
+    3. Guides batch 2: **3 of 10 written, then stopped: the Anthropic
+       account's prepaid credit ran out** (your step: a top-up). The 3
+       drafts are blocked, partly by false alarms (fixed in A's deploy)
+       and partly by real changes (so-arm-102 made optional O-rings sound
+       required; open-duck added "should"; koch invented a table).
+    4. Creator request 2 (Agipix): **posted** 2026-10-31 17:10 UTC.
+    5. Hiwonder's reply: **saved as proof**
+       (docs/outreach/replies/2026-10-31-hiwonder.md), lawyer line added.
+    6. **B, affiliate programs: research in progress** (docs/affiliates/);
+       lawyer line added (CC BY-NC and affiliate links).
+    7. Moonshots dry run: **done**, 0 to publish, 4 to review, 3 known
+       (docs/batches/moonshots-1-report.md): 100% to review, so the
+       skill says stop and ask you.
+    8. The 3D viewer plan and SO-101 prototype: item 19.
+    9. **C, publishing without GitHub: plan in progress**
+       (docs/UPLOADS_PLAN.md).
+    10. "My workshop": item 20.
     - **Order after the security deploy** (yours, 2026-10-30): sign-up
       protections (A), Favourites (B), then item 17 point 3 (guides on
       Robotheca), with the creator requests and the Moonshots batches
