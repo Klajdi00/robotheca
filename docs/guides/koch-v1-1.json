@@ -1,0 +1,40 @@
+{
+  "robot": "koch-v1-1",
+  "sources": [
+    {
+      "repo": "jess-moss/koch-v1-1",
+      "ref": "1a553e1fa7d5404b51bbd83b99b0f7eba54888e0",
+      "path": "README.md",
+      "sections": [
+        {
+          "from": "### Sourcing Parts",
+          "to": "### Printing the Parts",
+          "partsTable": true
+        },
+        { "from": "### Printing the Parts", "to": "### Assembling the Parts" },
+        { "from": "### Assembling the Parts", "to": "### Configure" }
+      ]
+    },
+    {
+      "repo": "huggingface/lerobot",
+      "ref": "3f797de5952432284a7c77ad2760218cb74e2f26",
+      "path": "docs/source/koch.mdx",
+      "sections": [
+        {
+          "from": "## Order and assemble the parts",
+          "to": "## Configure the motors"
+        },
+        {
+          "from": "## Configure the motors",
+          "to": "### 2. Set the motors ids and baudrates"
+        },
+        {
+          "from": "### 2. Set the motors ids and baudrates",
+          "to": "#### Leader"
+        },
+        { "from": "#### Leader", "to": "## Calibrate" },
+        { "from": "## Calibrate", "to": null }
+      ]
+    }
+  ]
+}

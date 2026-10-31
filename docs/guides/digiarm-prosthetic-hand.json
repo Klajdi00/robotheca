@@ -1,0 +1,52 @@
+{
+  "robot": "digiarm-prosthetic-hand",
+  "sources": [
+    {
+      "repo": "deanzadok/digiarm",
+      "ref": "d16fdb568f46240a3c3c220020bc2d60f12ab228",
+      "path": "mechanical_design/assembly_manual.md",
+      "sections": [
+        { "from": "# DigiArm Assembly Manual", "to": "## Parts List" },
+        { "from": "## Parts List", "to": "## Step 1: Finger Module" },
+        {
+          "from": "## Step 1: Finger Module",
+          "to": "### b) Motor Chassis Assembly"
+        },
+        {
+          "from": "### b) Motor Chassis Assembly",
+          "to": "### c) Full Finger Module Assembly"
+        },
+        {
+          "from": "### c) Full Finger Module Assembly",
+          "to": "## Step 2: Thumb Module"
+        },
+        { "from": "## Step 2: Thumb Module", "to": "## Step 3: Wrist" },
+        {
+          "from": "## Step 3: Wrist",
+          "to": "### c) Ulnar/Radial Deviation Mechanism"
+        },
+        {
+          "from": "### c) Ulnar/Radial Deviation Mechanism",
+          "to": "## Step 4: Bringing It All Together"
+        },
+        {
+          "from": "## Step 4: Bringing It All Together",
+          "to": "### c) Splay Mechanism"
+        },
+        { "from": "### c) Splay Mechanism", "to": "## Motor Testing" },
+        { "from": "## Motor Testing", "to": null }
+      ]
+    },
+    {
+      "repo": "deanzadok/digiarm",
+      "ref": "d16fdb568f46240a3c3c220020bc2d60f12ab228",
+      "path": "controller_design/README.md",
+      "sections": [
+        {
+          "from": "### `controller_hand_socket/` — 3D-Printable Controller Housings",
+          "to": "## Contact"
+        }
+      ]
+    }
+  ]
+}

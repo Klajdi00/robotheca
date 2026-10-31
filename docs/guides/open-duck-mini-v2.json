@@ -1,0 +1,40 @@
+{
+  "robot": "open-duck-mini-v2",
+  "sources": [
+    {
+      "repo": "apirrone/Open_Duck_Mini",
+      "ref": "b23317a485b3cec7d8417f352478778b3475173c",
+      "path": "docs/print_guide.md",
+      "sections": [{ "from": "# Print guide", "to": null }]
+    },
+    {
+      "repo": "apirrone/Open_Duck_Mini",
+      "ref": "b23317a485b3cec7d8417f352478778b3475173c",
+      "path": "docs/configure_motors.md",
+      "sections": [{ "from": "# Configure the motors", "to": null }]
+    },
+    {
+      "repo": "apirrone/Open_Duck_Mini",
+      "ref": "b23317a485b3cec7d8417f352478778b3475173c",
+      "path": "docs/assembly_guide.md",
+      "sections": [
+        { "from": "# Assembly guide", "to": "### Assemble the trunk" },
+        { "from": "### Assemble the trunk", "to": "### Assemble the feet" },
+        { "from": "### Assemble the feet", "to": "### Assemble the shins" },
+        { "from": "### Assemble the shins", "to": "### Assemble the thighs" },
+        { "from": "### Assemble the thighs", "to": "### Assemble the hips" },
+        { "from": "### Assemble the hips", "to": "### Assemble the neck" },
+        {
+          "from": "### Assemble the neck",
+          "to": "### Assemble the head mechanism"
+        },
+        { "from": "### Assemble the head mechanism", "to": "### Mount the IMU" },
+        { "from": "### Mount the IMU", "to": "## Electronics" },
+        { "from": "## Electronics", "to": "### Battery pack" },
+        { "from": "### Battery pack", "to": "### Head" },
+        { "from": "### Head", "to": "## Body" },
+        { "from": "## Body", "to": null }
+      ]
+    }
+  ]
+}

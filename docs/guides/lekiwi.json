@@ -1,0 +1,57 @@
+{
+  "robot": "lekiwi",
+  "sources": [
+    {
+      "repo": "SIGRobotics-UIUC/LeKiwi",
+      "ref": "efa608d7ee5a495a4803b1d28cd0c955b4f1e033",
+      "path": "BOM.md",
+      "sections": [
+        {
+          "from": "# Bill of Materials",
+          "to": "### Mobile Base Structure:",
+          "partsTable": true
+        }
+      ]
+    },
+    {
+      "repo": "SIGRobotics-UIUC/LeKiwi",
+      "ref": "efa608d7ee5a495a4803b1d28cd0c955b4f1e033",
+      "path": "3DPrinting.md",
+      "sections": [{ "from": "# 3D Printing", "to": "## Footnotes" }]
+    },
+    {
+      "repo": "SIGRobotics-UIUC/LeKiwi",
+      "ref": "efa608d7ee5a495a4803b1d28cd0c955b4f1e033",
+      "path": "Assembly.md",
+      "sections": [
+        { "from": "# Assembly", "to": "### 2. Bottom Plate Assembly" },
+        {
+          "from": "### 2. Bottom Plate Assembly",
+          "to": "### 3. Top plate Assembly"
+        },
+        { "from": "### 3. Top plate Assembly", "to": "### 4. Final Assembly" },
+        { "from": "### 4. Final Assembly", "to": "### 5: Attach Cameras" },
+        { "from": "### 5: Attach Cameras", "to": null }
+      ]
+    },
+    {
+      "repo": "huggingface/lerobot",
+      "ref": "3f797de5952432284a7c77ad2760218cb74e2f26",
+      "path": "docs/source/lekiwi.mdx",
+      "sections": [
+        { "from": "## Source the parts", "to": "## Install LeRobot locally" },
+        {
+          "from": "## Install LeRobot locally",
+          "to": "# Step-by-Step Assembly Instructions"
+        },
+        {
+          "from": "# Step-by-Step Assembly Instructions",
+          "to": "### Troubleshoot communication"
+        },
+        { "from": "### Troubleshoot communication", "to": "### Calibration" },
+        { "from": "### Calibration", "to": "## Teleoperate LeKiwi" },
+        { "from": "## Teleoperate LeKiwi", "to": "## Record a dataset" }
+      ]
+    }
+  ]
+}

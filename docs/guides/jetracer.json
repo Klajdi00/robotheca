@@ -1,0 +1,49 @@
+{
+  "robot": "jetracer",
+  "sources": [
+    {
+      "repo": "NVIDIA-AI-IOT/jetracer",
+      "ref": "b194ffd3477ce4e7b8bcf5a9cd83b3dc79371543",
+      "path": "docs/latrax/hardware_setup.md",
+      "sections": [
+        { "from": "# Hardware Setup", "to": "## Phase 2 - Car wiring" },
+        { "from": "## Phase 2 - Car wiring", "to": "## Phase 3 - Car assembly" },
+        {
+          "from": "## Phase 3 - Car assembly",
+          "to": "### Step 5 - Route servo motor wire through base plate"
+        },
+        {
+          "from": "### Step 5 - Route servo motor wire through base plate",
+          "to": "### Step 8 - Connect camera"
+        },
+        {
+          "from": "### Step 8 - Connect camera",
+          "to": "## Phase 4 - RC transmitter modification"
+        },
+        {
+          "from": "## Phase 4 - RC transmitter modification",
+          "to": "### Step 4 - Drill hole for switch key"
+        },
+        {
+          "from": "### Step 4 - Drill hole for switch key",
+          "to": "### Step 6 - Solder switch to RC transmitter PCB"
+        },
+        { "from": "### Step 6 - Solder switch to RC transmitter PCB", "to": null }
+      ]
+    },
+    {
+      "repo": "NVIDIA-AI-IOT/jetracer",
+      "ref": "b194ffd3477ce4e7b8bcf5a9cd83b3dc79371543",
+      "path": "docs/software_setup.md",
+      "sections": [{ "from": "# Software Setup", "to": null }]
+    },
+    {
+      "repo": "NVIDIA-AI-IOT/jetracer",
+      "ref": "b194ffd3477ce4e7b8bcf5a9cd83b3dc79371543",
+      "path": "docs/examples.md",
+      "sections": [
+        { "from": "# Examples", "to": "## Example 2 - Road Following" }
+      ]
+    }
+  ]
+}

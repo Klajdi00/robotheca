@@ -1,0 +1,88 @@
+{
+  "robot": "sesame-robot",
+  "sources": [
+    {
+      "repo": "dorianborian/sesame-robot",
+      "ref": "d106cbc8e158c982f408db421134f23273c5f51f",
+      "path": "hardware/printing/README.md",
+      "sections": [{ "from": "# 3D Printing Guide", "to": null }]
+    },
+    {
+      "repo": "dorianborian/sesame-robot",
+      "ref": "d106cbc8e158c982f408db421134f23273c5f51f",
+      "path": "hardware/bom/README.md",
+      "sections": [{ "from": "## Power & Safety Notes", "to": null }]
+    },
+    {
+      "repo": "dorianborian/sesame-robot",
+      "ref": "d106cbc8e158c982f408db421134f23273c5f51f",
+      "path": "docs/wiring-guide/README.md",
+      "sections": [
+        {
+          "from": "# Wiring Guide",
+          "to": "## How to wire the Lolin S2 Mini / Hand Wiring"
+        },
+        {
+          "from": "## How to wire the Lolin S2 Mini / Hand Wiring",
+          "to": "## How to wire the Sesame Distro Board V1 / ESP32-DevKitC-32E"
+        },
+        {
+          "from": "## How to wire the Sesame Distro Board V1 / ESP32-DevKitC-32E",
+          "to": null
+        }
+      ]
+    },
+    {
+      "repo": "dorianborian/sesame-robot",
+      "ref": "d106cbc8e158c982f408db421134f23273c5f51f",
+      "path": "docs/build-guide/README.md",
+      "sections": [
+        { "from": "# Build Guide", "to": "## Phase 2: Electronics and Wiring" },
+        {
+          "from": "## Phase 2: Electronics and Wiring",
+          "to": "## Phase 3: Hardware Pre-Assembly"
+        },
+        {
+          "from": "## Phase 3: Hardware Pre-Assembly",
+          "to": "## Phase 4: Hardware Main Assembly"
+        },
+        {
+          "from": "## Phase 4: Hardware Main Assembly",
+          "to": "## Installing the Main Electronics"
+        },
+        {
+          "from": "## Installing the Main Electronics",
+          "to": "## Calibrating & Running the Testing Firmware"
+        },
+        {
+          "from": "## Calibrating & Running the Testing Firmware",
+          "to": "## Attaching Hip & Leg Joints"
+        },
+        {
+          "from": "## Attaching Hip & Leg Joints",
+          "to": "## Final Wiring and Top Cover"
+        },
+        {
+          "from": "## Final Wiring and Top Cover",
+          "to": "## Bottom Cover & Final Checks"
+        },
+        {
+          "from": "## Bottom Cover & Final Checks",
+          "to": "## Final Checks and Flashing the Firmware"
+        },
+        { "from": "## Final Checks and Flashing the Firmware", "to": null }
+      ]
+    },
+    {
+      "repo": "dorianborian/sesame-robot",
+      "ref": "d106cbc8e158c982f408db421134f23273c5f51f",
+      "path": "firmware/README.md",
+      "sections": [
+        {
+          "from": "## How to Flash the Firmware",
+          "to": "## Firmware Architecture"
+        }
+      ]
+    }
+  ]
+}

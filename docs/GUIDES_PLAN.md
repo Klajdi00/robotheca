@@ -177,6 +177,56 @@ the owner. What the example taught, for the real version:
   On the server it is written again after the deploy, and the owner
   publishes it on /admin/guides.
 
+## Batch 2: proposed 2026-10-31, waiting for the owner's OK
+
+The owner, 2026-10-31: "the Ready to build robots whose guide licence
+allows a rewrite, 10 at a time, with the cost before you start; each one
+comes to me on /admin/guides with its list of differences."
+
+- **Who qualifies:** 36 robots are Ready to build (live, 2026-10-31);
+  besides SO-101, 30 have licences that allow a rewrite. Left out: three
+  non-commercial (Microban, RAPID Hand, ToddlerBot) and two with two
+  different share-alike licences (Poppy Humanoid: CC BY-SA and GPL;
+  Roboto Origin: CERN-OHL-W and GPL).
+- **The 10 with the most usable guide** (the guide's text in a GitHub
+  repository, real build steps), checked with the pipeline's own dry run
+  (sources read at the pinned commits, licences read from their files,
+  every section cut; no AI call). Cost estimated from SO-101's six runs
+  ($0.54 a run for 24,084 characters, about $0.0225 per 1,000):
+
+| Robot | Sources (at the pinned commit) | Sections | Characters | Licence | One run |
+|---|---|---|---|---|---|
+| Sesame (quadruped) | its printing, parts, wiring, build and firmware guides | 16 | 40,528 | Apache-2.0 | $0.91 |
+| Open Duck Mini v2 (biped) | print guide, motor setup, assembly guide | 15 | 14,634 | Apache-2.0 | $0.33 |
+| LeKiwi (mobile arm) | parts, printing, assembly + LeRobot's lekiwi.mdx | 13 | 25,847 | Apache-2.0 | $0.58 |
+| DigiArm (prosthetic hand) | assembly manual, controller guide | 12 | 32,685 | Apache-2.0 | $0.74 |
+| JetRacer (AI car) | LaTrax hardware, software setup, first examples | 10 | 27,013 | MIT | $0.61 |
+| Sawppy (rover) | 24 build pages (tools, printing, assembly, wiring) | 25 | 80,823 | MIT | $1.82 |
+| MARPY (ROS 2 robot) | requirements, parts, assembly, wiring, firmware, ROS 2 | 14 | 22,640 | MIT | $0.51 |
+| SO-ARM-102 (arm) | known issues, printing, assembly | 10 | 16,343 | CERN-OHL-P-2.0 and Apache-2.0 | $0.37 |
+| Koch v1.1 (arm) | sourcing, printing, assembly + LeRobot's koch.mdx | 8 | 15,087 | Apache-2.0 | $0.34 |
+| JPL Open Source Rover | build guide (wiring, PCB, wheels, body, rocker-bogie) + its software setup | 43 | 121,513 | Apache-2.0 | $2.73 |
+
+- **Cost:** $8.94 if every guide is clean the first time; about $12 with
+  a second run for one guide in three (SO-101 needed reruns); $18 at
+  most if every guide needs two. The batch budget has $16.39 left
+  ($4.41 of $20.80 spent); the job checks it before each guide and
+  stops when it is spent: raising it is the owner's decision.
+- **Order:** smallest first, the JPL rover last (the largest: 43
+  sections, the heaviest list to review).
+- **Known gaps, said on review:** Sesame's build guide asks to gather
+  parts after the wiring pages (the creator's file order); Open Duck's
+  software is in a repository without a licence (left out); SO-ARM-102's
+  servo setup and Koch's assembly are not in text (a website, a video);
+  JetRacer: the LaTrax version only; MARPY's print files are on
+  MakerWorld.
+- **The other 20, not in this batch:** guides that are a PDF, a website or
+  a video (AmazingHand, Giraffe, Thor, Watney, Manuel 1.0, Physical Ant);
+  too short or unfinished (ArmSync, Yertle, HACK-FLY-32, Just1, LazyBot,
+  R.O.B.I.N., KorioBots, Venus-1, Hand exoskeleton); in reserve for
+  batch 3 (AM-ARM200, Hexapod, PingTi Arm, JAT car); Agrofelis is too
+  big for one batch (over 200,000 characters).
+
 ## The owner's answer on the example (2026-10-31, later)
 
 SO-101's differences approved, with three corrections, and a go to build

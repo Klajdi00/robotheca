@@ -1,0 +1,75 @@
+{
+  "robot": "marpy",
+  "sources": [
+    {
+      "repo": "LevinTamir/MARPY",
+      "ref": "79edbec15a9e35e40845a0a2c5e67aeef37e966d",
+      "path": "README.md",
+      "sections": [{ "from": "## Requirements", "to": "### 2. Build the robot" }]
+    },
+    {
+      "repo": "LevinTamir/MARPY",
+      "ref": "79edbec15a9e35e40845a0a2c5e67aeef37e966d",
+      "path": "docs/bom.md",
+      "sections": [{ "from": "## 3D Printed Parts", "to": null }]
+    },
+    {
+      "repo": "LevinTamir/MARPY",
+      "ref": "79edbec15a9e35e40845a0a2c5e67aeef37e966d",
+      "path": "docs/assembly.md",
+      "sections": [
+        {
+          "from": "# Assembly Instructions",
+          "to": "## Step 2: Assemble the On/Off Switch"
+        },
+        {
+          "from": "## Step 2: Assemble the On/Off Switch",
+          "to": "## Step 4: Assemble the Lower Chassis"
+        },
+        {
+          "from": "## Step 4: Assemble the Lower Chassis",
+          "to": "## Step 5: Mount the Electronics"
+        },
+        {
+          "from": "## Step 5: Mount the Electronics",
+          "to": "## Step 7: Mount the ESP32 on Top Plate"
+        },
+        { "from": "## Step 7: Mount the ESP32 on Top Plate", "to": null }
+      ]
+    },
+    {
+      "repo": "LevinTamir/MARPY",
+      "ref": "79edbec15a9e35e40845a0a2c5e67aeef37e966d",
+      "path": "docs/wiring.md",
+      "sections": [
+        {
+          "from": "# Wiring Guide",
+          "to": "## Step 2: Motor Control Wiring (ESP32 to L298N)"
+        },
+        {
+          "from": "## Step 2: Motor Control Wiring (ESP32 to L298N)",
+          "to": "## Step 4: Encoder Wiring"
+        },
+        { "from": "## Step 4: Encoder Wiring", "to": null }
+      ]
+    },
+    {
+      "repo": "LevinTamir/MARPY",
+      "ref": "79edbec15a9e35e40845a0a2c5e67aeef37e966d",
+      "path": "docs/firmware-setup.md",
+      "sections": [
+        { "from": "# Firmware Setup (ESP32)", "to": "## 3. Build and Flash" },
+        { "from": "## 3. Build and Flash", "to": null }
+      ]
+    },
+    {
+      "repo": "LevinTamir/MARPY",
+      "ref": "79edbec15a9e35e40845a0a2c5e67aeef37e966d",
+      "path": "docs/ros2-setup.md",
+      "sections": [
+        { "from": "# ROS2 Setup Guide", "to": "## Network Configuration" },
+        { "from": "## Network Configuration", "to": "## ROS2 Topics" }
+      ]
+    }
+  ]
+}

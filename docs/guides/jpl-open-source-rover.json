@@ -1,0 +1,211 @@
+{
+  "robot": "jpl-open-source-rover",
+  "sources": [
+    {
+      "repo": "nasa-jpl/open-source-rover",
+      "ref": "0bea824015778922d4d7e373fbf56a112efea46d",
+      "path": "README.md",
+      "sections": [{ "from": "### Tools Necessary", "to": "## Getting Started" }]
+    },
+    {
+      "repo": "nasa-jpl/open-source-rover",
+      "ref": "0bea824015778922d4d7e373fbf56a112efea46d",
+      "path": "electrical/wiring/README.md",
+      "sections": [
+        { "from": "# Wiring", "to": "## Cut the wires to length" },
+        {
+          "from": "## Cut the wires to length",
+          "to": "## Step (1) 4x: JST female 4pin &harr; Dupont female 4pin"
+        },
+        {
+          "from": "## Step (1) 4x: JST female 4pin &harr; Dupont female 4pin",
+          "to": "## Step (2) 4x: Dupont male 4pin &harr; 4-pins of female Molex connectors"
+        },
+        {
+          "from": "## Step (2) 4x: Dupont male 4pin &harr; 4-pins of female Molex connectors",
+          "to": "## Step (3) 2x: JST female 4pin &harr; 4-pins of female Molex connectors"
+        },
+        {
+          "from": "## Step (3) 2x: JST female 4pin &harr; 4-pins of female Molex connectors",
+          "to": "## Step (4) 6x: 2-pin female bullet connector &harr; 2x female Molex connector"
+        },
+        {
+          "from": "## Step (4) 6x: 2-pin female bullet connector &harr; 2x female Molex connector",
+          "to": "## Step (5) 4x: Dupont male 3pin &harr; DuPont female 3pin connectors"
+        },
+        {
+          "from": "## Step (5) 4x: Dupont male 3pin &harr; DuPont female 3pin connectors",
+          "to": null
+        }
+      ]
+    },
+    {
+      "repo": "nasa-jpl/open-source-rover",
+      "ref": "0bea824015778922d4d7e373fbf56a112efea46d",
+      "path": "electrical/pcb/README.md",
+      "sections": [
+        {
+          "from": "# Control Board Assembly, v2.0.3",
+          "to": "## 3. Motor Board Assembly"
+        },
+        {
+          "from": "## 3. Motor Board Assembly",
+          "to": "### 3.4 Test the power connectors"
+        },
+        {
+          "from": "### 3.4 Test the power connectors",
+          "to": "### 3.6 Install 5V bus regulator"
+        },
+        {
+          "from": "### 3.6 Install 5V bus regulator",
+          "to": "### 3.10 Test all voltage lines"
+        },
+        {
+          "from": "### 3.10 Test all voltage lines",
+          "to": "### 3.12 Install resistor R5 and capacitor C1"
+        },
+        {
+          "from": "### 3.12 Install resistor R5 and capacitor C1",
+          "to": "### 3.16 Install Roboclaw standoffs, headers, and capacitors"
+        },
+        {
+          "from": "### 3.16 Install Roboclaw standoffs, headers, and capacitors",
+          "to": "### 3.19 Install capacitors C5,C6"
+        },
+        {
+          "from": "### 3.19 Install capacitors C5,C6",
+          "to": "## 4. Brain Board Assembly"
+        },
+        {
+          "from": "## 4. Brain Board Assembly",
+          "to": "### 4.5 Install ESTOP and Serial TXD/RXD LED logic circuit components"
+        },
+        {
+          "from": "### 4.5 Install ESTOP and Serial TXD/RXD LED logic circuit components",
+          "to": "## 5. Motor Board and Brain Board Mating"
+        },
+        {
+          "from": "## 5. Motor Board and Brain Board Mating",
+          "to": "## 6. Testing the PCB and wiring for the drive motors"
+        },
+        {
+          "from": "## 6. Testing the PCB and wiring for the drive motors",
+          "to": "#### 6.2 Configuring general settings"
+        },
+        { "from": "#### 6.2 Configuring general settings", "to": null }
+      ]
+    },
+    {
+      "repo": "nasa-jpl/open-source-rover",
+      "ref": "0bea824015778922d4d7e373fbf56a112efea46d",
+      "path": "mechanical/wheel_assembly/README.md",
+      "sections": [
+        { "from": "# Wheel Assembly", "to": "## Four corner assemblies" },
+        { "from": "## Four corner assemblies", "to": null }
+      ]
+    },
+    {
+      "repo": "nasa-jpl/open-source-rover",
+      "ref": "0bea824015778922d4d7e373fbf56a112efea46d",
+      "path": "mechanical/body/README.md",
+      "sections": [
+        { "from": "# Main Body Assembly", "to": "## Make the differential pivot" },
+        { "from": "## Make the differential pivot", "to": null }
+      ]
+    },
+    {
+      "repo": "nasa-jpl/open-source-rover",
+      "ref": "0bea824015778922d4d7e373fbf56a112efea46d",
+      "path": "mechanical/rocker_bogie/README.md",
+      "sections": [
+        { "from": "# Rocker-Bogie Suspension", "to": "### Create the bogie" },
+        {
+          "from": "### Create the bogie",
+          "to": "### Connect the control arms and rocker to the joint"
+        },
+        {
+          "from": "### Connect the control arms and rocker to the joint",
+          "to": null
+        }
+      ]
+    },
+    {
+      "repo": "nasa-jpl/open-source-rover",
+      "ref": "0bea824015778922d4d7e373fbf56a112efea46d",
+      "path": "mechanical/README.md",
+      "sections": [
+        {
+          "from": "## Putting it all together",
+          "to": "### Attaching the differential pivot to the rocker-bogies"
+        },
+        {
+          "from": "### Attaching the differential pivot to the rocker-bogies",
+          "to": null
+        }
+      ]
+    },
+    {
+      "repo": "nasa-jpl/osr-rover-code",
+      "ref": "7aaf18512c9e8a997931f0caae28b63c8c6e9a78",
+      "path": "setup/rpi.md",
+      "sections": [
+        {
+          "from": "# Setting up the Raspberry Pi (RPi)",
+          "to": "## Installing ROS"
+        },
+        {
+          "from": "## Installing ROS",
+          "to": "## Setting up ROS environment and building the rover code"
+        },
+        {
+          "from": "## Setting up ROS environment and building the rover code",
+          "to": "## Setting up serial communication on the RPi"
+        },
+        {
+          "from": "## Setting up serial communication on the RPi",
+          "to": "## Testing serial comm with the Roboclaw motors controllers"
+        },
+        {
+          "from": "## Testing serial comm with the Roboclaw motors controllers",
+          "to": null
+        }
+      ]
+    },
+    {
+      "repo": "nasa-jpl/osr-rover-code",
+      "ref": "7aaf18512c9e8a997931f0caae28b63c8c6e9a78",
+      "path": "setup/rover_bringup.md",
+      "sections": [
+        {
+          "from": "# Bringing up the rover code",
+          "to": "## Calibrating the corner servos"
+        },
+        {
+          "from": "## Calibrating the corner servos",
+          "to": "## Mapping remote controller buttons and axes to rover movement"
+        },
+        {
+          "from": "## Mapping remote controller buttons and axes to rover movement",
+          "to": "## Confirming connection to the INA260"
+        },
+        {
+          "from": "## Confirming connection to the INA260",
+          "to": "## Manual rover bringup"
+        },
+        {
+          "from": "## Manual rover bringup",
+          "to": "## Revisiting linear and angular velocity scale"
+        },
+        {
+          "from": "## Revisiting linear and angular velocity scale",
+          "to": "## Connecting other PWM peripherals"
+        },
+        {
+          "from": "## Automatic bringup with launch script",
+          "to": "## Trigger custom actions using your gamepad"
+        },
+        { "from": "## Troubleshooting your gamepad", "to": null }
+      ]
+    }
+  ]
+}

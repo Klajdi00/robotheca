@@ -1,0 +1,42 @@
+{
+  "robot": "so-arm-102",
+  "sources": [
+    {
+      "repo": "roboninecom/SO-ARM-102",
+      "ref": "8922eafd5487b6e53454dd304132891dfb6f629c",
+      "path": "README.md",
+      "sections": [
+        { "from": "## ⚠️ Known issues", "to": "## 🔗 Related projects" }
+      ]
+    },
+    {
+      "repo": "roboninecom/SO-ARM-102",
+      "ref": "8922eafd5487b6e53454dd304132891dfb6f629c",
+      "path": "docs/printing.md",
+      "sections": [
+        { "from": "# Printing the parts", "to": "## Part list" },
+        { "from": "## Part list", "to": null }
+      ]
+    },
+    {
+      "repo": "roboninecom/SO-ARM-102",
+      "ref": "8922eafd5487b6e53454dd304132891dfb6f629c",
+      "path": "docs/assembly-guide.md",
+      "sections": [
+        { "from": "# Assembly guide", "to": "## 0. Servo horns" },
+        {
+          "from": "## 0. Servo horns",
+          "to": "## 1–11. Arm body, follower and leader"
+        },
+        {
+          "from": "## 1–11. Arm body, follower and leader",
+          "to": "## Gripper 1–6, follower only"
+        },
+        { "from": "## Gripper 1–6, follower only", "to": "## Follower 1–5" },
+        { "from": "## Follower 1–5", "to": "## Leader 1–4" },
+        { "from": "## Leader 1–4", "to": "## Mounting and first start" },
+        { "from": "## Mounting and first start", "to": null }
+      ]
+    }
+  ]
+}
