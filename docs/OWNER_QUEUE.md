@@ -460,8 +460,10 @@ approval.
     78 have none (69 because commercial use is not confirmed, 9 failed or
     too large); 385 have STL/3MF/STEP files. **Plan written**
     (docs/VIEWER_PLAN.md, 2026-10-31); its step 1 is item 21 A.
-    **SO-101 prototype in progress** (joints within the URDF's limits,
-    the guide steps that name a part).
+    **SO-101 prototype built** (branch viewer-joints, not pushed):
+    joints within the URDF's limits, the guide steps that name a part;
+    phone and desktop screenshots sent 2026-10-31. Waiting for your OK on
+    the plan (3 to 4 days, no running cost).
 20. **"My workshop"** (accounts b), after item 19.
 21. **The owner's message of 2026-10-31 evening**, in the owner's order:
     1. **A, "View in 3D" only for a whole robot: built, tested, waiting
@@ -479,14 +481,15 @@ approval.
     4. Creator request 2 (Agipix): **posted** 2026-10-31 17:10 UTC.
     5. Hiwonder's reply: **saved as proof**
        (docs/outreach/replies/2026-10-31-hiwonder.md), lawyer line added.
-    6. **B, affiliate programs: research in progress** (docs/affiliates/);
-       lawyer line added (CC BY-NC and affiliate links).
+    6. **B, affiliate programs: research done** (docs/affiliates/, sent
+       2026-10-31); lawyer line added (CC BY-NC and affiliate links).
     7. Moonshots dry run: **done**, 0 to publish, 4 to review, 3 known
        (docs/batches/moonshots-1-report.md): 100% to review, so the
        skill says stop and ask you.
     8. The 3D viewer plan and SO-101 prototype: item 19.
-    9. **C, publishing without GitHub: plan in progress**
-       (docs/UPLOADS_PLAN.md).
+    9. **C, publishing without GitHub: plan written, waiting for your
+       decisions** (docs/UPLOADS_PLAN.md; facts in
+       docs/uploads/facts-2026-10-31.md).
     10. "My workshop": item 20.
     - **Order after the security deploy** (yours, 2026-10-30): sign-up
       protections (A), Favourites (B), then item 17 point 3 (guides on

@@ -55,7 +55,7 @@ like the robot.
    the robot's files are read again at the same commit). **1.5–2 days.**
 3. **"Where the guide names it" (prototype built).** On a robot with a
    published step-by-step guide, clicking a part lists the steps whose
-   own words name it (SO-101's "base" → its "Joint 1" step), linked to the step. A
+   own words name it (SO-101's "upper arm" → step 21, Joint 2), linked to the step. A
    plain search of the guide's words: a part the guide calls something
    else (SO-101's "lower arm" is the guide's "forearm") is listed nowhere,
    and the card says so. Later, an editor can link such a part by hand,
@@ -97,6 +97,17 @@ card can search them.
 
 ## Prototype
 
-SO-101, local build: joints moving, the part card with its joint and the
-guide steps that name it, phone (390 px) and desktop screenshots in the
-report of 2026-10-31.
+SO-101, local build (branch viewer-joints, 2026-10-31), phone (390 px)
+and desktop screenshots sent with the report:
+
+- 6 joints with their URDF limits (shoulder_pan −110° to 110°,
+  shoulder_lift −100° to 100°, elbow_flex −97° to 97°, wrist_flex −95° to
+  95°, wrist_roll −157° to 163°, gripper −10° to 100°).
+- The guide search on SO-101's published guide: "upper arm" → step 21
+  (Joint 2); "shoulder" → steps 17 and 20; "wrist" → steps 17, 24, 25,
+  26; "gripper" → steps 16, 17, 25, 26; "lower arm" → none (the guide says
+  "forearm"). Some hits only mention the word ("wrist roll motor" in the
+  motor set-up step): the card says "names", never "uses".
+- Found and fixed while building it: the sliders' steps fell between
+  whole degrees (limits like −100.00004°), and on desktop a long part card
+  covered the parts list; it now scrolls inside the 3D view.
