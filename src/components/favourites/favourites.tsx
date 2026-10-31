@@ -159,26 +159,23 @@ export function FavouritesProvider({ children }: { children: ReactNode }) {
       {signInFor !== null && (
         <SignInPanel name={signInFor} onClose={() => setSignInFor(null)} />
       )}
-      <p
-        role="status"
-        className={cx(
-          problem &&
-            "fixed inset-x-4 bottom-4 z-50 mx-auto max-w-[480px] rounded-card border border-border-strong bg-panel px-4 py-3 text-[15px] text-text shadow-lg",
-        )}
-      >
-        {problem && (
-          <>
-            {problem}{" "}
-            <button
-              type="button"
-              onClick={() => setProblem(null)}
-              className="ml-1 inline-flex min-h-11 items-center font-semibold text-link underline underline-offset-4"
-            >
-              Close
-            </button>
-          </>
-        )}
-      </p>
+      {/* Only when a change failed: pages keep their own status areas
+          (an empty one here made every page have two). */}
+      {problem && (
+        <p
+          role="alert"
+          className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-[480px] rounded-card border border-border-strong bg-panel px-4 py-3 text-[15px] text-text shadow-lg"
+        >
+          {problem}{" "}
+          <button
+            type="button"
+            onClick={() => setProblem(null)}
+            className="ml-1 inline-flex min-h-11 items-center font-semibold text-link underline underline-offset-4"
+          >
+            Close
+          </button>
+        </p>
+      )}
     </FavouritesContext.Provider>
   );
 }

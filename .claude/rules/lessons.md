@@ -407,6 +407,11 @@ corrects something.
   ("server-only"). Code that tests or the browser import keeps its pure
   parts (request reading, the public filters) in files that never import
   lib/db (favourite-change.ts, software/visibility.ts).
+- 2026-10-31: the favourites provider put an empty role="status" on every
+  page, and 10 browser tests of other pages (sign-in, parts) found two
+  status areas; the new spec alone had passed. Nothing in the root layout
+  adds a role or landmark to every page: an error shows as role="alert"
+  only while there is one, and a layout change waits for the full suite.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner
