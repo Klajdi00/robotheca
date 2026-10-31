@@ -18,7 +18,9 @@ export type SpendKind =
   | "search.line"
   | "search.check"
   | "assistant.answer"
-  | "assistant.embed";
+  | "assistant.embed"
+  | "guide.write"
+  | "guide.check";
 
 const DAY = 24 * 60 * 60 * 1000;
 

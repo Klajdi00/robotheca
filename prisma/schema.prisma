@@ -389,6 +389,7 @@ model Robot {
   bomItems              BomItem[]
   buildSteps            BuildStep[]
   favourites            Favourite[]
+  guides                RobotGuide[]
   /// When the repository was created on GitHub, read by the daily repo
   /// stats job (the home page's "Just open-sourced", 2026-10-16).
   repoCreatedAt         DateTime?
@@ -608,6 +609,48 @@ model LlmSpend {
   createdAt    DateTime @default(now())
 
   @@index([scope, createdAt])
+}
+
+/// A "Step by step" guide Robotheca wrote from a robot's own guide, where
+/// its licence allows adaptations (docs/GUIDES_PLAN.md, the owner's yes of
+/// 2026-10-31). Written by `npm run guides:write`; never shown before a
+/// person publishes it on /admin/guides. At most one PUBLISHED per robot
+/// (publishing marks the one before REPLACED).
+model RobotGuide {
+  id           String           @id @default(cuid())
+  robotId      String
+  robot        Robot            @relation(fields: [robotId], references: [id], onDelete: Cascade)
+  status       RobotGuideStatus @default(DRAFT)
+  /// [{ repo, sha, path, licence, shareAlike }]: the files, at pinned commits.
+  sources      Json
+  /// One per original section: its text, link and lines, the steps written
+  /// from it, the code check, the second check's differences, the rounds.
+  sections     Json
+  /// The originals' licence, as the credit names it ("Apache-2.0").
+  licence      String
+  /// An original under a share-alike licence: the adapted guide keeps it.
+  shareAlike   Boolean
+  model        String
+  /// What writing and checking it cost, in US dollars (also in LlmSpend).
+  costUsd      Float
+  /// Problems left that block publishing (code check, fact or strength).
+  blocking     Int
+  /// The admin who published or rejected it (a user ID), and when.
+  reviewedById String?
+  reviewedAt   DateTime?
+  rejectReason String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([robotId, status])
+}
+
+/// A guide is a DRAFT until a person publishes or rejects it.
+enum RobotGuideStatus {
+  DRAFT
+  PUBLISHED
+  REJECTED
+  REPLACED
 }
 
 /// A guide file of a robot translated into English by Robotheca (Phase 7),

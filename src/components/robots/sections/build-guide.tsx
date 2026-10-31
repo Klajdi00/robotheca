@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GuideCredit, StepList } from "@/components/guides/step-by-step";
 import { Collapsible } from "@/components/robots/collapsible";
 import { LazyFileView } from "@/components/robots/files/lazy-file-view";
 import { External, inlineLink, linkStyle } from "@/components/robots/page-ui";
@@ -15,7 +16,10 @@ import { filesHref } from "@/lib/robots/repo-files";
 // original when it is in English) since 2026-10-10, unless the creator
 // opted out or, since 2026-10-11, the guide has no license: then Robotheca's
 // own notes and a link to the guide. Where the license does not let anyone
-// reuse a shown guide, the credit says so and points to the creator.
+// reuse a shown guide, the credit says so and points to the creator. Since
+// 2026-10-31, "Step by step": Robotheca's steps written from the guide,
+// where its licence allows adaptations and a person published them
+// (docs/GUIDES_PLAN.md).
 
 function hours(n: number) {
   return `${n.toLocaleString("en")} ${n === 1 ? "hour" : "hours"}`;
@@ -46,6 +50,7 @@ export function BuildGuide({
     translations,
     about,
     files,
+    stepByStep,
   } = data;
   const steps = robot.buildSteps;
   const repo = { sourceRepo: robot.sourceRepo, sourceRef: robot.sourceRef };
@@ -151,6 +156,29 @@ export function BuildGuide({
             );
           })}
         </ol>
+      )}
+
+      {stepByStep && (
+        <section aria-labelledby="step-by-step-title" className="mb-8">
+          <h3 id="step-by-step-title" className={subHeading}>
+            Step by step
+          </h3>
+          <div className="mt-3">
+            <GuideCredit
+              sources={stepByStep.sources}
+              licence={stepByStep.licence}
+              shareAlike={stepByStep.shareAlike}
+              publishedAt={stepByStep.publishedAt}
+            />
+          </div>
+          <div className="mt-2">
+            <Collapsible
+              label={`Show all ${stepByStep.sections.reduce((n, s) => n + s.steps.length, 0)} steps`}
+            >
+              <StepList sections={stepByStep.sections} />
+            </Collapsible>
+          </div>
+        </section>
       )}
 
       {main && guideShown && (

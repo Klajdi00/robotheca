@@ -26,6 +26,7 @@ import { publicSoftware, toRobotLink } from "@/lib/software/public";
 import type { StoredAbout } from "@/lib/describe/job";
 import type { TranslatedSection } from "@/lib/describe/translate";
 import { guideFiles } from "@/lib/robots/guide";
+import { PUBLISHED_GUIDE, toPublishedGuide } from "@/lib/guides/review";
 import { translationCredit } from "@/lib/robots/translation-credit";
 import {
   type GuideRights,
@@ -283,6 +284,8 @@ export const getRobotPage = cache(async (slug: string) => {
             sections: true,
           },
         },
+        // "Step by step" (docs/GUIDES_PLAN.md): the guide a person published.
+        guides: PUBLISHED_GUIDE,
       },
     }),
     getEurRates(),
@@ -290,7 +293,7 @@ export const getRobotPage = cache(async (slug: string) => {
   ]);
   if (!found) return null;
   // The file list is read here, not shown: the project files browser has it.
-  const { repoTree, translations, softwareLinks, ...robot } = found;
+  const { repoTree, translations, softwareLinks, guides, ...robot } = found;
   const tree = (repoTree as TreeEntry[] | null) ?? [];
   const shown = guideShown(robot);
   const guide = guideFiles(tree);
@@ -365,6 +368,8 @@ export const getRobotPage = cache(async (slug: string) => {
     translations: shown
       ? translations.filter((t) => t.commitSha === robot.sourceRef)
       : [],
+    /** Robotheca's step-by-step guide, once a person published it; gone with an opt-out. */
+    stepByStep: shown && guides[0] ? toPublishedGuide(guides[0]) : null,
     /** Sizes of the guide files (the guide is shown with its file). */
     guideSizes: Object.fromEntries(
       tree.filter(([path]) => guidePaths.has(path)),

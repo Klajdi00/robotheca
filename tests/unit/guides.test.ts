@@ -1,0 +1,335 @@
+import { describe, expect, it } from "vitest";
+import {
+  blockingCount,
+  codeCheck,
+  digitTokens,
+  realDifferences,
+  strengthLevels,
+} from "@/lib/guides/check";
+import {
+  adaptationRefused,
+  guideLicence,
+  isShareAlike,
+  licenceSentence,
+} from "@/lib/guides/licence";
+import {
+  cutSection,
+  PARTS_TABLE_NOTE,
+  resolveLinks,
+  SectionError,
+} from "@/lib/guides/sections";
+import type { GuideDifference, GuideStep } from "@/lib/guides/types";
+
+// Step-by-step guides (docs/GUIDES_PLAN.md, the owner's additions and
+// corrections of 2026-10-31): the sections, the code check, the licences.
+
+const step = (fields: Partial<GuideStep> = {}): GuideStep => ({
+  title: "Joint 1",
+  time: "",
+  needs: [],
+  actions: [],
+  commands: [],
+  expected: [],
+  tables: [],
+  warnings: [],
+  media: [],
+  ...fields,
+});
+
+describe("cutSection", () => {
+  const lines = [
+    "# Robot",
+    "## Sourcing Parts",
+    "Buy these.",
+    "| Part | Qty | Price |",
+    "| --- | --- | --- |",
+    "| STS3215 | 6 | $13.89 |",
+    "Screwdrivers: #0 and #1.",
+    "",
+    "## Printing the Parts",
+    "Use 0.2mm layers.",
+    "",
+    "",
+  ];
+
+  it("runs from its heading to the next one, with its line numbers", () => {
+    expect(cutSection(lines, "## Printing the Parts", null)).toEqual({
+      heading: "Printing the Parts",
+      firstLine: 9,
+      lastLine: 10,
+      text: "## Printing the Parts\nUse 0.2mm layers.",
+    });
+  });
+
+  it("matches a heading by its start, and leaves the parts table to the page", () => {
+    const parts = cutSection(lines, "## Sourcing", "## Printing", true);
+    expect(parts.text).toBe(
+      [
+        "## Sourcing Parts",
+        "Buy these.",
+        PARTS_TABLE_NOTE,
+        "Screwdrivers: #0 and #1.",
+      ].join("\n"),
+    );
+    expect(parts.lastLine).toBe(7);
+    // Other tables stay (the printing section lists the files to print).
+    expect(cutSection(lines, "## Sourcing", "## Printing").text).toContain(
+      "| STS3215 | 6 | $13.89 |",
+    );
+  });
+
+  it("says which heading it cannot find", () => {
+    expect(() => cutSection(lines, "## Calibrate", null)).toThrow(SectionError);
+    expect(() => cutSection(lines, "## Sourcing Parts", "## Nope")).toThrow(
+      "Heading not found: ## Nope",
+    );
+  });
+});
+
+describe("resolveLinks", () => {
+  const where = {
+    repo: "acme/arm",
+    sha: "a".repeat(40),
+    file: "docs/source/arm.mdx",
+  };
+  const paths = new Set([
+    "docs/source/installation.mdx",
+    "docs/source/img/joint.png",
+    "README.md",
+    "STL/Gauges/Gauge_0.STL",
+  ]);
+
+  it("makes relative links full at the pinned commit, and lists the ones not found", () => {
+    const { text, unresolved } = resolveLinks(
+      [
+        "See [the installation](./installation#pip).",
+        "![Joint](img/joint.png)",
+        '<img src="img/missing.png">',
+        "[Home](../../README.md) and [elsewhere](https://example.org/x) and [up](#top)",
+        "[Gauges](../../STL/Gauges) and [outside](../../../etc/passwd)",
+      ].join("\n"),
+      where,
+      paths,
+    );
+    const sha = "a".repeat(40);
+    expect(text).toContain(
+      `[the installation](https://github.com/acme/arm/blob/${sha}/docs/source/installation.mdx#pip)`,
+    );
+    expect(text).toContain(
+      `![Joint](https://raw.githubusercontent.com/acme/arm/${sha}/docs/source/img/joint.png)`,
+    );
+    expect(text).toContain(
+      `[Home](https://github.com/acme/arm/blob/${sha}/README.md)`,
+    );
+    expect(text).toContain("[elsewhere](https://example.org/x)");
+    expect(text).toContain("[up](#top)");
+    expect(text).toContain(
+      `[Gauges](https://github.com/acme/arm/tree/${sha}/STL/Gauges)`,
+    );
+    // Markdown links first, then HTML.
+    expect(unresolved).toEqual(["../../../etc/passwd", "img/missing.png"]);
+  });
+});
+
+describe("the code check", () => {
+  it("reads numbers, sizes, IDs and ports, not page code, addresses or list numbering", () => {
+    const tokens = digitTokens(
+      [
+        "6. Use 4 M2x6mm screws at 12V on /dev/ttyACM0 (so101_follower).",
+        '<video width="600"><source src="https://x.org/v1.mp4" type="video/mp4"></video>',
+      ].join("\n"),
+    );
+    expect([...tokens].sort()).toEqual(
+      ["/dev/ttyACM0", "12V", "4", "M2x6mm", "so101_follower"].sort(),
+    );
+  });
+
+  it("flags a stronger instruction (the owner's correction 1), not a word of the same strength", () => {
+    const original =
+      "Secure the top horn with a M3x6mm screw. No screws are required for the bottom horn.";
+    const stronger = codeCheck(original, [
+      step({
+        actions: [
+          "Secure the top horn with a M3x6mm screw.",
+          "Do not use screws for the bottom horn.",
+        ],
+      }),
+    ]);
+    expect(stronger.strength).toEqual(['"do not" (forbidden)']);
+    const same = codeCheck(original, [
+      step({
+        actions: [
+          "Secure the top horn with a M3x6mm screw.",
+          "No screws are needed for the bottom horn.",
+        ],
+      }),
+    ]);
+    expect(same.strength).toEqual([]);
+    expect(strengthLevels("You must not, and you should.")).toEqual(
+      new Map([
+        ["forbidden", "must not"],
+        ["recommended", "should"],
+      ]),
+    );
+  });
+
+  it("flags a count the original does not give (the owner's correction 2)", () => {
+    const check = codeCheck("Secure the top horn with a M3x6mm screw.", [
+      step({
+        needs: ["M3x6mm screw (1)"],
+        actions: ["Secure the top horn with a M3x6mm screw."],
+      }),
+    ]);
+    expect(check.added).toEqual(["1"]);
+    expect(check.missing).toEqual([]);
+  });
+
+  it("wants commands, output and table cells copied exactly (correction 3: tables stay tables)", () => {
+    const original = [
+      "| Axis | Motor | Gear Ratio |",
+      "| Shoulder Lift | 2 | 1 / 345 |",
+      "```bash",
+      "lerobot-setup-motors --robot.port=/dev/ttyACM0",
+      "```",
+    ].join("\n");
+    const good = codeCheck(original, [
+      step({
+        tables: [
+          {
+            caption: "",
+            header: ["Axis", "Motor", "Gear Ratio"],
+            rows: [["Shoulder Lift", "2", "1 / 345"]],
+          },
+        ],
+        commands: [
+          {
+            label: "Command",
+            code: "lerobot-setup-motors --robot.port=/dev/ttyACM0",
+          },
+        ],
+      }),
+    ]);
+    expect(good).toMatchObject({ added: [], missing: [], notExact: [] });
+    const bad = codeCheck(original, [
+      step({
+        tables: [
+          {
+            caption: "",
+            header: ["Axis", "Motor", "Gear Ratio"],
+            rows: [["Shoulder Lift", "2", "1/345"]],
+          },
+        ],
+        commands: [
+          {
+            label: "",
+            code: "Command: lerobot-setup-motors --robot.port=/dev/ttyACM0",
+          },
+        ],
+      }),
+    ]);
+    expect(bad.notExact).toEqual([
+      "Command: lerobot-setup-motors --robot.port=/dev/ttyACM0",
+      "1/345",
+    ]);
+  });
+
+  it("finds pictures and videos left out or added", () => {
+    const original =
+      'Watch <source src="https://hf.co/a.mp4" /> and https://hf.co/page';
+    const check = codeCheck(original, [
+      step({ media: ["https://hf.co/b.mp4"] }),
+    ]);
+    expect(check.badMedia).toEqual(["https://hf.co/b.mp4"]);
+    expect(check.lostMedia).toEqual(["https://hf.co/a.mp4"]);
+  });
+
+  it("counts what blocks publishing: the code check, and what changes a fact or a strength", () => {
+    const code = codeCheck("Use 4 screws.", [
+      step({ title: "Fasten the base", actions: ["Use 4 screws."] }),
+    ]);
+    expect(blockingCount(code, [])).toBe(0);
+    const difference = (
+      kind: GuideDifference["kind"],
+      changesFact: boolean,
+    ) => ({
+      step: 1,
+      kind,
+      original: "a",
+      adapted: "b",
+      changesFact,
+      note: "",
+    });
+    expect(
+      blockingCount(code, [
+        difference("meaning", false),
+        difference("strength", true),
+        difference("changed", true),
+      ]),
+    ).toBe(2);
+    // A stronger word is the code check's to catch, whatever the model says.
+    const stronger = codeCheck("No screws are required.", [
+      step({ title: "Horn", actions: ["Do not use screws."] }),
+    ]);
+    expect(blockingCount(stronger, [])).toBe(1);
+  });
+
+  it("drops the second check's confirmations: same words are no difference", () => {
+    const same = {
+      step: 2,
+      kind: "strength" as const,
+      original: "There should be no supports in the screw holes.",
+      adapted: "There should be no  supports in the screw holes.",
+      changesFact: false,
+      note: "Not a real difference; wording is identical.",
+    };
+    const left = {
+      ...same,
+      original: "",
+      adapted: "Optionally, clean the parts.",
+      kind: "added" as const,
+    };
+    expect(realDifferences([same, left])).toEqual([left]);
+  });
+
+  it("ignores a heading's own numbering", () => {
+    expect([
+      ...digitTokens("### 1. Find the USB ports\n### 2. Set the motors ids"),
+    ]).toEqual([]);
+  });
+});
+
+describe("licences", () => {
+  it("allows open licences, never non-commercial, no-derivatives or none", () => {
+    expect(adaptationRefused("Apache-2.0")).toBeNull();
+    expect(adaptationRefused("CC-BY-SA-4.0")).toBeNull();
+    expect(adaptationRefused("CERN-OHL-W-2.0")).toBeNull();
+    expect(adaptationRefused("CC-BY-NC-4.0")).toBe("non-commercial licence");
+    expect(adaptationRefused("CC-BY-ND-4.0")).toBe("no-derivatives licence");
+    expect(adaptationRefused("NONE")).toBe("no licence");
+    expect(adaptationRefused(null)).toBe("no licence");
+  });
+
+  it("keeps a share-alike licence, says so, and refuses two (the owner's addition 1)", () => {
+    expect(isShareAlike("CC-BY-SA-4.0")).toBe(true);
+    expect(isShareAlike("GPL-3.0-only")).toBe(true);
+    expect(isShareAlike("Apache-2.0")).toBe(false);
+    expect(guideLicence(["Apache-2.0", "Apache-2.0"])).toEqual({
+      licence: "Apache-2.0",
+      shareAlike: false,
+      problem: null,
+    });
+    expect(guideLicence(["CC-BY-SA-4.0", "MIT"])).toMatchObject({
+      shareAlike: true,
+      problem: null,
+    });
+    expect(guideLicence(["CC-BY-SA-4.0", "GPL-3.0-only"]).problem).toMatch(
+      /two share-alike/,
+    );
+    expect(licenceSentence("CC-BY-SA-4.0", true)).toBe(
+      "This adapted guide is shared under the same licence as the original: CC-BY-SA-4.0.",
+    );
+    expect(licenceSentence("Apache-2.0", false)).toBe(
+      "License of the original: Apache-2.0.",
+    );
+  });
+});

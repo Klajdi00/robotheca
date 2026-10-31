@@ -87,6 +87,11 @@ export function AccountMenu({
             Featured robots
           </Link>
         )}
+        {admin && (
+          <Link href="/admin/guides" className={item}>
+            Step-by-step guides
+          </Link>
+        )}
         <form action={signOut}>
           <button type="submit" className={item}>
             Sign out
