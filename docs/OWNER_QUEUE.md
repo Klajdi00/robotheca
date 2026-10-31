@@ -335,10 +335,15 @@ approval.
        the creator agrees. No licence: a link and Robotheca's own summary
        only. With one example on a robot whose licence allows it. **Next
        after Favourites** (your order, 2026-10-30). **Plan written
-       2026-10-31, waiting for your OK** (docs/GUIDES_PLAN.md): a "Step by
-       step" guide under "Build it" where the guide's licence allows
-       adaptations, each approved by a person; three decisions (the
-       licence table, a new table, the example on SO-101).
+       2026-10-31** (docs/GUIDES_PLAN.md): a "Step by step" guide under
+       "Build it" where the guide's licence allows adaptations, each
+       approved by a person. **Your yes 2026-10-31** to the licence table
+       (with two additions: a share-alike guide's rewritten version takes
+       the same licence and says so; every number stays exactly as the
+       creator wrote it, every step links to its original section, and a
+       second check lists every difference from the original, which is
+       what you approve), the new table, and the SO-101 example first
+       with its measured AI cost. **In progress.**
 18. **After batch 11** (asked 2026-10-30): plans and lists to you before
     anything is built or added.
     - **A. Sign-up spam.** How many sign-in emails were sent and blocked
@@ -377,9 +382,9 @@ approval.
       each: what is stored, phone screens, effort, running cost; minimal
       data, export and delete. **Your answer 2026-10-30: Favourites only
       first** (2–3 days; traffic is still small and only 9 accounts exist,
-      so "Ready to build" and the guides come first). **Built and tested
-      2026-10-31, waiting for your deploy go** (docs/ACCOUNTS_PLAN.md a,
-      "Built"). It needs four small changes on /privacy: **your OK 2026-10-31 on their
+      so "Ready to build" and the guides come first). **Live since
+      2026-10-31** (your go, 06a5cff, backup pre-deploy-20261031-0813;
+      docs/ACCOUNTS_PLAN.md a, "Built"). It needs four small changes on /privacy: **your OK 2026-10-31 on their
       exact text, live only together with Favourites** (docs/ACCOUNTS_PLAN.md,
       "The exact /privacy changes");
       the old unused Star table (0 rows live, read 2026-10-30) becomes the

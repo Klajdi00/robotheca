@@ -594,6 +594,16 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-10-31 (day, 2): DEPLOYED 06a5cff on the owner's go (backup
+  pre-deploy-20261031-0813; full check: unit 1501, database 159,
+  browser 325): Favourites and the four /privacy changes. Migration
+  20261031090000_favourites applied (Favourite with its check, no Star
+  table, 0 rows). Live, signed out: hearts on Explore (24), the AI models
+  list (24) and SO-101's page; the panel's sign-in link comes back to the
+  page; /api/favourites answers 401 signed out and 403 from another site;
+  /account/favourites sends to sign-in; /privacy dated 31 October 2026
+  with the four changes; no sideways scroll. The rotation removed the
+  oldest local dump (pre-deploy-20261030-2042; nobody asked to keep it).
 - 2026-10-31 (day): Favourites built, waiting for a deploy go
   (docs/ACCOUNTS_PLAN.md a, "Built"): the Star table becomes Favourite
   (migration 20261031090000_favourites, renames only, a CHECK for one

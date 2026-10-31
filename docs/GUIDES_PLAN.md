@@ -47,7 +47,7 @@ otherwise the hardware and software licences together (today's rule,
 | The guide's licence | Step by step | What else the page shows |
 |---|---|---|
 | CC0, CC BY, MIT, Apache, BSD | Yes, credited, "changes made" | as today |
-| CC BY-SA, GPL family, CERN-OHL-S/W, TAPR | Yes, under the same licence (share-alike) | as today |
+| CC BY-SA, GPL family, CERN-OHL-S/W, TAPR | Yes, under the same licence, and the page says so (share-alike) | as today |
 | Non-commercial (CC BY-NC, BY-NC-SA) | No, unless the creator agrees in writing (`guidePermission`) | as today, plus a short summary by Robotheca and the link |
 | No derivatives (CC BY-ND, BY-NC-ND) | No | as today, plus the summary and the link |
 | No licence | No | Robotheca's facts, the summary and the link (as today) |
@@ -108,8 +108,36 @@ results and the measured cost. LeKiwi or Open Duck Mini v2 (both
 Apache-2.0) if SO-101's own repository holds too little of its guide
 (much of it is in the LeRobot documentation).
 
-## Decisions for the owner
+## The owner's decisions (2026-10-31)
 
-1. The licence table above. Recommended: yes.
-2. The new table `RobotGuide` (data format change). Recommended: yes.
-3. The example on SO-101 before anything is built. Recommended: yes.
+1. The licence table: **yes**, with two additions (below).
+2. The new table `RobotGuide`: **yes**.
+3. The example on SO-101 first, with its measured AI cost: **yes**.
+
+### Addition 1: share-alike
+
+A guide under a share-alike licence (CC BY-SA, GPL, LGPL, AGPL,
+CERN-OHL-S, CERN-OHL-W, TAPR) gives its rewritten version the same
+licence, and the credit block says so in words: "This adapted guide is
+shared under the same licence as the original: CC BY-SA 4.0." Other open
+licences say "License of the original: …".
+
+### Addition 2: accuracy, and what the owner approves
+
+- Every number stays exactly as the creator wrote it: voltages, screw
+  sizes, motor IDs, settings, quantities, times, with their units. No
+  number is rounded, converted or added.
+- Every step links to the creator's original section (at the pinned
+  commit).
+- **A second check before a guide reaches the owner**: a separate pass
+  compares each step with its original section and lists every
+  difference: a number, unit, part, tool, setting or warning that is
+  missing, changed or added; a step out of order; a picture moved. The
+  owner approves that list, not the technical steps. A difference that
+  changes a fact is fixed before the list is shown; what remains are
+  differences of wording and order, each stated.
+- The second check is two layers: code first (every number, unit,
+  identifier and link of the source must appear in the steps, and
+  nothing else), then a separate model pass that reads the original and
+  the steps side by side and writes the list. The code's findings are
+  never overruled by the model.
