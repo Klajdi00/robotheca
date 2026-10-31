@@ -594,6 +594,13 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-10-31 (evening): step-by-step guides built, waiting for a deploy
+  go (docs/GUIDES_PLAN.md "Built"): the RobotGuide table (migration
+  20261031150000_robot_guides), `npm run guides:write` with its code
+  check and second check, /admin/guides to publish or reject, "Step by
+  step" on robot pages. The owner's corrections and strength check are
+  in; SO-101 written locally with them (34 steps, $0.75, nothing
+  blocking, 39 differences).
 - 2026-10-31 (day, 3): the guides example (docs/guides/example-so-101.md,
   docs/GUIDES_PLAN.md "The example"): SO-101 in 35 steps from its README
   and LeRobot's so101.mdx (Apache-2.0, pinned commits), written and

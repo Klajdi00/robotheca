@@ -80,6 +80,15 @@ page) and `IMPORT_ANY_OWNER=1` (refused when NODE_ENV is production).
   read and changed through /api/favourites, shown on /account/favourites,
   in "Download my data", deleted with the account, the robot or the entry
   (docs/ACCOUNTS_PLAN.md a).
+- **RobotGuide** (2026-10-31): a step-by-step guide Robotheca wrote from a
+  robot's own guide where its licence allows adaptations: robotId, status
+  (DRAFT, PUBLISHED, REJECTED, REPLACED), sources (repo, commit, path,
+  licence), sections (the original text and lines, the steps, the code
+  check, the differences, the rounds), licence, shareAlike, model,
+  costUsd, blocking (problems left), who reviewed it and when, a reject
+  reason. Written by `npm run guides:write`; shown only once a person
+  publishes it on /admin/guides; one PUBLISHED per robot
+  (docs/GUIDES_PLAN.md).
 - **Build**: id, userId, robotId, completedSteps (int[]: BuildStep positions),
   startedAt, updatedAt.
 - **ImportJob**: id, userId, repoUrl, repoOwner, repoName, ref?, commitSha,

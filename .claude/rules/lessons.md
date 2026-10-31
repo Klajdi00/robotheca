@@ -412,6 +412,23 @@ corrects something.
   status areas; the new spec alone had passed. Nothing in the root layout
   adds a role or landmark to every page: an error shows as role="alert"
   only while there is one, and a layout change waits for the full suite.
+- 2026-10-31: the first real run of the guide job left 5 "blocking"
+  problems that were all false: the second check listing "unchanged"
+  confirmations as strength differences, and heading numbers ("### 1.")
+  counted as facts. A check that blocks publishing is tried on a real
+  guide, and each of its findings read, before anyone is told a guide
+  is blocked or clean.
+- 2026-10-31: the guide review page scrolled 816 px sideways on phones
+  with SO-101's real differences (a long shop address), while the browser
+  test's small sample passed. A page that shows text from repositories
+  is screenshot with real data at 390 px before the deploy, and its test
+  sample includes a long unbroken address.
+- 2026-10-31: a new browser test was written to tests/e2e/guides.spec.ts,
+  which already held the "cheapest humanoids" guide's test, and replaced
+  it; and Prettier run on the worktree's whole src/ from the main checkout
+  ignored .prettierignore and rewrote spdx-data.json. Both were caught in
+  `git diff --stat` before the push and restored. Before writing a new
+  file, check its name is free (`ls`); run Prettier on named files only.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner

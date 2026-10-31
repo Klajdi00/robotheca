@@ -346,9 +346,12 @@ approval.
        with its measured AI cost. **Example done 2026-10-31**
        (docs/guides/example-so-101.md): 35 steps, $0.57 measured, no
        difference that changes a fact, 59 differences of wording and
-       order listed for your approval. Next: the real version (the
-       RobotGuide table, the worker job, /admin/guides, the page
-       section), 3–4 days.
+       order listed for your approval. **Your OK 2026-10-31 with three
+       corrections** (the creator's wording and strength, no added
+       counts, tables stay tables) and a strength check: all in. **The
+       real version is built and tested, waiting for your deploy go**
+       (docs/GUIDES_PLAN.md "Built"). After the deploy, SO-101 is written
+       on the server and waits for you on /admin/guides.
 18. **After batch 11** (asked 2026-10-30): plans and lists to you before
     anything is built or added.
     - **A. Sign-up spam.** How many sign-in emails were sent and blocked

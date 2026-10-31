@@ -138,6 +138,60 @@ the owner. What the example taught, for the real version:
   the owner's list keeps every difference, and I read the "meaning" and
   "changed" ones myself before sending it.
 
+## Built (2026-10-31, waiting for a deploy go)
+
+- **The spec**: docs/guides/<robot>.json names each source file (repo, a
+  full commit SHA, path; the robot's own repository only at the page's
+  pinned commit) and its sections (from heading, to heading, and
+  `partsTable` where the page's "What to buy" replaces the table).
+- **The job**: `npm run guides:write -- docs/guides/<robot>.json`
+  (`--dry`: sources, licences and sections, no AI call). On the server:
+  `docker compose exec worker npm run guides:write -- docs/guides/so-101.json`.
+  It reads through the GitHub API at the pinned commits, refuses any
+  licence that does not allow adaptations (src/lib/guides/licence.ts),
+  makes relative links full, writes one section at a time with Claude
+  Sonnet 5.5 (`GUIDE_MODEL`), checks it in code and with a second model
+  pass, rewrites what changes a fact or a strength (two rounds at most),
+  records the cost in LlmSpend (batch budget, kinds guide.write and
+  guide.check) and stores a DRAFT in RobotGuide.
+- **The code check** (src/lib/guides/check.ts): every number, size, ID and
+  port of the original and nothing else (list and heading numbering
+  ignored); commands, sample output and table cells copied exactly;
+  pictures and videos neither lost nor added; and a strength level the
+  steps use that the original does not ("not required" → "do not" is
+  caught; "required" ↔ "needed" is the same level). The second check's
+  confirmations (same words on both sides) are dropped.
+- **/admin/guides**: every guide; one guide shows each section's
+  differences (what the owner approves), the code check, the original
+  beside the steps, Publish (impossible while a problem is left) and
+  Reject with a reason. Admins only.
+- **The robot page**: "Step by step" under "Build it", with the credit
+  (the sources, "License of the original: …" or the share-alike
+  sentence, the day a person published it), the steps (numbers, "You
+  need", actions, tables, commands, example output, notes, video links,
+  "In the original" for each). A creator's opt-out hides it.
+- **SO-101**: written locally with the corrections (34 steps, $0.75):
+  every bottom-horn line reads "No screws are required for the bottom
+  horn." as the creator wrote it, no added counts, the motor table and
+  the print-file lists kept as tables, nothing blocking, 39 differences.
+  On the server it is written again after the deploy, and the owner
+  publishes it on /admin/guides.
+
+## The owner's answer on the example (2026-10-31, later)
+
+SO-101's differences approved, with three corrections, and a go to build
+the real version (SO-101 first, after the corrections):
+
+1. Keep the creator's wording: "No screws are needed for the bottom
+   horn", never "Do not use screws". **The rule is the creator's meaning,
+   never stronger or weaker.**
+2. A count the steps add ("(1)" after "M3x6mm screw") stays only if the
+   original gives it somewhere; otherwise it goes.
+3. A table of the original (motor to joint) stays a table: builders
+   check it while assembling.
+4. The checker flags as a difference any change in how strong an
+   instruction is (required, optional, must, never, recommended).
+
 ## The owner's decisions (2026-10-31)
 
 1. The licence table: **yes**, with two additions (below).

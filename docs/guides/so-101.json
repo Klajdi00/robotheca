@@ -1,0 +1,46 @@
+{
+  "robot": "so-101",
+  "sources": [
+    {
+      "repo": "TheRobotStudio/SO-ARM100",
+      "ref": "5f6d2b876a53a4872e405b991dd925556c9e38a4",
+      "path": "README.md",
+      "sections": [
+        {
+          "from": "## Sourcing Parts",
+          "to": "## Printing the Parts",
+          "partsTable": true
+        },
+        { "from": "## Printing the Parts", "to": "## Optional Hardware" }
+      ]
+    },
+    {
+      "repo": "huggingface/lerobot",
+      "ref": "3f797de5952432284a7c77ad2760218cb74e2f26",
+      "path": "docs/source/so101.mdx",
+      "sections": [
+        {
+          "from": "## Install LeRobot",
+          "to": "## Step-by-Step Assembly Instructions"
+        },
+        {
+          "from": "## Step-by-Step Assembly Instructions",
+          "to": "## Configure the motors"
+        },
+        {
+          "from": "### 1. Find the USB ports",
+          "to": "### 2. Set the motors ids"
+        },
+        { "from": "### 2. Set the motors ids", "to": "### Clean Parts" },
+        { "from": "### Clean Parts", "to": "### Joint 1" },
+        { "from": "### Joint 1", "to": "### Joint 2" },
+        { "from": "### Joint 2", "to": "### Joint 3" },
+        { "from": "### Joint 3", "to": "### Joint 4" },
+        { "from": "### Joint 4", "to": "### Joint 5" },
+        { "from": "### Joint 5", "to": "### Gripper / Handle" },
+        { "from": "### Gripper / Handle", "to": "## Calibrate" },
+        { "from": "## Calibrate", "to": null }
+      ]
+    }
+  ]
+}

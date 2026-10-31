@@ -160,6 +160,15 @@ numbers the documents do not state are dropped. Everything is rendered as
 Markdown without HTML (`skipHtml`), images only from GitHub, facts as plain
 text.
 
+Step-by-step guides (2026-10-31, docs/GUIDES_PLAN.md) follow the same
+rules: the original section and the steps go to the model between
+markers; the steps are JSON in a fixed shape; the code check refuses any
+number, command, table cell, link, picture or video the original does
+not have, and a person publishes each guide. The page renders the steps
+as plain text: only http(s) addresses and Markdown links to them become
+links (opened in a new tab, `noopener noreferrer`), code is shown as
+text, and nothing hosted elsewhere is embedded (videos are links).
+
 ### 1.5 Link checking (approved; built in Phase 11)
 Links Robotheca shows: robot.yaml `external_links`, build step `url`s,
 parts-list supplier links, `ai_models` URLs.
