@@ -1,0 +1,82 @@
+[
+  {
+    "name": "Berkeley Humanoid Lite",
+    "url": "https://github.com/HybridRobotics/berkeley-humanoid-lite",
+    "platform": "github",
+    "category": "humanoid",
+    "license": "MIT (LICENCE at the root, commit 984741a); README: assets, CAD and print files CC-BY-SA-4.0 (assets repo and GitBook)",
+    "stars": 2004,
+    "status": "finished",
+    "summary": "A full-size open humanoid you can 3D-print, its 22 cycloidal gearboxes included, with open firmware and RL training.",
+    "notes": "Moonshots batch 1 (item 18 C, the owner's yes 2026-10-30; docs/wow/moonshots-2026-10-30.md #1). Creator: 'sub-$5,000' (README). Footage: youtu.be/dIdJGkMDFl4 (not yet watched: before any home page row). The full humanoid, not the Arm already listed.",
+    "review": "Conflicting licence statements: the repository's LICENCE is MIT, its README says the CAD and print files are CC BY-SA 4.0, and those files are on GitBook/Onshape, not in the repository. A person decides which applies before it is published."
+  },
+  {
+    "name": "OpenExo",
+    "url": "https://github.com/naubiomech/OpenExo",
+    "platform": "github",
+    "category": "other",
+    "license": "LICENSE.md not recognised by the reader: says hardware CERN-OHL-P-2.0 and software 'LGPL v3.0' (with a link to the GPL-3.0 page)",
+    "stars": 390,
+    "status": "finished",
+    "summary": "An open, modular, untethered powered exoskeleton for the hip, knee, ankle and elbow (Science Robotics, 2025).",
+    "notes": "Moonshots batch 1 (#2). Worn on the body: 'Experimental, check your local rules'. Creator site: 'not FDA-approved and is not intended for personal, medical, or commercial use'. Footage: youtube.com/watch?v=EJrUkC757W8 (not yet watched).",
+    "review": "Licence unclear: LICENSE.md is not a recognised licence text and its LGPL v3.0 wording links to GPL-3.0. Worn on the body: needs the experimental note and the creator's use disclaimer before it is published."
+  },
+  {
+    "name": "Stanford Doggo",
+    "url": "https://github.com/Nate711/StanfordDoggoProject",
+    "platform": "github",
+    "category": "quadruped",
+    "license": "MIT (LICENSE, commit ce5716b)",
+    "stars": 2576,
+    "status": "finished",
+    "summary": "An open quadruped of about 5 kg that jumps, flips and trots, built from 3D-printed and waterjet parts with ODrive controllers.",
+    "notes": "Moonshots batch 1 (#5). README: an End-of-life notice (the team moved to Pupper v3). BOM is a work-in-progress Google Sheet; no cost stated for Doggo (the README's '$1000' is Pupper v3's). Footage: youtube.com/watch?v=6PL3aur4g4c (not yet watched)."
+  },
+  {
+    "name": "LoCO AUV",
+    "url": "https://github.com/LoCO-AUV/loco_config",
+    "platform": "github",
+    "category": "other",
+    "license": "LICENSE_GPLV3 = GPL-3.0-only and LICENSE_SHAREALIKE = CC-BY-SA-4.0 (README: software GPL, design CC BY-SA); the reader does not assign them",
+    "stars": 16,
+    "status": "finished",
+    "summary": "A low-cost open autonomous underwater vehicle that follows divers using vision (IROS 2020).",
+    "notes": "Moonshots batch 1 (#15). Site: 'approximately $4000 USD worth of off-the-shelf and custom parts'. Footage: youtube.com/watch?v=H-QTr7PriZs (not yet watched).",
+    "review": "Two licence files the reader cannot assign (GPL for software, CC BY-SA for the design, per the README), and complete CAD in the repository not confirmed: a person checks before it is published."
+  },
+  {
+    "name": "XLeRobot",
+    "url": "https://github.com/Vector-Wangel/XLeRobot",
+    "platform": "github",
+    "category": "home",
+    "license": "Apache-2.0 (LICENSE, commit b017b5e); XLeVR/ MIT",
+    "stars": 5649,
+    "status": "finished",
+    "summary": "A dual-arm mobile home robot built on SO-101 arms and the LeKiwi base, with VR teleoperation.",
+    "notes": "Moonshots batch 1 (#11). Already a candidate of survey china-2026-10-05 (IMPORTED, not published): it stays there; the dry run reports its state. Creator: 'Starts from $660 cost' (excludes printing, tools, shipping, taxes)."
+  },
+  {
+    "name": "Aero Hand Open",
+    "url": "https://github.com/Chestnut-Robotics/aero-hand-open",
+    "platform": "github",
+    "category": "other",
+    "license": "hardware/LICENSE CC-BY-NC-SA-4.0 (non-commercial); firmware and ROS 2 packages Apache-2.0; root LICENSE.md not recognised",
+    "stars": 1056,
+    "status": "finished",
+    "summary": "A 3D-printed, tendon-driven dexterous robot hand, ready for simulation.",
+    "notes": "Moonshots batch 1 (#12). Non-commercial hardware: labelled, never 'buy a kit'. Already a candidate of batch-03 (QUEUED): it stays there; the dry run reports its state."
+  },
+  {
+    "name": "ODRI Solo-12",
+    "url": "https://github.com/open-dynamic-robot-initiative/open_robot_actuator_hardware",
+    "platform": "github",
+    "category": "quadruped",
+    "license": "BSD-3-Clause (LICENSE, commit 66af152)",
+    "stars": 1513,
+    "status": "finished",
+    "summary": "An open torque-controlled jumping quadruped with its actuators, from MPI-IS, NYU and LAAS.",
+    "notes": "Moonshots batch 1 (#14). Already a draft robot from batch-07 (open-robot-actuator-hardware): it stays there; the dry run reports its state. No cost stated. Footage: youtube.com/watch?v=Kd8lOkEBcnc (not yet watched)."
+  }
+]

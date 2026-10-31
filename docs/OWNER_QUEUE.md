@@ -315,8 +315,14 @@ approval.
       repositories active in the last 12 months, never archived ones; one
       at a time, each after your OK. **Request 1, HumbleArm (a licence
       file), posted 2026-10-31 on your OK**: issue #1 on its repository
-      (docs/outreach/requests/2026-10-31-humblearm.md). Request 2 comes
-      to you next.
+      (docs/outreach/requests/2026-10-31-humblearm.md). **Request 2,
+      Agipix (prices), posted 2026-10-31 on your yes**: issue #21,
+      signed "Klajdi, Robotheca" from now on
+      (docs/outreach/requests/2026-10-31-agipix.md). Request 3 comes to
+      you next.
+    - **Hiwonder's reply (2026-10-31)** kept as proof
+      (docs/outreach/replies/2026-10-31-hiwonder.md) and a lawyer
+      question added; no page changed, waiting for Hiwonder's answers.
     - **Other sites: done** (docs/outreach/other-sites-2026-10-30.md).
       **Letters sent 2026-10-30** by you from contact@robotheca.org to
       Hackaday.io, Printables and Instructables, with your added sentence
@@ -362,6 +368,12 @@ approval.
        14:41 UTC**, and checked live on phone and desktop (30 steps, the
        creator's wording, the motor table, no sideways scroll). The two
        old drafts are still drafts.
+       **Next, your order of 2026-10-31:** (1) batch 2, 10 robots,
+       about $12, **proposed, waiting for your OK** (docs/GUIDES_PLAN.md
+       "Batch 2"); (2) the Publish button now says "Published" or the
+       exact reason, never nothing: **built and tested, waiting for a
+       deploy go** (the lost click: no trace on the server; both possible
+       causes closed).
 18. **After batch 11** (asked 2026-10-30): plans and lists to you before
     anything is built or added.
     - **A. Sign-up spam.** How many sign-in emails were sent and blocked
@@ -427,6 +439,27 @@ approval.
       video myself before anything reaches the home page. KungfuBot stays
       out of the Moonshots row; it is not a weapon, so it can be listed
       normally if its licence is clear. **Alongside** the items below.
+      **Moonshots batch 1 ready for its dry run** (docs/batches/
+      moonshots-1.json, 2026-10-31): Berkeley Humanoid Lite, OpenExo,
+      Stanford Doggo, LoCO AUV (new), and XLeRobot, Aero Hand Open, ODRI
+      Solo-12 (already held by earlier batches: they stay there).
+      Licences read from the files: Doggo MIT and ODRI BSD-3-Clause
+      clean; XLeRobot Apache-2.0; Aero Hand non-commercial hardware;
+      Berkeley (MIT file, README says CC BY-SA for the CAD), OpenExo
+      (licence text not recognised) and LoCO (two licence files) go to
+      review with their reasons. The file goes to the server with the
+      next deploy; the dry run publishes nothing. Out: Open Source Leg
+      (hardware licence only on its website), AutoRally (no licence
+      file). Videos are watched before any home page row.
+19. **The 3D viewer from real files** (asked 2026-10-31): plan and an
+    SO-101 prototype, after the Moonshots dry run. What exists: "View in
+    3D" (a preview converted once by the worker from the robot's own files,
+    stored, loaded on click) and "Try it in the browser" (MuJoCo, joints
+    moving). Live counts (477 robots): 365 have a 3D model (60 from a
+    URDF, 51 of them with a preview; 305 from parts, 236 with a preview);
+    78 have none (69 because commercial use is not confirmed, 9 failed or
+    too large); 385 have STL/3MF/STEP files.
+20. **"My workshop"** (accounts b), after item 19.
     - **Order after the security deploy** (yours, 2026-10-30): sign-up
       protections (A), Favourites (B), then item 17 point 3 (guides on
       Robotheca), with the creator requests and the Moonshots batches
