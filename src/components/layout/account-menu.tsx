@@ -56,6 +56,9 @@ export function AccountMenu({
             Import a robot
           </Link>
         )}
+        <Link href="/account/favourites" className={item}>
+          Your favourites
+        </Link>
         <Link href="/account" className={item}>
           Your account
         </Link>

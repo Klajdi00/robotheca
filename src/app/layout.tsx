@@ -5,6 +5,7 @@ import { Archivo, JetBrains_Mono } from "next/font/google";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { AssistantProvider } from "@/components/assistant/assistant";
+import { FavouritesProvider } from "@/components/favourites/favourites";
 import { SessionProvider } from "@/components/layout/session";
 import { siteUrl } from "@/lib/site";
 import { testMode } from "@/lib/test-mode";
@@ -77,13 +78,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <NavigationProgress />
         </Suspense>
         <SessionProvider>
-          <AssistantProvider>
-            <SiteHeader />
-            <main id="main" className="flex flex-1 flex-col">
-              {children}
-            </main>
-            <SiteFooter />
-          </AssistantProvider>
+          <FavouritesProvider>
+            <AssistantProvider>
+              <SiteHeader />
+              <main id="main" className="flex flex-1 flex-col">
+                {children}
+              </main>
+              <SiteFooter />
+            </AssistantProvider>
+          </FavouritesProvider>
         </SessionProvider>
       </body>
     </html>

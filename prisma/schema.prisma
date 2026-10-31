@@ -26,7 +26,7 @@ model User {
   accounts        Account[]
   robots          Robot[]              @relation("OwnedRobots")
   suggestedRobots Robot[]              @relation("SuggestedRobots")
-  stars           Star[]
+  favourites      Favourite[]
   builds          Build[]
   importJobs      ImportJob[]
   ownedParts      OwnedParts?
@@ -388,7 +388,7 @@ model Robot {
   model                 RobotModel?
   bomItems              BomItem[]
   buildSteps            BuildStep[]
-  stars                 Star[]
+  favourites            Favourite[]
   /// When the repository was created on GitHub, read by the daily repo
   /// stats job (the home page's "Just open-sourced", 2026-10-16).
   repoCreatedAt         DateTime?
@@ -700,15 +700,26 @@ model RepoSnapshot {
   @@index([day])
 }
 
-model Star {
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  robotId   String
-  robot     Robot    @relation(fields: [robotId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
+/// A robot or software entry (AI models included) a signed-in person marked
+/// with the heart (docs/ACCOUNTS_PLAN.md a, the owner's yes of 2026-10-30;
+/// once the unused Star table). Exactly one of robotId and softwareId is
+/// set: a CHECK in the migration. Private: only its owner sees it, and no
+/// count of favourites is ever shown. In "Download my data"; deleted with
+/// the account, the robot or the entry.
+model Favourite {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  robotId    String?
+  robot      Robot?    @relation(fields: [robotId], references: [id], onDelete: Cascade)
+  softwareId String?
+  software   Software? @relation(fields: [softwareId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now())
 
-  @@id([userId, robotId])
+  @@unique([userId, robotId])
+  @@unique([userId, softwareId])
   @@index([robotId])
+  @@index([softwareId])
 }
 
 model Build {
@@ -1106,6 +1117,7 @@ model Software {
   /// job (the home page's "Just open-sourced", 2026-10-16).
   repoCreatedAt         DateTime?
   snapshots             SoftwareSnapshot[]
+  favourites            Favourite[]
   createdAt             DateTime         @default(now())
   updatedAt             DateTime         @updatedAt
 

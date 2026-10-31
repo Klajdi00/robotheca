@@ -26,7 +26,14 @@ export async function accountData(db: PrismaClient, userId: string) {
       suggestedRobots: {
         select: { slug: true, name: true, sourceRepo: true },
       },
-      stars: { select: { robot: { select: { slug: true } }, createdAt: true } },
+      favourites: {
+        select: {
+          robot: { select: { slug: true } },
+          software: { select: { slug: true, kind: true } },
+          createdAt: true,
+        },
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      },
       builds: {
         select: {
           robot: { select: { slug: true } },
@@ -116,7 +123,13 @@ export async function accountData(db: PrismaClient, userId: string) {
     robotsYouManage: user.robots,
     robotsYouSuggested: user.suggestedRobots,
     suggestionsYouReviewed: reviewed,
-    stars: user.stars.map((s) => ({ robot: s.robot.slug, at: s.createdAt })),
+    favourites: user.favourites.map((f) =>
+      f.robot
+        ? { robot: f.robot.slug, at: f.createdAt }
+        : f.software?.kind === "AI_MODEL"
+          ? { aiModel: f.software.slug, at: f.createdAt }
+          : { software: f.software?.slug ?? null, at: f.createdAt },
+    ),
     builds: user.builds.map((b) => ({
       robot: b.robot.slug,
       completedSteps: b.completedSteps,

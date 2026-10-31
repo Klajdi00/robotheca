@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FavouriteButton } from "@/components/favourites/favourites";
 import { StatusDot, type StatusTone } from "@/components/robots/status-dot";
 import { cx } from "@/lib/cx";
 import {
@@ -24,7 +25,8 @@ import {
 // summary (or a neutral line until it is written), the labels as warning
 // chips, then a spec sheet in monospace: the code license (and the
 // weights' for AI models), commercial use, difficulty and maintenance.
-// Real data only: a fact not read yet says so.
+// Real data only: a fact not read yet says so. The heart (favourites) sits
+// in the top corner of cards and rows.
 
 export const STATUS_TONES: Record<MaintenanceStatus, StatusTone> = {
   active: "ok",
@@ -82,7 +84,13 @@ export function SoftwareRow({
   const showWeights = entry.kind === "AI_MODEL" || entry.weightsLicense;
   const fact = "text-muted-dark";
   return (
-    <article className="relative grid grid-cols-[36px_minmax(0,1fr)] gap-x-3 gap-y-[3px] border-b border-border-light py-3.5 text-text-dark hover:bg-panel-2 has-[a:focus-visible]:[outline:2px_solid_var(--color-accent)] has-[a:focus-visible]:[outline-offset:-2px]">
+    <article className="relative grid grid-cols-[36px_minmax(0,1fr)] gap-x-3 gap-y-[3px] border-b border-border-light py-3.5 pr-12 text-text-dark hover:bg-panel-2 has-[a:focus-visible]:[outline:2px_solid_var(--color-accent)] has-[a:focus-visible]:[outline-offset:-2px]">
+      <FavouriteButton
+        kind="software"
+        slug={entry.slug}
+        name={entry.name}
+        className="absolute top-2 right-0"
+      />
       <span className="text-[14px] font-bold text-muted-dark">
         {String(number).padStart(2, "0")}
       </span>
@@ -180,9 +188,15 @@ export function SoftwareCard({
   const showWeights = entry.kind === "AI_MODEL" || entry.weightsLicense;
   return (
     <article className="group relative flex w-full flex-col gap-2.5 border border-t-2 border-border-light border-t-text-dark bg-card-light p-4 text-text-dark hover:border-text-dark has-[a:focus-visible]:[outline:2px_solid_var(--color-accent)] has-[a:focus-visible]:[outline-offset:2px]">
+      <FavouriteButton
+        kind="software"
+        slug={entry.slug}
+        name={entry.name}
+        className="absolute top-1 right-1"
+      />
       <ul
         aria-label="Kind and category"
-        className="flex flex-wrap gap-1.5 text-[12px] font-semibold"
+        className="flex flex-wrap gap-1.5 pr-9 text-[12px] font-semibold"
       >
         <li className="rounded-chip bg-pill-humanoid-bg px-2 py-0.5 text-pill-humanoid">
           {KIND_NAMES[entry.kind]}

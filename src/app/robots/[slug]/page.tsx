@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FavouriteButton } from "@/components/favourites/favourites";
 import { type BomRow, BomTable } from "@/components/robots/bom-table";
 import { ExecutablesNote } from "@/components/robots/executables-note";
 import { Abilities } from "@/components/robots/sections/abilities";
@@ -824,6 +825,12 @@ export default async function RobotPage({
               >
                 Fork on GitHub
               </External>
+              <FavouriteButton
+                variant="page"
+                kind="robot"
+                slug={robot.slug}
+                name={robot.name}
+              />
             </div>
             <p className="mt-3 text-[13px] leading-[1.6] text-muted">
               {robot.addedVia === "SUGGESTION" && suggester ? (

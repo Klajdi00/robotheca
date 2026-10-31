@@ -117,14 +117,29 @@ export default async function AccountPage({
             </ul>
           </section>
 
+          <section aria-labelledby="favourites-title" className={card}>
+            <h2 id="favourites-title" className="text-[20px] font-extrabold">
+              Your favourites
+            </h2>
+            <p className="text-[15px] text-text-2">
+              The robots, software and AI models you marked with the heart. Only
+              you see them.
+            </p>
+            <div>
+              <Link href="/account/favourites" className={button}>
+                See your favourites
+              </Link>
+            </div>
+          </section>
+
           <section aria-labelledby="data-title" className={card}>
             <h2 id="data-title" className="text-[20px] font-extrabold">
               Your data
             </h2>
             <p className="text-[15px] text-text-2">
               Everything Robotheca stores about you, as a JSON file: your
-              profile, sign-ins, sessions, imports and the robots you manage or
-              suggested.{" "}
+              profile, sign-ins, sessions, imports, favourites and the robots
+              you manage or suggested.{" "}
               <Link
                 href="/privacy"
                 className="text-link underline underline-offset-4 hover:text-link-hover"
@@ -145,9 +160,9 @@ export default async function AccountPage({
               Delete your account
             </h2>
             <p className="text-[15px] text-text-2">
-              Your profile, sign-ins, sessions and imports are deleted. Robots
-              you published stay on Robotheca, credited to the creator of their
-              repository, and keep linking to it.
+              Your profile, sign-ins, sessions, imports and favourites are
+              deleted. Robots you published stay on Robotheca, credited to the
+              creator of their repository, and keep linking to it.
             </p>
             <DeleteAccountForm />
           </section>

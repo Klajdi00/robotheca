@@ -25,7 +25,7 @@ const mail = (
 // for the public beta (2026-10-11). Change the date with every change.
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy" updated="23 October 2026">
+    <LegalPage title="Privacy" updated="31 October 2026">
       <p>
         Robotheca keeps as little about you as it can. You can browse every
         robot without an account. There are no ads, no analytics and no tracking
@@ -112,6 +112,11 @@ export default function PrivacyPage() {
           stays in your browser and is never sent to us. Clearing the list
           deletes it.
         </li>
+        <li>
+          <strong className={strong}>Your favourites:</strong> the robots,
+          software and AI models you mark with the heart, and when. Only you see
+          them; tapping the heart again deletes it.
+        </li>
       </ul>
       <p>
         The session cookie is the only cookie, and it is needed to sign in, so
@@ -177,8 +182,8 @@ export default function PrivacyPage() {
       <h2 className={h2}>Why we may use it</h2>
       <ul className={list}>
         <li>
-          Your profile, sign-in accounts, imports and parts list: to provide the
-          service you ask for (GDPR Art. 6(1)(b)).
+          Your profile, sign-in accounts, imports, parts list and favourites: to
+          provide the service you ask for (GDPR Art. 6(1)(b)).
         </li>
         <li>
           Server logs, session IP addresses and browser names: our legitimate
@@ -203,8 +208,8 @@ export default function PrivacyPage() {
       <h2 className={h2}>How long we keep it</h2>
       <ul className={list}>
         <li>
-          Your profile, sign-in accounts, imports and parts list: until you
-          delete them or your account.
+          Your profile, sign-in accounts, imports, parts list and favourites:
+          until you delete them or your account.
         </li>
         <li>
           A session ends when you sign out or about a week after your last
@@ -283,15 +288,16 @@ export default function PrivacyPage() {
         <li>
           <strong className={strong}>Download my data:</strong> a JSON file with
           everything above (profile, sign-ins, sessions, imports, the robots you
-          manage or suggested, your questions to the build assistant). Sign-in
-          tokens are left out.
+          manage or suggested, your favourites, your questions to the build
+          assistant). Sign-in tokens are left out.
         </li>
         <li>
           <strong className={strong}>Delete my account:</strong> your profile,
-          sign-ins, sessions, imports and questions to the build assistant are
-          deleted. Robots you published stay on Robotheca, credited to the
-          creator of their repository, and robots you suggested no longer show
-          your name. For your safety, this needs a sign-in within the last day.
+          sign-ins, sessions, imports, favourites and questions to the build
+          assistant are deleted. Robots you published stay on Robotheca,
+          credited to the creator of their repository, and robots you suggested
+          no longer show your name. For your safety, this needs a sign-in within
+          the last day.
         </li>
       </ul>
       <p>

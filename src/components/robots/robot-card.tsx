@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FavouriteButton } from "@/components/favourites/favourites";
 import { cx } from "@/lib/cx";
 import { formatApproxEur, formatCostAmount } from "@/lib/money/format";
 import type { RobotSummary } from "@/lib/robots/explore";
@@ -17,7 +18,8 @@ import { StatusDot, statusTone } from "./status-dot";
 // the "Ready to build" stamp only when it is, what the license allows, the
 // name, type and level, then two ruled lines: the score as a thin bar with
 // its number, and the cost with its "≈ €" value. Names wrap, never truncate.
-// Real data only; no ratings.
+// Real data only; no ratings. The heart (favourites) sits in the photo's
+// corner.
 
 /** Editorial labels and "No license", in words (with a status dot). */
 export function robotLabels(robot: RobotSummary): string[] {
@@ -134,6 +136,12 @@ export function RobotCard({
             }
           />
         )}
+        <FavouriteButton
+          kind="robot"
+          slug={robot.slug}
+          name={robot.name}
+          className="absolute right-0.5 bottom-0.5"
+        />
       </div>
       {ready && (
         <span className="absolute top-2 right-1.5 -rotate-[5deg] border-[1.5px] border-link-light bg-card-light px-1.5 pt-1 pb-[3px] text-[11px] leading-none font-extrabold tracking-[0.08em] whitespace-nowrap text-link-light uppercase [font-stretch:87%]">

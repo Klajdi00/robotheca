@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FavouriteButton } from "@/components/favourites/favourites";
 import { Container } from "@/components/layout/section";
 import { External, inlineLink, panel } from "@/components/robots/page-ui";
 import { StatusDot } from "@/components/robots/status-dot";
@@ -266,6 +267,14 @@ export default async function SoftwareEntryPage({ params }: Props) {
               )}
               .
             </p>
+            <div>
+              <FavouriteButton
+                variant="page"
+                kind="software"
+                slug={entry.slug}
+                name={entry.name}
+              />
+            </div>
           </div>
 
           <div className="flex flex-[1_1_320px] flex-col gap-4">

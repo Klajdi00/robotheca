@@ -34,6 +34,7 @@ import {
 import { CATEGORY_NAMES, DIFFICULTY_NAMES, PLATFORM_NAMES } from "./names";
 import { starGains } from "@/lib/robots/repo-stats";
 import { recentSoftwareSnapshots } from "./stats";
+import { publicSoftware } from "./visibility";
 
 // The software catalogue's public side (Phase 10, step 8; docs/
 // SOFTWARE_PLAN.md "Pages", "Labels", "Software and robots"; docs/
@@ -44,15 +45,9 @@ import { recentSoftwareSnapshots } from "./stats";
 // each license was read, how each robot link was found. Nothing is guessed.
 
 // ---------------------------------------------------------------------------
-// Which entries the public sees.
+// Which entries the public sees (visibility.ts).
 
-/** The filter of every public software query, with the slug when given. */
-export function publicSoftware(
-  where: Prisma.SoftwareWhereInput = {},
-): Prisma.SoftwareWhereInput {
-  // Spread first: a caller can never widen it to drafts.
-  return { ...where, status: "PUBLISHED" };
-}
+export { publicSoftware };
 
 /** The two tabs' addresses (the owner, 2026-10-16). */
 export const KIND_PATHS: Record<SoftwareKind, string> = {
