@@ -165,6 +165,16 @@ describe("the code check", () => {
       }),
     ]);
     expect(same.strength).toEqual([]);
+    // "need to" is as strong as "must" (SO-101's motor IDs, 2026-10-31);
+    // "you don't need to" is "not required", never a prohibition.
+    expect(
+      codeCheck("All the motors need to be configured.", [
+        step({ title: "Why the ids must be set", actions: [] }),
+      ]).strength,
+    ).toEqual([]);
+    expect(strengthLevels("You don't need to glue it.")).toEqual(
+      new Map([["not required", "do not need to"]]),
+    );
     expect(strengthLevels("You must not, and you should.")).toEqual(
       new Map([
         ["forbidden", "must not"],
@@ -293,8 +303,20 @@ describe("the code check", () => {
 
   it("ignores a heading's own numbering", () => {
     expect([
-      ...digitTokens("### 1. Find the USB ports\n### 2. Set the motors ids"),
+      ...digitTokens(
+        [
+          "### 1. Find the USB ports",
+          "### 2. Set the motors ids",
+          "### Step 1: Choose a Printer",
+          "### Step 5: Remove Supports",
+        ].join("\n"),
+      ),
     ]).toEqual([]);
+    // A value at the start of a line is still a fact.
+    expect([...digitTokens("0.2mm layers\n12V: the power supply")]).toEqual([
+      "0.2mm",
+      "12V",
+    ]);
   });
 });
 

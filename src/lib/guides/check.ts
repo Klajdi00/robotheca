@@ -17,8 +17,9 @@ export function digitTokens(text: string): Set<string> {
     .replace(/<\/?[a-zA-Z][^>]*>/g, " ")
     .replace(LINK, " ")
     // A list's or a heading's own numbering ("6. Set for supports…",
-    // "### 1. Find the USB ports") is not a fact.
-    .replace(/^(\s*(?:#+\s*)?)\d+\.\s/gm, "$1");
+    // "### 1. Find the USB ports", "### Step 1: Choose a Printer") is not
+    // a fact: the guide numbers its own steps.
+    .replace(/^(\s*(?:#+\s*)?(?:step\s+)?)\d+[.:]\s/gim, "$1");
   return new Set(
     (plain.match(/[A-Za-z0-9_./:+-]*\d[A-Za-z0-9_./:+-]*/g) ?? [])
       .map((t) => t.replace(/^[.:+-]+|[.:+-]+$/g, ""))
@@ -33,6 +34,12 @@ export function digitTokens(text: string): Set<string> {
  * the rest. Longest first, so "must not" is not also "must".
  */
 export const STRENGTH_LEVELS: ReadonlyArray<readonly [string, string]> = [
+  // "You don't need to" is not a prohibition: read before "do not".
+  ["do not need to", "not required"],
+  ["does not need to", "not required"],
+  ["do not have to", "not required"],
+  ["does not have to", "not required"],
+  ["no need to", "not required"],
   ["must not", "forbidden"],
   ["do not", "forbidden"],
   ["never", "forbidden"],
@@ -42,6 +49,10 @@ export const STRENGTH_LEVELS: ReadonlyArray<readonly [string, string]> = [
   ["not needed", "not required"],
   ["not necessary", "not required"],
   ["must", "required"],
+  ["need to", "required"],
+  ["needs to", "required"],
+  ["have to", "required"],
+  ["has to", "required"],
   ["required", "required"],
   ["needed", "required"],
   ["necessary", "required"],
@@ -56,6 +67,7 @@ export const STRENGTH_LEVELS: ReadonlyArray<readonly [string, string]> = [
 const contractions = (text: string) =>
   text
     .replace(/\bdon['’]t\b/gi, "do not")
+    .replace(/\bdoesn['’]t\b/gi, "does not")
     .replace(/\bshouldn['’]t\b/gi, "should not")
     .replace(/\bmustn['’]t\b/gi, "must not")
     .replace(/\bisn['’]t (required|needed)\b/gi, "not $1")
