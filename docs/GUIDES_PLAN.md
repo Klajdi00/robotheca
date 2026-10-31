@@ -108,6 +108,36 @@ results and the measured cost. LeKiwi or Open Duck Mini v2 (both
 Apache-2.0) if SO-101's own repository holds too little of its guide
 (much of it is in the LeRobot documentation).
 
+## The example, done 2026-10-31 (docs/guides/example-so-101.md)
+
+35 steps from 14 original sections (SO-ARM100's README for the parts and
+the printing; LeRobot's so101.mdx for the software, motors, assembly and
+calibration, both Apache-2.0, read at pinned commits). Measured cost with
+Claude Sonnet 5.5 for writing and checking: **$0.57** for this guide
+(about 41,000 characters of sources; a first try before the rules below
+cost $0.62). Final version: no difference that changes a fact; 59
+differences of wording, order or added "You need" lists, all listed for
+the owner. What the example taught, for the real version:
+
+- One original section at a time: the helper's 60-second answer limit,
+  and each step then links to exactly its section (GitHub, pinned commit,
+  line numbers).
+- A parts table is not rewritten: the page shows it as "What to buy"
+  (the first try garbled its prices); the step points there.
+- Commands, their labels and sample output are kept apart (the first try
+  put example output among the commands to run, and labels inside them).
+- The code check ignores page code (HTML), addresses and list numbering;
+  what remains of it is real (a "(1)" added after "M3x6mm screw").
+- Relative links of the original ("./3DPRINT.md", "./installation") must
+  become full links at the pinned commit; the example shows them as
+  written.
+- Videos on huggingface.co are links only: showing them inside the page
+  would need a /privacy change (the owner's decision, later).
+- The second check's own "changes a fact" judgement is lenient ("No
+  screws are required" became "Do not use screws" and was not flagged):
+  the owner's list keeps every difference, and I read the "meaning" and
+  "changed" ones myself before sending it.
+
 ## The owner's decisions (2026-10-31)
 
 1. The licence table: **yes**, with two additions (below).

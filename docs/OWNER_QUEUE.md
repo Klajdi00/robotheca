@@ -343,7 +343,12 @@ approval.
        creator wrote it, every step links to its original section, and a
        second check lists every difference from the original, which is
        what you approve), the new table, and the SO-101 example first
-       with its measured AI cost. **In progress.**
+       with its measured AI cost. **Example done 2026-10-31**
+       (docs/guides/example-so-101.md): 35 steps, $0.57 measured, no
+       difference that changes a fact, 59 differences of wording and
+       order listed for your approval. Next: the real version (the
+       RobotGuide table, the worker job, /admin/guides, the page
+       section), 3–4 days.
 18. **After batch 11** (asked 2026-10-30): plans and lists to you before
     anything is built or added.
     - **A. Sign-up spam.** How many sign-in emails were sent and blocked

@@ -594,6 +594,12 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-10-31 (day, 3): the guides example (docs/guides/example-so-101.md,
+  docs/GUIDES_PLAN.md "The example"): SO-101 in 35 steps from its README
+  and LeRobot's so101.mdx (Apache-2.0, pinned commits), written and
+  checked by Claude Sonnet 5.5 plus a code check of every number, ID and
+  command; $0.57 measured ($1.19 with a first try); no fact-changing
+  difference left, 59 listed for the owner. Nothing on the site changed.
 - 2026-10-31 (day, 2): DEPLOYED 06a5cff on the owner's go (backup
   pre-deploy-20261031-0813; full check: unit 1501, database 159,
   browser 325): Favourites and the four /privacy changes. Migration
