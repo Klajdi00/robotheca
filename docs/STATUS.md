@@ -594,6 +594,19 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-10-31 (morning): DEPLOYED a82f836 on the owner's go (backup
+  pre-deploy-20261031-0714, 29 tables; full check: unit 1497, database
+  152, browser 319): the sign-in form's checks below, and the migration
+  20261030230000_sign_in_link_counts (five count columns on SignInDay,
+  finished). Live, without sending an email or adding to the counts: both
+  web processes serve the trap and signed-time fields, the throwaway and
+  expired-form messages show, an empty POST to
+  /api/auth/sign-in/magic-link answers 404 (get-session 200), no sideways
+  scroll on phone or desktop. The script's usual rotation removed the
+  oldest local dump (pre-data-20261030-1819; nobody had asked to keep
+  it, the nightly off-site copies keep 30 days). The owner also OK'd the
+  four /privacy changes for Favourites, live only together with
+  Favourites (docs/ACCOUNTS_PLAN.md).
 - 2026-10-30 (night, 3): built after the owner's yes, waiting for a deploy
   go: the sign-in form's checks against bots (trap field, a signed 2-second
   minimum, throwaway domains, Better Auth's link address closed) and the

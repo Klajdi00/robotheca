@@ -354,8 +354,9 @@ approval.
       (deployed 2026-10-30 on your go, cbea763, backup
       pre-deploy-20261030-2227), with ExoMy's "End of life" note. The next
       layer (counts per day, a trap field, a minimum time, throwaway
-      domains): **your yes 2026-10-30; built and tested, waiting for your
-      deploy go** (docs/SIGNUP_SPAM.md "Built"). Also built: Better Auth's
+      domains): **your yes 2026-10-30; live since 2026-10-31** (your go,
+      a82f836, backup pre-deploy-20261031-0714; docs/SIGNUP_SPAM.md
+      "Built"). The daily counts show on /admin/stats from 31 October. Also built: Better Auth's
       own link address answers 404, so bots cannot skip the form; a form
       left open over an hour asks for the address again instead of
       silently sending nothing.
@@ -373,8 +374,9 @@ approval.
       data, export and delete. **Your answer 2026-10-30: Favourites only
       first** (2–3 days; traffic is still small and only 9 accounts exist,
       so "Ready to build" and the guides come first). **In progress.** It
-      needs four small changes on /privacy, **waiting for your OK on their
-      exact text** (docs/ACCOUNTS_PLAN.md, "The exact /privacy changes");
+      needs four small changes on /privacy: **your OK 2026-10-31 on their
+      exact text, live only together with Favourites** (docs/ACCOUNTS_PLAN.md,
+      "The exact /privacy changes");
       the old unused Star table (0 rows live, read 2026-10-30) becomes the
       favourites table, nothing deleted. My workshop and "I'm building
       this" come after item 17's guides (point 3); "I built this" after

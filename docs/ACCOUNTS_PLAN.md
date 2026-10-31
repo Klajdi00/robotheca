@@ -44,8 +44,9 @@ readable without an account; an account only saves things for you.
 - **The owner's answer (2026-10-30)**: Favourites first and alone; My
   workshop and "I'm building this" after item 17's guides; "I built this"
   after the privacy and terms texts.
-- **The exact /privacy changes, for the owner's OK before anything goes
-  live** (four places on the page; nothing else changes):
+- **The exact /privacy changes** (four places on the page; nothing else
+  changes). **The owner's OK, 2026-10-31: all four, live only together
+  with Favourites.**
   1. "When you sign in", a new item after "Your parts": "**Your
      favourites:** the robots, software and AI models you mark with the
      heart, and when. Only you see them; tapping the heart again deletes
