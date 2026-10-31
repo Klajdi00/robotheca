@@ -74,7 +74,12 @@ page) and `IMPORT_ANY_OWNER=1` (refused when NODE_ENV is production).
   a docs site or a video). A build guide is these steps; each opens the
   creator's own instructions (decided 2026-10-05). Recommended, not required,
   to publish; every seed robot has one.
-- **Star**: userId + robotId (unique pair), createdAt.
+- **Favourite** (was Star until 2026-10-31): userId, and exactly one of
+  robotId or softwareId (a CHECK; AI models are software entries),
+  createdAt; one row per person and page; at most 1,000 a person. Private:
+  read and changed through /api/favourites, shown on /account/favourites,
+  in "Download my data", deleted with the account, the robot or the entry
+  (docs/ACCOUNTS_PLAN.md a).
 - **Build**: id, userId, robotId, completedSteps (int[]: BuildStep positions),
   startedAt, updatedAt.
 - **ImportJob**: id, userId, repoUrl, repoOwner, repoName, ref?, commitSha,

@@ -22,7 +22,8 @@ readable without an account; an account only saves things for you.
 
 ## What exists already
 
-- `Star` (robots only, never shown on the site), `Build` (ticked steps of a
+- `Star` (robots only, never shown on the site; Favourite since
+  2026-10-31), `Build` (ticked steps of a
   robot, never shown), `OwnedParts` (parts and tools, used by "What can I
   build with my parts?" at /parts, kept in the browser when signed out).
 - /account with linked sign-in methods, "Download my data", "Delete my
@@ -44,6 +45,22 @@ readable without an account; an account only saves things for you.
 - **The owner's answer (2026-10-30)**: Favourites first and alone; My
   workshop and "I'm building this" after item 17's guides; "I built this"
   after the privacy and terms texts.
+- **Built 2026-10-31, waiting for a deploy go** (with the /privacy changes
+  below, the owner's OK of the same day). The table: the migration
+  20261031090000_favourites renames Star to Favourite (nothing dropped
+  but the old two-column key), adds an id, softwareId and a CHECK that
+  exactly one of robot and software is set; at most 1,000 a person. The
+  hearts: robot cards (photo corner), software and AI model cards and
+  catalogue rows (top corner), and a "Favourite" button on robot and
+  software pages; they fill in the browser from /api/favourites (GET;
+  POST JSON { kind, slug, on }, from this site only, 60 changes a minute
+  a person), so the pages stay one ready copy for everyone. Signed out,
+  a heart opens "Sign in to save this", which comes back to the page.
+  /account/favourites: three tabs with real counts, newest first, empty
+  states; a heart tapped there empties and its card stays until the next
+  visit. Linked from the account menu and /account. Not in this version:
+  the robots table view (Explore's "Table") has no heart; signing in
+  from the panel does not save the robot by itself (tap again).
 - **The exact /privacy changes** (four places on the page; nothing else
   changes). **The owner's OK, 2026-10-31: all four, live only together
   with Favourites.**

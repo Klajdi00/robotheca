@@ -402,6 +402,11 @@ corrects something.
   previous one (aaf2cbd): caught by `git get-tar-commit-id` before the
   upload. Give `-o` an absolute path, and check the archive's commit
   before every upload.
+- 2026-10-31: the first favourites unit and database tests could not even
+  load: lib/favourites imported software/public.ts, which loads lib/db
+  ("server-only"). Code that tests or the browser import keeps its pure
+  parts (request reading, the public filters) in files that never import
+  lib/db (favourite-change.ts, software/visibility.ts).
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner

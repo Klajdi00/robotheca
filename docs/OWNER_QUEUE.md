@@ -373,8 +373,9 @@ approval.
       each: what is stored, phone screens, effort, running cost; minimal
       data, export and delete. **Your answer 2026-10-30: Favourites only
       first** (2–3 days; traffic is still small and only 9 accounts exist,
-      so "Ready to build" and the guides come first). **In progress.** It
-      needs four small changes on /privacy: **your OK 2026-10-31 on their
+      so "Ready to build" and the guides come first). **Built and tested
+      2026-10-31, waiting for your deploy go** (docs/ACCOUNTS_PLAN.md a,
+      "Built"). It needs four small changes on /privacy: **your OK 2026-10-31 on their
       exact text, live only together with Favourites** (docs/ACCOUNTS_PLAN.md,
       "The exact /privacy changes");
       the old unused Star table (0 rows live, read 2026-10-30) becomes the

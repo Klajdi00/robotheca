@@ -594,6 +594,14 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-10-31 (day): Favourites built, waiting for a deploy go
+  (docs/ACCOUNTS_PLAN.md a, "Built"): the Star table becomes Favourite
+  (migration 20261031090000_favourites, renames only, a CHECK for one
+  robot or one entry), hearts on robot cards, software and AI model cards
+  and rows, a "Favourite" button on robot and software pages,
+  /api/favourites, /account/favourites with three tabs, "Download my
+  data", and the four approved /privacy changes (dated 31 October 2026;
+  the date moves to the deploy day if it is later).
 - 2026-10-31 (morning): DEPLOYED a82f836 on the owner's go (backup
   pre-deploy-20261031-0714, 29 tables; full check: unit 1497, database
   152, browser 319): the sign-in form's checks below, and the migration
