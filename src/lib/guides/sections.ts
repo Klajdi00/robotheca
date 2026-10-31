@@ -32,8 +32,15 @@ export function resolveLink(
   paths: ReadonlySet<string>,
   image = false,
 ): string | null {
-  const [bare, anchor = ""] = target.split("#", 2);
-  if (!bare) return null;
+  const [written, anchor = ""] = target.split("#", 2);
+  if (!written) return null;
+  // "3d%20print/x.png" names the folder "3d print" (SO-ARM-102, 2026-10-31).
+  let bare = written;
+  try {
+    bare = decodeURIComponent(written);
+  } catch {
+    // A stray "%": read as written.
+  }
   const joined = path.posix.normalize(
     path.posix.join(path.posix.dirname(file), bare),
   );
@@ -42,16 +49,18 @@ export function resolveLink(
     paths.has(p),
   );
   const hash = anchor ? `#${anchor}` : "";
+  // A path with spaces ("docs/Print Wheel.md") stays one address.
+  const encoded = (p: string) => p.split("/").map(encodeURIComponent).join("/");
   if (!found) {
     // A folder: the tree lists files only.
     const folder = joined.replace(/\/$/, "");
     if (!image && [...paths].some((p) => p.startsWith(`${folder}/`)))
-      return `https://github.com/${repo}/tree/${sha}/${folder}${hash}`;
+      return `https://github.com/${repo}/tree/${sha}/${encoded(folder)}${hash}`;
     return null;
   }
   return image
-    ? `https://raw.githubusercontent.com/${repo}/${sha}/${found}`
-    : `https://github.com/${repo}/blob/${sha}/${found}${hash}`;
+    ? `https://raw.githubusercontent.com/${repo}/${sha}/${encoded(found)}`
+    : `https://github.com/${repo}/blob/${sha}/${encoded(found)}${hash}`;
 }
 
 const RELATIVE = (t: string) => !/^(?:[a-z][a-z0-9+.-]*:|#|\/\/)/i.test(t);

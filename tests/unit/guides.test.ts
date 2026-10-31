@@ -129,6 +129,19 @@ describe("resolveLinks", () => {
     // Markdown links first, then HTML.
     expect(unresolved).toEqual(["../../../etc/passwd", "img/missing.png"]);
   });
+
+  it("reads encoded spaces, and keeps a path with spaces one address", () => {
+    const sha = "b".repeat(40);
+    const { text, unresolved } = resolveLinks(
+      "![Layout](../assets/3d%20print/leader.png) and [Wheel](Print%20Wheel.md)",
+      { repo: "acme/rover", sha, file: "docs/Print Overview.md" },
+      new Set(["assets/3d print/leader.png", "docs/Print Wheel.md"]),
+    );
+    expect(unresolved).toEqual([]);
+    expect(text).toBe(
+      `![Layout](https://raw.githubusercontent.com/acme/rover/${sha}/assets/3d%20print/leader.png) and [Wheel](https://github.com/acme/rover/blob/${sha}/docs/Print%20Wheel.md)`,
+    );
+  });
 });
 
 describe("the code check", () => {
