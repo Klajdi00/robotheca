@@ -73,7 +73,7 @@ function Step({
   section: GuideSection;
 }) {
   return (
-    <li className="border-t border-border py-5">
+    <li id={`guide-step-${number}`} className="scroll-mt-4 border-t border-border py-5">
       <h4 className="text-[18px] leading-snug font-bold">
         <span className="text-link">{number}.</span> {step.title}
       </h4>
