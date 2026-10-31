@@ -148,8 +148,12 @@ test.describe("3D viewer", () => {
     await expect(
       panel.getByText("The parts, not the whole robot (17)"),
     ).toBeVisible();
+    // Each part's button says what it is, after its file name.
     await panel
-      .getByRole("button", { name: "Follower_Base.STL", exact: true })
+      .getByRole("button", {
+        name: "Follower_Base.STL One printed part, not the whole robot",
+        exact: true,
+      })
       .click();
     await expect(
       panel
