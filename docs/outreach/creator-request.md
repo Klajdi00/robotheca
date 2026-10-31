@@ -48,7 +48,7 @@ repository. If you'd rather not have {robot name} on Robotheca, just say
 so here and we will take the page down.
 
 Thanks again for publishing it,
-{owner's name}, Robotheca (contact@robotheca.org)
+Klajdi, Robotheca (contact@robotheca.org)
 
 ---
 
@@ -64,3 +64,7 @@ Thanks again for publishing it,
   (your decision of that day: a README photo checked by eye counts), and
   "Robotheca reads the update by itself" became "we read the update":
   Robotheca re-reads a repository only when we run it.
+- 2026-10-31: signed "Klajdi, Robotheca (contact@robotheca.org)" from
+  request 2 on (the owner: a person's name gets more answers). Examples
+  never give an amount for the creator's robot: no number we did not read.
+- Posted requests, one file each: docs/outreach/requests/.

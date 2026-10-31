@@ -88,6 +88,11 @@ once online) before the review.
   such translations allowed for a free, non-commercial site? Does the
   answer change once the site earns affiliate commissions?
 
+- **A support team's email as a licence grant?** (added 2026-10-31) A
+  company with no licence file wrote from its support address: "you may
+  treat the code as being made available under the MIT License"
+  (docs/outreach/replies/2026-10-31-hiwonder.md). Is such an email enough
+  for Robotheca to show the code as MIT, and what would make it enough?
 - **Providers' terms for a private individual.** Brevo's and Anthropic's
   terms are written for professional customers, and Robotheca's publisher
   is a private individual on a non-professional basis (docs/DPA.md, found
