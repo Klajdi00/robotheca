@@ -1,7 +1,12 @@
-# Creator request 1: HumbleArm (proposed 2026-10-31, waiting for the owner's OK)
+# Creator request 1: HumbleArm (posted 2026-10-31)
 
 From the template docs/outreach/creator-request.md (OK'd 2026-10-30, with
-the owner's three changes). **Not posted.**
+the owner's three changes). **The owner's OK 2026-10-31; posted from the
+owner's account (Klajdi00) the same day, 14:43 UTC:**
+https://github.com/XiangxingZ/HumbleArm-Simplest-Desktop-Six-Axis-Robotic-Arm-/issues/1
+(checked again just before: no issue, no licence, not archived). Signed
+"Robotheca (contact@robotheca.org)": the owner gave no name for
+"[your name]". No follow-up unless the creator answers.
 
 ## Why this robot first
 

@@ -313,10 +313,10 @@ approval.
       changes (docs/outreach/creator-request.md): a personal sentence per
       robot, never the same twice; at most 5 issues a day, only
       repositories active in the last 12 months, never archived ones; one
-      at a time, each after your OK. **Request 1 proposed 2026-10-31,
-      waiting for your OK: HumbleArm** (a licence file only;
-      docs/outreach/requests/2026-10-31-humblearm.md, English and
-      Chinese).
+      at a time, each after your OK. **Request 1, HumbleArm (a licence
+      file), posted 2026-10-31 on your OK**: issue #1 on its repository
+      (docs/outreach/requests/2026-10-31-humblearm.md). Request 2 comes
+      to you next.
     - **Other sites: done** (docs/outreach/other-sites-2026-10-30.md).
       **Letters sent 2026-10-30** by you from contact@robotheca.org to
       Hackaday.io, Printables and Instructables, with your added sentence
@@ -357,10 +357,11 @@ approval.
        /admin/guides** (cmvwgtw1v000y3xo57rxitt4z: 30 steps, 34
        differences, nothing blocking; the list sent 2026-10-31 with my
        reading). Two older SO-101 drafts are there too, both blocked:
-       reject them or leave them. **2026-10-31, 14:16 UTC: the database
-       still shows all three as drafts** (nothing published or
-       rejected) although you published and rejected them: to try again,
-       and to tell me what the page showed.
+       reject them or leave them. The first try at 14:16 UTC did not
+       reach the database; **published on your second try, 2026-10-31
+       14:41 UTC**, and checked live on phone and desktop (30 steps, the
+       creator's wording, the motor table, no sideways scroll). The two
+       old drafts are still drafts.
 18. **After batch 11** (asked 2026-10-30): plans and lists to you before
     anything is built or added.
     - **A. Sign-up spam.** How many sign-in emails were sent and blocked

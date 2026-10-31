@@ -594,6 +594,14 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-10-31 (evening, 4): SO-101's step-by-step guide PUBLISHED by the
+  owner (cmvwgtw1v…, 14:41 UTC; a first try did not reach the database,
+  cause unknown: no server error logged). Live on phone and desktop: 30
+  steps, the credit and licence, "No screws are required for the bottom
+  horn." eight times and never "do not use screws", the motor table (6
+  rows), each step linked to its original, no sideways scroll. Creator
+  request 1 (HumbleArm, a licence file) posted on the owner's OK: issue
+  #1 on its repository.
 - 2026-10-31 (evening, 3): DEPLOYED c4711e0 on the owner's go (backup
   pre-deploy-20261031-1347; full check: unit 1528 with the owner's guard
   test, database 165, browser 331 on d9eec75, the same code): the
