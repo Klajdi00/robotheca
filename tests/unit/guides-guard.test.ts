@@ -125,3 +125,45 @@ describe("the false alarms removed on 2026-10-31 stay removed", () => {
     expect(realDifferences([same])).toEqual([]);
   });
 });
+
+describe("batch 2's checks (2026-10-31): noise removed, real changes kept", () => {
+  const withTable = (header: string[], rows: string[][]): GuideStep => ({
+    ...step([], "Print the parts"),
+    tables: [{ caption: "", header, rows }],
+  });
+
+  it("a footnote anchor is not a fact (Koch)", () => {
+    const original =
+      "Use a 0.2mm layer height<sup>[7](#myfootnote7)</sup> for all parts.";
+    expect(
+      blocks(original, ["Use a 0.2mm layer height for all parts."], "Print"),
+    ).toBe(0);
+  });
+
+  it("a link written as words and address is the same cell (SO-ARM-102)", () => {
+    const url = "https://github.com/acme/arm/blob/abc/models/leader.3mf";
+    const original = `| Part | File |\n| --- | --- |\n| Leader | [Leader](${url}) |`;
+    const check = codeCheck(original, [
+      withTable(["Part", "File"], [["Leader", `Leader (${url})`]]),
+    ]);
+    expect(check.notExact).toEqual([]);
+  });
+
+  it("a cell with a changed value, or a table the creator never wrote, still blocks", () => {
+    const original = "| Joint | Motor |\n| --- | --- |\n| Shoulder | 2 |";
+    expect(
+      codeCheck(original, [withTable(["Joint", "Motor"], [["Shoulder", "3"]])])
+        .notExact,
+    ).toEqual(["3"]);
+    // Koch: a prose list turned into a table with headers of its own.
+    const prose = "Use 0.2mm minimum height layer and ~30% infill.";
+    expect(
+      codeCheck(prose, [
+        withTable(
+          ["Setting", "Suggestion"],
+          [["Layer", "0.2mm minimum height layer"]],
+        ),
+      ]).notExact,
+    ).toEqual(["Setting", "Suggestion", "Layer"]);
+  });
+});

@@ -16,6 +16,10 @@ export function digitTokens(text: string): Set<string> {
   const plain = text
     .replace(/<\/?[a-zA-Z][^>]*>/g, " ")
     .replace(LINK, " ")
+    // A footnote marker ("[7](#myfootnote7)", Koch 2026-10-31) is not a
+    // fact; another link to a place in the page keeps its words only.
+    .replace(/\[\^?\d+\]\(#[^)\s]*\)/g, " ")
+    .replace(/\]\(#[^)\s]*\)/g, "]")
     // A list's or a heading's own numbering ("6. Set for supports…",
     // "### 1. Find the USB ports", "### Step 1: Choose a Printer") is not
     // a fact: the guide numbers its own steps.
@@ -89,6 +93,20 @@ export function strengthLevels(text: string): Map<string, string> {
 
 const squash = (s: string) => s.replace(/\s+/g, " ").trim();
 
+/**
+ * Text as a reader sees it, for "copied exactly": a Markdown link and the
+ * same words with the address after them read alike ("[Leader](url)" and
+ * "Leader (url)", SO-ARM-102 2026-10-31), and bold or code marks do not
+ * count. Every word and value still has to match.
+ */
+const asRead = (s: string) =>
+  squash(
+    s
+      .replace(/\[([^\]]*)\]\(([^)\s]*)\)/g, "$1 $2")
+      .replace(/\((https?:\/\/[^)\s]+)\)/g, "$1")
+      .replace(/\*\*|__|`/g, ""),
+  );
+
 /** Everything a builder reads in the steps, as one text. */
 export function stepsText(steps: GuideStep[]): string {
   return steps
@@ -112,13 +130,20 @@ export function codeCheck(original: string, steps: GuideStep[]): CodeCheck {
   const src = digitTokens(original);
   const out = digitTokens(text);
   const flat = squash(original);
+  const read = asRead(original);
   const exact = [
     ...steps.flatMap((s) => s.commands.map((c) => c.code)),
     ...steps.flatMap((s) => s.expected.map((e) => e.text)),
-    ...steps.flatMap((s) =>
-      s.tables.flatMap((t) => [...t.header, ...t.rows.flat()]),
-    ),
-  ].filter((t) => t.trim() && !flat.includes(squash(t)));
+  ]
+    .filter((t) => t.trim() && !flat.includes(squash(t)))
+    .concat(
+      // Table cells as read: the words and values, not the link syntax.
+      steps
+        .flatMap((s) =>
+          s.tables.flatMap((t) => [...t.header, ...t.rows.flat()]),
+        )
+        .filter((t) => t.trim() && !read.includes(asRead(t))),
+    );
   const links = new Set(original.match(LINK) ?? []);
   const media = steps.flatMap((s) => s.media);
   const originalStrength = strengthLevels(original);
