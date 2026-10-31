@@ -594,6 +594,17 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-10-31 (evening, 3): DEPLOYED c4711e0 on the owner's go (backup
+  pre-deploy-20261031-1347; full check: unit 1528 with the owner's guard
+  test, database 165, browser 331 on d9eec75, the same code): the
+  checker's fixes. The guard test (tests/unit/guides-guard.test.ts)
+  keeps the owner's real case ("No screws are required" → "Do not use
+  screws") and six others blocking beside the four false alarms
+  removed. SO-101 written again on the server: cmvwgpofp… had one real
+  blocker (the Linux chmod moved after the script, rightly stopped);
+  cmvwgtw1v000y3xo57rxitt4z is clean (30 steps, 34 differences, $0.36),
+  read by me, waiting for the owner on /admin/guides. Server spend on
+  SO-101: $1.45 in three runs; local runs and the example: $2.99.
 - 2026-10-31 (evening, 2): DEPLOYED 8cff1ea on the owner's go (backup
   pre-deploy-20261031-1252; full check: unit 1515, database 165, browser
   331): the guides, migration 20261031150000_robot_guides applied;

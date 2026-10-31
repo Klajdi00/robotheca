@@ -350,10 +350,12 @@ approval.
        corrections** (the creator's wording and strength, no added
        counts, tables stay tables) and a strength check: all in. **The
        real version is live** (your go, 8cff1ea, backup
-       pre-deploy-20261031-1252). SO-101's first draft on the server is
-       blocked by false alarms of the check; **the fix (d9eec75) waits for
-       your deploy go**, then SO-101 is written again and waits for you
-       on /admin/guides.
+       pre-deploy-20261031-1252), and the checker's fix too (your go,
+       c4711e0, with your guard test). **SO-101 is ready for you on
+       /admin/guides** (cmvwgtw1v000y3xo57rxitt4z: 30 steps, 34
+       differences, nothing blocking; the list sent 2026-10-31 with my
+       reading). Two older SO-101 drafts are there too, both blocked:
+       reject them or leave them.
 18. **After batch 11** (asked 2026-10-30): plans and lists to you before
     anything is built or added.
     - **A. Sign-up spam.** How many sign-in emails were sent and blocked
