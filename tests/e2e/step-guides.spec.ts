@@ -19,6 +19,7 @@ const ids = (project: string) => ({
   published: `e2e-guide-pub-${project}`,
   draft: `e2e-guide-draft-${project}`,
   blocked: `e2e-guide-blocked-${project}`,
+  failing: `e2e-guide-failing-${project}`,
 });
 
 function sections(title: string, blocking = false) {
@@ -129,6 +130,7 @@ test.beforeAll(async ({}, info) => {
   await insert(mine.published, "PUBLISHED", `Fasten the base (${project})`);
   await insert(mine.draft, "DRAFT", `Attach the shoulder (${project})`);
   await insert(mine.blocked, "DRAFT", `Blocked step (${project})`, 1);
+  await insert(mine.failing, "DRAFT", `Unreached step (${project})`);
   await refreshPages();
 });
 
@@ -237,7 +239,15 @@ test("an admin reads every difference, and publishes only a guide without proble
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(page.viewportSize()!.width);
   await page.getByRole("button", { name: "Publish on the robot page" }).click();
-  await expect(page.getByRole("status")).toContainText("Published");
+  // Said plainly, and still said once the page shows the new state.
+  await expect(
+    page.getByRole("status").filter({ hasText: "Published" }).first(),
+  ).toContainText("the robot page shows it within 5 minutes");
+  await page.reload();
+  await expect(page.getByRole("status")).toContainText(/^Published on /);
+  await expect(
+    page.getByRole("button", { name: "Publish on the robot page" }),
+  ).toHaveCount(0);
 
   // The robot page shows the newly published guide (its ready copy is made again).
   await expect
@@ -259,4 +269,47 @@ test("an admin reads every difference, and publishes only a guide without proble
     [mine.published],
   );
   expect(replaced.rows[0]?.status).toBe("REPLACED");
+});
+
+test("a Publish click that fails says why, and changes nothing", async ({
+  page,
+  context,
+}) => {
+  // The owner's first click on 2026-10-31 changed nothing and said nothing.
+  const { failing } = ids(test.info().project.name);
+  const status = async () =>
+    (
+      await pool.query(`SELECT status FROM "RobotGuide" WHERE id = $1`, [
+        failing,
+      ])
+    ).rows[0]?.status;
+  const publish = page.getByRole("button", {
+    name: "Publish on the robot page",
+  });
+  await signInAs(context, "admin");
+
+  // The click never reaches the server (a lost connection, a page left
+  // open across a deploy).
+  await page.goto(`/admin/guides/${failing}`);
+  await page.route(`**/admin/guides/${failing}`, (route) =>
+    route.request().method() === "POST" ? route.abort() : route.continue(),
+  );
+  await publish.click();
+  // (Next.js keeps its own empty role="alert" route announcer on the page.)
+  await expect(
+    page
+      .getByRole("alert")
+      .filter({ hasText: "the server did not answer this click" }),
+  ).toBeVisible();
+  expect(await status()).toBe("DRAFT");
+  await page.unroute(`**/admin/guides/${failing}`);
+
+  // Signed out between opening the page and clicking.
+  await page.goto(`/admin/guides/${failing}`);
+  await context.clearCookies();
+  await publish.click();
+  await expect(
+    page.getByRole("alert").filter({ hasText: "you are signed out" }),
+  ).toBeVisible();
+  expect(await status()).toBe("DRAFT");
 });

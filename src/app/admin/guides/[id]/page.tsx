@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { GuideReviewForms } from "@/components/admin/guide-review-forms";
 import { GuideCredit, StepList } from "@/components/guides/step-by-step";
 import { Container } from "@/components/layout/section";
 import { External, inlineLink } from "@/components/robots/page-ui";
@@ -20,13 +21,6 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-const DONE: Record<string, string> = {
-  published: "Published: the robot page shows it within 5 minutes.",
-  rejected: "Rejected: it will not show.",
-  blocked: "Not published: problems are left to fix first.",
-  not_draft: "Already decided.",
-  not_found: "No such guide.",
-};
 const KIND: Record<string, string> = {
   missing: "Left out",
   changed: "Changed",
@@ -36,9 +30,6 @@ const KIND: Record<string, string> = {
   media: "Picture or video",
   meaning: "Meaning",
 };
-const button =
-  "inline-flex h-11 items-center rounded-button px-4 text-[15px] font-bold disabled:cursor-not-allowed disabled:opacity-50";
-
 function CodeProblems({ section }: { section: GuideSection }) {
   const c = section.code;
   const items = [
@@ -66,12 +57,10 @@ function CodeProblems({ section }: { section: GuideSection }) {
 
 export default async function GuideReviewPage({
   params,
-  searchParams,
 }: PageProps<"/admin/guides/[id]">) {
   const user = await getUser();
   if (!user || !isAdmin(user)) notFound();
   const { id } = await params;
-  const done = [(await searchParams).done].flat()[0];
   const guide = await db.robotGuide.findUnique({
     where: { id },
     include: { robot: { select: { slug: true, name: true } } },
@@ -101,14 +90,6 @@ export default async function GuideReviewPage({
         <h1 className="text-[clamp(28px,3.2vw,40px)] leading-tight font-extrabold">
           {guide.robot.name}: step by step
         </h1>
-        {done && DONE[done] && (
-          <p
-            role="status"
-            className="rounded-card bg-panel-2 px-4 py-3 text-[15px]"
-          >
-            {DONE[done]}
-          </p>
-        )}
         <p className="max-w-[760px] text-[16px] text-text-2">
           {steps} steps from {sections.length} sections of the original;{" "}
           <strong className="text-text">{differences} differences</strong>{" "}
@@ -134,56 +115,30 @@ export default async function GuideReviewPage({
         />
 
         {draft ? (
-          <div className="flex flex-col gap-4 rounded-panel border border-border-strong bg-panel p-5">
-            <form action={publishGuideAction}>
-              <input type="hidden" name="id" value={guide.id} />
-              <button
-                type="submit"
-                disabled={guide.blocking > 0}
-                className={`${button} bg-accent text-white hover:bg-[#1a5cc8]`}
-              >
-                Publish on the robot page
-              </button>
-              {guide.blocking > 0 && (
-                <p className="mt-2 text-[14px] text-warning">
-                  It can be published once the problems below are fixed (write
-                  it again with npm run guides:write).
-                </p>
-              )}
-            </form>
-            <form action={rejectGuideAction} className="flex flex-col gap-2">
-              <input type="hidden" name="id" value={guide.id} />
-              <label htmlFor="reason" className="text-[15px] font-semibold">
-                Or reject it, saying why
-              </label>
-              <textarea
-                id="reason"
-                name="reason"
-                rows={2}
-                maxLength={500}
-                className="w-full max-w-[640px] rounded-card border border-border-strong bg-bg p-2 text-[15px]"
-              />
-              <div>
-                <button
-                  type="submit"
-                  className={`${button} border border-border-strong hover:bg-panel-2`}
-                >
-                  Reject
-                </button>
-              </div>
-            </form>
-          </div>
+          <GuideReviewForms
+            id={guide.id}
+            blocking={guide.blocking}
+            publish={publishGuideAction}
+            reject={rejectGuideAction}
+          />
         ) : (
-          <p className="text-[15px] text-text-2">
+          <p
+            role="status"
+            className={`rounded-card px-4 py-3 text-[15px] font-semibold ${guide.status === "PUBLISHED" ? "bg-success-bg text-success" : "bg-panel-2 text-text-2"}`}
+          >
             {guide.status === "PUBLISHED"
               ? "Published"
               : guide.status === "REJECTED"
-                ? `Rejected${guide.rejectReason ? `: ${guide.rejectReason}` : ""}`
+                ? "Rejected"
                 : "Replaced by a newer guide"}
             {guide.reviewedAt
               ? ` on ${guide.reviewedAt.toISOString().slice(0, 10)}`
               : ""}
-            .
+            {guide.status === "PUBLISHED"
+              ? ": the robot page shows it within 5 minutes."
+              : guide.status === "REJECTED" && guide.rejectReason
+                ? `: ${guide.rejectReason}`
+                : "."}
           </p>
         )}
 
