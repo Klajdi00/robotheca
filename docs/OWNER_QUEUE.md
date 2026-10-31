@@ -334,7 +334,11 @@ approval.
        the creator credited. Non-commercial: a link and a summary, unless
        the creator agrees. No licence: a link and Robotheca's own summary
        only. With one example on a robot whose licence allows it. **Next
-       after Favourites** (your order, 2026-10-30).
+       after Favourites** (your order, 2026-10-30). **Plan written
+       2026-10-31, waiting for your OK** (docs/GUIDES_PLAN.md): a "Step by
+       step" guide under "Build it" where the guide's licence allows
+       adaptations, each approved by a person; three decisions (the
+       licence table, a new table, the example on SO-101).
 18. **After batch 11** (asked 2026-10-30): plans and lists to you before
     anything is built or added.
     - **A. Sign-up spam.** How many sign-in emails were sent and blocked
