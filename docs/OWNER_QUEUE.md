@@ -1049,6 +1049,114 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
         docs/guides/batch-2-review-2026-11-05.md. 6: next, on a new branch
         from main; "showing creators' READMEs" added to
         docs/LAWYER_REVIEW.md. 7: recorded (item 24).
+    26. **Your message of 2026-11-05** (it replaces everything drafted that
+        night). **Part A, now, in this order:**
+        1. RAPID Hand issue: **yes, post it as drafted** (counts in the 5 a
+           day); the link to you.
+        2. Guides batch 2: you review the 7 ready on /admin/guides; Open
+           Duck's repeated line deleted first. The other 3 not written
+           again: put back by hand, word for word from the source at the
+           pinned commit, Sawppy's links (CAD source included), the JPL
+           rover's figure captions and "could be" for "Expect"; delete
+           DigiArm's added sentence ("Step 3: Wrist") and the JPL rover's
+           added check; then the code check again and the AI difference
+           check on the changed sections only; the writer only where this
+           cannot work, within $2 in all. The JPL rover's tables accepted,
+           but a shortened cell that lost a condition or warning ("if",
+           "only", "about", "may", a unit, a safety note) gets the
+           creator's full sentence back. Then which drafts are ready, and
+           the cost.
+        3. Moonshots row: **go, built for real**; the drafts stay hidden
+           until you say publish; an entry without a real description never
+           shows. Before the 5 missing descriptions: how, and the cost.
+        4. LeKiwi and AM-ARM200 take about a minute to load: where the
+           minute goes (download or simplification) and a fix with its
+           effort (at least an honest progress message; better, the
+           simplification off the main thread and its result kept in the
+           browser). Proposal only.
+        5. A pre-commit hook that refuses a commit when the type check
+           fails.
+        6. The forum's feedback (SphericalCowww could not add his robot: no
+           robot.yaml guide; his URDF and CAD under my_robot_description):
+           first where items 22.14–22.19 stand in 3 lines, then build 14
+           (a public robot.yaml guide, linked from the import page), 15
+           (when auto-detection fails, the person chooses the URDF, CAD and
+           description folders and sees a preview before publishing), then
+           16 ("Last checked" on every robot page, "Report outdated info"
+           to /admin reports, a weekly link check: light, rate-limited,
+           robots.txt first, "may be broken", never removing anything),
+           then 17 (sensor tags and a filter: lidar, RGB-D camera, stereo
+           camera, IMU, force/torque, from the parts list and README,
+           "Please check" when unsure).
+        7. "Mentioned in" on the About page: RoboActu (26 October 2026,
+           roboactu.fr/robotheca-475-robots-open-source-constructibles/)
+           and Weekly Robotics (its link and date checked, not guessed);
+           names in plain text, no logos.
+        8. Then: the layouts, the READMEs and install commands, the Open
+           Source Leg creator request (text to you first).
+        One deploy for what is ready: backup first, full check, **your go
+        before it goes live**.
+        **Part B, queued in this order, not started before Part A is done;
+        proposals and research only, nothing live without your go:**
+        9. Ready for a traffic spike: page caching for public pages; a load
+           test on a copy, not production (visitors per minute before pages
+           slow down, what breaks first); the sign-up and login email
+           limits (Brevo's quota); Try it in the browser and the AI
+           features under load; scaling the Hetzner server fast, with its
+           monthly cost.
+        10. The AI assistant: who can use it today, which model, the
+            average cost per question (from the logs), what is missing
+            before signed-in users, and a safe plan with about $7: signed-in
+            users only, a daily limit per person, a monthly cap that pauses
+            it ("The assistant is resting until …"), the cheapest model that
+            still answers well; how many questions $10 and $20 a month pay
+            for.
+        11. An "Assistive tech" collection, checked the usual way (licence
+            from the repository's files, files and parts, cost, real photo,
+            robots.txt first, no scraping, no API credit): Open-Source Leg,
+            OpenExo, LipSync and OpenAT Joysticks (Makers Making Change),
+            FLipMouse (AsTeRICS), e-NABLE hands (licence per design),
+            OptiKey, Project Guideline and Project Gameface (Google), the
+            ADA robot-assisted feeding software (University of Washington),
+            up to 10 more (open software for obstacle avoidance on powered
+            wheelchairs), as drafts on /admin/survey. Every page shows "Not
+            a certified medical device. Build and use it with a clinician
+            or therapist." Prosthetics and anything that carries a person's
+            weight never "Ready to build" without your decision. What Makers
+            Making Change's library holds, and a draft partnership letter.
+        12. docs/VISION.md, linked from CLAUDE.md and docs/HANDOFF.md:
+            "Robotheca is the place between finding an open-source robot and
+            knowing you can build it: every page checked recently,
+            corrected by the community, and enough facts to judge a build
+            before starting." Three numbers each month: robot pages checked
+            in the last 30 days, community corrections accepted, "I built
+            this" photos received. Then a proposal with effort and a
+            mock-up: a "Before you build" card at the top of each robot page
+            (total cost, parts still sold with "Price last seen on …", tools,
+            difficulty, time, licence; "Unknown" when not known), and
+            "Suggest a correction" on any detail for signed-in users, which
+            you approve in one click on /admin, crediting the person.
+        13. Ideas from robotsguide.com (IEEE Spectrum), ideas only, never
+            their text, photos or data: "Would you build this?" and "I built
+            this" (a photo of one's own build with its licence; one you
+            approve can count as the real-photo proof for Ready to build); a
+            Rankings page ("Most wanted to build", "Most built", "New this
+            month"); a fuller spec sheet (degrees of freedom, size, weight,
+            payload, speed, sensors, actuators, compute, power, software,
+            each only when the creator states it) with a degrees-of-freedom
+            filter; "Based on / derived from" links (SO-100 → SO-101 →
+            LeKiwi); "Related robots" at the bottom of each page; a "For the
+            classroom" collection.
+        14. Sponsors: the rule first (sponsors never change which robots
+            appear, their order, labels or any page text; everything given
+            is marked "Sponsored" or "Kit provided by …"; no weapons or
+            defence, gambling, alcohol or interest-based finance); then a
+            one-page media kit with real numbers and their date, three
+            offers without prices (a kit sponsor, a "Build of the month"
+            sponsor, founding sponsors on the About page), GitHub Sponsors
+            or Open Collective for small donations, and the companies whose
+            parts our robots use most, with how many robots use each.
+        The lawyer brief waits.
 
 ## Earlier decisions still open
 
