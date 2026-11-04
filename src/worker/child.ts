@@ -287,7 +287,12 @@ export const tasks = {
         fetcher,
       );
       model.delete();
-      return { ok: true, source: loaded.kind, error: null };
+      return {
+        ok: true,
+        source: loaded.kind,
+        error: null,
+        ...(loaded.adjustments && { adjustments: loaded.adjustments }),
+      };
     } catch (e) {
       if (e instanceof ViewerError) {
         return { ok: false, source: null, error: e.message };

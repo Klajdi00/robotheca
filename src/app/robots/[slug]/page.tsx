@@ -612,6 +612,12 @@ export default async function RobotPage({
                         Try it in the browser
                       </Link>
                     )}
+                    {data.canSimulate &&
+                      data.simulationAdjustments.length > 0 && (
+                        <span className="text-[13px] text-muted">
+                          Physics adjusted to run in the browser
+                        </span>
+                      )}
                     {model.previewUrl && arScale(model) !== null && (
                       <ArButton
                         previewUrl={model.previewUrl}

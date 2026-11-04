@@ -1,3 +1,4 @@
+import type { Adjustment } from "@/lib/simulate/adjust";
 import type { ModelFile } from "@/lib/model/plan";
 import { ORIGINALS_VIEWER_LIMIT } from "@/lib/model/viewer";
 
@@ -25,6 +26,8 @@ export interface SimulationPlan {
   mjcf: { path: string; files: SimulationFile[] } | null;
   /** Most the browser downloads for one model. */
   limit: number;
+  /** The physics changes the worker's check needed (shown on its pages). */
+  adjustments?: Adjustment[];
 }
 
 /** Folders where a robot keeps its MuJoCo model next to its URDF folder. */
@@ -88,6 +91,11 @@ export interface SimulationCheck {
   source: "mjcf" | "urdf" | null;
   /** Why it did not load, in MuJoCo's words when MuJoCo refused it. */
   error: string | null;
+  /**
+   * The physics changes it needed to load (adjust.ts): its pages then say
+   * "Physics adjusted to run in the browser". Absent when none.
+   */
+  adjustments?: Adjustment[];
   checkedAt: string;
 }
 
@@ -125,7 +133,10 @@ export function simulationCheck(value: unknown): SimulationCheck | null {
 export function simulationPlan(robot: SimulatedRobot): SimulationPlan | null {
   const check = simulationCheck(robot.model?.simulation);
   if (!check?.ok || check.commit !== robot.sourceRef) return null;
-  return planWithFiles(robot, check.files);
+  const plan = planWithFiles(robot, check.files);
+  return plan && check.adjustments?.length
+    ? { ...plan, adjustments: check.adjustments }
+    : plan;
 }
 
 /**

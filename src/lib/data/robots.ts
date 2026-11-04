@@ -342,6 +342,9 @@ export const getRobotPage = cache(async (slug: string) => {
     buildability: currentScore(robot),
     /** "Try it in the browser" (Phase 8): whether the robot can run in MuJoCo. */
     canSimulate: simulationPlan({ ...robot, repoTree }) !== null,
+    /** The physics changes it needs to run there ("physics adjusted"). */
+    simulationAdjustments:
+      simulationPlan({ ...robot, repoTree })?.adjustments ?? [],
     /**
      * Who suggested it (addedVia SUGGESTION): their GitHub login, or only
      * their name when they signed in with Google and have no GitHub linked.

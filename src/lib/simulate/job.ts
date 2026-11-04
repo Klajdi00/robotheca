@@ -13,6 +13,8 @@ import {
   type SimulationPlan,
   simulationCheck,
 } from "./plan";
+import type { Adjustment } from "./adjust";
+import { heldSimulation } from "./held";
 import { urdfMeshRefs } from "./urdf-meshes";
 
 // The worker's "robot.simulate" job (item 22.2, the owner, 2026-11-04): a
@@ -55,6 +57,8 @@ export interface SimulateOutput {
   ok: boolean;
   source: "mjcf" | "urdf" | null;
   error: string | null;
+  /** The physics changes it needed to load (adjust.ts); absent when none. */
+  adjustments?: Adjustment[];
 }
 
 export type SimulateOutcome = "loaded" | "refused" | "no_urdf" | "up_to_date";
@@ -185,5 +189,10 @@ export async function runSimulateJob(
     );
     return refused(FAILED[e.code], files, missing);
   }
+  // Loaded only with adjusted physics, but held back after a check by eye.
+  const held = output.adjustments?.length
+    ? heldSimulation(robot.sourceRepo)
+    : null;
+  if (held) return refused(held, files, missing);
   return save({ files, missing, ...output });
 }

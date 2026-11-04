@@ -6,6 +6,12 @@ import {
 } from "@/components/robots/model-viewer/download";
 import { mjcfFiles } from "@/lib/simulate/mjcf";
 import type { SimulationPlan } from "@/lib/simulate/plan";
+import {
+  type Adjustment,
+  adjustmentFor,
+  compileAdjusted,
+} from "@/lib/simulate/adjust";
+import { meshForMujoco } from "@/lib/simulate/stl";
 import { rewriteMeshRefs, simulatorName } from "@/lib/simulate/urdf-meshes";
 import { assertNoDtd } from "@/lib/xml/no-dtd";
 
@@ -20,6 +26,8 @@ export interface ModelSource {
   kind: "mjcf" | "urdf";
   path: string;
   fallback?: string;
+  /** The physics changes it needed to load (adjust.ts). */
+  adjustments?: Adjustment[];
 }
 
 export interface CompileCallbacks {
@@ -102,7 +110,7 @@ export async function compileModel(
               maxBytes: Math.ceil(f.size * 1.05) + 1024,
               onBytes,
             });
-            vfs.addBuffer(f.name, data);
+            vfs.addBuffer(f.name, meshForMujoco(f.path, data));
           }),
         ),
       );
@@ -174,7 +182,8 @@ export async function compileModel(
             onBytes,
           });
           const name = names.get(f.ref ?? "") ?? simulatorName(i, f.path);
-          vfs.addBuffer(name, data);
+          // A text STL becomes binary in memory (MuJoCo reads only binary).
+          vfs.addBuffer(name, meshForMujoco(f.path, data));
         }),
       ),
     );
@@ -183,9 +192,29 @@ export async function compileModel(
       const model = mujoco.MjModel.from_xml_path("robot.urdf", vfs);
       return { model, source: { kind: "urdf", path: urdf.path, fallback } };
     } catch (e) {
+      // MuJoCo refused the creator's masses, inertias or meshes: once more
+      // with the smallest physics change, listed on the robot's pages.
+      const first = adjustmentFor(e instanceof Error ? e.message : String(e));
+      let last = e;
+      if (first) {
+        try {
+          const { model, adjustments } = compileAdjusted(
+            mujoco,
+            vfs,
+            text,
+            first,
+          );
+          return {
+            model,
+            source: { kind: "urdf", path: urdf.path, fallback, adjustments },
+          };
+        } catch (again) {
+          last = again;
+        }
+      }
       throw new ViewerError(
         "file",
-        `MuJoCo couldn't read the URDF: ${mujocoMessage(e)}`,
+        `MuJoCo couldn't read the URDF: ${mujocoMessage(last)}`,
       );
     }
   } finally {

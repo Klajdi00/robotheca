@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Container } from "@/components/layout/section";
 import { Simulator } from "@/components/simulate/simulator";
 import { getSimulation } from "@/lib/data/robots";
+import { ADJUSTMENT_TEXT } from "@/lib/simulate/adjust";
 
 // "Try it in the browser" (Phase 8): the robot in MuJoCo, in the visitor's
 // browser. A page of its own, so the robot page stays light.
@@ -44,6 +45,18 @@ export default async function TryPage({ params }: Props) {
             Try {robot.name} in the browser
           </h1>
         </div>
+        {plan.adjustments && plan.adjustments.length > 0 && (
+          <p className="max-w-[68ch] border-l-2 border-text pl-3 text-[15px] text-text-2">
+            <strong className="text-text">
+              Physics adjusted to run in the browser.
+            </strong>{" "}
+            MuJoCo refuses this model as its creator wrote it, so it loads here
+            with{" "}
+            {plan.adjustments.length === 1 ? "one change" : "these changes"}, in
+            your browser only (the creator&apos;s files are unchanged):{" "}
+            {plan.adjustments.map((a) => ADJUSTMENT_TEXT[a]).join("; ")}.
+          </p>
+        )}
         <Simulator plan={plan} />
         <p className="border-t border-border pt-4 text-[13px] text-muted">
           Model by {robot.sourceOwner ? `@${robot.sourceOwner}` : "the creator"}
