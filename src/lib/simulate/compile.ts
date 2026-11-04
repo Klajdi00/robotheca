@@ -67,6 +67,7 @@ export async function compileModel(
   if (plan.mjcf) {
     const fetchFile = fetcher(plan.repo, 0, plan.limit);
     const vfs = new mujoco.MjVFS();
+    let sceneSimplified = false;
     try {
       const texts = new Map<string, string>();
       const found = await mjcfFiles(
@@ -110,14 +111,25 @@ export async function compileModel(
               maxBytes: Math.ceil(f.size * 1.05) + 1024,
               onBytes,
             });
-            vfs.addBuffer(f.name, meshForMujoco(f.path, data));
+            const mesh = meshForMujoco(f.path, data);
+            if (mesh.simplified) sceneSimplified = true;
+            vfs.addBuffer(f.name, mesh.bytes);
           }),
         ),
       );
       callbacks.onStage("compile");
       try {
         const model = mujoco.MjModel.from_xml_path(plan.mjcf.path, vfs);
-        return { model, source: { kind: "mjcf", path: plan.mjcf.path } };
+        return {
+          model,
+          source: {
+            kind: "mjcf",
+            path: plan.mjcf.path,
+            ...(sceneSimplified && {
+              adjustments: ["mesh_simplified" as const],
+            }),
+          },
+        };
       } catch (e) {
         throw new ModelError(`MuJoCo refused it: ${mujocoMessage(e)}`);
       }
@@ -143,6 +155,7 @@ export async function compileModel(
   // the references no longer matter (urdf-meshes.ts).
   const fetchFile = fetcher(plan.repo, plan.urdf.bytes, plan.limit);
   const vfs = new mujoco.MjVFS();
+  let simplified = false;
   try {
     const [urdf, ...meshes] = plan.urdf.files;
     let text = decode(
@@ -182,15 +195,27 @@ export async function compileModel(
             onBytes,
           });
           const name = names.get(f.ref ?? "") ?? simulatorName(i, f.path);
-          // A text STL becomes binary in memory (MuJoCo reads only binary).
-          vfs.addBuffer(name, meshForMujoco(f.path, data));
+          // A text STL becomes binary, a mesh over MuJoCo's limit simpler,
+          // in memory only.
+          const mesh = meshForMujoco(f.path, data);
+          if (mesh.simplified) simplified = true;
+          vfs.addBuffer(name, mesh.bytes);
         }),
       ),
     );
     callbacks.onStage("compile");
+    const before: Adjustment[] = simplified ? ["mesh_simplified"] : [];
     try {
       const model = mujoco.MjModel.from_xml_path("robot.urdf", vfs);
-      return { model, source: { kind: "urdf", path: urdf.path, fallback } };
+      return {
+        model,
+        source: {
+          kind: "urdf",
+          path: urdf.path,
+          fallback,
+          ...(before.length > 0 && { adjustments: before }),
+        },
+      };
     } catch (e) {
       // MuJoCo refused the creator's masses, inertias or meshes: once more
       // with the smallest physics change, listed on the robot's pages.
@@ -206,7 +231,12 @@ export async function compileModel(
           );
           return {
             model,
-            source: { kind: "urdf", path: urdf.path, fallback, adjustments },
+            source: {
+              kind: "urdf",
+              path: urdf.path,
+              fallback,
+              adjustments: [...before, ...adjustments],
+            },
           };
         } catch (again) {
           last = again;

@@ -6,7 +6,12 @@ import type { MainModule, MjModel, MjsBody, MjVFS } from "@mujoco/mujoco";
 // change that lets MuJoCo run it, and the page lists each change. The
 // creator's files are never changed or stored: only the model in memory.
 
-export type Adjustment = "minimum_mass" | "inertia" | "mesh_shell";
+export type Adjustment =
+  | "minimum_mass"
+  | "inertia"
+  | "mesh_shell"
+  /** A mesh over MuJoCo's 200,000 triangles, simplified (stl.ts). */
+  | "mesh_simplified";
 
 /** How each change reads on the robot page. */
 export const ADJUSTMENT_TEXT: Record<Adjustment, string> = {
@@ -15,6 +20,8 @@ export const ADJUSTMENT_TEXT: Record<Adjustment, string> = {
   inertia:
     "inertias that are not physically possible keep only their main values",
   mesh_shell: "meshes too thin to hold a volume count as hollow shells",
+  mesh_simplified:
+    "meshes with more than MuJoCo's 200,000 triangles are simplified",
 };
 
 /** The change a MuJoCo refusal calls for; null when none applies. */
