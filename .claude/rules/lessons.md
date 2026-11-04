@@ -444,6 +444,12 @@ corrects something.
   example ("$2,500"); it was caught and removed before posting. A letter
   to another person holds only numbers read from a source, never an
   example figure.
+- 2026-11-04: the nightly visit count ran out of memory (2 GB heap) on the
+  load test's huge logs, and 26–29 October were never counted; nobody
+  noticed until the owner asked, and Caddy's 7-day logs were gone by
+  then. A nightly job that fails must reach the owner's alerts (the
+  server check), and a job reading logs streams them instead of holding
+  a day in memory.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner
