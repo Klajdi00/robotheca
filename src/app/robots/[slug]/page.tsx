@@ -731,12 +731,14 @@ export default async function RobotPage({
                           excluding 3D-printing filament
                         </span>
                       )}
+                      {/* Paths in these notes may not fit the column on a
+                          phone (MABEL's bom_summary.json, 2026-11-05). */}
                       {cost.note && (
-                        <span className="block text-[13px] font-normal text-muted">
+                        <span className="block text-[13px] font-normal break-words text-muted">
                           {cost.note}.
                         </span>
                       )}
-                      <span className="block text-[12px] font-normal text-muted">
+                      <span className="block text-[12px] font-normal break-words text-muted">
                         {cost.label
                           ? cost.label
                           : cost.source === "stated"

@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { PageHead } from "@/components/catalogue/catalogue";
 import { MoonshotCards } from "@/components/home/moonshot-cards";
 import { Container } from "@/components/layout/section";
 import { EmptyState } from "@/components/ui/empty-state";
 import { getRobotSummaries } from "@/lib/data/robots";
-import { MOONSHOTS, MOONSHOTS_LINE, moonshots } from "@/lib/moonshots";
+import {
+  MOONSHOTS,
+  MOONSHOTS_LINE,
+  moonshots,
+  moonshotsShown,
+} from "@/lib/moonshots";
 import { getPublishedSoftware } from "@/lib/software/public";
 
 // /collections/moonshots: every Moonshot that shows (src/lib/moonshots.ts),
@@ -17,6 +23,8 @@ export const metadata: Metadata = {
 };
 
 export default async function MoonshotsPage() {
+  // Hidden until the owner says publish (src/lib/moonshots.ts).
+  if (!moonshotsShown()) notFound();
   const [{ robots, rates }, software] = await Promise.all([
     getRobotSummaries(),
     getPublishedSoftware(),

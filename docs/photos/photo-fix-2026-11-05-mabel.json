@@ -1,0 +1,11 @@
+{
+  "decided": "The owner's request of 2026-11-05 (OWNER_QUEUE 22.27): MABEL with its real photos.",
+  "rule": "A real photo of the assembled robot, otherwise a clean render of the whole robot, otherwise none.",
+  "changes": [
+    {
+      "slug": "mabel",
+      "photo": ".github/media/mabel_lab.jpg",
+      "why": "the whole robot built, in a lab (looked at by eye 2026-11-05); the README shows it at Step 6 and hardware/README.md at its top, alt \"MABEL\"; documentation and media are CC BY 4.0 (LICENSE-DOCS.txt, NOTICE at 448a2af). The importer had picked electrical/media/motherboard_iso.png, a circuit board"
+    }
+  ]
+}

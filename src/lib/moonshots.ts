@@ -16,7 +16,21 @@ export interface MoonshotPick {
   experimental?: true;
 }
 
+/**
+ * The row and /collections/moonshots stay hidden until the owner says
+ * publish (the owner, 2026-11-05). MOONSHOTS_PREVIEW=1 shows them on a
+ * local preview only; the server never sets it.
+ */
+export const MOONSHOTS_PUBLISHED = false;
+
+export function moonshotsShown(): boolean {
+  return MOONSHOTS_PUBLISHED || process.env.MOONSHOTS_PREVIEW === "1";
+}
+
 export const MOONSHOTS: readonly MoonshotPick[] = [
+  // MABEL, launched 2026-11-05 (the owner's request that day, OWNER_QUEUE
+  // 22.27).
+  { kind: "robot", slug: "mabel" },
   // Robots already listed (MOONSHOTS_COLLECTION.md, "A first set").
   { kind: "robot", slug: "berkeley-humanoid-lite" },
   { kind: "robot", slug: "stanford-doggo" },

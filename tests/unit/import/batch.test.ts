@@ -223,6 +223,41 @@ describe("the batch's decision", () => {
     return d.reasons;
   };
 
+  // MABEL (448a2af, 2026-11-05): the README names its three licenses, the
+  // documentation's CC-BY-4.0 included, each in its own root file.
+  it("a documentation license in a root file is no README conflict", () => {
+    const mabel = analysis({
+      licenses: {
+        hardware: {
+          expression: "CERN-OHL-S-2.0",
+          files: ["LICENSE-HARDWARE.txt"],
+        },
+        software: { expression: "Apache-2.0", files: ["LICENSE"] },
+        problems: [],
+        files: [
+          { path: "LICENSE", id: "Apache-2.0" },
+          { path: "LICENSE-DOCS.txt", id: "CC-BY-4.0" },
+          { path: "LICENSE-HARDWARE.txt", id: "CERN-OHL-S-2.0" },
+        ],
+      },
+      readmeClaims: {
+        title: "MABEL",
+        licenses: ["Apache-2.0", "CERN-OHL-S-2.0", "CC-BY-4.0"],
+      },
+    });
+    const prefill = {
+      ...card,
+      license: { hardware: "CERN-OHL-S-2.0", software: "Apache-2.0" },
+    };
+    expect(decideJob(job({ prefill }, mabel)).reasons).toEqual([]);
+    // A license no file names is still one.
+    const other = analysis({
+      ...mabel,
+      readmeClaims: { title: "MABEL", licenses: ["MIT"] },
+    });
+    expect(review(job({ prefill }, other))[0]).toMatch(/^README says MIT/);
+  });
+
   it("the review agent publishes what only waits for being unfinished or archived", () => {
     const archived = analysis({ repo: { ...analysis().repo, archived: true } });
     const wip = job({ labels: ["work_in_progress"] }, archived);

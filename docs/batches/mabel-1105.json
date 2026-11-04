@@ -1,0 +1,14 @@
+[
+  {
+    "name": "MABEL",
+    "card_name": "MABEL",
+    "url": "https://github.com/robotmabel/open_mabel",
+    "platform": "github",
+    "category": "home",
+    "license": "Software Apache-2.0 (LICENSE), hardware CERN-OHL-S-2.0 (LICENSE-HARDWARE.txt), documentation and media CC-BY-4.0 (LICENSE-DOCS.txt); firmware/swerve_drive/sparkcan_py/ is MIT (a bundled library). Read at commit 448a2af, 2026-11-05.",
+    "stars": 0,
+    "status": "finished",
+    "summary": "An open-source 56-DOF mobile bimanual robot: a swerve base, a lift, two 7-DOF arms and two 17-DOF hands, teleoperated whole-body from an Apple Vision Pro.",
+    "notes": "The owner's request of 2026-11-05 (OWNER_QUEUE 22.27), launched that day by NYU and the University of Toronto (arxiv.org/abs/2611.04083). The address the owner gave, robotmabel/MABEL, does not exist: the robot is robotmabel/open_mabel. Parts list hardware/bom/data/core.csv (bom-files.ts); the creator's totals in hardware/bom/generated/bom_summary.json (Essential $8,056.03, prices of 31 July 2026). Type home, as XLeRobot."
+  }
+]

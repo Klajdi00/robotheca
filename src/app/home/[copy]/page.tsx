@@ -21,6 +21,7 @@ import {
   MOONSHOTS_LINE,
   MOONSHOTS_SHOWN,
   moonshots,
+  moonshotsShown,
 } from "@/lib/moonshots";
 import { catalogueHref } from "@/lib/robots/collections";
 import {
@@ -123,7 +124,7 @@ export default async function HomePage({ params }: PageProps<"/home/[copy]">) {
     getFeaturedCard(),
   ]);
   const rateDate = rates?.date ?? null;
-  const shots = moonshots(MOONSHOTS, robots, software);
+  const shots = moonshotsShown() ? moonshots(MOONSHOTS, robots, software) : [];
   const counts = exploreCounts(robots, software);
   const photos = heroRobots(robots, featured?.slug ?? null);
   const ready = readyRobots(robots);

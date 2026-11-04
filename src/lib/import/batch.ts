@@ -312,10 +312,15 @@ export function decideJob(job: DecisionJob): JobDecision {
       "the README's license lines were not read (read before 2026-10-15): read it again",
     );
   } else {
+    // Root license files count too: a documentation license the README
+    // names (MABEL's LICENSE-DOCS.txt, CC-BY-4.0, 2026-11-05) is no conflict.
     const files = [
       analysis.licenses.hardware?.expression,
       analysis.licenses.software?.expression,
       ...(analysis.licenses.folders ?? []).map((f) => f.id),
+      ...(analysis.licenses.files ?? [])
+        .filter((f) => !f.path.includes("/"))
+        .map((f) => f.id),
     ].filter((l): l is string => !!l);
     const conflicts =
       files.length > 0 ? readmeConflicts(claims.licenses, files) : [];

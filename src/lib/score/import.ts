@@ -2,6 +2,7 @@ import type { Analysis } from "@/lib/import/analyse";
 import type { Draft } from "@/lib/import/draft";
 import type { ScoreFacts } from "./buildability";
 import { isCodeLink, partsListDocument } from "./facts";
+import { correctedTreeFacts } from "./tree-corrections";
 
 // The score an import will get when published (Phase 9), from the
 // repository's analysis and the robot card being edited. Install and run
@@ -12,8 +13,11 @@ export function factsFromImport(
   analysis: Analysis,
   draft: Draft,
 ): ScoreFacts | null {
-  const measured = analysis.score;
-  if (!measured) return null;
+  if (!analysis.score) return null;
+  const measured = {
+    ...analysis.score,
+    tree: correctedTreeFacts(analysis.repo.url, analysis.score.tree),
+  };
   const files = draft.files ?? {};
   const links = draft.external_links ?? [];
   const urdf = files.urdf

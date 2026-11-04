@@ -1156,7 +1156,45 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
             sponsor, founding sponsors on the About page), GitHub Sponsors
             or Open Collective for small donations, and the companies whose
             parts our robots use most, with how many robots use each.
+        15. **Your message of 2026-11-05 (later)**: RoboColosseum (launched
+            that day: an open real-world robot evaluation by Hugging Face,
+            BitRobot Network, the Singapore Embodied Intelligence Center and
+            Jiafei Duan; 100+ real robots such as SO-101, Unitree G1, YAM
+            and Franka, 140+ scenes, every rollout open on the Hugging Face
+            Hub; paper arxiv.org/abs/2611.02497). Proposal first: (a) list
+            it in the software catalogue as a benchmark / evaluation tool,
+            its licence read from its own files; (b) a "Tested in the real
+            world" line on robot pages (SO-101 and the others tested) and AI
+            model pages (the policies evaluated), linking to their
+            RoboColosseum results, only when results exist; links only, no
+            data or numbers copied until the licence of their results is
+            known. First: what exists today and the effort; nothing live
+            without your go.
         The lawyer brief waits.
+    27. **Your message of 2026-11-05 (urgent, before the rest of Part A)**:
+        MABEL, launched that day (NYU and the University of Toronto; 56
+        degrees of freedom, about $8.1k in parts; paper
+        arxiv.org/abs/2611.04083, site robotmabel.github.io/website/).
+        1. Import it the usual way, pinned to that day's commit: licences
+           from the repository's own files (the README shows MIT: check the
+           CAD and hardware files' own licence), the BOM with the creator's
+           own total first, CAD and URDF, the real photos, the score.
+        2. Whether its simulation files run in "Try it in the browser".
+        3. Into the Moonshots row (still hidden until you say publish).
+        4. The page locally at 390 px and desktop; deploy on your go, then
+           the live link (for your reply to the creator's post on X).
+        Found: the address given (github.com/robotmabel/MABEL) does not
+        exist; the robot is github.com/robotmabel/open_mabel (commit
+        448a2af, 2026-11-04 17:00 UTC). Its files say software Apache-2.0
+        (LICENSE), hardware CERN-OHL-S-2.0 (LICENSE-HARDWARE.txt),
+        documentation and media CC BY 4.0 (LICENSE-DOCS.txt); the MIT is a
+        bundled library's (firmware/swerve_drive/sparkcan_py/), which
+        Robotheca's reader took for the robot's software licence until
+        7e5ccf2. The creator's totals (hardware/bom/generated/
+        bom_summary.json, prices of 31 July 2026): Essential $8,056.03,
+        Recommended $9,283.03, Maximum $14,721.06; its open_items.csv lists
+        what is not costed yet (the hands' frames and tendons, two Teensy
+        4.1 boards, the custom PCBs).
 
 ## Earlier decisions still open
 

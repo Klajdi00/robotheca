@@ -308,6 +308,19 @@ export const COST_CORRECTIONS: CostCorrection[] = [
     stated: { min: 550, max: 600, currency: "USD", path: "README.md" },
     why: "“the total cost of the robot is kept relatively low ($550-$600)” (README.md line 15 at d0a128d)",
   },
+  {
+    // The owner's request of 2026-11-05 (OWNER_QUEUE 22.27): the creator's
+    // own total first. The README states none; the creator's BOM does.
+    repo: "https://github.com/robotmabel/open_mabel",
+    readme: { amount: 8056.03, currency: "USD" },
+    stated: null,
+    label:
+      "The Essential build, as the creator totals it in hardware/bom/generated/bom_summary.json (prices of 31 July 2026); the Recommended build is $9,283.03, the Maximum $14,721.06.",
+    leavesOut:
+      "without what the creator lists as not costed yet: the hands' frames and tendons, two Teensy 4.1 boards, the custom PCBs",
+    gap: "The parts list (hardware/bom/data/core.csv) is the fixed core every build shares; the computer, cameras and LiDAR come on top, by build",
+    why: "bom_summary.json at 448a2af: builds[0] “Essential” total 8056.03 (core_usd 7650.05 + choices_usd 405.98), price_date “31 July 2026”; hardware/bom/README.md: “read data/open_items.csv before quoting a total”, which lists the ORCA hand structural kit, two Teensy 4.1 and the custom distribution PCBs as gaps",
+  },
 ];
 
 function correctionOf(repo: string | null | undefined) {

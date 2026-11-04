@@ -9,6 +9,7 @@ import {
   type ScoreFacts,
 } from "./buildability";
 import { robotLotsCount } from "@/lib/robots/cost-corrections";
+import { correctedTreeFacts } from "./tree-corrections";
 import {
   isCodeLink,
   partsListDocument,
@@ -79,7 +80,10 @@ export function factsFromRobot(robot: RobotRow): ScoreFacts | null {
       .map((f) => f.path)
       .filter((p) => p !== urdf?.urdfPath),
   );
-  const found = treeFacts(tree, meshes, readme.readme?.namesMujoco ?? false);
+  const found = correctedTreeFacts(
+    robot.sourceRepo,
+    treeFacts(tree, meshes, readme.readme?.namesMujoco ?? false),
+  );
   const about = robot.about as StoredAbout | null;
   const links = (robot.externalLinks ?? []) as NonNullable<
     RobotYaml["external_links"]

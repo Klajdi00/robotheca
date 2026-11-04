@@ -23,6 +23,13 @@ export const PHOTO_LICENSE_NOTES: PhotoLicenseNote[] = [
     source:
       "LICENSES.md at c71fd92: RoboParty-authored material in assets/ is GPL-3.0-only (read 2026-10-25)",
   },
+  {
+    repo: "https://github.com/robotmabel/open_mabel",
+    folder: ".github/media/",
+    license: "CC-BY-4.0",
+    source:
+      "NOTICE at 448a2af: “Documentation, photographs and illustrations are licensed under CC BY 4.0 (see LICENSE-DOCS.txt)” (read 2026-11-05)",
+  },
 ];
 
 /** The photo's license, and where it was read. */

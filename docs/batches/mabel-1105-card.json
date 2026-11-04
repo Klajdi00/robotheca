@@ -1,0 +1,27 @@
+{
+  "repo": "https://github.com/robotmabel/open_mabel",
+  "commit": "448a2afd7002e33f40d1edabd6db224f60d6eea8",
+  "read": "2026-11-05, GitHub API, by hand",
+  "changes": {
+    "category": {
+      "value": "home",
+      "why": "the batch file's type (the AI said other): a mobile two-armed household robot, as XLeRobot; the README's pictures open a fridge, a kitchen, laundry, a living room"
+    },
+    "files.images": {
+      "value": null,
+      "why": "the importer picked electrical/media/motherboard_iso.png (a circuit board); the README's photos are in .github/media/, which detection skips, and the card accepts only photos detection found: no photo on the card, then docs/photos/photo-fix-2026-11-05-mabel.json after publishing"
+    },
+    "files.parts_3d": {
+      "value": null,
+      "why": "the importer picked robot_learning/reinforcement_learning/mjlab/src/mjlab/asset_zoo/robots/, a bundled library's other robots; MABEL's own custom parts are inside hardware/cad/MABEL_full_assembly.step.zip (README Step 6.3: \"print or machine the custom parts from the full-robot STEP assembly\")"
+    },
+    "files.cad": {
+      "value": "hardware/cad/",
+      "why": "the importer picked electrical/ (three component models: BNO085, MP1584EN, the board's export); the robot's CAD is hardware/cad/MABEL_full_assembly.step.zip (hardware/README.md: \"cad/ Full-robot assembly, STEP (zipped)\")"
+    },
+    "tools": {
+      "value": ["3D printer", "soldering iron"],
+      "why": "the AI added Xcode, which builds the Vision Pro app (README Step 3), not the robot"
+    }
+  }
+}
