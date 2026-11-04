@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<robot name="poppy_like">
+  <link name="pelvis">
+    <inertial><mass value="0.5"/><inertia ixx="0.001" iyy="0.001" izz="0.001" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual><geometry><mesh filename="package://meshes/pelvis_visual.STL"/></geometry></visual>
+    <collision><geometry><mesh filename="package://meshes/pelvis_respondable.STL"/></geometry></collision>
+  </link>
+  <link name="head">
+    <inertial><mass value="0.5"/><inertia ixx="0.001" iyy="0.001" izz="0.001" ixy="0" ixz="0" iyz="0"/></inertial>
+    <visual><geometry><mesh filename="../meshes/head_visual.STL"/></geometry></visual>
+    <collision><geometry><mesh filename="package://meshes/head_respondable.STL"/></geometry></collision>
+  </link>
+  <joint name="neck" type="revolute">
+    <parent link="pelvis"/><child link="head"/>
+    <origin xyz="0 0 0.1"/><axis xyz="0 0 1"/>
+    <limit lower="-1" upper="1" effort="1" velocity="1"/>
+  </joint>
+</robot>

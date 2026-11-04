@@ -470,6 +470,7 @@ export const getSimulation = cache(async (slug: string) => {
           urdfPath: true,
           files: true,
           originalBytes: true,
+          simulation: true,
         },
       },
     },

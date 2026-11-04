@@ -30,6 +30,12 @@ import {
 } from "@/lib/robots/guide";
 import { type GitHubRepo, parseGitHubRepo } from "@/lib/robots/from-yaml";
 import { repoTree } from "@/lib/robots/executables";
+import {
+  type repoFetcher,
+  ViewerError,
+} from "@/components/robots/model-viewer/download";
+import { compileModel } from "@/lib/simulate/compile";
+import type { SimulateInput, SimulateOutput } from "@/lib/simulate/job";
 import { request, serve } from "./child-runtime";
 import { codeOf } from "./protocol";
 import type { PreviewPolicy, TreeEntries } from "./handlers";
@@ -243,6 +249,51 @@ export const tasks = {
       input.source,
     );
     return { ...preview, skipped };
+  },
+
+  async "model.simulate"(input: SimulateInput): Promise<SimulateOutput> {
+    const source = parentSource();
+    const { default: loadMujoco } = await import("@mujoco/mujoco");
+    const mujoco = await loadMujoco();
+    // The browser's loader, with the parent's GitHub reads (it follows Git
+    // LFS itself) in place of the browser's downloads.
+    let total = 0;
+    const fetcher: typeof repoFetcher = () => async (path, options) => {
+      let bytes: Uint8Array;
+      try {
+        bytes = await source.file(
+          input.repo,
+          input.sha,
+          path,
+          input.plan.limit,
+        );
+      } catch (e) {
+        if (codeOf(e) === "too_large")
+          throw new ViewerError("too-large", `${path} is too large`);
+        throw new ViewerError("download", `${path} could not be downloaded`);
+      }
+      total += bytes.byteLength;
+      if (total > input.plan.limit)
+        throw new ViewerError("too-large", "The original files are too large");
+      options.onBytes(bytes.byteLength);
+      return bytes as Uint8Array<ArrayBuffer>;
+    };
+    try {
+      const { model, source: loaded } = await compileModel(
+        mujoco,
+        input.plan,
+        { onProgress() {}, onStage() {} },
+        new AbortController().signal,
+        fetcher,
+      );
+      model.delete();
+      return { ok: true, source: loaded.kind, error: null };
+    } catch (e) {
+      if (e instanceof ViewerError) {
+        return { ok: false, source: null, error: e.message };
+      }
+      throw e;
+    }
   },
 };
 

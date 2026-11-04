@@ -312,10 +312,15 @@ export async function runPublishJob(
   // A robot with only STEP files: its 3D preview, converted on its own.
   const model = await db.robotModel.findUnique({
     where: { robotId: result.robotId },
-    select: { previewNote: true },
+    select: { previewNote: true, kind: true },
   });
   if (model?.previewNote === STEP_PENDING_NOTE) {
     await enqueue(db, "robot.preview", { robotId: result.robotId });
+  }
+  // A robot with a URDF: loaded once in MuJoCo, as the browser loads it,
+  // before "Try it in the browser" shows (item 22.2).
+  if (model?.kind === "URDF") {
+    await enqueue(db, "robot.simulate", { robotId: result.robotId });
   }
 }
 

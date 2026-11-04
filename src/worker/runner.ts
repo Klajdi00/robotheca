@@ -6,7 +6,11 @@ import { type Limits, type RequestHandler, runInChild } from "./sandbox";
 // larger ones (STEP_LIMITS).
 
 export type TaskName =
-  "import.analyse" | "robot.check" | "robot.texts" | "model.step";
+  | "import.analyse"
+  | "robot.check"
+  | "robot.texts"
+  | "model.step"
+  | "model.simulate";
 
 /** Runs a task somewhere safe; tests swap it for a failing one. */
 export type Runner = <T>(

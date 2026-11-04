@@ -186,6 +186,29 @@ describe("mesh paths", () => {
       resolveMeshRef("package://hope/x/../../robot.urdf", urdf, flat),
     ).toBeNull();
   });
+
+  // Poppy Humanoid (2026-11-04): its URDF names "head_respondable.STL", the
+  // repository holds "head_respondable.stl"; GitHub tells them apart.
+  it("finds a mesh whose name differs only in letter case", () => {
+    const repo = [
+      "hardware/URDF/robots/Poppy_Humanoid.URDF",
+      "hardware/URDF/meshes/head_respondable.stl",
+      "hardware/URDF/meshes/pelvis_visual.STL",
+    ];
+    const urdf = "hardware/URDF/robots/Poppy_Humanoid.URDF";
+    expect(
+      resolveMeshRef("package://meshes/head_respondable.STL", urdf, repo),
+    ).toBe("hardware/URDF/meshes/head_respondable.stl");
+    expect(resolveMeshRef("../meshes/PELVIS_visual.stl", urdf, repo)).toBe(
+      "hardware/URDF/meshes/pelvis_visual.STL",
+    );
+  });
+
+  it("takes the exact name first, and no file when two differ only in case", () => {
+    const both = ["u/r.urdf", "u/x.stl", "u/x.STL"];
+    expect(resolveMeshRef("x.STL", "u/r.urdf", both)).toBe("u/x.STL");
+    expect(resolveMeshRef("X.stl", "u/r.urdf", both)).toBeNull();
+  });
 });
 
 describe("STL", () => {

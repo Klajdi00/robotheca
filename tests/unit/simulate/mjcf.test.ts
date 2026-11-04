@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { mjcfFiles, normalise, scanMjcf } from "@/lib/simulate/mjcf";
-import { mjcfScene, simulationPlan } from "@/lib/simulate/plan";
+import { mjcfScene, planWithFiles, simulationPlan } from "@/lib/simulate/plan";
 
 describe("scanMjcf", () => {
   it("reads includes, compiler folders, meshes and textures, not comments", () => {
@@ -126,6 +126,32 @@ describe("mjcfScene", () => {
 });
 
 describe("simulationPlan", () => {
+  const files = [
+    { path: "urdf/arm.urdf", size: 10 },
+    {
+      path: "meshes/base.stl",
+      size: 1000,
+      ref: "package://arm/meshes/base.stl",
+    },
+  ];
+  // The worker's check (item 22.2): a collision mesh the viewer never lists.
+  const checked = [
+    ...files,
+    {
+      path: "meshes/collision/base.stl",
+      size: 500,
+      ref: "../meshes/collision/base.STL",
+    },
+  ];
+  const check = {
+    commit: "a".repeat(40),
+    files: checked,
+    missing: [],
+    ok: true,
+    source: "mjcf",
+    error: null,
+    checkedAt: "2026-11-04T10:00:00.000Z",
+  };
   const robot = {
     slug: "arm",
     name: "Arm",
@@ -135,44 +161,50 @@ describe("simulationPlan", () => {
       ["urdf/arm.urdf", 10],
       ["urdf/scene.xml", 10],
       ["meshes/base.stl", 1000],
+      ["meshes/collision/base.stl", 500],
     ],
     model: {
       kind: "URDF" as const,
       urdfPath: "urdf/arm.urdf",
-      files: [
-        { path: "urdf/arm.urdf", size: 10 },
-        {
-          path: "meshes/base.stl",
-          size: 1000,
-          ref: "package://arm/meshes/base.stl",
-        },
-      ],
+      files,
       originalBytes: 1010,
+      simulation: check,
     },
   };
 
-  it("plans the URDF and the creator's scene", () => {
+  it("plans the checked files, collision meshes included, and the creator's scene", () => {
     const plan = simulationPlan(robot)!;
-    expect(plan.urdf.files).toHaveLength(2);
+    expect(plan.urdf.files).toEqual(checked);
+    expect(plan.urdf.bytes).toBe(1510);
     expect(plan.mjcf?.path).toBe("urdf/scene.xml");
   });
 
-  it("has no plan without a URDF, with meshes MuJoCo can't read, or above the limit", () => {
-    expect(simulationPlan({ ...robot, model: null })).toBeNull();
+  it("has no plan unless the worker loaded the robot at its pinned commit", () => {
+    const withCheck = (simulation: unknown) => ({
+      ...robot,
+      model: { ...robot.model, simulation },
+    });
+    expect(simulationPlan(withCheck(null))).toBeNull();
     expect(
-      simulationPlan({
-        ...robot,
-        model: {
-          ...robot.model,
-          files: [robot.model.files[0], { path: "meshes/base.dae", size: 1 }],
-        },
-      }),
+      simulationPlan(
+        withCheck({ ...check, ok: false, error: "Error opening file" }),
+      ),
     ).toBeNull();
     expect(
-      simulationPlan({
-        ...robot,
-        model: { ...robot.model, originalBytes: 81 * 1024 * 1024 },
-      }),
+      simulationPlan(withCheck({ ...check, commit: "b".repeat(40) })),
+    ).toBeNull();
+  });
+
+  it("has no plan without a URDF, with meshes MuJoCo can't read, or above the limit", () => {
+    expect(planWithFiles({ ...robot, model: null }, files)).toBeNull();
+    expect(
+      planWithFiles(robot, [files[0], { path: "meshes/base.dae", size: 1 }]),
+    ).toBeNull();
+    expect(
+      planWithFiles(robot, [
+        files[0],
+        { path: "meshes/base.stl", size: 81 * 1024 * 1024 },
+      ]),
     ).toBeNull();
   });
 });

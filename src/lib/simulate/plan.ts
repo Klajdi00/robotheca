@@ -71,8 +71,27 @@ export function mjcfScene(
   return scenes[0] ?? null;
 }
 
-/** The simulator's plan for a published robot, or null without a URDF. */
-export function simulationPlan(robot: {
+/**
+ * The worker's check of a robot in MuJoCo (item 22.2, the owner,
+ * 2026-11-04), kept in RobotModel.simulation: the files the simulator
+ * downloads and whether they loaded, at one commit.
+ */
+export interface SimulationCheck {
+  /** The commit read; a robot pinned to another needs a new check. */
+  commit: string;
+  /** The URDF, then every mesh it names (visual and collision), found at that commit. */
+  files: ModelFile[];
+  /** Mesh references that name no file in the repository. */
+  missing: string[];
+  ok: boolean;
+  /** The model that loaded: the creator's MuJoCo scene or the URDF. */
+  source: "mjcf" | "urdf" | null;
+  /** Why it did not load, in MuJoCo's words when MuJoCo refused it. */
+  error: string | null;
+  checkedAt: string;
+}
+
+export interface SimulatedRobot {
   slug: string;
   name: string;
   sourceRepo: string;
@@ -83,15 +102,47 @@ export function simulationPlan(robot: {
     urdfPath: string | null;
     files: unknown;
     originalBytes: number;
+    simulation?: unknown;
   } | null;
-}): SimulationPlan | null {
+}
+
+/** The stored check, when it is one. */
+export function simulationCheck(value: unknown): SimulationCheck | null {
+  if (!value || typeof value !== "object") return null;
+  const check = value as Partial<SimulationCheck>;
+  return typeof check.commit === "string" &&
+    Array.isArray(check.files) &&
+    typeof check.ok === "boolean"
+    ? (check as SimulationCheck)
+    : null;
+}
+
+/**
+ * The simulator's plan for a published robot: only when the worker loaded it
+ * in MuJoCo at the pinned commit, so "Try it in the browser" shows only for
+ * robots that load.
+ */
+export function simulationPlan(robot: SimulatedRobot): SimulationPlan | null {
+  const check = simulationCheck(robot.model?.simulation);
+  if (!check?.ok || check.commit !== robot.sourceRef) return null;
+  return planWithFiles(robot, check.files);
+}
+
+/**
+ * The plan for given files (the URDF first, then its meshes), checked or
+ * not: the worker's check loads this one. Null without a URDF.
+ */
+export function planWithFiles(
+  robot: SimulatedRobot,
+  files: ModelFile[],
+): SimulationPlan | null {
   const { model } = robot;
   if (!model || model.kind !== "URDF" || !model.urdfPath) return null;
-  const files = (Array.isArray(model.files) ? model.files : []) as ModelFile[];
   if (files[0]?.path !== model.urdfPath || files.length < 2) return null;
   // MuJoCo reads STL and OBJ meshes.
   if (files.slice(1).some((f) => !/\.(stl|obj)$/i.test(f.path))) return null;
-  if (model.originalBytes > ORIGINALS_VIEWER_LIMIT) return null;
+  const bytes = files.reduce((sum, f) => sum + f.size, 0);
+  if (bytes > ORIGINALS_VIEWER_LIMIT) return null;
 
   const tree = (Array.isArray(robot.repoTree) ? robot.repoTree : []) as Array<
     [string, number]
@@ -115,7 +166,7 @@ export function simulationPlan(robot: {
     slug: robot.slug,
     name: robot.name,
     repo: { sourceRepo: robot.sourceRepo, sourceRef: robot.sourceRef },
-    urdf: { path: model.urdfPath, files, bytes: model.originalBytes },
+    urdf: { path: model.urdfPath, files, bytes },
     mjcf: scene ? { path: scene, files: mjcfFiles } : null,
     limit: ORIGINALS_VIEWER_LIMIT,
   };

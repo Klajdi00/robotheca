@@ -862,6 +862,9 @@ model RobotModel {
   convertedAt      DateTime?
   /// Why there is no preview: license, opt-out, too large, conversion error.
   previewNote      String?
+  /// The worker's check in MuJoCo (item 22.2): { commit, files, missing, ok,
+  /// source, error, checkedAt }; "Try it in the browser" only when ok.
+  simulation       Json?
   updatedAt        DateTime  @updatedAt
 }
 

@@ -11,6 +11,7 @@ import {
 import { runPhotoVideoJob } from "@/lib/media/photo-video";
 import { recordRepoStats } from "@/lib/robots/repo-stats";
 import { runScoreJob, type ScoreJobInput } from "@/lib/score/job";
+import { runSimulateJob, type SimulateJobInput } from "@/lib/simulate/job";
 import { checkSoftware } from "@/lib/software/check";
 import { describeSoftware } from "@/lib/software/describe";
 import { softwareSource } from "@/lib/software/source";
@@ -72,6 +73,12 @@ export async function runJob(deps: WorkerDeps, job: ClaimedJob) {
         const input = job.input as StepPreviewJobInput;
         const outcome = await runStepPreviewJob(deps, input);
         console.log(`Robot ${input.robotId} STEP preview: ${outcome}`);
+        break;
+      }
+      case "robot.simulate": {
+        const input = job.input as SimulateJobInput;
+        const outcome = await runSimulateJob(deps, input);
+        console.log(`Robot ${input.robotId} in MuJoCo: ${outcome}`);
         break;
       }
       case "robot.score": {

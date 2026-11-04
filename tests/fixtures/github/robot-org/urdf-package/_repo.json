@@ -1,0 +1,11 @@
+{
+  "owner": {
+    "login": "robot-org",
+    "id": 2001,
+    "type": "Organization"
+  },
+  "defaultBranch": "main",
+  "sha": "dddddddddddddddddddddddddddddddddddddddd",
+  "description": "Fixture: a URDF named like Poppy Humanoid's (package:// paths, .STL for .stl)",
+  "licenseSpdx": "MIT"
+}

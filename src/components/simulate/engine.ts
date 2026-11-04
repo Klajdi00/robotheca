@@ -30,14 +30,13 @@ import {
   type ModelArrays,
   readControls,
 } from "@/lib/simulate/control";
-import { mjcfFiles } from "@/lib/simulate/mjcf";
-import type { SimulationPlan } from "@/lib/simulate/plan";
-import { assertNoDtd } from "@/lib/xml/no-dtd";
 import {
-  limiter,
-  repoFetcher,
-  ViewerError,
-} from "../robots/model-viewer/download";
+  type CompileCallbacks,
+  compileModel,
+  type ModelSource,
+} from "@/lib/simulate/compile";
+import type { SimulationPlan } from "@/lib/simulate/plan";
+import { ViewerError } from "../robots/model-viewer/download";
 import { orbitKey } from "../robots/model-viewer/orbit-keys";
 
 // "Try it in the browser": MuJoCo (Google DeepMind's WebAssembly build)
@@ -59,17 +58,13 @@ export interface Simulation {
 export interface Loaded {
   simulation: Simulation;
   /** Which model runs, and why not the creator's scene when it was tried. */
-  source: { kind: "mjcf" | "urdf"; path: string; fallback?: string };
+  source: ModelSource;
   mode: "motors" | "joints";
   controls: Control[];
 }
 
-export interface SimulationCallbacks {
-  onProgress(loaded: number, total: number): void;
-  onStage(stage: "download" | "compile"): void;
-}
+export type SimulationCallbacks = CompileCallbacks;
 
-const MAX_XML_BYTES = 2 * 1024 * 1024;
 const MAX_CONTACTS = 200;
 // mjtGeom values.
 const PLANE = 0;
@@ -83,14 +78,6 @@ const DEFAULT_COLOR = new Color(0.79, 0.83, 0.88);
 const FLOOR_COLOR = new Color(0x132034);
 /** What the slider in use moves: the site's accent, glowing a little. */
 const HIGHLIGHT = new Color(0x1a6fe0);
-
-class ModelError extends Error {}
-
-/** MuJoCo's own words when it refuses a model. */
-function mujocoMessage(e: unknown): string {
-  const text = e instanceof Error ? e.message : String(e);
-  return text.replace(/^MuJoCo Error:\s*/, "").slice(0, 300);
-}
 
 export async function createSimulation(
   host: HTMLElement,
@@ -113,146 +100,6 @@ export async function createSimulation(
     renderer.dispose();
     renderer.forceContextLoss();
     throw e;
-  }
-}
-
-async function compile(
-  mujoco: MainModule,
-  plan: SimulationPlan,
-  callbacks: SimulationCallbacks,
-  signal: AbortSignal,
-): Promise<{ model: MjModel; source: Loaded["source"] }> {
-  let loaded = 0;
-  let total = plan.urdf.bytes;
-  const onBytes = (n: number) => {
-    loaded += n;
-    callbacks.onProgress(Math.min(loaded, total), total);
-  };
-  const queue = limiter(6);
-  const decode = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
-
-  // 1. The creator's MuJoCo scene, when there is one.
-  let fallback: string | undefined;
-  if (plan.mjcf) {
-    const fetchFile = repoFetcher(plan.repo, 0, plan.limit);
-    const vfs = new mujoco.MjVFS();
-    try {
-      const texts = new Map<string, string>();
-      const found = await mjcfFiles(
-        plan.mjcf.path,
-        plan.mjcf.files,
-        async (f) => {
-          const text = decode(
-            await fetchFile(f.path, {
-              signal,
-              maxBytes: MAX_XML_BYTES,
-              onBytes,
-            }),
-          );
-          try {
-            assertNoDtd(text);
-          } catch {
-            throw new ModelError(`${f.path} declares a DTD or entities`);
-          }
-          texts.set(f.name, text);
-          return text;
-        },
-      );
-      if (!found.ok)
-        throw new ModelError(
-          `it needs ${found.missing}, which isn't in the repository`,
-        );
-      if (!/<mujoco\b/.test(texts.get(plan.mjcf.path) ?? "")) {
-        throw new ModelError("it isn't a MuJoCo model");
-      }
-      const bytes = found.assets.reduce((n, f) => n + f.size, 0);
-      if (bytes > plan.limit) throw new ModelError("its files are too large");
-      total = loaded + bytes;
-      for (const [name, text] of texts) {
-        vfs.addBuffer(name, new TextEncoder().encode(text));
-      }
-      await Promise.all(
-        found.assets.map((f) =>
-          queue(async () => {
-            const data = await fetchFile(f.path, {
-              signal,
-              maxBytes: Math.ceil(f.size * 1.05) + 1024,
-              onBytes,
-            });
-            vfs.addBuffer(f.name, data);
-          }),
-        ),
-      );
-      callbacks.onStage("compile");
-      try {
-        const model = mujoco.MjModel.from_xml_path(plan.mjcf.path, vfs);
-        return { model, source: { kind: "mjcf", path: plan.mjcf.path } };
-      } catch (e) {
-        throw new ModelError(`MuJoCo refused it: ${mujocoMessage(e)}`);
-      }
-    } catch (e) {
-      if (signal.aborted) throw e;
-      if (e instanceof ModelError) fallback = e.message;
-      else if (e instanceof ViewerError) {
-        fallback =
-          e.code === "too-large"
-            ? "its files are too large"
-            : "one of its files couldn't be downloaded";
-      } else throw e;
-    } finally {
-      vfs.delete();
-    }
-    callbacks.onStage("download");
-    loaded = 0;
-    total = plan.urdf.bytes;
-  }
-
-  // 2. The URDF and its meshes. MuJoCo looks meshes up by file name.
-  const fetchFile = repoFetcher(plan.repo, plan.urdf.bytes, plan.limit);
-  const vfs = new mujoco.MjVFS();
-  try {
-    const [urdf, ...meshes] = plan.urdf.files;
-    let text = decode(
-      await fetchFile(urdf.path, { signal, maxBytes: MAX_XML_BYTES, onBytes }),
-    );
-    try {
-      assertNoDtd(text);
-    } catch {
-      throw new ViewerError("file", "The URDF declares a DTD or entities");
-    }
-    // Keep the visual meshes (MuJoCo drops them by default).
-    if (!/<mujoco\b/.test(text)) {
-      text = text.replace(
-        /<robot\b[^>]*>/,
-        (open) => `${open}<mujoco><compiler discardvisual="false"/></mujoco>`,
-      );
-    }
-    vfs.addBuffer("robot.urdf", new TextEncoder().encode(text));
-    await Promise.all(
-      meshes.map((f) =>
-        queue(async () => {
-          const data = await fetchFile(f.path, {
-            signal,
-            maxBytes: Math.ceil(f.size * 1.05) + 1024,
-            onBytes,
-          });
-          const name = (f.ref ?? f.path).split(/[\\/]/).pop()!;
-          vfs.addBuffer(name, data);
-        }),
-      ),
-    );
-    callbacks.onStage("compile");
-    try {
-      const model = mujoco.MjModel.from_xml_path("robot.urdf", vfs);
-      return { model, source: { kind: "urdf", path: urdf.path, fallback } };
-    } catch (e) {
-      throw new ViewerError(
-        "file",
-        `MuJoCo couldn't read the URDF: ${mujocoMessage(e)}`,
-      );
-    }
-  } finally {
-    vfs.delete();
   }
 }
 
@@ -330,7 +177,7 @@ async function build(
   callbacks: SimulationCallbacks,
   signal: AbortSignal,
 ): Promise<Loaded> {
-  const { model, source } = await compile(mujoco, plan, callbacks, signal);
+  const { model, source } = await compileModel(mujoco, plan, callbacks, signal);
   const data = new mujoco.MjData(model);
   const option = model.opt;
   if (model.nkey > 0) mujoco.mj_resetDataKeyframe(model, data, 0);

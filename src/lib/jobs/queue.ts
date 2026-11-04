@@ -9,6 +9,7 @@ export type JobKind =
   | "import.publish"
   | "robot.describe"
   | "robot.preview"
+  | "robot.simulate"
   | "robot.score"
   | "robot.stats"
   | "software.check"
