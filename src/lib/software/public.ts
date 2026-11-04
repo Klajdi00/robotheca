@@ -17,6 +17,7 @@ import { db } from "@/lib/db";
 import { freshCache } from "@/lib/data/fresh-cache";
 import { testMode } from "@/lib/test-mode";
 import { classifyLicense, parseSpdx, type SpdxNode } from "@/lib/licenses";
+import { forbidsCommercialUse } from "@/lib/software/license-readings";
 import { PAGE_SIZE } from "@/lib/robots/explore";
 import { spdxUrl } from "@/lib/robots/links";
 import { originName } from "@/lib/robots/origin";
@@ -542,6 +543,8 @@ const SUMMARY_SELECT = {
   discontinued: true,
   lastCommitAt: true,
   movedTo: true,
+  // The custom licences a person read there (license-readings.ts).
+  sourceUrl: true,
 } satisfies Prisma.SoftwareSelect;
 
 type SummaryRow = Prisma.SoftwareGetPayload<{ select: typeof SUMMARY_SELECT }>;
@@ -751,6 +754,8 @@ export interface LabelEntry {
   lastCommitAt: Date | null;
   movedTo: string | null;
   platform: SoftwarePlatform;
+  /** For the custom licences a person read there (license-readings.ts). */
+  sourceUrl?: string | null;
 }
 
 /** Each label the entry carries, with why, in the data's own terms. */
@@ -778,7 +783,7 @@ function labelReason(
       return "No license at the repository's root: each of its packages carries its own license.";
     case "non_commercial": {
       const parts = [
-        isNo(entry.codeLicense) &&
+        forbidsCommercialUse(entry.codeLicense, entry.sourceUrl) &&
           `the code license (${licenseText(entry.codeLicense)})`,
         isNo(entry.assetsLicense) &&
           `the assets license (${licenseText(entry.assetsLicense)})`,

@@ -173,6 +173,46 @@ describe("the labels", () => {
     ).toEqual(["non_commercial_weights"]);
   });
 
+  // The owner, 2026-11-04: a code licence that itself forbids commercial
+  // use shows "Non-commercial"; "Non-commercial weights" only when the code
+  // allows it and the weights do not.
+  it("non-commercial when the code licence forbids it, read in that repository", () => {
+    const graspgen = {
+      sourceUrl: "https://github.com/NVlabs/GraspGen",
+      codeLicense: "LicenseRef-NVIDIA-License",
+      weightsLicense: "LicenseRef-NVIDIA-License",
+      commercialUseOverride: "NO" as const,
+    };
+    expect(softwareLabels(entry(graspgen), NOW)).toEqual(["non_commercial"]);
+    expect(
+      softwareLabels(
+        entry({
+          ...graspgen,
+          sourceUrl: "https://github.com/NVlabs/FoundationPose",
+          weightsLicense: "LicenseRef-NVIDIA-Open-Model-License",
+        }),
+        NOW,
+      ),
+    ).toEqual(["non_commercial"]);
+    // The same id read nowhere else: not assumed (Isaac GR00T's weights).
+    expect(
+      softwareLabels(
+        entry({ ...graspgen, sourceUrl: "https://github.com/someone/other" }),
+        NOW,
+      ),
+    ).toEqual(["non_commercial_weights"]);
+    // Non-commercial code and weights: one label, not two.
+    expect(
+      softwareLabels(
+        entry({
+          codeLicense: "CC-BY-NC-4.0",
+          weightsLicense: "CC-BY-NC-4.0",
+        }),
+        NOW,
+      ),
+    ).toEqual(["non_commercial"]);
+  });
+
   it("each other label from its data", () => {
     expect(
       softwareLabels(

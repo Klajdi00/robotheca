@@ -1,4 +1,5 @@
 import { classifyLicense, type CommercialUse } from "@/lib/licenses";
+import { forbidsCommercialUse } from "./license-readings";
 
 // The software catalogue's derived facts (Phase 10, steps 2 and 3; docs/
 // SOFTWARE_PLAN.md, "Data" and "Labels"): the code license from the
@@ -162,6 +163,8 @@ export function softwareLabels(
     discontinued: unknown;
     lastCommitAt: Date | null;
     movedTo: string | null;
+    /** For the custom licences a person read there (license-readings.ts). */
+    sourceUrl?: string | null;
   },
   now: Date,
 ): SoftwareLabel[] {
@@ -175,13 +178,25 @@ export function softwareLabels(
   if (entry.codeLicense === "NONE") {
     labels.push(perPackage ? "licensed_per_package" : "no_license");
   }
-  if (isNo(entry.codeLicense) || isNo(entry.assetsLicense)) {
-    labels.push("non_commercial");
-  }
+  const codeNo =
+    forbidsCommercialUse(entry.codeLicense, entry.sourceUrl) ||
+    isNo(entry.assetsLicense);
+  if (codeNo) labels.push("non_commercial");
   const weights = entry.weightsLicense;
   if (weights) {
     const custom = weights.startsWith("LicenseRef-");
-    if (isNo(weights) || (custom && entry.commercialUseOverride === "NO")) {
+    if (codeNo) {
+      // The whole entry is non-commercial: "Non-commercial weights" only
+      // when the code allows commercial use and the weights do not (the
+      // owner, 2026-11-04). Custom terms a person read as allowing it
+      // still say so.
+      if (custom && !isNo(weights) && entry.commercialUseOverride !== "NO") {
+        labels.push("custom_weights_terms");
+      }
+    } else if (
+      isNo(weights) ||
+      (custom && entry.commercialUseOverride === "NO")
+    ) {
       labels.push("non_commercial_weights");
     } else if (custom) {
       labels.push("custom_weights_terms");
