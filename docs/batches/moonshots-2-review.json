@@ -1,0 +1,74 @@
+[
+  {
+    "slug": "extreme-parkour",
+    "codeLicense": "CC-BY-NC-4.0",
+    "weightsLicense": null,
+    "weightsSource": null,
+    "assetsLicense": null,
+    "closedParts": [
+      {
+        "name": "NVIDIA Isaac Gym",
+        "note": "Training needs the Isaac Gym binaries, a closed NVIDIA download (README)."
+      }
+    ],
+    "commercialUseOverride": "",
+    "commercialUseNote": null,
+    "dismissConflicts": false,
+    "labels": ["Non-commercial", "Closed core"],
+    "reason": "The code is under CC BY-NC 4.0 (a non-software, non-commercial licence), given as a short summary with a link rather than the full legal text, so the reader may not recognise it. The rule gives NO by itself once the licence is set.",
+    "evidence": [
+      {
+        "path": "LICENSE",
+        "commit": "d2ffe27",
+        "quote": "Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0)"
+      },
+      {
+        "path": "LICENSE",
+        "commit": "d2ffe27",
+        "quote": "This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License."
+      },
+      {
+        "path": "README.md",
+        "commit": "d2ffe27",
+        "quote": "# Download the Isaac Gym binaries from https://developer.nvidia.com/isaac-gym"
+      }
+    ],
+    "unverified": "Isaac Gym's own terms were not read."
+  },
+  {
+    "slug": "agopengps",
+    "codeLicense": "Apache-2.0",
+    "weightsLicense": null,
+    "weightsSource": null,
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "",
+    "commercialUseNote": null,
+    "dismissConflicts": true,
+    "labels": [],
+    "reason": "Apache-2.0, commercial use yes. A person confirms three things before it is published: the experimental note (it steers a vehicle with a person on board), the maintenance-mode statement, and the Boards repository's GPL-3.0 licence file, added only on 2026-10-31.",
+    "evidence": [
+      {
+        "path": "LICENSE",
+        "commit": "64984a3",
+        "quote": "Apache License Version 2.0, January 2004"
+      },
+      {
+        "path": "README.md",
+        "commit": "64984a3",
+        "quote": "AgOpenGPS WinForms has reached its final development stage (April 2026)."
+      },
+      {
+        "path": "AgOpenGPS-Official/Boards: LICENSE (commit 729dabc, 2026-10-31)",
+        "commit": "c8a3da7",
+        "quote": "GNU GENERAL PUBLIC LICENSE Version 3, 29 June 2007"
+      },
+      {
+        "path": "AgOpenGPS-Official/Boards: commit message of 729dabc",
+        "commit": "729dabc",
+        "quote": "The contents of this repository were originally published in the Support folder of AgOpenGPS-Official/AgOpenGPS (added in 1f4df19c, removed in 9d72a25f), which was licensed under GPL-3.0 at the time."
+      }
+    ],
+    "unverified": "The README says active development moved to \"the Avalonia version\", but the organisation's AgValoniaGPS repository is archived (2026-06-25) and AgOpenWeb is the newest; which one is the successor was not confirmed. Footage: only the official training playlist named in the 2026-10-30 research and community clips; no creator video of autosteer was confirmed today."
+  }
+]

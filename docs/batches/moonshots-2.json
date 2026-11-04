@@ -1,0 +1,261 @@
+[
+  {
+    "slug": "asap-humanoid",
+    "name": "ASAP",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/LeCAR-Lab/ASAP",
+    "platform": "GITHUB",
+    "relatedRepos": [
+      {
+        "url": "https://github.com/LeCAR-Lab/HumanoidVerse",
+        "note": "HumanoidVerse, the multi-simulator training framework ASAP is built on (MIT)"
+      }
+    ],
+    "category": "HUMANOIDS_LEARNING",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "organisation": "LeCAR Lab at CMU",
+    "country": "US",
+    "countrySource": "https://github.com/LeCAR-Lab",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE: \"Copyright (c) 2025 ASAP Team\"; the README's License section says MIT); HumanoidVerse MIT (LICENSE: \"Copyright (c) 2025 CMU LeCAR Lab\", commit 101492b)",
+      "licenseFrom": "read 2026-11-04 at the default branch (main, commit df5320c), GitHub API",
+      "status": "maintained: last commit 2026-01-06 on main",
+      "statusFrom": "GitHub API, 2026-11-04"
+    },
+    "note": "Sim-to-real code for agile humanoid whole-body skills on the Unitree G1 (RSS 2025). It trains in Isaac Gym, Isaac Sim or Genesis (open source); its motion-retargeting steps use the SMPL body model, downloaded separately under its own terms. It needs a Unitree G1."
+  },
+  {
+    "slug": "tum-graph-local-trajectory-planner",
+    "name": "Graph-Based Local Trajectory Planner (TUM)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/TUMFTM/GraphBasedLocalTrajectoryPlanner",
+    "platform": "GITHUB",
+    "category": "CARS",
+    "type": "LIBRARY",
+    "role": "REFERENCE_STACK",
+    "difficulty": "REFERENCE_STACK",
+    "organisation": "TUM - Institute of Automotive Technology",
+    "aliases": [],
+    "survey": {
+      "license": "LGPL-3.0 (LICENSE: \"GNU LESSER GENERAL PUBLIC LICENSE Version 3, 29 June 2007\")",
+      "licenseFrom": "read 2026-11-04 at the default branch (master, commit 18763ef), GitHub API",
+      "status": "stale: last commit 2021-07-16 on master (repository pushed 2023-07-06)",
+      "statusFrom": "GitHub API, 2026-11-04"
+    },
+    "note": "Local trajectory planner for autonomous race cars. Its README says it ran on a real race vehicle in Roborace Season Alpha at speeds above 200 km/h, and that it has not been subject to a certified safety validation. Experimental: it drives a full-size vehicle; check your local rules."
+  },
+  {
+    "slug": "tum-global-race-trajectory-optimization",
+    "name": "Global Race Trajectory Optimization (TUM)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/TUMFTM/global_racetrajectory_optimization",
+    "platform": "GITHUB",
+    "category": "CARS",
+    "type": "LIBRARY",
+    "role": "REFERENCE_STACK",
+    "difficulty": "REFERENCE_STACK",
+    "organisation": "TUM - Institute of Automotive Technology",
+    "aliases": [],
+    "survey": {
+      "license": "LGPL-3.0 (LICENSE: \"GNU LESSER GENERAL PUBLIC LICENSE Version 3, 29 June 2007\")",
+      "licenseFrom": "read 2026-11-04 at the default branch (master, commit a9995e2), GitHub API",
+      "status": "stale: last commit 2021-04-01 on master (repository pushed 2023-07-06)",
+      "statusFrom": "GitHub API, 2026-11-04"
+    },
+    "note": "Computes a race car's global racing line (shortest path, minimum curvature, minimum time, and minimum time with powertrain behaviour, per its README); the input of TUM's local planner. Experimental: made for full-size autonomous race cars; check your local rules."
+  },
+  {
+    "slug": "agile-autonomy",
+    "name": "Learning High-Speed Flight in the Wild (agile_autonomy)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/uzh-rpg/agile_autonomy",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "organisation": "Robotics and Perception Group",
+    "aliases": [],
+    "survey": {
+      "license": "GPL-3.0 (LICENSE: \"GNU GENERAL PUBLIC LICENSE Version 3, 29 June 2007\")",
+      "licenseFrom": "read 2026-11-04 at the default branch (main, commit 958c0d2), GitHub API",
+      "status": "stale: last commit 2023-01-23 on main",
+      "statusFrom": "GitHub API, 2026-11-04"
+    },
+    "closedParts": [
+      {
+        "name": "Unity (Flightmare renderer)",
+        "note": "Simulation uses the Flightmare renderer, built on Unity and installed separately (README)."
+      }
+    ],
+    "note": "Learned onboard planner that flies a quadrotor fast through clutter with onboard sensing only (Science Robotics, 2021). Tested with Ubuntu 20.04 and ROS Noetic; a pretrained checkpoint flies in simulation. The drone build is not documented in the repository."
+  },
+  {
+    "slug": "robot-parkour-learning",
+    "name": "Robot Parkour Learning",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/ZiwenZhuang/parkour",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE: \"Copyright (c) 2023 Ziwen Zhuang\")",
+      "licenseFrom": "read 2026-11-04 at the default branch (main, commit 5e1f413), GitHub API",
+      "status": "stale: last commit 2025-10-26 on main",
+      "statusFrom": "GitHub API, 2026-11-04"
+    },
+    "closedParts": [
+      {
+        "name": "NVIDIA Isaac Gym",
+        "note": "The legged_gym training environments run in Isaac Gym, a closed NVIDIA download (README)."
+      }
+    ],
+    "note": "Vision-based parkour policies for low-cost quadrupeds (Unitree A1 and Go1) with one depth camera, and the code that runs on the robot (CoRL 2023). It needs a Unitree A1 or Go1."
+  },
+  {
+    "slug": "extreme-parkour",
+    "name": "Extreme Parkour",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/chengxuxin/extreme-parkour",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "aliases": [],
+    "survey": {
+      "license": "CC-BY-NC-4.0 (LICENSE: \"Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0) Copyright (c) 2023 Xuxin Cheng, Kexin Shi, Deepak Pathak\"; a summary with a link, not the full legal text)",
+      "licenseFrom": "read 2026-11-04 at the default branch (main, commit d2ffe27), GitHub API",
+      "status": "stale: last commit 2023-11-10 on main",
+      "statusFrom": "GitHub API, 2026-11-04"
+    },
+    "closedParts": [
+      {
+        "name": "NVIDIA Isaac Gym",
+        "note": "Training needs the Isaac Gym binaries, a closed NVIDIA download (README)."
+      }
+    ],
+    "note": "Non-commercial: the code is under CC BY-NC 4.0. Parkour for a small low-cost quadruped with one front depth camera; the repository says you can train it in less than 20 hours (ICRA 2024). It needs a Unitree A1-class robot."
+  },
+  {
+    "slug": "videomimic",
+    "name": "VideoMimic",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/hongsukchoi/VideoMimic",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE: \"Copyright (c) 2025 VideoMimic team\"); licences inside real2sim/, simulation/ and sim2real/ not read",
+      "licenseFrom": "read 2026-11-04 at the default branch (main, commit cfded6d), GitHub API",
+      "status": "maintained: last commit 2025-11-25 on main",
+      "statusFrom": "GitHub API, 2026-11-04"
+    },
+    "note": "Real-to-sim-to-real pipeline that turns single-camera human videos into whole-body skills for a humanoid (CoRL 2025, Best Student Paper Award): real-to-sim reconstruction, simulation training and a sim-to-real deployment folder. It needs a Unitree G1."
+  },
+  {
+    "slug": "agopengps",
+    "name": "AgOpenGPS",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/AgOpenGPS-Official/AgOpenGPS",
+    "platform": "GITHUB",
+    "relatedRepos": [
+      {
+        "url": "https://github.com/AgOpenGPS-Official/Boards",
+        "note": "PCB layouts and firmware for the steering, GPS and machine-control boards (GPL-3.0, licence file restored 2026-10-31)"
+      }
+    ],
+    "category": "CARS",
+    "type": "TOOL",
+    "role": "BUILDABLE_HARDWARE",
+    "difficulty": "ADVANCED",
+    "organisation": "AgOpenGPS Official",
+    "aliases": [],
+    "survey": {
+      "license": "Apache-2.0 (LICENSE, the same file on develop and master; README: \"AgOpenGPS is licensed under the Apache License 2.0\"); Boards GPL-3.0 (LICENSE added 2026-10-31 in commit 729dabc, \"Restore the GPL-3.0 licence\")",
+      "licenseFrom": "read 2026-11-04 at the default branch (develop, commit 64984a3) and Boards (main, commit c8a3da7), GitHub API",
+      "status": "active: last commit 2026-10-23 on develop; the README says maintenance mode since April 2026 (bug fixes only)",
+      "statusFrom": "GitHub API and README, 2026-11-04"
+    },
+    "note": "Agricultural GPS guidance, mapping, section control and autosteer (AgOpenGPS and AgIO), with DIY steering and GPS boards in the Boards repository. The README says this WinForms version is in maintenance mode since April 2026. Experimental: it steers a vehicle with a person on board; check your local rules."
+  },
+  {
+    "slug": "host-humanoid-standing-up",
+    "name": "HoST (Humanoid Standing-up Control)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/InternRobotics/HoST",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "organisation": "Intern Robotics",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE: \"Copyright (c) 2025 OpenRobotLab\"; the README's License section says MIT)",
+      "licenseFrom": "read 2026-11-04 at the default branch (main, commit 70bb580), GitHub API",
+      "status": "stale: last commit 2025-06-17 on main",
+      "statusFrom": "GitHub API, 2026-11-04"
+    },
+    "closedParts": [
+      {
+        "name": "NVIDIA Isaac Gym",
+        "note": "Training runs in Isaac Gym, a closed NVIDIA download (README)."
+      }
+    ],
+    "note": "Reinforcement-learning controller that gets a humanoid up from diverse fallen or seated postures (RSS 2025 Best Systems Paper finalist); no trained checkpoint is included, you train your own. It needs a Unitree G1 or H1."
+  },
+  {
+    "slug": "flightmare",
+    "name": "Flightmare",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/uzh-rpg/flightmare",
+    "platform": "GITHUB",
+    "category": "DRONES_BOATS",
+    "type": "SIMULATOR",
+    "difficulty": "ADVANCED",
+    "organisation": "Robotics and Perception Group",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE: \"Copyright (c) 2020 Robotics and Perception Group, University of Zurich, Switzerland\")",
+      "licenseFrom": "read 2026-11-04 at the default branch (master, commit d4218ae), GitHub API",
+      "status": "stale: last commit 2023-05-15 on master (repository pushed 2024-06-14)",
+      "statusFrom": "GitHub API, 2026-11-04"
+    },
+    "closedParts": [
+      {
+        "name": "Unity",
+        "note": "The rendering engine is built on Unity, a proprietary engine, as a separate download (README)."
+      }
+    ],
+    "note": "Quadrotor simulator with a configurable Unity rendering engine and a flexible physics engine, built for drone reinforcement learning and agile flight (CoRL 2020)."
+  },
+  {
+    "slug": "walk-these-ways",
+    "name": "Walk These Ways",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/Improbable-AI/walk-these-ways",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "organisation": "Improbable-AI @MIT",
+    "aliases": [],
+    "survey": {
+      "license": "MIT (LICENSE: \"Copyright (c) 2022 MIT Improbable AI Lab\"); the LICENSES/ folder keeps the original legged_gym licence",
+      "licenseFrom": "read 2026-11-04 at the default branch (master, commit 0e7236b), GitHub API",
+      "status": "stale: last commit 2024-06-16 on master",
+      "statusFrom": "GitHub API, 2026-11-04"
+    },
+    "closedParts": [
+      {
+        "name": "NVIDIA Isaac Gym Preview 4",
+        "note": "Training and simulated evaluation need Isaac Gym Preview 4, a closed NVIDIA download (README)."
+      }
+    ],
+    "note": "Sim-to-real training and deployment for the Unitree Go1 (Edu version): one policy with many gaits you steer live, with a pretrained checkpoint in the repository. It needs a Unitree Go1 Edu."
+  }
+]

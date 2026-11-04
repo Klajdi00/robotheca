@@ -30,6 +30,7 @@ test("the account menu closes after a link, a tap outside and Escape", async ({
   await expect(accountMenu(page)).not.toHaveAttribute("open", "");
 
   await accountButton(page).click();
+  await expect(accountMenu(page)).toHaveAttribute("open", "");
   await page.keyboard.press("Escape");
   await expect(accountMenu(page)).not.toHaveAttribute("open", "");
   await expect(accountButton(page)).toBeFocused();

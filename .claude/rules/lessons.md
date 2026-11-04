@@ -463,6 +463,13 @@ corrects something.
   (`scp`, then `sh /tmp/<name>.sh`), no exception. The same day a `docker
   images --format "{{…}} {{…}}"` failed the same way: a `--format`
   template with spaces is a quote too.
+- 2026-11-04: two new browser tests failed in the full check: one
+  expected Software's Filters button, but the browser tests' database
+  publishes no software (the page shows its empty state); the other
+  pressed Escape right after the click that opened the account menu,
+  before its listener was set. A new browser test first checks what the
+  test database holds for its page, and a menu handles Escape on its own
+  element, not only through a listener added once it is open.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner

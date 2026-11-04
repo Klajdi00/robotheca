@@ -68,8 +68,12 @@ as proposals; then the 3D viewer steps 2–3; then "My workshop". Small
 changes go out together, one go per batch, backup first.
 
 **Older steps that are yours** (no answer recorded yet): the UptimeRobot
-steps (item 1, fix 6); the featured robot on /admin/featured (LeKiwi
-recommended); COMET's licence choice and Tinker's .dll files on
+steps (item 1, fix 6); the featured robot on /admin/featured (LeKiwi:
+**not saved yet**, checked 2026-11-04: no pick is on record and the
+server received no save that day, only page views at 08:23 and 10:23
+UTC; the steps: type `lekiwi`, "Check the rules", then the photo
+media/lekiwi_real.jpg, "What the photo shows", the licence, the "not a
+weapon" box, "Feature this robot"; I check the home page after); COMET's licence choice and Tinker's .dll files on
 /admin/survey; the two old SO-101 guide drafts on /admin/guides (reject or
 leave); your Search Console steps (item 6); the lawyer's quote
 (docs/LAWYER_REVIEW.md).
@@ -665,7 +669,17 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
        checked, page weight measured before and after. **Recorded**
        2026-11-04 in docs/DESIGN.md, "Principles".
     9. **Phone and menu fixes**, one deploy, screenshots at 360 px, 390 px
-       and desktop before your go. **Ready to start** after 22.2.
+       and desktop before your go. **Built 2026-11-04 on branch
+       page-fixes-1104 (6e93a31), with 22.13 and 22.12's code; full check
+       running; then the screenshots and your go.** Measured: every search
+       box fits at 360 px in its own font (10 px or more to spare), the
+       tabs need 320 of 320 px, no page scrolls sideways; on the 60 URDF
+       robots' READMEs, 32 render differently, none loses text or links,
+       many get back pictures dropped until now (Popi 4 → 15, PAR6
+       10 → 21, Balancio-Kit 18 → 28, LeKiwi 2 → 8); Coconuts showed that
+       an unclosed <p> must end at a blank line, as on GitHub (fixed, with
+       a test). Also found and fixed: an <img> in a creator's code example
+       was converted before; it is now shown as written.
        a. The account dropdown closes after a tap on a link in it ("Your
           favourites", "Import a robot"); every menu closes on a link tap,
           a tap outside and Escape, on phone and desktop.
@@ -723,9 +737,21 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
         shown in Browse by type and Explore. About half a day. **Your yes,
         2026-11-04**: "hexapod" added to robot.yaml's categories; the list
         of robots to move goes to you first (backup first), then it goes
-        out with items 9 and 13.
+        out with items 9 and 13. **Code built** (4b5b26d: robot.yaml,
+        database, labels, /explore/hexapods, the importer, the batch rule).
+        **The list, waiting for your OK**:
+        docs/names/type-fix-2026-11-04-hexapods.json, 20 robots (19 from
+        "other", hexapod-4 from "humanoid"); left out: OTTO ESP32 (two
+        legs), Wheel-legged Robot (its "six-legged" summary looks wrong:
+        to check), ZGPS-01 (sphere or six legs: **your call**). After the
+        deploy: backup, a dry run of `npm run robots:type-fix` on the live
+        data, then the change. **Your go also needed**: republishing the
+        public robot.yaml Action with "hexapod" (until then it refuses a
+        file that says hexapod).
     13. **The filter button on phones**: kept in view (sticky at the top
-        of the results). A few hours. **With item 9.**
+        of the results). A few hours. **With item 9. Built** (Explore,
+        Software, AI models: a bar at the top of the results that stays in
+        view; the button under the search is gone on phones).
     14. **A public robot.yaml guide** on the site: every field, one full
         example, how the importer uses it; linked from /import. About a
         day.
@@ -758,7 +784,25 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
         impressive, licence, where it is hosted, its status on Robotheca),
         then the next Moonshots batch (software included: simulators,
         controllers) and a first AI-models batch, each as a dry run.
-        Nothing published before your OK. **In progress.**
+        Nothing published before your OK. **Done 2026-11-04, waiting for
+        your OK** (docs/wow/lists-2026-11-04.md; licences read from each
+        project's own files that day). Moonshots: listed 3, in a batch 5,
+        left out 2, new 10; AI models: listed 0, left out 4, new 16.
+        Moonshots batch 2 (docs/batches/moonshots-2.json): 11 software
+        entries (every hardware moonshot left is already in batch 1 or left
+        out); AI models batch 1 (docs/batches/ai-models-1.json): 13 models.
+        Dry run on the live data: 11 and 13 drafts would be created, none
+        of the 1,062 entries touched, nothing written. Waiting for a person
+        (the -review.json files): Extreme Parkour and AgOpenGPS; 8 models
+        with custom, Llama-based or NVIDIA terms. Held: FLUX.3 Action (its
+        licence file needs signing in), NoMaD/ViNT and FoundationStereo
+        (weights on Google Drive: your check by eye), RynnVLA, EO-1.
+        **Found**: Stanford Doggo and Berkeley Humanoid Lite were published
+        on 2026-11-04 at 10:23 UTC from the admin pages (the import jobs of
+        the 31 October dry run), although your answer that morning left
+        them out of Moonshots batch 1: **your decision**, keep or hide
+        (back to draft, nothing deleted). Berkeley shows MIT hardware, but
+        its README says the CAD and print files are CC BY-SA 4.0.
     21. **Clearer page layouts**: plan and prototype first, nothing live
         without your go; after item 9 with 12 and 13.
         - Robot pages, organised the way OSHWHub organises a project (its

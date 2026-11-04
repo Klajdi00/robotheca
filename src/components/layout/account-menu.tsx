@@ -57,6 +57,13 @@ export function AccountMenu({
         setOpenOn(now ? pathname : null);
         if (now) announceMenuOpened(id);
       }}
+      // Escape works from the first moment, before the menu's listeners
+      // are set (a quick key after the click was lost on a slow phone).
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !event.currentTarget.open) return;
+        event.currentTarget.open = false;
+        close({ focusButton: true });
+      }}
       className="group relative"
     >
       <summary
