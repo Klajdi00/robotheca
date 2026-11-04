@@ -32,28 +32,27 @@ promise: if a robot is on Robotheca, you can rebuild it. One owner
 
 ## Live now
 
-- **697dd6e**, deployed 2026-10-31 19:14 UTC (backup
-  pre-deploy-20261031-1911): 477 robots, 36 "Ready to build" (2026-10-30),
-  Favourites, sign-up protections, step-by-step guides (SO-101's
-  published by the owner).
+- **3065d89**, deployed 2026-11-04 09:03 UTC (backup
+  pre-deploy-20261104-0859): 477 robots, 36 "Ready to build", Favourites,
+  sign-up protections, step-by-step guides (SO-101's published by the
+  owner), "View the robot" only for a whole robot (else "View the parts").
 - 2026-11-04: 14 accounts (4 new on 3 Nov), no favourites used, no new
-  report; visits in docs/STATUS.md (2026-11-04).
+  report; visits in docs/STATUS.md (2026-11-04). Weekly Robotics #383
+  (2 Nov) featured Robotheca: nothing on the site before the owner's OK.
 
 ## Built, not live
 
-- **main, pushed, waiting for the owner's go**: 86c8994 (3D: "View the
-  robot" only for a whole robot, else "View the parts (N files)"),
-  bdca5b7 (the guide check's false alarms), 3065d89 (test). Full check
-  passed on 3065d89 (unit 1537, database 165, browser 335); later commits
-  are docs only.
 - **Local branch `viewer-joints`** (0a582d1, not pushed): the 3D viewer
   prototype; converter version 2, so the 51 URDF previews are rebuilt
-  before it goes live (docs/VIEWER_PLAN.md).
+  before it goes live (docs/VIEWER_PLAN.md). Plan OK'd 2026-11-04.
 - **Server**: 5 guide drafts (2 old SO-101 ones the owner may reject; 3
   of batch 2, blocked, to be written again).
 - **Not built**: the visit counter's fix (out of memory after the
   2026-10-28 load test; 26–29 October lost). Stream the logs; alert on
-  failure.
+  failure. Goes out with item 22.2.
+- **Not built**: the guide check still blocks Koch's footnote numbers
+  (12 → 14 when run again live, 2026-11-04): fix before batch 2 runs
+  again, out with item 22.2.
 
 ## The owner's decisions
 
@@ -74,33 +73,39 @@ keeps its licence; letters signed "Klajdi, Robotheca
 (contact@robotheca.org)"; batch 2 OK (budget may go to $20, say so);
 small changes go out together, one go per batch.
 
-## Waiting for the owner (asked 2026-10-31, again 2026-11-04)
+## The owner's message of 2026-11-04
 
-1. The go for the deploy above (recommended: yes).
-2. Topping up the Anthropic credit: guides, AI descriptions and the
-   import pre-fill are stopped until then.
-3. Moonshots batch 1: leave out Stanford Doggo and Berkeley Humanoid
-   Lite, keep LoCO and OpenExo for the owner's licence check (recommended).
-4. Open Source Leg: ask them for a licence file? (a website statement is
-   not a licence; lawyer line added).
-5. The 3D viewer plan, the full viewer for everyone (recommended).
-6. Publishing without GitHub: five decisions in docs/UPLOADS_PLAN.md.
+Eleven items, all in OWNER_QUEUE.md item 22, with the order of work in
+"Now". The six questions of 2026-10-31 are answered there. Waiting for the
+owner: the Anthropic top-up (22.3), the licence checks of LoCO and
+OpenExo on /admin/survey (22.4), the Weekly Robotics author's answer
+(22.11). The owner's screenshots for 22.9 and 22.10 are in
+C:\Users\klajd\robotheca-screens: look at each before 22.9, never copy
+them into the repository (private chats, the owner's account name).
 
 Older steps that are the owner's: OWNER_QUEUE.md "Now".
 
-## The next 10 items
+## The next 10 items (the owner's order of 2026-11-04)
 
-1. After the go: deploy main with the visit counter's fix, check live.
-2. After the top-up: a tiny API test, then guides batch 2.
-3. Creator request 3 to the owner; follow-ups to Hackaday.io, Printables
-   and Instructables around 2026-11-13.
-4. Moonshots batch 1, on the owner's answer.
-5. The 3D viewer steps 2–3 (branch `viewer-joints`), after the OK.
-6. "My workshop" (docs/ACCOUNTS_PLAN.md b).
-7. Publishing without GitHub: the lawyer first, then an admin-only build.
-8. More "Ready to build" robots (docs/ready-to-build/).
-9. MicroDuck and the 5 topic guides (OWNER_QUEUE item 5).
-10. The visitor sources report and the licence numbers for the press.
+1. 22.2: "Try it in the browser" fixed (Poppy Humanoid's package:// mesh
+   paths), every robot tested once; with the visit counter's fix and
+   Koch's footnote fix, one deploy on the owner's go.
+2. 22.9: the phone and menu fixes, screenshots at 360, 390 px and
+   desktop, one deploy on the owner's go.
+3. 22.3: after the top-up, a tiny API test, then guides batch 2 (7 new,
+   3 again) and its total cost.
+4. 22.5: the Open Source Leg creator request (text to the owner first).
+5. 22.7: the lawyer list in docs/LAWYER_REVIEW.md, upload questions
+   first, sent to the owner.
+6. 22.10: the four proposals with screenshots (numbers band, collection
+   photos, collections search, currency picker).
+7. The 3D viewer steps 2–3 (branch `viewer-joints`, with 22.6's perk and
+   KiCad research added to docs/VIEWER_PLAN.md).
+8. "My workshop" (docs/ACCOUNTS_PLAN.md b).
+9. Alongside: Moonshots batch 1 (22.4); follow-ups to Hackaday.io,
+   Printables and Instructables around 2026-11-13.
+10. Then the older queue: MicroDuck and the topic guides, the visitor
+    sources report, the licence numbers for the press.
 
 ## Where things are in docs/
 

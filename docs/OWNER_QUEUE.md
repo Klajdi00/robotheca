@@ -16,18 +16,23 @@ approval.
 
 ## Now (2026-11-04)
 
-**Live**: 697dd6e, deployed 2026-10-31 19:14 UTC (backup
-pre-deploy-20261031-1911). Nothing deployed since.
+**Live**: 3065d89, deployed 2026-11-04 09:03 UTC on your go (backup
+pre-deploy-20261104-0859): the 3D labels (item 21 A) and the guide
+check's fix, checked live (item 22.1).
 
 **Built, not live**
-- On main, pushed, full check passed on 3065d89 (unit 1537, database 165,
-  browser 335): the 3D labels (item 21 A) and the guide check's
-  false-alarm fix. **Waiting for your go.**
 - Local branch viewer-joints (0a582d1, not pushed): the 3D viewer
-  prototype (item 19). **Waiting for your OK on the plan.**
+  prototype (item 19); your OK of 2026-11-04, steps 2–3 come after 22.10.
 - Not built yet: the visit counter's fix (it ran out of memory on the
   load test's logs; 26–29 October were never counted and cannot be
-  recovered).
+  recovered); it goes out with item 22.2.
+- Not built yet: Koch's footnote numbers in the guide check (item 22.1),
+  before batch 2 runs again.
+
+**Your screenshots** for items 22.9 and 22.10:
+C:\Users\klajd\robotheca-screens (outside the repository: some show
+private chats and your account name; never copied into it). Each is
+looked at before 22.9 starts.
 
 **Your answers of 2026-11-04** to the six questions of 2026-10-31 (the
 work is item 22):
@@ -542,7 +547,17 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
 22. **The owner's message of 2026-11-04**, in the owner's numbering (the
     order of work is in "Now").
     1. **Go: deploy A (the 3D fix) and the guide-check fix**, backup first,
-       then check them live. **In progress.**
+       then check them live. **Done, live 2026-11-04 09:03 UTC** (3065d89,
+       backup pre-deploy-20261104-0859, read back): SUPER MAV says "View
+       the parts in 3D (1 file, 170 KB)" and "One printed part, not the
+       whole robot"; SO-101 "View the robot in 3D"; screenshots sent. The
+       guide check run again on the stored drafts (no AI call): SO-ARM-102
+       4 → 1 blocking (the real O-ring change left), Open Duck 4 → 4 (its
+       "should" is real), but **Koch 12 → 14**: the footnote markers are
+       removed from the original only, and its steps wrote "(footnote 7)"
+       in a table it invented. The invented table still blocks, as it
+       should; the footnote numbers must not. **Fix to build** before
+       batch 2 runs again (22.3), out with the 22.2 deploy.
     2. **Bug: "Try it in the browser" fails on some robots.** Poppy
        Humanoid: "MuJoCo couldn't read the URDF: Loading error: Error
        opening file 'package:/meshes/pelvis_respondable.STL'". Likely

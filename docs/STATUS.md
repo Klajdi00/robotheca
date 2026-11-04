@@ -7,11 +7,10 @@ a beta step is done.
 
 ## Now (2026-11-04)
 
-- **Live**: 697dd6e (2026-10-31 19:14 UTC). **Pushed, not live**: the 3D
-  labels and the guide check's fix (main, full check passed on 3065d89),
-  waiting for the owner's go. **Local only**: branch viewer-joints, the
-  3D viewer prototype. Where everything stands and what is next:
-  docs/HANDOFF.md and docs/OWNER_QUEUE.md ("Now").
+- **Live**: 3065d89 (2026-11-04 09:03 UTC): the 3D labels and the guide
+  check's fix. **Local only**: branch viewer-joints, the 3D viewer
+  prototype. Where everything stands and what is next: docs/HANDOFF.md
+  and docs/OWNER_QUEUE.md ("Now", item 22).
 
 ## Phases
 
@@ -602,6 +601,23 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-11-04 (morning): DEPLOYED 3065d89 on the owner's go (item 22.1;
+  full check of 2026-10-31 on this commit: unit 1537, database 165,
+  browser 335, EXIT 0; only docs changed since). Backup
+  pre-deploy-20261104-0859 (30 tables, read back); the rotation removed
+  pre-deploy-20261031-0714 (nobody asked to keep it). No migration, both
+  web processes and the worker answered, no error logged after the
+  restart. Live: SUPER MAV says "View the parts in 3D (1 file, 170 KB)"
+  and "One printed part, not the whole robot"; SO-101 "View the robot in
+  3D (1.0 MB)"; no sideways scroll at 390 px. The guide check run again
+  read-only on the stored drafts: SO-ARM-102 4 → 1 blocking (the real
+  O-ring change left), the old SO-101 draft 4 → 2, Open Duck 4 → 4 (its
+  "should" is real), but Koch 12 → 14: the footnote markers are removed
+  from the original only, and its steps wrote "(footnote 7)" in a table
+  it invented. To fix before batch 2 runs again (item 22.3). The owner's
+  message of 2026-11-04 is queue item 22; Weekly Robotics #383 (2
+  November) featured Robotheca (nothing on the site before the owner's
+  OK).
 - 2026-11-04: nothing deployed since 2026-10-31; six decisions wait for
   the owner (docs/OWNER_QUEUE.md "Now"). Live numbers, read only: 14
   accounts (4 new on 3 November, GitHub or Google), 10 people signed in

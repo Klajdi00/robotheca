@@ -450,6 +450,17 @@ corrects something.
   then. A nightly job that fails must reach the owner's alerts (the
   server check), and a job reading logs streams them instead of holding
   a day in memory.
+- 2026-11-04: the guide check's fix of 2026-10-31 was called a fix for
+  Koch from a unit test sample; run again on the stored drafts after the
+  deploy, Koch went from 12 to 14 blocking (footnote markers removed from
+  the original only, the steps' "(footnote 7)" kept). A check fix is run
+  read-only on the real drafts it is meant for, both sides compared,
+  before it is called a fix.
+- 2026-11-04: a server check sent straight through `ssh` from PowerShell
+  with quoted grep patterns hung (the quotes were stripped, a pipe ran
+  apart and grep waited on input), although the 2026-10-15 lesson says
+  so. Any server command with a quote or a pipe goes in a script file
+  (`scp`, then `sh /tmp/<name>.sh`), no exception.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner
