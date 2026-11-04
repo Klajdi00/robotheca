@@ -14,6 +14,42 @@ production deploy, a plan before big changes; nothing that costs money,
 no legal page change, no licence rule change and no deletion without your
 approval.
 
+## Now (2026-11-04)
+
+**Live**: 697dd6e, deployed 2026-10-31 19:14 UTC (backup
+pre-deploy-20261031-1911). Nothing deployed since.
+
+**Built, not live**
+- On main, pushed, full check passed on 3065d89 (unit 1537, database 165,
+  browser 335): the 3D labels (item 21 A) and the guide check's
+  false-alarm fix. **Waiting for your go.**
+- Local branch viewer-joints (0a582d1, not pushed): the 3D viewer
+  prototype (item 19). **Waiting for your OK on the plan.**
+- Not built yet: the visit counter's fix (it ran out of memory on the
+  load test's logs; 26–29 October were never counted and cannot be
+  recovered).
+
+**Waiting for your decision** (asked 2026-10-31, again 2026-11-04)
+1. The go for the deploy above (recommended: yes).
+2. Topping up the Anthropic credit (guides batch 2, AI descriptions and
+   the import pre-fill are stopped until then).
+3. Moonshots batch 1: leave out Stanford Doggo and Berkeley Humanoid Lite,
+   keep LoCO and OpenExo for your licence check (recommended).
+4. Open Source Leg: a creator request asking for a licence file?
+5. The 3D viewer plan (docs/VIEWER_PLAN.md), the full viewer for everyone.
+6. Publishing without GitHub: the five decisions in docs/UPLOADS_PLAN.md.
+
+**Older steps that are yours** (no answer recorded yet): the UptimeRobot
+steps (item 1, fix 6); the featured robot on /admin/featured (LeKiwi
+recommended); COMET's licence choice and Tinker's .dll files on
+/admin/survey; the two old SO-101 guide drafts on /admin/guides (reject or
+leave); your Search Console steps (item 6); the lawyer's quote
+(docs/LAWYER_REVIEW.md).
+
+**Waiting for others**: creator requests 1 (HumbleArm) and 2 (Agipix), no
+reply on 2026-11-04; Hiwonder's further answers; the letters to
+Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
+
 ## Done (from earlier messages, for reference)
 
 - **Task 1, featured robot on the home page**: done, deployed 2026-10-28
@@ -39,7 +75,7 @@ approval.
   before this list. Robot pages, cards and the featured card already show
   "¥49,713 ≈ €6,687 (ECB rate, 27 Oct 2026)"; stored figures are never
   changed. Your wording of 2026-10-28 ("approx. €6,687", "≈ €" where it
-  doesn't fit) is built and goes out with the next deploy.
+  doesn't fit) is live since 2026-10-28 (110692e).
 - **"AI answers can be wrong" line** (part of item 9): done. The
   assistant's panel says "You are chatting with an AI… It can be wrong:
   check the creator's guide before you cut, solder, charge or plug
@@ -124,8 +160,8 @@ approval.
      better title and description for the toppra page (many impressions,
      0 clicks). For the first one Claude will need an export from you
      (Search Console → Pages → each reason → Export).
-   - **Audit done 2026-10-30; plan OK'd the same day. Code part built and
-     tested, deploying; your part in Search Console that day**
+   - **Audit done 2026-10-30; plan OK'd the same day. Code part live
+     2026-10-30 (2645e5b); your part in Search Console: not reported yet**
      (docs/SEARCH_CONSOLE_PLAN.md): the redesign is fine for Google
      (titles, descriptions, canonical links, robots.txt, sitemap valid
      with 1,399 links, robot pages' full text without JavaScript). The
@@ -244,14 +280,14 @@ approval.
        - Decision 3 (your yes, 2026-10-30): AmazingHand "under €200"
          (Pollen Robotics' blog post) and RAPID Hand $3,500 (the creators'
          paper), each linked to its source; both sentences read again.
-         **Built and tested, deploying.**
+         **Done, live 2026-10-30** (2645e5b).
        - README photos (your yes, 2026-10-30): never copied; a README photo
          checked by eye counts as the proof for "Ready to build", with a
          link to it: 15 robots checked (JetRacer, Open Duck Mini v2 and
          Microban among them). A photo a licence keeps on GitHub now counts
          only once checked the same way: RAPID Hand's stored picture was a
          headset app's screenshot (its real photo of the built hand is
-         listed instead). **Built and tested, deploying.**
+         listed instead). **Done, live 2026-10-30** (2645e5b).
        - Decision 4 (your yes, 2026-10-30): HACK-FLY-32 shows "~$105,
          without the battery, the FPV camera and the radio you fly it
          with" (its creator's total, BOM.md line 49), never the home's
@@ -259,7 +295,8 @@ approval.
          pre-deploy-20261030-1648; the home's step 1 unchanged).
        - Decision 5 (your yes, 2026-10-30): a price without a count is one
          priced lot for the score; the creator's own figure stays the cost
-         shown. **Built (e5307e7, not pushed), dry run sent**: 7 robots,
+         shown. **Done, live 2026-10-30** with decision 6 (d05c371); its dry
+         run: 7 robots,
          no cost shown changes; LibreRover 79 → 81 (stays out of Ready:
          its only picture is a render), K2 68 → 70, HumbleArm 83 → 85,
          EWU 73 → 75, OpenKidCar 60 → 61, Project Quiver unchanged;
@@ -299,8 +336,8 @@ approval.
       Batch 10: ArmSync, CALOU, LIS Vision Flight published; ExoMy
       published as "End of life" (a second run with the review agent: the
       first run left it waiting); COMET (licences) and Tinker (.dll files)
-      wait for you on /admin/survey. ExoMy's page does not say "archived"
-      yet: the note is built and goes out with the next deploy.
+      wait for you on /admin/survey. ExoMy's "End of life" note is live
+      since 2026-10-30 (cbea763).
       Ready to build 27 → 35 on the copy (Just1,
       LazyBot, Manuel 1.0, Poppy Humanoid, Thor, ToddlerBot, Venus-1,
       Yertle; none lost), before batch 10's new robots. AcroMonk stays at
@@ -368,12 +405,11 @@ approval.
        14:41 UTC**, and checked live on phone and desktop (30 steps, the
        creator's wording, the motor table, no sideways scroll). The two
        old drafts are still drafts.
-       **Next, your order of 2026-10-31:** (1) batch 2, 10 robots,
-       about $12, **proposed, waiting for your OK** (docs/GUIDES_PLAN.md
-       "Batch 2"); (2) the Publish button now says "Published" or the
-       exact reason, never nothing: **built and tested, waiting for a
-       deploy go** (the lost click: no trace on the server; both possible
-       causes closed).
+       **Then, your order of 2026-10-31:** (1) batch 2, 10 robots,
+       about $12 (docs/GUIDES_PLAN.md "Batch 2"): **your OK 2026-10-31;
+       stopped after 3 guides when the Anthropic credit ran out** (item
+       21.3); (2) the Publish button says "Published" or the exact reason,
+       never nothing: **done, live 2026-10-31** (697dd6e).
 18. **After batch 11** (asked 2026-10-30): plans and lists to you before
     anything is built or added.
     - **A. Sign-up spam.** How many sign-in emails were sent and blocked
@@ -447,8 +483,8 @@ approval.
       clean; XLeRobot Apache-2.0; Aero Hand non-commercial hardware;
       Berkeley (MIT file, README says CC BY-SA for the CAD), OpenExo
       (licence text not recognised) and LoCO (two licence files) go to
-      review with their reasons. The file goes to the server with the
-      next deploy; the dry run publishes nothing. Out: Open Source Leg
+      review with their reasons. **Dry run done 2026-10-31** (item 21.7:
+      nothing to publish, 4 to review, 3 already known; your decision). Out: Open Source Leg
       (hardware licence only on its website), AutoRally (no licence
       file). Videos are watched before any home page row.
 19. **The 3D viewer from real files** (asked 2026-10-31): plan and an

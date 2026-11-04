@@ -5,6 +5,14 @@ so CLAUDE.md keeps only the rules. The phases themselves, with their
 acceptance criteria, are in docs/PLAN.md. Update this file when a phase or
 a beta step is done.
 
+## Now (2026-11-04)
+
+- **Live**: 697dd6e (2026-10-31 19:14 UTC). **Pushed, not live**: the 3D
+  labels and the guide check's fix (main, full check passed on 3065d89),
+  waiting for the owner's go. **Local only**: branch viewer-joints, the
+  3D viewer prototype. Where everything stands and what is next:
+  docs/HANDOFF.md and docs/OWNER_QUEUE.md ("Now").
+
 ## Phases
 
 - **Phases 0–5** done by 2026-10-05: the robot.yaml standard, the robot
@@ -594,6 +602,32 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-11-04: nothing deployed since 2026-10-31; six decisions wait for
+  the owner (docs/OWNER_QUEUE.md "Now"). Live numbers, read only: 14
+  accounts (4 new on 3 November, GitHub or Google), 10 people signed in
+  during the week, no favourites used, no new report, no reply yet to
+  creator requests 1 and 2. Visits (the server's own count; bots that
+  pose as browsers are still in it): 30 Oct 9,339 page views, 1,495
+  visitors; 31 Oct 8,913 / 2,354; 1 Nov 5,783 / 1,722; 2 Nov 4,010 /
+  2,025; 3 Nov 8,810 / 7,136 (mostly a crawler; the home page 399 views
+  against 179 the day before). Links and searches, 28 Oct–3 Nov: Google
+  241 views, Bing 36, the Open Robotics forum 31, Weekly Robotics 22,
+  LinkedIn 15. The nightly count ran out of memory on the load test's
+  logs: 26–29 October were never counted and the logs are gone (lesson
+  added; the fix is not built yet).
+- 2026-10-31 (night): DEPLOYED 697dd6e on the owner's go (backup
+  pre-deploy-20261031-1911): the Publish button's messages, the guides'
+  link fix, the batch 2 guide specs, the Moonshots batch file. Then:
+  guides batch 2 stopped after 3 of 10 (the Anthropic account's credit
+  ran out; the 3 drafts are blocked); the Moonshots dry run (nothing to
+  publish, 4 to review, 3 known; docs/batches/moonshots-1-report.md).
+  Pushed, not deployed: 86c8994 (3D labels: "View the robot" only for a
+  whole robot; 296 of 365 live models are loose parts), bdca5b7 (the
+  guide check's false alarms), 3065d89 (test); full check on 3065d89:
+  unit 1537, database 165, browser 335, EXIT 0. Written: the affiliate
+  research (docs/affiliates/), docs/VIEWER_PLAN.md with an SO-101
+  prototype (local branch viewer-joints), docs/UPLOADS_PLAN.md (facts in
+  docs/uploads/).
 - 2026-10-31 (evening, 4): SO-101's step-by-step guide PUBLISHED by the
   owner (cmvwgtw1v…, 14:41 UTC; a first try did not reach the database,
   cause unknown: no server error logged). Live on phone and desktop: 30

@@ -9,6 +9,9 @@ Think "GitHub + Hugging Face, but for physical robots", with one promise:
 **if a robot is on Robotheca, you can actually rebuild it.**
 
 ## Read these first (in this order)
+0. **Every new session starts with `docs/HANDOFF.md` and
+   `docs/OWNER_QUEUE.md`**: where the work stands, what is live, what
+   waits for the owner, and what comes next.
 1. `docs/BRIEF.md` — goal, audiences, positioning, decisions already taken
 2. `docs/PLAN.md` — MVP scope and the build phases with acceptance criteria
 3. `docs/STATUS.md` — where the project stands: phases done, the beta, dates
