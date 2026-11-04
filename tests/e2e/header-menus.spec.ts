@@ -44,9 +44,16 @@ test("on a phone, one menu at a time and the account at the far right", async ({
   const menu = page.getByRole("button", { name: "Menu" });
 
   // The account after Menu, its menu ending at the header's right edge.
-  const menuBox = (await menu.boundingBox())!;
-  const accountBox = (await accountButton(page).boundingBox())!;
-  expect(accountBox.x).toBeGreaterThan(menuBox.x + menuBox.width - 1);
+  // Both measured once the account is shown: Menu moves left when it
+  // appears (a full run once measured Menu before, 2026-11-04).
+  await expect(accountButton(page)).toBeVisible();
+  await expect
+    .poll(async () => {
+      const menuBox = (await menu.boundingBox())!;
+      const accountBox = (await accountButton(page).boundingBox())!;
+      return accountBox.x - (menuBox.x + menuBox.width);
+    })
+    .toBeGreaterThan(-1);
 
   await accountButton(page).click();
   const panel = accountMenu(page).locator("> div");

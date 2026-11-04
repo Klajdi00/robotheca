@@ -474,6 +474,10 @@ corrects something.
   site's page was fetched before the redirect was followed (it allowed
   everything, as it turned out). A robots.txt that redirects is followed
   and read before anything else on that site is fetched.
+- 2026-11-04: a shell loop reading 1,191 cached mesh files (1 GB) ran
+  beside `check:all`, and a database test timed out (the database tests
+  took 328 s instead of 107 s). Nothing else that reads or writes much,
+  file scans included, runs while the full check runs.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner
