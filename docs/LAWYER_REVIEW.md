@@ -1,5 +1,9 @@
 # Robotheca: scope of a fixed-price legal review (for quotes)
 
+**The version to send is docs/LAWYER_BRIEF.md** (2026-11-05, item 22.7:
+the upload questions first, no internal references, facts as of that
+day). This page keeps the working notes behind it.
+
 **Status (2026-10-14): not before the beta.** The owner decided to open the
 public beta without this review. The page is kept for later: a legal
 review is reconsidered before any revenue (affiliate links, the JLC

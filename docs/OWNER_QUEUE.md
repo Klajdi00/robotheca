@@ -695,7 +695,10 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
     7. **Publishing without GitHub**: files on our own server, nothing
        built before the lawyer's answer. All open legal questions in
        docs/LAWYER_REVIEW.md as one short list you can send to a lawyer,
-       upload questions first, sent to you. **Ready to start.**
+       upload questions first, sent to you. **Done 2026-11-05**:
+       docs/LAWYER_BRIEF.md (16 questions, uploads first, then what is
+       live, then revenue; the 5 texts to review; a fixed-price request),
+       sent to you; you are asking a lawyer.
     8. **Design rule for new screens** (My workshop, Publish your robot,
        the 3D viewer): the "Assembly manual" design from docs/design. No
        ready-made animated component libraries (Magic UI, React Bits,
