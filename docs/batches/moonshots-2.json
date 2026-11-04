@@ -257,5 +257,31 @@
       }
     ],
     "note": "Sim-to-real training and deployment for the Unitree Go1 (Edu version): one policy with many gaits you steer live, with a pretrained checkpoint in the repository. It needs a Unitree Go1 Edu."
+  },
+  {
+    "slug": "kungfubot",
+    "name": "KungfuBot (PBHC)",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/TeleHuman/PBHC",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "aliases": [
+      "PBHC"
+    ],
+    "survey": {
+      "license": "CC-BY-NC-4.0 (LICENSE-CC-BY-NC-4.0.md: the Creative Commons Attribution-NonCommercial 4.0 International text; README: \"This codebase is under CC BY-NC 4.0 license. You may not use the material for commercial purposes\")",
+      "licenseFrom": "read 2026-11-04 at the default branch (main, commit ffac5cd), GitHub API",
+      "status": "active: last commit 2026-07-01 on main",
+      "statusFrom": "GitHub API, 2026-11-04"
+    },
+    "closedParts": [
+      {
+        "name": "NVIDIA Isaac Gym",
+        "note": "Training a policy needs Isaac Gym (README: \"Train the policy in IsaacGym\"), a closed NVIDIA download."
+      }
+    ],
+    "note": "Non-commercial: the code is under CC BY-NC 4.0. Physics-based whole-body control that teaches a Unitree G1 highly dynamic skills from human motion (the repository: \"Learning Highly-Dynamic Skills\"); its testbed is the Unitree G1. Listed as normal software, not in the Moonshots row (the owner, 2026-11-04)."
   }
 ]

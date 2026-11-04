@@ -787,5 +787,348 @@
       }
     ],
     "unverified": null
+  },
+  {
+    "slug": "extreme-parkour",
+    "codeLicense": "CC-BY-NC-4.0",
+    "weightsLicense": null,
+    "weightsSource": null,
+    "assetsLicense": null,
+    "closedParts": [
+      {
+        "name": "NVIDIA Isaac Gym",
+        "note": "Training needs the Isaac Gym binaries, a closed NVIDIA download (README)."
+      }
+    ],
+    "commercialUseOverride": "",
+    "commercialUseNote": null,
+    "dismissConflicts": false,
+    "labels": [
+      "Non-commercial",
+      "Closed core"
+    ],
+    "reason": "The code is under CC BY-NC 4.0 (a non-software, non-commercial licence), given as a short summary with a link rather than the full legal text, so the reader may not recognise it. The rule gives NO by itself once the licence is set.",
+    "evidence": [
+      {
+        "path": "LICENSE",
+        "commit": "d2ffe27",
+        "quote": "Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0)"
+      },
+      {
+        "path": "LICENSE",
+        "commit": "d2ffe27",
+        "quote": "This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License."
+      },
+      {
+        "path": "README.md",
+        "commit": "d2ffe27",
+        "quote": "# Download the Isaac Gym binaries from https://developer.nvidia.com/isaac-gym"
+      }
+    ],
+    "unverified": "Isaac Gym's own terms were not read."
+  },
+  {
+    "slug": "agopengps",
+    "codeLicense": "Apache-2.0",
+    "weightsLicense": null,
+    "weightsSource": null,
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "",
+    "commercialUseNote": null,
+    "dismissConflicts": true,
+    "labels": [],
+    "reason": "Apache-2.0, commercial use yes. A person confirms three things before it is published: the experimental note (it steers a vehicle with a person on board), the maintenance-mode statement, and the Boards repository's GPL-3.0 licence file, added only on 2026-10-31.",
+    "evidence": [
+      {
+        "path": "LICENSE",
+        "commit": "64984a3",
+        "quote": "Apache License Version 2.0, January 2004"
+      },
+      {
+        "path": "README.md",
+        "commit": "64984a3",
+        "quote": "AgOpenGPS WinForms has reached its final development stage (April 2026)."
+      },
+      {
+        "path": "AgOpenGPS-Official/Boards: LICENSE (commit 729dabc, 2026-10-31)",
+        "commit": "c8a3da7",
+        "quote": "GNU GENERAL PUBLIC LICENSE Version 3, 29 June 2007"
+      },
+      {
+        "path": "AgOpenGPS-Official/Boards: commit message of 729dabc",
+        "commit": "729dabc",
+        "quote": "The contents of this repository were originally published in the Support folder of AgOpenGPS-Official/AgOpenGPS (added in 1f4df19c, removed in 9d72a25f), which was licensed under GPL-3.0 at the time."
+      }
+    ],
+    "unverified": "The README says active development moved to \"the Avalonia version\", but the organisation's AgValoniaGPS repository is archived (2026-06-25) and AgOpenWeb is the newest; which one is the successor was not confirmed. Footage: only the official training playlist named in the 2026-10-30 research and community clips; no creator video of autosteer was confirmed today."
+  },
+  {
+    "slug": "perceptive-humanoid-parkour",
+    "codeLicense": "Apache-2.0",
+    "weightsLicense": "Apache-2.0",
+    "weightsSource": "https://github.com/amazon-far/php_parkour/releases/tag/student-assets-v1",
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "",
+    "commercialUseNote": null,
+    "dismissConflicts": false,
+    "labels": [],
+    "reason": "Code Apache-2.0. The weights are a release of the same repository with no licence of their own stated; Apache-2.0 is assumed from the repository. A person confirms that reading.",
+    "evidence": [
+      {
+        "path": "LICENSE",
+        "commit": "c7c9ce3",
+        "quote": "Apache License Version 2.0, January 2004"
+      },
+      {
+        "path": "GitHub release student-assets-v1 (2026-10-09), read through the API",
+        "commit": "c7c9ce3",
+        "quote": "php-student-v1.tar.gz (12,732,802 bytes) and SHA256SUMS"
+      },
+      {
+        "path": "README.md",
+        "commit": "c7c9ce3",
+        "quote": "The release contains sanitized `depth_backbone.onnx` and `student.onnx` files, without raw `.pt` or teacher checkpoints."
+      }
+    ],
+    "unverified": "No file says in words that the release assets are under the repository's licence; NOTICE was not read."
+  },
+  {
+    "slug": "motionbricks",
+    "codeLicense": "Apache-2.0",
+    "weightsLicense": "LicenseRef-NVIDIA-Open-Model-Agreement",
+    "weightsSource": "https://huggingface.co/nvidia/MotionBricks",
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "UNKNOWN",
+    "commercialUseNote": "The card says the NVIDIA Open Model Agreement permits commercial use and redistribution of modified models, subject to its terms; the agreement itself has not been read yet. The bundled sample motions are under an evaluation-only licence.",
+    "dismissConflicts": true,
+    "labels": [
+      "Custom weights terms"
+    ],
+    "reason": "Code Apache-2.0 (docs and media CC-BY-4.0). Weights under the NVIDIA Open Model Agreement, stated in the card's text only (no licence tag, no licence file). Commercial use stays unknown until a person reads the agreement; sample motions are evaluation-only and optional.",
+    "evidence": [
+      {
+        "path": "LICENSE",
+        "commit": "54fc563",
+        "quote": "This code is dual-licensed with documentation/skills/assets under the CC-BY-4.0 AND source code under Apache-2.0 license terms."
+      },
+      {
+        "path": "huggingface.co/nvidia/MotionBricks: README.md (read 2026-11-04)",
+        "commit": "3cb362d",
+        "quote": "the SOMA and G1 weights use the NVIDIA Open Model Agreement. It permits commercial use and redistribution of modified models, subject to its terms."
+      },
+      {
+        "path": "huggingface.co/nvidia/MotionBricks: README.md (read 2026-11-04)",
+        "commit": "3cb362d",
+        "quote": "the separately bundled BONES samples and listed derivatives use the NVIDIA Sample Data Evaluation License, for internal evaluation and testing of NVIDIA technologies."
+      }
+    ],
+    "unverified": "The agreement's page on nvidia.com was not opened (its robots.txt was not read). Whether the sample motions should set an assets licence (which would make commercial use NO by the AND rule) is the owner's choice: the card says the model repository does not include them."
+  },
+  {
+    "slug": "dm0-5",
+    "codeLicense": "Apache-2.0",
+    "weightsLicense": "LicenseRef-Gemma-Terms-of-Use",
+    "weightsSource": "https://huggingface.co/Dexmal/DM05",
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "YES",
+    "commercialUseNote": "The weights' card names the Gemma terms: commercial use allowed, with use restrictions passed on to every user (as for openpi).",
+    "dismissConflicts": false,
+    "labels": [
+      "Custom weights terms"
+    ],
+    "reason": "Code Apache-2.0. The weights carry only the card tag \"gemma\": no licence file and no named base model. Recommended: the same reading as openpi's Gemma weights, once a person confirms the tag is the creator's statement.",
+    "evidence": [
+      {
+        "path": "LICENSE",
+        "commit": "fe1ed79",
+        "quote": "Apache License Version 2.0, January 2004"
+      },
+      {
+        "path": "huggingface.co/Dexmal/DM05: README.md front matter (read 2026-11-04)",
+        "commit": "5cd1873",
+        "quote": "license: gemma"
+      },
+      {
+        "path": "huggingface.co/Dexmal/DM05-SO101-Pick-Cube: API (read 2026-11-04)",
+        "commit": "8617f0c",
+        "quote": "license: gemma; base_model: Dexmal/DM05; adapter_model.safetensors"
+      }
+    ],
+    "unverified": "No Gemma terms file in either model repository; the base model is not named, so why the Gemma terms apply is not stated by the creator."
+  },
+  {
+    "slug": "openvla-oft",
+    "codeLicense": "MIT",
+    "weightsLicense": "LicenseRef-Llama-2-Community-License",
+    "weightsSource": "https://huggingface.co/moojink/openvla-7b-oft-finetuned-libero-spatial-object-goal-10",
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "YES",
+    "commercialUseNote": "Read as the Llama 2 Community License (OpenVLA's README; this card says MIT): commercial use allowed, a separate license above 700 million monthly users, and an acceptable use policy.",
+    "dismissConflicts": false,
+    "labels": [
+      "Custom weights terms"
+    ],
+    "reason": "Code MIT. The card says MIT, but the weights are a fine-tune of OpenVLA-7B, which Robotheca already shows under the stricter Llama 2 reading: the same reading here, for consistency.",
+    "evidence": [
+      {
+        "path": "LICENSE",
+        "commit": "e4287e9",
+        "quote": "MIT License Copyright (c) 2025 Moo Jin Kim, Chelsea Finn, Percy Liang."
+      },
+      {
+        "path": "huggingface.co/moojink/openvla-7b-oft-finetuned-libero-spatial-object-goal-10: README.md (read 2026-11-04)",
+        "commit": "638918f",
+        "quote": "license: mit / This repository contains the OpenVLA-OFT checkpoint trained on 4 LIBERO task suites combined"
+      },
+      {
+        "path": "openvla/openvla README.md, as quoted in Robotheca's openvla entry",
+        "commit": "main",
+        "quote": "are derived from Llama-2, and as such are subject to the Llama Community License"
+      }
+    ],
+    "unverified": "The OFT card itself does not mention Llama 2; the link rests on the base model. The GitHub repository is a fork of openvla/openvla. Only LIBERO (simulation) checkpoints were found on Hugging Face."
+  },
+  {
+    "slug": "omnivla",
+    "codeLicense": "MIT",
+    "weightsLicense": "LicenseRef-Llama-2-Community-License",
+    "weightsSource": "https://huggingface.co/NHirose/omnivla-original",
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "YES",
+    "commercialUseNote": "Read as the Llama 2 Community License (built on OpenVLA-OFT, a fine-tune of OpenVLA-7B; the card says MIT): commercial use allowed, a separate license above 700 million monthly users, and an acceptable use policy.",
+    "dismissConflicts": false,
+    "labels": [
+      "Custom weights terms"
+    ],
+    "reason": "Code MIT (a modification of OpenVLA-OFT, as its LICENSE says). The card says MIT; the same stricter Llama 2 reading as openvla and OpenVLA-OFT.",
+    "evidence": [
+      {
+        "path": "LICENSE",
+        "commit": "5182600",
+        "quote": "Original Copyright (c) 2025 Moo Jin Kim, Chelsea Finn, Percy Liang. Modifications Copyright (c) 2025 Noriaki Hirose, Catherine Glossop, Dhruv Shah, Sergey Levine"
+      },
+      {
+        "path": "huggingface.co/NHirose/omnivla-original: README.md (read 2026-11-04)",
+        "commit": "e36a84d",
+        "quote": "license: mit"
+      },
+      {
+        "path": "huggingface.co/NHirose/omnivla-original: API (read 2026-11-04)",
+        "commit": "e36a84d",
+        "quote": "safetensors total 7541237184 (the same parameter count as openvla/openvla-7b)"
+      }
+    ],
+    "unverified": "Neither the card nor the README names the base model in words; the OpenVLA link rests on the LICENSE's original copyright and the parameter count. The BDD dataset it uses keeps its own terms (README)."
+  },
+  {
+    "slug": "magma-8b",
+    "codeLicense": "MIT",
+    "weightsLicense": "LicenseRef-Llama-3-Community-License",
+    "weightsSource": "https://huggingface.co/microsoft/Magma-8B",
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "UNKNOWN",
+    "commercialUseNote": "The card says MIT, but the model uses Meta Llama 3 as its backbone; the Llama 3 Community License has not been read by Robotheca yet, and the card says the model is designed only for research purposes.",
+    "dismissConflicts": false,
+    "labels": [
+      "Custom weights terms",
+      "Conflicting license statements"
+    ],
+    "reason": "Code MIT. The weights card says MIT and also names Meta Llama 3 as the backbone LLM: the stricter reading (Llama 3 Community License) is shown, as for openvla. Commercial use unknown until a person reads the Llama 3 licence.",
+    "evidence": [
+      {
+        "path": "LICENSE",
+        "commit": "e373780",
+        "quote": "MIT License Copyright (c) Microsoft Corporation."
+      },
+      {
+        "path": "huggingface.co/microsoft/Magma-8B: README.md (read 2026-11-04)",
+        "commit": "4159b1d",
+        "quote": "The model is shared by Microsoft Research and is licensed under the MIT License."
+      },
+      {
+        "path": "huggingface.co/microsoft/Magma-8B: README.md (read 2026-11-04)",
+        "commit": "4159b1d",
+        "quote": "Language Model: We use Meta LLama-3 as the backbone LLM."
+      },
+      {
+        "path": "huggingface.co/microsoft/Magma-8B: README.md (read 2026-11-04)",
+        "commit": "4159b1d",
+        "quote": "It is designed only for research purposes and aimed at knowledge-sharing and accelerating research in multimodal AI"
+      }
+    ],
+    "unverified": "The Llama 3 licence text was not read (meta-llama/Meta-Llama-3-8B-Instruct is gated; only its licence tag \"llama3\" was read through the API)."
+  },
+  {
+    "slug": "foundationpose",
+    "codeLicense": "LicenseRef-NVIDIA-License",
+    "weightsLicense": "LicenseRef-NVIDIA-Open-Model-License",
+    "weightsSource": "https://huggingface.co/nvidia/foundationpose",
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "NO",
+    "commercialUseNote": "The code is under NVIDIA's non-commercial source code licence (research or evaluation only). The ONNX models on Hugging Face are under the NVIDIA Open Model License, but they are run with this code.",
+    "dismissConflicts": false,
+    "labels": [
+      "Non-commercial"
+    ],
+    "reason": "Code non-commercial (NVIDIA licence, 3.3 Use Limitation), which the reader will not recognise as a standard licence; weights (ONNX) NVIDIA Open Model License. By the AND rule commercial use is NO.",
+    "evidence": [
+      {
+        "path": "LICENSE",
+        "commit": "a1b694b",
+        "quote": "The Work and any derivative works thereof only may be used or intended for use non-commercially."
+      },
+      {
+        "path": "LICENSE",
+        "commit": "a1b694b",
+        "quote": "As used herein, \"non-commercially\" means for research or evaluation purposes only."
+      },
+      {
+        "path": "huggingface.co/nvidia/foundationpose: README.md (read 2026-11-04)",
+        "commit": "18d8309",
+        "quote": "License to use these models is covered by the NVIDIA Open Model License."
+      }
+    ],
+    "unverified": "Whether the ONNX models can be used commercially without this code (for example through Isaac ROS) was not checked."
+  },
+  {
+    "slug": "graspgen",
+    "codeLicense": "LicenseRef-NVIDIA-License",
+    "weightsLicense": "LicenseRef-NVIDIA-License",
+    "weightsSource": "https://huggingface.co/adithyamurali/GraspGenModels",
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "NO",
+    "commercialUseNote": "Code and weights are under the NVIDIA License, which allows non-commercial use only.",
+    "dismissConflicts": false,
+    "labels": [
+      "Non-commercial"
+    ],
+    "reason": "Code and weights are both under the NVIDIA License (non-commercial, 3.3 Use Limitation): the weights' licence file was added to the model repository, so the licence is now stated. The reader will not recognise the text.",
+    "evidence": [
+      {
+        "path": "LICENSE",
+        "commit": "2dd8852",
+        "quote": "3.3 Use Limitation. The Work and any derivative works thereof only may be used or intended for use non-commercially."
+      },
+      {
+        "path": "huggingface.co/adithyamurali/GraspGenModels: LICENSE (read 2026-11-04)",
+        "commit": "ec1ccbb",
+        "quote": "3.3 Use Limitation. The Work and any derivative works thereof only may be used or intended for use non-commercially."
+      },
+      {
+        "path": "LICENSE_ASSETS.md",
+        "commit": "2dd8852",
+        "quote": "The Franka urdf files in assets/franka/ has minor modifications from those in the \"franka_description\" component of the franka_ros package."
+      }
+    ],
+    "unverified": "The newer GraspGenX model (adithyamurali/GraspGenXModel, NVIDIA Open Model License tag, empty card) is not included. The dataset's CC BY 4.0 is only a README badge, not read."
   }
 ]

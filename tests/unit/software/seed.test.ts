@@ -28,7 +28,9 @@ const secondWave = entries.slice(399, 874);
 /** The third wave (2026-10-22): ROS 2 lists, GitHub search, Hugging Face. */
 const thirdWave = entries.slice(874, 1057);
 /** The Unitree wave (2026-10-23): five entries of unitreerobotics. */
-const unitreeWave = entries.slice(1057);
+const unitreeWave = entries.slice(1057, 1062);
+// Moonshots batch 2 and AI models batch 1 (the owner's yes, 2026-11-04).
+const wowWave = entries.slice(1062);
 
 describe("seed/software.json", () => {
   it("is valid", () => {
@@ -115,6 +117,16 @@ describe("seed/software.json", () => {
     expect(
       thirdWave.filter((e) => !e.survey.licenseFrom.includes("2026-10-22")),
     ).toEqual([]);
+  });
+
+  it("the wave of 2026-11-04: Moonshots software and AI models, licences read that day", () => {
+    expect(wowWave).toHaveLength(25);
+    expect(wowWave.filter((e) => e.kind === "AI_MODEL")).toHaveLength(13);
+    expect(
+      wowWave.filter((e) => !e.survey.licenseFrom.includes("2026-11-04")),
+    ).toEqual([]);
+    // KungfuBot: listed as normal software, non-commercial (the owner).
+    expect(bySlug("kungfubot")?.survey.license).toMatch(/^CC-BY-NC-4\.0/);
   });
 
   it("the Unitree wave (2026-10-23): open software for closed robots, closed parts said", () => {
