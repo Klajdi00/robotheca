@@ -976,7 +976,59 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
         waiting for your choice**: A the plate, B the servo, C the bracket
         (each drawing 1.2 to 1.5 KB, 2.9 KB of shared CSS; stills and GIFs
         sent, files in the session's scratchpad mascot/). Nothing on the
-        site changed.
+        site changed. **Your choice, 2026-11-04 (night): B, the servo.**
+        Built after item 21 is live; nothing changes on the site before.
+    25. **Your answers of 2026-11-04 (night)**, in your order:
+        1. **Deploy: go**, one deploy: the code tip for the 19 robots
+           (3f18f63), the MuJoCo branch (mujoco-1104), and 2, 3, 4 and 8
+           below once each is built and checked; backup first, the full
+           check with nothing heavy beside it; an item not ready or failing
+           its check stays out, and you are told. After: live at 390 px and
+           desktop, one robot with the tip fix, then NormaCore, Spot Micro
+           Leika and WheelLeg in the browser.
+        2. **Oversized meshes: yes** for LeKiwi and AM-ARM200: only the
+           meshes over MuJoCo's 200,000 triangles, simplified in memory,
+           "Physics adjusted to run in the browser" on the page; each
+           checked by eye at 390 px and desktop, screenshots to you; one
+           that comes apart is held back like CamBot and K2. RAPID Hand
+           stays without the button; a short, friendly GitHub issue for its
+           creator (the empty 84-byte mesh, with its path) drafted for you,
+           not posted.
+        3. **Licence label: yes.** A code licence that itself forbids
+           commercial use shows "Non-commercial"; "Non-commercial weights"
+           only when the code allows commercial use and the weights do not.
+           FoundationPose, GraspGen and any other entry in the same case.
+        4. **Before any software entry is published**: the weekly check
+           never overwrites a reviewed licence. A new commit that leaves
+           the licence file alone changes nothing; a changed licence file
+           keeps the reviewed licence on the page, marks the entry "Licence
+           changed: check again" on /admin/survey, and you are told. A test
+           for each case. Then screenshots of the Moonshots row with the 25
+           drafts (local preview, 390 px and desktop); they stay hidden
+           until your go.
+        5. **Guides batch 2**: the checker's blocking findings read for
+           each of the 10 drafts (reading only, no API call), a table:
+           guide, blocking count, real problems vs false alarms, verdict
+           (ready for your review / needs a fix / reject), ready ones
+           first. Nothing rewritten or regenerated; nothing spends the
+           credit (about $7 left). You reject the 5 old drafts yourself.
+        6. **Layouts** (docs/LAYOUTS_PLAN.md), after the deploy, on a new
+           branch from main, nothing live without your go: the structure
+           yes; key facts in the side column only; the creator's README on
+           the page only under a licence that allows copying and commercial
+           use (MIT, Apache, BSD, the GPL family, CC BY, CC BY-SA and the
+           like), with the licence, the creator, a link to the original and
+           the commit; never for unlicensed, non-commercial or
+           no-derivatives repositories (a link instead); Robotheca's
+           summary first; "showing creators' READMEs" added to
+           docs/LAWYER_REVIEW.md. Install commands copied word for word
+           from the creator's README, each checked before it shows, the top
+           100 first; your check on /admin, approve/reject, 20 at a time.
+           The layouts first (about 2 days), then the new data (4 to 5).
+        7. **Mascot: B, the servo** (item 24).
+        8. **Small fix**: /admin/featured refused "LeKiwi" ("No robot has
+           this address"): any capitalisation, extra spaces and a full
+           robotheca.org address accepted.
 
 ## Earlier decisions still open
 
