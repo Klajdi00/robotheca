@@ -125,9 +125,11 @@ export async function compileModel(
           source: {
             kind: "mjcf",
             path: plan.mjcf.path,
-            ...(sceneSimplified && {
-              adjustments: ["mesh_simplified" as const],
-            }),
+            // Set inside the downloads' callbacks, which TypeScript does
+            // not follow: hence the ternary.
+            ...((sceneSimplified as boolean)
+              ? { adjustments: ["mesh_simplified" as const] }
+              : {}),
           },
         };
       } catch (e) {

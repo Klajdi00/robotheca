@@ -487,6 +487,9 @@ corrects something.
   19 robots were stored with it. A text built from a value is read in
   the dry run for every value it takes, not only the one it was written
   for.
+- 2026-11-05: a commit went in although the type check had just failed:
+  `tsc … | head` gives head's exit code, so `&& git commit` ran anyway.
+  Read the type check's output on its own, and commit in a separate step.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner
