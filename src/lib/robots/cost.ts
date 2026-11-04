@@ -356,12 +356,28 @@ const FILAMENT_LINE =
 
 /**
  * Whether the cost leaves out the 3D-printing filament: the robot has a
- * print time and its parts list prices no filament (the owner, 2026-11-04:
- * LeKiwi's 34 hours of printing are in no total).
+ * print time or printed parts, and its parts list prices no filament (the
+ * owner, 2026-11-04: LeKiwi's 34 hours of printing are in no total; then
+ * yes for every robot with printed parts, though no print time is known).
  */
 export function leavesOutFilament(
   printHours: number | null,
   lines: Array<{ name: string }>,
+  printedParts = false,
 ): boolean {
-  return printHours !== null && !lines.some((l) => FILAMENT_LINE.test(l.name));
+  return (
+    (printHours !== null || printedParts) &&
+    !lines.some((l) => FILAMENT_LINE.test(l.name))
+  );
+}
+
+/**
+ * Whether a robot has parts to print: its tools name a 3D printer (the
+ * explicit fact, first), or its score counted STL or 3MF parts.
+ */
+export function hasPrintedParts(
+  printable: boolean,
+  tools: string[] | null,
+): boolean {
+  return printable || (tools ?? []).some((t) => /3d\s*print/i.test(t));
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { leavesOutFilament } from "@/lib/robots/cost";
+import { hasPrintedParts, leavesOutFilament } from "@/lib/robots/cost";
 import { robotCost } from "@/lib/robots/cost-corrections";
 
 const line = (quantity: number, unitPrice: number) => ({
@@ -69,5 +69,17 @@ describe("3D-printing filament", () => {
     expect(leavesOutFilament(34, [{ name: "PLA filament 1 kg" }])).toBe(false);
     expect(leavesOutFilament(34, [{ name: "PETG spool" }])).toBe(false);
     expect(leavesOutFilament(null, [{ name: "Raspberry Pi 5" }])).toBe(false);
+  });
+
+  // The owner, 2026-11-04: also every robot with printed parts, though no
+  // print time is known.
+  it("is left out for printed parts without a print time", () => {
+    const pi = [{ name: "Raspberry Pi 5" }];
+    expect(leavesOutFilament(null, pi, true)).toBe(true);
+    expect(leavesOutFilament(null, [{ name: "PLA, 1 kg" }], true)).toBe(false);
+    expect(hasPrintedParts(true, [])).toBe(true);
+    expect(hasPrintedParts(false, ["Soldering iron", "3D printer"])).toBe(true);
+    expect(hasPrintedParts(false, ["Soldering iron"])).toBe(false);
+    expect(hasPrintedParts(false, null)).toBe(false);
   });
 });

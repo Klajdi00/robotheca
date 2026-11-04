@@ -18,6 +18,7 @@ import {
 } from "@/components/robots/sections/buildability";
 import {
   cadSourceCount,
+  hasPrintableParts,
   labelFacts,
   printablePartsCount,
   scoreLabel,
@@ -59,7 +60,7 @@ import {
   PLATFORM_NAMES,
   pagePlatform,
 } from "@/lib/robots/listing";
-import { leavesOutFilament } from "@/lib/robots/cost";
+import { hasPrintedParts, leavesOutFilament } from "@/lib/robots/cost";
 import { filesHref } from "@/lib/robots/repo-files";
 import { chosenOnRobotheca } from "@/lib/robots/chosen-licenses";
 import type { ExternalLinkType } from "@/lib/robot-yaml";
@@ -712,7 +713,14 @@ export default async function RobotPage({
                           {cost.leavesOut}
                         </span>
                       )}
-                      {leavesOutFilament(robot.printHours, robot.bomItems) && (
+                      {leavesOutFilament(
+                        robot.printHours,
+                        robot.bomItems,
+                        hasPrintedParts(
+                          hasPrintableParts(data.buildability, robot.tools),
+                          robot.tools,
+                        ),
+                      ) && (
                         <span className="block text-[14px] font-semibold">
                           excluding 3D-printing filament
                         </span>

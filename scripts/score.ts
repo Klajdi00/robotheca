@@ -81,19 +81,32 @@ async function main() {
         const measured = await measureBuildability(prisma, robot.id);
         if (!measured) continue;
         const before = robot.buildability as {
-          components?: Array<{ key: string; reason: string }>;
+          components?: Array<{
+            key: string;
+            reason: string;
+            hint?: string | null;
+          }>;
         } | null;
         const parts = (b: typeof before) =>
           b?.components?.find((c) => c.key === "parts")?.reason ?? "";
+        // The tips too: a reworded tip changes no points (the code tip,
+        // 2026-11-04).
+        const hints = (b: typeof before) =>
+          (b?.components ?? []).map((c) => `${c.key}: ${c.hint ?? ""}`);
+        const newHints = hints(measured.score).filter(
+          (h) => !hints(before).includes(h),
+        );
         const total = measured.score.total;
         if (
           total === robot.buildabilityScore &&
-          parts(before) === parts(measured.score)
+          parts(before) === parts(measured.score) &&
+          newHints.length === 0
         )
           continue;
         changed++;
         console.log(
-          `${robot.slug}: ${robot.buildabilityScore ?? "none"} -> ${total} | parts: ${parts(measured.score)}`,
+          `${robot.slug}: ${robot.buildabilityScore ?? "none"} -> ${total} | parts: ${parts(measured.score)}` +
+            newHints.map((h) => `\n  new tip ${h}`).join(""),
         );
       }
       console.log(
