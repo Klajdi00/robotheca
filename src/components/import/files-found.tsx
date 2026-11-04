@@ -1,5 +1,6 @@
 import type { Analysis } from "@/lib/import/analyse";
 import type { LicenseProblem } from "@/lib/import/licenses";
+import { xacroNote } from "@/lib/import/xacro";
 import { formatBytes } from "@/lib/model/viewer";
 import {
   EXECUTABLES_WARNING,
@@ -63,7 +64,9 @@ export function FilesFound({ analysis }: { analysis: Analysis }) {
           detail: found.xacros.length
             ? `${found.xacros.length} .xacro file(s), not read yet`
             : "No URDF file found.",
-          note: "A URDF lets visitors see the whole robot in 3D.",
+          note: found.xacros.length
+            ? xacroNote(found.xacros)
+            : "A URDF lets visitors see the whole robot in 3D.",
           status: "missing",
         },
   );
