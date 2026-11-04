@@ -34,7 +34,14 @@ promise: if a robot is on Robotheca, you can rebuild it. One owner
 
 ## Live now
 
-- **772f5c5**, deployed 2026-11-04 11:39 UTC (backup
+- **1d4e7a8**, deployed 2026-11-04 16:47 UTC (backup
+  pre-deploy-20261104-1647): the software batches as 25 drafts (the
+  owner's 10 reviews saved, none published), LeKiwi's page fixes (shop
+  names from links, the creator's total first, Robotheca's summaries),
+  the filament note on 82 robots, the code tip for LeRobot robots.
+  Not deployed: 3f18f63 (the tip for ROS and Arduino robots; then score
+  the 19 robots of docs/STATUS.md 2026-11-04 evening).
+- Before it, **772f5c5** (2026-11-04 11:39 UTC, backup
   pre-deploy-20261104-1134): 479 robots, 36 "Ready to build", Favourites,
   sign-up protections, step-by-step guides (SO-101's published by the
   owner), "View the robot" only for a whole robot, "Try it in the

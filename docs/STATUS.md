@@ -7,9 +7,10 @@ a beta step is done.
 
 ## Now (2026-11-04)
 
-- **Live**: 772f5c5 (2026-11-04 11:39 UTC): the phone and menu fixes,
-  Filters in view, "hexapod" as a type (21 robots moved); before it the
-  same day 675bc10 (Try it in the browser) and 3065d89 (the 3D labels).
+- **Live**: 1d4e7a8 (2026-11-04 16:47 UTC): the software batches as 25
+  drafts, LeKiwi's page fixes, the filament note on 82 robots; before it
+  the same day 772f5c5 (phone and menu fixes, "hexapod"), 675bc10 (Try
+  it in the browser) and 3065d89 (the 3D labels).
   **Local only**: branch viewer-joints, the 3D viewer prototype. Where
   everything stands and what is next: docs/HANDOFF.md and
   docs/OWNER_QUEUE.md ("Now", item 22).
@@ -603,6 +604,22 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-11-04 (evening): DEPLOYED 1d4e7a8 on the owner's go (items 22.20,
+  22.22, 22.23; backup pre-deploy-20261104-1647, no migration, every page
+  200, the rotation removed the two 31 October pre-deploy dumps). Full
+  check: lint, types, format, unit 1567, database 167 (alone, after one
+  timeout beside a file scan), browser 334 + the header test fixed and
+  passed 3 times alone. Then, after the backup pre-data-20261104-1651 and
+  each dry run: 25 software drafts (0 published; 808 software and 79 AI
+  models published, unchanged), their GitHub check, the owner's 10
+  reviews saved, the 6 LeRobot robots scored again (points unchanged).
+  The other 19 of the code tip's robots wait: its "its folder in the ROS 2
+  repository" was wrong outside LeRobot (fixed in 3f18f63, not deployed).
+  Live: LeKiwi €545.80 "excluding 3D-printing filament" with the €8.15
+  gap, shop names from the links, the summaries' headings, the new tip;
+  the filament note on 82 robots (4 with a print time, 78 with printed
+  parts by their score or their tools). No featured robot yet (the
+  owner's save on /admin/featured).
 - 2026-11-04 (afternoon): DEPLOYED 772f5c5 on the owner's go (items
   22.9, 22.12, 22.13; full check: lint, types, format, unit 1556,
   database 167, browser 344; backup pre-deploy-20261104-1134; one

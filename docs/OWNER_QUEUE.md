@@ -25,12 +25,13 @@ fixes and ZGPS-01's summary (all checked live). Earlier the same day:
 The public robot.yaml validator republished with "hexapod" (your go;
 robotheca/validate-robot-yaml 720555a, tags v1 and v1.1.0).
 
-**Built, waiting for the next deploy (your go)**: the two software
-batches as drafts (1c56e13, local branch page-fixes-1104): 12 software
-entries (Moonshots batch 2 and KungfuBot) and 13 AI models in
-seed/software.json, the 10 that wait for you in seed/software-review.json;
-after the deploy, `npm run software:seed` makes them drafts (nothing
-published). Its full check comes first.
+**Live since 2026-11-04 16:47 UTC: 1d4e7a8** (your go; backup
+pre-deploy-20261104-1647): the software batches as 25 drafts (none
+published), your 10 reviews saved, LeKiwi's fixes a–e, the filament note
+on 82 robots (22.22 c, your yes), the 6 LeRobot robots' new code tip.
+Details in item 22.23. **Built, waiting for the next deploy**: 3f18f63,
+the code tip for the 19 ROS, ROS 2 and Arduino robots (then they are
+scored again).
 
 **Built, not live**
 - Local branch viewer-joints (0a582d1, not pushed): the 3D viewer
@@ -890,9 +891,12 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
            list's $567.35 falls inside it, so its sum stays the cost.
         c. **"excluding 3D-printing filament"**: done in code where a
            print time is known and no line prices filament: 4 robots
-           (LeKiwi, SO-ARM-102, AM-ARM200, OpenRover). **Your decision**:
-           also the 67 robots with printed parts, a cost and no filament
-           line, though no print time is known (recommended: yes).
+           (LeKiwi, SO-ARM-102, AM-ARM200, OpenRover). **Your yes,
+           2026-11-04**: also the robots with printed parts, a cost and no
+           filament line, without a print time. **Live** (260067c, in
+           1d4e7a8): the "3D printable" tag's rule or tools that name a 3D
+           printer, so 78 robots more (the earlier "67" was counted
+           without the tools).
         d. **The code tip**: done in code; for a robot whose framework is
            known it now reads "Link to this robot's own code (its folder
            in the LeRobot repository, for example), or add it to this
@@ -913,6 +917,23 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
         batches is published or reaches the home page, the Moonshots row
         as a proposal with screenshots.** LeKiwi featured: your save with
         "Feature this robot", the home page checked after.
+        **Done 2026-11-04 (evening)**, live 1d4e7a8, each step after its
+        dry run: 25 drafts (0 published), their GitHub check, the 10
+        reviews saved. Labels as saved differ from the recommended ones on
+        3: FoundationPose and GraspGen show "Non-commercial weights" (their
+        code licence is NVIDIA's own text, which the label rule does not
+        read as non-commercial; commercial use is No either way), and
+        Magma-8B has no "Conflicting license statements" (the check
+        compares the README with the licence files, not the model card).
+        Extreme Parkour, OpenVLA-OFT and Magma-8B also show "stale" (no
+        recent commit), as every entry does. MotionBricks: the check read
+        CC-BY-4.0 (its LICENSE gives CC-BY-4.0 for docs and Apache-2.0 for
+        code); the review sets Apache-2.0, as recommended. Found: the
+        weekly check would replace a reviewed licence when a repository
+        gets a new commit (to fix before these are published). LeKiwi
+        checked live at 390 px and desktop: €545.80, "excluding
+        3D-printing filament", the €8.15 gap, shop names, the summaries'
+        headings, the new tip. No featured robot yet (your save).
 
 ## Earlier decisions still open
 
