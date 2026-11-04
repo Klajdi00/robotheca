@@ -563,11 +563,26 @@ their BOM as Markdown tables, often with one price and buy link per region.
 - `/robots/<slug>/try`, for robots with a URDF whose meshes are STL or OBJ
   and whose files fit the viewer's limit (80 MB). A page of its own: the
   robot page only links to it. Nothing is downloaded until "Start".
+- Only for robots that load (item 22.2, the owner, 2026-11-04): the
+  worker's `robot.simulate` job (`job.ts`, after each publish; `npm run
+  robots:simulate -- --all | --report`) reads the URDF at the pinned commit,
+  lists every mesh it names, visual and collision (`urdf-meshes.ts`),
+  matches each to a repository file (letter case aside when nothing matches
+  exactly, `resolveMeshRef`), and loads the robot with the browser's own
+  loader (`compile.ts`) in a sandboxed child, one check at a time. The
+  result is kept in `RobotModel.simulation` ({ commit, files, missing, ok,
+  source, error }); the button and the page need `ok` at the pinned commit.
+- The loader stores each mesh under a short name of its own and rewrites
+  the URDF's references to those names in memory: `package://` paths,
+  folders and letter case no longer matter. Robotheca never stores a
+  changed copy of a creator's file.
 - The browser downloads the files from GitHub at the pinned commit (LFS
   followed, `repoFetcher` shared with the 3D viewer) into MuJoCo's virtual
   file system; MuJoCo (`@mujoco/mujoco`, WebAssembly) compiles and steps
-  the model; three.js draws each geometry where MuJoCo puts it. Nothing runs
-  on our servers; URDF and MJCF are data (no DTD allowed, as everywhere).
+  the model; three.js draws each geometry where MuJoCo puts it. A visit
+  runs nothing on our servers (the worker's one check per commit runs the
+  same loader in its sandbox); URDF and MJCF are data (no DTD allowed, as
+  everywhere).
 - The creator's MuJoCo scene comes first: a `scene*.xml` beside the URDF or
   in a sibling `xml`, `mjcf` or `mujoco` folder (`plan.ts`). Its includes,
   meshes and textures are read from the XML (`mjcf.ts`) and must all be in

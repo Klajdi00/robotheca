@@ -460,7 +460,9 @@ corrects something.
   with quoted grep patterns hung (the quotes were stripped, a pipe ran
   apart and grep waited on input), although the 2026-10-15 lesson says
   so. Any server command with a quote or a pipe goes in a script file
-  (`scp`, then `sh /tmp/<name>.sh`), no exception.
+  (`scp`, then `sh /tmp/<name>.sh`), no exception. The same day a `docker
+  images --format "{{…}} {{…}}"` failed the same way: a `--format`
+  template with spaces is a quote too.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner

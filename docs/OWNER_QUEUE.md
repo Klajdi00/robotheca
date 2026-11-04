@@ -23,11 +23,19 @@ check's fix, checked live (item 22.1).
 **Built, not live**
 - Local branch viewer-joints (0a582d1, not pushed): the 3D viewer
   prototype (item 19); your OK of 2026-11-04, steps 2–3 come after 22.10.
-- Not built yet: the visit counter's fix (it ran out of memory on the
-  load test's logs; 26–29 October were never counted and cannot be
-  recovered); it goes out with item 22.2.
-- Not built yet: Koch's footnote numbers in the guide check (item 22.1),
-  before batch 2 runs again.
+- Built 2026-11-04, one deploy (item 22.2): "Try it in the browser" only
+  for robots that load (41 → 45 of 60 load; 15 hidden), the visit
+  counter's fix with its alert, Koch's footnote fix. **Your go after the
+  full check.**
+
+**Waiting for your decision (2026-11-04): the server's disk.** After the
+deploy of 09:03 the disk reached 86% (alarm at 85%; the server emailed
+contact@robotheca.org at 09:05; 11 GB free). Docker holds 14 old untagged
+app images from earlier deploys (unused by any container; 26.5 GB counted
+as reclaimable with :prev) and a 33.7 GB build cache. Recommended: remove
+the 14 untagged images now (`docker image prune`, untagged only: the
+running image and :prev for rollback stay), and let update.sh do the same
+after each good deploy, as it already does for backups.
 
 **Your screenshots** for items 22.9 and 22.10:
 C:\Users\klajd\robotheca-screens (outside the repository: some show
@@ -567,7 +575,52 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
        the browser loads it, and the button shows only for robots that
        load. Report how many were broken and how many work after. Next
        deploy, with your go, together with the visit counter's fix.
-       **Ready to start** after 22.1.
+       **Built 2026-11-04, waiting for the full check, then your go.**
+       - Cause confirmed: MuJoCo opens a mesh by the path the URDF gives
+         ("package://meshes/…", "../meshes/collision/…"), and the browser
+         stored each file under its bare name; it also downloaded only the
+         meshes the 3D view draws, never the collision ones; and 10 of
+         Poppy's 52 names say ".STL" where the file is ".stl".
+       - Measured on the 60 robots that show the button live, each loaded
+         in MuJoCo the way the browser loads it: **before, 41 load and 19
+         fail; after, 45 load, none broke** (fixed: Poppy Humanoid, Little
+         Red Rover, Manuel 1.0, reBot DevArm). The other 15 fail on their
+         creators' files and will no longer show the button: masses or
+         inertias MuJoCo refuses (CamBot, NormaCore, Spot Micro Leika,
+         WheelLeg), mesh files MuJoCo cannot decode (AM-ARM200, LeKiwi,
+         RAPID Hand), a mesh too small for MuJoCo (K2), errors in the URDF
+         (BamBot, HOPEJr, Puguette, Zuko), mesh files not in the repository
+         (Mini Arm), .glb meshes (U-Arm), too large (Thing tendon hand).
+       - Built: every mesh the URDF names (visual and collision) matched to
+         a real file at the pinned commit, letter case aside; the loader
+         stores each under a name of its own and rewrites the URDF in
+         memory (never a stored copy of the creator's file); the worker
+         loads each robot once in its sandbox with the browser's own code,
+         one at a time (ToddlerBot needs about 1.6 GB), and keeps the
+         result; the button and page only for robots that loaded at their
+         pinned commit. Tests: unit (a Poppy-shaped URDF loaded by MuJoCo),
+         database (the worker's sandboxed check), browser (no button for a
+         robot that failed).
+       - Visit counter: counted line by line (a day of lines is no longer
+         kept in memory); each night writes visits.log, and the server
+         check emails you when the count failed or is over 30 hours old.
+       - Koch's footnote numbers: fixed and run on the 6 stored drafts:
+         Koch 12 → 5 (the invented table and one added instruction left,
+         real), SO-ARM-102 1, the published SO-101 guide 0.
+       - Deploy steps: backup; update.sh (one migration: a new empty
+         column); deploy/visits.sh and deploy/watch.sh copied after .bak
+         copies; `npm run robots:simulate -- --all` in the worker, then
+         `--report`. Between the deploy and the end of the checks (about
+         20 minutes), "Try it in the browser" is hidden on every robot.
+       - Full check of 2026-11-04: lint, types, format, unit 1548, database
+         167 passed; stopped by the computer's low memory before the
+         browser tests. **Your answers, 2026-11-04**: run the browser tests
+         only; once they pass, **go for this deploy, backup first**.
+       - **After 22.9 (your yes, 2026-11-04)**: text-format STL meshes
+         converted in memory (AM-ARM200, LeKiwi, RAPID Hand may be such);
+         MuJoCo's tolerance settings for the 5 robots with mass, inertia or
+         mesh-volume errors **only if** their pages say clearly "physics
+         adjusted to run in the browser", each checked by eye.
     3. **Guides batch 2 again**, once you have topped up the credit: the 7
        unwritten guides, the 3 blocked ones written again, and what batch
        2 cost in total. **Waiting for the credit.**
@@ -620,6 +673,14 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
           alignment respected (HTML align="center"); wide code or ASCII
           blocks scroll inside their box without widening the page; the
           creator's text kept as written, emojis included.
+       Your 14 screenshots looked at (2026-11-04, kept outside the
+       repository): e is the account dropdown left open under the menu
+       (its edges match the dropdown's; the bar is absent when the dropdown
+       was not used): no purpose, removed by a and b. d also cuts the
+       Software page's placeholder ("Search by name, maker or descrip"):
+       every search box fits at 360 px. g: Giraffe's ASCII drawing sits
+       right and is cut ("Why sho"). h. (your yes, 2026-11-04) the 🤖 and
+       💻 emoji before "Robots" and "Software" on /start removed.
     10. **Improvements, as proposals with screenshots**, nothing live
         without your go:
         a. Home page: a small numbers band under the hero ("477 robots ·
