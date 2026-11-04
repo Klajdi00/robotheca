@@ -27,6 +27,11 @@ interface CostCorrection {
   leavesOut?: string;
   /** Where a figure from outside the repository was read, linked after the label. */
   sourceLink?: { text: string; url: string };
+  /**
+   * Why the parts list adds up to another figure, checked by hand in the
+   * creator's files: added to "The parts list adds up to …" (2026-11-04).
+   */
+  gap?: string;
   why: string;
 }
 
@@ -91,6 +96,7 @@ export const COST_CORRECTIONS: CostCorrection[] = [
   },
   {
     repo: "https://github.com/paulemccabe1/DirtCheapRobot",
+    label: "As the creator states it in README.md.",
     leavesOut: "without the gamepad you drive it with",
     why: "README.md line 13 lists a “WIreless Game Controller that supports Bluetooth”; the parts list (DirtCheapRobot_BOM.csv at 4c59dcb) prices everything else",
   },
@@ -178,6 +184,7 @@ export const COST_CORRECTIONS: CostCorrection[] = [
   },
   {
     repo: "https://github.com/timqian/bambot",
+    label: "As the creator states it in README.md, under its first picture.",
     leavesOut:
       "without the power bank, and the computer and camera it runs with",
     why: "“Other tools needed: 20000mAH Power bank … (MacBook + iPhone) or (PC + camera module)” (hardware/README.md lines 47-50 at eba23eb); the parts table prices the rest",
@@ -268,6 +275,39 @@ export const COST_CORRECTIONS: CostCorrection[] = [
     },
     why: "“total approximately $3,500” for the primary components, and Table 2's “Cost (USD) 3,500” (the creators' paper, appendix A.1.2); the repository states no cost",
   },
+  // The creator's own total first (the owner, 2026-11-04): where each
+  // figure the parts list differs from is written, read at the pinned
+  // commit.
+  {
+    repo: "https://github.com/SIGRobotics-UIUC/LeKiwi",
+    label: "As the creator totals it in BOM.md, for the 12V version.",
+    gap: "in BOM.md, the 12V base electronics' lines add up to €112.09 against its subtotal of €118.80, and the subtotals add up to €544.36",
+    why: "BOM.md line 7 at efa608d: “**12V** | **$482** | **€545.8**”; the 12V electronics table's lines (45.79 + 7.18 + 8.99 + 9.99 + 3 × 13.38) make €112.09, its Total row says €118.8; the five subtotals (97, 91, 38, 118.8, 199.56) make €544.36",
+  },
+  {
+    repo: "https://github.com/LuckyYoon/autonomous-self-balancing-vehicle",
+    gap: "the file's Total line says $862.47 for the same 18 lines",
+    why: "docs/bill_of_materials_base.md at 341ddfd: the 18 Total Cost cells add up to $872.47; “**Total:** $862.47”",
+  },
+  {
+    repo: "https://github.com/nasa-jpl/open-source-rover",
+    label: "About this, as the creator states it in README.md.",
+    why: "“total cost | [~$1600](parts_list/README.md)” (README.md line 33 at 0bea824)",
+  },
+  {
+    repo: "https://github.com/nomorewzx/PingTi-Arm",
+    label:
+      "About this, as the creator states it in README.md, for a single arm.",
+    why: "“A single PingTi arm costs ~ USD 261” (README.md line 17 at 9108729); the parts list prices it in euros",
+  },
+  {
+    // robot.yaml kept only the range's high end; the parts list's $567.35
+    // falls within the creator's range, so it is the cost shown.
+    repo: "https://github.com/Rhoban/microban",
+    readme: null,
+    stated: { min: 550, max: 600, currency: "USD", path: "README.md" },
+    why: "“the total cost of the robot is kept relatively low ($550-$600)” (README.md line 15 at d0a128d)",
+  },
 ];
 
 function correctionOf(repo: string | null | undefined) {
@@ -318,6 +358,10 @@ export function robotCost(
         ...(fix.label && { label: fix.label }),
         ...(fix.leavesOut && { leavesOut: fix.leavesOut }),
         ...(fix.sourceLink && { sourceLink: fix.sourceLink }),
+        ...(fix.gap &&
+          cost.note?.startsWith("The parts list adds up to") && {
+            note: `${cost.note}: ${fix.gap}`,
+          }),
       }
     : cost;
 }

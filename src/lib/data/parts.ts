@@ -5,6 +5,7 @@ import { freshCache } from "@/lib/data/fresh-cache";
 import { getPhotoVideos } from "@/lib/data/photo-videos";
 import { testMode } from "@/lib/test-mode";
 import { photoOf } from "@/lib/robots/photos";
+import { shopLink, shopName } from "@/lib/bom/shop";
 import { listModelNumbers } from "@/lib/parts/model-number";
 import { partCatalogue, type RobotParts } from "@/lib/parts/match";
 import { readOwned } from "@/lib/parts/owned";
@@ -82,10 +83,24 @@ async function loadPartsIndex(): Promise<PartsIndex> {
     const lines = r.bomItems.flatMap((b, i) => {
       const model = models[i];
       if (!model) return [];
-      const { euSupplierUrl, ...line } = b;
-      // The link the robot page shows: the EU shop first.
-      const supplierUrl = euSupplierUrl ?? line.supplierUrl;
-      return [{ ...line, supplierUrl, key: model.key, label: model.label }];
+      // The link the robot page shows: the EU shop first, named from the
+      // link itself (src/lib/bom/shop.ts).
+      const supplierUrl = shopLink(b);
+      return [
+        {
+          position: b.position,
+          name: b.name,
+          quantity: b.quantity,
+          unitPrice: b.unitPrice,
+          currency: b.currency,
+          supplier: supplierUrl
+            ? shopName(supplierUrl, b.supplier)
+            : b.supplier,
+          supplierUrl,
+          key: model.key,
+          label: model.label,
+        },
+      ];
     });
     if (lines.length === 0) continue;
     const photo = photoOf(r);

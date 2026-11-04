@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useId, useMemo, useState } from "react";
+import { shopLink, shopName } from "@/lib/bom/shop";
 import { cx } from "@/lib/cx";
 import {
   formatApproxEur,
@@ -113,7 +114,7 @@ export function BomTable({ rows, csvHref, rates, total = null }: Props) {
     </>
   );
   const shop = (row: BomRow, className: string) => {
-    const link = row.euSupplierUrl ?? row.supplierUrl;
+    const link = shopLink(row);
     if (!link) {
       return <span className="text-muted">{row.supplier ?? "–"}</span>;
     }
@@ -127,7 +128,7 @@ export function BomTable({ rows, csvHref, rates, total = null }: Props) {
           className,
         )}
       >
-        {row.supplier ?? "Supplier"}
+        {shopName(link, row.supplier)}
         <span className="sr-only">
           : buy {row.name}
           {row.euSupplierUrl ? " (EU shop)" : ""}, opens in a new tab

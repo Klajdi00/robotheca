@@ -59,6 +59,7 @@ import {
   PLATFORM_NAMES,
   pagePlatform,
 } from "@/lib/robots/listing";
+import { leavesOutFilament } from "@/lib/robots/cost";
 import { filesHref } from "@/lib/robots/repo-files";
 import { chosenOnRobotheca } from "@/lib/robots/chosen-licenses";
 import type { ExternalLinkType } from "@/lib/robot-yaml";
@@ -711,6 +712,11 @@ export default async function RobotPage({
                           {cost.leavesOut}
                         </span>
                       )}
+                      {leavesOutFilament(robot.printHours, robot.bomItems) && (
+                        <span className="block text-[14px] font-semibold">
+                          excluding 3D-printing filament
+                        </span>
+                      )}
                       {cost.note && (
                         <span className="block text-[13px] font-normal text-muted">
                           {cost.note}.
@@ -1097,9 +1103,12 @@ export default async function RobotPage({
               </p>
               {(data.about?.howToRun.length ?? 0) > 0 && (
                 <>
-                  <h3 className={subHeading}>How to run it</h3>
+                  <h3 className={subHeading}>
+                    How to run it: Robotheca&apos;s summary
+                  </h3>
                   <p className="mt-0.5 mb-1.5 text-[13px] text-muted">
-                    Written by Robotheca from the project&apos;s documents.
+                    Written by Robotheca from the project&apos;s documents, not
+                    by its creator.
                   </p>
                   <ol className="flex flex-col border-t border-border">
                     {data.about!.howToRun.map((step, i) => (

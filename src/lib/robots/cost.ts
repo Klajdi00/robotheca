@@ -4,11 +4,12 @@
 //   the creator's options ("Wiring Option A/B/C"); optional parts and tools
 //   are left out (src/lib/bom/parse.ts BomGroup).
 // - When those parts are all priced, in one currency, the cost is the parts
-//   total. If the README figure (robot.yaml estimated_cost) differs, a note
-//   says so: "The README states €545.80". If it differs a lot (more than
-//   half again, or less than two thirds), the README figure is shown instead
-//   and the note gives the parts total: a list can hold packs, spares or
-//   prices per line that a reader gets wrong (Microban: $7,442 against $600).
+//   total, unless the creator's own figure (robot.yaml estimated_cost, or
+//   the one in prose) differs: then the creator's figure comes first and a
+//   note gives the parts total and the gap, "The parts list adds up to
+//   €537.65, €8.15 less" (the owner, 2026-11-04). If it differs a lot (more
+//   than half again, or less than two thirds), the note says the list may
+//   count packs, spares or prices per line (Microban: $7,442 against $600).
 // - Otherwise the README figure, if there is one, with a note when parts
 //   have no price: "5 parts have no listed price; the real cost may be higher".
 // - Otherwise the cost the creator writes in prose (Robot.statedCost): a
@@ -224,12 +225,48 @@ function shown(creator: Creator): DisplayedCost {
   };
 }
 
-function creatorText(creator: Creator): string {
-  const high = formatMoney(creator.max, creator.currency);
-  if (creator.under) return `under ${high}`;
-  return creator.min < creator.max
-    ? `${formatMoney(creator.min, creator.currency)}–${high}`
-    : high;
+/** Whether an amount is the creator's figure (or within their range). */
+function within(amount: number, currency: string, creator: Creator): boolean {
+  return (
+    currency === creator.currency &&
+    amount >= creator.min - 0.005 &&
+    amount <= creator.max + 0.005
+  );
+}
+
+/**
+ * What the parts list adds up to beside the creator's figure, and the gap
+ * when the list explains it: the optional parts and tools the creator
+ * counted too. A gap checked by hand is added by cost-corrections.ts.
+ */
+function gapNote(
+  parts: PartsTotal,
+  creator: Creator,
+  lines: CostLine[],
+): string {
+  const sum = `The parts list adds up to ${formatMoney(parts.amount, parts.currency)}${
+    parts.option ? ` with the cheapest options (${parts.option})` : ""
+  }`;
+  if (parts.currency !== creator.currency) return sum;
+  const less = parts.amount < creator.min;
+  const gap = cents(
+    less ? creator.min - parts.amount : parts.amount - creator.max,
+  );
+  const everything = partsTotal(
+    lines.map((l) =>
+      l.group === "optional" || l.group === "tools" ? { ...l, group: null } : l,
+    ),
+  );
+  const extras =
+    everything !== null &&
+    !everything.partial &&
+    everything.amount !== parts.amount &&
+    within(everything.amount, everything.currency, creator);
+  return `${sum}, ${formatMoney(gap, parts.currency)} ${less ? "less" : "more"}${
+    extras
+      ? ": the creator's figure also counts the optional parts and tools"
+      : ""
+  }`;
 }
 
 /**
@@ -271,23 +308,19 @@ export function displayedCost(
         note: `The parts list adds up to ${parts$}; it may cover only part of the robot, or count packs, spares or prices per line`,
       };
     }
-    const differs =
-      creator !== null &&
-      (creator.currency !== parts.currency ||
-        parts.amount < creator.min - 0.005 ||
-        parts.amount > creator.max + 0.005);
-    const notes = [
-      parts.option && `With the cheapest options: ${parts.option}`,
-      differs &&
-        (creator.source === "readme"
-          ? `The README states ${creatorText(creator)}`
-          : `The creator states ${creatorText(creator)} (${creator.path})`),
-    ].filter(Boolean);
+    if (creator && !within(parts.amount, parts.currency, creator)) {
+      // The creator's own total first, then what the list adds up to (the
+      // owner, 2026-11-04: LeKiwi showed its list's €537.65 before its
+      // creator's €545.80).
+      return { ...shown(creator), note: gapNote(parts, creator, lines) };
+    }
     return {
       amount: parts.amount,
       currency: parts.currency,
       source: "parts",
-      ...(notes.length > 0 && { note: notes.join(". ") }),
+      ...(parts.option && {
+        note: `With the cheapest options: ${parts.option}`,
+      }),
     };
   }
   if (creator) {
@@ -315,4 +348,20 @@ export function displayedCost(
     };
   }
   return null;
+}
+
+/** A line that prices the printing filament ("PLA filament 1 kg"). */
+const FILAMENT_LINE =
+  /filament|\bPLA\b|\bPETG\b|\bABS\b|\bTPU\b|\bASA\b|print(?:ing)? material/i;
+
+/**
+ * Whether the cost leaves out the 3D-printing filament: the robot has a
+ * print time and its parts list prices no filament (the owner, 2026-11-04:
+ * LeKiwi's 34 hours of printing are in no total).
+ */
+export function leavesOutFilament(
+  printHours: number | null,
+  lines: Array<{ name: string }>,
+): boolean {
+  return printHours !== null && !lines.some((l) => FILAMENT_LINE.test(l.name));
 }

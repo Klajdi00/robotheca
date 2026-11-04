@@ -9,6 +9,8 @@
 // are left out, and the score is counted out of the parts that apply, then
 // scaled to 100. Explained in public at /score.
 
+import { frameworkName } from "@/lib/robots/frameworks";
+
 export const SCORE_VERSION = 2;
 /** When parts that don't apply stopped counting (shown on /score). */
 export const NOT_COUNTED_SINCE = "2026-10-21";
@@ -356,7 +358,13 @@ function software(f: ScoreFacts): ScoreComponent {
       ).replace(/^./, (c) => c.toUpperCase()) +
       (f.howToRun === null ? " The documents have not been read yet." : ""),
     hint: hints([
-      !code && "Link to your code, or add it to this repository.",
+      // Say exactly what is missing: a framework counts as the framework,
+      // not as the robot's own code (the owner, 2026-11-04: LeKiwi's tip
+      // read as if its LeRobot link were missing).
+      !code &&
+        (f.framework
+          ? `Link to this robot's own code (its folder in the ${frameworkName(f.framework)} repository, for example), or add it to this repository: ${frameworkName(f.framework)} counts as its framework, not as its code.`
+          : "Link to your code, or add it to this repository."),
       f.howToRun === false &&
         "Explain in the README how to install and run the software.",
       !framework &&

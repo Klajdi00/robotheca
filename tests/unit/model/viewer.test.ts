@@ -61,7 +61,7 @@ const robot = (overrides: Partial<RobotInput> = {}): RobotInput => ({
       totalPrice: 29,
       currency: "EUR",
       supplier: "Feetech",
-      supplierUrl: "https://shop.example/sts3215",
+      supplierUrl: "https://www.feetechrc.com/sts3215",
     },
   ],
   model: stored(),

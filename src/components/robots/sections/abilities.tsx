@@ -17,8 +17,8 @@ export function Abilities({
     <RobotSection
       id="abilities"
       letter={letter}
-      title="What it can do"
-      aside="Written by Robotheca from the project's documents"
+      title="What it can do: Robotheca's summary"
+      aside="Written by Robotheca from the project's documents, not by its creator"
     >
       <ul className="mt-1 grid gap-x-12 sm:grid-cols-2">
         {capabilities.map((c) => (

@@ -35,12 +35,36 @@ describe("displayed cost", () => {
     expect(partsTotal(lekiwi)).toEqual({ amount: 281.56, currency: "EUR" });
   });
 
-  it("notes the README figure when it differs", () => {
+  // The creator's own figure first (the owner, 2026-11-04): LeKiwi showed
+  // its list's sum before its creator's total.
+  it("shows the creator's figure first when the parts total differs", () => {
     expect(displayedCost({ amount: 300, currency: "EUR" }, lekiwi)).toEqual({
-      amount: 281.56,
+      amount: 300,
       currency: "EUR",
-      source: "parts",
-      note: "The README states €300",
+      source: "readme",
+      note: "The parts list adds up to €281.56, €18.44 less",
+    });
+    // Another currency: the sum, without a difference.
+    expect(displayedCost({ amount: 300, currency: "USD" }, lekiwi)).toEqual({
+      amount: 300,
+      currency: "USD",
+      source: "readme",
+      note: "The parts list adds up to €281.56",
+    });
+  });
+
+  it("explains the gap when the creator also counted the optional parts", () => {
+    const lines = [
+      line(1, 100),
+      line(1, 50),
+      { ...line(1, 20), group: "optional" },
+      { ...line(1, 10), group: "tools" },
+    ];
+    expect(displayedCost({ amount: 180, currency: "EUR" }, lines)).toEqual({
+      amount: 180,
+      currency: "EUR",
+      source: "readme",
+      note: "The parts list adds up to €150, €30 less: the creator's figure also counts the optional parts and tools",
     });
   });
 
@@ -216,10 +240,11 @@ describe("displayed cost", () => {
     const stated = { min: 567, max: 567, currency: "USD", path: "docs/bom.md" };
     const parts = [line(19, 23.9, "USD"), line(1, 113.25, "USD")];
     expect(displayedCost(null, parts, stated)).toEqual({
-      amount: 567.35,
+      amount: 567,
       currency: "USD",
-      source: "parts",
-      note: "The creator states $567 (docs/bom.md)",
+      source: "stated",
+      path: "docs/bom.md",
+      note: "The parts list adds up to $567.35, $0.35 more",
     });
     const wrong = [line(100, 30, "USD"), line(19, 23.9, "USD")];
     expect(displayedCost(null, wrong, stated)).toMatchObject({

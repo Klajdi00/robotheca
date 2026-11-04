@@ -183,6 +183,11 @@ describe("buildabilityScore", () => {
     const none = buildabilityScore(empty);
     expect(none.components[2].hint).toMatch(/^Link to your parts list/);
     expect(none.components[3].hint).toMatch(/^Link to your code/);
+    // A framework is not the robot's own code: the tip says so (LeKiwi).
+    const framework = buildabilityScore({ ...empty, framework: "lerobot" });
+    expect(framework.components[3].hint).toContain(
+      "Link to this robot's own code (its folder in the LeRobot repository, for example), or add it to this repository: LeRobot counts as its framework, not as its code.",
+    );
   });
 
   it("labels the score", () => {

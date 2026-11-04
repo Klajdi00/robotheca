@@ -528,13 +528,21 @@ test.describe("robot page", () => {
     await expect(guide).toContainText("huggingface.co");
   });
 
-  test("cost is the parts total, with a note when the README differs", async ({
+  // The creator's own total first, with where it is written and why the
+  // list differs; the filament left out (the owner, 2026-11-04).
+  test("cost is the creator's total, with the parts list's sum and the gap", async ({
     page,
   }) => {
     await page.goto("/robots/lekiwi");
     const info = page.getByRole("region", { name: "Project information" });
-    await expect(info).toContainText("€537.65");
-    await expect(info).toContainText("The README states €545.80");
+    await expect(info).toContainText("€545.80");
+    await expect(info).toContainText("excluding 3D-printing filament");
+    await expect(info).toContainText(
+      "The parts list adds up to €537.65, €8.15 less",
+    );
+    await expect(info).toContainText(
+      "As the creator totals it in BOM.md, for the 12V version.",
+    );
   });
 
   test("licenses, commercial-use note and closed parts sit together in the header", async ({
@@ -757,13 +765,13 @@ test.describe("SEO", () => {
     // owner, 2026-10-24); the description gives the parts and the license
     // checked.
     await expect(page).toHaveTitle(
-      "LeKiwi: 3D-printable rover, CAD/STL files, €537.65",
+      "LeKiwi: 3D-printable rover, CAD/STL files, €545.80",
     );
     const description = page.locator('meta[name="description"]');
     await expect(description).toHaveAttribute("content", /mobile manipulator/);
     await expect(description).toHaveAttribute(
       "content",
-      /Parts total €537\.65\..*checked in its files/,
+      /€545\.80 as stated by its creator\..*checked in its files/,
     );
     expect(
       ((await description.getAttribute("content")) ?? "").length,

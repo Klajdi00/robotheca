@@ -39,14 +39,16 @@ export function Electronics({
       title="Wiring and electronics"
       aside={
         notes
-          ? "Notes written by Robotheca from the project's documents"
+          ? "Notes written by Robotheca from the project's documents, not by its creator"
           : undefined
       }
     >
       <div className="mt-4 grid gap-x-12 gap-y-6 sm:grid-cols-2">
         {about && about.electronics.length > 0 && (
           <div>
-            <h3 className="mb-1.5 text-[16px] font-bold">Main parts</h3>
+            <h3 className="mb-1.5 text-[16px] font-bold">
+              Main parts: Robotheca&apos;s summary
+            </h3>
             <ul className={list}>
               {about.electronics.map((e) => (
                 <li key={e} className={item}>
@@ -58,7 +60,9 @@ export function Electronics({
         )}
         {about && about.wiring.length > 0 && (
           <div>
-            <h3 className="mb-1.5 text-[16px] font-bold">Connections</h3>
+            <h3 className="mb-1.5 text-[16px] font-bold">
+              Connections: Robotheca&apos;s summary
+            </h3>
             <ul className={list}>
               {about.wiring.map((w) => (
                 <li key={w} className={item}>

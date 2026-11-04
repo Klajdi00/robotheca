@@ -44,13 +44,13 @@ function Proof({ evidence, slug }: { evidence: AiEvidence; slug: string }) {
     case "capabilities":
       return (
         <a href="#abilities" className={proofLink}>
-          Robotheca&apos;s notes: What it can do
+          Robotheca&apos;s summary: What it can do
         </a>
       );
     case "how-to-run":
       return (
         <a href="#software" className={proofLink}>
-          Robotheca&apos;s notes: How to run it
+          Robotheca&apos;s summary: How to run it
         </a>
       );
   }

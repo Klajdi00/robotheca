@@ -340,6 +340,9 @@ export default async function SoftwareEntryPage({ params }: Props) {
           <section aria-labelledby="about-title" className={panel}>
             <h2 id="about-title" className={sectionTitle}>
               What it does
+              {about && about.points.length > 0 && (
+                <>: Robotheca&apos;s summary</>
+              )}
             </h2>
             {about && about.points.length > 0 ? (
               <>

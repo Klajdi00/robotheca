@@ -1033,14 +1033,14 @@
     "weightsSource": "https://huggingface.co/microsoft/Magma-8B",
     "assetsLicense": null,
     "closedParts": null,
-    "commercialUseOverride": "UNKNOWN",
-    "commercialUseNote": "The card says MIT, but the model uses Meta Llama 3 as its backbone; the Llama 3 Community License has not been read by Robotheca yet, and the card says the model is designed only for research purposes.",
+    "commercialUseOverride": "YES",
+    "commercialUseNote": "Read as the Meta Llama 3 Community License (the card names Meta Llama 3 as its backbone; the card itself says MIT): commercial use allowed, a separate license from Meta above 700 million monthly users, \"Built with Meta Llama 3\" shown, and an acceptable use policy. The card says the model is designed for research; that is its stated purpose, not a licence term.",
     "dismissConflicts": false,
     "labels": [
       "Custom weights terms",
       "Conflicting license statements"
     ],
-    "reason": "Code MIT. The weights card says MIT and also names Meta Llama 3 as the backbone LLM: the stricter reading (Llama 3 Community License) is shown, as for openvla. Commercial use unknown until a person reads the Llama 3 licence.",
+    "reason": "Code MIT. The weights card says MIT and also names Meta Llama 3 as the backbone LLM: the stricter reading (Llama 3 Community License) is shown, as for openvla. That licence allows commercial use (read 2026-11-04 from Meta's own repository).",
     "evidence": [
       {
         "path": "LICENSE",
@@ -1061,9 +1061,19 @@
         "path": "huggingface.co/microsoft/Magma-8B: README.md (read 2026-11-04)",
         "commit": "4159b1d",
         "quote": "It is designed only for research purposes and aimed at knowledge-sharing and accelerating research in multimodal AI"
+      },
+      {
+        "path": "meta-llama/llama3: LICENSE (read 2026-11-04)",
+        "commit": "dab0ae8",
+        "quote": "You are granted a non-exclusive, worldwide, non-transferable and royalty-free limited license under Meta’s intellectual property or other rights owned by Meta embodied in the Llama Materials to use, reproduce, distribute, copy, create derivative works of, and make modifications to the Llama Materials."
+      },
+      {
+        "path": "meta-llama/llama3: LICENSE (read 2026-11-04)",
+        "commit": "dab0ae8",
+        "quote": "If, on the Meta Llama 3 version release date, the monthly active users of the products or services made available by or for Licensee, or Licensee’s affiliates, is greater than 700 million monthly active users in the preceding calendar month, you must request a license from Meta"
       }
     ],
-    "unverified": "The Llama 3 licence text was not read (meta-llama/Meta-Llama-3-8B-Instruct is gated; only its licence tag \"llama3\" was read through the API)."
+    "unverified": "The Llama 3 licence was read from Meta’s public GitHub repository (meta-llama/llama3, LICENSE at dab0ae8); the gated Hugging Face copy was not opened. Its use policy bars, among others, the operation of heavy machinery and transportation technologies."
   },
   {
     "slug": "foundationpose",

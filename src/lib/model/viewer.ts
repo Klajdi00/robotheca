@@ -3,6 +3,7 @@ import {
   type PartLinkSource,
   type RobothecaPartLinks,
 } from "@/lib/robots/part-links";
+import { shopLink, shopName } from "@/lib/bom/shop";
 import { isAssemblyPath, isStepPath, type ModelFile } from "./plan";
 
 // What the robot page hands to the 3D viewer. Pure data, safe in the browser:
@@ -104,6 +105,7 @@ interface BomItemLike {
   currency: string | null;
   supplier: string | null;
   supplierUrl: string | null;
+  euSupplierUrl?: string | null;
 }
 
 /** The viewer props for a published robot, or null when it has no 3D files. */
@@ -144,6 +146,7 @@ export function viewerModel(robot: {
   for (const [key, { line, addedBy }] of Object.entries(links)) {
     const item = robot.bomItems.find((i) => i.position === line);
     if (!item) continue;
+    const link = shopLink(item);
     partBom[key] = {
       line,
       addedBy,
@@ -153,8 +156,9 @@ export function viewerModel(robot: {
       unitPrice: item.unitPrice,
       totalPrice: item.totalPrice,
       currency: item.currency,
-      supplier: item.supplier,
-      supplierUrl: item.supplierUrl,
+      // The robot page's link (the EU shop first), named from the link.
+      supplier: link ? shopName(link, item.supplier) : item.supplier,
+      supplierUrl: link,
     };
   }
 
