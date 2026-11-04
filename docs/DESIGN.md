@@ -26,6 +26,12 @@ Sections below marked "until step N" describe parts not rebuilt yet.
 4. Photos are figures: 4:3, on the light grey plate; never full-bleed.
 - No shadows, gradients, glows, blurred backgrounds, rounded boxes in boxes,
   rows of big stat counters, monospace names, or giant display type.
+- New screens (My workshop, Publish your robot, the 3D viewer) keep this
+  design (the owner, 2026-11-04). No ready-made animated component
+  libraries (Magic UI, React Bits, 21st.dev, Uiverse): shimmer buttons,
+  glowing gradients and particles look AI-made and weigh on phones. One
+  component idea may be borrowed when it truly helps: rebuilt in our style,
+  its licence checked, the page's weight measured before and after.
 
 ## Colors
 Light by default; dark when the visitor chooses it with the header's button

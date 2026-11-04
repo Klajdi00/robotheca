@@ -29,15 +29,23 @@ pre-deploy-20261031-1911). Nothing deployed since.
   load test's logs; 26–29 October were never counted and cannot be
   recovered).
 
-**Waiting for your decision** (asked 2026-10-31, again 2026-11-04)
-1. The go for the deploy above (recommended: yes).
-2. Topping up the Anthropic credit (guides batch 2, AI descriptions and
-   the import pre-fill are stopped until then).
-3. Moonshots batch 1: leave out Stanford Doggo and Berkeley Humanoid Lite,
-   keep LoCO and OpenExo for your licence check (recommended).
-4. Open Source Leg: a creator request asking for a licence file?
-5. The 3D viewer plan (docs/VIEWER_PLAN.md), the full viewer for everyone.
-6. Publishing without GitHub: the five decisions in docs/UPLOADS_PLAN.md.
+**Your answers of 2026-11-04** to the six questions of 2026-10-31 (the
+work is item 22):
+1. The deploy above: **go** (item 22.1).
+2. The Anthropic credit: you are topping it up (item 22.3).
+3. Moonshots batch 1: **yes**, Stanford Doggo and Berkeley Humanoid Lite
+   left out; LoCO and OpenExo wait for your licence check (item 22.4).
+4. Open Source Leg: **yes**, a creator request for a hardware licence
+   file (item 22.5).
+5. The 3D viewer: **OK, the full viewer for everyone** (item 22.6).
+6. Publishing without GitHub: files on our own server, nothing built
+   before the lawyer's answer (item 22.7).
+
+**Your order of 2026-11-04**: 22.1; then 22.2 with the visit counter's fix
+(one deploy); 22.9 (one deploy); 22.3 once the credit is back; 22.5;
+22.7 (the lawyer list); 22.10 as proposals; then the 3D viewer steps 2–3;
+then "My workshop". Small changes go out together, one go per batch,
+backup first.
 
 **Older steps that are yours** (no answer recorded yet): the UptimeRobot
 steps (item 1, fix 6); the featured robot on /admin/featured (LeKiwi
@@ -531,6 +539,95 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
       protections (A), Favourites (B), then item 17 point 3 (guides on
       Robotheca), with the creator requests and the Moonshots batches
       alongside.
+22. **The owner's message of 2026-11-04**, in the owner's numbering (the
+    order of work is in "Now").
+    1. **Go: deploy A (the 3D fix) and the guide-check fix**, backup first,
+       then check them live. **In progress.**
+    2. **Bug: "Try it in the browser" fails on some robots.** Poppy
+       Humanoid: "MuJoCo couldn't read the URDF: Loading error: Error
+       opening file 'package:/meshes/pelvis_respondable.STL'". Likely
+       cause: ROS "package://" mesh paths (maybe upper/lower case too,
+       like .STL): confirm it. Fix: the worker rewrites mesh paths to the
+       real files at the pinned commit, every robot is tested once the way
+       the browser loads it, and the button shows only for robots that
+       load. Report how many were broken and how many work after. Next
+       deploy, with your go, together with the visit counter's fix.
+       **Ready to start** after 22.1.
+    3. **Guides batch 2 again**, once you have topped up the credit: the 7
+       unwritten guides, the 3 blocked ones written again, and what batch
+       2 cost in total. **Waiting for the credit.**
+    4. **Moonshots batch 1**: Stanford Doggo and Berkeley Humanoid Lite
+       left out; LoCO and OpenExo wait for your licence check on
+       /admin/survey. **Ready to start** (alongside).
+    5. **Open Source Leg**: a creator request asking for a hardware
+       licence file in the repository (the usual template, your OK on the
+       text before it is posted). **Ready to start.**
+    6. **The 3D viewer: OK, the full viewer for everyone** (steps 2–3 on
+       branch viewer-joints, after 22.10 in your order). Account perk
+       instead: once "I'm building this" exists, signed-in users mark
+       parts as printed or done in the viewer and see their progress.
+       Added to the plan, research only: how many robots have KiCad files,
+       and whether the robot page could show the board and schematic from
+       those real files (an open-source KiCad viewer, if its licence
+       allows), with which pin goes to which motor or sensor; the
+       creator's files only, licence and credit shown, nothing made by AI.
+       Noted for later: "Flash the firmware from your browser" for ESP32
+       or Pico robots, from the creator's official releases only.
+    7. **Publishing without GitHub**: files on our own server, nothing
+       built before the lawyer's answer. All open legal questions in
+       docs/LAWYER_REVIEW.md as one short list you can send to a lawyer,
+       upload questions first, sent to you. **Ready to start.**
+    8. **Design rule for new screens** (My workshop, Publish your robot,
+       the 3D viewer): the "Assembly manual" design from docs/design. No
+       ready-made animated component libraries (Magic UI, React Bits,
+       21st.dev, Uiverse): shimmer buttons, glowing gradients and
+       particles look AI-made and weigh on phones. One component idea may
+       be borrowed when it truly helps, rebuilt in our style, its licence
+       checked, page weight measured before and after. **Recorded**
+       2026-11-04 in docs/DESIGN.md, "Principles".
+    9. **Phone and menu fixes**, one deploy, screenshots at 360 px, 390 px
+       and desktop before your go. **Ready to start** after 22.2.
+       a. The account dropdown closes after a tap on a link in it ("Your
+          favourites", "Import a robot"); every menu closes on a link tap,
+          a tap outside and Escape, on phone and desktop.
+       b. One menu open at a time: "Menu" closes the account dropdown, and
+          the reverse.
+       c. On the phone, the account avatar moves to the far right, after
+          "Menu", its dropdown aligned to the right edge.
+       d. A shorter search placeholder in the open menu that fits at 360 px
+          (today "Search robots, software, AI mo").
+       e. The thin white bar at the top of the open menu, above the search
+          box: removed, or centred if it has a purpose (I say which).
+       f. No horizontal scrollbar under the "Robots / Software / AI models"
+          tabs on Explore and "Your favourites": the three tabs fit on a
+          phone.
+       g. READMEs on robot pages (example: Giraffe): the creator's
+          alignment respected (HTML align="center"); wide code or ASCII
+          blocks scroll inside their box without widening the page; the
+          creator's text kept as written, emojis included.
+    10. **Improvements, as proposals with screenshots**, nothing live
+        without your go:
+        a. Home page: a small numbers band under the hero ("477 robots ·
+           808 software · 79 AI models · 36 ready to build"), read live
+           from the same source as "In numbers" and linking to it, in the
+           "Assembly manual" design.
+        b. Collections page: 3 or 4 small real photos of robots on each
+           collection card.
+        c. Collections page: a search box at the top, before "Ready to
+           build".
+        d. A currency picker (asked on Discord): the visitor chooses a
+           currency once (EUR, USD, GBP, CNY, JPY, INR…) and every "≈"
+           amount uses it (cards, robot pages, parts lists, the home
+           page's "From …", sorting and price filters). The creator's
+           price always stays first, unchanged. Default guessed from the
+           browser's language, never from the visitor's address; kept in
+           the browser, and in the account for signed-in users only if
+           that needs no privacy-page change (I say which). Same rates
+           and rate date as today.
+    11. **Fact**: Robotheca was featured in Weekly Robotics #383
+        (2 November 2026). You are asking its author whether we may show
+        "Featured in Weekly Robotics"; **nothing is added to the site
+        before your OK.**
 
 ## Earlier decisions still open
 
