@@ -13,6 +13,7 @@ const links = [
   { href: START_HREF, label: "Start here" },
   { href: "/score", label: "How we score" },
   { href: "/numbers", label: "In numbers" },
+  { href: "/about", label: "About" },
   { href: "/terms", label: "Terms of use" },
   { href: "/legal", label: "Legal notice" },
   { href: "/privacy", label: "Privacy" },
