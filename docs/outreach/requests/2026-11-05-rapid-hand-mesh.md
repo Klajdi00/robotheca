@@ -1,8 +1,11 @@
-# Issue draft: RAPID Hand's empty mesh file (not posted)
+# Issue: RAPID Hand's empty mesh file (posted 2026-11-05)
 
-Drafted 2026-11-05 for the owner (item 22.25, point 2): **show the text,
-don't post it.** If the owner OKs it, it is posted from the owner's
-account (Klajdi00) on github.com/SYSU-RoboticsLab/RAPID-Hand/issues.
+Drafted 2026-11-05 for the owner (item 22.25, point 2). **The owner's OK
+2026-11-05 (item 22.26.1): posted as drafted from the owner's account
+(Klajdi00):** https://github.com/SYSU-RoboticsLab/RAPID-Hand/issues/4
+(checked again just before: the file still 84 bytes at 1767d5b, no issue
+about IMCPF, issues open, not archived). The first of the day's 5. No
+follow-up unless the creator answers.
 
 ## Facts behind it (GitHub API, 2026-11-05)
 
