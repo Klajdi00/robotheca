@@ -48,7 +48,10 @@ first; deploy only on their "yes" for this one.
 2. `ssh -i ~/.ssh/robotheca_hetzner robotheca@5.75.255.4 "sh /srv/robotheca/update.sh <commit>"`:
    a backup that must read back, the previous code kept, the image rebuilt,
    migrations, web and worker restarted, pages and worker checked, a line in
-   `deploys.log`. It ends with `DEPLOY-DONE`.
+   `deploys.log`, then (after a good deploy only) old backups rotated and
+   untagged old app images removed (`docker image prune`, the owner's yes
+   of 2026-11-04: the running image and `:prev` always stay). It ends with
+   `DEPLOY-DONE`.
 If a migration fails: stop, report, and ask before restoring the backup.
 
 ## pages: the static pages (until the move)

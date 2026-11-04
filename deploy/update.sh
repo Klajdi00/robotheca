@@ -83,5 +83,11 @@ ls -t backups/*.dump | while read -r dump; do
     echo "removed old backup $dump"
   fi
 done
+# Old app images left untagged by earlier deploys (the owner's yes,
+# 2026-11-04: 14 of them had filled the disk to 91%). Untagged images only:
+# robotheca-app (running) and robotheca-app:prev (for rollback.sh) are
+# tagged and always stay, and Docker never removes an image a container
+# uses. Only this project's builds run on this server.
+echo "old images: $(docker image prune -f | tail -n 1)"
 echo "disk: $(df -h / | tail -1)"
 echo DEPLOY-DONE

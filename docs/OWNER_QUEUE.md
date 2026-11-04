@@ -720,11 +720,10 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
     12 and 13 first, with item 9 if small enough; effort estimates for
     12–16 asked.
     12. **Hexapod as a robot type**: the existing hexapods moved into it,
-        shown in Browse by type and Explore. About half a day. **Waiting
-        for your OK**: a robot's type is robot.yaml's `category` list, so
-        this adds "hexapod" to the standard (spec/, version 0.1, an
-        addition: existing files stay valid); moving the hexapods is a
-        data change (backup first; the list to you first).
+        shown in Browse by type and Explore. About half a day. **Your yes,
+        2026-11-04**: "hexapod" added to robot.yaml's categories; the list
+        of robots to move goes to you first (backup first), then it goes
+        out with items 9 and 13.
     13. **The filter button on phones**: kept in view (sticky at the top
         of the results). A few hours. **With item 9.**
     14. **A public robot.yaml guide** on the site: every field, one full
@@ -753,6 +752,48 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
       this"), a side-by-side cost comparison, a public "What's new" page,
       a printable build card; for discussion on a robot, a link to its
       GitHub issues instead of comments of our own.
+    **Your message of 2026-11-04 (afternoon)**:
+    20. **The "wow" lists**: the two top-20 lists of docs/wow/ (Moonshots,
+        AI models) to you, one line each (name, what it is, why it is
+        impressive, licence, where it is hosted, its status on Robotheca),
+        then the next Moonshots batch (software included: simulators,
+        controllers) and a first AI-models batch, each as a dry run.
+        Nothing published before your OK. **In progress.**
+    21. **Clearer page layouts**: plan and prototype first, nothing live
+        without your go; after item 9 with 12 and 13.
+        - Robot pages, organised the way OSHWHub organises a project (its
+          structure, not its look): a section bar that stays in view
+          (Overview, Build guide, Parts (BOM), 3D, Files, Licence and
+          credits, and Simulation when Try it in the browser works), each
+          entry jumping to its section on the same page (one page: Google
+          and visitors without JavaScript keep all the text); on desktop
+          a right column in view with the key facts (cost, level, licence,
+          commercial use, Ready to build), the main buttons (Download the
+          files, Fork on GitHub, Favourite) and 4 to 6 related robots; on
+          phones the bar fits at 360 px with no scrollbar (short labels or
+          a "Jump to" menu) and the key facts move under the header.
+        - Software and AI model pages, organised the way Hugging Face
+          organises a model page (its structure, not its look): a header
+          with name, maker and tags (task, framework, licence, ROS 2
+          distribution, hardware needed); facts on the side (software:
+          GitHub stars and last update; AI models: parameters, downloads
+          and likes from Hugging Face's official API, cached, within its
+          limits, and the GPU memory when the creator states it);
+          sections Overview (README or model card, credited), Files and
+          versions (links to the creator's repository or Hugging Face
+          page; weights never hosted), Works with (the robots on
+          Robotheca that use it), Use it (the install command or loading
+          snippet from the creator's own docs, with a copy button).
+        - The creator's figures only, licence and credit visible, nothing
+          invented; the "Assembly manual" design and the rule of item 8:
+          the structure is borrowed, never the branding or colours.
+        - Prototype on a local branch for SO-101, LeRobot (or another
+          well-known software we list) and one AI model, screenshots at
+          360 px, 390 px and desktop; then the plan with effort.
+    - Also answered: update.sh removes old untagged app images after each
+      good deploy (your yes; the running image and :prev always stay);
+      the credit figure came through as "$[X]" (a placeholder): still
+      counted as $17.
 
 ## Earlier decisions still open
 
