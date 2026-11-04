@@ -470,6 +470,10 @@ corrects something.
   before its listener was set. A new browser test first checks what the
   test database holds for its page, and a menu handles Escape on its own
   element, not only through a listener added once it is open.
+- 2026-11-04: GitBook's robots.txt answered 307 (a redirect) and the
+  site's page was fetched before the redirect was followed (it allowed
+  everything, as it turned out). A robots.txt that redirects is followed
+  and read before anything else on that site is fetched.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner
