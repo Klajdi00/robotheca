@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { GitHubError } from "@/lib/github/types";
 import { classifyTree } from "@/lib/import/classify";
@@ -38,6 +39,44 @@ export interface LicenseSources {
   /** The licenses the README names, and those its files do not say. */
   readme: { path: string; named: string[] } | null;
   conflict: string[] | null;
+  /**
+   * A licence file changed since a person reviewed the entry: the reviewed
+   * licence stays on the page, the entry shows "Licence changed: check
+   * again" on /admin/software until a person reviews it again (the owner,
+   * 2026-11-04). What the reader found in the new files is kept beside it.
+   */
+  changedSinceReview?: LicenceChange;
+}
+
+export interface LicenceChange {
+  at: string;
+  /** The licence files added, removed or changed. */
+  files: string[];
+  /** What Robotheca's reader makes of the new files. */
+  read: string | null;
+}
+
+/**
+ * The licence files that differ between two reads: by their text's
+ * fingerprint, or by the licence the reader found when the older read
+ * kept no fingerprint (reads before 2026-11-05).
+ */
+export function changedLicenceFiles(
+  before: LicenseFileFact[] | null | undefined,
+  after: LicenseFileFact[],
+): string[] {
+  if (!before) return [];
+  const old = new Map(before.map((f) => [f.path, f]));
+  const changed: string[] = [];
+  for (const f of after) {
+    const was = old.get(f.path);
+    if (!was) changed.push(f.path);
+    else if (was.hash && f.hash ? was.hash !== f.hash : was.id !== f.id) {
+      changed.push(f.path);
+    }
+    old.delete(f.path);
+  }
+  return [...changed, ...old.keys()];
 }
 
 const decode = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
@@ -59,7 +98,13 @@ async function readLicenses(
     const text = decode(
       await source.file(owner, name, sha, path, MAX_LICENSE_BYTES),
     );
-    files.push({ path, id: identifyLicenseText(text) });
+    files.push({
+      path,
+      id: identifyLicenseText(text),
+      // Tells a changed licence text from an unchanged one (a reviewed
+      // licence is never replaced; checkSoftware).
+      hash: createHash("sha256").update(text).digest("hex"),
+    });
   }
   const code = codeLicenseFrom(files);
 
@@ -120,8 +165,26 @@ export async function checkSoftware(
       : await readLicenses(source, owner, name, head.sha, now);
     // A license the reader cannot settle (several, or an unknown text)
     // keeps the one an editor may have set by hand; a license read from the
-    // files replaces it (the repository changed its license).
-    const codeLicense = licenses?.codeLicense ?? entry.codeLicense;
+    // files replaces it (the repository changed its license). A licence a
+    // person reviewed is never replaced (the owner, 2026-11-04): when a
+    // licence file itself changed, the entry is marked for a new review.
+    const reviewed = entry.review !== null;
+    const before = entry.licenseSources as Partial<LicenseSources> | null;
+    const changed =
+      licenses && reviewed
+        ? changedLicenceFiles(before?.files, licenses.sources.files)
+        : [];
+    const change: LicenceChange | undefined =
+      changed.length > 0
+        ? { at: now.toISOString(), files: changed, read: licenses!.codeLicense }
+        : (before?.changedSinceReview ?? undefined);
+    const sources = licenses && {
+      ...licenses.sources,
+      ...(reviewed && change && { changedSinceReview: change }),
+    };
+    const codeLicense = reviewed
+      ? entry.codeLicense
+      : (licenses?.codeLicense ?? entry.codeLicense);
 
     await db.software.update({
       where: { id: entry.id },
@@ -133,9 +196,9 @@ export async function checkSoftware(
         lastCommitAt: head.date ? new Date(head.date) : null,
         latestRelease: release ? json(release) : undefined,
         sourceRef: head.sha,
-        ...(licenses && {
+        ...(sources && {
           codeLicense,
-          licenseSources: json(licenses.sources),
+          licenseSources: json(sources),
         }),
         commercialUse: softwareCommercialUse({ ...entry, codeLicense }),
         checkedAt: now,

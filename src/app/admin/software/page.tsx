@@ -10,6 +10,7 @@ import { getUser, isAdmin } from "@/lib/session";
 import {
   LABEL_NAMES,
   maintenanceStatus,
+  licenceChanged,
   openConflicts,
   softwareLabels,
 } from "@/lib/software/facts";
@@ -58,6 +59,7 @@ export default async function SoftwareAdminPage() {
   const waiting = (e: (typeof entries)[number]) =>
     e.codeLicense === null ||
     openConflicts(e).length > 0 ||
+    licenceChanged(e) ||
     (!e.review &&
       (recommendations.has(e.slug) ||
         e.codeLicense === "NONE" ||
@@ -146,6 +148,28 @@ export default async function SoftwareAdminPage() {
           {problem(e) === "not_recognised" &&
             " · a license text the reader does not know"}
         </p>
+        {licenceChanged(e) && (
+          <p
+            role="note"
+            className="border-l-2 border-warning pl-3 text-[14px] text-warning"
+          >
+            <strong>Licence changed: check again.</strong>{" "}
+            {(() => {
+              const change = (
+                e.licenseSources as {
+                  changedSinceReview?: {
+                    at: string;
+                    files: string[];
+                    read: string | null;
+                  };
+                } | null
+              )?.changedSinceReview;
+              return change
+                ? `${change.files.join(", ")} changed after your review (seen ${date.format(new Date(change.at))}); Robotheca's reader now finds ${change.read ?? "no licence it knows"}. The page keeps the licence you reviewed until you review it again.`
+                : null;
+            })()}
+          </p>
+        )}
         {labels.length > 0 && (
           <p className="flex flex-wrap gap-2">
             {labels.map((l) => (

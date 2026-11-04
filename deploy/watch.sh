@@ -89,6 +89,17 @@ if [ -f "$conf" ]; then
   fi
 fi
 
+# Software licence files that changed after a person's review (the owner,
+# 2026-11-04): the page keeps the reviewed licence until it is reviewed
+# again (src/lib/software/check.ts).
+changed=$(docker compose exec -T db psql -U robotheca -d robotheca -tAc \
+  "SELECT count(*) FROM \"Software\" WHERE \"licenseSources\" ? 'changedSinceReview'" 2>/dev/null | tr -d '[:space:]')
+case "$changed" in
+  ''|0) ;;
+  *[!0-9]*) ;;
+  *) add "Licence changed: check again. $changed software entries have a licence file that changed after your review; the pages keep the licence you reviewed. See /admin/software." ;;
+esac
+
 # The email, through Brevo's API (the same account as the sign-in emails).
 send() {
   key=$(sed -n 's/^BREVO_API_KEY=//p' .env | head -n 1 | tr -d '"')

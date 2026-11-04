@@ -1,3 +1,4 @@
+import { Prisma } from "@/generated/prisma/client";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { GitHubError } from "@/lib/github/types";
 import { createPrismaClient } from "@/lib/prisma-client";
@@ -171,6 +172,69 @@ describe("checking a catalogue entry", () => {
     expect(await row()).toMatchObject({
       codeLicense: "GPL-3.0-only",
       licenseSources: { conflict: ["MIT"] },
+    });
+  });
+
+  // The owner, 2026-11-04: the weekly check never overwrites a licence a
+  // person reviewed.
+  it("keeps a reviewed licence when a new commit leaves the licence file alone", async () => {
+    const files = {
+      LICENSE: "Custom terms: research use only.\n",
+      "README.md": "# Tool\n",
+    };
+    await checkSoftware(
+      db,
+      fakeSource({ sha: "e".repeat(40), files }).source,
+      id,
+      NOW,
+    );
+    await db.software.update({
+      where: { id },
+      data: {
+        codeLicense: "LicenseRef-Research-Only",
+        review: { at: NOW.toISOString(), by: "owner" },
+      },
+    });
+    const next = fakeSource({
+      sha: "f".repeat(40),
+      files: { ...files, "README.md": "# Tool\n\nNew docs.\n" },
+    });
+    expect(await checkSoftware(db, next.source, id, NOW)).toBe("checked");
+    const after = await row();
+    expect(after.codeLicense).toBe("LicenseRef-Research-Only");
+    expect(after.licenseSources).not.toHaveProperty("changedSinceReview");
+  });
+
+  it("keeps a reviewed licence when the licence file changes, and marks it for a new review", async () => {
+    const next = fakeSource({
+      sha: "1".repeat(40),
+      files: {
+        LICENSE: "SPDX-License-Identifier: MIT\n",
+        "README.md": "# Tool\n\nNew docs.\n",
+      },
+    });
+    expect(await checkSoftware(db, next.source, id, NOW)).toBe("checked");
+    const after = await row();
+    expect(after.codeLicense).toBe("LicenseRef-Research-Only");
+    expect(after.licenseSources).toMatchObject({
+      changedSinceReview: { files: ["LICENSE"], read: "MIT" },
+    });
+    // A later commit that leaves the licence alone keeps the mark until a
+    // person reviews it again.
+    const again = fakeSource({
+      sha: "2".repeat(40),
+      files: {
+        LICENSE: "SPDX-License-Identifier: MIT\n",
+        "README.md": "# Tool\n\nMore docs.\n",
+      },
+    });
+    await checkSoftware(db, again.source, id, NOW);
+    expect((await row()).licenseSources).toMatchObject({
+      changedSinceReview: { files: ["LICENSE"] },
+    });
+    await db.software.update({
+      where: { id },
+      data: { review: Prisma.DbNull, codeLicense: null },
     });
   });
 

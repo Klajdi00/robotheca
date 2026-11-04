@@ -172,10 +172,15 @@ export async function saveReview(
     select: { licenseSources: true },
   });
   if (!entry) return "not_found";
-  const sources = entry.licenseSources as { conflict?: unknown } | null;
+  const sources = entry.licenseSources as {
+    conflict?: unknown;
+    changedSinceReview?: unknown;
+  } | null;
   const conflicts = Array.isArray(sources?.conflict)
     ? (sources.conflict as string[])
     : [];
+  // A new review settles a licence change the check marked (check.ts).
+  const { changedSinceReview, ...checked } = sources ?? {};
   await db.software.update({
     where: { id: softwareId },
     data: {
@@ -190,6 +195,9 @@ export async function saveReview(
       commercialUse: softwareCommercialUse(data),
       difficulty: data.difficulty,
       note: data.note,
+      ...(changedSinceReview !== undefined && {
+        licenseSources: json(checked),
+      }),
       review: json({
         at: now.toISOString(),
         by: reviewerId,

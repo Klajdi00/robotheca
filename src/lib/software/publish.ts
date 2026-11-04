@@ -1,5 +1,5 @@
 import type { PrismaClient } from "@/generated/prisma/client";
-import { openConflicts } from "./facts";
+import { licenceChanged, openConflicts } from "./facts";
 
 // Publishing catalogue entries (Phase 10, step 8). An entry is ready when
 // its licenses are settled, its description is written and checked, its
@@ -44,6 +44,9 @@ export function publishBlockers(
   if (openConflicts(entry).length > 0) {
     reasons.push("the README names other licenses than the files");
   }
+  // A licence file changed after the review (check.ts): a person looks
+  // again before it is published (the owner, 2026-11-04).
+  if (licenceChanged(entry)) reasons.push("Licence changed: check again");
   if (entry.commercialUse === null) reasons.push("commercial use not known");
   if (!entry.summary) reasons.push("no description yet");
   if (!entry.difficulty) reasons.push("no difficulty chosen");
