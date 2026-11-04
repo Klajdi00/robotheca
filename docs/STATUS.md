@@ -7,10 +7,10 @@ a beta step is done.
 
 ## Now (2026-11-04)
 
-- **Live**: 1d4e7a8 (2026-11-04 16:47 UTC): the software batches as 25
-  drafts, LeKiwi's page fixes, the filament note on 82 robots; before it
-  the same day 772f5c5 (phone and menu fixes, "hexapod"), 675bc10 (Try
-  it in the browser) and 3065d89 (the 3D labels).
+- **Live**: 6e2c87a (2026-11-04 19:39 UTC): physics adjusted in Try it
+  in the browser, simplified meshes, the licence label rule, the check
+  that keeps reviewed licences, the code tip; before it 1d4e7a8 (the
+  software batches as 25 drafts, LeKiwi's fixes, the filament note).
   **Local only**: branch viewer-joints, the 3D viewer prototype. Where
   everything stands and what is next: docs/HANDOFF.md and
   docs/OWNER_QUEUE.md ("Now", item 22).
@@ -604,6 +604,21 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-11-05 (night of 4–5 November): DEPLOYED 6e2c87a on the owner's go
+  (item 22.25; backup pre-deploy-20261104-1939, no migration, every page
+  200; the rotation removed the two morning pre-deploy dumps of 4
+  November). Full check on a39b796 (6e2c87a adds a doc only): unit 1581,
+  database 169, browser 344, EXIT 0. In it: the code tip for ROS, ROS 2
+  and Arduino robots; "Physics adjusted to run in the browser" (masses,
+  inertias, thin meshes; CamBot and K2 held back after the check by eye);
+  meshes over MuJoCo's 200,000 triangles simplified in memory (LeKiwi,
+  AM-ARM200); "Non-commercial" when the code licence forbids it (9
+  entries' labels change, 4 published); the weekly check never replaces
+  a reviewed licence ("Licence changed: check again", with its alert in
+  watch.sh, installed after watch.sh.bak-20261104-1945); /admin/featured
+  takes "LeKiwi" or a full address. Then, after the backup
+  pre-data-20261104-1943 and the dry run: the 19 robots scored again
+  (points unchanged); the 8 robots' MuJoCo check queued.
 - 2026-11-04 (evening): DEPLOYED 1d4e7a8 on the owner's go (items 22.20,
   22.22, 22.23; backup pre-deploy-20261104-1647, no migration, every page
   200, the rotation removed the two 31 October pre-deploy dumps). Full

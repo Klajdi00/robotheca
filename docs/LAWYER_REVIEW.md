@@ -127,6 +127,19 @@ once online) before the review.
   affiliate links, the JLC partnership (docs/outreach/), paid plans. What
   exactly must /legal then show (art. 1-1, I, and the e-commerce duties of
   LCEN art. 19), and from which moment?
+- **Showing creators' READMEs.** (the owner, 2026-11-04) Software and AI
+  model pages are to show the project's own README or model card, copied
+  as written, only when its licence allows copying and commercial use
+  (MIT, Apache-2.0, BSD, the GPL family, CC BY, CC BY-SA and the like),
+  with the licence's name, the creator, a link to the original and the
+  commit it was read at; never for repositories without a licence, under a
+  non-commercial or a no-derivatives licence (those get a link only);
+  Robotheca's own summary stays first. Does that meet each licence's
+  conditions (attribution, the licence text or a link to it, share-alike
+  for the page or only for the copied text), does a README count as the
+  licensed "work" when the licence file speaks of "the software", and are
+  pictures inside a README (often under no stated licence) safe to show
+  from the creator's own address?
 
 ## Out of scope
 

@@ -34,7 +34,19 @@ promise: if a robot is on Robotheca, you can rebuild it. One owner
 
 ## Live now
 
-- **1d4e7a8**, deployed 2026-11-04 16:47 UTC (backup
+- **6e2c87a**, deployed 2026-11-04 19:39 UTC (backup
+  pre-deploy-20261104-1939): Try it in the browser with "Physics adjusted
+  to run in the browser" (held back: CamBot, K2, by repository in
+  src/lib/simulate/held.ts), meshes over 200,000 triangles simplified in
+  memory, "Non-commercial" when the code licence forbids it
+  (src/lib/software/license-readings.ts), the weekly check never replacing
+  a reviewed licence ("Licence changed: check again" on /admin/software,
+  alert in watch.sh), the code tip for every framework, /admin/featured's
+  address field. Local only, never pushed: branches layouts-1104 (item 21
+  prototype), moonshots-1105 (the Moonshots row prototype), in the
+  scratchpad worktree mujoco-wt (a copy of .env inside, ignored by git;
+  removing the worktree is a deletion: ask).
+- Before it, **1d4e7a8**, deployed 2026-11-04 16:47 UTC (backup
   pre-deploy-20261104-1647): the software batches as 25 drafts (the
   owner's 10 reviews saved, none published), LeKiwi's page fixes (shop
   names from links, the creator's total first, Robotheca's summaries),
@@ -96,28 +108,27 @@ them into the repository (private chats, the owner's account name).
 
 Older steps that are the owner's: OWNER_QUEUE.md "Now".
 
-## The next 10 items (the owner's order of 2026-11-04)
+## The next 10 items (the owner's order of 2026-11-04, night)
 
-1. The software batches (1c56e13, local branch page-fixes-1104): full
-   check, the owner's go, deploy, `npm run software:seed`; the owner's
-   answers on the 10 waiting entries (OWNER_QUEUE 22.20). LeKiwi featured
-   (the owner's save; then check the home page on phone and desktop).
-2. The MuJoCo follow-ups (text STL meshes; tolerance settings only with
-   "physics adjusted to run in the browser" on the page, each robot
-   checked by eye), then 22.21 (page layouts: plan and prototype).
-3. 22.3: guides batch 2 (7 new, 3 again, $20 cap) and its total cost.
+1. 22.21 layouts (OWNER_QUEUE 22.25.6, docs/LAYOUTS_PLAN.md): a new
+   branch from main, from the prototype layouts-1104; key facts in the
+   side column only; the creator's README on software pages only under a
+   licence that allows copying and commercial use; then install commands
+   (top 100, the owner's approve/reject on /admin, 20 at a time). About 2
+   days, then 4–5 for the data. Nothing live without the owner's go.
+2. The owner's review of guides batch 2 (docs/guides/batch-2-review-
+   2026-11-05.md: 7 ready, 3 need a fix of named sections, which waits for
+   the owner's word; no API spend).
+3. The Moonshots row for real (1–2 days) once the owner OKs the preview;
+   nothing from the batches published before.
 4. 22.5: the Open Source Leg creator request (text to the owner first).
-5. 22.7: the lawyer list in docs/LAWYER_REVIEW.md, upload questions
-   first, sent to the owner.
-6. 22.10: the four proposals with screenshots (numbers band, collection
-   photos, collections search, currency picker).
-7. The 3D viewer steps 2–3 (branch `viewer-joints`, with 22.6's perk and
-   KiCad research added to docs/VIEWER_PLAN.md).
-8. "My workshop" (docs/ACCOUNTS_PLAN.md b).
-9. Alongside: Moonshots batch 1 (22.4); follow-ups to Hackaday.io,
-   Printables and Instructables around 2026-11-13.
-10. Then the older queue: MicroDuck and the topic guides, the visitor
-    sources report, the licence numbers for the press.
+5. 22.7: the lawyer list in docs/LAWYER_REVIEW.md, sent to the owner.
+6. 22.10: the four proposals with screenshots.
+7. The mascot, option B, after item 21 is live (item 24).
+8. The 3D viewer steps 2–3 (branch `viewer-joints`).
+9. "My workshop" (docs/ACCOUNTS_PLAN.md b).
+10. Small fix for the next batch: the score's software line says "built
+    on arduino" (the framework's id, not its name).
 
 ## Where things are in docs/
 

@@ -1029,6 +1029,23 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
         8. **Small fix**: /admin/featured refused "LeKiwi" ("No robot has
            this address"): any capitalisation, extra spaces and a full
            robotheca.org address accepted.
+        **Where each stands (2026-11-05)**: 1, 2, 3, 4 and 8 **live in
+        6e2c87a** (one deploy, backup first, full check EXIT 0). 2:
+        LeKiwi and AM-ARM200 load with their oversized meshes simplified
+        (each mesh about 0.4 s; the whole load about a minute on a fast
+        computer), checked by eye at 390 px and desktop, both look right;
+        RAPID Hand's issue drafted in
+        docs/outreach/requests/2026-11-05-rapid-hand-mesh.md, not posted.
+        3: 9 entries' labels change (FoundationPose and GraspGen
+        "Non-commercial"; 7 with non-commercial code and weights lose the
+        second label, 4 of them published). 4: /admin/survey lists robots
+        only, so "Licence changed: check again" shows on /admin/software,
+        where software reviews are made; it blocks publishing until a new
+        review, and the server check emails you. The Moonshots row
+        prototype: local branch moonshots-1105, screenshots sent. 5: done,
+        docs/guides/batch-2-review-2026-11-05.md. 6: next, on a new branch
+        from main; "showing creators' READMEs" added to
+        docs/LAWYER_REVIEW.md. 7: recorded (item 24).
 
 ## Earlier decisions still open
 
