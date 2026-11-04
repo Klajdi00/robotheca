@@ -16,26 +16,33 @@ approval.
 
 ## Now (2026-11-04)
 
-**Live**: 3065d89, deployed 2026-11-04 09:03 UTC on your go (backup
-pre-deploy-20261104-0859): the 3D labels (item 21 A) and the guide
-check's fix, checked live (item 22.1).
+**Live**: 675bc10, deployed 2026-11-04 09:53 UTC on your go (backup
+pre-deploy-20261104-0948): "Try it in the browser" only for robots that
+load (45 of 60; Poppy Humanoid runs), the visit counter's fix with its
+alert, Koch's footnote fix (item 22.2). Earlier the same day 3065d89: the
+3D labels and the guide check's fix (item 22.1).
 
 **Built, not live**
 - Local branch viewer-joints (0a582d1, not pushed): the 3D viewer
   prototype (item 19); your OK of 2026-11-04, steps 2–3 come after 22.10.
-- Built 2026-11-04, one deploy (item 22.2): "Try it in the browser" only
-  for robots that load (41 → 45 of 60 load; 15 hidden), the visit
-  counter's fix with its alert, Koch's footnote fix. **Your go after the
-  full check.**
 
-**Waiting for your decision (2026-11-04): the server's disk.** After the
-deploy of 09:03 the disk reached 86% (alarm at 85%; the server emailed
-contact@robotheca.org at 09:05; 11 GB free). Docker holds 14 old untagged
-app images from earlier deploys (unused by any container; 26.5 GB counted
-as reclaimable with :prev) and a 33.7 GB build cache. Recommended: remove
-the 14 untagged images now (`docker image prune`, untagged only: the
-running image and :prev for rollback stay), and let update.sh do the same
-after each good deploy, as it already does for backups.
+**The server's disk: done 2026-11-04** (your yes): the 14 old untagged
+app images listed that morning removed by their IDs (Docker's log shows
+those 14 deletes and no other); the disk went from 91% to 66% (25 GB
+free). The running image and :prev stay. One more untagged image (the
+rollback image before this morning's, 2.6 GB) is left: **your decision**,
+recommended: update.sh removes untagged app images after each good
+deploy, as it already rotates backups.
+
+**The Anthropic credit (your message of 2026-11-04)**: about €20 added.
+The server check now emails you once when, by the site's own record of
+each Claude call (LlmSpend) since the top-up, less than $5 is left
+(deploy/watch.sh, copy kept as watch.sh.bak-20261104-1016; the top-up is
+in /srv/robotheca/anthropic-credit.conf, set by hand after each top-up).
+Counted as $17 from 09:00 UTC until you give the Console's exact balance
+in dollars (**your step**, optional). Spend on record: 31 October $2.80,
+4 November so far $0.002 (4 calls after the top-up, which succeeded).
+Guides batch 2 keeps its $20 cap (item 22.3).
 
 **Your screenshots** for items 22.9 and 22.10:
 C:\Users\klajd\robotheca-screens (outside the repository: some show
@@ -54,11 +61,11 @@ work is item 22):
 6. Publishing without GitHub: files on our own server, nothing built
    before the lawyer's answer (item 22.7).
 
-**Your order of 2026-11-04**: 22.1; then 22.2 with the visit counter's fix
-(one deploy); 22.9 (one deploy); 22.3 once the credit is back; 22.5;
-22.7 (the lawyer list); 22.10 as proposals; then the 3D viewer steps 2–3;
-then "My workshop". Small changes go out together, one go per batch,
-backup first.
+**Your order of 2026-11-04**: 22.1 (done); 22.2 with the visit counter's
+fix (done); 22.9 with 22.13 (and 22.12 after your OK on robot.yaml), one
+deploy; 22.3 (the credit is back); 22.5; 22.7 (the lawyer list); 22.10
+as proposals; then the 3D viewer steps 2–3; then "My workshop". Small
+changes go out together, one go per batch, backup first.
 
 **Older steps that are yours** (no answer recorded yet): the UptimeRobot
 steps (item 1, fix 6); the featured robot on /admin/featured (LeKiwi
@@ -575,7 +582,11 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
        the browser loads it, and the button shows only for robots that
        load. Report how many were broken and how many work after. Next
        deploy, with your go, together with the visit counter's fix.
-       **Built 2026-11-04, waiting for the full check, then your go.**
+       **Done, live 2026-11-04 09:53 UTC** (675bc10, backup
+       pre-deploy-20261104-0948). The server's own check of the 60 robots
+       (10:10 UTC): 45 load, 15 do not, the same robots as measured here;
+       Poppy Humanoid runs live (ready in 6 s at 390 px, 3 s on desktop,
+       screenshots sent); LeKiwi shows no button, SO-101 still does.
        - Cause confirmed: MuJoCo opens a mesh by the path the URDF gives
          ("package://meshes/…", "../meshes/collision/…"), and the browser
          stored each file under its bare name; it also downloaded only the
@@ -704,6 +715,44 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
         (2 November 2026). You are asking its author whether we may show
         "Featured in Weekly Robotics"; **nothing is added to the site
         before your OK.**
+    **The forum's feedback** (your message of 2026-11-04: the 3 replies
+    to your post on discourse.openrobotics.org, thread 59166). Your order:
+    12 and 13 first, with item 9 if small enough; effort estimates for
+    12–16 asked.
+    12. **Hexapod as a robot type**: the existing hexapods moved into it,
+        shown in Browse by type and Explore. About half a day. **Waiting
+        for your OK**: a robot's type is robot.yaml's `category` list, so
+        this adds "hexapod" to the standard (spec/, version 0.1, an
+        addition: existing files stay valid); moving the hexapods is a
+        data change (backup first; the list to you first).
+    13. **The filter button on phones**: kept in view (sticky at the top
+        of the results). A few hours. **With item 9.**
+    14. **A public robot.yaml guide** on the site: every field, one full
+        example, how the importer uses it; linked from /import. About a
+        day.
+    15. **The importer, when detection fails**: the person chooses the
+        URDF, CAD and description folders from the repository's file list
+        (for example a custom my_robot_description folder), with a preview
+        of the page and its 3D before publishing. About 3–4 days, the
+        largest.
+    16. **"Last checked" on every robot page** (the date its links and
+        docs were last checked, not "built and tested") and a "Report
+        outdated info" button to /admin/reports; then a weekly check of
+        repository, docs and shop links: light, rate-limited, robots.txt
+        respected, a link marked "may be broken", nothing removed. About
+        2–3 days.
+    17. **Sensor tags and a filter**: lidar, RGB-D camera, stereo camera,
+        IMU, force/torque, read from the parts list and README, with
+        "Please check" when unsure.
+    18. **Badges and filters**: "Simulation-ready" (Try it in the browser
+        works: the worker's check of item 22.2), "Has URDF", the ROS 2
+        distribution (Humble, Jazzy…) when the repository states it.
+    19. **Search across parts lists**: part names and models (STS3215,
+        ESP32, Dynamixel…).
+    - **Later, ideas only**: beginner paths ("start here, then this, then
+      this"), a side-by-side cost comparison, a public "What's new" page,
+      a printable build card; for discussion on a robot, a link to its
+      GitHub issues instead of comments of our own.
 
 ## Earlier decisions still open
 

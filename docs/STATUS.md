@@ -7,10 +7,12 @@ a beta step is done.
 
 ## Now (2026-11-04)
 
-- **Live**: 3065d89 (2026-11-04 09:03 UTC): the 3D labels and the guide
-  check's fix. **Local only**: branch viewer-joints, the 3D viewer
-  prototype. Where everything stands and what is next: docs/HANDOFF.md
-  and docs/OWNER_QUEUE.md ("Now", item 22).
+- **Live**: 675bc10 (2026-11-04 09:53 UTC): "Try it in the browser" only
+  for robots the worker loaded in MuJoCo, the visit counter's fix and its
+  alert, Koch's footnote fix (before it, 3065d89 at 09:03: the 3D labels).
+  **Local only**: branch viewer-joints, the 3D viewer prototype. Where
+  everything stands and what is next: docs/HANDOFF.md and
+  docs/OWNER_QUEUE.md ("Now", item 22).
 
 ## Phases
 
@@ -601,6 +603,25 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-11-04 (10:20 UTC): the worker's MuJoCo check of the 60 robots
+  done (45 load, 15 do not, as measured locally); Poppy Humanoid runs
+  live. On the owner's yes, the 14 old untagged app images removed by ID
+  (disk 91% → 66%). The credit alert switched on in watch.sh (the
+  owner's request; copy watch.sh.bak-20261104-1016): about €20 added,
+  counted as $17 from 09:00 UTC until the Console's balance is given.
+  The forum's feedback queued (items 22.12–22.19).
+- 2026-11-04 (late morning): DEPLOYED 675bc10 on the owner's go (item
+  22.2; full check on this code: lint, types, format, unit 1548, database
+  167, browser 336, in two runs, the first stopped by low memory before
+  the browser tests). Backup pre-deploy-20261104-0948 (30 tables, read
+  back); the rotation removed pre-deploy-20261031-0813. One migration
+  (RobotModel.simulation). "Try it in the browser": measured locally on
+  the 60 robots with the button, 41 loaded before, 45 after, none broke;
+  the worker checks each robot in MuJoCo after the deploy (60 queued).
+  deploy/visits.sh and watch.sh copied (.bak-20261104-0954 kept); the
+  new count, dry run for 3 November: 8,810 page views and 7,136 visitors,
+  the same as stored. Disk 91% after the build (7.1 GB free): 14 old
+  untagged app images wait for the owner's decision.
 - 2026-11-04 (morning): DEPLOYED 3065d89 on the owner's go (item 22.1;
   full check of 2026-10-31 on this commit: unit 1537, database 165,
   browser 335, EXIT 0; only docs changed since). Backup

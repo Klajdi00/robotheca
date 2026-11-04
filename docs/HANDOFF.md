@@ -32,10 +32,17 @@ promise: if a robot is on Robotheca, you can rebuild it. One owner
 
 ## Live now
 
-- **3065d89**, deployed 2026-11-04 09:03 UTC (backup
-  pre-deploy-20261104-0859): 477 robots, 36 "Ready to build", Favourites,
+- **675bc10**, deployed 2026-11-04 09:53 UTC (backup
+  pre-deploy-20261104-0948): 477 robots, 36 "Ready to build", Favourites,
   sign-up protections, step-by-step guides (SO-101's published by the
-  owner), "View the robot" only for a whole robot (else "View the parts").
+  owner), "View the robot" only for a whole robot (else "View the parts"),
+  "Try it in the browser" only for robots the worker loaded in MuJoCo
+  (`npm run robots:simulate -- --report`), the visit count streamed with
+  its alert in watch.sh, Koch's footnote fix.
+- Server disk 66% (25 GB free) since the 14 old images were removed on
+  the owner's yes (2026-11-04). The credit alert is on: watch.sh emails
+  when under $5 of Anthropic credit is left by the site's own count
+  (anthropic-credit.conf on the server, set by hand after each top-up).
 - 2026-11-04: 14 accounts (4 new on 3 Nov), no favourites used, no new
   report; visits in docs/STATUS.md (2026-11-04). Weekly Robotics #383
   (2 Nov) featured Robotheca: nothing on the site before the owner's OK.
@@ -47,12 +54,6 @@ promise: if a robot is on Robotheca, you can rebuild it. One owner
   before it goes live (docs/VIEWER_PLAN.md). Plan OK'd 2026-11-04.
 - **Server**: 5 guide drafts (2 old SO-101 ones the owner may reject; 3
   of batch 2, blocked, to be written again).
-- **Not built**: the visit counter's fix (out of memory after the
-  2026-10-28 load test; 26–29 October lost). Stream the logs; alert on
-  failure. Goes out with item 22.2.
-- **Not built**: the guide check still blocks Koch's footnote numbers
-  (12 → 14 when run again live, 2026-11-04): fix before batch 2 runs
-  again, out with item 22.2.
 
 ## The owner's decisions
 
@@ -87,11 +88,12 @@ Older steps that are the owner's: OWNER_QUEUE.md "Now".
 
 ## The next 10 items (the owner's order of 2026-11-04)
 
-1. 22.2: "Try it in the browser" fixed (Poppy Humanoid's package:// mesh
-   paths), every robot tested once; with the visit counter's fix and
-   Koch's footnote fix, one deploy on the owner's go.
-2. 22.9: the phone and menu fixes, screenshots at 360, 390 px and
-   desktop, one deploy on the owner's go.
+1. The owner's answer on the server's disk (14 old untagged images).
+2. 22.9: the phone and menu fixes (and h, the /start emoji out),
+   screenshots at 360, 390 px and desktop, one deploy on the owner's go;
+   then the MuJoCo follow-ups (text STL meshes; tolerance settings only
+   with "physics adjusted to run in the browser" on the page, each robot
+   checked by eye).
 3. 22.3: after the top-up, a tiny API test, then guides batch 2 (7 new,
    3 again) and its total cost.
 4. 22.5: the Open Source Leg creator request (text to the owner first).
