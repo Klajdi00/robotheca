@@ -66,6 +66,29 @@ case "$last" in
   *) add "The last nightly visit count did not succeed (visits.log: $last)." ;;
 esac
 
+# The Anthropic credit (the owner, 2026-11-04: guides, AI descriptions and
+# the import pre-fill must never stop without warning). Estimated from the
+# site's own record of each call (LlmSpend: Claude models, in dollars)
+# since the top-up written by hand in anthropic-credit.conf
+# (CREDIT_USD=17, CREDIT_SINCE=2026-11-04T10:15:00Z). One alert when the
+# estimate falls under CREDIT_MIN; the wording stays the same so it is
+# sent once, not at every cent.
+CREDIT_MIN=5
+conf=${CREDIT_CONF:-anthropic-credit.conf}
+if [ -f "$conf" ]; then
+  CREDIT_USD=0
+  CREDIT_SINCE=2100-01-01
+  case "$conf" in
+    /*) . "$conf" ;;
+    *) . "./$conf" ;;
+  esac
+  spent=$(docker compose exec -T db psql -U robotheca -d robotheca -tAc \
+    "SELECT coalesce(sum(amount), 0) FROM \"LlmSpend\" WHERE currency = 'USD' AND model LIKE 'claude%' AND \"createdAt\" >= '$CREDIT_SINCE'" 2>/dev/null)
+  if awk -v c="$CREDIT_USD" -v s="${spent:-0}" -v m="$CREDIT_MIN" 'BEGIN { exit !(c - s < m) }'; then
+    add "Less than \$$CREDIT_MIN of Anthropic credit is left, by the site's own count since the top-up of $CREDIT_SINCE: top it up before guides, AI descriptions and the import pre-fill stop."
+  fi
+fi
+
 # The email, through Brevo's API (the same account as the sign-in emails).
 send() {
   key=$(sed -n 's/^BREVO_API_KEY=//p' .env | head -n 1 | tr -d '"')

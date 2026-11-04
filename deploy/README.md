@@ -324,7 +324,12 @@ Since capacity fix 6 (2026-10-28), to be done by the owner in UptimeRobot:
 `watch.sh`, every 5 minutes by `robotheca-watch.timer`, checks the disk
 (alarm at 85% used), the memory (under 500 MB available), the five
 containers, both web processes (ports 3000 and 3001) and the last line of
-`backups.log` (a good nightly backup less than 30 hours old). When the list
+`backups.log` (a good nightly backup less than 30 hours old). Since
+2026-11-04 also the last line of `visits.log` (the nightly visit count,
+OK and under 30 hours old) and the Anthropic credit: less than $5 left by
+the site's own record of Claude calls since the top-up written in
+`anthropic-credit.conf` (`CREDIT_USD=` the Console's balance in dollars,
+`CREDIT_SINCE=` when; set by hand after each top-up). When the list
 of problems changes, it emails contact@robotheca.org through Brevo (the
 site's sender): the problems, then "all clear" once fixed; at most 12 a
 day. `--dry-run` prints what it would send; `--test` sends a test email.
