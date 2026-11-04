@@ -29,14 +29,15 @@ export function SiteSearchForm({
         defaultValue={defaultValue}
         autoFocus={autoFocus}
         autoComplete="off"
-        // Short enough to show whole on a phone; the label says it all.
-        placeholder="Robots, software, AI models…"
+        // Whole at 360px (measured 2026-11-04: 187px of 209px there, with
+        // the narrower padding on phones); the label says it all.
+        placeholder="Robots, software, AI models"
         // The frame shows the focus (focus-within above).
-        className="min-w-0 flex-1 bg-transparent px-4 text-[16px] text-text-dark placeholder:text-muted-dark focus-visible:outline-none"
+        className="min-w-0 flex-1 bg-transparent px-3 text-[16px] text-text-dark placeholder:text-muted-dark focus-visible:outline-none sm:px-4"
       />
       <button
         type="submit"
-        className="flex-none bg-accent px-[22px] text-[15px] font-bold text-white hover:brightness-90"
+        className="flex-none bg-accent px-4 text-[15px] font-bold text-white hover:brightness-90 sm:px-[22px]"
       >
         Search
       </button>

@@ -74,8 +74,11 @@ export function SiteHeader() {
               </Link>
             )}
             <ThemeToggle />
-            {authLive && <AccountArea />}
+            {/* Phones: the account at the far right, after Menu, its menu
+                aligned to the right edge (the owner, 2026-11-04). Menu is
+                hidden on wide screens, so nothing moves there. */}
             <PhoneMenu />
+            {authLive && <AccountArea />}
           </div>
         </div>
       </div>

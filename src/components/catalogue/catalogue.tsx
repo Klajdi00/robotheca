@@ -14,8 +14,9 @@ import {
   type ExploreQuery,
   type RobotSummary,
 } from "@/lib/robots/explore";
-import { CatalogueFilters } from "./catalogue-filters";
+import { CatalogueFilters, FILTERS_PANEL } from "./catalogue-filters";
 import { Pagination } from "./pagination";
+import { PhoneFiltersBar } from "./phone-filters-bar";
 import { ScopeLinks } from "./scope-links";
 import { CatalogueToolbar } from "./toolbar";
 
@@ -105,10 +106,13 @@ export function Catalogue({
             rates={rates}
             query={query}
             filtered={filtered}
-            activeCount={active.length}
           />
 
           <section aria-labelledby="results-title" className="min-w-0">
+            <PhoneFiltersBar
+              panel={FILTERS_PANEL}
+              activeCount={active.length}
+            />
             <CatalogueToolbar
               key={here}
               query={query}

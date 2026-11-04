@@ -241,6 +241,13 @@
     background: none;
     padding: 0;
   }
+  /* The creator's centring (align="center" in a README, html-layout.ts). */
+  .markdown .md-center {
+    text-align: center;
+  }
+  .markdown .md-center img {
+    margin-inline: auto;
+  }
   .markdown blockquote {
     border-left: 3px solid var(--color-border-strong);
     padding-left: 1em;

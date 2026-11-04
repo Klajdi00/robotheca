@@ -70,14 +70,11 @@ export function CatalogueFilters({
   rates,
   query,
   filtered,
-  activeCount,
 }: {
   robots: RobotSummary[];
   rates: EurRates | null;
   query: ExploreQuery;
   filtered: boolean;
-  /** Filters in use, shown on the phones' Filters button. */
-  activeCount: number;
 }) {
   const count = (pred: (r: RobotSummary) => boolean) =>
     robots.filter(pred).length;
@@ -138,20 +135,7 @@ export function CatalogueFilters({
           Search
         </button>
       </div>
-      <button
-        type="button"
-        popoverTarget={FILTERS_PANEL}
-        className="mt-2.5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-button border-2 border-text-dark text-[15px] font-bold lg:hidden"
-      >
-        Filters
-        {activeCount > 0 && (
-          <span>
-            ({activeCount}
-            <span className="sr-only"> on</span>)
-          </span>
-        )}
-      </button>
-
+      {/* Phones open this sheet from the results' bar (phone-filters-bar). */}
       <div
         id={FILTERS_PANEL}
         popover="auto"

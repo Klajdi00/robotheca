@@ -1,10 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import { useCallback, useId, useMemo, useRef, useState } from "react";
 import type { Me } from "@/app/api/me/route";
 import { signOut } from "@/app/login/actions";
+import { useSitePath } from "@/components/layout/use-site-path";
 import { githubAvatarUrl, initialOf } from "@/lib/avatar";
 import { Avatar } from "./avatar";
+import {
+  announceMenuOpened,
+  useMenuDismiss,
+  wasLinkClick,
+} from "./menu-dismiss";
 import { isLive } from "@/lib/site";
 
 const item =
@@ -12,7 +19,10 @@ const item =
 
 /**
  * The signed-in user's menu: a disclosure. Filled in by the browser from
- * /api/me (session.tsx); admin pages check again on the server.
+ * /api/me (session.tsx); admin pages check again on the server. It closes
+ * on a tap on one of its links, a tap outside, Escape, a new page, and when
+ * the phone Menu opens (the owner, 2026-11-04: "Your favourites" left it
+ * open over the next page).
  */
 export function AccountMenu({
   user,
@@ -21,11 +31,38 @@ export function AccountMenu({
   user: NonNullable<Me["user"]>;
   admin: boolean;
 }) {
+  const pathname = useSitePath();
+  const id = useId();
+  const details = useRef<HTMLDetailsElement>(null);
+  const summary = useRef<HTMLElement>(null);
+  // Open on the page where it was opened: a new page closes it.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const open = openOn === pathname;
+  const close = useCallback((options?: { focusButton?: boolean }) => {
+    setOpenOn(null);
+    if (options?.focusButton) summary.current?.focus();
+  }, []);
+  const inside = useMemo(() => [details], []);
+  useMenuDismiss(id, open, close, inside);
+
   // GitHub login, or the name of someone signed in with Google only.
   const shown = user.login ? `@${user.login}` : user.name;
   return (
-    <details className="group relative">
-      <summary className="flex min-h-11 shrink-0 cursor-pointer list-none items-center gap-2 rounded-button px-1 text-[15px] font-semibold text-text hover:bg-panel-2 sm:px-2 [&::-webkit-details-marker]:hidden">
+    <details
+      ref={details}
+      open={open}
+      onToggle={(event) => {
+        const now = event.currentTarget.open;
+        if (now === open) return;
+        setOpenOn(now ? pathname : null);
+        if (now) announceMenuOpened(id);
+      }}
+      className="group relative"
+    >
+      <summary
+        ref={summary}
+        className="flex min-h-11 shrink-0 cursor-pointer list-none items-center gap-2 rounded-button px-1 text-[15px] font-semibold text-text hover:bg-panel-2 sm:px-2 [&::-webkit-details-marker]:hidden"
+      >
         <Avatar
           src={githubAvatarUrl(user)}
           initial={initialOf(user.login ?? user.name)}
@@ -50,7 +87,14 @@ export function AccountMenu({
           <path d="M6 9l6 6 6-6" />
         </svg>
       </summary>
-      <div className="absolute right-0 z-20 mt-1 flex w-60 flex-col gap-0.5 rounded-card border border-border-strong bg-panel p-1.5 shadow-lg">
+      {/* A link's click closes the menu; the next page closes it anyway,
+          but a link to the page already shown would not. */}
+      <div
+        onClick={(event) => {
+          if (wasLinkClick(event)) close();
+        }}
+        className="absolute right-0 z-20 mt-1 flex w-60 flex-col gap-0.5 rounded-card border border-border-strong bg-panel p-1.5 shadow-lg"
+      >
         {isLive("/import") && (
           <Link href="/import" className={item}>
             Import a robot

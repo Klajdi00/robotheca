@@ -2,34 +2,39 @@
 
 import Link from "next/link";
 import { useSitePath } from "@/components/layout/use-site-path";
-import { useEffect, useId, useState } from "react";
+import { useCallback, useId, useMemo, useRef, useState } from "react";
 import { cx } from "@/lib/cx";
 import { isLive, mainNav } from "@/lib/site";
+import {
+  announceMenuOpened,
+  useMenuDismiss,
+  wasLinkClick,
+} from "./menu-dismiss";
 import { isCurrent } from "./nav-link";
 import { useSession } from "./session";
 
 /**
  * The header's Menu button below 1100px (the redesign's header): search,
  * the menu, Import from GitHub, and Log in and Sign up when nobody is
- * signed in. It closes on Escape and when another page opens.
+ * signed in. It closes on a tap on one of its links, a tap outside, Escape,
+ * a new page, and when the account menu opens (menu-dismiss.ts).
  */
 export function PhoneMenu() {
   const pathname = useSitePath();
   const id = useId();
+  const button = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   // Open on the page where it was opened: a new page closes it.
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;
   const session = useSession();
   const signedOut = !session.loading && !session.user;
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpenOn(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  const close = useCallback((options?: { focusButton?: boolean }) => {
+    setOpenOn(null);
+    if (options?.focusButton) button.current?.focus();
+  }, []);
+  const inside = useMemo(() => [button, panel], []);
+  useMenuDismiss(id, open, close, inside);
 
   const row =
     "flex min-h-[52px] items-center border-b border-border text-[18px] font-semibold";
@@ -37,17 +42,25 @@ export function PhoneMenu() {
   return (
     <>
       <button
+        ref={button}
         type="button"
         aria-expanded={open}
         aria-controls={id}
-        onClick={() => setOpenOn(open ? null : pathname)}
+        onClick={() => {
+          setOpenOn(open ? null : pathname);
+          if (!open) announceMenuOpened(id);
+        }}
         className="inline-flex h-11 shrink-0 items-center rounded-button border-2 border-text px-2.5 text-[15px] font-bold text-text hover:bg-panel-2 sm:px-3.5 nav:hidden"
       >
         {open ? "Close" : "Menu"}
       </button>
       {open && (
         <div
+          ref={panel}
           id={id}
+          onClick={(event) => {
+            if (wasLinkClick(event)) close();
+          }}
           className="absolute inset-x-0 top-full z-40 border-b-2 border-text bg-bg nav:hidden"
         >
           <div className="mx-auto w-full max-w-page px-[clamp(20px,4vw,56px)] pt-4 pb-7">
@@ -63,12 +76,13 @@ export function PhoneMenu() {
                 id={`${id}-q`}
                 name="q"
                 type="search"
-                placeholder="Search robots, software, AI models"
-                className="min-w-0 flex-1 bg-transparent px-3.5 text-[16px] text-text outline-none placeholder:text-muted"
+                // Whole at 360px (the owner, 2026-11-04: it was cut).
+                placeholder="Robots, software, AI models"
+                className="min-w-0 flex-1 bg-transparent px-3 text-[16px] text-text outline-none placeholder:text-muted sm:px-3.5"
               />
               <button
                 type="submit"
-                className="shrink-0 bg-accent px-[18px] text-[15px] font-bold text-white hover:bg-[#1a5cc8]"
+                className="shrink-0 bg-accent px-3.5 text-[15px] font-bold text-white hover:bg-[#1a5cc8] sm:px-[18px]"
               >
                 Search
               </button>

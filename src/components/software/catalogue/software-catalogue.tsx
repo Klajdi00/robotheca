@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import type { SoftwareKind } from "@/generated/prisma/client";
 import { PageHead } from "@/components/catalogue/catalogue";
 import { Pagination } from "@/components/catalogue/pagination";
+import { PhoneFiltersBar } from "@/components/catalogue/phone-filters-bar";
 import { Container } from "@/components/layout/section";
 import { Icon } from "@/components/ui/icon";
 import { paginate, requestHref } from "@/lib/robots/explore";
@@ -144,10 +145,9 @@ export async function SoftwareCatalogue({
             />
 
             <section aria-labelledby="results-title" className="min-w-0">
-              <Toolbar
-                key={here}
-                kind={kind}
-                query={query}
+              <Toolbar key={here} kind={kind} query={query} />
+              <PhoneFiltersBar
+                panel={SOFTWARE_FILTERS_PANEL}
                 activeCount={active.length}
               />
 
@@ -266,15 +266,13 @@ export async function SoftwareCatalogue({
   );
 }
 
-/** Search, "Filters" (phones) and the sort, like Explore's toolbar. */
+/** Search and the sort, like Explore's toolbar. */
 function Toolbar({
   kind,
   query,
-  activeCount,
 }: {
   kind: SoftwareKind;
   query: SoftwareQuery;
-  activeCount: number;
 }) {
   return (
     <div className="flex flex-wrap items-center gap-2 sm:gap-3">
@@ -291,7 +289,8 @@ function Toolbar({
           name="q"
           type="search"
           defaultValue={query.q}
-          placeholder="Search by name, maker or description"
+          // Whole at 360px (it was cut, 2026-11-04).
+          placeholder="Name, maker or description"
           className="min-w-0 flex-1 bg-transparent px-3 text-[15px] text-text-dark outline-none placeholder:text-muted-dark"
         />
         <button
@@ -303,21 +302,9 @@ function Toolbar({
         </button>
       </div>
 
+      {/* Phones open the filters from the results' bar (PhoneFiltersBar,
+          below the toolbar). */}
       <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:gap-3 xl:w-auto">
-        <button
-          type="button"
-          popoverTarget={SOFTWARE_FILTERS_PANEL}
-          className="inline-flex h-11 flex-none items-center gap-2 rounded-button border-2 border-text-dark px-3 text-[15px] font-bold lg:hidden"
-        >
-          Filters
-          {activeCount > 0 && (
-            <span>
-              ({activeCount}
-              <span className="sr-only"> on</span>)
-            </span>
-          )}
-        </button>
-
         <div className="flex items-center gap-2 lg:ml-auto">
           <span
             id="software-sort-label"

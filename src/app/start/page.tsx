@@ -93,10 +93,8 @@ export default async function StartPage() {
                   aria-labelledby={titleId}
                   className="flex w-full flex-col gap-3 rounded-panel border border-border-light bg-card-light p-5"
                 >
+                  {/* No emoji before the title (the owner, 2026-11-04). */}
                   <h2 id={titleId} className="text-[21px] font-extrabold">
-                    <span aria-hidden="true" className="mr-2">
-                      {k.emoji}
-                    </span>
                     {k.title}
                     <span className="block text-[15px] font-semibold text-muted-dark">
                       {k.role}

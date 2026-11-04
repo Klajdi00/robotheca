@@ -5,6 +5,7 @@ import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { resolveRepoPath } from "@/lib/robots/repo-files";
 import { GitHubImg } from "./github-img";
+import { htmlLayoutToMarkdown, outsideCode, remarkCenter } from "./html-layout";
 
 // A Markdown document from a robot's repository (README, guides), shown on
 // Robotheca. Raw HTML in it is not rendered (react-markdown leaves it out),
@@ -47,7 +48,7 @@ export function RepoMarkdown({
   return (
     <div className="markdown">
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
+        remarkPlugins={[remarkGfm, remarkCenter]}
         skipHtml
         urlTransform={defaultUrlTransform}
         components={{
@@ -145,7 +146,7 @@ export function RepoMarkdown({
           },
         }}
       >
-        {htmlImagesToMarkdown(text)}
+        {htmlLayoutToMarkdown(htmlImagesToMarkdown(text))}
       </ReactMarkdown>
     </div>
   );
@@ -211,15 +212,18 @@ export function isBadge(url: string, alt: string): boolean {
 /**
  * READMEs often place pictures with HTML (`<img src="docs/a.png" width=500>`).
  * HTML is never rendered here, so those become Markdown images first; the
- * rest of the HTML is dropped (skipHtml).
+ * rest of the HTML is dropped (skipHtml). Not inside code: an HTML example
+ * there is shown as written (2026-11-04).
  */
 export function htmlImagesToMarkdown(text: string): string {
-  return text.replace(/<img\b[^>]*>/gi, (tag) => {
-    const src = tag.match(/\ssrc\s*=\s*["']([^"']+)["']/i)?.[1];
-    if (!src) return "";
-    const alt = tag.match(/\salt\s*=\s*["']([^"']*)["']/i)?.[1] ?? "";
-    return `![${alt.replace(/[[\]]/g, "")}](${src.replace(/[()\s]/g, encodeURIComponent)})`;
-  });
+  return outsideCode(text, (prose) =>
+    prose.replace(/<img\b[^>]*>/gi, (tag) => {
+      const src = tag.match(/\ssrc\s*=\s*["']([^"']+)["']/i)?.[1];
+      if (!src) return "";
+      const alt = tag.match(/\salt\s*=\s*["']([^"']*)["']/i)?.[1] ?? "";
+      return `![${alt.replace(/[[\]]/g, "")}](${src.replace(/[()\s]/g, encodeURIComponent)})`;
+    }),
+  );
 }
 
 /**

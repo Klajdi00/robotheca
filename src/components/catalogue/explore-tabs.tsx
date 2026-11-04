@@ -29,8 +29,10 @@ export function ExploreTabs({
   const k = KIND_EXPLAINERS[current];
   return (
     <>
+      {/* The three tabs fit a 360px phone with no scrollbar (the owner,
+          2026-11-04): spread across the width there, 15px. */}
       <nav aria-label="Explore" className="mt-4">
-        <ul className="flex gap-x-7 overflow-x-auto border-b-2 border-text">
+        <ul className="flex justify-between gap-x-2 border-b-2 border-text sm:justify-start sm:gap-x-7">
           {TABS.map((tab) => {
             const selected = tab === current;
             return (
@@ -39,7 +41,7 @@ export function ExploreTabs({
                   href={EXPLORE_TABS[tab].href}
                   aria-current={selected ? "page" : undefined}
                   className={cx(
-                    "-mb-[2px] inline-flex min-h-11 items-baseline gap-[7px] border-b-[3px] pt-2.5 pb-[9px] text-[16px] font-bold whitespace-nowrap",
+                    "-mb-[2px] inline-flex min-h-11 items-baseline gap-[5px] border-b-[3px] pt-2.5 pb-[9px] text-[15px] font-bold whitespace-nowrap sm:gap-[7px] sm:text-[16px]",
                     selected
                       ? "border-text text-text"
                       : "border-transparent text-muted hover:text-text",
