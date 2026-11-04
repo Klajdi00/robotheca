@@ -26,21 +26,24 @@ promise: if a robot is on Robotheca, you can rebuild it. One owner
   origin main`, then `gh auth switch --user Nexoryx-business`.
 - Git: `main` is checked out in an old worktree of the previous session
   (its scratchpad's main-wt), so the main checkout
-  (C:\Users\klajd\projets\robotheca) uses `fixes-1030`, kept equal to
-  main with `git checkout -B fixes-1030 main`. Removing that worktree is
+  (C:\Users\klajd\projets\robotheca) uses a branch of its own (since
+  2026-11-04 `page-fixes-1104`: main plus the software batches 1c56e13,
+  not pushed until their full check); main moves with `git -C <main-wt>
+  merge --ff-only <branch>`. Removing that worktree is
   a deletion: ask first.
 
 ## Live now
 
-- **675bc10**, deployed 2026-11-04 09:53 UTC (backup
-  pre-deploy-20261104-0948): 477 robots, 36 "Ready to build", Favourites,
+- **772f5c5**, deployed 2026-11-04 11:39 UTC (backup
+  pre-deploy-20261104-1134): 479 robots, 36 "Ready to build", Favourites,
   sign-up protections, step-by-step guides (SO-101's published by the
-  owner), "View the robot" only for a whole robot (else "View the parts"),
-  "Try it in the browser" only for robots the worker loaded in MuJoCo
-  (`npm run robots:simulate -- --report`), the visit count streamed with
-  its alert in watch.sh, Koch's footnote fix.
-- Server disk 66% (25 GB free) since the 14 old images were removed on
-  the owner's yes (2026-11-04). The credit alert is on: watch.sh emails
+  owner), "View the robot" only for a whole robot, "Try it in the
+  browser" only for robots the worker loaded in MuJoCo (`npm run
+  robots:simulate -- --report`), the visit count streamed with its alert,
+  the phone and menu fixes, READMEs' centring kept, "hexapod" as a type
+  (21 robots), Berkeley and Doggo's card fixes.
+- Server disk 35% (48 GB free): update.sh now removes untagged images
+  after each good deploy (the owner's yes). The credit alert is on: watch.sh emails
   when under $5 of Anthropic credit is left by the site's own count
   (anthropic-credit.conf on the server, set by hand after each top-up).
 - 2026-11-04: 14 accounts (4 new on 3 Nov), no favourites used, no new
@@ -88,14 +91,14 @@ Older steps that are the owner's: OWNER_QUEUE.md "Now".
 
 ## The next 10 items (the owner's order of 2026-11-04)
 
-1. The owner's answer on the server's disk (14 old untagged images).
-2. 22.9: the phone and menu fixes (and h, the /start emoji out),
-   screenshots at 360, 390 px and desktop, one deploy on the owner's go;
-   then the MuJoCo follow-ups (text STL meshes; tolerance settings only
-   with "physics adjusted to run in the browser" on the page, each robot
-   checked by eye).
-3. 22.3: after the top-up, a tiny API test, then guides batch 2 (7 new,
-   3 again) and its total cost.
+1. The software batches (1c56e13, local branch page-fixes-1104): full
+   check, the owner's go, deploy, `npm run software:seed`; the owner's
+   answers on the 10 waiting entries (OWNER_QUEUE 22.20). LeKiwi featured
+   (the owner's save; then check the home page on phone and desktop).
+2. The MuJoCo follow-ups (text STL meshes; tolerance settings only with
+   "physics adjusted to run in the browser" on the page, each robot
+   checked by eye), then 22.21 (page layouts: plan and prototype).
+3. 22.3: guides batch 2 (7 new, 3 again, $20 cap) and its total cost.
 4. 22.5: the Open Source Leg creator request (text to the owner first).
 5. 22.7: the lawyer list in docs/LAWYER_REVIEW.md, upload questions
    first, sent to the owner.

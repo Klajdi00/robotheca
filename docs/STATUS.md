@@ -7,9 +7,9 @@ a beta step is done.
 
 ## Now (2026-11-04)
 
-- **Live**: 675bc10 (2026-11-04 09:53 UTC): "Try it in the browser" only
-  for robots the worker loaded in MuJoCo, the visit counter's fix and its
-  alert, Koch's footnote fix (before it, 3065d89 at 09:03: the 3D labels).
+- **Live**: 772f5c5 (2026-11-04 11:39 UTC): the phone and menu fixes,
+  Filters in view, "hexapod" as a type (21 robots moved); before it the
+  same day 675bc10 (Try it in the browser) and 3065d89 (the 3D labels).
   **Local only**: branch viewer-joints, the 3D viewer prototype. Where
   everything stands and what is next: docs/HANDOFF.md and
   docs/OWNER_QUEUE.md ("Now", item 22).
@@ -603,6 +603,18 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-11-04 (afternoon): DEPLOYED 772f5c5 on the owner's go (items
+  22.9, 22.12, 22.13; full check: lint, types, format, unit 1556,
+  database 167, browser 344; backup pre-deploy-20261104-1134; one
+  migration, RobotCategory hexapod; the new image clean-up reclaimed
+  2.6 GB, disk 35%). Then, backup pre-data-20261104-1141: 21 robots
+  moved to "hexapod", Berkeley Humanoid Lite's hardware CC BY-SA 4.0 and
+  GitBook links, Stanford Doggo's CAD and BOM links, ZGPS-01's summary;
+  all checked live. The public validator republished with "hexapod"
+  (720555a, v1 and v1.1.0). The owner stopped frappe and openbb for the
+  browser tests (they were still running: stopped with docker stop on the
+  owner's yes, nothing deleted). The software batches wait for the next
+  deploy (1c56e13).
 - 2026-11-04 (10:20 UTC): the worker's MuJoCo check of the 60 robots
   done (45 load, 15 do not, as measured locally); Poppy Humanoid runs
   live. On the owner's yes, the 14 old untagged app images removed by ID

@@ -16,11 +16,21 @@ approval.
 
 ## Now (2026-11-04)
 
-**Live**: 675bc10, deployed 2026-11-04 09:53 UTC on your go (backup
-pre-deploy-20261104-0948): "Try it in the browser" only for robots that
-load (45 of 60; Poppy Humanoid runs), the visit counter's fix with its
-alert, Koch's footnote fix (item 22.2). Earlier the same day 3065d89: the
-3D labels and the guide check's fix (item 22.1).
+**Live**: 772f5c5, deployed 2026-11-04 11:39 UTC on your go (backup
+pre-deploy-20261104-1134): the phone and menu fixes (22.9), Filters kept
+in view (22.13), "hexapod" as a type (22.12); then, after the backup
+pre-data-20261104-1141, the 21 hexapods moved, Berkeley and Doggo's card
+fixes and ZGPS-01's summary (all checked live). Earlier the same day:
+675bc10 (22.2, Try it in the browser) and 3065d89 (22.1, the 3D labels).
+The public robot.yaml validator republished with "hexapod" (your go;
+robotheca/validate-robot-yaml 720555a, tags v1 and v1.1.0).
+
+**Built, waiting for the next deploy (your go)**: the two software
+batches as drafts (1c56e13, local branch page-fixes-1104): 12 software
+entries (Moonshots batch 2 and KungfuBot) and 13 AI models in
+seed/software.json, the 10 that wait for you in seed/software-review.json;
+after the deploy, `npm run software:seed` makes them drafts (nothing
+published). Its full check comes first.
 
 **Built, not live**
 - Local branch viewer-joints (0a582d1, not pushed): the 3D viewer
@@ -69,9 +79,9 @@ changes go out together, one go per batch, backup first.
 
 **Older steps that are yours** (no answer recorded yet): the UptimeRobot
 steps (item 1, fix 6); the featured robot on /admin/featured (LeKiwi:
-**not saved yet**, checked 2026-11-04: no pick is on record and the
-server received no save that day, only page views at 08:23 and 10:23
-UTC; the steps: type `lekiwi`, "Check the rules", then the photo
+**not saved yet**, checked 2026-11-04 twice: no pick is on record and
+the server received no save that day, only page views at 08:23, 10:23,
+11:21 and 11:39 UTC (11:39 was the deploy's restart); the steps: type `lekiwi`, "Check the rules", then the photo
 media/lekiwi_real.jpg, "What the photo shows", the licence, the "not a
 weapon" box, "Feature this robot"; I check the home page after); COMET's licence choice and Tinker's .dll files on
 /admin/survey; the two old SO-101 guide drafts on /admin/guides (reject or
@@ -669,9 +679,13 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
        checked, page weight measured before and after. **Recorded**
        2026-11-04 in docs/DESIGN.md, "Principles".
     9. **Phone and menu fixes**, one deploy, screenshots at 360 px, 390 px
-       and desktop before your go. **Built 2026-11-04 on branch
-       page-fixes-1104 (6e93a31), with 22.13 and 22.12's code; full check
-       running; then the screenshots and your go.** Measured: every search
+       and desktop before your go. **Done, live 2026-11-04 11:39 UTC**
+       (772f5c5, with 22.12 and 22.13; full check: lint, types, format,
+       unit 1556, database 167, browser 344, the browser tests in their
+       own run after two runs stopped by low memory). Checked live at
+       360 px: the menu's search text fits (198 of 217 px), Filters stays
+       at the top, Giraffe's README centred with its ASCII drawing
+       scrolling in its box (the page does not widen). Measured: every search
        box fits at 360 px in its own font (10 px or more to spare), the
        tabs need 320 of 320 px, no page scrolls sideways; on the 60 URDF
        robots' READMEs, 32 render differently, none loses text or links,
@@ -739,15 +753,14 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
         of robots to move goes to you first (backup first), then it goes
         out with items 9 and 13. **Code built** (4b5b26d: robot.yaml,
         database, labels, /explore/hexapods, the importer, the batch rule).
-        **The list, waiting for your OK**:
-        docs/names/type-fix-2026-11-04-hexapods.json, 20 robots (19 from
-        "other", hexapod-4 from "humanoid"); left out: OTTO ESP32 (two
-        legs), Wheel-legged Robot (its "six-legged" summary looks wrong:
-        to check), ZGPS-01 (sphere or six legs: **your call**). After the
-        deploy: backup, a dry run of `npm run robots:type-fix` on the live
-        data, then the change. **Your go also needed**: republishing the
-        public robot.yaml Action with "hexapod" (until then it refuses a
-        file that says hexapod).
+        **Done, live 2026-11-04** (your OK for the 20 and ZGPS-01): 21
+        robots moved after the backup pre-data-20261104-1141 and a dry run
+        (21 to change, 0 refused); /explore/hexapods lists 21, the home's
+        Browse by type shows "Hexapods 21" ("Other robots" 115 → 95);
+        ZGPS-01's summary: "A transformable hexapod that walks on six
+        legs; it can also roll as a sphere." Left out: OTTO ESP32 (two
+        legs), Wheel-legged Robot (its "six-legged" summary looks wrong: to
+        check). The public validator republished (your go).
     13. **The filter button on phones**: kept in view (sticky at the top
         of the results). A few hours. **With item 9. Built** (Explore,
         Software, AI models: a bar at the top of the results that stays in
@@ -798,11 +811,26 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
         licence file needs signing in), NoMaD/ViNT and FoundationStereo
         (weights on Google Drive: your check by eye), RynnVLA, EO-1.
         **Found**: Stanford Doggo and Berkeley Humanoid Lite were published
-        on 2026-11-04 at 10:23 UTC from the admin pages (the import jobs of
-        the 31 October dry run), although your answer that morning left
-        them out of Moonshots batch 1: **your decision**, keep or hide
-        (back to draft, nothing deleted). Berkeley shows MIT hardware, but
-        its README says the CAD and print files are CC BY-SA 4.0.
+        on 2026-11-04 at 10:23 UTC from the admin pages (your clicks).
+        **Your decisions, done live 2026-11-04**: Berkeley kept, hardware
+        CC BY-SA 4.0 (README lines 42-46), its GitBook release page (CAD
+        and print files) and documentation linked, 44/100, not Ready to
+        build; Doggo kept, its Fusion 360 CAD (public share) and BOM sheet
+        linked, both public where its README links (each site's robots.txt
+        read first), 38 → 63/100. **Your answers on the batches**: both as
+        drafts (yes), the Llama-based weights under the stricter Llama
+        licence (yes), KungfuBot listed normally as non-commercial software
+        outside the Moonshots row (yes); FLUX.3 and the Google Drive
+        weights stay held. **The 10 waiting for you** (recommended label
+        each, your answers in one message): Extreme Parkour "Non-commercial,
+        Closed core"; AgOpenGPS "Experimental, check your local rules";
+        Perceptive Humanoid Parkour none (weights under the repository's
+        Apache-2.0); MotionBricks "Custom weights terms", commercial use
+        unknown; DM0.5 "Custom weights terms", commercial use yes (Gemma);
+        OpenVLA-OFT and OmniVLA "Custom weights terms", commercial use yes
+        (Llama 2); Magma-8B "Custom weights terms", commercial use unknown
+        until the Llama 3 licence is read; FoundationPose and GraspGen
+        "Non-commercial".
     21. **Clearer page layouts**: plan and prototype first, nothing live
         without your go; after item 9 with 12 and 13.
         - Robot pages, organised the way OSHWHub organises a project (its
