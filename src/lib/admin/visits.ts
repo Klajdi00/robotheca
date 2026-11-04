@@ -110,46 +110,59 @@ function top(counts: Map<string, number>): Record<string, number> {
 }
 
 /**
- * The totals of one day's log lines. The salt is made here and never kept:
- * the hashes cannot be matched with another day's.
+ * One day's totals, counted line by line as the log is read: nothing of a
+ * line is kept but the counts (the load test's logs of 2026-10-28 held so
+ * many lines that keeping them all ran out of memory, and 26–29 October
+ * were never counted). The salt is made here and never kept: the hashes
+ * cannot be matched with another day's.
  */
+export function dayCounter(
+  ownHost = "robotheca.org",
+  salt: Buffer = randomBytes(32),
+): { add(entry: LogEntry): void; totals(): DayTotals } {
+  const visitors = new Set<string>();
+  const pages = new Map<string, number>();
+  const referrers = new Map<string, number>();
+  const devices: Record<Device, number> = { phone: 0, tablet: 0, computer: 0 };
+  let pageViews = 0;
+  return {
+    add(entry) {
+      if (!countable(entry)) return;
+      pageViews++;
+      const req = entry.request!;
+      const agent = header(req.headers, "User-Agent");
+      const visitor = createHash("sha256")
+        .update(salt)
+        .update(req.client_ip ?? req.remote_ip ?? "")
+        .update("\n")
+        .update(agent)
+        .digest("base64");
+      if (!visitors.has(visitor)) {
+        visitors.add(visitor);
+        devices[deviceOf(agent)]++;
+      }
+      const path = (req.uri ?? "").split("?")[0];
+      pages.set(path, (pages.get(path) ?? 0) + 1);
+      const site = referrerOf(entry, ownHost);
+      if (site) referrers.set(site, (referrers.get(site) ?? 0) + 1);
+    },
+    totals: () => ({
+      pageViews,
+      visitors: visitors.size,
+      pages: top(pages),
+      referrers: top(referrers),
+      devices: { ...devices },
+    }),
+  };
+}
+
+/** The totals of one day's log lines (dayCounter, for lines already read). */
 export function countDay(
   entries: Iterable<LogEntry>,
   ownHost = "robotheca.org",
   salt: Buffer = randomBytes(32),
 ): DayTotals {
-  const visitors = new Set<string>();
-  const pages = new Map<string, number>();
-  const referrers = new Map<string, number>();
-  const devices: Record<Device, number> = { phone: 0, tablet: 0, computer: 0 };
-  const seenDevice = new Set<string>();
-  let pageViews = 0;
-  for (const entry of entries) {
-    if (!countable(entry)) continue;
-    pageViews++;
-    const req = entry.request!;
-    const agent = header(req.headers, "User-Agent");
-    const visitor = createHash("sha256")
-      .update(salt)
-      .update(req.client_ip ?? req.remote_ip ?? "")
-      .update("\n")
-      .update(agent)
-      .digest("hex");
-    visitors.add(visitor);
-    if (!seenDevice.has(visitor)) {
-      seenDevice.add(visitor);
-      devices[deviceOf(agent)]++;
-    }
-    const path = (req.uri ?? "").split("?")[0];
-    pages.set(path, (pages.get(path) ?? 0) + 1);
-    const site = referrerOf(entry, ownHost);
-    if (site) referrers.set(site, (referrers.get(site) ?? 0) + 1);
-  }
-  return {
-    pageViews,
-    visitors: visitors.size,
-    pages: top(pages),
-    referrers: top(referrers),
-    devices,
-  };
+  const counter = dayCounter(ownHost, salt);
+  for (const entry of entries) counter.add(entry);
+  return counter.totals();
 }

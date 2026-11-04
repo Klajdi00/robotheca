@@ -60,13 +60,14 @@ async function main() {
     .filter((f) => /^access.*\.log(\.gz)?$/.test(f))
     .map((f) => path.join(dir, f));
 
-  const { countDay } = await import("../src/lib/admin/visits");
-  async function* all() {
-    for (const file of files) yield* entriesOf(file, from, to);
+  // Counted as the lines are read: a day of the load test's logs, kept
+  // whole, ran out of memory (2026-11-04 lesson).
+  const { dayCounter } = await import("../src/lib/admin/visits");
+  const counter = dayCounter(process.env.SITE_HOST ?? "robotheca.org");
+  for (const file of files) {
+    for await (const entry of entriesOf(file, from, to)) counter.add(entry);
   }
-  const entries: LogEntry[] = [];
-  for await (const entry of all()) entries.push(entry);
-  const totals = countDay(entries, process.env.SITE_HOST ?? "robotheca.org");
+  const totals = counter.totals();
   const label = day.toISOString().slice(0, 10);
   console.log(
     `${label}: ${totals.pageViews} page views, ${totals.visitors} visitors (${files.length} log files read).`,

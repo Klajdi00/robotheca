@@ -3,6 +3,7 @@ import { lastWeeks, signUpMethod, weekStart } from "@/lib/admin/stats";
 import {
   countable,
   countDay,
+  dayCounter,
   deviceOf,
   type LogEntry,
   referrerOf,
@@ -71,6 +72,29 @@ describe("counting visits from the access log", () => {
       referrers: { "reddit.com": 1 },
       devices: { phone: 1, tablet: 0, computer: 1 },
     });
+  });
+
+  // The load test's logs (2026-10-28) ran the count out of memory: lines are
+  // now counted as they are read, and nothing of them is kept.
+  it("counts line by line, keeping counts only", () => {
+    const counter = dayCounter("robotheca.org", Buffer.alloc(32));
+    for (let i = 0; i < 50_000; i++) {
+      counter.add(view(`/robots/r-${i % 7}`, `10.0.${i % 3}.1`));
+    }
+    const totals = counter.totals();
+    expect(totals.pageViews).toBe(50_000);
+    expect(totals.visitors).toBe(3);
+    expect(Object.keys(totals.pages)).toHaveLength(7);
+    expect(totals.devices).toEqual({ phone: 0, tablet: 0, computer: 3 });
+    expect(totals).toEqual(
+      countDay(
+        Array.from({ length: 50_000 }, (_, i) =>
+          view(`/robots/r-${i % 7}`, `10.0.${i % 3}.1`),
+        ),
+        "robotheca.org",
+        Buffer.alloc(32),
+      ),
+    );
   });
 
   it("cannot match one day's visitors with another's", () => {

@@ -1,7 +1,8 @@
 #!/bin/sh
 # Server alerts by email (the owner's capacity fix 6, 2026-10-28): every 5
 # minutes (robotheca-watch.timer) this looks at the disk, the memory, the
-# five containers, both web processes and last night's backup. When the list
+# five containers, both web processes, last night's backup and last night's
+# visit count (since 2026-11-04). When the list
 # of problems changes, it sends one email to contact@robotheca.org through
 # Brevo (the site's own sender): the problems, or "all clear" once they are
 # gone. Nothing is sent while nothing changes, and at most 12 emails a day.
@@ -53,6 +54,18 @@ case "$last" in
   *) add "The last nightly backup did not succeed (backups.log: ${last:-empty})." ;;
 esac
 
+# The nightly visit count (visits.sh), once it has written its first line.
+last=$(tail -n 1 visits.log 2>/dev/null)
+case "$last" in
+  "") ;;
+  *" OK "*)
+    at=$(date -u -d "${last%% *}" +%s 2>/dev/null || echo 0)
+    hours=$(( ($(date -u +%s) - at) / 3600 ))
+    [ "$hours" -ge "$BACKUP_HOURS" ] && add "The last nightly visit count is ${hours} hours old."
+    ;;
+  *) add "The last nightly visit count did not succeed (visits.log: $last)." ;;
+esac
+
 # The email, through Brevo's API (the same account as the sign-in emails).
 send() {
   key=$(sed -n 's/^BREVO_API_KEY=//p' .env | head -n 1 | tr -d '"')
@@ -70,7 +83,7 @@ now=$(date -u '+%d %b %Y %H:%M UTC')
 footer="Checked on robotheca-1 at $now. This email comes only when something changes; the next one says when it is fixed. What to do: docs/RELIABILITY_PLAN.md and deploy/README.md."
 
 if [ "$mode" = --test ]; then
-  send "Robotheca: server alerts are on" "This is a test. Every 5 minutes the server checks the disk, the memory, the five containers, both web processes and the nightly backup, and writes here when something goes wrong.
+  send "Robotheca: server alerts are on" "This is a test. Every 5 minutes the server checks the disk, the memory, the five containers, both web processes, the nightly backup and the nightly visit count, and writes here when something goes wrong.
 
 Right now:
 ${problems:-- nothing wrong.}
