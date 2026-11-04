@@ -866,6 +866,53 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
       good deploy (your yes; the running image and :prev always stay);
       the credit figure came through as "$[X]" (a placeholder): still
       counted as $17.
+    22. **LeKiwi's page (your message of 2026-11-04 afternoon)**: "a great
+        page (95/100), but a visitor would notice these"; in the next
+        deploy if small (they are: built 2026-11-04, commit 1d75921, in
+        the batch deploy).
+        a. **Shop names from the link itself**: done in code
+           (src/lib/bom/shop.ts), on the parts table, the parts planner
+           and the 3D viewer. Dry run on the live data: 817 of the 1,109
+           linked lines on 51 robots show another name (most read
+           "Supplier", "Link", "design", a part number or "Amazong"); 12
+           lines on 4 robots named another shop than their link's: LeKiwi
+           2, Bambot 1, Koch v1.1 8 (ROBOTIS and Amazon beside mybotshop.de
+           and eckstein-shop.de links), PingTi 1. Nothing stored changes:
+           the names are worked out when the page is shown.
+        b. **The creator's total first**: done in code; 7 robots change
+           (LeKiwi, Bambot, DirtCheapRobot, the JPL rover, PingTi, the
+           self-balancing vehicle, Microban). LeKiwi: "€545.80, as the
+           creator totals it in BOM.md, for the 12V version", then "The
+           parts list adds up to €537.65, €8.15 less: in BOM.md, the 12V
+           base electronics' lines add up to €112.09 against its subtotal
+           of €118.80, and the subtotals add up to €544.36" (checked line
+           by line). Microban's README gives a range ($550–600) and its
+           list's $567.35 falls inside it, so its sum stays the cost.
+        c. **"excluding 3D-printing filament"**: done in code where a
+           print time is known and no line prices filament: 4 robots
+           (LeKiwi, SO-ARM-102, AM-ARM200, OpenRover). **Your decision**:
+           also the 67 robots with printed parts, a cost and no filament
+           line, though no print time is known (recommended: yes).
+        d. **The code tip**: done in code; for a robot whose framework is
+           known it now reads "Link to this robot's own code (its folder
+           in the LeRobot repository, for example), or add it to this
+           repository: LeRobot counts as its framework, not as its code."
+           25 robots' scores are measured again after the deploy (their
+           points do not change).
+        e. **Robotheca's summaries**: "What it can do: Robotheca's
+           summary", "How to run it: Robotheca's summary", the wiring
+           notes and the software pages' "What it does" too, each "written
+           by Robotheca from the project's documents, not by its creator".
+    23. **Your answers of 2026-11-04 afternoon on the batches**: the 10
+        waiting entries, yes to every recommended label; Magma-8B's
+        commercial use from the Llama 3 licence (read from Meta's own
+        repository, meta-llama/llama3 at dab0ae8: commercial use allowed,
+        a separate licence above 700 million monthly users, "Built with
+        Meta Llama 3", the use policy; so **yes**). The batch deploy: go,
+        full check first, they stay drafts. **Before anything from these
+        batches is published or reaches the home page, the Moonshots row
+        as a proposal with screenshots.** LeKiwi featured: your save with
+        "Feature this robot", the home page checked after.
 
 ## Earlier decisions still open
 
