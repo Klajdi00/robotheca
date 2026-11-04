@@ -267,6 +267,40 @@ describe("license files", () => {
     });
   });
 
+  // MABEL (448a2af, 2026-11-05): a library's MIT license deep inside
+  // firmware/ was read as the robot's software license.
+  it("a role folder further up does not make a library's license the robot's", () => {
+    const found = assignLicenses([
+      { path: "LICENSE", id: "Apache-2.0" },
+      { path: "LICENSE-DOCS.txt", id: "CC-BY-4.0" },
+      { path: "LICENSE-HARDWARE.txt", id: "CERN-OHL-S-2.0" },
+      { path: "firmware/swerve_drive/sparkcan_py/LICENSE", id: "MIT" },
+    ]);
+    expect(found.hardware).toEqual({
+      expression: "CERN-OHL-S-2.0",
+      files: ["LICENSE-HARDWARE.txt"],
+    });
+    expect(found.software).toEqual({
+      expression: "Apache-2.0",
+      files: ["LICENSE"],
+    });
+    expect(found.problems).toEqual([]);
+    expect(found.folders).toEqual([
+      {
+        folder: "firmware/swerve_drive/sparkcan_py",
+        path: "firmware/swerve_drive/sparkcan_py/LICENSE",
+        id: "MIT",
+      },
+    ]);
+    // The role folder's own license still is the role's.
+    expect(
+      assignLicenses([
+        { path: "LICENSE", id: "Apache-2.0" },
+        { path: "firmware/LICENSE", id: "MIT" },
+      ]).software?.expression,
+    ).toBe("MIT");
+  });
+
   // XLeRobot (decided 2026-10-06): the root LICENSE applies to the robot; a
   // sub-folder's own license applies to that folder only.
   it("lets the root license win over a sub-folder's own license", () => {
