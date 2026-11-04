@@ -7,9 +7,25 @@ import {
   featuredSchedule,
   featuredThisWeek,
   robotEligibility,
+  typedSlug,
   weaponWords,
   weekIndex,
 } from "@/lib/robots/featured";
+
+// The owner, 2026-11-04: "LeKiwi" was refused on /admin/featured.
+describe("the address an admin types", () => {
+  it("accepts any capitalisation, stray spaces and a full address", () => {
+    expect(typedSlug("LeKiwi")).toBe("lekiwi");
+    expect(typedSlug("  lekiwi \n")).toBe("lekiwi");
+    expect(typedSlug("https://robotheca.org/robots/LeKiwi")).toBe("lekiwi");
+    expect(typedSlug("www.robotheca.org/robots/lekiwi/files?x=1#a")).toBe(
+      "lekiwi",
+    );
+    expect(typedSlug("robotheca.org/robots/so-101/")).toBe("so-101");
+    expect(typedSlug("/robots/so-101")).toBe("so-101");
+    expect(typedSlug("Open Duck Mini v2")).toBe("open-duck-mini-v2");
+  });
+});
 import { imageSize } from "@/lib/robots/image-size";
 import { photoLicense } from "@/lib/robots/photo-licenses";
 

@@ -217,3 +217,27 @@ export function featuredEligibility(
   const reasons = [...own.reasons, ...photoReasons(robot, photo)];
   return { ok: reasons.length === 0, reasons, warnings: own.warnings };
 }
+
+/**
+ * The robot an admin typed on /admin/featured: its slug in any
+ * capitalisation and with stray spaces, or its full robotheca.org address
+ * (the owner, 2026-11-04: "LeKiwi" was refused).
+ */
+export function typedSlug(input: string): string {
+  let text = input.trim();
+  try {
+    text = decodeURIComponent(text);
+  } catch {
+    // Kept as typed.
+  }
+  return text
+    .replace(/^[a-z]+:\/\//i, "")
+    .replace(/^(www\.)?robotheca\.org/i, "")
+    .replace(/[?#].*$/, "")
+    .replace(/^.*\/robots\//i, "")
+    .replace(/^\/+/, "")
+    .replace(/\/.*$/, "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "-");
+}

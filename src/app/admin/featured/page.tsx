@@ -4,7 +4,11 @@ import { notFound } from "next/navigation";
 import { Container } from "@/components/layout/section";
 import { FeaturedForm } from "@/components/admin/featured-form";
 import { db } from "@/lib/db";
-import { featuredSchedule, MAX_FEATURED } from "@/lib/robots/featured";
+import {
+  featuredSchedule,
+  MAX_FEATURED,
+  typedSlug,
+} from "@/lib/robots/featured";
 import { featuredCandidate, featuredPicks } from "@/lib/robots/featured-store";
 import { getUser, isAdmin } from "@/lib/session";
 import { moveFeaturedAction, removeFeaturedAction } from "./actions";
@@ -64,10 +68,7 @@ export default async function FeaturedPage({
   const now = new Date();
   const passing = picks.filter((p) => p.eligibility.ok);
   const schedule = featuredSchedule(passing, now);
-  const wanted = slug
-    ?.trim()
-    .replace(/^.*\/robots\//, "")
-    .replace(/\/.*$/, "");
+  const wanted = slug ? typedSlug(slug) : "";
   const candidate = wanted ? await featuredCandidate(db, wanted) : null;
 
   return (
