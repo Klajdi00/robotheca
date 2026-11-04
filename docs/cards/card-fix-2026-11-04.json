@@ -1,0 +1,44 @@
+{
+  "decided": "The owner, 2026-11-04 (afternoon), on the two Moonshots robots published by the owner's clicks at 10:23 UTC: Berkeley Humanoid Lite kept, its hardware shown as CC BY-SA 4.0 as its README says, its files on GitBook (and Onshape through it) linked as hosted elsewhere, not Ready to build; Stanford Doggo kept because its build files are public where its README links (the Fusion 360 CAD answered without sign-in through its /shares/public/ address, the BOM sheet opened publicly; each site's robots.txt read first), linked the same way. Every link and fact read in the creator's own files at the pinned commit.",
+  "changes": [
+    {
+      "slug": "berkeley-humanoid-lite",
+      "repo": "https://github.com/HybridRobotics/berkeley-humanoid-lite",
+      "add_links": [
+        {
+          "type": "cad",
+          "url": "https://berkeley-humanoid-lite.gitbook.io/docs/releases",
+          "label": "CAD model and 3D print files (the creator's release page, GitBook)"
+        },
+        {
+          "type": "docs",
+          "url": "https://berkeley-humanoid-lite.gitbook.io/docs",
+          "label": "Documentation: software and hardware setup (GitBook)"
+        }
+      ],
+      "hardware_license": "CC-BY-SA-4.0",
+      "commercial_use": {
+        "value": "YES",
+        "note": "The code is under the MIT License and the other assets (the CAD model and 3D print files) under CC BY-SA 4.0, as the creator's README states (lines 42-46 at 984741a): commercial use allowed, and adapted designs keep CC BY-SA 4.0. The owner's decision, 2026-11-04."
+      },
+      "why": "README lines 31 and 33 (Documentation; 'The latest release of CAD model and 3D print files can be accessed from the Release page') and 42-46 (licences) at 984741a"
+    },
+    {
+      "slug": "stanford-doggo",
+      "repo": "https://github.com/Nate711/StanfordDoggoProject",
+      "add_links": [
+        {
+          "type": "cad",
+          "url": "https://stanford195.autodesk360.com/shares/public/SH919a0QTf3c32634dcf46718fdc91966a54",
+          "label": "Fusion 360 CAD, version 2 (Autodesk)"
+        },
+        {
+          "type": "bom",
+          "url": "https://docs.google.com/spreadsheets/d/1MQRoZCfsMdJhHQ-ht6YvhzNvye6xDXO8vhWQql2HtlI/edit#gid=726381752",
+          "label": "Bill of materials, work in progress (Google Sheets)"
+        }
+      ],
+      "why": "DoggoHardware/FullCAD at ce5716b ('Version 2: https://a360.co/30j7ANn (recommended)', which leads to the public share above); README line 32 ('You can find a work-in-progress bill of materials here') at ce5716b"
+    }
+  ]
+}
