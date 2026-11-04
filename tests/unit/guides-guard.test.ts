@@ -140,6 +140,38 @@ describe("batch 2's checks (2026-10-31): noise removed, real changes kept", () =
     ).toBe(0);
   });
 
+  // Koch's live draft, run again after the deploy (2026-11-04): the steps
+  // wrote the markers out, and 12 blocking problems became 14.
+  it("a footnote marker written out in the steps is not a fact either (Koch)", () => {
+    const original = [
+      "1. Precision: 0.2mm minimum height layer<sup>[7](#myfootnote7)</sup>",
+      "power the leader arm using the 5V power supply<sup>[14](#myfootnote14)</sup>",
+    ].join("\n");
+    const check = codeCheck(original, [
+      step(
+        [
+          "Precision: 0.2mm minimum height layer (footnote 7).",
+          "Power the leader arm using the 5V power supply (see footnote 14: myfootnote14).",
+        ],
+        "Print",
+      ),
+    ]);
+    expect(check.added).toEqual([]);
+    expect(check.missing).toEqual([]);
+    // A number of its own beside a marker still counts.
+    expect(
+      codeCheck(original, [
+        step(
+          [
+            "Precision: 0.3mm minimum height layer (footnote 7).",
+            "Power the leader arm using the 5V power supply.",
+          ],
+          "Print",
+        ),
+      ]).added,
+    ).toEqual(["0.3mm"]);
+  });
+
   it("a link written as words and address is the same cell (SO-ARM-102)", () => {
     const url = "https://github.com/acme/arm/blob/abc/models/leader.3mf";
     const original = `| Part | File |\n| --- | --- |\n| Leader | [Leader](${url}) |`;

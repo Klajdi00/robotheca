@@ -20,6 +20,10 @@ export function digitTokens(text: string): Set<string> {
     // fact; another link to a place in the page keeps its words only.
     .replace(/\[\^?\d+\]\(#[^)\s]*\)/g, " ")
     .replace(/\]\(#[^)\s]*\)/g, "]")
+    // The same marker written out in the steps ("(footnote 7)", "see
+    // footnote 14: myfootnote14", Koch 2026-11-04): a pointer, not a fact.
+    .replace(/#?\b[a-z_]*footnote[_-]?\d+\b/gi, " ")
+    .replace(/\bfootnote\s+\d+\b/gi, " ")
     // A list's or a heading's own numbering ("6. Set for supports…",
     // "### 1. Find the USB ports", "### Step 1: Choose a Printer") is not
     // a fact: the guide numbers its own steps.
