@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { NewRow, TrendingBlock } from "@/components/catalogue/robot-row";
 import { CollectionTiles } from "@/components/home/collection-tiles";
+import { MoonshotCards } from "@/components/home/moonshot-cards";
 import { HeroPhotos } from "@/components/home/featured-robot";
 import { asideLink, SectionHead } from "@/components/home/section-head";
 import { Container } from "@/components/layout/section";
@@ -15,6 +16,12 @@ import { exploreCounts } from "@/lib/data/explore-counts";
 import { getFeaturedCard } from "@/lib/data/featured";
 import { getRobotSummariesForCopy } from "@/lib/data/robots";
 import { formatCostAmount } from "@/lib/money/format";
+import {
+  MOONSHOTS,
+  MOONSHOTS_LINE,
+  MOONSHOTS_SHOWN,
+  moonshots,
+} from "@/lib/moonshots";
 import { catalogueHref } from "@/lib/robots/collections";
 import {
   exploreRobots,
@@ -116,6 +123,7 @@ export default async function HomePage({ params }: PageProps<"/home/[copy]">) {
     getFeaturedCard(),
   ]);
   const rateDate = rates?.date ?? null;
+  const shots = moonshots(MOONSHOTS, robots, software);
   const counts = exploreCounts(robots, software);
   const photos = heroRobots(robots, featured?.slug ?? null);
   const ready = readyRobots(robots);
@@ -335,6 +343,41 @@ export default async function HomePage({ params }: PageProps<"/home/[copy]">) {
                   </li>
                 ))}
               </ul>
+            </section>
+          )}
+
+          {/* Moonshots (src/lib/moonshots.ts): chosen by hand, below Ready
+              to build; only published picks with a real description. */}
+          {shots.length > 0 && (
+            <section
+              aria-labelledby="home-moonshots"
+              className="mt-[clamp(48px,5vw,72px)]"
+            >
+              <SectionHead
+                id="home-moonshots"
+                title="Moonshots"
+                aside={
+                  <>
+                    {MOONSHOTS_LINE}
+                    {shots.length > MOONSHOTS_SHOWN && (
+                      <>
+                        {" · "}
+                        <Link
+                          href="/collections/moonshots"
+                          className={asideLink}
+                        >
+                          See all {shots.length}
+                          <span className="sr-only"> Moonshots</span>
+                        </Link>
+                      </>
+                    )}
+                  </>
+                }
+              />
+              <MoonshotCards
+                items={shots.slice(0, MOONSHOTS_SHOWN)}
+                rateDate={rateDate}
+              />
             </section>
           )}
 
