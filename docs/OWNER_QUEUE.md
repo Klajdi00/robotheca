@@ -647,6 +647,23 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
          MuJoCo's tolerance settings for the 5 robots with mass, inertia or
          mesh-volume errors **only if** their pages say clearly "physics
          adjusted to run in the browser", each checked by eye.
+         **Built 2026-11-04 (evening), not deployed** (branch mujoco-1104,
+         6bd4efb; its full check and your go next): the smallest physics
+         change MuJoCo needs, in memory only, named by the robot page's
+         button ("Physics adjusted to run in the browser") and listed on
+         the try page. Measured locally on the 8: 5 load (CamBot,
+         NormaCore, Spot Micro Leika, WheelLeg, K2). Checked by eye at
+         390 px and desktop: NormaCore, Spot Micro Leika and WheelLeg look
+         right; CamBot and K2 come apart in MuJoCo and are held back (no
+         button). **Found**: none of the other 3 has a text STL. LeKiwi
+         (its omni wheel, 314,244 triangles) and AM-ARM200 (two parts,
+         223,715 and 240,053) have meshes over MuJoCo's limit of 200,000
+         triangles; RAPID Hand's URDF names an empty mesh file (IMCPF.STL,
+         84 bytes). **Your decision**: simplify, in memory, only meshes
+         over the limit, said on the page ("detailed meshes simplified to
+         run in the browser") (recommended: yes, for LeKiwi and
+         AM-ARM200); RAPID Hand stays without the button. The text STL
+         conversion is kept for future robots.
     3. **Guides batch 2 again**, once you have topped up the credit: the 7
        unwritten guides, the 3 blocked ones written again, and what batch
        2 cost in total. **Waiting for the credit.**
@@ -863,6 +880,11 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
         - Prototype on a local branch for SO-101, LeRobot (or another
           well-known software we list) and one AI model, screenshots at
           360 px, 390 px and desktop; then the plan with effort.
+        - **Prototype built 2026-11-04 (evening)**, local branch
+          layouts-1104 (e0cdbaf, never pushed); screenshots sent; the plan,
+          effort (about 2 days for the layouts, 4–5 more for the new data)
+          and 4 decisions in docs/LAYOUTS_PLAN.md. **Waiting for your
+          decisions.**
     - Also answered: update.sh removes old untagged app images after each
       good deploy (your yes; the running image and :prev always stay);
       the credit figure came through as "$[X]" (a placeholder): still
@@ -934,6 +956,19 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
         checked live at 390 px and desktop: €545.80, "excluding
         3D-printing filament", the €8.15 gap, shop names, the summaries'
         headings, the new tip. No featured robot yet (your save).
+    24. **The assistant's mascot, redesigned (your message of 2026-11-04
+        evening; for later, after 21, proposal only)**: 3 original designs
+        of a small robot built from a kit, "Assembly manual" style and the
+        site's colours; very expressive eyes (blink now and then, glance
+        toward the chat when it opens, busy while it thinks, happy when it
+        answers); SVG and CSS only, no animation library, no extra weight
+        on phones, nothing moves for visitors with "reduce motion"; stills
+        and a short animated preview at 390 px and desktop, light and dark,
+        before anything changes on the site. **Proposal ready 2026-11-04,
+        waiting for your choice**: A the plate, B the servo, C the bracket
+        (each drawing 1.2 to 1.5 KB, 2.9 KB of shared CSS; stills and GIFs
+        sent, files in the session's scratchpad mascot/). Nothing on the
+        site changed.
 
 ## Earlier decisions still open
 

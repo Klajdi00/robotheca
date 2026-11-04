@@ -478,6 +478,15 @@ corrects something.
   beside `check:all`, and a database test timed out (the database tests
   took 328 s instead of 107 s). Nothing else that reads or writes much,
   file scans included, runs while the full check runs.
+- 2026-11-04: a helper told "no git commands" ran `git status` (read-only,
+  nothing changed) and said so itself: "no git commands" means none, not
+  even to read; the brief says it in those words.
+- 2026-11-04: the code tip "its folder in the LeRobot repository" was
+  written for LeRobot and shown for ROS 2 and Arduino robots too ("its
+  folder in the ROS 2 repository"); the score's dry run caught it before
+  19 robots were stored with it. A text built from a value is read in
+  the dry run for every value it takes, not only the one it was written
+  for.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner
