@@ -166,11 +166,11 @@ function Step({
       ))}
       {step.media.length > 0 && (
         <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[14px]">
-          {step.media.map((m) => (
+          {step.media.map((m, i) => (
             <li key={m}>
               <External href={m} className={inlineLink}>
-                {isVideo(m) ? "Video" : "Picture"}
-                {hostOf(m) ? ` on ${hostOf(m)}` : ""}
+                {step.captions?.[i] ||
+                  `${isVideo(m) ? "Video" : "Picture"}${hostOf(m) ? ` on ${hostOf(m)}` : ""}`}
               </External>
             </li>
           ))}

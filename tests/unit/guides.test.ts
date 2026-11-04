@@ -266,6 +266,23 @@ describe("the code check", () => {
     expect(check.lostMedia).toEqual(["https://hf.co/a.mp4"]);
   });
 
+  // The owner, 2026-11-05: the JPL rover's figure captions put back by hand.
+  it("counts a picture's caption as part of the steps", () => {
+    const original =
+      '| <img src="https://example.org/a.jpg"> |\n|:-:|\n| Figure 3.18: 5V regulator headers installed |';
+    const without = codeCheck(original, [
+      step({ media: ["https://example.org/a.jpg"] }),
+    ]);
+    expect(without.missing).toContain("3.18");
+    const withCaption = codeCheck(original, [
+      step({
+        media: ["https://example.org/a.jpg"],
+        captions: ["Figure 3.18: 5V regulator headers installed"],
+      }),
+    ]);
+    expect(withCaption.missing).not.toContain("3.18");
+  });
+
   it("counts what blocks publishing: the code check, and what changes a fact or a strength", () => {
     const code = codeCheck("Use 4 screws.", [
       step({ title: "Fasten the base", actions: ["Use 4 screws."] }),

@@ -124,6 +124,7 @@ export function stepsText(steps: GuideStep[]): string {
         ...s.expected.map((e) => e.text),
         ...s.tables.flatMap((t) => [t.caption, ...t.header, ...t.rows.flat()]),
         ...s.warnings,
+        ...(s.captions ?? []),
       ].join("\n"),
     )
     .join("\n");
