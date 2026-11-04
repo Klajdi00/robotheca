@@ -97,6 +97,9 @@ Everything else is routine: do it without waiting for approval, then report
 - Never start, stop or remove containers unrelated to Robotheca (e.g. `openbb`,
   which comes back whenever Docker Desktop starts: say so before starting it).
 - Never print `.env` values. Never commit `scripts/_check-auth.ts`.
+- A pre-commit hook refuses a commit whose type check fails
+  (`.githooks/pre-commit`); run `npm run hooks:install` once in a new
+  clone or worktree.
 - `prisma/schema.prisma` uses CRLF line endings.
 
 ## Stack (see ARCHITECTURE.md for details)

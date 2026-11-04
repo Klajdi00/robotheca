@@ -1,0 +1,18 @@
+#!/bin/sh
+# Refuses a commit when the type check fails (the owner, 2026-11-05, after
+# a commit went in on a failed `tsc` whose exit code a pipe had hidden).
+# It runs only when TypeScript files are staged: a docs-only commit skips
+# it. The check reads the working tree, as `npm run typecheck` does.
+# Installed with `npm run hooks:install` (git config core.hooksPath).
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '\.(ts|tsx|mts|cts)$')
+if [ -z "$staged" ]; then
+  exit 0
+fi
+
+echo "pre-commit: type check (npm run typecheck)..."
+if npm run --silent typecheck; then
+  exit 0
+fi
+echo "pre-commit: the type check failed: commit refused." >&2
+exit 1
