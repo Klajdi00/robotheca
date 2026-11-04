@@ -4,6 +4,7 @@
 
 import type { GitHubReader } from "@/lib/github";
 import { analyseRepo } from "@/lib/import/analyse";
+import type { ChosenFiles } from "@/lib/import/classify";
 import type { RepoRef } from "@/lib/import/url";
 import {
   checkRobot,
@@ -138,8 +139,8 @@ const SKIPPED = new Map<string, SkippedStep["reason"]>([
 ]);
 
 export const tasks = {
-  async "import.analyse"(input: { ref: RepoRef }) {
-    return analyseRepo(parentReader(), input.ref);
+  async "import.analyse"(input: { ref: RepoRef; chosen?: ChosenFiles }) {
+    return analyseRepo(parentReader(), input.ref, input.chosen);
   },
 
   async "robot.check"(input: CheckInput): Promise<CheckOutput> {

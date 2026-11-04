@@ -344,7 +344,8 @@ type Role =
   | "link"
   | "supplier"
   | "file"
-  | "unit";
+  | "unit"
+  | "currency";
 
 /** Chinese, Japanese and Korean characters (CJK unified ideographs). */
 const CJK = /[㐀-鿿]/;
@@ -439,6 +440,9 @@ function roleOf(header: string): Role | undefined {
     return "link";
   }
   if (/^(supplier|vendor|seller|distributor)$/.test(h)) return "supplier";
+  // A currency per line, beside a bare "unit_price" (MABEL's core.csv,
+  // USD and CNY lines, 2026-11-05).
+  if (/^(currency|curr|ccy)$/.test(h)) return "currency";
   if (
     // "Material" (AcroMonk, 2026-10-30): taken only when no other column names
     // the part (the first name column wins).
@@ -486,6 +490,8 @@ interface Columns {
   euLink?: number;
   file?: number;
   unit?: number;
+  /** The line's currency, for prices whose header and cell name none. */
+  currency?: number;
 }
 
 /**
@@ -555,6 +561,7 @@ function columnsOf(headers: string[]): Columns | undefined {
     euLink,
     file: byRole.get("file")?.[0],
     unit: byRole.get("unit")?.[0],
+    currency: byRole.get("currency")?.[0],
   };
 }
 
@@ -668,6 +675,11 @@ function linesOf(table: Table, columns: Columns): ReadLine[] {
     // A price with its currency, from the first column of the role that has
     // one; every price carries its currency, and when the file does not say
     // which (a bare number, or "¥" for yuan or yen) the price is left out.
+    // A currency column names it for the line ("USD", "CNY").
+    const lineCurrency =
+      columns.currency === undefined
+        ? undefined
+        : valueCurrency(at(row, columns.currency));
     const priceIn = (
       indexes: number[],
       currency?: Currency,
@@ -681,9 +693,12 @@ function linesOf(table: Table, columns: Columns): ReadLine[] {
         // "539.00 $" under "Price in Germany (Euro)" (AcroMonk, 2026-10-30):
         // the column and the cell disagree, so the price is left out.
         if (named && written && named !== written) continue;
+        // The same when the line's currency column says another one.
+        const stated = named ?? written;
+        if (stated && lineCurrency && stated !== lineCurrency) continue;
         const found =
-          named ??
-          written ??
+          stated ??
+          lineCurrency ??
           // "¥12" in a table with Chinese column names: yuan.
           (/[¥￥]/.test(cell) && CJK.test(table.headers.join(""))
             ? "CNY"

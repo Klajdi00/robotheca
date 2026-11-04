@@ -7,6 +7,7 @@ import {
 import { type GitHubReader, type RepoInfo } from "@/lib/github";
 import type { RepoSource } from "@/lib/ingest/check";
 import { parseUrdf, planUrdfModel } from "@/lib/model";
+import type { ModelPlan } from "@/lib/model/plan";
 import { MAX_URDF_BYTES } from "@/lib/model/urdf";
 import { parseRobotYaml, type RobotYaml } from "@/lib/robot-yaml";
 import {
@@ -15,13 +16,17 @@ import {
 } from "@/lib/robots/executables";
 import { type OrderLink, orderLinksIn } from "@/lib/robots/order-links";
 import {
+  type ChosenFiles,
   type Classified,
   classifyTree,
+  type FileOptions,
+  fileOptions,
   type Folder,
   rankPhotos,
 } from "./classify";
 import { type ReadmeClaims, readmeClaims } from "./readme-claims";
 import { readmeImages } from "./readme-images";
+import { bomFileFor } from "./bom-files";
 import {
   assignLicenses,
   type FoundLicenses,
@@ -53,6 +58,11 @@ export interface UrdfOption {
   bytes: number;
   /** Why it cannot be shown, when it cannot. */
   error?: string;
+  /**
+   * The files the 3D view loads (item 15: the review step's preview).
+   * Absent in analyses made before, and when the URDF cannot be shown.
+   */
+  plan?: ModelPlan;
 }
 
 export interface Analysis {
@@ -105,6 +115,14 @@ export interface Analysis {
    * made before.
    */
   readmeClaims?: ReadmeClaims;
+  /**
+   * Every URDF and every print or CAD folder, for the card's choices when
+   * detection missed them (item 15, 2026-11-05). Absent in analyses made
+   * before.
+   */
+  options?: FileOptions;
+  /** What the person chose, when this is a second reading with choices. */
+  chosen?: ChosenFiles;
 }
 
 /** RepoSource (used by the seed's checks) over the import's GitHub reader. */
@@ -121,6 +139,8 @@ const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
 export async function analyseRepo(
   reader: GitHubReader,
   input: RepoRef,
+  /** The person's choices on the card (item 15): read first, kept first. */
+  chosen?: ChosenFiles,
 ): Promise<{ analysis: Analysis; readmeText: string }> {
   const repo = await reader.repo(input.owner, input.repo);
   const { login: owner } = repo.owner;
@@ -131,10 +151,14 @@ export async function analyseRepo(
   const get = (path: string, max: number) =>
     reader.file(owner, name, sha, path, max);
 
-  // URDFs first: their mesh folders are not printable parts.
-  const urdfPaths = [...tree.keys()]
-    .filter((p) => /\.urdf$/i.test(p))
-    .slice(0, MAX_URDFS);
+  // URDFs first: their mesh folders are not printable parts. The person's
+  // URDF is read even when it is not among the first ones.
+  const chosenUrdf =
+    chosen?.urdf && tree.has(chosen.urdf) ? chosen.urdf : undefined;
+  const urdfPaths = [
+    ...(chosenUrdf ? [chosenUrdf] : []),
+    ...[...tree.keys()].filter((p) => /\.urdf$/i.test(p) && p !== chosenUrdf),
+  ].slice(0, MAX_URDFS);
   const urdfs: UrdfOption[] = [];
   const meshFolders = new Set<string>();
   // The URDFs' meshes are the robot's look, not parts to print.
@@ -168,7 +192,9 @@ export async function analyseRepo(
         missing: plan.missing.length,
         bytes: plan.originalBytes,
         // A URDF without one mesh found would show an empty model.
-        ...(meshes.length === 0 && { error: "none of its meshes were found" }),
+        ...(meshes.length === 0
+          ? { error: "none of its meshes were found" }
+          : { plan }),
       });
     } catch (e) {
       urdfs.push({
@@ -180,14 +206,17 @@ export async function analyseRepo(
       });
     }
   }
+  const chosenFirst = (u: UrdfOption) =>
+    Number(u.path === chosenUrdf && !u.error);
   urdfs.sort(
     (a, b) =>
+      chosenFirst(b) - chosenFirst(a) ||
       Number(!!a.error) - Number(!!b.error) ||
       a.missing - b.missing ||
       b.meshes - a.meshes,
   );
 
-  const classified = classifyTree(tree, [...meshFolders]);
+  const classified = classifyTree(tree, [...meshFolders], chosen);
 
   const licenseFiles: LicenseFile[] = [];
   for (const path of classified.licenseFiles.slice(0, MAX_LICENSE_FILES)) {
@@ -231,11 +260,14 @@ export async function analyseRepo(
     }
   }
 
-  // The parts list: robot.yaml's file first, then likely files, the README last.
+  // The parts list: robot.yaml's file first, then one named for this
+  // repository (bom-files.ts), then likely files, the README last.
+  const named = bomFileFor(owner, name);
   const candidates = [
     ...(robotYaml?.ok && robotYaml.robot.files?.bom
       ? [robotYaml.robot.files.bom]
       : []),
+    ...(named ? [named] : []),
     ...classified.bomCandidates,
   ].filter((p, i, all) => all.indexOf(p) === i && tree.has(p));
   let bom: Analysis["bom"] = null;
@@ -359,6 +391,8 @@ export async function analyseRepo(
         readme: readmeScore,
       },
       readmeClaims: readmeClaims(readmeText),
+      options: fileOptions(tree),
+      ...(chosen && { chosen }),
     },
     readmeText,
   };

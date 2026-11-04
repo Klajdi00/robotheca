@@ -378,10 +378,75 @@ function group(files: Array<[string, number]>): Folder & { folders: string[] } {
   };
 }
 
+/**
+ * Files the person chose on the card when detection missed them (item 15,
+ * the forum, 2026-11-05: a robot's print and CAD files sat in a ROS
+ * my_robot_description folder, which detection takes for simulation
+ * meshes). Folders without the trailing "/".
+ */
+export interface ChosenFiles {
+  urdf?: string;
+  parts?: string;
+  cad?: string;
+}
+
+/** Everything the person may choose from, whatever detection thought. */
+export interface FileOptions {
+  urdfs: string[];
+  printFolders: Folder[];
+  cadFolders: Folder[];
+}
+
+const MAX_URDF_OPTIONS = 40;
+const MAX_FOLDER_OPTIONS = 30;
+
+const inFolder = (path: string, folder: string) =>
+  folder !== "" && path.startsWith(`${folder}/`);
+
+/** Each folder's files, nested ones included, as one Folder. */
+function chosenFolder(
+  files: Array<[string, number]>,
+  folder: string,
+): Folder | null {
+  const inside = files.filter(([p]) => inFolder(p, folder));
+  if (inside.length === 0) return null;
+  return {
+    path: folder,
+    count: inside.length,
+    bytes: inside.reduce((sum, [, size]) => sum + size, 0),
+  };
+}
+
+/**
+ * Every URDF, and every folder holding printable or CAD files, simulation
+ * and description folders included: the card offers them when detection
+ * found the wrong ones or none. The folders holding the most files are
+ * kept, listed by path. Paths and sizes only.
+ */
+export function fileOptions(tree: Map<string, number>): FileOptions {
+  const files = [...tree].filter(([path]) => !SKIP.test(path));
+  const foldersOf = (re: RegExp) =>
+    folders(files.filter(([p]) => re.test(p)))
+      .filter((f) => f.path !== "")
+      .sort((a, b) => b.count - a.count || a.path.localeCompare(b.path))
+      .slice(0, MAX_FOLDER_OPTIONS)
+      .sort((a, b) => a.path.localeCompare(b.path));
+  return {
+    urdfs: files
+      .filter(([p]) => /\.urdf$/i.test(p))
+      .map(([p]) => p)
+      .sort((a, b) => a.localeCompare(b))
+      .slice(0, MAX_URDF_OPTIONS),
+    printFolders: foldersOf(PRINTABLE),
+    cadFolders: foldersOf(CAD),
+  };
+}
+
 export function classifyTree(
   tree: Map<string, number>,
   /** Folders holding the URDF's meshes: not printable parts. */
   meshFolders: string[] = [],
+  chosen: ChosenFiles = {},
 ): Classified {
   const files = [...tree].filter(([path]) => !SKIP.test(path));
   const find = (re: RegExp) => files.filter(([p]) => re.test(p));
@@ -391,7 +456,30 @@ export function classifyTree(
   const printable = find(PRINTABLE).filter(
     ([p]) => !inMeshFolder(p) && !SIMULATION.test(p),
   );
-  const partsFolders = rankFolders(printable).slice(0, 8);
+  // The person's folder comes first, whatever detection would leave out.
+  const chosenParts = chosen.parts
+    ? chosenFolder(find(PRINTABLE), chosen.parts)
+    : null;
+  const partsFolders = [
+    ...(chosenParts ? [chosenParts] : []),
+    ...rankFolders(printable).filter((f) => f.path !== chosenParts?.path),
+  ].slice(0, 8);
+  const cadFiles = find(CAD);
+  const chosenCad = chosen.cad ? chosenFolder(cadFiles, chosen.cad) : null;
+  const cad = chosenCad
+    ? {
+        ...chosenCad,
+        folders: [
+          ...new Set(
+            cadFiles
+              .filter(([p]) => inFolder(p, chosenCad.path))
+              .map(([p]) => dirOf(p)),
+          ),
+        ]
+          .sort()
+          .slice(0, 10),
+      }
+    : group(cadFiles);
 
   const root = (re: RegExp) =>
     files.find(([p]) => !p.includes("/") && re.test(p))?.[0] ?? null;
@@ -423,7 +511,7 @@ export function classifyTree(
     urdfs: find(/\.urdf$/i).map(([p]) => p),
     xacros: find(/\.xacro$/i).map(([p]) => p),
     partsFolders,
-    cad: group(find(CAD)),
+    cad,
     electronics: group(find(ELECTRONICS)),
     software: find(SOFTWARE)
       .map(([p]) => p)
