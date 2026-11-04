@@ -84,6 +84,7 @@ const TYPES: Record<string, string> = {
   rover: "wheeled robot",
   humanoid: "humanoid robot",
   quadruped: "four-legged robot",
+  hexapod: "six-legged robot",
   drone: "drone",
   self_driving_scale: "small self-driving car",
   home: "home robot",
@@ -251,6 +252,7 @@ const WALKS =
 
 const walks = (entry: CatalogueEntry) =>
   entry.category === "quadruped" ||
+  entry.category === "hexapod" ||
   entry.category === "humanoid" ||
   WALKS.test(entry.summary);
 

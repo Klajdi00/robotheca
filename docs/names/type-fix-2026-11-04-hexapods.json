@@ -1,0 +1,26 @@
+{
+  "decided": "waiting for the owner's OK on this list (asked 2026-11-04)",
+  "rule": "The owner's yes of 2026-11-04 (item 22.12, from the Open Robotics forum's feedback): \"hexapod\" is a robot type (robot.yaml's category); robots that walk on six legs move into it. Found on the live site by name, summary, repository and Robotheca's facts (\"hexapod\", \"six-legged\", \"6 legs\", 六足), each read by the lead. Left out: OTTO ESP32 (a two-legged OTTO; the word was only in Robotheca's facts), Wheel-legged Robot (four joint motors and two hub motors: its summary's \"six-legged\" looks wrong, to check), ZGPS-01 (rolls as a sphere or walks on six legs: the owner's call).",
+  "changes": [
+    { "slug": "arachnobot", "from": "other", "to": "hexapod", "why": "\"A 3D-printed hexapod spider robot\" (its summary)" },
+    { "slug": "ardupod", "from": "other", "to": "hexapod", "why": "\"An open-source Arduino-controlled hexapod (six-legged) walking robot\" (its summary)" },
+    { "slug": "forgevolt-hexapod", "from": "other", "to": "hexapod", "why": "\"A six-legged walking robot\" (its summary)" },
+    { "slug": "hexapod", "from": "other", "to": "hexapod", "why": "\"A six-legged hexapod robot\" (its summary; ggldnl/Hexapod-Hardware)" },
+    { "slug": "hexapod-2", "from": "other", "to": "hexapod", "why": "\"A family of 18-DOF, 3D-printed hexapod walking robots\" (its summary; rookidroid/hexapod)" },
+    { "slug": "hexapod-3", "from": "other", "to": "hexapod", "why": "\"A six-legged walking robot\" (its summary; JakobLeander/hexapod)" },
+    { "slug": "hexapod-4", "from": "humanoid", "to": "hexapod", "why": "\"A custom 6-legged walking robot\" (its summary; mike-tr/Hexapod); \"humanoid\" was wrong" },
+    { "slug": "hexapod-robot", "from": "other", "to": "hexapod", "why": "\"A six-legged robot\" (its summary; gitcfyang/hexapod_robot)" },
+    { "slug": "hexapod-robot-2", "from": "other", "to": "hexapod", "why": "\"A six-legged walking robot\" (its summary; AlexanderJFDR/hexapod_robot)" },
+    { "slug": "hexapod-robot-stc15-controller", "from": "other", "to": "hexapod", "why": "\"A hexapod robot controlled by an STC15 microcontroller\" (its summary)" },
+    { "slug": "hexapod-v2-linkit-7697", "from": "other", "to": "hexapod", "why": "\"A six-legged hexapod robot with 18 servo joints\" (its summary)" },
+    { "slug": "hex-b12-hexapod", "from": "other", "to": "hexapod", "why": "\"A custom-designed hexapod robot\" (its summary)" },
+    { "slug": "nodehexa", "from": "other", "to": "hexapod", "why": "\"An open-source ESP32-based six-legged robot\" (its summary)" },
+    { "slug": "omnix", "from": "other", "to": "hexapod", "why": "\"A 3D-printed 18-servo hexapod robot\" (its summary)" },
+    { "slug": "penny-3", "from": "other", "to": "hexapod", "why": "\"A low-budget three-servo hexapod robot\" (its summary)" },
+    { "slug": "pihexa-v1", "from": "other", "to": "hexapod", "why": "\"A hexapod robot powered by Raspberry Pi Zero 2 W\" (its summary)" },
+    { "slug": "robotling-2", "from": "other", "to": "hexapod", "why": "\"A small, simple six-legged robot with a tripod walk\" (its summary)" },
+    { "slug": "six-legged-robot", "from": "other", "to": "hexapod", "why": "\"A six-legged robot controlled by STM32 microcontrollers\" (its summary)" },
+    { "slug": "spider-robot", "from": "other", "to": "hexapod", "why": "\"A six-legged robot controlled by a Raspberry Pi\" (its summary)" },
+    { "slug": "zerobug", "from": "other", "to": "hexapod", "why": "\"A 3D-printed micro-servo hexapod robot\" (its summary)" }
+  ]
+}

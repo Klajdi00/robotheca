@@ -522,7 +522,8 @@ describe("the batch file's type and tidied name", () => {
 
   it("are ignored when missing, unknown, or when there is no card", () => {
     expect(withBatchCard(job, { category: null })).toBe(job);
-    expect(withBatchCard(job, { category: "hexapod", name: " " })).toBe(job);
+    // ("hexapod" became a type on 2026-11-04: an unknown one is needed here.)
+    expect(withBatchCard(job, { category: "spaceship", name: " " })).toBe(job);
     const failed = { id: "f", prefill: null };
     expect(withBatchCard(failed, { category: "arm", name: "X" })).toBe(failed);
   });

@@ -91,7 +91,7 @@ describe("schema errors have a code, a path, a line and a readable message", () 
     expect(e.line).toBe(4);
     expect(e.params.allowed).toContain("arm");
     expect(e.message).toBe(
-      "category must be one of: arm, rover, humanoid, quadruped, drone, self_driving_scale, home, other.",
+      "category must be one of: arm, rover, humanoid, quadruped, hexapod, drone, self_driving_scale, home, other.",
     );
   });
 

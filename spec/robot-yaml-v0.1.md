@@ -23,7 +23,7 @@ Example: `examples/desk-arm-01.robot.yaml`.
 | format_version | yes | "0.1" | |
 | name | yes | string | Display name |
 | summary | yes | string ≤ 200 chars | One or two sentences |
-| category | yes | enum | arm, rover, humanoid, quadruped, drone, self_driving_scale, home, other |
+| category | yes | enum | arm, rover, humanoid, quadruped, hexapod, drone, self_driving_scale, home, other (hexapod, six legs: added 2026-11-04 with the owner's yes; files written before stay valid) |
 | difficulty | yes | enum | beginner, intermediate, advanced |
 | status | no | enum | idea, in_progress, built, tested: where the project stands. `tested` goes with `tested.date` |
 | license.hardware | yes | SPDX expression | e.g. CERN-OHL-S-2.0, CC-BY-NC-SA-4.0 |

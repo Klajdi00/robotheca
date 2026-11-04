@@ -155,6 +155,7 @@ const CATEGORY_TEXT: Record<RobotCategory, string> = {
   rover: "Robots on wheels: rovers, mobile bases and robots that carry an arm.",
   humanoid: "Robots with a human shape.",
   quadruped: "Robots that walk on four legs.",
+  hexapod: "Robots that walk on six legs.",
   drone: "Flying robots and their flight controllers.",
   self_driving_scale: "Cars at 1:10 scale that drive themselves.",
   home: "Robots made for the home.",

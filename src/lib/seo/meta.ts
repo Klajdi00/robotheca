@@ -322,6 +322,7 @@ const ROBOT_WORDS: Record<string, string> = {
   rover: "rover",
   humanoid: "humanoid robot",
   quadruped: "four-legged robot",
+  hexapod: "six-legged robot",
   drone: "drone",
   self_driving_scale: "small self-driving car",
   home: "home robot",

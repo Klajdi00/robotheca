@@ -6,6 +6,8 @@ import { CATEGORY_LABELS } from "@/lib/robots/explore";
 const COLORS: Record<RobotCategory, string> = {
   humanoid: "bg-pill-humanoid-bg text-pill-humanoid",
   quadruped: "bg-pill-quadruped-bg text-pill-quadruped",
+  // Legged too: the quadrupeds' colours.
+  hexapod: "bg-pill-quadruped-bg text-pill-quadruped",
   arm: "bg-pill-arm-bg text-pill-arm",
   rover: "bg-pill-wheeled-bg text-pill-wheeled",
   self_driving_scale: "bg-pill-wheeled-bg text-pill-wheeled",
