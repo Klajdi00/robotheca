@@ -2,7 +2,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { LlmProvider } from "@/lib/llm";
 import { createPrismaClient } from "@/lib/prisma-client";
 import { repoTree } from "@/lib/robots/executables";
-import { describeSoftware } from "@/lib/software/describe";
+import {
+  describeSoftware,
+  undescribedSoftwareIds,
+} from "@/lib/software/describe";
 import { publishSoftware, REVIEW_AGENT } from "@/lib/software/publish";
 import type { SoftwareSource } from "@/lib/software/source";
 import { TEST_DATABASE_URL } from "./setup";
@@ -142,5 +145,37 @@ describe("describing and publishing a catalogue entry", () => {
       publishedAt: now,
       publishedBy: "review-agent",
     });
+  });
+});
+
+// 2026-11-05: an entry tried in the last week without a summary waits, so
+// the hourly queue reaches the others.
+describe("the describe queue", () => {
+  it("skips an entry tried in the last week, whatever its place", async () => {
+    const entry = await db.software.create({
+      data: {
+        slug: "describe-test-queue",
+        name: "Describe queue test",
+        category: "ARMS_INDUSTRY",
+        type: "LIBRARY",
+        sourceUrl: "https://github.com/example/describe-test-queue",
+        platform: "GITHUB",
+        sourceRef: SHA,
+      },
+    });
+    try {
+      expect(await undescribedSoftwareIds(db, 1000)).toContain(entry.id);
+      const job = await db.processingJob.create({
+        data: {
+          kind: "software.describe",
+          input: { softwareId: entry.id },
+          status: "DONE",
+        },
+      });
+      expect(await undescribedSoftwareIds(db, 1000)).not.toContain(entry.id);
+      await db.processingJob.delete({ where: { id: job.id } });
+    } finally {
+      await db.software.delete({ where: { id: entry.id } });
+    }
   });
 });

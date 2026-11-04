@@ -257,11 +257,29 @@ export async function undescribedSoftwareIds(
   db: PrismaClient,
   limit: number,
 ): Promise<string[]> {
+  // An entry tried in the last week that still has no summary (no README,
+  // or an answer the check refused) waits: the same 25 were tried every
+  // hour, and later entries never got their turn (2026-11-05: 5 of the
+  // Moonshots batch, never queued).
+  const tried = new Set(
+    (
+      await db.processingJob.findMany({
+        where: {
+          kind: "software.describe",
+          status: { in: ["DONE", "FAILED"] },
+          createdAt: { gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) },
+        },
+        select: { input: true },
+      })
+    ).map((j) => (j.input as { softwareId?: string }).softwareId),
+  );
   const rows = await db.software.findMany({
     where: { platform: "GITHUB", sourceRef: { not: null }, summary: null },
     select: { id: true },
     orderBy: { slug: "asc" },
-    take: limit,
   });
-  return rows.map((r) => r.id);
+  return rows
+    .map((r) => r.id)
+    .filter((id) => !tried.has(id))
+    .slice(0, limit);
 }
