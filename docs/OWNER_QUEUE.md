@@ -666,7 +666,15 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
          conversion is kept for future robots.
     3. **Guides batch 2 again**, once you have topped up the credit: the 7
        unwritten guides, the 3 blocked ones written again, and what batch
-       2 cost in total. **Waiting for the credit.**
+       2 cost in total. **Done 2026-11-04 (evening)**: 10 drafts on
+       /admin/guides, nothing published (a person publishes or rejects
+       each). The checker's blocking counts (not yet read one by one):
+       SO-ARM-102 0, MARPY 0, Koch 1, JetRacer 1, LeKiwi 3, Sesame 3, Open
+       Duck 5, Sawppy 9, DigiArm 29, JPL rover 55. Cost: $9.91 this run,
+       $11.20 for batch 2 in all with the 3 drafts of 31 October (cap $20);
+       about $7 of credit left by the site's count (the alert comes under
+       $5). The older drafts (SO-101 ×2, Open Duck, Koch, SO-ARM-102 of 31
+       October) are still there for you to reject.
     4. **Moonshots batch 1**: Stanford Doggo and Berkeley Humanoid Lite
        left out; LoCO and OpenExo wait for your licence check on
        /admin/survey. **Ready to start** (alongside).
