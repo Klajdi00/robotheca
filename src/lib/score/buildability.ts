@@ -361,9 +361,11 @@ function software(f: ScoreFacts): ScoreComponent {
       // Say exactly what is missing: a framework counts as the framework,
       // not as the robot's own code (the owner, 2026-11-04: LeKiwi's tip
       // read as if its LeRobot link were missing).
+      // Only LeRobot keeps robots' code in its own repository; a ROS or
+      // Arduino robot's code lives elsewhere (the dry run, 2026-11-04).
       !code &&
         (f.framework
-          ? `Link to this robot's own code (its folder in the ${frameworkName(f.framework)} repository, for example), or add it to this repository: ${frameworkName(f.framework)} counts as its framework, not as its code.`
+          ? `Link to this robot's own code${f.framework === "lerobot" ? " (its folder in the LeRobot repository, for example)" : ""}, or add it to this repository: ${frameworkName(f.framework)} counts as its framework, not as its code.`
           : "Link to your code, or add it to this repository."),
       f.howToRun === false &&
         "Explain in the README how to install and run the software.",

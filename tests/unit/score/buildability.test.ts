@@ -188,6 +188,16 @@ describe("buildabilityScore", () => {
     expect(framework.components[3].hint).toContain(
       "Link to this robot's own code (its folder in the LeRobot repository, for example), or add it to this repository: LeRobot counts as its framework, not as its code.",
     );
+    // A ROS 2 or Arduino robot's code is not kept in the framework's own
+    // repository: no "its folder" example.
+    const ros = buildabilityScore({ ...empty, framework: "ros2" });
+    expect(ros.components[3].hint).toContain(
+      "Link to this robot's own code, or add it to this repository: ROS 2 counts as its framework, not as its code.",
+    );
+    const arduino = buildabilityScore({ ...empty, framework: "arduino" });
+    expect(arduino.components[3].hint).toContain(
+      "Arduino counts as its framework",
+    );
   });
 
   it("labels the score", () => {

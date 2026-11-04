@@ -6,6 +6,7 @@ const FRAMEWORKS: Record<string, string> = {
   ros2: "ROS 2",
   ros: "ROS",
   openframeworks: "openFrameworks",
+  arduino: "Arduino",
 };
 
 /** "ros2" → "ROS 2"; an unknown name as written; null when there is none. */
