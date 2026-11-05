@@ -1,6 +1,7 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { GitHubReader } from "@/lib/github/types";
 import { classifyTree } from "@/lib/import/classify";
+import { withFrozenLicenses } from "@/lib/import/frozen-licenses";
 import { assignLicenses, identifyLicenseText } from "@/lib/import/licenses";
 import { costOf } from "@/lib/llm/prices";
 import { batchWithinBudget, recordSpend } from "@/lib/llm/spend";
@@ -103,7 +104,11 @@ export async function readSources(
       await reader.file(owner, name, sha, source.path, MAX_FILE_BYTES),
     );
     const readme = found.readme === source.path ? text : "";
-    const licences = assignLicenses(files, repo.licenseSpdx, readme);
+    const licences = withFrozenLicenses(
+      owner,
+      name,
+      assignLicenses(files, repo.licenseSpdx, readme),
+    );
     const expressions = [
       ...new Set([
         licences.hardware?.expression ?? "NONE",

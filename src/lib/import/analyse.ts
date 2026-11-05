@@ -27,6 +27,7 @@ import {
 import { type ReadmeClaims, readmeClaims } from "./readme-claims";
 import { readmeImages } from "./readme-images";
 import { bomFileFor } from "./bom-files";
+import { withFrozenLicenses } from "./frozen-licenses";
 import {
   assignLicenses,
   type FoundLicenses,
@@ -239,7 +240,13 @@ export async function analyseRepo(
       readmeText = "";
     }
   }
-  const licenses = assignLicenses(licenseFiles, repo.licenseSpdx, readmeText);
+  // Six robots' licenses stay as their pages show them until the owner
+  // decides (frozen-licenses.ts).
+  const licenses = withFrozenLicenses(
+    owner,
+    name,
+    assignLicenses(licenseFiles, repo.licenseSpdx, readmeText),
+  );
 
   let robotYaml: Analysis["robotYaml"] = null;
   if (classified.robotYaml) {
