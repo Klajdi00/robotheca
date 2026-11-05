@@ -4,6 +4,7 @@ import type { PrismaClient } from "@/generated/prisma/client";
 import type { GitHubReader } from "@/lib/github";
 import { type SaveMeta, saveRobot } from "@/lib/ingest/save";
 import { generateRobotYaml, RobotYamlInvalidError } from "@/lib/robot-yaml";
+import { movedSlug } from "@/lib/robots/slug-moves";
 import type { CheckOutput } from "@/worker/child";
 import { sourceHandler } from "@/worker/handlers";
 import type { Runner } from "@/worker/runner";
@@ -17,14 +18,21 @@ import { robotYamlOf } from "./robot-yaml";
 // parts list, 3D model, part links) in a sandboxed child process, then is
 // saved here.
 
-/** The slug, or slug-2, slug-3… when another repository has it. */
+/**
+ * The slug, or slug-2, slug-3… when another repository has it. A moved-away
+ * address (slug-moves.ts) gives the moved robot its new one, and no one else
+ * the old one.
+ */
 async function freeSlug(
   prisma: PrismaClient,
   base: string,
   repository: string,
 ) {
   for (let n = 1; n <= 50; n++) {
-    const slug = n === 1 ? base : `${base}-${n}`;
+    const candidate = n === 1 ? base : `${base}-${n}`;
+    const moved = movedSlug(candidate, repository);
+    if (moved === "taken") continue;
+    const slug = moved ?? candidate;
     const taken = await prisma.robot.findUnique({
       where: { slug },
       select: { sourceRepo: true },

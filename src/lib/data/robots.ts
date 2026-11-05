@@ -11,6 +11,7 @@ import { getEurRates } from "@/lib/money/rates";
 import { classifyLicense } from "@/lib/licenses";
 import type { RobotYaml } from "@/lib/robot-yaml";
 import { aiEvidence, aiFiles, withAiLabel } from "@/lib/robots/ai";
+import { basedOnFor } from "@/lib/robots/based-on";
 import type { DisplayedCost } from "@/lib/robots/cost";
 import type { RobotSummary } from "@/lib/robots/explore";
 import {
@@ -317,8 +318,29 @@ export const getRobotPage = cache(async (slug: string) => {
       .filter((p) => p !== urdf?.urdfPath),
   );
   const cost: DisplayedCost | null = robotCost(robot, robot.bomItems);
+  // "Based on" (the owner, 2026-11-05): the open designs it is built from,
+  // each with its Robotheca page when it has one.
+  const basedOn = basedOnFor(robot.sourceRepo);
+  const partPages = basedOn
+    ? await db.robot.findMany({
+        where: publicRobots({
+          sourceRepo: { in: basedOn.parts.map((p) => p.robotRepo) },
+        }),
+        select: { slug: true, sourceRepo: true },
+      })
+    : [];
   return {
     robot,
+    basedOn: basedOn && {
+      ...basedOn,
+      parts: basedOn.parts.map((part) => ({
+        ...part,
+        slug:
+          partPages.find(
+            (r) => r.sourceRepo.toLowerCase() === part.robotRepo.toLowerCase(),
+          )?.slug ?? null,
+      })),
+    },
     files: (robot.files as RobotYaml["files"] | null) ?? {},
     software: robot.software as RobotYaml["software"] | null,
     specs: robot.specs as RobotYaml["specs"] | null,

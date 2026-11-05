@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { slugRedirects } from "./src/lib/robots/slug-moves";
 
 const nextConfig: NextConfig = {
   // The browser tests run their own dev server beside `npm run dev`, and two
@@ -16,9 +17,12 @@ const nextConfig: NextConfig = {
   },
   // Crawlers ask for /favicon.ico (Googlebot twice a day, 404 until
   // 2026-10-30): the site's icon is src/app/icon.svg.
+  // A robot whose address the owner moved keeps its old one as a redirect
+  // (src/lib/robots/slug-moves.ts).
   async redirects() {
     return [
       { source: "/favicon.ico", destination: "/icon.svg", permanent: true },
+      ...slugRedirects(),
     ];
   },
   // Send metadata (title, description) in the <head> for every client, not

@@ -512,6 +512,10 @@ corrects something.
   and a value it had just chosen, so it passed before the save finished
   and screenshotted the old page. After a click, wait for something only
   the next state shows (its heading), then for the result itself.
+- 2026-11-05: `npx biome format` (not a tool of this project) downloaded
+  and ran an unrelated npm package named "biome". Format with
+  `npx prettier --write <files>`; never `npx` a name that is not in
+  node_modules/.bin (npx installs whatever has that name).
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner

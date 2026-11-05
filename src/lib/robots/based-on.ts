@@ -1,0 +1,88 @@
+// The open designs a robot is built from (the owner, 2026-11-05: "Includes"
+// on its page, each with its own license read from its own repository, and
+// "Based on" links to their Robotheca pages). Read by hand from the
+// creator's notices; each license file read by identifyLicenseText at the
+// commit given. Matched by repository, never by slug (lessons.md).
+
+export interface ComponentLicense {
+  /** What it covers, in the component's own words. */
+  covers: "hardware" | "software" | "hardware and software";
+  /** SPDX expression. */
+  license: string;
+  /** The repository the license file is in. */
+  repo: string;
+  path: string;
+  commit: string;
+}
+
+export interface BasedOnPart {
+  name: string;
+  /** What the robot uses it for. */
+  usedFor: string;
+  /** Its Robotheca page, if it has one: the robot whose sourceRepo this is. */
+  robotRepo: string;
+  licenses: ComponentLicense[];
+}
+
+export interface BasedOn {
+  /** The robot, as Robot.sourceRepo writes it. */
+  repo: string;
+  parts: BasedOnPart[];
+  /** Where the creator says so. */
+  source: string;
+  /** The creator confirmed it in their own words, outside the repository. */
+  confirmed?: string;
+}
+
+export const BASED_ON: BasedOn[] = [
+  {
+    repo: "https://github.com/robotmabel/open_mabel",
+    parts: [
+      {
+        name: "OpenArm",
+        usedFor: "the two arms",
+        robotRepo: "https://github.com/enactic/openarm_hardware",
+        licenses: [
+          {
+            covers: "hardware",
+            license: "CERN-OHL-S-2.0",
+            repo: "https://github.com/enactic/openarm_hardware",
+            path: "LICENSE.txt",
+            commit: "eefc9fa5509562e5e4d630db9a52027afdbc6af1",
+          },
+          {
+            covers: "software",
+            license: "Apache-2.0",
+            repo: "https://github.com/enactic/openarm",
+            path: "LICENSE",
+            commit: "c3fd885244961ded234a4e53ea1200f7efa30aa7",
+          },
+        ],
+      },
+      {
+        name: "ORCA Hand",
+        usedFor: "the two hands",
+        robotRepo: "https://github.com/orcahand/orcahand_hardware",
+        licenses: [
+          {
+            covers: "hardware and software",
+            license: "CC-BY-4.0",
+            repo: "https://github.com/orcahand/orcahand_hardware",
+            path: "LICENSE",
+            commit: "0ce26465a4f67c8ab3391cf157853ac24b1fb9c1",
+          },
+        ],
+      },
+    ],
+    source:
+      "NOTICE and THIRD_PARTY_NOTICES.md at 2f9229f: “MABEL's arms are derived from OpenArm (Enactic, Inc.) — hardware CERN-OHL-S-2.0, software Apache-2.0. MABEL's hands are derived from the ORCA Hand (ORCA Dexterity, Inc. / ETH Zurich Soft Robotics Lab) — CC BY 4.0.” (read 2026-11-05)",
+    confirmed:
+      "its creator, on X, in reply to Robotheca's post: hardware CERN-OHL-S-2.0, software Apache-2.0, separate licenses because MABEL uses the OpenArm design and the ORCA hands (the owner, 2026-11-05)",
+  },
+];
+
+/** The designs this robot is built from, if listed. */
+export function basedOnFor(repo: string): BasedOn | undefined {
+  const url = repo.toLowerCase();
+  return BASED_ON.find((b) => b.repo.toLowerCase() === url);
+}

@@ -53,7 +53,7 @@ import {
 } from "@/lib/data/robots";
 import { arScale } from "@/lib/model/ar";
 import { formatMoney } from "@/lib/money/format";
-import { classifyRobotLicenses } from "@/lib/licenses";
+import { classifyLicense, classifyRobotLicenses } from "@/lib/licenses";
 import { REASON_NOTE, USE_LABEL } from "@/components/robots/license-notes";
 import { HostedElsewhere } from "@/components/robots/hosted-elsewhere";
 import {
@@ -209,7 +209,7 @@ function licenseValue(expression: string, custom: CustomLicenses) {
 
 /** What the licenses and the repository call for, under the spec sheet. */
 function LicenseNotes({ data }: { data: RobotPageData }) {
-  const { robot, closedParts } = data;
+  const { robot, closedParts, basedOn } = data;
   const executables = robot.executables as ExecutableFiles | null;
   // Licenses an owner chose on import, not found in a license file.
   const sources = robot.licenseSources as Record<
@@ -251,7 +251,8 @@ function LicenseNotes({ data }: { data: RobotPageData }) {
     chosenHere.length === 0 &&
     folders.length === 0 &&
     closedParts.length === 0 &&
-    !executables
+    !executables &&
+    !basedOn
   ) {
     return null;
   }
@@ -317,7 +318,72 @@ function LicenseNotes({ data }: { data: RobotPageData }) {
           </ul>
         </div>
       )}
+      {basedOn && <IncludesNote basedOn={basedOn} name={robot.name} />}
       {executables && <ExecutablesNote files={executables} repo={robot} />}
+    </div>
+  );
+}
+
+/**
+ * "Includes" (the owner, 2026-11-05): the open designs a robot is built
+ * from, each under its own license, read from its own repository
+ * (src/lib/robots/based-on.ts). One that does not allow commercial use is
+ * said so.
+ */
+function IncludesNote({
+  basedOn,
+  name,
+}: {
+  basedOn: NonNullable<RobotPageData["basedOn"]>;
+  name: string;
+}) {
+  const restricted = (license: string) =>
+    classifyLicense(license).commercialUse !== "YES";
+  const anyRestricted = basedOn.parts.some((p) =>
+    p.licenses.some((l) => restricted(l.license)),
+  );
+  return (
+    <div
+      role="note"
+      aria-labelledby="includes-title"
+      className={notice(anyRestricted ? "warning" : "plain")}
+    >
+      <p id="includes-title" className="font-bold">
+        Includes: {basedOn.parts.map((p) => p.name).join(", ")}
+      </p>
+      <ul className="mt-1 flex flex-col gap-1">
+        {basedOn.parts.map((part) => (
+          <li key={part.name}>
+            <span className="font-semibold">{part.name}</span> ({part.usedFor}
+            ):{" "}
+            {part.licenses.map((l, i) => (
+              <span key={`${l.repo}/${l.path}`}>
+                {i > 0 && ", "}
+                {l.covers === "hardware and software" ? "" : `${l.covers} `}
+                <External
+                  href={`${l.repo}/blob/${l.commit}/${l.path}`}
+                  className={inlineLink}
+                >
+                  {l.license}
+                </External>
+                {l.covers === "hardware and software" &&
+                  ", hardware and software"}
+                {restricted(l.license) && (
+                  <span className="font-semibold">
+                    {" "}
+                    (not for commercial use)
+                  </span>
+                )}
+              </span>
+            ))}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-1">
+        Each license is read from the part&apos;s own repository, as {name}
+        &apos;s notices list them
+        {basedOn.confirmed && <>; its creator confirmed them on X</>}.
+      </p>
     </div>
   );
 }
@@ -911,6 +977,32 @@ export default async function RobotPage({
               . You buy the parts yourself; Robotheca doesn&apos;t sell robots.
               {checked && <> {checked}</>}
             </p>
+            {data.basedOn && (
+              <p className="mt-1 text-[13px] leading-[1.6] text-muted">
+                Based on{" "}
+                {data.basedOn.parts.map((part, i, all) => (
+                  <span key={part.name}>
+                    {i > 0 && (i === all.length - 1 ? " and " : ", ")}
+                    {part.slug ? (
+                      <Link
+                        href={`/robots/${part.slug}`}
+                        className={`font-semibold text-text ${inlineLink}`}
+                      >
+                        {part.name}
+                      </Link>
+                    ) : (
+                      <External
+                        href={part.robotRepo}
+                        className={`font-semibold text-text ${inlineLink}`}
+                      >
+                        {part.name}
+                      </External>
+                    )}
+                  </span>
+                ))}
+                .
+              </p>
+            )}
             {related.length > 0 && (
               <ul
                 aria-label="Other repositories of this robot"

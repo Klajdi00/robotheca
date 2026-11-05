@@ -30,7 +30,7 @@ export function moonshotsShown(): boolean {
 export const MOONSHOTS: readonly MoonshotPick[] = [
   // MABEL, launched 2026-11-04 (the owner's request that day, OWNER_QUEUE
   // 22.27).
-  { kind: "robot", slug: "mabel" },
+  { kind: "robot", slug: "open-mabel" },
   // Robots already listed (MOONSHOTS_COLLECTION.md, "A first set").
   { kind: "robot", slug: "berkeley-humanoid-lite" },
   { kind: "robot", slug: "stanford-doggo" },
