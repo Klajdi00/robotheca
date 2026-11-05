@@ -1281,7 +1281,11 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
         3. Yes to the three new stores, in this order: "Report outdated
            info", the weekly link check, the sensor tags. The /privacy
            words for the first: docs/PRIVACY_CORRECTIONS_DRAFT.md, **your
-           yes** before they go live.
+           yes** before they go live. "Report outdated info" **built**
+           (b3ff5bc: the form, the admins' "Outdated info" list with Done,
+           deleted after a year and with the account, in Download my data;
+           tests at desktop and phone; screenshots sent), hidden until
+           that yes.
         4. MABEL's parts: OpenArm and ORCA Hand were already on Robotheca
            (/robots/openarm from enactic/openarm_hardware, /robots/orca-hand
            from orcahand/orcahand_hardware), so no import. Each license

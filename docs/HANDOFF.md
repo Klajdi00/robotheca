@@ -131,17 +131,25 @@ them into the repository (private chats, the owner's account name).
 
 Older steps that are the owner's: OWNER_QUEUE.md "Now".
 
-## Now (the owner's answers of the night of 4 November, OWNER_QUEUE 22.28)
+## Now (the owner's answers of 5 November, morning, OWNER_QUEUE 22.29)
 
-1. Guides batch 2: the last hand pass on Sawppy and the JPL rover (word
-   for word from the source, no writer; within the $2 cap, $0.89 spent);
-   docs/guides/batch-2-fixes-2026-11-04.md says what is left.
-2. Item 15's rest: the card offers every URDF, print and CAD folder
-   (analysis.options, already stored by new imports), a second reading
-   with the person's choices that keeps the card (analyseRepo's chosen),
-   and a preview (card and 3D) on the review step. Then items 16 and 17.
-3. Then OWNER_QUEUE 22.26.8 (layouts, READMEs and install commands, the
-   Open Source Leg request), then Part B (22.26 items 9–15).
+1. Item 16b "Report outdated info": **built** (b3ff5bc), hidden
+   (CORRECTIONS_OPEN = false in src/lib/corrections/correction.ts) until
+   the owner's yes to docs/PRIVACY_CORRECTIONS_DRAFT.md. Then: the /privacy
+   section (id="outdated", linked from the form), CORRECTIONS_OPEN = true,
+   a full check and a deploy on the owner's go (one migration,
+   20261105110000_corrections). The local development database does not
+   have it yet (`npx prisma migrate deploy`, then restart dev).
+2. Item 16c, the weekly link check (docs/ITEMS_16_17_PLAN.md): a robots.txt
+   reader, a LinkCheck table, at most one request per site every 10 s; the
+   first run's list shown to the owner before "may be broken" shows.
+3. Item 17, sensor tags (a dry run read by a person first). Then OWNER_QUEUE
+   22.26.8 (layouts, READMEs and install commands, the Open Source Leg
+   request), then Part B (22.26 items 9–15).
+
+Waiting for the owner (22.29): the /privacy words; the server's restart
+at 00:45 UTC; the link to MABEL's creator's reply on X; deleting the
+empty .biome folder in the user folder and npm's cached "biome" package.
 
 ## The next 10 items (the owner's order of 2026-11-04, night; items 2–3 done)
 
