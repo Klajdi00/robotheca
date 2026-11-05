@@ -1383,6 +1383,28 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
         The link check's first run: an hour after each worker restart, so
         deploys kept postponing it; now 10 minutes after (cd6fddf).
 
+22.32. **The owner's answers of 2026-11-05 (after the 14:59 report)**:
+        1. NVIDIA drafts: **done**. Isaac ROS described as a whole from its
+           organisation's profile README; GR00T N1.6 and N1.5 from their
+           Hugging Face cards (read once each as RobothecaBot): three
+           summaries on the drafts (the server, drafts only). **Your
+           step**: confirm the 9 on /admin/software.
+        2. Tags: your step on /admin/sensors (the 22 Jetson first).
+        3. "May be broken": waits, as recommended.
+        4. **Thingiverse pilot** (new, before the layouts; local only):
+           **built** (bb05b10, docs/THINGIVERSE_PILOT.md), Solo-8
+           thing:7424257 from its creator's GitHub. Licences: both files
+           BSD-3-Clause (the remix's LICENSE is the original's), Thingiverse
+           lists BSD-2-Clause: both shown, the original's notice kept.
+           ToolKnox (GitHub) and TomKnox (Thingiverse): not confirmed to be
+           one person, each credited where they appear. The photo is the
+           original Solo-8's, credited to Felix Grimminger and the Open
+           Dynamic Robot Initiative. Solo-8 is not on Robotheca: "Remix of"
+           links to its GitHub. No priced parts list on GitHub (the BOM PDF
+           is on Thingiverse): not Ready to build. Screenshots and a
+           recording sent. The real import: about 5 to 6 days, a new
+           source platform (a data format change) and their API key.
+
 ## Earlier decisions still open
 
 - **Four robot photos and ElectronBot's copy**: **done** 2026-10-29 on
