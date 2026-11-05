@@ -604,6 +604,14 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-11-05 (21:55 UTC): DEPLOYED f7a3108 on the owner's go (backup
+  pre-1105h-20261105-2145; full check: unit 1650, database 182, browser
+  362): the survey's "Record the standard licenses its files state" and
+  PolyForm Noncommercial as non-commercial. Then the 9 survey imports
+  published with it, Zenoh, MAVROS and QGroundControl as "either licence,
+  your choice", the UnifoLM-VLA issue posted (#25). Built: 4ff42ff (the
+  guide checker's false alarms, style points never blocking, the
+  creator's "↔" and emphasis, Aero Hand's note), waiting for the go.
 - 2026-11-05 (20:20 UTC): the reviews the owner handed over, done on
   the live data through the admin buttons' code (backup
   pre-data-reviews-20261105-2020): 106 sensor and board tags confirmed,

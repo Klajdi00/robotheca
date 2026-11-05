@@ -1449,6 +1449,39 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
         5. Build plan: docs/BUILD_PLAN.md items 15–19, about 70–90 days in
            all. Then the layouts (item 1).
 
+22.35. **The owner's answers of 2026-11-05 (late night)**:
+        1. Survey button: **live** f7a3108 (backup pre-1105h-20261105-2145,
+           full check EXIT 0: unit 1650, database 182, browser 362; main
+           pushed). Then, backup pre-data-survey-20261105-2159: COMET,
+           BiDexHand, Rebelia, mjbots quad, Doly DIY, TipToe, Zowi, LoCO,
+           GrowBot **published**, each checked live; Doly DIY, GrowBot and
+           Primo "Non-commercial license", never "Open source · free
+           files".
+        2. UnifoLM issue: **posted** with your sentence,
+           https://github.com/unitreerobotics/unifolm-vla/issues/25 (the
+           second of the day's 5).
+        3. Dual and triple licences: Zenoh, MAVROS, QGroundControl
+           **published** (backup pre-data-reviews3-20261105-2148), each with
+           its files' words; the rule in docs/REVIEW_RULES.md; "Either
+           license, your choice" on the page with the next deploy.
+        4. Guide checker: **built** (4ff42ff), tried read-only on the 6
+           drafts first (Sesame 3 → 0, JetRacer 1 → 0, JPL rover 9 → 2,
+           DigiArm 24 → 2, Open Duck 3 → 2, LeKiwi 3 → 3; nothing new);
+           the style rule in docs/REVIEW_RULES.md; the JPL rover's two
+           real points and DigiArm's added need ready to apply after the
+           deploy. **Your deploy go.**
+        5. OpenExo: the issue drafted,
+           docs/outreach/requests/2026-11-05-openexo-license.md, **your OK
+           to post**.
+        6. Aero Hand: its note built (4ff42ff); published right after that
+           deploy, licences as its files state them (hardware
+           CC-BY-NC-SA-4.0: Non-commercial).
+        7. The robot.yaml validator: item 2 of docs/BUILD_PLAN.md, right
+           after the layouts, live before 1 December.
+        New: the shops list for affiliate programmes, after the layouts'
+        robot page (research only; no affiliate link before the lawyer and
+        a disclosure).
+
 ## Earlier decisions still open
 
 - **Four robot photos and ElectronBot's copy**: **done** 2026-10-29 on

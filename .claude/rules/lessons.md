@@ -548,6 +548,11 @@ corrects something.
   custom licence: a standard licence (COMET's LGPL-3.0, an Apache notice)
   has no button. Before promising "the same code as the admin buttons"
   for an item, read what that button can actually record.
+- 2026-11-05: the UnifoLM-VLA issue draft said "Without a license file,
+  the code is legally 'all rights reserved'"; the owner changed it to "it
+  isn't clear which terms apply" ("We don't make legal claims"). A letter
+  or issue says what is unclear or what the files state, never what the
+  law says.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner

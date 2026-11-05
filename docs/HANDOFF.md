@@ -131,15 +131,18 @@ them into the repository (private chats, the owner's account name).
 
 Older steps that are the owner's: OWNER_QUEUE.md "Now".
 
-## Now (5 November, 21:30 UTC)
+## Now (5 November, 22:20 UTC)
 
-Live: d2012cb (19:58 UTC): the Thingiverse pilot page their way
-(unlisted, noindex). The reviews the owner handed over are done, and the
-owner's answers of the night applied (docs/reviews/2026-11-05.md; review
-rules in docs/REVIEW_RULES.md). Built, not live: bd46b79 (the survey's
-standard-licence button, PolyForm Noncommercial as non-commercial): the
-owner's go, then the full check with Chrome closed, then the 9 survey
-imports listed in the review record.
+Live: f7a3108 (21:55 UTC): the survey's standard-licence button and
+PolyForm Noncommercial as non-commercial; the 9 survey imports, Primo and
+23 + 3 software entries published (docs/reviews/2026-11-05.md; review
+rules in docs/REVIEW_RULES.md). Built, waiting for the owner's deploy go:
+4ff42ff (the guide checker fix, guide text, Aero Hand's note, "Either
+license, your choice"); after it, in the session's scratchpad reviews/:
+guides-fix7.ts (all drafts counted again, the JPL rover's and DigiArm's
+fixes, publish at 0) and aero.ts. The layouts: worktree layouts-v3 (the
+session's scratchpad layouts-wt), the prototype replayed onto f7a3108,
+the robot page's conflicts being carried over by hand.
 **The build plan is docs/BUILD_PLAN.md**: every report says where we are
 in it; next is item 1, the layouts (branch layouts-v2). New robots wait:
 docs/batches/LATER.md. Thingiverse: nothing until their key and terms.
