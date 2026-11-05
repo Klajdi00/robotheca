@@ -139,6 +139,8 @@ describe("meshes over MuJoCo's limit", () => {
     expect(worst).toBeLessThan(0.005);
   });
 
+  // Simplifying 217,800 triangles takes about 2 s alone, over 5 s beside
+  // the other test files (the full check of 2026-11-05): its own time.
   it("says when it simplified, for the page's note", () => {
     const big = sphere(330); // 217,800 triangles, over the real limit
     expect(facesOf(big)).toBeGreaterThan(MUJOCO_MAX_FACES);
@@ -148,5 +150,5 @@ describe("meshes over MuJoCo's limit", () => {
     expect(meshForMujoco("meshes/small.stl", sphere(20)).simplified).toBe(
       false,
     );
-  });
+  }, 30_000);
 });

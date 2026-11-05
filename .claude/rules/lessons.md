@@ -536,6 +536,9 @@ corrects something.
 - 2026-11-05: a deploy's commit id was typed by hand and mistyped (only
   deploys.log took it; a correction line was added). Paste the id that
   `git get-tar-commit-id` printed, never retype it.
+- 2026-11-05: a unit test that does real work (simplifying 217,800
+  triangles, 2 s alone) timed out at vitest's 5 s beside the other test
+  files and failed the full check. Such a test gets its own timeout.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner
