@@ -7,6 +7,7 @@
 // `next start` on it (E2E_PROD, playwright.config.ts).
 
 import { spawnSync } from "node:child_process";
+import { freemem } from "node:os";
 import { E2E_BASE_URL, E2E_DATABASE_URL } from "../tests/e2e/support/test-env";
 
 function run(command: string, env: Record<string, string>): number {
@@ -18,8 +19,22 @@ function run(command: string, env: Record<string, string>): number {
   return result.status ?? 1;
 }
 
+/**
+ * Under this much free memory the build runs with one worker (the owner,
+ * 2026-11-04: the full check failed at random with about 4 GB free, and
+ * closing Chrome each time is not a way to work). The browser tests
+ * already run one at a time (check:all's --workers=1).
+ */
+const LOW_MEMORY = 3.5e9;
+
 function main() {
+  const free = freemem();
+  const low = free < LOW_MEMORY;
+  console.log(
+    `e2e-prod: ${(free / 1e9).toFixed(1)} GB free${low ? ": building with one worker (slower)" : ""}`,
+  );
   const built = run("npm run build", {
+    ...(low && { ROBOTHECA_LOW_MEMORY_BUILD: "1" }),
     NEXT_DIST_DIR: ".next-e2e",
     DATABASE_URL: E2E_DATABASE_URL,
     NEXT_PUBLIC_SITE_URL: E2E_BASE_URL,

@@ -44,6 +44,20 @@ test("Explore: Filters stays in view while the results scroll", async ({
   await expect(page.getByRole("heading", { name: "Filters" })).toBeVisible();
 });
 
+// The robot.yaml guide (item 22.14) and About (22.26.7), 2026-11-04: long
+// code paths and addresses must wrap or scroll inside their own box.
+for (const path of ["/robot-yaml", "/about"]) {
+  test(`${path}: nothing scrolls sideways`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.locator("h1")).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      ),
+    ).toBe(0);
+  });
+}
+
 test("/start has no emoji before the three kinds", async ({ page }) => {
   await page.goto("/start");
   const titles = page.locator("main h2");

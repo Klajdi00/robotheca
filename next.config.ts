@@ -24,6 +24,13 @@ const nextConfig: NextConfig = {
   // Send metadata (title, description) in the <head> for every client, not
   // streamed later: robot pages are small and SEO tools must always see it.
   htmlLimitedBots: /.*/,
+  // The full check's build when this computer has little free memory (the
+  // owner, 2026-11-04: so Chrome can stay open): one build worker, fewer
+  // pages at a time. Slower, never used on the server
+  // (scripts/e2e-prod.ts sets it).
+  ...(process.env.ROBOTHECA_LOW_MEMORY_BUILD === "1" && {
+    experimental: { cpus: 1, staticGenerationMaxConcurrency: 2 },
+  }),
   turbopack: {
     resolveAlias: {
       // MuJoCo's loader imports Node's "module" only when it runs in Node
