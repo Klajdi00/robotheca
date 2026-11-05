@@ -270,7 +270,35 @@ export interface Photo {
   /** A 3D render, labelled as one wherever it is shown (RENDERS). */
   render: boolean;
   /** Credit line: the repository owner, the license, and the file. */
-  credit: { owner: string | null; license: string; fileUrl: string };
+  credit: {
+    owner: string | null;
+    license: string;
+    fileUrl: string;
+    /** Its real authors, when not the repository owner (photo-licenses.ts). */
+    author?: { name: string; url: string };
+  };
+}
+
+function creditOf(
+  robot: Parameters<typeof photoLicense>[0] & {
+    sourceOwner: string | null;
+    sourceRef: string;
+  },
+  path: string,
+): Photo["credit"] {
+  const license = photoLicense(robot, path);
+  return license.author
+    ? {
+        owner: null,
+        license: license.license,
+        fileUrl: license.author.original,
+        author: { name: license.author.name, url: license.author.url },
+      }
+    : {
+        owner: robot.sourceOwner,
+        license: license.license,
+        fileUrl: fileUrl(robot, path),
+      };
 }
 
 /** Who chose the photo: suggestions get Robotheca's automatic choice. */
@@ -493,10 +521,6 @@ export function photoOf(robot: {
     // Images in a repository are design documentation: the hardware
     // license, unless the creator gives the photo's folder its own
     // (photo-licenses.ts, 2026-10-25).
-    credit: {
-      owner: robot.sourceOwner,
-      license: photoLicense(robot, path).license,
-      fileUrl: fileUrl(robot, path),
-    },
+    credit: creditOf(robot, path),
   };
 }

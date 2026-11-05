@@ -1,0 +1,14 @@
+[
+  {
+    "name": "Solo-8 Open Torque-Controlled Quadruped Robot",
+    "card_name": "Solo-8 Open Torque-Controlled Quadruped Robot",
+    "url": "https://github.com/ToolKnox/hawkridge-odri-solo8-open-quadruped-robot",
+    "platform": "github",
+    "category": "quadruped",
+    "license": "BSD-3-Clause (LICENSE, the original Solo-8's text: “Copyright (c) 2019, New York University and Max Planck Gesellschaft”), read at e039d92 on 2026-11-05. Thingiverse lists the design as “BSD License” (BSD-2-Clause, the owner's copy of thing:7424257).",
+    "stars": 0,
+    "status": "finished",
+    "summary": "A refurbished remix of the ODRI Solo-8 open quadruped: 8 back-drivable brushless actuators on 4 two-joint legs, open driver electronics, tethered at 24 V.",
+    "notes": "LOCAL ONLY: the Thingiverse pilot (the owner, 2026-11-05; docs/THINGIVERSE_PILOT.md). Never imported on the server before the owner's go. Remix of Solo-8 (Quadruped Robot 8dof v2) by Felix Grimminger and the Open Dynamic Robot Initiative (open-dynamic-robot-initiative/open_robot_actuator_hardware at 66af152), mirrored under source/upstream/."
+  }
+]

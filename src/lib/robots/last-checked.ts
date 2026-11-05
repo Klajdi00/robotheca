@@ -11,6 +11,11 @@ const LONG_DAY = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
 });
 
+/** A day as the robot page writes it: "19 October 2026". */
+export function longDate(day: Date | string): string {
+  return LONG_DAY.format(typeof day === "string" ? new Date(day) : day);
+}
+
 export function lastChecked(
   snapshot: { day: Date; pushedAt: Date | null } | undefined,
 ): string | null {

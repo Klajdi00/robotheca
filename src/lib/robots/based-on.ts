@@ -13,6 +13,8 @@ export interface ComponentLicense {
   repo: string;
   path: string;
   commit: string;
+  /** The copyright notice the license asks to keep, word for word. */
+  notice?: string;
 }
 
 export interface BasedOnPart {
@@ -27,6 +29,8 @@ export interface BasedOnPart {
 export interface BasedOn {
   /** The robot, as Robot.sourceRepo writes it. */
   repo: string;
+  /** "remix": the whole design is a remix of its one part (default "includes"). */
+  relation?: "includes" | "remix";
   parts: BasedOnPart[];
   /** Where the creator says so. */
   source: string;
@@ -82,6 +86,32 @@ export const BASED_ON: BasedOn[] = [
       "its creator, on X, in reply to Robotheca's post: hardware CERN-OHL-S-2.0, software Apache-2.0, separate licenses because MABEL uses the OpenArm design and the ORCA hands (the owner, 2026-11-05)",
     // The owner, 2026-11-05, midday: these words, without the link for now.
     confirmedLine: "Confirmed by the creator on X, 5 November 2026",
+  },
+  {
+    // The Thingiverse pilot (local only, 2026-11-05).
+    repo: "https://github.com/ToolKnox/hawkridge-odri-solo8-open-quadruped-robot",
+    relation: "remix",
+    parts: [
+      {
+        name: "Solo-8 (Quadruped Robot 8dof v2)",
+        usedFor: "by Felix Grimminger and the Open Dynamic Robot Initiative",
+        robotRepo:
+          "https://github.com/open-dynamic-robot-initiative/open_robot_actuator_hardware",
+        licenses: [
+          {
+            covers: "hardware and software",
+            license: "BSD-3-Clause",
+            repo: "https://github.com/open-dynamic-robot-initiative/open_robot_actuator_hardware",
+            path: "LICENSE",
+            commit: "66af1522b4fba0ec4a1d7790e66f5e4652208d30",
+            notice:
+              "Copyright (c) 2019, New York University and Max Planck Gesellschaft. All rights reserved.",
+          },
+        ],
+      },
+    ],
+    source:
+      "README.md at e039d92, “Credits and license”: “Remix of Solo-8 (Quadruped Robot 8dof v2) by Felix Grimminger and the Open Dynamic Robot Initiative, BSD 3-Clause License. … The upstream license is kept at LICENSE and source/upstream/LICENSE.” (read 2026-11-05)",
   },
 ];
 

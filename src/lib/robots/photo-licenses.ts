@@ -13,6 +13,12 @@ export interface PhotoLicenseNote {
   license: string;
   /** Where the creator says so. */
   source: string;
+  /**
+   * The photo's real authors, when it is not the repository owner's own
+   * (a remix that reuses its original's photo): credited by name, with the
+   * original file.
+   */
+  author?: { name: string; url: string; original: string };
 }
 
 export const PHOTO_LICENSE_NOTES: PhotoLicenseNote[] = [
@@ -22,6 +28,21 @@ export const PHOTO_LICENSE_NOTES: PhotoLicenseNote[] = [
     license: "GPL-3.0-only",
     source:
       "LICENSES.md at c71fd92: RoboParty-authored material in assets/ is GPL-3.0-only (read 2026-10-25)",
+  },
+  {
+    // The Thingiverse pilot (local only, 2026-11-05): the remix's cover is
+    // the original Solo-8 photo, resized.
+    repo: "https://github.com/ToolKnox/hawkridge-odri-solo8-open-quadruped-robot",
+    folder: "images/cover.jpg",
+    license: "BSD-3-Clause",
+    source:
+      "the original Solo-8 photo, open_robot_actuator_hardware mechanics/quadruped_robot_8dof_v2/images/solo8_v2_3.jpg at 66af152, resized in the remix; the remix's LICENSE is the original's (read 2026-11-05)",
+    author: {
+      name: "Felix Grimminger and the Open Dynamic Robot Initiative",
+      url: "https://github.com/open-dynamic-robot-initiative/open_robot_actuator_hardware",
+      original:
+        "https://github.com/open-dynamic-robot-initiative/open_robot_actuator_hardware/blob/66af1522b4fba0ec4a1d7790e66f5e4652208d30/mechanics/quadruped_robot_8dof_v2/images/solo8_v2_3.jpg",
+    },
   },
   {
     repo: "https://github.com/robotmabel/open_mabel",
@@ -36,14 +57,14 @@ export const PHOTO_LICENSE_NOTES: PhotoLicenseNote[] = [
 export function photoLicense(
   robot: { sourceRepo: string; hardwareLicense: string },
   path: string,
-): { license: string; source: string } {
+): { license: string; source: string; author?: PhotoLicenseNote["author"] } {
   const note = PHOTO_LICENSE_NOTES.find(
     (n) =>
       n.repo.toLowerCase() === robot.sourceRepo.toLowerCase() &&
       (n.folder.endsWith("/") ? path.startsWith(n.folder) : path === n.folder),
   );
   return note
-    ? { license: note.license, source: note.source }
+    ? { license: note.license, source: note.source, author: note.author }
     : {
         license: robot.hardwareLicense,
         source: "The robot's hardware license (no notice of its own)",

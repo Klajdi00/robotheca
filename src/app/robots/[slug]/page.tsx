@@ -30,7 +30,7 @@ import {
   hasElectronics,
 } from "@/components/robots/sections/electronics";
 import { Price } from "@/components/robots/price";
-import { lastChecked } from "@/lib/robots/last-checked";
+import { lastChecked, longDate } from "@/lib/robots/last-checked";
 import { ArButton } from "@/components/robots/model-viewer/ar-button";
 import { ModelPanel } from "@/components/robots/model-viewer/panel";
 import { External, inlineLink, linkStyle } from "@/components/robots/page-ui";
@@ -55,6 +55,7 @@ import { arScale } from "@/lib/model/ar";
 import { formatMoney } from "@/lib/money/format";
 import { correctionsShown } from "@/lib/corrections/correction";
 import { tagsOf } from "@/lib/robots/sensors";
+import { thingiverseDesign, thingUrl } from "@/lib/robots/thingiverse";
 import { classifyLicense, classifyRobotLicenses } from "@/lib/licenses";
 import { REASON_NOTE, USE_LABEL } from "@/components/robots/license-notes";
 import { HostedElsewhere } from "@/components/robots/hosted-elsewhere";
@@ -212,6 +213,7 @@ function licenseValue(expression: string, custom: CustomLicenses) {
 /** What the licenses and the repository call for, under the spec sheet. */
 function LicenseNotes({ data }: { data: RobotPageData }) {
   const { robot, closedParts, basedOn } = data;
+  const thing = thingiverseDesign(robot.sourceRepo);
   const executables = robot.executables as ExecutableFiles | null;
   // Licenses an owner chose on import, not found in a license file.
   const sources = robot.licenseSources as Record<
@@ -254,7 +256,8 @@ function LicenseNotes({ data }: { data: RobotPageData }) {
     folders.length === 0 &&
     closedParts.length === 0 &&
     !executables &&
-    !basedOn
+    !basedOn &&
+    !thing
   ) {
     return null;
   }
@@ -321,7 +324,45 @@ function LicenseNotes({ data }: { data: RobotPageData }) {
         </div>
       )}
       {basedOn && <IncludesNote basedOn={basedOn} name={robot.name} />}
+      {thing && (
+        <ThingiverseNote
+          thing={thing}
+          licenses={[robot.hardwareLicense, robot.softwareLicense]}
+        />
+      )}
       {executables && <ExecutablesNote files={executables} repo={robot} />}
+    </div>
+  );
+}
+
+/**
+ * A Thingiverse design (the pilot, thingiverse.ts): the license Thingiverse
+ * lists beside the one its files state, and what is only on Thingiverse
+ * until Robotheca has its API key (placeholders, never copied).
+ */
+function ThingiverseNote({
+  thing,
+  licenses,
+}: {
+  thing: NonNullable<ReturnType<typeof thingiverseDesign>>;
+  licenses: string[];
+}) {
+  const differs = !licenses.includes(thing.licenseId);
+  return (
+    <div role="note" className={notice("plain")}>
+      {differs && (
+        <p>
+          On Thingiverse the design is &ldquo;{thing.license}&rdquo; (shown as{" "}
+          {thing.licenseId}); its files&apos; LICENSE says {licenses[0]}, which
+          Robotheca shows.
+        </p>
+      )}
+      <p className={differs ? "mt-1" : undefined}>
+        Only on Thingiverse for now: {thing.onlyOnThingiverse.join(", ")}.{" "}
+        <External href={thingUrl(thing)} className={inlineLink}>
+          Download on Thingiverse
+        </External>
+      </p>
     </div>
   );
 }
@@ -341,6 +382,7 @@ function IncludesNote({
 }) {
   const restricted = (license: string) =>
     classifyLicense(license).commercialUse !== "YES";
+  const remix = basedOn.relation === "remix";
   const anyRestricted = basedOn.parts.some((p) =>
     p.licenses.some((l) => restricted(l.license)),
   );
@@ -351,7 +393,8 @@ function IncludesNote({
       className={notice(anyRestricted ? "warning" : "plain")}
     >
       <p id="includes-title" className="font-bold">
-        Includes: {basedOn.parts.map((p) => p.name).join(", ")}
+        {remix ? "Remix of" : "Includes"}:{" "}
+        {basedOn.parts.map((p) => p.name).join(", ")}
       </p>
       <ul className="mt-1 flex flex-col gap-1">
         {basedOn.parts.map((part) => (
@@ -381,9 +424,26 @@ function IncludesNote({
           </li>
         ))}
       </ul>
+      {basedOn.parts.flatMap((p) =>
+        p.licenses.flatMap((l) =>
+          l.notice
+            ? [
+                <p key={l.repo} className="mt-1">
+                  Its notice, kept: &ldquo;{l.notice}&rdquo;
+                </p>,
+              ]
+            : [],
+        ),
+      )}
       <p className="mt-1">
-        Each license is read from the part&apos;s own repository, as {name}
-        &apos;s notices list them.
+        {remix ? (
+          "The license is read from the original's own repository; the remix's README credits it."
+        ) : (
+          <>
+            Each license is read from the part&apos;s own repository, as {name}
+            &apos;s notices list them.
+          </>
+        )}
         {basedOn.confirmedLine && <> {basedOn.confirmedLine}.</>}
       </p>
     </div>
@@ -442,6 +502,8 @@ export default async function RobotPage({
   const related = (robot.relatedRepos as RelatedRepo[] | null) ?? [];
   // "Last checked" (item 22.16): the daily reading of the repository.
   const checked = lastChecked(robot.repoSnapshots[0]);
+  // The Thingiverse pilot (thingiverse.ts): every download goes there.
+  const thing = thingiverseDesign(robot.sourceRepo);
   const suggester = data.suggestedBy;
   const custom = (robot.customLicenses ?? {}) as unknown as CustomLicenses;
   const creator = robot.sourceOwner && (
@@ -585,7 +647,14 @@ export default async function RobotPage({
           <span className="font-bold text-text">
             {photo.render ? "3D render, not a photo" : "Photo"}
           </span>
-          {photo.credit.owner ? (
+          {photo.credit.author ? (
+            <External
+              href={photo.credit.author.url}
+              className={`inline-flex min-h-11 items-center text-text ${inlineLink}`}
+            >
+              {photo.credit.author.name}
+            </External>
+          ) : photo.credit.owner ? (
             <External
               href={`https://github.com/${photo.credit.owner}`}
               className={`inline-flex min-h-11 items-center text-text ${inlineLink}`}
@@ -602,7 +671,7 @@ export default async function RobotPage({
             href={photo.credit.fileUrl}
             className={`inline-flex min-h-11 items-center text-text ${inlineLink}`}
           >
-            source file
+            {photo.credit.author ? "original file" : "source file"}
           </External>
         </figcaption>
       )}
@@ -727,6 +796,13 @@ export default async function RobotPage({
               {ready && (
                 <span className="-rotate-[4deg] border-[1.5px] border-link px-[7px] pt-1 pb-[3px] text-[11px] leading-none font-extrabold tracking-[0.08em] whitespace-nowrap text-link uppercase [font-stretch:87%]">
                   Ready to build
+                </span>
+              )}
+              {/* Text only, no logo until Thingiverse sends its brand
+                  rules (the owner, 2026-11-05). */}
+              {thing && (
+                <span className="rounded-full border border-border-strong px-2.5 py-0.5 text-[12px] font-bold">
+                  Partner: Thingiverse
                 </span>
               )}
             </div>
@@ -920,19 +996,41 @@ export default async function RobotPage({
             <LicenseNotes data={data} />
 
             <div className="mt-[18px] flex flex-wrap gap-2.5">
-              <a
-                href={archiveUrl(robot)}
-                className="inline-flex h-[46px] items-center rounded-button bg-accent px-5 text-[15px] font-bold text-white hover:bg-[#1a5cc8]"
-              >
-                Download the files, free
-                <span className="sr-only"> (.zip at the pinned commit)</span>
-              </a>
-              <External
-                href={forkUrl(robot)}
-                className="inline-flex h-[46px] items-center rounded-button border-2 border-text px-[18px] text-[15px] font-bold hover:bg-panel-2"
-              >
-                Fork on GitHub
-              </External>
+              {thing ? (
+                <>
+                  <External
+                    href={thingUrl(thing)}
+                    className="inline-flex h-[46px] items-center rounded-button bg-accent px-5 text-[15px] font-bold text-white hover:bg-[#1a5cc8]"
+                  >
+                    Download on Thingiverse
+                  </External>
+                  <External
+                    href={robot.sourceRepo}
+                    className="inline-flex h-[46px] items-center rounded-button border-2 border-text px-[18px] text-[15px] font-bold hover:bg-panel-2"
+                  >
+                    Source files on GitHub
+                  </External>
+                </>
+              ) : (
+                <>
+                  <a
+                    href={archiveUrl(robot)}
+                    className="inline-flex h-[46px] items-center rounded-button bg-accent px-5 text-[15px] font-bold text-white hover:bg-[#1a5cc8]"
+                  >
+                    Download the files, free
+                    <span className="sr-only">
+                      {" "}
+                      (.zip at the pinned commit)
+                    </span>
+                  </a>
+                  <External
+                    href={forkUrl(robot)}
+                    className="inline-flex h-[46px] items-center rounded-button border-2 border-text px-[18px] text-[15px] font-bold hover:bg-panel-2"
+                  >
+                    Fork on GitHub
+                  </External>
+                </>
+              )}
               <FavouriteButton
                 variant="page"
                 kind="robot"
@@ -940,60 +1038,97 @@ export default async function RobotPage({
                 name={robot.name}
               />
             </div>
-            <p className="mt-3 text-[13px] leading-[1.6] text-muted">
-              {robot.addedVia === "SUGGESTION" && suggester ? (
-                <>
-                  Suggested by{" "}
-                  {suggester.login ? (
+            {thing ? (
+              <p className="mt-3 text-[13px] leading-[1.6] text-muted">
+                Source:{" "}
+                <External
+                  href={thingUrl(thing)}
+                  className={`font-semibold text-text ${inlineLink}`}
+                >
+                  Thingiverse, thing:{thing.thing}
+                </External>
+                , by{" "}
+                <span className="font-semibold text-text">{thing.creator}</span>{" "}
+                (published {longDate(thing.published)}). Source files on GitHub:{" "}
+                <External
+                  href={robot.sourceRepo}
+                  className={`text-text ${inlineLink}`}
+                >
+                  {repoLabel}
+                </External>
+                {creator && <>, by {creator}</>}, pinned to commit{" "}
+                <span className="font-mono text-[12px] text-text">
+                  {robot.sourceRef.slice(0, 7)}
+                </span>
+                .
+                {!thing.sameCreator && (
+                  <>
+                    {" "}
+                    Robotheca has not confirmed that {thing.creator} on
+                    Thingiverse and @{robot.sourceOwner} on GitHub are the same
+                    person.
+                  </>
+                )}{" "}
+                You buy the parts yourself; Robotheca doesn&apos;t sell robots.
+                {checked && <> {checked}</>}
+              </p>
+            ) : (
+              <p className="mt-3 text-[13px] leading-[1.6] text-muted">
+                {robot.addedVia === "SUGGESTION" && suggester ? (
+                  <>
+                    Suggested by{" "}
+                    {suggester.login ? (
+                      <External
+                        href={`https://github.com/${suggester.login}`}
+                        className={`font-semibold text-text ${inlineLink}`}
+                      >
+                        @{suggester.login}
+                      </External>
+                    ) : (
+                      <span className="font-semibold">{suggester.name}</span>
+                    )}
+                    {creator && <>, created by {creator}</>}, from{" "}
                     <External
-                      href={`https://github.com/${suggester.login}`}
-                      className={`font-semibold text-text ${inlineLink}`}
+                      href={robot.sourceRepo}
+                      className={`text-text ${inlineLink}`}
                     >
-                      @{suggester.login}
+                      {repoLabel}
                     </External>
-                  ) : (
-                    <span className="font-semibold">{suggester.name}</span>
-                  )}
-                  {creator && <>, created by {creator}</>}, from{" "}
-                  <External
-                    href={robot.sourceRepo}
-                    className={`text-text ${inlineLink}`}
-                  >
-                    {repoLabel}
-                  </External>
-                </>
-              ) : robot.addedVia === "OWNER" && creator ? (
-                <>
-                  Published by its creator, {creator}, from{" "}
-                  <External
-                    href={robot.sourceRepo}
-                    className={`text-text ${inlineLink}`}
-                  >
-                    {repoLabel}
-                  </External>
-                </>
-              ) : (
-                <>
-                  From{" "}
-                  <External
-                    href={robot.sourceRepo}
-                    className={`text-text ${inlineLink}`}
-                  >
-                    {repoLabel}
-                  </External>
-                  {creator && <>, created by {creator}</>}
-                </>
-              )}
-              , pinned to commit{" "}
-              <External
-                href={treeUrl(robot)}
-                className={`font-mono text-[12px] text-text ${inlineLink}`}
-              >
-                {robot.sourceRef.slice(0, 7)}
-              </External>
-              . You buy the parts yourself; Robotheca doesn&apos;t sell robots.
-              {checked && <> {checked}</>}
-            </p>
+                  </>
+                ) : robot.addedVia === "OWNER" && creator ? (
+                  <>
+                    Published by its creator, {creator}, from{" "}
+                    <External
+                      href={robot.sourceRepo}
+                      className={`text-text ${inlineLink}`}
+                    >
+                      {repoLabel}
+                    </External>
+                  </>
+                ) : (
+                  <>
+                    From{" "}
+                    <External
+                      href={robot.sourceRepo}
+                      className={`text-text ${inlineLink}`}
+                    >
+                      {repoLabel}
+                    </External>
+                    {creator && <>, created by {creator}</>}
+                  </>
+                )}
+                , pinned to commit{" "}
+                <External
+                  href={treeUrl(robot)}
+                  className={`font-mono text-[12px] text-text ${inlineLink}`}
+                >
+                  {robot.sourceRef.slice(0, 7)}
+                </External>
+                . You buy the parts yourself; Robotheca doesn&apos;t sell
+                robots.
+                {checked && <> {checked}</>}
+              </p>
+            )}
             {data.basedOn && (
               <p className="mt-1 text-[13px] leading-[1.6] text-muted">
                 Based on{" "}
@@ -1178,6 +1313,14 @@ export default async function RobotPage({
                 </External>
               ))}
             </div>
+          ) : thing ? (
+            <p className="mt-4 text-[15px] text-muted">
+              Its parts list (a PDF) is on Thingiverse for now; the guide below
+              names the bought and machined parts.{" "}
+              <External href={thingUrl(thing)} className={inlineLink}>
+                Download on Thingiverse
+              </External>
+            </p>
           ) : (
             <p className="mt-4 text-[15px] text-muted">
               This repository has no parts list Robotheca can read yet.

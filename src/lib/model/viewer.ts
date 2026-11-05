@@ -4,6 +4,7 @@ import {
   type RobothecaPartLinks,
 } from "@/lib/robots/part-links";
 import { shopLink, shopName } from "@/lib/bom/shop";
+import { filesOn } from "@/lib/robots/links";
 import { isAssemblyPath, isStepPath, type ModelFile } from "./plan";
 
 // What the robot page hands to the 3D viewer. Pure data, safe in the browser:
@@ -73,7 +74,7 @@ export interface ViewerModel {
   originalsPath: string;
   /** URDF mesh references that are not in the repository. */
   missing: string[];
-  repo: { sourceRepo: string; sourceRef: string };
+  repo: { sourceRepo: string; sourceRef: string; filesOn?: string | null };
   license: string;
   /** part_links (creator's and Robotheca's): link or mesh name → line. */
   partBom: Record<string, ViewerBomLine>;
@@ -181,7 +182,12 @@ export function viewerModel(robot: {
     originalBytes: model.originalBytes,
     originalsPath: model.originalsPath,
     missing: model.missing,
-    repo: { sourceRepo: robot.sourceRepo, sourceRef: robot.sourceRef },
+    repo: {
+      sourceRepo: robot.sourceRepo,
+      sourceRef: robot.sourceRef,
+      // A Thingiverse design's file links go to its page (thingiverse.ts).
+      filesOn: filesOn(robot.sourceRepo),
+    },
     license: robot.hardwareLicense,
     partBom,
     hasPartLinks: Object.keys(partBom).length > 0,
