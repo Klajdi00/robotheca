@@ -1,10 +1,15 @@
-# Draft: a GitHub issue to NVIDIA about GR00T N1.7's weights licence
+# Issue: which licence applies to the GR00T N1.7 weights (posted 2026-11-05)
 
-**Not posted.** For the owner to read (2026-11-05); it would go to
-https://github.com/NVIDIA/Isaac-GR00T/issues from the owner's account, on
-the owner's word. Each quote was read on 2026-11-05: the GitHub README at
-HEAD, the Hugging Face card and `LICENSE` of nvidia/GR00T-N1.7-3B at
-2fc962b.
+Drafted 2026-11-05 for the owner (Part B item 16). **The owner's OK
+2026-11-05 (14:2x): posted as drafted from the owner's account
+(Klajdi00):** https://github.com/NVIDIA/Isaac-GR00T/issues/803, then its
+paragraphs re-flowed (GitHub shows each line break; same words). The first
+of the day's 5. A related, older issue (#789, open, no answer) asks about
+the "EA" weights' terms; this one is about the official weights' LICENSE
+file. Each quote was read on 2026-11-05: the GitHub README at HEAD, the
+Hugging Face card and `LICENSE` of nvidia/GR00T-N1.7-3B at 2fc962b. No
+follow-up unless NVIDIA answers; then the entry's licence and note follow
+the answer.
 
 ---
 
