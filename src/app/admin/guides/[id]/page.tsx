@@ -6,7 +6,7 @@ import { GuideCredit, StepList } from "@/components/guides/step-by-step";
 import { Container } from "@/components/layout/section";
 import { External, inlineLink } from "@/components/robots/page-ui";
 import { db } from "@/lib/db";
-import { blockingCount } from "@/lib/guides/check";
+import { blockingCount, blocksPublishing } from "@/lib/guides/check";
 import type { GuideSection, GuideSource } from "@/lib/guides/types";
 import { getUser, isAdmin } from "@/lib/session";
 import { publishGuideAction, rejectGuideAction } from "../actions";
@@ -185,7 +185,7 @@ export default async function GuideReviewPage({
                     {section.differences.map((d, j) => (
                       <li
                         key={j}
-                        className={`rounded-card border p-3 ${d.changesFact ? "border-warning" : "border-border"}`}
+                        className={`rounded-card border p-3 ${blocksPublishing(d) ? "border-warning" : "border-border"}`}
                       >
                         <p>
                           <span className="font-semibold">
@@ -193,7 +193,10 @@ export default async function GuideReviewPage({
                               ? `Step ${start + d.step - 1}`
                               : "Section"}{" "}
                             · {KIND[d.kind] ?? d.kind}
-                            {d.changesFact && " · to fix first"}:
+                            {blocksPublishing(d)
+                              ? " · to fix first"
+                              : d.changesFact && " · style, does not block"}
+                            :
                           </span>{" "}
                           {d.note}
                         </p>

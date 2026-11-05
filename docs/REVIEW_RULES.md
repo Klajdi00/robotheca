@@ -11,14 +11,20 @@ docs/reviews/<date>.md.
 2. **Two licence files that each say what they cover** (hardware,
    software, documents; the repository's own README or the files
    themselves saying which): both are shown, each for what it covers.
-   **Two that cover the same thing differently**, a dual or triple
-   licence included: left for the owner.
+   **Two that cover the same thing differently**: left for the owner.
+   A **dual or triple licence**, where the project's own files say the
+   user may choose (Zenoh, MAVROS, QGroundControl): shown as "either
+   licence, your choice" (an OR expression), with the files' own words
+   as the note (the owner, 2026-11-05, night).
 3. **A non-commercial licence** (CC BY-NC*, PolyForm Noncommercial, a
    creator's own non-commercial terms): published with the
    "Non-commercial" label, never "Open source · free files".
 4. **Guides**: blocking problems fixed where the sources give the answer
    (the creator's own words, at the pinned commit), then published; what
-   stays blocked is listed for the owner.
+   stays blocked is listed for the owner. In the AI review, points about
+   style (how strong a sentence reads, the order of steps) never block;
+   only factual errors and missing content block (the owner, 2026-11-05,
+   night).
 5. **Unclear sensor and board tags**: left as they are until 1.0.
 6. **Always the owner's**: a licence that is unclear, anything that would
    change a licence rule, possible weapons, film character replicas, a

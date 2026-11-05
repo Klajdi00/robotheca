@@ -42,6 +42,9 @@ export function LicenseValue({
   }
   const parts = licenseParts(expression);
   const custom = parts.some((p) => p.custom);
+  // A dual or triple license the project's files offer (the owner,
+  // 2026-11-05: "either licence, your choice"); not when AND is in it.
+  const choice = /\sOR\s/i.test(expression) && !/\sAND\s/i.test(expression);
   return (
     <span className="inline-flex flex-col">
       <span className="font-semibold">
@@ -59,6 +62,11 @@ export function LicenseValue({
           ),
         )}
       </span>
+      {choice && (
+        <span className="text-[12px] text-muted">
+          Either license, your choice
+        </span>
+      )}
       {custom && (
         <span className="text-[12px] text-muted">
           Terms of their own, not a standard license

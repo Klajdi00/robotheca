@@ -1,9 +1,11 @@
-# Issue: a LICENSE file for UnifoLM-VLA (draft, not posted)
+# Issue: a LICENSE file for UnifoLM-VLA (posted 2026-11-05)
 
 Drafted 2026-11-05 for the owner (their answer 3 of the night of 5
-November: "Draft a polite issue asking them to add a LICENSE file; show it
-to me before posting"). **Not posted: waiting for the owner's OK.** It
-would count in the 5 a day. Read on 2026-11-05 through the GitHub API:
+November). **The owner's OK the same night, with one change ("We don't
+make legal claims": "Without a LICENSE file, it isn't clear which terms
+apply to the code"); posted from the owner's account (Klajdi00):**
+https://github.com/unitreerobotics/unifolm-vla/issues/25, the second of
+the day's 5. Read on 2026-11-05 through the GitHub API:
 unitreerobotics/unifolm-vla at ff6c39a (its last commit, 2026-01-29), no
 license file at the root (.gitignore, README.md, README_cn.md, assets,
 deployment, experiments, prepare_data, pyproject.toml, scripts, src);
@@ -23,8 +25,8 @@ Hi, and thank you for releasing UnifoLM-VLA!
 We list open robotics projects on Robotheca (https://robotheca.org) and
 show each one's licence as its own files state it. This repository has no
 LICENSE file at its root, but `pyproject.toml` declares
-`license = { text = "BSD-3-Clause" }`. Without a license file, the code is
-legally "all rights reserved", so for now our page shows the code as
+`license = { text = "BSD-3-Clause" }`. Without a LICENSE file, it isn't
+clear which terms apply to the code, so for now our page shows the code as
 having no license, with your `pyproject.toml` line as a note.
 
 If BSD-3-Clause is what you intend, would you add a LICENSE file with its

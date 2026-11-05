@@ -66,7 +66,7 @@ describe("real changes of meaning still stop publishing", () => {
     expect(blocks(original, actions)).toBeGreaterThan(0);
   });
 
-  it("keeps a difference the second check says changes a fact or a strength", () => {
+  it("keeps a difference the second check says changes a fact; a point about style is shown, never blocking", () => {
     const code = codeCheck("You can now plug the cable.", [
       step(["Plug the cable."]),
     ]);
@@ -78,8 +78,17 @@ describe("real changes of meaning still stop publishing", () => {
       changesFact: true,
       note: "Permission became an instruction.",
     };
+    // The owner, 2026-11-05: how strong a sentence reads, or the order of
+    // steps, never blocks; only factual errors and missing content do.
     expect(realDifferences([strength])).toEqual([strength]);
-    expect(blockingCount(code, realDifferences([strength]))).toBe(1);
+    expect(blockingCount(code, realDifferences([strength]))).toBe(0);
+    const missing: GuideDifference = {
+      ...strength,
+      kind: "missing",
+      adapted: "",
+      note: "The step leaves out the cable's colour.",
+    };
+    expect(blockingCount(code, [strength, missing])).toBe(1);
   });
 });
 

@@ -2,6 +2,7 @@ import { Fragment, type ReactNode } from "react";
 import { External, inlineLink } from "@/components/robots/page-ui";
 import { licenceSentence } from "@/lib/guides/licence";
 import { noteLabel } from "@/lib/guides/note-label";
+import { decodeEntities } from "@/lib/guides/text";
 import type { GuideSection, GuideSource, GuideStep } from "@/lib/guides/types";
 
 // "Step by step" (docs/GUIDES_PLAN.md): Robotheca's steps, written from the
@@ -14,13 +15,40 @@ import type { GuideSection, GuideSource, GuideStep } from "@/lib/guides/types";
 const TOKEN =
   /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>"'`)\]]+)|`([^`\n]+)`/g;
 
+// The creator's emphasis (the owner, 2026-11-05): **bold** or __bold__, and
+// *emphasis* only around words ("7.5 hours per wheel * 6 wheels" stays).
+const EMPHASIS =
+  /\*\*([^*\n]+?)\*\*|__([^_\n]+?)__|(?<![\w*])\*(?![\s*])([^*\n]*?[^\s*])\*(?![\w*])/g;
+
+/** Plain words of a sentence: HTML codes as their characters, emphasis shown. */
+function Plain({ text }: { text: string }) {
+  const decoded = decodeEntities(text);
+  const parts: ReactNode[] = [];
+  let last = 0;
+  for (const m of decoded.matchAll(EMPHASIS)) {
+    const at = m.index ?? 0;
+    if (at > last) parts.push(decoded.slice(last, at));
+    parts.push(
+      m[3] !== undefined ? (
+        <em key={at}>{m[3]}</em>
+      ) : (
+        <strong key={at}>{m[1] ?? m[2]}</strong>
+      ),
+    );
+    last = at + m[0].length;
+  }
+  if (last < decoded.length) parts.push(decoded.slice(last));
+  return <>{parts}</>;
+}
+
 /** A sentence of the steps: its links and `code` made real, nothing else. */
 export function LinkedText({ text }: { text: string }) {
   const parts: ReactNode[] = [];
   let last = 0;
   for (const m of text.matchAll(TOKEN)) {
     const at = m.index ?? 0;
-    if (at > last) parts.push(text.slice(last, at));
+    if (at > last)
+      parts.push(<Plain key={`p${last}`} text={text.slice(last, at)} />);
     if (m[1] && m[2]) {
       parts.push(
         <External key={at} href={m[2]} className={inlineLink}>
@@ -48,7 +76,8 @@ export function LinkedText({ text }: { text: string }) {
     }
     last = at + m[0].length;
   }
-  if (last < text.length) parts.push(text.slice(last));
+  if (last < text.length)
+    parts.push(<Plain key={`p${last}`} text={text.slice(last)} />);
   return <>{parts}</>;
 }
 
@@ -76,7 +105,8 @@ function Step({
   return (
     <li className="border-t border-border py-5">
       <h4 className="text-[18px] leading-snug font-bold">
-        <span className="text-link">{number}.</span> {step.title}
+        <span className="text-link">{number}.</span>{" "}
+        {decodeEntities(step.title)}
       </h4>
       {step.time && (
         <p className="mt-1 text-[14px] text-muted">Time: {step.time}</p>
@@ -94,7 +124,15 @@ function Step({
         </div>
       )}
       {step.actions.length > 0 && (
-        <ol className="mt-3 list-decimal pl-5 text-[15px] leading-relaxed marker:font-semibold">
+        <ol
+          className={
+            // Lines with the creator's own numbers ("1. 4x: JST female…",
+            // which "connects to (2)" refers to) show those, not ours.
+            step.actions.some((a) => /^\d+\.\s/.test(a))
+              ? "mt-3 list-none text-[15px] leading-relaxed"
+              : "mt-3 list-decimal pl-5 text-[15px] leading-relaxed marker:font-semibold"
+          }
+        >
           {step.actions.map((a, i) => (
             <li key={i} className="py-0.5">
               <LinkedText text={a} />
@@ -116,7 +154,7 @@ function Step({
                       scope="col"
                       className="border-b-2 border-text px-3 py-1.5 text-left font-bold"
                     >
-                      {h}
+                      {decodeEntities(h)}
                     </th>
                   ))}
                 </tr>
@@ -183,7 +221,7 @@ function Step({
       <p className="mt-3 text-[13px] text-muted">
         In the original:{" "}
         <External href={section.link} className={inlineLink}>
-          {section.heading}
+          {decodeEntities(section.heading)}
         </External>
       </p>
     </li>

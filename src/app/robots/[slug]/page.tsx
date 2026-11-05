@@ -68,6 +68,7 @@ import {
 import { hasPrintedParts, leavesOutFilament } from "@/lib/robots/cost";
 import { filesHref } from "@/lib/robots/repo-files";
 import { chosenOnRobotheca } from "@/lib/robots/chosen-licenses";
+import { licenceNote } from "@/lib/robots/licence-notes";
 import type { ExternalLinkType } from "@/lib/robot-yaml";
 import {
   BUILD_BANDS,
@@ -248,6 +249,8 @@ function LicenseNotes({ data }: { data: RobotPageData }) {
     (l) => l.toUpperCase() === "NONE",
   );
   const wip = robot.labels.includes("work_in_progress");
+  // A creator's own terms beside the licenses (licence-notes.ts).
+  const ownTerms = licenceNote(robot.sourceRepo);
   // Published by the review agent although archived (batch.ts
   // ARCHIVED_REASON); the owner, 2026-10-30: "show that its repository is
   // archived and no longer updated".
@@ -262,7 +265,8 @@ function LicenseNotes({ data }: { data: RobotPageData }) {
     closedParts.length === 0 &&
     !executables &&
     !basedOn &&
-    !thing
+    !thing &&
+    !ownTerms
   ) {
     return null;
   }
@@ -287,6 +291,14 @@ function LicenseNotes({ data }: { data: RobotPageData }) {
       {note && (
         <p role="note" className={notice("warning")}>
           {note}
+        </p>
+      )}
+      {ownTerms && (
+        <p role="note" className={notice("plain")}>
+          {ownTerms.text}{" "}
+          <External href={fileUrl(robot, ownTerms.path)} className={inlineLink}>
+            {ownTerms.label}
+          </External>
         </p>
       )}
       {chosenHere.length > 0 && (

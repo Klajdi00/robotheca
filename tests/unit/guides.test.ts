@@ -283,7 +283,7 @@ describe("the code check", () => {
     expect(withCaption.missing).not.toContain("3.18");
   });
 
-  it("counts what blocks publishing: the code check, and what changes a fact or a strength", () => {
+  it("counts what blocks publishing: the code check, and what changes a fact or leaves content out", () => {
     const code = codeCheck("Use 4 screws.", [
       step({ title: "Fasten the base", actions: ["Use 4 screws."] }),
     ]);
@@ -299,11 +299,15 @@ describe("the code check", () => {
       changesFact,
       note: "",
     });
+    // The owner, 2026-11-05: the second check's points about style (how
+    // strong a sentence reads, the order of steps) never block.
     expect(
       blockingCount(code, [
         difference("meaning", false),
         difference("strength", true),
+        difference("order", true),
         difference("changed", true),
+        difference("missing", true),
       ]),
     ).toBe(2);
     // A stronger word is the code check's to catch, whatever the model says.
@@ -347,6 +351,90 @@ describe("the code check", () => {
       "0.2mm",
       "12V",
     ]);
+  });
+
+  // The five false alarms of 2026-11-05 (the owner: fix the checker, tried
+  // on the real drafts first), each from a real draft.
+  it("reads HTML codes as their characters (JPL rover's &rarr;)", () => {
+    const original =
+      "| Dupont 4p connector. From top to bottom: VCC/5V (white) &rarr; GND (yellow) |";
+    const code = codeCheck(original, [
+      step({
+        tables: [
+          {
+            caption: "",
+            header: [],
+            rows: [
+              [
+                "Dupont 4p connector. From top to bottom: VCC/5V (white) → GND (yellow)",
+              ],
+            ],
+          },
+        ],
+      }),
+    ]);
+    expect(code.notExact).toEqual([]);
+    expect([...digitTokens("4pin &#8594; 2pin")]).toEqual(["4pin", "2pin"]);
+  });
+
+  it("reads bold and underline marks out of numbers and strength words", () => {
+    // DigiArm: the creator's bold step numbers.
+    expect([
+      ...digitTokens("**1.** Insert the motor\n**2.** Close it"),
+    ]).toEqual([]);
+    // The JPL rover: "__Important Note if you are using a Raspberry Pi 5:__".
+    const original = "__Important Note if you are using a Raspberry Pi 5:__";
+    const code = codeCheck(original, [
+      step({
+        warnings: ["Important Note if you are using a Raspberry Pi 5:"],
+      }),
+    ]);
+    expect(code.missing).toEqual([]);
+    expect(code.strength).toEqual([]);
+  });
+
+  it("never reads a table cell as a list's numbering (Sesame)", () => {
+    const original = "| 5. Calibrate & finish | 20 min |";
+    const code = codeCheck(original, [
+      step({
+        title: "Calibrate",
+        tables: [
+          {
+            caption: "",
+            header: [],
+            rows: [["5. Calibrate & finish", "20 min"]],
+          },
+        ],
+      }),
+    ]);
+    expect(code.missing).toEqual([]);
+    expect(code.added).toEqual([]);
+  });
+
+  it("leaves a quoted block's > marks out of sample output (JPL rover)", () => {
+    const original = [
+      "> [roboclaw_wrapper-1] M1 Current Error",
+      "> [roboclaw_wrapper-1] M2 Current Error",
+    ].join("\n");
+    const code = codeCheck(original, [
+      step({
+        expected: [
+          {
+            label: "Output",
+            text: "[roboclaw_wrapper-1] M1 Current Error\n[roboclaw_wrapper-1] M2 Current Error",
+          },
+        ],
+      }),
+    ]);
+    expect(code.notExact).toEqual([]);
+  });
+
+  it('reads "Phase 4" in a heading as numbering (JetRacer)', () => {
+    expect([
+      ...digitTokens("## Phase 4 - RC transmitter modification"),
+    ]).toEqual([]);
+    // A count after such a word in a sentence is still a fact.
+    expect([...digitTokens("Repeat the steps for 4 wheels.")]).toEqual(["4"]);
   });
 });
 

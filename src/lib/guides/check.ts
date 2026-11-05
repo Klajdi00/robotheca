@@ -1,3 +1,4 @@
+import { decodeEntities } from "./text";
 import type { CodeCheck, GuideDifference, GuideStep } from "./types";
 
 // The code layer of the second check (docs/GUIDES_PLAN.md, the owner's
@@ -13,7 +14,10 @@ const MEDIA = /\.(mp4|webm|mov|png|jpe?g|gif|webp|svg)(?:[?#].*)?$/i;
 
 /** Tokens holding a digit (12V, M3x6mm, 1000000, so101_follower), outside page code and addresses. */
 export function digitTokens(text: string): Set<string> {
-  const plain = text
+  // HTML codes are their characters ("&#8594;" holds no fact), and bold or
+  // underline marks are not part of a number (DigiArm's "**1.**", the JPL
+  // rover's "Pi 5:__"; the owner, 2026-11-05).
+  const plain = unmarked(decodeEntities(text), "")
     .replace(/<\/?[a-zA-Z][^>]*>/g, " ")
     .replace(LINK, " ")
     // A footnote marker ("[7](#myfootnote7)", Koch 2026-10-31) is not a
@@ -27,7 +31,14 @@ export function digitTokens(text: string): Set<string> {
     // A list's or a heading's own numbering ("6. Set for supports…",
     // "### 1. Find the USB ports", "### Step 1: Choose a Printer") is not
     // a fact: the guide numbers its own steps.
-    .replace(/^(\s*(?:#+\s*)?(?:step\s+)?)\d+[.:]\s/gim, "$1");
+    .replace(/^(\s*(?:#+\s*)?(?:step\s+)?)\d+[.:]\s/gim, "$1")
+    // "## Phase 4 - RC transmitter modification", and a step's title that
+    // quotes it ("Phase 1, Step 1 - Remove shroud", JetRacer): the same,
+    // wherever it stands, on both sides.
+    .replace(/\b(step|phase)\s+\d+\b/gi, "$1")
+    // The creator's numbering after a heading, in a step's title ("Wrist
+    // Motors Housing (Tower) - 1: The tower", DigiArm).
+    .replace(/(\s[-–—]\s)\d+[.:]\s/g, "$1");
   return new Set(
     (plain.match(/[A-Za-z0-9_./:+-]*\d[A-Za-z0-9_./:+-]*/g) ?? [])
       .map((t) => t.replace(/^[.:+-]+|[.:+-]+$/g, ""))
@@ -81,9 +92,12 @@ const contractions = (text: string) =>
     .replace(/\bisn['’]t (required|needed)\b/gi, "not $1")
     .replace(/\baren['’]t (required|needed)\b/gi, "not $1");
 
+/** Bold and underline marks out ("__Important Note…:__" reads "Important"). */
+const unmarked = (text: string, by: string) => text.replace(/\*\*|__/g, by);
+
 /** The strength levels of `text`, each with the first word that showed it. */
 export function strengthLevels(text: string): Map<string, string> {
-  let rest = contractions(text).toLowerCase();
+  let rest = contractions(unmarked(decodeEntities(text), " ")).toLowerCase();
   const found = new Map<string, string>();
   for (const [word, level] of STRENGTH_LEVELS) {
     const re = new RegExp(`\\b${word.replace(/ /g, "\\s+")}\\b`, "g");
@@ -105,7 +119,7 @@ const squash = (s: string) => s.replace(/\s+/g, " ").trim();
  */
 const asRead = (s: string) =>
   squash(
-    s
+    decodeEntities(s)
       .replace(/\[([^\]]*)\]\(([^)\s]*)\)/g, "$1 $2")
       .replace(/\((https?:\/\/[^)\s]+)\)/g, "$1")
       .replace(/\*\*|__|`/g, ""),
@@ -122,7 +136,12 @@ export function stepsText(steps: GuideStep[]): string {
         ...s.actions,
         ...s.commands.map((c) => c.code),
         ...s.expected.map((e) => e.text),
-        ...s.tables.flatMap((t) => [t.caption, ...t.header, ...t.rows.flat()]),
+        // A table row as one line, as the creator writes it: a cell is never
+        // read as a list's numbering ("5. Calibrate & finish", Sesame).
+        ...s.tables.flatMap((t) => [
+          t.caption,
+          ...[t.header, ...t.rows].map((row) => `| ${row.join(" | ")} |`),
+        ]),
         ...s.warnings,
         ...(s.captions ?? []),
       ].join("\n"),
@@ -134,13 +153,16 @@ export function codeCheck(original: string, steps: GuideStep[]): CodeCheck {
   const text = stepsText(steps);
   const src = digitTokens(original);
   const out = digitTokens(text);
-  const flat = squash(original);
+  // Commands and sample output as typed, with the quote marks of a quoted
+  // block left out ("> [roboclaw_wrapper-1] …", the JPL rover) and HTML
+  // codes read as their characters.
+  const flat = squash(decodeEntities(original).replace(/^[ \t]*>[ \t]?/gm, ""));
   const read = asRead(original);
   const exact = [
     ...steps.flatMap((s) => s.commands.map((c) => c.code)),
     ...steps.flatMap((s) => s.expected.map((e) => e.text)),
   ]
-    .filter((t) => t.trim() && !flat.includes(squash(t)))
+    .filter((t) => t.trim() && !flat.includes(squash(decodeEntities(t))))
     .concat(
       // Table cells as read: the words and values, not the link syntax.
       steps
@@ -177,11 +199,26 @@ export function realDifferences(
   );
 }
 
+/** Points about style the second check makes: shown, never blocking. */
+const STYLE_KINDS: ReadonlySet<GuideDifference["kind"]> = new Set([
+  "strength",
+  "order",
+]);
+
+/**
+ * Whether a difference of the second check blocks publishing: one that
+ * changes a fact or leaves content out. Points about style (how strong a
+ * sentence reads, the order of steps) never block (the owner, 2026-11-05);
+ * the page still shows them to the person who reviews.
+ */
+export function blocksPublishing(d: GuideDifference): boolean {
+  return d.changesFact && !STYLE_KINDS.has(d.kind);
+}
+
 /**
  * Problems that block publishing: the code check's (a strength word the
- * original does not have among them), and differences the second check
- * says change a fact or how strong an instruction is (it must mark every
- * strength change so).
+ * original does not have among them), and the second check's differences
+ * that change a fact or leave content out (blocksPublishing).
  */
 export function blockingCount(
   code: CodeCheck,
@@ -194,7 +231,7 @@ export function blockingCount(
     code.badMedia.length +
     code.lostMedia.length +
     code.strength.length +
-    differences.filter((d) => d.changesFact).length
+    differences.filter(blocksPublishing).length
   );
 }
 
