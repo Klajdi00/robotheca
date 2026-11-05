@@ -101,6 +101,17 @@ export default async function ImportPage({
               </div>
             </div>
           )}
+          {/* The robot.yaml guide (queue item 22.14, 2026-11-04), right
+              under the box where the repository is entered. */}
+          <p className="-mt-6 text-[15px] text-text-2">
+            New to robot.yaml?{" "}
+            <Link
+              href="/robot-yaml"
+              className="inline-flex min-h-11 items-center font-semibold text-link underline underline-offset-4 hover:text-link-hover"
+            >
+              Read the robot.yaml guide
+            </Link>
+          </p>
 
           <section
             aria-labelledby="rules-title"
