@@ -140,12 +140,16 @@ Older steps that are the owner's: OWNER_QUEUE.md "Now".
    a full check and a deploy on the owner's go (one migration,
    20261105110000_corrections). The local development database does not
    have it yet (`npx prisma migrate deploy`, then restart dev).
-2. Item 16c, the weekly link check (docs/ITEMS_16_17_PLAN.md): a robots.txt
-   reader, a LinkCheck table, at most one request per site every 10 s; the
-   first run's list shown to the owner before "may be broken" shows.
-3. Item 17, sensor tags (a dry run read by a person first). Then OWNER_QUEUE
-   22.26.8 (layouts, READMEs and install commands, the Open Source Leg
-   request), then Part B (22.26 items 9–15).
+2. Item 16c, the weekly link check: **waits for the owner**
+   (docs/BOT_LINK_CHECK_DRAFT.md: the /bot words, the marketplaces whose
+   terms forbid robots skipped); no request is sent before. Then a
+   robots.txt reader, a LinkCheck table, at most one request per site every
+   10 s, the first run's list to the owner before "may be broken" shows.
+3. Item 17, sensor tags: patterns and the live dry run done (fe00356,
+   docs/sensors/dry-run-2026-11-05.md); after the owner's read, the
+   `sensors` column, the /admin confirmations ("Please check") and the
+   Explore filter. Then OWNER_QUEUE 22.26.8 (layouts, READMEs and install
+   commands, the Open Source Leg request), then Part B (22.26 items 9–15).
 
 Waiting for the owner (22.29): the /privacy words; the server's restart
 at 00:45 UTC; the link to MABEL's creator's reply on X; deleting the

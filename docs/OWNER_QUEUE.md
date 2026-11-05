@@ -1285,7 +1285,15 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
            (b3ff5bc: the form, the admins' "Outdated info" list with Done,
            deleted after a year and with the account, in Download my data;
            tests at desktop and phone; screenshots sent), hidden until
-           that yes.
+           that yes. The weekly link check: **stopped before any
+           request** (docs/BOT_LINK_CHECK_DRAFT.md): 1,042 links on 165
+           sites (not 20,000), about half on Amazon and the Chinese
+           marketplaces, whose terms forbid robots; the /bot page promises
+           "GitHub only". **Your decisions**: skip those marketplaces, and
+           the /bot words. Sensor tags: the patterns and the dry run on
+           the live robots **done** (fe00356,
+           docs/sensors/dry-run-2026-11-05.md: 166 robots, 33 sure, 160
+           "Please check"); **your read** before anything is stored.
         4. MABEL's parts: OpenArm and ORCA Hand were already on Robotheca
            (/robots/openarm from enactic/openarm_hardware, /robots/orca-hand
            from orcahand/orcahand_hardware), so no import. Each license
