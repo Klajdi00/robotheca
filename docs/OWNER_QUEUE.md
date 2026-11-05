@@ -1256,6 +1256,53 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
         "Report outdated info" and weekly link check and item 17's sensor
         tags: each stores new data (docs/ITEMS_16_17_PLAN.md).
 
+22.29. **The owner's answers (2026-11-05, morning)**:
+        1. Deploy go for item 15, item 16a and the guides' "Tip:" labels;
+           backup first, then the full check. Backup **done**
+           (pre-1105-20261105-1002, 211 MB, reads back). Full check: the
+           first run (low-memory mode, 3.4 GB free, 9 min 9 s, about a
+           minute more than with 4.2 GB) failed 2 browser tests, one test
+           twice (featured: the home page refreshed once, its old copy
+           still served); fixed (73af13c, lessons.md 2026-10-29). The
+           second run was stopped by Claude Code during the browser tests
+           (the computer critically low on memory); lint, types, format,
+           unit and database tests had passed again. **Waiting for**:
+           your word to run it again (memory). Not deployed.
+        2. MABEL to /robots/open-mabel, /robots/mabel-2 redirecting:
+           **built** (e221158: src/lib/robots/slug-moves.ts, the redirect
+           in next.config.ts, sub-pages included; `npm run
+           robots:slug-move` writes it after the deploy, checked against
+           the repository; a new import keeps the new address). Goes with
+           the deploy; the live link after it.
+        3. Yes to the three new stores, in this order: "Report outdated
+           info", the weekly link check, the sensor tags. The /privacy
+           words for the first: docs/PRIVACY_CORRECTIONS_DRAFT.md, **your
+           yes** before they go live.
+        4. MABEL's parts: OpenArm and ORCA Hand were already on Robotheca
+           (/robots/openarm from enactic/openarm_hardware, /robots/orca-hand
+           from orcahand/orcahand_hardware), so no import. Each license
+           read by identifyLicenseText at a pinned commit: OpenArm hardware
+           CERN-OHL-S-2.0 (openarm_hardware LICENSE.txt), software
+           Apache-2.0 (enactic/openarm LICENSE); ORCA Hand CC-BY-4.0 for
+           designs and code (orcahand_hardware LICENSE, the same at its
+           Robotheca commit 37b71dc). MABEL's NOTICE and
+           THIRD_PARTY_NOTICES.md say the same; its own licenses
+           (CERN-OHL-S-2.0 / Apache-2.0) already match the creator's
+           reply. All allow commercial use: Ready to build and the score
+           stay. **Built** (e221158, src/lib/robots/based-on.ts):
+           "Includes: OpenArm, ORCA Hand" under the licenses, each license
+           linked to its file, and "Based on" links to their pages; the
+           creator's confirmation noted as a source. **Your step**: the
+           link to the creator's reply on X, to link it there.
+        5. The 04:30 UTC restart: the automatic security updates installed
+           a new Linux kernel (7.0.0-42, 2026-11-04 06:04 UTC), which needs
+           a restart; unattended-upgrades restarts at 04:30 UTC
+           (Automatic-Reboot-Time). Over the 5 days of logs kept, the
+           quietest hour is 00:00-01:00 UTC (fewest requests in all, and
+           few page loads by people); the visit count runs at 00:20 and
+           the backup at 02:30, so **proposal**: 00:45 UTC, one setting on
+           the server, on your yes.
+
 ## Earlier decisions still open
 
 - **Four robot photos and ElectronBot's copy**: **done** 2026-10-29 on
