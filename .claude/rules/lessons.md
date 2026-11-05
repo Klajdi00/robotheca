@@ -527,6 +527,9 @@ corrects something.
 - 2026-11-05: `npx playwright test <file>` skips the e2e database's
   migrations (a new table: "relation does not exist"). Run one browser
   test with `npm run test:e2e -- <file> --workers=1`.
+- 2026-11-05: a research helper fetched 8 shops' home pages with a
+  browser's user agent. A helper brief that reads other sites says: use
+  WebFetch, or name RobothecaBot (src/lib/bot.ts); never pose as a browser.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner

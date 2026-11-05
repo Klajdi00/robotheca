@@ -61,3 +61,36 @@ the robot pages show as the creator's text, not as Robotheca's links).
 
 The Chinese translation of the new point would be written by Claude:
 **the owner's choice** to have it checked by a person first.
+
+## The owner's answer (2026-11-05, midday) and the terms read by hand
+
+Yes to both: the six marketplaces are never checked (their links show "not
+checked", never "broken"), and the /bot words go live before the first
+check (the Chinese version written by Claude, with a line that the English
+version prevails).
+
+The 13 next sites, read by a helper the same day (robots.txt and terms,
+one request each):
+
+| Site | Links | robots.txt | Terms | Checked? |
+|---|---|---|---|---|
+| goBILDA | 58 | allows product pages; no AI-crawler block | no terms page found | yes |
+| McMaster-Carr | 44 | blocks GPTBot, ClaudeBot, CCBot… | robots only if named "bot", no copying | **no**: blocks AI crawlers (the /bot rule) |
+| Digi-Key | 41 | allows | "You may not use any robot, scraper, spider…" | **no** |
+| GitHub | 35 | allows repositories and /blob/, not /tree/ or /raw/ | only "excessive automated bulk activity" | through the API instead |
+| Conrad | 17 | allows | could not be loaded (403) | **no**, until a person reads them |
+| reichelt | 16 | allows | no clause found; answers bots with a "Security Check" page | **no** (a result would mean nothing) |
+| ROBOTIS (robotis.us) | 13 | allows | "not to: (e) use any robot, spider, scraping…" | **no** |
+| Google Docs | 12 | allows /document and /spreadsheet | only against robots.txt | yes |
+| Teknic | 10 | allows | no terms page found | yes |
+| Pololu | 9 | allows | no terms page found | yes |
+| OMC StepperOnline | 6 | allows | could not be loaded (403) | **no**, until a person reads them |
+| Marutsu | 6 | behind a Cloudflare check | could not be loaded | **no** |
+| MyBotShop | 5 | allows everything | no clause found | yes |
+
+The /bot words promise "nor a site whose terms forbid it": a site whose
+terms nobody has read is not checked either (an allow-list,
+src/lib/links/sites.ts), so the first run covers goBILDA, Google Docs,
+Teknic, Pololu, MyBotShop and GitHub (about 130 links); more sites join as
+their terms are read. robotis.us's robots.txt carries text addressed to AI
+agents (an install request): treated as data, ignored.

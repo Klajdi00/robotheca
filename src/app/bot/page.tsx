@@ -19,11 +19,14 @@ const mail = (
 
 // The page RobothecaBot's user agent points to (site/bot/ until the move,
 // 2026-10-15). It says what the bot does today, in English and Simplified
-// Chinese: GitHub only, through its API and file servers (docs/SECURITY.md,
-// CLAUDE.md "Sources"). Change it when a platform is added.
+// Chinese: projects from GitHub only, through its API and file servers
+// (docs/SECURITY.md, CLAUDE.md "Sources"), and the weekly link check (the
+// owner's yes of 2026-11-05, docs/BOT_LINK_CHECK_DRAFT.md), published before
+// its first run. The English version prevails. Change it when a platform is
+// added.
 export default function BotPage() {
   return (
-    <LegalPage title="RobothecaBot" updated="15 October 2026">
+    <LegalPage title="RobothecaBot" updated="5 November 2026">
       <p>
         RobothecaBot is the program that lists open-source robot projects on
         Robotheca, an open-source library of physical robots. It identifies
@@ -40,12 +43,21 @@ export default function BotPage() {
         </li>
         <li>
           Only the projects someone suggests or imports, or that Robotheca adds
-          to its library. It does not crawl websites, never signs in to anyone
-          else&apos;s account and never reads private projects.
+          to its library. Besides the link check below, it does not visit
+          websites, never signs in to anyone else&apos;s account and never reads
+          private projects.
         </li>
         <li>
-          No other platform. Before reading one, we ask that platform and follow
-          its terms and its robots.txt.
+          It reads no other platform&apos;s projects. Before reading one, we ask
+          that platform and follow its terms and its robots.txt.
+        </li>
+        <li>
+          Once a week, whether the shop and project links on robot pages still
+          work: one light request per link, without reading the page, at most
+          one request per site every 10 seconds. It reads each site&apos;s
+          robots.txt first and never asks a site that disallows RobothecaBot or
+          AI crawlers, nor a site whose terms forbid it. It collects no prices
+          and no content.
         </li>
       </ul>
 
@@ -85,11 +97,17 @@ export default function BotPage() {
           </li>
           <li>
             只读取有人推荐或导入、或由 Robotheca
-            收录的项目。不爬取网站，从不登录他人账号，也从不读取私有项目。
+            收录的项目。除下文所述的链接检查外，它不访问其他网站，从不登录他人账号，也从不读取私有项目。
           </li>
           <li>
-            不读取任何其他平台。在读取某个平台之前，我们会先征得该平台同意，并遵守其使用条款和
+            不读取任何其他平台上的项目。在读取某个平台之前，我们会先征得该平台同意，并遵守其使用条款和
             robots.txt。
+          </li>
+          <li>
+            每周检查一次机器人页面上的商店和项目链接是否仍然有效：每个链接只发送一次轻量请求，不读取页面内容，对同一网站每
+            10 秒最多发送一次请求。它会先读取每个网站的
+            robots.txt；如果网站不允许 RobothecaBot 或 AI
+            爬虫访问，或其使用条款禁止此类访问，它就不会访问该网站。它不收集价格，也不收集任何内容。
           </li>
           <li>
             绝不转存源文件：Robotheca
@@ -102,6 +120,7 @@ export default function BotPage() {
           联系我们，或要求删除某个项目：{mail}
           。如果创作者或平台提出要求，我们会尽快删除相关项目或停止访问。
         </p>
+        <p>本节为英文内容的中文译文；如有出入，以英文版本为准。</p>
       </div>
     </LegalPage>
   );
