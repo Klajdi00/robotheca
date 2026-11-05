@@ -604,6 +604,17 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-11-05 (14:55): DEPLOYED cd6fddf on the owner's go of 13:36 and
+  14:2x (after their 14:25-14:50 demo window; backup pre-1105e, full check
+  unit 1645, database 181, browser 358, EXIT 0). In it: "Runs on NVIDIA
+  Jetson" (`robots:sensors --apply`: 4 shown, 22 to check), "Source
+  available" for use-limited licences, the NVIDIA seed (six drafts
+  created, four checked and described, $0.0026; all nine NVIDIA drafts
+  wait for the owner on /admin/software), the link check's first run 10
+  minutes after the worker starts. GR00T N1.7's note gained the line on
+  issue NVIDIA/Isaac-GR00T#803 (posted from the owner's account). Earlier
+  that day, f8d5d15 (12:50 UTC): the link check's Crawl-delay and second
+  batch of sites (deploys.log has its id mistyped, with a correction line).
 - 2026-11-05 (afternoon): DEPLOYED 61c9db1 on the owner's go ("Run it
   now", 22.30; backups pre-1105c-20261105-1210, taken first, and the
   deploy's own; migrations 20261105130000_robot_sensors and
