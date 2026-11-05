@@ -604,6 +604,16 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-11-05 (evening): DEPLOYED e398f80 on the owner's go ("put the
+  link live [the Thingiverse pilot], I want to present it to them";
+  backup pre-1105f-20261105-1812 first; full check unit 1649, database
+  181, browser 358, EXIT 0, after two runs failed on heavy unit tests
+  over vitest's 5 s with little free memory: the default timeout is now
+  20 s). The Solo-8 pilot page imported and published on the server
+  (score 69 there, BSD-3-Clause): https://robotheca.org/robots/solo-8-open-torque-controlled-quadruped-robot,
+  every download to thing:7424257, unlisted (not in Explore, search or
+  the sitemap) and noindex. Known: the small license line above its
+  title is missing (it comes from the listed robots' summaries).
 - 2026-11-05 (14:55): DEPLOYED cd6fddf on the owner's go of 13:36 and
   14:2x (after their 14:25-14:50 demo window; backup pre-1105e, full check
   unit 1645, database 181, browser 358, EXIT 0). In it: "Runs on NVIDIA
