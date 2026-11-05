@@ -176,6 +176,22 @@ describe("the labels", () => {
   // The owner, 2026-11-04: a code licence that itself forbids commercial
   // use shows "Non-commercial"; "Non-commercial weights" only when the code
   // allows it and the weights do not.
+  // The owner, 2026-11-05: Isaac ROS's core licence allows use only with
+  // NVIDIA GPUs: "Source available", never shown as free to use.
+  it("source available when the code licence limits its use", () => {
+    const core = {
+      sourceUrl: "https://github.com/NVIDIA-ISAAC-ROS/isaac_ros_common",
+      codeLicense: "LicenseRef-NVIDIA-Isaac-ROS-Software-License",
+    };
+    expect(softwareLabels(entry(core), NOW)).toEqual(["source_available"]);
+    expect(
+      softwareLabels(
+        entry({ ...core, sourceUrl: "https://github.com/someone/fork" }),
+        NOW,
+      ),
+    ).toEqual([]);
+  });
+
   it("non-commercial when the code licence forbids it, read in that repository", () => {
     const graspgen = {
       sourceUrl: "https://github.com/NVlabs/GraspGen",

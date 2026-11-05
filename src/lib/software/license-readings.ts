@@ -7,7 +7,14 @@ import { classifyLicense } from "@/lib/licenses";
 // weights also say "NVIDIA License", with statements that disagree).
 
 interface Reading {
-  commercialUse: "NO";
+  /**
+   * "NO": forbids commercial use. "SOURCE_AVAILABLE": its use is limited
+   * to what `limit` says (the owner, 2026-11-05: Isaac ROS's core, "never
+   * shown as free to use"): not open source in the usual sense.
+   */
+  commercialUse: "NO" | "SOURCE_AVAILABLE";
+  /** For SOURCE_AVAILABLE, in a few words: "use with NVIDIA GPUs only". */
+  limit?: string;
   /** The sentence that decides it, word for word. */
   quote: string;
   /** Where it was read, each at the commit named beside it. */
@@ -24,7 +31,30 @@ export const LICENSE_READINGS: Readonly<Record<string, Reading>> = {
       "https://github.com/NVlabs/GraspGen", // LICENSE at 2dd8852
     ],
   },
+  "LicenseRef-NVIDIA-Isaac-ROS-Software-License": {
+    commercialUse: "SOURCE_AVAILABLE",
+    limit: "use with NVIDIA GPUs only",
+    quote:
+      "The SOFTWARE is licensed for you to develop applications only for their use in systems with NVIDIA GPUs.",
+    readIn: [
+      "https://github.com/NVIDIA-ISAAC-ROS/isaac_ros_common", // LICENSE at 7bec6ae
+    ],
+  },
 };
+
+/** The reading of a licence that limits its use, read in this repository. */
+export function sourceAvailableReading(
+  license: string | null,
+  sourceUrl?: string | null,
+): Reading | null {
+  const reading = license ? LICENSE_READINGS[license] : undefined;
+  const repo = sourceUrl?.replace(/\/+$/, "");
+  return reading?.commercialUse === "SOURCE_AVAILABLE" &&
+    repo &&
+    reading.readIn.includes(repo)
+    ? reading
+    : null;
+}
 
 /**
  * Whether a licence forbids commercial use: a standard licence that does,
@@ -38,5 +68,7 @@ export function forbidsCommercialUse(
   if (classifyLicense(license).commercialUse === "NO") return true;
   const reading = LICENSE_READINGS[license];
   const repo = sourceUrl?.replace(/\/+$/, "");
-  return Boolean(reading && repo && reading.readIn.includes(repo));
+  return Boolean(
+    reading?.commercialUse === "NO" && repo && reading.readIn.includes(repo),
+  );
 }

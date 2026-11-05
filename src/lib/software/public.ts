@@ -17,7 +17,10 @@ import { db } from "@/lib/db";
 import { freshCache } from "@/lib/data/fresh-cache";
 import { testMode } from "@/lib/test-mode";
 import { classifyLicense, parseSpdx, type SpdxNode } from "@/lib/licenses";
-import { forbidsCommercialUse } from "@/lib/software/license-readings";
+import {
+  forbidsCommercialUse,
+  sourceAvailableReading,
+} from "@/lib/software/license-readings";
 import { PAGE_SIZE } from "@/lib/robots/explore";
 import { spdxUrl } from "@/lib/robots/links";
 import { originName } from "@/lib/robots/origin";
@@ -791,6 +794,8 @@ function labelReason(
       const sentence = `${joinWords(parts)} ${parts.length > 1 ? "do" : "does"} not allow commercial use.`;
       return sentence.charAt(0).toUpperCase() + sentence.slice(1);
     }
+    case "source_available":
+      return `Source available, not open source in the usual sense: ${licenseText(entry.codeLicense)}, ${sourceAvailableReading(entry.codeLicense, entry.sourceUrl)?.limit ?? "use limited by its terms"}.`;
     case "non_commercial_weights":
       return isNo(entry.weightsLicense)
         ? `The weights license (${licenseText(entry.weightsLicense)}) does not allow commercial use.`

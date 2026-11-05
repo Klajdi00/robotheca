@@ -1,5 +1,8 @@
 import { classifyLicense, type CommercialUse } from "@/lib/licenses";
-import { forbidsCommercialUse } from "./license-readings";
+import {
+  forbidsCommercialUse,
+  sourceAvailableReading,
+} from "./license-readings";
 
 // The software catalogue's derived facts (Phase 10, steps 2 and 3; docs/
 // SOFTWARE_PLAN.md, "Data" and "Labels"): the code license from the
@@ -104,6 +107,7 @@ export type SoftwareLabel =
   | "no_license"
   | "licensed_per_package"
   | "non_commercial"
+  | "source_available"
   | "non_commercial_weights"
   | "custom_weights_terms"
   | "closed_core"
@@ -118,6 +122,7 @@ export const LABEL_NAMES: Record<SoftwareLabel, string> = {
   no_license: "No license",
   licensed_per_package: "Licensed per package",
   non_commercial: "Non-commercial",
+  source_available: "Source available",
   non_commercial_weights: "Non-commercial weights",
   custom_weights_terms: "Custom weights terms",
   closed_core: "Closed core",
@@ -195,6 +200,11 @@ export function softwareLabels(
     forbidsCommercialUse(entry.codeLicense, entry.sourceUrl) ||
     isNo(entry.assetsLicense);
   if (codeNo) labels.push("non_commercial");
+  // A licence that limits use to some hardware (Isaac ROS: NVIDIA GPUs
+  // only): never shown as free to use (the owner, 2026-11-05).
+  if (sourceAvailableReading(entry.codeLicense, entry.sourceUrl)) {
+    labels.push("source_available");
+  }
   const weights = entry.weightsLicense;
   if (weights) {
     const custom = weights.startsWith("LicenseRef-");

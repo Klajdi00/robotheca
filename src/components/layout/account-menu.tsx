@@ -145,7 +145,7 @@ export function AccountMenu({
         )}
         {admin && (
           <Link href="/admin/sensors" className={item}>
-            Sensor tags
+            Sensor and board tags
           </Link>
         )}
         {admin && (

@@ -5,7 +5,7 @@ import { formatRateDate } from "@/lib/money/format";
 import { CATEGORIES, DIFFICULTIES } from "@/lib/robot-yaml";
 import { LANGUAGE_NAMES, type SourceLanguage } from "@/lib/robots/guide";
 import { originName } from "@/lib/robots/origin";
-import { SENSOR_TAGS } from "@/lib/robots/sensors";
+import { type TagGroup, tagsOf } from "@/lib/robots/sensors";
 import {
   BUILD_BANDS,
   buildBand,
@@ -100,10 +100,16 @@ export function CatalogueFilters({
   const labels = Object.keys(LABEL_NAMES).filter((l) =>
     robots.some((r) => r.labels.includes(l)),
   );
-  // Sensor tags (item 22.17): only those some robot here has.
-  const sensors = SENSOR_TAGS.filter((t) =>
-    robots.some((r) => r.sensors.includes(t.value)),
-  );
+  // Sensor tags (item 22.17) and the board they run on: only those some
+  // robot here has.
+  const present = (group: TagGroup) =>
+    tagsOf(group).filter((t) =>
+      robots.some((r) => r.sensors.includes(t.value)),
+    );
+  const tagGroups = [
+    { legend: "Sensors", tags: present("sensor") },
+    { legend: "Runs on", tags: present("compute") },
+  ];
   const guideLanguages = (
     Object.keys(LANGUAGE_NAMES) as SourceLanguage[]
   ).filter((g) => robots.some((r) => r.guideFrom === g));
@@ -277,20 +283,23 @@ export function CatalogueFilters({
             </fieldset>
           )}
 
-          {sensors.length > 0 && (
-            <fieldset>
-              <legend className={legend}>Sensors</legend>
-              {sensors.map((t) => (
-                <Check
-                  key={t.value}
-                  name="sensor"
-                  value={t.value}
-                  checked={query.sensors.includes(t.value)}
-                  label={t.label}
-                  count={count((r) => r.sensors.includes(t.value))}
-                />
-              ))}
-            </fieldset>
+          {tagGroups.map(
+            (g) =>
+              g.tags.length > 0 && (
+                <fieldset key={g.legend}>
+                  <legend className={legend}>{g.legend}</legend>
+                  {g.tags.map((t) => (
+                    <Check
+                      key={t.value}
+                      name="sensor"
+                      value={t.value}
+                      checked={query.sensors.includes(t.value)}
+                      label={t.label}
+                      count={count((r) => r.sensors.includes(t.value))}
+                    />
+                  ))}
+                </fieldset>
+              ),
           )}
 
           {origins.length > 0 && (

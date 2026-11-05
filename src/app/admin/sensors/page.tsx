@@ -9,7 +9,7 @@ import { getUser, isAdmin } from "@/lib/session";
 import { sensorDecisionAction } from "./actions";
 
 export const metadata: Metadata = {
-  title: "Sensor tags",
+  title: "Sensor and board tags",
   robots: { index: false },
 };
 
@@ -36,7 +36,7 @@ export default async function SensorsPage() {
     <div className="flex-1 bg-bg text-text">
       <Container className="flex flex-col gap-6 py-10 sm:py-14">
         <h1 className="text-[clamp(30px,3.4vw,42px)] leading-tight font-extrabold">
-          Sensor tags
+          Sensor and board tags
         </h1>
         <p className="max-w-[70ch] text-[15px] text-text-2">
           {pending.length === 0

@@ -45,6 +45,10 @@ export const CHECKED_SITES: SiteRule[] = [
     why: "no clause in its AGB; robots.txt allows /de/products/, not /de/shop/ (read as RobothecaBot, 2026-11-05)",
   },
   {
+    host: "en.robotis.com",
+    why: "no clause in its conditions (en.robotis.com/model/page.php?co_id=policy); robots.txt allows product pages (read as RobothecaBot, 2026-11-05)",
+  },
+  {
     host: "mybotshop.de",
     why: "no clause in its AGB; robots.txt allows everything (read 2026-11-05)",
   },
@@ -124,6 +128,10 @@ export const NEVER_CHECKED: SiteRule[] = [
   {
     host: "omc-stepperonline.com",
     why: "terms could not be read (403), until a person reads them (2026-11-05)",
+  },
+  {
+    host: "shopee.co.th",
+    why: "its terms (3.1): no “robot, spider or other automatic device … to monitor or copy our content” without written consent (read 2026-11-05)",
   },
   {
     host: "source-robotics.com",

@@ -533,6 +533,9 @@ corrects something.
 - 2026-11-05: twice a Python edit run through a Bash heredoc lost its
   backslashes (a regex's `\b` became a control character; a `\n` search
   failed). Edits with backslashes go through the Edit tool.
+- 2026-11-05: a deploy's commit id was typed by hand and mistyped (only
+  deploys.log took it; a correction line was added). Paste the id that
+  `git get-tar-commit-id` printed, never retype it.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner

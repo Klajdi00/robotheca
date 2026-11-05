@@ -235,6 +235,16 @@ const LIST: Entry[] = [
       "Robots whose repository shows they work with AI: they run LeRobot, ship a trained model, use AI code for vision, voice or a language model, or Robotheca's notes on their documents say so. Each robot's page shows the proof, linked to its files.",
     filters: { labels: [AI_LABEL] },
   },
+  {
+    // The owner, 2026-11-05: the board read from the parts list, or
+    // confirmed by a person from the README (src/lib/robots/sensors.ts).
+    name: "runs-on-nvidia-jetson",
+    short: "Runs on NVIDIA Jetson",
+    title: "Robots that run on NVIDIA Jetson",
+    description:
+      "Robots whose parts list names an NVIDIA Jetson board, or whose README does and a person checked it. Each robot's page names the board in its parts list or guide.",
+    filters: { sensors: ["nvidia_jetson"] },
+  },
   ...ORIGIN_COLLECTIONS,
   {
     name: "competition-robots",

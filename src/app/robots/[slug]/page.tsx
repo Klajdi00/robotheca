@@ -54,7 +54,7 @@ import {
 import { arScale } from "@/lib/model/ar";
 import { formatMoney } from "@/lib/money/format";
 import { correctionsShown } from "@/lib/corrections/correction";
-import { sensorLabel } from "@/lib/robots/sensors";
+import { tagsOf } from "@/lib/robots/sensors";
 import { classifyLicense, classifyRobotLicenses } from "@/lib/licenses";
 import { REASON_NOTE, USE_LABEL } from "@/components/robots/license-notes";
 import { HostedElsewhere } from "@/components/robots/hosted-elsewhere";
@@ -892,11 +892,21 @@ export default async function RobotPage({
                 {worksWith.length > 0 && (
                   <Spec term="Works with">{worksWith.join(", ")}</Spec>
                 )}
-                {robot.sensorTags.length > 0 && (
-                  <Spec term="Sensors">
-                    {robot.sensorTags.map(sensorLabel).join(", ")}
-                  </Spec>
-                )}
+                {(["sensor", "compute"] as const).map((group) => {
+                  const tags = tagsOf(group).filter((t) =>
+                    robot.sensorTags.includes(t.value),
+                  );
+                  return (
+                    tags.length > 0 && (
+                      <Spec
+                        key={group}
+                        term={group === "sensor" ? "Sensors" : "Runs on"}
+                      >
+                        {tags.map((t) => t.label).join(", ")}
+                      </Spec>
+                    )
+                  );
+                })}
                 {robot.testedOnHardware && (
                   <Spec term="Tested">On real hardware</Spec>
                 )}

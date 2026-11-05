@@ -3,14 +3,24 @@
 // and README by the names and patterns below (no AI). A tag is sure only
 // when a part's name says it plainly; one found only in the README, or by a
 // loose pattern, is "Please check" until a person confirms it on /admin.
+// The same way, the board it runs on: NVIDIA Jetson (the owner,
+// 2026-11-05, "Runs on NVIDIA Jetson"), a "compute" tag beside the sensors.
 
 export const SENSOR_TAGS = [
-  { value: "lidar", label: "Lidar" },
-  { value: "rgbd_camera", label: "RGB-D camera" },
-  { value: "stereo_camera", label: "Stereo camera" },
-  { value: "imu", label: "IMU" },
-  { value: "force_torque", label: "Force/torque" },
+  { value: "lidar", label: "Lidar", group: "sensor" },
+  { value: "rgbd_camera", label: "RGB-D camera", group: "sensor" },
+  { value: "stereo_camera", label: "Stereo camera", group: "sensor" },
+  { value: "imu", label: "IMU", group: "sensor" },
+  { value: "force_torque", label: "Force/torque", group: "sensor" },
+  { value: "nvidia_jetson", label: "NVIDIA Jetson", group: "compute" },
 ] as const;
+
+export type TagGroup = (typeof SENSOR_TAGS)[number]["group"];
+
+/** The tags of one group, in their order. */
+export function tagsOf(group: TagGroup) {
+  return SENSOR_TAGS.filter((t) => t.group === group);
+}
 
 export type SensorTag = (typeof SENSOR_TAGS)[number]["value"];
 
@@ -68,6 +78,12 @@ const PATTERNS: Pattern[] = [
     re: /\b(force[/ -]torque|f\/t sensor|(6|six)[- ]?axis force|ft ?300|rokubi|sensone)\b/i,
   },
   { tag: "force_torque", re: /六维力|六轴力/ },
+  // NVIDIA Jetson boards, however the creator writes them ("Jetson Nano",
+  // "AGX Orin", "Orin NX").
+  {
+    tag: "nvidia_jetson",
+    re: /\b(jetson|(agx|igx) (orin|xavier|thor)|orin (nano|nx)|xavier nx)\b/i,
+  },
   // ATI's sensors by model, with the maker's name ("Mini40" alone is also
   // an aluminium profile).
   { tag: "force_torque", re: /\bati (nano|mini|gamma|delta|omega) ?\d+\b/i },
@@ -88,7 +104,7 @@ const SINGLE_POINT = /\b(tf-?luna|tf-?mini\w*|tf-?02|vl53\w*|tof)\b/i;
  * check" (the live dry run, 2026-11-05).
  */
 const ACCESSORY =
-  /\b(cables?|brackets?|mounts?|holders?|adapters?|cases?|housings?|unused|not used|optional|spare)\b/i;
+  /\b(cables?|brackets?|mounts?|holders?|adapters?|cases?|housings?|fans?|heat ?sinks?|unused|not used|optional|spare)\b/i;
 
 export interface SensorFinding {
   tag: SensorTag;

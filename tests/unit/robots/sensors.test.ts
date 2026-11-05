@@ -27,6 +27,20 @@ describe("sensor names in a line", () => {
     expect(tags("ATI Mini40 F/T")).toEqual(["force_torque"]);
   });
 
+  it("finds an NVIDIA Jetson board however it is written", () => {
+    expect(sensorsIn("NVIDIA Jetson Orin Nano Super Developer Kit")).toEqual([
+      { tag: "nvidia_jetson", loose: false },
+    ]);
+    expect(tags("Jetson Nano")).toEqual(["nvidia_jetson"]);
+    expect(tags("NVIDIA AGX Orin 64GB")).toEqual(["nvidia_jetson"]);
+    expect(tags("Orin NX 16GB module")).toEqual(["nvidia_jetson"]);
+    // Its fan or case says it is there, not sure on its own.
+    expect(sensorsIn("Jetson nano fan")).toEqual([
+      { tag: "nvidia_jetson", loose: true },
+    ]);
+    expect(tags("Raspberry Pi 5")).toEqual([]);
+  });
+
   it("reads Chinese part names", () => {
     expect(tags("思岚 激光雷达 C1")).toEqual(["lidar"]);
     expect(tags("奥比中光 深度相机")).toEqual(["rgbd_camera"]);
