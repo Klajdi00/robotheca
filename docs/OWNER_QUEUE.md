@@ -1340,7 +1340,8 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
         5. The X link: the message had "PASTE-THE-LINK-HERE": **asked
            again**.
         6. Deleting .biome and npm's "biome" cache: refused by Claude Code's
-           permission settings; the owner runs the two commands.
+           permission settings; **done** by the owner with the two
+           commands (both checked gone).
         /robot-yaml: live (200, linked from /import).
         The full check for 0024b55 was stopped by Claude Code (memory)
         during the build, which had started with 4.7 GB free; everything
