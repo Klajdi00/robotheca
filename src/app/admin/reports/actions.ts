@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "@/lib/cache/revalidate";
+import { markCorrectionDone } from "@/lib/corrections/correction";
 import { db } from "@/lib/db";
 import { mailer } from "@/lib/mail";
 import {
@@ -103,4 +104,12 @@ export async function restoreAction(
   revalidatePath("/admin/reports");
   revalidatePath("/robots/[slug]", "page");
   return { done: { told: result.told } };
+}
+
+/** "Report outdated info" (item 22.16b): an admin read it and checked the page. */
+export async function correctionDoneAction(form: FormData): Promise<void> {
+  const actor = await adminActor();
+  if (!actor) return;
+  await markCorrectionDone(db, String(form.get("id") ?? ""), actor.id);
+  revalidatePath("/admin/reports");
 }

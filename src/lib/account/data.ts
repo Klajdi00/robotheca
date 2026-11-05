@@ -56,6 +56,19 @@ export async function accountData(db: PrismaClient, userId: string) {
         },
         orderBy: { createdAt: "asc" },
       },
+      // "Report outdated info" (item 22.16b).
+      corrections: {
+        select: {
+          id: true,
+          createdAt: true,
+          robotSlug: true,
+          area: true,
+          text: true,
+          email: true,
+          status: true,
+        },
+        orderBy: { createdAt: "asc" },
+      },
       importJobs: {
         select: {
           id: true,
@@ -137,6 +150,7 @@ export async function accountData(db: PrismaClient, userId: string) {
     })),
     partsYouOwn: user.ownedParts,
     reportsYouSent: user.reports,
+    outdatedInfoYouReported: user.corrections,
     questionsToTheAssistant: user.assistantQuestions.map(({ robot, ...q }) => ({
       ...q,
       robot: robot?.slug ?? null,

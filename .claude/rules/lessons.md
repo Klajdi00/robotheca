@@ -519,6 +519,14 @@ corrects something.
 - 2026-11-05: a post-deploy script was copied with the app tar into
   /srv/robotheca. Only the tar (and update.sh, compose.yaml, Caddyfile)
   go there; every other script goes to /tmp/<dir>.
+- 2026-11-05: `prisma format` turned the schema's CRLF into LF and
+  realigned unrelated models. Edit the schema by hand (CRLF kept), check
+  with `prisma validate`, and a hand-written migration with `prisma
+  migrate diff --from-config-datasource --to-schema` on the test database
+  (empty = it matches).
+- 2026-11-05: `npx playwright test <file>` skips the e2e database's
+  migrations (a new table: "relation does not exist"). Run one browser
+  test with `npm run test:e2e -- <file> --workers=1`.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner

@@ -53,6 +53,7 @@ import {
 } from "@/lib/data/robots";
 import { arScale } from "@/lib/model/ar";
 import { formatMoney } from "@/lib/money/format";
+import { correctionsShown } from "@/lib/corrections/correction";
 import { classifyLicense, classifyRobotLicenses } from "@/lib/licenses";
 import { REASON_NOTE, USE_LABEL } from "@/components/robots/license-notes";
 import { HostedElsewhere } from "@/components/robots/hosted-elsewhere";
@@ -1421,6 +1422,16 @@ export default async function RobotPage({
                   Are you the creator? Manage this robot
                 </Link>
               </li>
+              {correctionsShown() && (
+                <li className="border-b border-border">
+                  <Link
+                    href={`/robots/${robot.slug}/outdated`}
+                    className="flex min-h-11 items-center py-1 text-[15px] font-semibold hover:text-link-hover"
+                  >
+                    Report outdated info
+                  </Link>
+                </li>
+              )}
               <li className="border-b border-border">
                 <Link
                   href={`/robots/${robot.slug}/report`}

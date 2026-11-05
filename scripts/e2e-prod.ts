@@ -42,6 +42,8 @@ function main() {
     // Pages made when the site is built (terms, privacy…) show the test
     // banner too, as the browser tests' server does (capacity fix 3).
     ROBOTHECA_TEST_MODE: "1",
+    // As the browser tests' server (playwright.config.ts).
+    CORRECTIONS_PREVIEW: "1",
   });
   if (built !== 0) return built;
   const args = process.argv.slice(2).join(" ");

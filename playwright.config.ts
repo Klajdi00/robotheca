@@ -28,6 +28,9 @@ const testEnv = {
   EXCHANGE_RATES_FIXTURE: "tests/fixtures/ecb-eurofxref-daily.xml",
   // GitHub and the LLM replaced by tests/fixtures (never real calls).
   ROBOTHECA_TEST_MODE: "1",
+  // "Report outdated info", hidden on the site until the owner's yes to
+  // the /privacy words (src/lib/corrections/correction.ts).
+  CORRECTIONS_PREVIEW: "1",
   // The "admin" person of the GitHub fixtures.
   ADMIN_GITHUB_IDS: "9999",
   // The build assistant as during the owner's test: admins only, answers

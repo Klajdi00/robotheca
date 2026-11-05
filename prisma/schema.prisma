@@ -35,6 +35,7 @@ model User {
   /// Robots this admin confirmed are not weapons, to feature them.
   featuredChecks  FeaturedRobot[]
   assistantQuestions AssistantQuestion[]
+  corrections     Correction[]
 
   @@unique([email])
   @@map("user")
@@ -397,6 +398,7 @@ model Robot {
   repoSnapshots         RepoSnapshot[]
   builds                Build[]
   reports               Report[]
+  corrections           Correction[]
   decisions             ModerationDecision[]
   /// The software catalogue's entries it uses (Phase 10).
   softwareLinks         RobotSoftware[]
@@ -884,6 +886,41 @@ enum ReportReason {
 enum ReportStatus {
   NEW
   DECIDED
+}
+
+enum CorrectionStatus {
+  NEW
+  DONE
+}
+
+/// "Report outdated info" (item 22.16b, the owner's yes of 2026-11-05):
+/// anyone says something on a robot page is out of date. Not a Report
+/// (those are Digital Services Act notices, with receipts and statements of
+/// reasons). A person reads each one; nothing changes on the page by
+/// itself. Deleted a year after it was sent (the worker, hourly; /privacy),
+/// and with the account of whoever sent it.
+model Correction {
+  id        String           @id @default(cuid())
+  createdAt DateTime         @default(now())
+  /// The robot, while it exists; its slug stays.
+  robotId   String?
+  robot     Robot?           @relation(fields: [robotId], references: [id], onDelete: SetNull)
+  robotSlug String
+  /// What it is about: cost, parts, license, photo, files, guide, other
+  /// (src/lib/corrections/correction.ts).
+  area      String
+  text      String
+  /// Only to answer, when given.
+  email     String?
+  userId    String?
+  user      User?            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status    CorrectionStatus @default(NEW)
+  doneAt    DateTime?
+  /// The admin who marked it done.
+  doneById  String?
+
+  @@index([status, createdAt])
+  @@index([createdAt])
 }
 
 /// A notice under the Digital Services Act, Art. 16 (public beta,

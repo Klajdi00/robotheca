@@ -10,6 +10,7 @@ import { createServer } from "node:http";
 import "dotenv/config";
 import { deleteExpired } from "../src/lib/account/expired";
 import { deleteOldQuestions } from "../src/lib/assistant/ask";
+import { deleteOldCorrections } from "../src/lib/corrections/correction";
 import { githubReader } from "../src/lib/github";
 import type { WorkerDeps } from "../src/lib/import/jobs";
 import { claimNext, enqueue, requeueJob } from "../src/lib/jobs/queue";
@@ -103,6 +104,8 @@ async function main() {
         await deleteOldModeration(prisma);
         // The assistant's questions and answers, after 30 days.
         await deleteOldQuestions(prisma);
+        // Reports of outdated info, a year after they were sent.
+        await deleteOldCorrections(prisma);
         for (const softwareId of await dueSoftwareIds(
           prisma,
           new Date(),

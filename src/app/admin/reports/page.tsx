@@ -3,10 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/layout/section";
 import { DecisionForm, RestoreForm } from "@/components/reports/decision-forms";
+import { areaLabel } from "@/lib/corrections/correction";
 import { db } from "@/lib/db";
 import { ROBOTHECA_USER } from "@/lib/import/robotheca-user";
 import { reasonLabel } from "@/lib/reports/reasons";
 import { getUser, isAdmin } from "@/lib/session";
+import { correctionDoneAction } from "./actions";
 
 export const metadata: Metadata = {
   title: "Reports",
@@ -51,6 +53,16 @@ export default async function ReportsPage() {
     },
   });
   const waiting = reports.filter((r) => r.status === "NEW").length;
+  // "Report outdated info" (item 22.16b): new ones first, oldest first.
+  const corrections = await db.correction.findMany({
+    orderBy: [{ status: "asc" }, { createdAt: "asc" }],
+    take: 200,
+    include: {
+      robot: { select: { slug: true, name: true } },
+      user: { select: { login: true, name: true } },
+    },
+  });
+  const newCorrections = corrections.filter((c) => c.status === "NEW").length;
 
   return (
     <div className="flex-1 bg-bg text-text">
@@ -167,6 +179,70 @@ export default async function ReportsPage() {
                       )}
                   </div>
                 )
+              )}
+            </li>
+          ))}
+        </ul>
+
+        <h2
+          id="outdated"
+          className="mt-6 text-[clamp(24px,2.6vw,30px)] leading-tight font-extrabold"
+        >
+          Outdated info
+        </h2>
+        <p className="text-[15px] text-text-2">
+          {newCorrections === 0 ? "Nothing new." : `${newCorrections} new.`} Not
+          legal notices: read each one, check the page, change it by hand if
+          needed, then Done. Deleted a year after it was sent.
+        </p>
+        <ul className="flex flex-col gap-4">
+          {corrections.map((c) => (
+            <li
+              key={c.id}
+              className="flex flex-col gap-2 rounded-card border border-border bg-panel p-5 text-[15px]"
+            >
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[13px] font-bold ${
+                    c.status === "NEW"
+                      ? "bg-warning-bg text-warning"
+                      : "bg-success-bg text-success"
+                  }`}
+                >
+                  {c.status === "NEW" ? "New" : "Done"}
+                </span>
+                <strong className="text-text">{areaLabel(c.area)}</strong>
+                <span className="text-muted">
+                  {dateTime.format(c.createdAt)}
+                </span>
+              </p>
+              <p>
+                Robot:{" "}
+                {c.robot ? (
+                  <Link href={`/robots/${c.robot.slug}`} className={link}>
+                    {c.robot.name}
+                  </Link>
+                ) : (
+                  <span>{c.robotSlug} (no longer on Robotheca)</span>
+                )}
+              </p>
+              <p className="whitespace-pre-wrap text-text-2">{c.text}</p>
+              <p className="text-[14px] text-muted">
+                From: {c.email ?? "no email"}
+                {c.user &&
+                  ` · signed in as ${c.user.login ? `@${c.user.login}` : c.user.name}`}
+                {c.doneAt && ` · done ${dateTime.format(c.doneAt)}`}
+              </p>
+              {c.status === "NEW" && (
+                <form action={correctionDoneAction}>
+                  <input type="hidden" name="id" value={c.id} />
+                  <button
+                    type="submit"
+                    className="inline-flex h-11 items-center rounded-button border-2 border-text px-4 font-bold hover:bg-panel-2"
+                  >
+                    Done
+                  </button>
+                </form>
               )}
             </li>
           ))}
