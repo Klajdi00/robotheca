@@ -286,6 +286,13 @@ export const getRobotPage = cache(async (slug: string) => {
         },
         // "Step by step" (docs/GUIDES_PLAN.md): the guide a person published.
         guides: PUBLISHED_GUIDE,
+        // "Last checked" (item 22.16, 2026-11-05): the daily reading of the
+        // repository on GitHub (repo-stats.ts), its newest day.
+        repoSnapshots: {
+          orderBy: { day: "desc" },
+          take: 1,
+          select: { day: true, pushedAt: true },
+        },
       },
     }),
     getEurRates(),

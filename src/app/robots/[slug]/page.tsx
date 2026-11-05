@@ -30,6 +30,7 @@ import {
   hasElectronics,
 } from "@/components/robots/sections/electronics";
 import { Price } from "@/components/robots/price";
+import { lastChecked } from "@/lib/robots/last-checked";
 import { ArButton } from "@/components/robots/model-viewer/ar-button";
 import { ModelPanel } from "@/components/robots/model-viewer/panel";
 import { External, inlineLink, linkStyle } from "@/components/robots/page-ui";
@@ -371,6 +372,8 @@ export default async function RobotPage({
   };
   const repoLabel = robot.sourceRepo.replace("https://", "");
   const related = (robot.relatedRepos as RelatedRepo[] | null) ?? [];
+  // "Last checked" (item 22.16): the daily reading of the repository.
+  const checked = lastChecked(robot.repoSnapshots[0]);
   const suggester = data.suggestedBy;
   const custom = (robot.customLicenses ?? {}) as unknown as CustomLicenses;
   const creator = robot.sourceOwner && (
@@ -906,6 +909,7 @@ export default async function RobotPage({
                 {robot.sourceRef.slice(0, 7)}
               </External>
               . You buy the parts yourself; Robotheca doesn&apos;t sell robots.
+              {checked && <> {checked}</>}
             </p>
             {related.length > 0 && (
               <ul
