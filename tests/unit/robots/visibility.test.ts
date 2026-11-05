@@ -64,7 +64,8 @@ describe("public robot queries", () => {
         // The query's arguments (its first lines).
         const call = text.slice(m.index, m.index + 400);
         queries++;
-        if (!call.includes("publicRobots(")) {
+        // listedRobots() is publicRobots() without the unlisted pages.
+        if (!/(publicRobots|listedRobots)\(/.test(call)) {
           unfiltered.push(`${path.relative(root, file)}: ${m[0]}`);
         }
       }

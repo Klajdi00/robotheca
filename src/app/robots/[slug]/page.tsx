@@ -141,6 +141,10 @@ export async function generateMetadata({
     title: { absolute: title },
     description,
     alternates: { canonical: `/robots/${robot.slug}` },
+    // A Thingiverse pilot page: answered, not indexed (thingiverse.ts).
+    ...(thingiverseDesign(robot.sourceRepo)?.unlisted && {
+      robots: { index: false, follow: false },
+    }),
     openGraph: {
       title,
       description,

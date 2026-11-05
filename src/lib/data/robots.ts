@@ -44,7 +44,7 @@ import {
   electronicsFiles,
   isCablePart,
 } from "@/lib/robots/software";
-import { publicRobots } from "@/lib/robots/visibility";
+import { listedRobots, publicRobots } from "@/lib/robots/visibility";
 import { type ModelFile, previewAllowed } from "@/lib/model/plan";
 import { stlPartsCount } from "@/lib/score/facts";
 import { stepViewNote, viewerModel } from "@/lib/model/viewer";
@@ -151,7 +151,8 @@ async function loadRobotSummaries(): Promise<Summaries> {
   const now = new Date();
   const [rows, rates, snapshots, videos] = await Promise.all([
     db.robot.findMany({
-      where: publicRobots(),
+      // Listed robots only: a Thingiverse pilot page is not (visibility.ts).
+      where: listedRobots(),
       // Not the file list: thousands of entries per robot.
       omit: { repoTree: true, robotYaml: true },
       include: {
@@ -442,7 +443,7 @@ export type RobotPageData = NonNullable<
 export async function getRobotSlugs() {
   await connection();
   return db.robot.findMany({
-    where: publicRobots(),
+    where: listedRobots(),
     select: { slug: true, updatedAt: true },
   });
 }

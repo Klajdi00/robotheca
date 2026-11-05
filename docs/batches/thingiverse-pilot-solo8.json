@@ -9,6 +9,6 @@
     "stars": 0,
     "status": "finished",
     "summary": "A refurbished remix of the ODRI Solo-8 open quadruped: 8 back-drivable brushless actuators on 4 two-joint legs, open driver electronics, tethered at 24 V.",
-    "notes": "LOCAL ONLY: the Thingiverse pilot (the owner, 2026-11-05; docs/THINGIVERSE_PILOT.md). Never imported on the server before the owner's go. Remix of Solo-8 (Quadruped Robot 8dof v2) by Felix Grimminger and the Open Dynamic Robot Initiative (open-dynamic-robot-initiative/open_robot_actuator_hardware at 66af152), mirrored under source/upstream/."
+    "notes": "The Thingiverse pilot (the owner, 2026-11-05; docs/THINGIVERSE_PILOT.md): built locally, then live on the owner's go that evening (“put the link live, I want to present it to them”), unlisted until the agreement. Remix of Solo-8 (Quadruped Robot 8dof v2) by Felix Grimminger and the Open Dynamic Robot Initiative (open-dynamic-robot-initiative/open_robot_actuator_hardware at 66af152), mirrored under source/upstream/."
   }
 ]

@@ -23,6 +23,11 @@ export interface ThingiverseDesign {
   sameCreator: boolean;
   /** Files only on Thingiverse: shown as placeholders until the API key. */
   onlyOnThingiverse: string[];
+  /**
+   * Its page answers at its address but stays out of Explore, search, the
+   * sitemap and search engines (until the agreement with Thingiverse).
+   */
+  unlisted: boolean;
   readFrom: string;
 }
 
@@ -43,16 +48,29 @@ export const THINGIVERSE_DESIGNS: ThingiverseDesign[] = [
       "32 STL files",
       "Thingiverse photos",
     ],
+    // Live for the owner's presentation to Thingiverse (2026-11-05), not
+    // listed until the agreement and their brand rules.
+    unlisted: true,
     readFrom: "the owner's copy of thing:7424257, 2026-11-05",
   },
 ];
 
 /**
- * The pilot shows only on a local preview (THINGIVERSE_PILOT=1) until the
- * owner's go; the server never sets it.
+ * Live since the owner's go of 2026-11-05 ("put the link live, I want to
+ * present it to them"). False turns the pilot off again; THINGIVERSE_PILOT=1
+ * then shows it on a local preview.
  */
+export const THINGIVERSE_LIVE = true;
+
 export function thingiversePilot(): boolean {
-  return process.env.THINGIVERSE_PILOT === "1";
+  return THINGIVERSE_LIVE || process.env.THINGIVERSE_PILOT === "1";
+}
+
+/** Repositories whose pages answer but are listed nowhere (unlisted). */
+export function unlistedRepos(): string[] {
+  return thingiversePilot()
+    ? THINGIVERSE_DESIGNS.filter((d) => d.unlisted).map((d) => d.repo)
+    : [];
 }
 
 /** The Thingiverse design a page is built from, if any (pilot only). */

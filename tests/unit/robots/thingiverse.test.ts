@@ -8,9 +8,14 @@ import {
   treeUrl,
 } from "@/lib/robots/links";
 import { photoLicense } from "@/lib/robots/photo-licenses";
-import { thingiverseDesign } from "@/lib/robots/thingiverse";
+import {
+  THINGIVERSE_LIVE,
+  thingiverseDesign,
+  unlistedRepos,
+} from "@/lib/robots/thingiverse";
+import { listedRobots, publicRobots } from "@/lib/robots/visibility";
 
-// The Thingiverse pilot (the owner, 2026-11-05; local only): the page keeps
+// The Thingiverse pilot (the owner, 2026-11-05; live, unlisted): the page keeps
 // the build information, every file link and download goes to the design's
 // Thingiverse page, images still load from GitHub, the original's authors
 // are credited.
@@ -23,10 +28,16 @@ const THING = "https://www.thingiverse.com/thing:7424257";
 afterEach(() => vi.unstubAllEnvs());
 
 describe("a Thingiverse design", () => {
-  it("is never one unless the pilot is on (the server never sets it)", () => {
-    vi.stubEnv("THINGIVERSE_PILOT", "");
-    expect(thingiverseDesign(REPO)).toBeUndefined();
-    expect(archiveUrl(robot)).toBe(`${REPO}/archive/${"e".repeat(40)}.zip`);
+  it("is live since the owner's go, and listed nowhere", () => {
+    expect(THINGIVERSE_LIVE).toBe(true);
+    expect(thingiverseDesign(REPO)?.thing).toBe(7424257);
+    expect(unlistedRepos()).toEqual([REPO]);
+    // Explore, search and the sitemap leave it out; its page still answers.
+    expect(listedRobots()).toMatchObject({
+      status: "PUBLISHED",
+      NOT: { sourceRepo: { in: [REPO] } },
+    });
+    expect(publicRobots({ slug: "x" })).not.toHaveProperty("NOT");
   });
 
   it("sends every file link and download to its Thingiverse page", () => {
