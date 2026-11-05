@@ -23,9 +23,11 @@ function run(command: string, env: Record<string, string>): number {
  * Under this much free memory the build runs with one worker (the owner,
  * 2026-11-04: the full check failed at random with about 4 GB free, and
  * closing Chrome each time is not a way to work). The browser tests
- * already run one at a time (check:all's --workers=1).
+ * already run one at a time (check:all's --workers=1). 6 GB since
+ * 2026-11-05: a build that started with 4.7 GB free ran the computer out
+ * of memory; one worker costs about a minute.
  */
-const LOW_MEMORY = 3.5e9;
+const LOW_MEMORY = 6e9;
 
 function main() {
   const free = freemem();
