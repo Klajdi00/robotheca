@@ -695,7 +695,7 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
     7. **Publishing without GitHub**: files on our own server, nothing
        built before the lawyer's answer. All open legal questions in
        docs/LAWYER_REVIEW.md as one short list you can send to a lawyer,
-       upload questions first, sent to you. **Done 2026-11-05**:
+       upload questions first, sent to you. **Done 2026-11-04**:
        docs/LAWYER_BRIEF.md (16 questions, uploads first, then what is
        live, then revenue; the 5 texts to review; a fixed-price request),
        sent to you; you are asking a lawyer.
@@ -1032,13 +1032,13 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
         8. **Small fix**: /admin/featured refused "LeKiwi" ("No robot has
            this address"): any capitalisation, extra spaces and a full
            robotheca.org address accepted.
-        **Where each stands (2026-11-05)**: 1, 2, 3, 4 and 8 **live in
+        **Where each stands (2026-11-04)**: 1, 2, 3, 4 and 8 **live in
         6e2c87a** (one deploy, backup first, full check EXIT 0). 2:
         LeKiwi and AM-ARM200 load with their oversized meshes simplified
         (each mesh about 0.4 s; the whole load about a minute on a fast
         computer), checked by eye at 390 px and desktop, both look right;
         RAPID Hand's issue drafted in
-        docs/outreach/requests/2026-11-05-rapid-hand-mesh.md, not posted.
+        docs/outreach/requests/2026-11-04-rapid-hand-mesh.md, not posted.
         3: 9 entries' labels change (FoundationPose and GraspGen
         "Non-commercial"; 7 with non-commercial code and weights lose the
         second label, 4 of them published). 4: /admin/survey lists robots
@@ -1046,10 +1046,10 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
         where software reviews are made; it blocks publishing until a new
         review, and the server check emails you. The Moonshots row
         prototype: local branch moonshots-1105, screenshots sent. 5: done,
-        docs/guides/batch-2-review-2026-11-05.md. 6: next, on a new branch
+        docs/guides/batch-2-review-2026-11-04.md. 6: next, on a new branch
         from main; "showing creators' READMEs" added to
         docs/LAWYER_REVIEW.md. 7: recorded (item 24).
-    26. **Your message of 2026-11-05** (it replaces everything drafted that
+    26. **Your message of 2026-11-04** (it replaces everything drafted that
         night). **Part A, now, in this order:**
         1. RAPID Hand issue: **yes, post it as drafted** (counts in the 5 a
            day); the link to you.
@@ -1156,7 +1156,7 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
             sponsor, founding sponsors on the About page), GitHub Sponsors
             or Open Collective for small donations, and the companies whose
             parts our robots use most, with how many robots use each.
-        15. **Your message of 2026-11-05 (later)**: RoboColosseum (launched
+        15. **Your message of 2026-11-04 (later)**: RoboColosseum (launched
             that day: an open real-world robot evaluation by Hugging Face,
             BitRobot Network, the Singapore Embodied Intelligence Center and
             Jiafei Duan; 100+ real robots such as SO-101, Unitree G1, YAM
@@ -1171,7 +1171,7 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
             known. First: what exists today and the effort; nothing live
             without your go.
         The lawyer brief waits.
-    27. **Your message of 2026-11-05 (urgent, before the rest of Part A)**:
+    27. **Your message of 2026-11-04 (urgent, before the rest of Part A)**:
         MABEL, launched that day (NYU and the University of Toronto; 56
         degrees of freedom, about $8.1k in parts; paper
         arxiv.org/abs/2611.04083, site robotmabel.github.io/website/).

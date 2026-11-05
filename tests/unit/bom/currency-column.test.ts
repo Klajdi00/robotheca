@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseBom } from "@/lib/bom";
 
 // A currency column per line (MABEL's hardware/bom/data/core.csv at
-// 448a2af, 2026-11-05): "unit_price" holds bare numbers, "currency" says
+// 448a2af, 2026-11-04): "unit_price" holds bare numbers, "currency" says
 // USD or CNY for each line.
 
 const csv = (...lines: string[]) => lines.join("\n");

@@ -14,7 +14,7 @@ interface TreeCorrection {
 
 export const TREE_CORRECTIONS: TreeCorrection[] = [
   {
-    // The owner's request of 2026-11-05 (OWNER_QUEUE 22.27).
+    // The owner's request of 2026-11-04 (OWNER_QUEUE 22.27).
     repo: "https://github.com/robotmabel/open_mabel",
     printableParts: 0,
     cadFiles: 1,

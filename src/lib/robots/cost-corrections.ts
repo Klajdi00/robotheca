@@ -309,7 +309,7 @@ export const COST_CORRECTIONS: CostCorrection[] = [
     why: "“the total cost of the robot is kept relatively low ($550-$600)” (README.md line 15 at d0a128d)",
   },
   {
-    // The owner's request of 2026-11-05 (OWNER_QUEUE 22.27): the creator's
+    // The owner's request of 2026-11-04 (OWNER_QUEUE 22.27): the creator's
     // own total first. The README states none; the creator's BOM does.
     repo: "https://github.com/robotmabel/open_mabel",
     readme: { amount: 8056.03, currency: "USD" },

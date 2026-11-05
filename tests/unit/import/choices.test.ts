@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { classifyTree, fileOptions } from "@/lib/import/classify";
 import { bomFileFor } from "@/lib/import/bom-files";
 
-// Item 15 (the forum, 2026-11-05): CubicDoggo_07B keeps its print and CAD
+// Item 15 (the forum, 2026-11-04): CubicDoggo_07B keeps its print and CAD
 // files in a ROS description package, which detection takes for
 // simulation meshes. The person chooses; detection keeps their choice.
 

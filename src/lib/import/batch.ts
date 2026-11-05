@@ -313,7 +313,7 @@ export function decideJob(job: DecisionJob): JobDecision {
     );
   } else {
     // Root license files count too: a documentation license the README
-    // names (MABEL's LICENSE-DOCS.txt, CC-BY-4.0, 2026-11-05) is no conflict.
+    // names (MABEL's LICENSE-DOCS.txt, CC-BY-4.0, 2026-11-04) is no conflict.
     const files = [
       analysis.licenses.hardware?.expression,
       analysis.licenses.software?.expression,

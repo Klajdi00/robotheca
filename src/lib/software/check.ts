@@ -59,7 +59,7 @@ export interface LicenceChange {
 /**
  * The licence files that differ between two reads: by their text's
  * fingerprint, or by the licence the reader found when the older read
- * kept no fingerprint (reads before 2026-11-05).
+ * kept no fingerprint (reads before 2026-11-04).
  */
 export function changedLicenceFiles(
   before: LicenseFileFact[] | null | undefined,

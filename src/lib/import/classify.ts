@@ -380,7 +380,7 @@ function group(files: Array<[string, number]>): Folder & { folders: string[] } {
 
 /**
  * Files the person chose on the card when detection missed them (item 15,
- * the forum, 2026-11-05: a robot's print and CAD files sat in a ROS
+ * the forum, 2026-11-04: a robot's print and CAD files sat in a ROS
  * my_robot_description folder, which detection takes for simulation
  * meshes). Folders without the trailing "/".
  */

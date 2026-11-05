@@ -441,7 +441,7 @@ function roleOf(header: string): Role | undefined {
   }
   if (/^(supplier|vendor|seller|distributor)$/.test(h)) return "supplier";
   // A currency per line, beside a bare "unit_price" (MABEL's core.csv,
-  // USD and CNY lines, 2026-11-05).
+  // USD and CNY lines, 2026-11-04).
   if (/^(currency|curr|ccy)$/.test(h)) return "currency";
   if (
     // "Material" (AcroMonk, 2026-10-30): taken only when no other column names

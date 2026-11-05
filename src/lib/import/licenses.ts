@@ -233,7 +233,7 @@ export function assignLicenses(
     // hardware license's id, never from a folder further up: a library's
     // LICENSE deep inside firmware/ is that library's (MABEL's
     // firmware/swerve_drive/sparkcan_py/LICENSE, MIT, was read as the
-    // robot's software license over the root's Apache-2.0, 2026-11-05).
+    // robot's software license over the root's Apache-2.0, 2026-11-04).
     const parts = f.path.split("/");
     const name = parts.pop()!;
     const own = `${parts.at(-1) ?? ""}/${name}`;

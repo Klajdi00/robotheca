@@ -4,9 +4,9 @@ import { PageHead } from "@/components/catalogue/catalogue";
 import { Container } from "@/components/layout/section";
 import { External } from "@/components/robots/page-ui";
 
-// About Robotheca (the owner, 2026-11-05): what it is, who runs it, and
+// About Robotheca (the owner, 2026-11-04): what it is, who runs it, and
 // where it was mentioned, names in plain text, no logos. Each mention's
-// link and date were read on its own page on 2026-11-05 (robots.txt first).
+// link and date were read on its own page on 2026-11-04 (robots.txt first).
 
 export const metadata: Metadata = {
   title: "About",

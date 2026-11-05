@@ -604,7 +604,7 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
-- 2026-11-05 (night of 4–5 November): DEPLOYED 6e2c87a on the owner's go
+- 2026-11-04 (evening): DEPLOYED 6e2c87a on the owner's go
   (item 22.25; backup pre-deploy-20261104-1939, no migration, every page
   200; the rotation removed the two morning pre-deploy dumps of 4
   November). Full check on a39b796 (6e2c87a adds a doc only): unit 1581,

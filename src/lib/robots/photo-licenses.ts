@@ -28,7 +28,7 @@ export const PHOTO_LICENSE_NOTES: PhotoLicenseNote[] = [
     folder: ".github/media/",
     license: "CC-BY-4.0",
     source:
-      "NOTICE at 448a2af: “Documentation, photographs and illustrations are licensed under CC BY 4.0 (see LICENSE-DOCS.txt)” (read 2026-11-05)",
+      "NOTICE at 448a2af: “Documentation, photographs and illustrations are licensed under CC BY 4.0 (see LICENSE-DOCS.txt)” (read 2026-11-04)",
   },
 ];
 

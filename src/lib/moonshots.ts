@@ -2,10 +2,10 @@ import type { RobotSummary } from "@/lib/robots/explore";
 import type { SoftwareSummary } from "@/lib/software/public";
 
 // "Moonshots" (docs/wow/MOONSHOTS_COLLECTION.md; the owner's yes of
-// 2026-10-30, built for real on 2026-11-05): ambitious open projects that
+// 2026-10-30, built for real on 2026-11-04): ambitious open projects that
 // work, chosen by hand, separate from "Ready to build": a row on the home
 // page and /collections/moonshots. A pick shows only once it is published
-// and has a real description (the owner, 2026-11-05: never "Description
+// and has a real description (the owner, 2026-11-04: never "Description
 // coming soon"); the batch entries stay drafts until the owner says
 // publish. KungfuBot stays out (the owner, 2026-11-04).
 
@@ -18,7 +18,7 @@ export interface MoonshotPick {
 
 /**
  * The row and /collections/moonshots stay hidden until the owner says
- * publish (the owner, 2026-11-05). MOONSHOTS_PREVIEW=1 shows them on a
+ * publish (the owner, 2026-11-04). MOONSHOTS_PREVIEW=1 shows them on a
  * local preview only; the server never sets it.
  */
 export const MOONSHOTS_PUBLISHED = false;
@@ -28,7 +28,7 @@ export function moonshotsShown(): boolean {
 }
 
 export const MOONSHOTS: readonly MoonshotPick[] = [
-  // MABEL, launched 2026-11-05 (the owner's request that day, OWNER_QUEUE
+  // MABEL, launched 2026-11-04 (the owner's request that day, OWNER_QUEUE
   // 22.27).
   { kind: "robot", slug: "mabel" },
   // Robots already listed (MOONSHOTS_COLLECTION.md, "A first set").

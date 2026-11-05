@@ -25,7 +25,7 @@ export interface GuideStep {
   /**
    * Each picture's caption in the original ("Figure 3.18: 5V regulator
    * headers installed"), by its place in `media`; "" when it has none.
-   * Put back by hand (the owner, 2026-11-05: the JPL rover's figures).
+   * Put back by hand (the owner, 2026-11-04: the JPL rover's figures).
    */
   captions?: string[];
 }

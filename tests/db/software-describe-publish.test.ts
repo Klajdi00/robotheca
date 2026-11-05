@@ -148,7 +148,7 @@ describe("describing and publishing a catalogue entry", () => {
   });
 });
 
-// 2026-11-05: an entry tried in the last week without a summary waits, so
+// 2026-11-04: an entry tried in the last week without a summary waits, so
 // the hourly queue reaches the others.
 describe("the describe queue", () => {
   it("skips an entry tried in the last week, whatever its place", async () => {

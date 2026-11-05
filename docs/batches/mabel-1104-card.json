@@ -1,7 +1,7 @@
 {
   "repo": "https://github.com/robotmabel/open_mabel",
   "commit": "448a2afd7002e33f40d1edabd6db224f60d6eea8",
-  "read": "2026-11-05, GitHub API, by hand",
+  "read": "2026-11-04, GitHub API, by hand",
   "changes": {
     "category": {
       "value": "home",
@@ -9,7 +9,7 @@
     },
     "files.images": {
       "value": null,
-      "why": "the importer picked electrical/media/motherboard_iso.png (a circuit board); the README's photos are in .github/media/, which detection skips, and the card accepts only photos detection found: no photo on the card, then docs/photos/photo-fix-2026-11-05-mabel.json after publishing"
+      "why": "the importer picked electrical/media/motherboard_iso.png (a circuit board); the README's photos are in .github/media/, which detection skips, and the card accepts only photos detection found: no photo on the card, then docs/photos/photo-fix-2026-11-04-mabel.json after publishing"
     },
     "files.parts_3d": {
       "value": null,

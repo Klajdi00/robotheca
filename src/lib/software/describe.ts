@@ -259,7 +259,7 @@ export async function undescribedSoftwareIds(
 ): Promise<string[]> {
   // An entry tried in the last week that still has no summary (no README,
   // or an answer the check refused) waits: the same 25 were tried every
-  // hour, and later entries never got their turn (2026-11-05: 5 of the
+  // hour, and later entries never got their turn (2026-11-04: 5 of the
   // Moonshots batch, never queued).
   const tried = new Set(
     (

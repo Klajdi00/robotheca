@@ -1,4 +1,4 @@
-# Guides batch 2: the hand fixes (item 22.26.2, 2026-11-05)
+# Guides batch 2: the hand fixes (item 22.26.2, 2026-11-04)
 
 The writer was not run again. Every change is the creator's words, taken
 from the section's original (the source at the pinned commit, kept in the
@@ -36,7 +36,7 @@ check on the changed sections only. **AI spend: $0.89 of the $2 cap.**
 
 | Guide | Blocking now | Verdict |
 |---|---|---|
-| SO-ARM-102, MARPY, JetRacer, LeKiwi, Sesame | as on 2026-11-04 | Ready for your review (docs/guides/batch-2-review-2026-11-05.md) |
+| SO-ARM-102, MARPY, JetRacer, LeKiwi, Sesame | as on 2026-11-04 | Ready for your review (docs/guides/batch-2-review-2026-11-04.md) |
 | Open Duck Mini v2 | 5 (all false alarms: a screenshot's name, table labels, the creator's "sould") | Ready for your review |
 | Koch v1.1 | 1 (small: "Below are the suggested…" became "Use the suggested…") | Ready for your review |
 | DigiArm | 29 (all false alarms; the re-check's one new note, that no step inserts the second wrist motor, is right: the creator does it later, in "c) Ulnar/Radial Deviation Mechanism") | Ready for your review |

@@ -3,7 +3,7 @@ import { type MoonshotPick, moonshots } from "@/lib/moonshots";
 import type { RobotSummary } from "@/lib/robots/explore";
 import type { SoftwareSummary } from "@/lib/software/public";
 
-// The Moonshots (the owner, 2026-11-05): chosen by hand; a pick shows only
+// The Moonshots (the owner, 2026-11-04): chosen by hand; a pick shows only
 // once published (the lists hold published entries only) and with a real
 // description, never "Description coming soon".
 

@@ -267,7 +267,7 @@ describe("license files", () => {
     });
   });
 
-  // MABEL (448a2af, 2026-11-05): a library's MIT license deep inside
+  // MABEL (448a2af, 2026-11-04): a library's MIT license deep inside
   // firmware/ was read as the robot's software license.
   it("a role folder further up does not make a library's license the robot's", () => {
     const found = assignLicenses([

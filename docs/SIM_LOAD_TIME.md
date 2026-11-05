@@ -1,6 +1,6 @@
 # Try it in the browser: why LeKiwi and AM-ARM200 are slow (proposal)
 
-Item 22.26.4, 2026-11-05. Proposal only; nothing built.
+Item 22.26.4, 2026-11-04. Proposal only; nothing built.
 
 ## Where the time goes (measured)
 

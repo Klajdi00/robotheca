@@ -266,7 +266,7 @@ describe("the code check", () => {
     expect(check.lostMedia).toEqual(["https://hf.co/a.mp4"]);
   });
 
-  // The owner, 2026-11-05: the JPL rover's figure captions put back by hand.
+  // The owner, 2026-11-04: the JPL rover's figure captions put back by hand.
   it("counts a picture's caption as part of the steps", () => {
     const original =
       '| <img src="https://example.org/a.jpg"> |\n|:-:|\n| Figure 3.18: 5V regulator headers installed |';

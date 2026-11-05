@@ -1,4 +1,4 @@
-// A repository described in xacro only (the forum, 2026-11-05: a creator's
+// A repository described in xacro only (the forum, 2026-11-04: a creator's
 // robot had urdf/*.urdf.xacro and no .urdf). Robotheca never expands xacro
 // (its expressions are Python, and repository code is never run): the
 // import says which file to generate and the command that makes it.

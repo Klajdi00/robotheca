@@ -223,7 +223,7 @@ describe("the batch's decision", () => {
     return d.reasons;
   };
 
-  // MABEL (448a2af, 2026-11-05): the README names its three licenses, the
+  // MABEL (448a2af, 2026-11-04): the README names its three licenses, the
   // documentation's CC-BY-4.0 included, each in its own root file.
   it("a documentation license in a root file is no README conflict", () => {
     const mabel = analysis({

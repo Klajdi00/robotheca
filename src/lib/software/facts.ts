@@ -11,7 +11,7 @@ import { forbidsCommercialUse } from "./license-readings";
 export interface LicenseFileFact {
   path: string;
   id: string | null;
-  /** The file's text, as a SHA-256 fingerprint (reads since 2026-11-05). */
+  /** The file's text, as a SHA-256 fingerprint (reads since 2026-11-04). */
   hash?: string;
 }
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { mainXacro, xacroNote } from "@/lib/import/xacro";
 
-// The forum's case (2026-11-05): CubicDoggo_07B, xacro only.
+// The forum's case (2026-11-04): CubicDoggo_07B, xacro only.
 const cubicDoggo = [
   "src/my_robot_description/urdf/cubic_doggo_legB.xacro",
   "src/my_robot_description/urdf/cubic_doggo.urdf.xacro",

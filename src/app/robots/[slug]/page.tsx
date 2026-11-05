@@ -732,7 +732,7 @@ export default async function RobotPage({
                         </span>
                       )}
                       {/* Paths in these notes may not fit the column on a
-                          phone (MABEL's bom_summary.json, 2026-11-05). */}
+                          phone (MABEL's bom_summary.json, 2026-11-04). */}
                       {cost.note && (
                         <span className="block text-[13px] font-normal break-words text-muted">
                           {cost.note}.

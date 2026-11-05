@@ -117,7 +117,7 @@ export interface Analysis {
   readmeClaims?: ReadmeClaims;
   /**
    * Every URDF and every print or CAD folder, for the card's choices when
-   * detection missed them (item 15, 2026-11-05). Absent in analyses made
+   * detection missed them (item 15, 2026-11-04). Absent in analyses made
    * before.
    */
   options?: FileOptions;

@@ -117,7 +117,7 @@ Older steps that are the owner's: OWNER_QUEUE.md "Now".
    (top 100, the owner's approve/reject on /admin, 20 at a time). About 2
    days, then 4–5 for the data. Nothing live without the owner's go.
 2. The owner's review of guides batch 2 (docs/guides/batch-2-review-
-   2026-11-05.md: 7 ready, 3 need a fix of named sections, which waits for
+   2026-11-04.md: 7 ready, 3 need a fix of named sections, which waits for
    the owner's word; no API spend).
 3. The Moonshots row for real (1–2 days) once the owner OKs the preview;
    nothing from the batches published before.
