@@ -34,7 +34,16 @@ promise: if a robot is on Robotheca, you can rebuild it. One owner
 
 ## Live now
 
-- **11df7c1**, deployed 2026-11-05 04:38 UTC (backup
+- **df0ae31**, deployed 2026-11-05 10:35 UTC (backups
+  pre-1105-20261105-1002 and pre-deploy-20261105-1029): item 15 (the
+  card's file choices, a second reading, a preview before publishing),
+  "Last checked on GitHub" on robot pages, the guides' "Tip:" labels.
+  **MABEL at /robots/open-mabel**; /robots/mabel-2 redirects for good
+  (src/lib/robots/slug-moves.ts, next.config.ts; `npm run
+  robots:slug-move`). MABEL's page: "Includes: OpenArm, ORCA Hand", each
+  license from its own repository, and "Based on" links
+  (src/lib/robots/based-on.ts).
+- Before it, **11df7c1**, deployed 2026-11-05 04:38 UTC (backup
   pre-deploy-20261105-0438): the robot.yaml guide (/robot-yaml), About
   with "Mentioned in", the xacro note on the import page, the guides'
   figure captions, the description queue fix, the Moonshots row and

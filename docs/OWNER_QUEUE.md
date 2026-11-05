@@ -1266,8 +1266,12 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
            still served); fixed (73af13c, lessons.md 2026-10-29). The
            second run was stopped by Claude Code during the browser tests
            (the computer critically low on memory); lint, types, format,
-           unit and database tests had passed again. **Waiting for**:
-           your word to run it again (memory). Not deployed.
+           unit and database tests had passed again. Your "run it"
+           (Chrome closed): passed on df0ae31 (8 min 15 s, 5.4 GB free).
+           **Deployed** 2026-11-05 10:35 UTC (backup
+           pre-deploy-20261105-1029); MABEL moved after it: live at
+           https://robotheca.org/robots/open-mabel, checked at 390 px and
+           desktop.
         2. MABEL to /robots/open-mabel, /robots/mabel-2 redirecting:
            **built** (e221158: src/lib/robots/slug-moves.ts, the redirect
            in next.config.ts, sub-pages included; `npm run

@@ -516,6 +516,9 @@ corrects something.
   and ran an unrelated npm package named "biome". Format with
   `npx prettier --write <files>`; never `npx` a name that is not in
   node_modules/.bin (npx installs whatever has that name).
+- 2026-11-05: a post-deploy script was copied with the app tar into
+  /srv/robotheca. Only the tar (and update.sh, compose.yaml, Caddyfile)
+  go there; every other script goes to /tmp/<dir>.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner

@@ -604,6 +604,21 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-11-05 (morning): DEPLOYED df0ae31 on the owner's go of that
+  morning (22.29; backups pre-1105-20261105-1002, taken first, and
+  pre-deploy-20261105-1029; no migration, every page 200 on both web
+  servers). Full check on df0ae31: lint, types, format, unit 1620,
+  database 173, browser 346 (17 skipped), EXIT 0, 8 min 15 s with 5.4 GB
+  free (the first run, in low-memory mode at 3.4 GB: 9 min 9 s, one
+  featured test fixed; a second stopped by Claude Code, memory). In it:
+  item 15 (every URDF, print and CAD folder offered on the card, a second
+  reading that keeps the card, a preview before publishing), item 16a
+  ("Last checked on GitHub" on robot pages), the guides' "Tip:" labels,
+  MABEL moved to /robots/open-mabel (`npm run robots:slug-move`, applied
+  after the deploy; /robots/mabel-2 and its sub-pages redirect, 308) and
+  "Includes: OpenArm, ORCA Hand" with "Based on" links
+  (src/lib/robots/based-on.ts). Checked live at 390 px and desktop: no
+  sideways scroll; the Moonshots row still hidden.
 - 2026-11-05 (early morning): DEPLOYED 11df7c1 on the owner's go of the
   night of 4 November (items 22.26 and 22.27; backup
   pre-deploy-20261105-0438, no migration, every page 200 on both web
