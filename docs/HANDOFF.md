@@ -131,30 +131,30 @@ them into the repository (private chats, the owner's account name).
 
 Older steps that are the owner's: OWNER_QUEUE.md "Now".
 
-## Now (5 November, afternoon; OWNER_QUEUE 22.30 and Part B 16)
+## Now (5 November, 13:55; the owner's answers of 13:36)
 
-Live: 61c9db1 (sensor tags stored: 34 shown on 29 robots, 159 on
-/admin/sensors; the weekly link check, first run about 13:15 UTC; the /bot
-words; MABEL's "Confirmed by the creator on X, 5 November 2026"). On main,
-not live: c8156c6 (Crawl-delay kept up to 10 minutes; the second batch of
-sites: Adafruit, mjbots, de.screwerk.com checked; Source Robotics, eBay UK,
-rc-innovations, skroutz, hellasdigital never; Mouser, Raspberry Pi, Home
-Depot blocked the reader). The owner is away 14:30-15:00 (a call): nothing
-heavy on the computer then.
+Live: f8d5d15 (deployed 12:50 UTC; deploys.log has a mistyped id and a
+correction line): the link check with Crawl-delay and the second batch of
+sites. On main, not live: 6f245fa (the "NVIDIA Jetson" compute tag and
+the "Runs on NVIDIA Jetson" collection; "Source available" for Isaac ROS's
+core licence; ROBOTIS EN checked, Shopee never; the GR00T issue draft,
+docs/outreach/nvidia-gr00t-licence-issue.md, not posted). The owner is on
+a call 14:30-15:00: nothing heavy on the computer before 15:00.
 
-1. Read /admin/links after its first run; the list to the owner before
-   "may be broken" shows on robot pages (not built). Deploy c8156c6 on the
-   owner's go (full check, backup).
-2. NVIDIA (docs/NVIDIA_STACK.md): the owner's go for the Jetson tag and
-   collection (half a day) and the catalogue work (a day); GR00T N1.7's
-   licence contradiction note, the owner's choice.
-3. Then OWNER_QUEUE 22.26.8: layouts, READMEs and install commands, the
-   Open Source Leg request (text to the owner first); then Part B.
-
-Waiting for the owner: the link to MABEL's creator's reply on X (later, if
-they can); the six shops whose terms page could not be found (ServoCity,
-Shopee, Waveshare, ROBOTIS EN, robu.in, Seeed): their terms addresses by
-a web search, then one request each.
+After 15:00 (all approved by the owner at 13:36):
+1. NVIDIA catalogue (docs/NVIDIA_STACK.md), each licence exactly as
+   written: Isaac Lab, Cosmos 3 and GR00T Whole-Body Control drafts
+   finished; Isaac ROS added with its core under
+   LicenseRef-NVIDIA-Isaac-ROS-Software-License ("Source available"); the
+   non-commercial GR00T models (N1.5, N1.6) and the Cosmos 2.x models as
+   entries; links to the robots that use them; GR00T N1.7's note (its card
+   says the Open Model License, its weights' LICENSE file non-commercial;
+   Robotheca shows the stricter).
+2. Full check, backup, deploy (6f245fa and 1), then on the server `npm run
+   robots:sensors -- --apply` (the 4 Jetson robots shown, 21 to check).
+3. Read the link check's first run (/admin/links) and send the owner the
+   list before "may be broken" shows anywhere.
+Then OWNER_QUEUE 22.26.8, then Part B.
 
 ## The next 10 items (the owner's order of 2026-11-04, night; items 2–3 done)
 
