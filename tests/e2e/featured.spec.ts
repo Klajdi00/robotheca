@@ -111,9 +111,18 @@ test("no featured robot: the six photos are the best documented", async ({
   page,
 }) => {
   await pool.query(`DELETE FROM "FeaturedRobot" WHERE id = $1`, [ROW]);
-  await refreshPages();
-  await page.goto("/");
-  await expect(page.getByRole("img", { name: ALT })).toHaveCount(0);
+  // Refreshed until the change shows (lessons.md, 2026-10-29): the first
+  // visit after a refresh may still get the old copy.
+  await expect
+    .poll(
+      async () => {
+        await refreshPages();
+        await page.goto("/");
+        return page.getByRole("img", { name: ALT }).count();
+      },
+      { timeout: 30_000 },
+    )
+    .toBe(0);
   await expect(page.getByText(/First photo:/)).toHaveCount(0);
   // The first photo still loads first.
   await expect(page.locator('img[fetchpriority="high"]')).toHaveCount(1);
