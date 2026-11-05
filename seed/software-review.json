@@ -1140,5 +1140,173 @@
       }
     ],
     "unverified": "The newer GraspGenX model (adithyamurali/GraspGenXModel, NVIDIA Open Model License tag, empty card) is not included. The dataset's CC BY 4.0 is only a README badge, not read."
+  },
+  {
+    "slug": "isaac-ros",
+    "codeLicense": "LicenseRef-NVIDIA-Isaac-ROS-Software-License",
+    "weightsLicense": null,
+    "weightsSource": null,
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "UNKNOWN",
+    "commercialUseNote": "Source available, not open source in the usual sense: the core is under the NVIDIA ISAAC ROS SOFTWARE LICENSE, use with NVIDIA GPUs only.",
+    "dismissConflicts": false,
+    "difficulty": "ADVANCED",
+    "labels": [
+      "Source available"
+    ],
+    "reason": "isaac_ros_common, NITROS, cuMotion and Isaac Perceptor are under NVIDIA's own Isaac ROS licence, which limits use to systems with NVIDIA GPUs (the owner, 2026-11-05: never shown as free to use). The other packages are Apache-2.0 but need that core.",
+    "evidence": [
+      {
+        "path": "LICENSE",
+        "commit": "7bec6ae",
+        "quote": "NVIDIA ISAAC ROS SOFTWARE LICENSE"
+      },
+      {
+        "path": "LICENSE",
+        "commit": "7bec6ae",
+        "quote": "The SOFTWARE is licensed for you to develop applications only for their use in systems with NVIDIA GPUs."
+      }
+    ]
+  },
+  {
+    "slug": "gr00t-n1-6",
+    "codeLicense": "Apache-2.0",
+    "weightsLicense": "LicenseRef-NVIDIA-License",
+    "weightsSource": "https://huggingface.co/nvidia/GR00T-N1.6-3B",
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "NO",
+    "commercialUseNote": "Non-commercial: the weights are under the NVIDIA License, for research or evaluation only.",
+    "dismissConflicts": false,
+    "difficulty": "ADVANCED",
+    "labels": [
+      "Non-commercial weights"
+    ],
+    "reason": "The weights' LICENSE file on Hugging Face is the NVIDIA License (3.3 Use Limitation: non-commercial only). The code is Isaac GR00T's, Apache-2.0, its own entry.",
+    "evidence": [
+      {
+        "path": "github.com/NVIDIA/Isaac-GR00T: LICENSE (read 2026-11-05)",
+        "commit": "7b304f9",
+        "quote": "Apache License Version 2.0, January 2004"
+      },
+      {
+        "path": "huggingface.co/nvidia/GR00T-N1.6-3B: LICENSE (read 2026-11-05)",
+        "commit": "d0814e7",
+        "quote": "3.3 Use Limitation. The Work and any derivative works thereof only may be used or intended for use non-commercially."
+      }
+    ]
+  },
+  {
+    "slug": "gr00t-n1-5",
+    "codeLicense": "Apache-2.0",
+    "weightsLicense": "LicenseRef-NVIDIA-License",
+    "weightsSource": "https://huggingface.co/nvidia/GR00T-N1.5-3B",
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "NO",
+    "commercialUseNote": "Non-commercial: the weights are under the NVIDIA License, for research or evaluation only.",
+    "dismissConflicts": false,
+    "difficulty": "ADVANCED",
+    "labels": [
+      "Non-commercial weights"
+    ],
+    "reason": "The weights' LICENSE file on Hugging Face is the NVIDIA License (3.3 Use Limitation: non-commercial only). The code is Isaac GR00T's, Apache-2.0, its own entry.",
+    "evidence": [
+      {
+        "path": "github.com/NVIDIA/Isaac-GR00T: LICENSE (read 2026-11-05)",
+        "commit": "7b304f9",
+        "quote": "Apache License Version 2.0, January 2004"
+      },
+      {
+        "path": "huggingface.co/nvidia/GR00T-N1.5-3B: LICENSE (read 2026-11-05)",
+        "commit": "869830f",
+        "quote": "3.3 Use Limitation. The Work and any derivative works thereof only may be used or intended for use non-commercially."
+      }
+    ]
+  },
+  {
+    "slug": "cosmos-predict2-5",
+    "codeLicense": "Apache-2.0",
+    "weightsLicense": "LicenseRef-NVIDIA-Open-Model-License",
+    "weightsSource": "https://huggingface.co/nvidia/Cosmos-Predict2.5-2B",
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "",
+    "commercialUseNote": null,
+    "dismissConflicts": false,
+    "difficulty": "ADVANCED",
+    "labels": [
+      "Custom weights terms"
+    ],
+    "reason": "Code Apache-2.0; the models are under the NVIDIA Open Model License, a custom licence (revocable; it ends if the safety guardrails are circumvented): commercial use stays unknown rather than yes.",
+    "evidence": [
+      {
+        "path": "LICENSE",
+        "commit": "a2c298b",
+        "quote": "Apache License Version 2.0, January 2004"
+      },
+      {
+        "path": "README.md",
+        "commit": "a2c298b",
+        "quote": "NVIDIA Cosmos models are released under the NVIDIA Open Model License"
+      }
+    ]
+  },
+  {
+    "slug": "cosmos-transfer2-5",
+    "codeLicense": "Apache-2.0",
+    "weightsLicense": "LicenseRef-NVIDIA-Open-Model-License",
+    "weightsSource": "https://huggingface.co/nvidia/Cosmos-Transfer2.5-2B",
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "",
+    "commercialUseNote": null,
+    "dismissConflicts": false,
+    "difficulty": "ADVANCED",
+    "labels": [
+      "Custom weights terms"
+    ],
+    "reason": "Code Apache-2.0; the models are under the NVIDIA Open Model License, a custom licence (revocable; it ends if the safety guardrails are circumvented): commercial use stays unknown rather than yes.",
+    "evidence": [
+      {
+        "path": "LICENSE",
+        "commit": "2ff49d0",
+        "quote": "Apache License Version 2.0, January 2004"
+      },
+      {
+        "path": "README.md",
+        "commit": "2ff49d0",
+        "quote": "NVIDIA Cosmos models are released under the NVIDIA Open Model License"
+      }
+    ]
+  },
+  {
+    "slug": "cosmos-reason2",
+    "codeLicense": "Apache-2.0",
+    "weightsLicense": "LicenseRef-NVIDIA-Open-Model-License",
+    "weightsSource": "https://huggingface.co/nvidia/Cosmos-Reason2-2B",
+    "assetsLicense": null,
+    "closedParts": null,
+    "commercialUseOverride": "",
+    "commercialUseNote": null,
+    "dismissConflicts": false,
+    "difficulty": "ADVANCED",
+    "labels": [
+      "Custom weights terms"
+    ],
+    "reason": "Code Apache-2.0; the models are under the NVIDIA Open Model License, a custom licence (revocable; it ends if the safety guardrails are circumvented): commercial use stays unknown rather than yes.",
+    "evidence": [
+      {
+        "path": "LICENSE",
+        "commit": "a3b4a1d",
+        "quote": "Apache License Version 2.0, January 2004"
+      },
+      {
+        "path": "README.md",
+        "commit": "a3b4a1d",
+        "quote": "NVIDIA Cosmos models are released under the NVIDIA Open Model License"
+      }
+    ]
   }
 ]

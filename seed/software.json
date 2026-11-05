@@ -22915,5 +22915,189 @@
       "statusFrom": "GitHub and Hugging Face APIs, 2026-11-04"
     },
     "note": "Non-commercial (code and weights). Diffusion model that generates and scores 6-DoF grasps from an object point cloud, with checkpoints for the Franka Panda gripper, the Robotiq 2F-140 and a 30 mm suction cup (ICRA 2026)."
+  },
+  {
+    "slug": "isaac-ros",
+    "name": "Isaac ROS",
+    "kind": "SOFTWARE",
+    "sourceUrl": "https://github.com/NVIDIA-ISAAC-ROS/isaac_ros_common",
+    "platform": "GITHUB",
+    "category": "MIDDLEWARE",
+    "type": "FRAMEWORK",
+    "difficulty": "ADVANCED",
+    "organisation": "NVIDIA Isaac ROS",
+    "country": "US",
+    "countrySource": "https://github.com/NVIDIA-ISAAC-ROS",
+    "aliases": [
+      "isaac_ros_common",
+      "isaac_ros_nitros"
+    ],
+    "relatedRepos": [
+      {
+        "url": "https://github.com/NVIDIA-ISAAC-ROS/isaac_ros_nitros",
+        "note": "NITROS, the core: NVIDIA ISAAC ROS SOFTWARE LICENSE (NVIDIA GPUs only)"
+      },
+      {
+        "url": "https://github.com/NVIDIA-ISAAC-ROS/isaac_ros_visual_slam",
+        "note": "visual SLAM: Apache-2.0; its cuVSLAM library is under the NVIDIA Community License (NVIDIA platforms only)"
+      },
+      {
+        "url": "https://github.com/NVIDIA-ISAAC-ROS/isaac_ros_nvblox",
+        "note": "nvblox for ROS: Apache-2.0"
+      },
+      {
+        "url": "https://github.com/NVIDIA-ISAAC-ROS/isaac_ros_apriltag",
+        "note": "AprilTag: Apache-2.0"
+      },
+      {
+        "url": "https://github.com/NVIDIA-ISAAC-ROS/isaac_ros_image_pipeline",
+        "note": "image pipeline: Apache-2.0"
+      },
+      {
+        "url": "https://github.com/NVIDIA-ISAAC-ROS/isaac_ros_object_detection",
+        "note": "object detection: Apache-2.0"
+      },
+      {
+        "url": "https://github.com/NVIDIA-ISAAC-ROS/isaac_ros_pose_estimation",
+        "note": "pose estimation: Apache-2.0"
+      },
+      {
+        "url": "https://github.com/NVIDIA-ISAAC-ROS/isaac_ros_dnn_inference",
+        "note": "DNN inference: Apache-2.0"
+      },
+      {
+        "url": "https://github.com/NVIDIA-ISAAC-ROS/isaac_ros_cumotion",
+        "note": "cuMotion: NVIDIA ISAAC ROS SOFTWARE LICENSE (NVIDIA GPUs only)"
+      },
+      {
+        "url": "https://github.com/NVIDIA-ISAAC-ROS/isaac_perceptor",
+        "note": "Isaac Perceptor: NVIDIA ISAAC ROS SOFTWARE LICENSE (NVIDIA GPUs only)"
+      }
+    ],
+    "survey": {
+      "license": "isaac_ros_common LICENSE at 7bec6ae: NVIDIA ISAAC ROS SOFTWARE LICENSE, “The SOFTWARE is licensed for you to develop applications only for their use in systems with NVIDIA GPUs.” (also nitros, cumotion, isaac_perceptor); the other packages Apache-2.0, built on that core",
+      "licenseFrom": "read on 2026-11-05 (GitHub API at HEAD; Hugging Face cards through their API; Part B item 16)",
+      "status": "active",
+      "statusFrom": "GitHub API, 2026-11-05"
+    },
+    "note": "Source available, not open source in the usual sense: Isaac ROS's core (isaac_ros_common, NITROS, cuMotion, Isaac Perceptor) is under the NVIDIA ISAAC ROS SOFTWARE LICENSE, for applications used only in systems with NVIDIA GPUs; most other packages are Apache-2.0 but need that core."
+  },
+  {
+    "slug": "gr00t-n1-6",
+    "name": "GR00T N1.6",
+    "kind": "AI_MODEL",
+    "sourceUrl": "https://huggingface.co/nvidia/GR00T-N1.6-3B",
+    "platform": "OTHER",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "AI_MODEL",
+    "difficulty": "ADVANCED",
+    "organisation": "NVIDIA",
+    "country": "US",
+    "countrySource": "https://github.com/NVIDIA",
+    "aliases": [
+      "GR00T-N1.6-3B"
+    ],
+    "weightsLicense": "LicenseRef-NVIDIA-License",
+    "weightsSource": "https://huggingface.co/nvidia/GR00T-N1.6-3B",
+    "survey": {
+      "license": "weights: NVIDIA License (non-commercial), model card and LICENSE file at d0814e7; code: Isaac-GR00T, Apache-2.0",
+      "licenseFrom": "read on 2026-11-05 (GitHub API at HEAD; Hugging Face cards through their API; Part B item 16)",
+      "status": "superseded by GR00T N1.7",
+      "statusFrom": "Isaac-GR00T README, 2026-11-05"
+    },
+    "commercialUseOverride": "NO",
+    "commercialUseNote": "The weights' LICENSE file is the NVIDIA License, section 3.3: “The Work and any derivative works thereof only may be used or intended for use non-commercially… “non-commercially” means for research or evaluation purposes only.”"
+  },
+  {
+    "slug": "gr00t-n1-5",
+    "name": "GR00T N1.5",
+    "kind": "AI_MODEL",
+    "sourceUrl": "https://huggingface.co/nvidia/GR00T-N1.5-3B",
+    "platform": "OTHER",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "AI_MODEL",
+    "difficulty": "ADVANCED",
+    "organisation": "NVIDIA",
+    "country": "US",
+    "countrySource": "https://github.com/NVIDIA",
+    "aliases": [
+      "GR00T-N1.5-3B"
+    ],
+    "weightsLicense": "LicenseRef-NVIDIA-License",
+    "weightsSource": "https://huggingface.co/nvidia/GR00T-N1.5-3B",
+    "survey": {
+      "license": "weights: NVIDIA License (non-commercial), the card says “ready for non-commercial use”, at 869830f",
+      "licenseFrom": "read on 2026-11-05 (GitHub API at HEAD; Hugging Face cards through their API; Part B item 16)",
+      "status": "superseded by GR00T N1.6 and N1.7",
+      "statusFrom": "Isaac-GR00T README, 2026-11-05"
+    },
+    "commercialUseOverride": "NO",
+    "commercialUseNote": "The weights' LICENSE file is the NVIDIA License, section 3.3: “The Work and any derivative works thereof only may be used or intended for use non-commercially… “non-commercially” means for research or evaluation purposes only.”"
+  },
+  {
+    "slug": "cosmos-predict2-5",
+    "name": "Cosmos-Predict2.5",
+    "kind": "AI_MODEL",
+    "sourceUrl": "https://github.com/nvidia-cosmos/cosmos-predict2.5",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "AI_MODEL",
+    "difficulty": "ADVANCED",
+    "organisation": "NVIDIA",
+    "country": "US",
+    "countrySource": "https://github.com/nvidia-cosmos",
+    "aliases": [],
+    "weightsLicense": "LicenseRef-NVIDIA-Open-Model-License",
+    "weightsSource": "https://huggingface.co/nvidia/Cosmos-Predict2.5-2B",
+    "survey": {
+      "license": "code Apache-2.0 (LICENSE); weights: NVIDIA Open Model License (model card): a custom licence, revocable, which ends if its safety guardrails are circumvented and follows NVIDIA's Trustworthy AI terms. Some checkpoints are gated.",
+      "licenseFrom": "read on 2026-11-05 (GitHub API at HEAD; Hugging Face cards through their API; Part B item 16)",
+      "status": "active",
+      "statusFrom": "GitHub API, 2026-11-05"
+    }
+  },
+  {
+    "slug": "cosmos-transfer2-5",
+    "name": "Cosmos-Transfer2.5",
+    "kind": "AI_MODEL",
+    "sourceUrl": "https://github.com/nvidia-cosmos/cosmos-transfer2.5",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "AI_MODEL",
+    "difficulty": "ADVANCED",
+    "organisation": "NVIDIA",
+    "country": "US",
+    "countrySource": "https://github.com/nvidia-cosmos",
+    "aliases": [],
+    "weightsLicense": "LicenseRef-NVIDIA-Open-Model-License",
+    "weightsSource": "https://huggingface.co/nvidia/Cosmos-Transfer2.5-2B",
+    "survey": {
+      "license": "code Apache-2.0 (LICENSE); weights: NVIDIA Open Model License (model card): a custom licence, revocable, which ends if its safety guardrails are circumvented and follows NVIDIA's Trustworthy AI terms. Some checkpoints are gated.",
+      "licenseFrom": "read on 2026-11-05 (GitHub API at HEAD; Hugging Face cards through their API; Part B item 16)",
+      "status": "active",
+      "statusFrom": "GitHub API, 2026-11-05"
+    }
+  },
+  {
+    "slug": "cosmos-reason2",
+    "name": "Cosmos-Reason2",
+    "kind": "AI_MODEL",
+    "sourceUrl": "https://github.com/nvidia-cosmos/cosmos-reason2",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "AI_MODEL",
+    "difficulty": "ADVANCED",
+    "organisation": "NVIDIA",
+    "country": "US",
+    "countrySource": "https://github.com/nvidia-cosmos",
+    "aliases": [],
+    "weightsLicense": "LicenseRef-NVIDIA-Open-Model-License",
+    "weightsSource": "https://huggingface.co/nvidia/Cosmos-Reason2-2B",
+    "survey": {
+      "license": "code Apache-2.0 (LICENSE); weights: NVIDIA Open Model License (model card): a custom licence, revocable, which ends if its safety guardrails are circumvented and follows NVIDIA's Trustworthy AI terms. Some checkpoints are gated.",
+      "licenseFrom": "read on 2026-11-05 (GitHub API at HEAD; Hugging Face cards through their API; Part B item 16)",
+      "status": "active",
+      "statusFrom": "GitHub API, 2026-11-05"
+    }
   }
 ]

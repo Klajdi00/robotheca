@@ -121,8 +121,8 @@ describe("seed/software-review.json (the lead's recommendations, 2026-10-16)", (
     ).map((e) => [e.slug, e]),
   );
 
-  it("has the 21 entries the weekly check left for a person, and the 10 of 2026-11-04", () => {
-    expect(recommendations).toHaveLength(31);
+  it("has the 21 entries the weekly check left for a person, the 10 of 2026-11-04 and the 6 of 2026-11-05", () => {
+    expect(recommendations).toHaveLength(37);
     for (const r of recommendations) {
       expect(seed.has(r.slug), r.slug).toBe(true);
       expect(r.reason, r.slug).toBeTruthy();

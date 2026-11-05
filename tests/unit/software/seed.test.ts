@@ -30,7 +30,9 @@ const thirdWave = entries.slice(874, 1057);
 /** The Unitree wave (2026-10-23): five entries of unitreerobotics. */
 const unitreeWave = entries.slice(1057, 1062);
 // Moonshots batch 2 and AI models batch 1 (the owner's yes, 2026-11-04).
-const wowWave = entries.slice(1062);
+const wowWave = entries.slice(1062, 1087);
+// NVIDIA's stack (the owner's yes, 2026-11-05; docs/NVIDIA_STACK.md).
+const nvidiaWave = entries.slice(1087);
 
 describe("seed/software.json", () => {
   it("is valid", () => {
@@ -127,6 +129,25 @@ describe("seed/software.json", () => {
     ).toEqual([]);
     // KungfuBot: listed as normal software, non-commercial (the owner).
     expect(bySlug("kungfubot")?.survey.license).toMatch(/^CC-BY-NC-4\.0/);
+  });
+
+  it("NVIDIA's wave of 2026-11-05: never shown as free to use", () => {
+    expect(nvidiaWave.map((e) => e.slug)).toEqual([
+      "isaac-ros",
+      "gr00t-n1-6",
+      "gr00t-n1-5",
+      "cosmos-predict2-5",
+      "cosmos-transfer2-5",
+      "cosmos-reason2",
+    ]);
+    expect(
+      nvidiaWave.filter((e) => !e.survey.licenseFrom.includes("2026-11-05")),
+    ).toEqual([]);
+    // The non-commercial GR00T models say so (the owner, 2026-11-05).
+    for (const slug of ["gr00t-n1-6", "gr00t-n1-5"]) {
+      expect(bySlug(slug)?.commercialUseOverride, slug).toBe("NO");
+    }
+    expect(bySlug("isaac-ros")?.note).toMatch(/^Source available/);
   });
 
   it("the Unitree wave (2026-10-23): open software for closed robots, closed parts said", () => {
@@ -241,6 +262,9 @@ describe("seed/software.json", () => {
       "glinav",
       "deco-bimanual-dexterous",
       "tbd-vla",
+      // NVIDIA's non-commercial GR00T models (2026-11-05).
+      "gr00t-n1-6",
+      "gr00t-n1-5",
     ]);
     expect(bySlug("crazyflie-firmware")?.survey).toEqual({
       license: "README LGPL-3.0 vs LICENSE.txt GPL-3.0",
