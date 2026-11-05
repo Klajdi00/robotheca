@@ -131,29 +131,26 @@ them into the repository (private chats, the owner's account name).
 
 Older steps that are the owner's: OWNER_QUEUE.md "Now".
 
-## Now (the owner's answers of 5 November, morning, OWNER_QUEUE 22.29)
+## Now (the owner's answers of 5 November, midday, OWNER_QUEUE 22.30)
 
-1. Item 16b "Report outdated info": **built** (b3ff5bc), hidden
-   (CORRECTIONS_OPEN = false in src/lib/corrections/correction.ts) until
-   the owner's yes to docs/PRIVACY_CORRECTIONS_DRAFT.md. Then: the /privacy
-   section (id="outdated", linked from the form), CORRECTIONS_OPEN = true,
-   a full check and a deploy on the owner's go (one migration,
-   20261105110000_corrections). The local development database does not
-   have it yet (`npx prisma migrate deploy`, then restart dev).
-2. Item 16c, the weekly link check: **waits for the owner**
-   (docs/BOT_LINK_CHECK_DRAFT.md: the /bot words, the marketplaces whose
-   terms forbid robots skipped); no request is sent before. Then a
-   robots.txt reader, a LinkCheck table, at most one request per site every
-   10 s, the first run's list to the owner before "may be broken" shows.
-3. Item 17, sensor tags: patterns and the live dry run done (fe00356,
-   docs/sensors/dry-run-2026-11-05.md); after the owner's read, the
-   `sensors` column, the /admin confirmations ("Please check") and the
-   Explore filter. Then OWNER_QUEUE 22.26.8 (layouts, READMEs and install
-   commands, the Open Source Leg request), then Part B (22.26 items 9–15).
+Live: e456e1f ("Report outdated info", /privacy#outdated). Restart at
+00:45 UTC. Built on main, not live (3fdd97b): the /bot words (9971d9f),
+the sensor tags (023e946), the weekly link check (0024b55), two migrations
+(20261105130000_robot_sensors, 20261105140000_link_checks).
 
-Waiting for the owner (22.29): the /privacy words; the server's restart
-at 00:45 UTC; the link to MABEL's creator's reply on X; deleting the
-empty .biome folder in the user folder and npm's cached "biome" package.
+1. The full check for main (the last one was stopped by Claude Code for
+   memory, during the build), on the owner's word; then backup, deploy, and
+   on the server `npm run robots:sensors` (dry run, then `-- --apply`): the
+   scratchpad's sensors/post.sh. The link check's first run comes an hour
+   after the worker starts; read /admin/links, then the list to the owner
+   before "may be broken" shows on robot pages (not built yet).
+2. Then OWNER_QUEUE 22.26.8: layouts, READMEs and install commands, the
+   Open Source Leg request (text to the owner first).
+3. Then Part B (22.26 items 9–15), proposals only.
+
+Waiting for the owner: the link to MABEL's creator's reply on X (the
+message had a placeholder); the two deletions (.biome, npm's cache), which
+the owner runs.
 
 ## The next 10 items (the owner's order of 2026-11-04, night; items 2–3 done)
 
