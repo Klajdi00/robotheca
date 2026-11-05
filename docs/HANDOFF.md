@@ -131,26 +131,30 @@ them into the repository (private chats, the owner's account name).
 
 Older steps that are the owner's: OWNER_QUEUE.md "Now".
 
-## Now (the owner's answers of 5 November, midday, OWNER_QUEUE 22.30)
+## Now (5 November, afternoon; OWNER_QUEUE 22.30 and Part B 16)
 
-Live: e456e1f ("Report outdated info", /privacy#outdated). Restart at
-00:45 UTC. Built on main, not live (3fdd97b): the /bot words (9971d9f),
-the sensor tags (023e946), the weekly link check (0024b55), two migrations
-(20261105130000_robot_sensors, 20261105140000_link_checks).
+Live: 61c9db1 (sensor tags stored: 34 shown on 29 robots, 159 on
+/admin/sensors; the weekly link check, first run about 13:15 UTC; the /bot
+words; MABEL's "Confirmed by the creator on X, 5 November 2026"). On main,
+not live: c8156c6 (Crawl-delay kept up to 10 minutes; the second batch of
+sites: Adafruit, mjbots, de.screwerk.com checked; Source Robotics, eBay UK,
+rc-innovations, skroutz, hellasdigital never; Mouser, Raspberry Pi, Home
+Depot blocked the reader). The owner is away 14:30-15:00 (a call): nothing
+heavy on the computer then.
 
-1. The full check for main (the last one was stopped by Claude Code for
-   memory, during the build), on the owner's word; then backup, deploy, and
-   on the server `npm run robots:sensors` (dry run, then `-- --apply`): the
-   scratchpad's sensors/post.sh. The link check's first run comes an hour
-   after the worker starts; read /admin/links, then the list to the owner
-   before "may be broken" shows on robot pages (not built yet).
-2. Then OWNER_QUEUE 22.26.8: layouts, READMEs and install commands, the
-   Open Source Leg request (text to the owner first).
-3. Then Part B (22.26 items 9–15), proposals only.
+1. Read /admin/links after its first run; the list to the owner before
+   "may be broken" shows on robot pages (not built). Deploy c8156c6 on the
+   owner's go (full check, backup).
+2. NVIDIA (docs/NVIDIA_STACK.md): the owner's go for the Jetson tag and
+   collection (half a day) and the catalogue work (a day); GR00T N1.7's
+   licence contradiction note, the owner's choice.
+3. Then OWNER_QUEUE 22.26.8: layouts, READMEs and install commands, the
+   Open Source Leg request (text to the owner first); then Part B.
 
-Waiting for the owner: the link to MABEL's creator's reply on X (the
-message had a placeholder); the two deletions (.biome, npm's cache), which
-the owner runs.
+Waiting for the owner: the link to MABEL's creator's reply on X (later, if
+they can); the six shops whose terms page could not be found (ServoCity,
+Shopee, Waveshare, ROBOTIS EN, robu.in, Seeed): their terms addresses by
+a web search, then one request each.
 
 ## The next 10 items (the owner's order of 2026-11-04, night; items 2–3 done)
 
