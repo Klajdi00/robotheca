@@ -1243,6 +1243,18 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
            session's scratchpad (helper-leftover/); deleting is refused to
            me even there: it goes when the scratchpad is cleared.
         Then the next three (HANDOFF "Now").
+        **Where they stand (2026-11-05, morning)**: (1) done, MABEL live.
+        (2) Guides: Sawppy (4 blocking, table labels only) and the JPL
+        rover (37: the accepted table labels, 2 false alarms, 2 notes)
+        **ready for your review on /admin/guides**; $1.219 of the $2 spent
+        (docs/guides/batch-2-fixes-2026-11-04.md). (3) Item 15 built
+        (52c6237, f2348af: the card's choice of every URDF, print and CAD
+        folder, a second reading that keeps the card, a preview of the
+        photo and 3D view before publishing; screenshots checked); item 16's
+        "Last checked" built (0826b5a). Not live: **your go** for one
+        deploy (backup, full check). **Your yes needed** for item 16's
+        "Report outdated info" and weekly link check and item 17's sensor
+        tags: each stores new data (docs/ITEMS_16_17_PLAN.md).
 
 ## Earlier decisions still open
 

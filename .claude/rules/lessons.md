@@ -508,6 +508,10 @@ corrects something.
   "import" project depends on "desktop" and "phone"), and was skipped
   when the dev-only viewer test failed. Run an import test alone with
   `--project=import --no-deps`.
+- 2026-11-05: a screenshot script checked the address it was already on
+  and a value it had just chosen, so it passed before the save finished
+  and screenshotted the old page. After a click, wait for something only
+  the next state shows (its heading), then for the result itself.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner
