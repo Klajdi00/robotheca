@@ -1319,6 +1319,35 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
            the backup at 02:30, so **proposal**: 00:45 UTC, one setting on
            the server, on your yes.
 
+22.30. **The owner's answers (2026-11-05, midday)**:
+        1. /privacy words: yes (what, why and how long are all there).
+           **Live** e456e1f (backup pre-1105b-20261105-1116, full check 9
+           min, migration 20261105110000_corrections): "Report outdated
+           info" on every robot page, /privacy#outdated.
+        2. Link check: yes; the /bot words before the first run, the
+           Chinese version by Claude with "以英文版本为准". **Built**
+           (9971d9f /bot, 0024b55 the check): only sites whose terms were
+           read (goBILDA, Google Docs, Teknic, Pololu, MyBotShop); the
+           marketplaces, Digi-Key, ROBOTIS, McMaster-Carr, reichelt,
+           Conrad, OMC and Marutsu never (docs/BOT_LINK_CHECK_DRAFT.md);
+           the first run an hour after the deploy; /admin/links. Not live.
+        3. Sensor tags: yes, the sure ones shown, the "Please check" ones
+           on /admin/sensors 20 at a time, most likely first, shown only
+           once confirmed. **Built** (023e946). Not live; after the
+           deploy, `npm run robots:sensors -- --apply` writes them.
+        4. Restart time: **done**, 00:45 UTC on the server and in
+           deploy/cloud-init.yaml.
+        5. The X link: the message had "PASTE-THE-LINK-HERE": **asked
+           again**.
+        6. Deleting .biome and npm's "biome" cache: refused by Claude Code's
+           permission settings; the owner runs the two commands.
+        /robot-yaml: live (200, linked from /import).
+        The full check for 0024b55 was stopped by Claude Code (memory)
+        during the build, which had started with 4.7 GB free; everything
+        before it passed. The one-worker build now starts under 6 GB
+        (0d7b7ef). **Waiting for**: the owner's word to run it again, then
+        the deploy (backup first).
+
 ## Earlier decisions still open
 
 - **Four robot photos and ElectronBot's copy**: **done** 2026-10-29 on
