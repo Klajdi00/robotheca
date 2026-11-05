@@ -32,6 +32,8 @@ export interface BasedOn {
   source: string;
   /** The creator confirmed it in their own words, outside the repository. */
   confirmed?: string;
+  /** What the page says of that confirmation, word for word (the owner). */
+  confirmedLine?: string;
 }
 
 export const BASED_ON: BasedOn[] = [
@@ -78,6 +80,8 @@ export const BASED_ON: BasedOn[] = [
       "NOTICE and THIRD_PARTY_NOTICES.md at 2f9229f: “MABEL's arms are derived from OpenArm (Enactic, Inc.) — hardware CERN-OHL-S-2.0, software Apache-2.0. MABEL's hands are derived from the ORCA Hand (ORCA Dexterity, Inc. / ETH Zurich Soft Robotics Lab) — CC BY 4.0.” (read 2026-11-05)",
     confirmed:
       "its creator, on X, in reply to Robotheca's post: hardware CERN-OHL-S-2.0, software Apache-2.0, separate licenses because MABEL uses the OpenArm design and the ORCA hands (the owner, 2026-11-05)",
+    // The owner, 2026-11-05, midday: these words, without the link for now.
+    confirmedLine: "Confirmed by the creator on X, 5 November 2026",
   },
 ];
 

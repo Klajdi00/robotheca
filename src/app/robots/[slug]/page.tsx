@@ -383,8 +383,8 @@ function IncludesNote({
       </ul>
       <p className="mt-1">
         Each license is read from the part&apos;s own repository, as {name}
-        &apos;s notices list them
-        {basedOn.confirmed && <>; its creator confirmed them on X</>}.
+        &apos;s notices list them.
+        {basedOn.confirmedLine && <> {basedOn.confirmedLine}.</>}
       </p>
     </div>
   );
