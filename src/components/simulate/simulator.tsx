@@ -8,6 +8,7 @@ import {
 } from "@/lib/simulate/control";
 import type { SimulationPlan } from "@/lib/simulate/plan";
 import { formatBytes } from "@/lib/model/viewer";
+import { loadingNote } from "@/lib/simulate/wait";
 import type { ViewerErrorCode } from "../robots/model-viewer/download";
 import type { Loaded, Simulation } from "./engine";
 
@@ -238,6 +239,13 @@ export function Simulator({ plan }: { plan: SimulationPlan }) {
                   real limits: the part it moves lights up. MuJoCo runs in your
                   browser: nothing runs on Robotheca&apos;s servers, and no code
                   from the repository runs.
+                </p>
+                {/* The size and the wait before anything loads (the owner,
+                    2026-11-04). */}
+                <p className="max-w-[46ch] text-[16px] font-semibold">
+                  {plan.mjcf
+                    ? loadingNote(plan.limit, true)
+                    : loadingNote(plan.urdf.bytes)}
                 </p>
                 <button
                   type="button"

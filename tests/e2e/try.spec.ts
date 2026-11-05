@@ -50,8 +50,12 @@ test.describe("Try it in the browser", () => {
       "Try SO-101 in the browser",
     );
     await page.waitForLoadState("networkidle");
-    // Nothing of MuJoCo is downloaded before the visitor starts it.
+    // Nothing of MuJoCo is downloaded before the visitor starts it, and the
+    // size and wait are said first (the owner, 2026-11-04).
     expect(wasm).toEqual([]);
+    await expect(
+      page.getByText(/^This robot's files are at most .*: loading takes /),
+    ).toBeVisible();
 
     await page.getByRole("button", { name: "Start the simulation" }).click();
     await expect(page.locator(READY)).toBeVisible({ timeout: 120_000 });
