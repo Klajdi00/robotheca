@@ -504,6 +504,10 @@ corrects something.
 - 2026-11-04: a helper's render check wrote page.html into the
   repository's root (it then failed the format check): a scratch script
   run from the repository writes only to absolute scratchpad paths.
+- 2026-11-05: one import browser test run with `-g` ran all 355 (the
+  "import" project depends on "desktop" and "phone"), and was skipped
+  when the dev-only viewer test failed. Run an import test alone with
+  `--project=import --no-deps`.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner

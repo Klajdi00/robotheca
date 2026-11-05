@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { FinishForm } from "@/components/import/finish-form";
+import { GitHubImg } from "@/components/robots/files/github-img";
+import { ModelPanel } from "@/components/robots/model-viewer/panel";
+import { importViewerModel } from "@/lib/import/preview";
+import { rawUrl } from "@/lib/robots/links";
 import { ImportSteps } from "@/components/import/steps";
 import { Buildability } from "@/components/robots/sections/buildability";
 import { Container } from "@/components/layout/section";
@@ -71,6 +75,30 @@ export default async function ReviewPage({
           software: license.software,
         })
       : null;
+  // The preview of the chosen files (item 15).
+  const model = importViewerModel(job);
+  const photoPath = job.draft.files?.images?.[0];
+  const photo =
+    photoPath && job.commitSha
+      ? rawUrl({ sourceRepo: job.repoUrl, sourceRef: job.commitSha }, photoPath)
+      : null;
+  const photoView = photo ? (
+    <figure className="flex flex-col gap-1">
+      <GitHubImg
+        src={photo}
+        alt={`Photo of ${job.draft.name || "the robot"}`}
+        direct
+        className="max-h-[360px] rounded-card border border-border object-contain"
+      />
+      <figcaption className="font-mono text-[13px] break-words text-muted">
+        {photoPath}
+      </figcaption>
+    </figure>
+  ) : (
+    <p className="rounded-card border border-border bg-panel px-4 py-3 text-[15px] text-muted">
+      No photo chosen.
+    </p>
+  );
   // The score the robot will get once published (Phase 9).
   const facts = factsFromImport(job.analysis, job.draft);
   const score = facts ? buildabilityScore(facts) : null;
@@ -118,6 +146,35 @@ export default async function ReviewPage({
               {job.draft.name || "Unnamed robot"}
             </h2>
             <p className="text-[16px] text-text-2">{job.draft.summary}</p>
+            {/* The preview (item 15, 2026-11-04): the photo and the 3D view
+                of the files chosen on the card, straight from GitHub at
+                the pinned commit; nothing is stored before publishing. */}
+            <section
+              aria-labelledby="preview-title"
+              className="flex flex-col gap-2"
+            >
+              <h3 id="preview-title" className="text-[17px] font-bold">
+                Preview: the photo and the 3D view
+              </h3>
+              {model ? (
+                <ModelPanel
+                  model={model}
+                  robotName={job.draft.name || "the robot"}
+                  hasPhoto={photo !== null}
+                >
+                  {photoView}
+                </ModelPanel>
+              ) : (
+                <>
+                  {photoView}
+                  <p className="text-[14px] text-muted">
+                    {job.draft.files?.urdf
+                      ? "The 3D view of this URDF is made when the robot is published (its meshes are not STL files, or they were read before previews existed)."
+                      : "No 3D robot description chosen: the robot page shows the photo and the files."}
+                  </p>
+                </>
+              )}
+            </section>
             {classified && (
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 rounded-card border border-border bg-panel p-4 text-[15px]">
                 <dt className="text-muted">Hardware license</dt>

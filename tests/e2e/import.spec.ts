@@ -89,6 +89,14 @@ test("the creator imports a repository with a robot.yaml and publishes it", asyn
   );
   await expect(score).toContainText("A URDF with all its mesh files.");
   await expect(score).toContainText("2 lines:");
+  // The preview of the chosen files before publishing (item 15): the URDF
+  // can be opened in 3D from GitHub at the pinned commit.
+  const preview = page.getByRole("region", {
+    name: "Preview: the photo and the 3D view",
+  });
+  await expect(
+    preview.getByRole("button", { name: /^View the robot in 3D/ }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Publish" }).click();
   await expect(
     page.getByRole("heading", { name: "Fixture Arm is on Robotheca" }),
