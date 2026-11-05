@@ -7,11 +7,11 @@ import type { PrismaClient } from "@/generated/prisma/client";
 // no statement of reasons.
 
 /**
- * Hidden until the owner says yes to the /privacy words
- * (docs/PRIVACY_CORRECTIONS_DRAFT.md); CORRECTIONS_PREVIEW=1 shows it on a
- * local preview and in the browser tests.
+ * Open since the owner's yes to the /privacy words (2026-11-05, midday;
+ * /privacy#outdated). False hides the form and its link again;
+ * CORRECTIONS_PREVIEW=1 then shows them on a local preview.
  */
-export const CORRECTIONS_OPEN = false;
+export const CORRECTIONS_OPEN = true;
 
 export function correctionsShown(): boolean {
   return CORRECTIONS_OPEN || process.env.CORRECTIONS_PREVIEW === "1";

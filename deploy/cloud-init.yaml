@@ -8,7 +8,7 @@
 # - one admin user, "robotheca", signing in with SSH keys only; no root
 #   login and no passwords (the key's passphrase protects the account, so
 #   sudo asks for none);
-# - security updates installed every day, with a reboot at 04:30 UTC when
+# - security updates installed every day, with a reboot at 00:45 UTC when
 #   one needs it;
 # - fail2ban blocks addresses that keep failing to sign in;
 # - Docker Engine from Docker's own repository, its signing key checked
@@ -64,9 +64,9 @@ write_files:
       APT::Periodic::Unattended-Upgrade "1";
   - path: /etc/apt/apt.conf.d/52robotheca-unattended-upgrades
     content: |
-      // Security updates every day; reboot at 04:30 UTC when one needs it.
+      // Security updates every day; reboot at 00:45 UTC when one needs it (the quietest hour, the owner, 2026-11-05).
       Unattended-Upgrade::Automatic-Reboot "true";
-      Unattended-Upgrade::Automatic-Reboot-Time "04:30";
+      Unattended-Upgrade::Automatic-Reboot-Time "00:45";
       Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
       Unattended-Upgrade::Remove-Unused-Dependencies "true";
   - path: /etc/fail2ban/jail.d/robotheca.local

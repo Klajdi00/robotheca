@@ -45,11 +45,9 @@ describe("a report of outdated info", () => {
     expect(areaLabel("unknown")).toBe("unknown");
   });
 
-  it("stays hidden until the owner's yes, unless previewed", () => {
-    expect(CORRECTIONS_OPEN).toBe(false);
+  it("is open since the owner's yes to the /privacy words", () => {
+    expect(CORRECTIONS_OPEN).toBe(true);
     vi.stubEnv("CORRECTIONS_PREVIEW", "");
-    expect(correctionsShown()).toBe(false);
-    vi.stubEnv("CORRECTIONS_PREVIEW", "1");
     expect(correctionsShown()).toBe(true);
   });
 });

@@ -25,7 +25,7 @@ const mail = (
 // for the public beta (2026-10-11). Change the date with every change.
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy" updated="31 October 2026">
+    <LegalPage title="Privacy" updated="5 November 2026">
       <p>
         Robotheca keeps as little about you as it can. You can browse every
         robot without an account. There are no ads, no analytics and no tracking
@@ -172,6 +172,20 @@ export default function PrivacyPage() {
         decision, whether or not you still have an account.
       </p>
 
+      <h2 id="outdated" className={h2}>
+        When you report outdated information
+      </h2>
+      <p>
+        On each robot page, &ldquo;Report outdated info&rdquo; lets anyone tell
+        us that a price, a part, a license, a photo, a file or the guide has
+        changed. We store what you wrote, which part of the page it is about,
+        the robot, your email address if you give one (only to answer you) and,
+        if you are signed in, your account. A person reads each one; nothing on
+        the page changes automatically. Only the people who run Robotheca see
+        them. Your connection&apos;s IP address is counted in the server&apos;s
+        memory to limit abuse, never stored.
+      </p>
+
       <h2 className={h2}>When you write to us</h2>
       <p>
         If you write to {contactEmail}, we keep your message and your address to
@@ -199,6 +213,11 @@ export default function PrivacyPage() {
           6(1)(f)).
         </li>
         <li>
+          Reports of outdated information: our legitimate interest in keeping
+          robot pages accurate, and in answering you when you leave an address
+          (Art. 6(1)(f)).
+        </li>
+        <li>
           Your questions to the build assistant and its answers: to answer you
           (Art. 6(1)(b)); keeping them 30 days to check answers and limit abuse:
           our legitimate interest (Art. 6(1)(f)).
@@ -219,6 +238,10 @@ export default function PrivacyPage() {
         </li>
         <li>
           Questions to the build assistant and their answers: 30 days, deleted
+          automatically.
+        </li>
+        <li>
+          Reports of outdated information: one year after they are sent, deleted
           automatically.
         </li>
         <li>
@@ -289,15 +312,16 @@ export default function PrivacyPage() {
           <strong className={strong}>Download my data:</strong> a JSON file with
           everything above (profile, sign-ins, sessions, imports, the robots you
           manage or suggested, your favourites, your questions to the build
-          assistant). Sign-in tokens are left out.
+          assistant, your reports of outdated information). Sign-in tokens are
+          left out.
         </li>
         <li>
           <strong className={strong}>Delete my account:</strong> your profile,
-          sign-ins, sessions, imports, favourites and questions to the build
-          assistant are deleted. Robots you published stay on Robotheca,
-          credited to the creator of their repository, and robots you suggested
-          no longer show your name. For your safety, this needs a sign-in within
-          the last day.
+          sign-ins, sessions, imports, favourites, questions to the build
+          assistant and reports of outdated information are deleted. Robots you
+          published stay on Robotheca, credited to the creator of their
+          repository, and robots you suggested no longer show your name. For
+          your safety, this needs a sign-in within the last day.
         </li>
       </ul>
       <p>

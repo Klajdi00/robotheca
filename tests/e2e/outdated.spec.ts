@@ -3,8 +3,8 @@ import { pool, signInAs } from "./support/session";
 
 // "Report outdated info" (item 22.16b): anyone tells Robotheca something on
 // a robot page has changed; the admins read it on /admin/reports, apart
-// from the legal reports, and mark it done. Hidden on the site until the
-// owner's yes to the /privacy words (on here: CORRECTIONS_PREVIEW=1).
+// from the legal reports, and mark it done. Open since the owner's yes to
+// the /privacy words (2026-11-05; /privacy#outdated).
 
 const SLOW = { timeout: 30_000 };
 const MARK = "E2E outdated:";
