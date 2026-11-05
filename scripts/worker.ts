@@ -12,6 +12,7 @@ import { deleteExpired } from "../src/lib/account/expired";
 import { deleteOldQuestions } from "../src/lib/assistant/ask";
 import { deleteOldCorrections } from "../src/lib/corrections/correction";
 import { githubReader } from "../src/lib/github";
+import { runLinkChecks } from "../src/lib/links/run";
 import type { WorkerDeps } from "../src/lib/import/jobs";
 import { claimNext, enqueue, requeueJob } from "../src/lib/jobs/queue";
 import { llmProvider } from "../src/lib/llm";
@@ -44,6 +45,14 @@ const SOFTWARE_CHECKS_PER_HOUR = 25;
 const ROBOT_STATS_PER_HOUR = 60;
 /** The same for the catalogue's entries (mixed home rows, 2026-10-16). */
 const SOFTWARE_STATS_PER_HOUR = 100;
+/**
+ * The weekly link check (item 22.16c, src/lib/links): a run every hour, the
+ * first an hour after the worker starts, so the /bot page that announces it
+ * is live first (the owner, 2026-11-05). Beside the job loop: its waits of
+ * 10 seconds per site never hold up imports. Never in test mode (no request
+ * leaves the computer in tests).
+ */
+const LINK_CHECK_EVERY_MS = 60 * 60_000;
 
 const positive = (value: string | undefined, fallback: number) => {
   const n = Number(value);
@@ -83,6 +92,24 @@ async function main() {
   };
   process.on("SIGINT", stop);
   process.on("SIGTERM", stop);
+
+  if (!testMode()) {
+    let checking = false;
+    setInterval(() => {
+      if (checking || stopping) return;
+      checking = true;
+      runLinkChecks({ db: prisma })
+        .then((r) =>
+          console.log(
+            `Link check: ${r.checked} checked (${r.ok} answer, ${r.failed} failed), ${r.notChecked} not checked`,
+          ),
+        )
+        .catch((e) => console.error("Link check failed:", e))
+        .finally(() => {
+          checking = false;
+        });
+    }, LINK_CHECK_EVERY_MS).unref();
+  }
 
   console.log(
     `Worker ready: ${concurrency} job(s) at a time, health on http://127.0.0.1:${port}/health` +

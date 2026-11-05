@@ -896,6 +896,27 @@ enum ReportStatus {
   DECIDED
 }
 
+/// The weekly link check (item 22.16c, the owner's yes of 2026-11-05): one
+/// row per outside link a robot page shows, on a site the check may ask
+/// (src/lib/links/sites.ts). "May be broken" after two failures in a row;
+/// nothing on a page is ever removed or changed.
+model LinkCheck {
+  id            String    @id @default(cuid())
+  url           String    @unique
+  host          String
+  /// ok | broken | no_answer | not_checked (src/lib/links/check.ts).
+  lastResult    String?
+  lastStatus    Int?
+  /// Why it was not checked, when it was not (robots.txt, the site's terms).
+  note          String?
+  lastCheckedAt DateTime?
+  /// 404, 410 or no answer, in a row; an answer sets it back to 0.
+  failuresInRow Int       @default(0)
+  createdAt     DateTime  @default(now())
+
+  @@index([lastCheckedAt])
+}
+
 enum CorrectionStatus {
   NEW
   DONE

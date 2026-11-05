@@ -143,6 +143,16 @@ export function AccountMenu({
             Step-by-step guides
           </Link>
         )}
+        {admin && (
+          <Link href="/admin/sensors" className={item}>
+            Sensor tags
+          </Link>
+        )}
+        {admin && (
+          <Link href="/admin/links" className={item}>
+            Link check
+          </Link>
+        )}
         <form action={signOut}>
           <button type="submit" className={item}>
             Sign out
