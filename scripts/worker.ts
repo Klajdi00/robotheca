@@ -47,12 +47,14 @@ const ROBOT_STATS_PER_HOUR = 60;
 const SOFTWARE_STATS_PER_HOUR = 100;
 /**
  * The weekly link check (item 22.16c, src/lib/links): a run every hour, the
- * first an hour after the worker starts, so the /bot page that announces it
- * is live first (the owner, 2026-11-05). Beside the job loop: its waits of
- * 10 seconds per site never hold up imports. Never in test mode (no request
- * leaves the computer in tests).
+ * first 10 minutes after the worker starts (the /bot page that announces it
+ * has been live since 2026-11-05 12:17 UTC; an hour's wait after each
+ * restart kept deploys from ever reaching a first run). Beside the job
+ * loop: its waits of 10 seconds per site never hold up imports. Never in
+ * test mode (no request leaves the computer in tests).
  */
 const LINK_CHECK_EVERY_MS = 60 * 60_000;
+const LINK_CHECK_FIRST_MS = 10 * 60_000;
 
 const positive = (value: string | undefined, fallback: number) => {
   const n = Number(value);
@@ -95,7 +97,7 @@ async function main() {
 
   if (!testMode()) {
     let checking = false;
-    setInterval(() => {
+    const linkCheck = () => {
       if (checking || stopping) return;
       checking = true;
       runLinkChecks({ db: prisma })
@@ -108,7 +110,11 @@ async function main() {
         .finally(() => {
           checking = false;
         });
-    }, LINK_CHECK_EVERY_MS).unref();
+    };
+    setTimeout(() => {
+      linkCheck();
+      setInterval(linkCheck, LINK_CHECK_EVERY_MS).unref();
+    }, LINK_CHECK_FIRST_MS).unref();
   }
 
   console.log(
