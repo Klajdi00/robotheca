@@ -89,3 +89,42 @@ open_robot_actuator_hardware (read at 66af152).
   (2 days), the change feed and removal within 24 hours (1 day), credits
   and the badge (half a day), tests and a dry run on 20 designs read by a
   person (1 day).
+
+## Their condition, applied (2026-11-05, evening)
+
+The owner, after the first live version: every link that leaves Robotheca
+goes to the design's page on Thingiverse; no 3D viewer on Robotheca. The
+rule holds for every Thingiverse design (thingiverse.ts), with a browser
+test (tests/e2e/thingiverse.spec.ts: on such a page, no link to github.com,
+every link leaving goes to thing:… or a licence's text on spdx.org, no 3D
+viewer or Try it, and its files and Try it pages send the visitor on).
+
+**Before** (the live page, deploy e398f80), links leaving Robotheca:
+"Source files on GitHub" and the source line (the repository, twice), the
+creator @ToolKnox (github.com/ToolKnox), "Issues on GitHub" and "Pull
+requests on GitHub", Solo-8's repository (the remix and the photo's
+authors), the original's LICENSE file and its photo file on GitHub; the
+3D viewer showed the files on Robotheca (a stored preview, and the
+originals from GitHub on request); "pinned to commit" and "at commit" on
+the page.
+
+**After**: thing:7424257 seven times (Download on Thingiverse, twice; View
+in 3D on Thingiverse; Ask the creator on Thingiverse; the source line;
+the parts list and files notes) and spdx.org three times (BSD-3-Clause).
+Names as text: TomKnox, ToolKnox on GitHub (not confirmed to be one
+person), Felix Grimminger and the Open Dynamic Robot Initiative, the
+original's notice in full. No commit, no "Last checked on GitHub". The
+parts list's shops, the creator's other links and the order board show no
+link on a Thingiverse design. Its files and Try it pages redirect to the
+design's page. "Open source · free files" is back (the page now reads its
+own summary, listed or not).
+
+Still loaded from GitHub, for display only: the photo (through Robotheca's
+image service), and the photos of the "Other quadrupeds" robots at the
+bottom (other robots, not this design). The site footer keeps Robotheca's
+own accounts (GitHub, Instagram, TikTok, X), as on every page.
+
+Software it names: ODRI's Master Board is in the catalogue
+(/software/odri-master-board): an editor's link to it, without a file
+reference (which would link to GitHub). ODRI's control interface
+(odri_control_interface) is not in the catalogue: named, not linked.

@@ -7,7 +7,8 @@ import { RobotSection, subHeading } from "@/components/robots/robot-section";
 import { languageName } from "@/components/robots/translation-note";
 import type { RobotPageData } from "@/lib/data/robots";
 import type { TranslatedSection } from "@/lib/describe/translate";
-import { rawUrl } from "@/lib/robots/links";
+import { filesOn, newIssueUrl, rawUrl } from "@/lib/robots/links";
+import { thingiverseDesign, thingUrl } from "@/lib/robots/thingiverse";
 import { translationCredit } from "@/lib/robots/translation-credit";
 import { filesHref } from "@/lib/robots/repo-files";
 
@@ -53,7 +54,13 @@ export function BuildGuide({
     stepByStep,
   } = data;
   const steps = robot.buildSteps;
-  const repo = { sourceRepo: robot.sourceRepo, sourceRef: robot.sourceRef };
+  // A Thingiverse design: every link leaving goes to its page.
+  const thing = thingiverseDesign(robot.sourceRepo);
+  const repo = {
+    sourceRepo: robot.sourceRepo,
+    sourceRef: robot.sourceRef,
+    filesOn: filesOn(robot.sourceRepo),
+  };
   const rawBase = rawUrl(repo, "")?.replace(/\/$/, "") ?? "";
   const filesBase = `/robots/${robot.slug}/files`;
   const languageOf = (path: string) =>
@@ -144,7 +151,8 @@ export function BuildGuide({
                   </Link>
                 ) : step.url ? (
                   <External
-                    href={step.url}
+                    // A Thingiverse design: every link leaving goes there.
+                    href={thing ? thingUrl(thing) : step.url}
                     className={`${row} hover:text-link-hover`}
                   >
                     {body}
@@ -224,10 +232,7 @@ export function BuildGuide({
                 ? ": Robotheca's English translation is here so you can read it and build the robot."
                 : "."}{" "}
               To reuse it,{" "}
-              <External
-                href={`${robot.sourceRepo}/issues/new`}
-                className={inlineLink}
-              >
+              <External href={newIssueUrl(robot)} className={inlineLink}>
                 ask the creator on GitHub
               </External>
               . Creators can ask Robotheca to remove it at{" "}
@@ -258,7 +263,7 @@ export function BuildGuide({
             Read the creator&apos;s guide
           </Link>
           <External
-            href={`${robot.sourceRepo}/issues/new`}
+            href={newIssueUrl(robot)}
             className={`inline-flex min-h-11 items-center font-semibold ${linkStyle}`}
           >
             Ask the creator on GitHub
@@ -309,10 +314,7 @@ export function BuildGuide({
       {!main && others.length > 0 && !guideReusable && (
         <p className="mt-2 text-[13px] text-muted">
           These guides are shown as the creator wrote them.{" "}
-          <External
-            href={`${robot.sourceRepo}/issues/new`}
-            className={inlineLink}
-          >
+          <External href={newIssueUrl(robot)} className={inlineLink}>
             Ask the creator on GitHub
           </External>
         </p>

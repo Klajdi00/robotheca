@@ -1,3 +1,4 @@
+import type { Prisma } from "@/generated/prisma/client";
 import "server-only";
 import { cache } from "react";
 import { connection } from "next/server";
@@ -92,6 +93,20 @@ export const getRobotSummariesForCopy = cache(async (): Promise<Summaries> =>
   testMode() ? loadRobotSummaries() : summaries.get(),
 );
 
+/**
+ * One robot's summary for its own page, listed or not (an unlisted
+ * Thingiverse pilot page still shows its license line, 2026-11-05).
+ */
+export const getRobotSummaryForPage = cache(
+  async (slug: string): Promise<RobotSummary | undefined> => {
+    const { robots } = await getRobotSummariesForCopy();
+    return (
+      robots.find((r) => r.slug === slug) ??
+      (await loadRobotSummaries({ slug })).robots[0]
+    );
+  },
+);
+
 // Kept between requests (src/lib/data/fresh-cache.ts): read again when a
 // robot is added, removed or saved (its updatedAt) or the exchange rates
 // change, and at least every minute. Not in test mode: browser tests change
@@ -147,12 +162,14 @@ async function aiFilesOf(
   return new Map(rows.map((r) => [r.id, aiFilesKept.get(r.id)?.files ?? []]));
 }
 
-async function loadRobotSummaries(): Promise<Summaries> {
+async function loadRobotSummaries(
+  // Listed robots only: a Thingiverse pilot page is not (visibility.ts).
+  where: Prisma.RobotWhereInput = listedRobots(),
+): Promise<Summaries> {
   const now = new Date();
   const [rows, rates, snapshots, videos] = await Promise.all([
     db.robot.findMany({
-      // Listed robots only: a Thingiverse pilot page is not (visibility.ts).
-      where: listedRobots(),
+      where: publicRobots(where),
       // Not the file list: thousands of entries per robot.
       omit: { repoTree: true, robotYaml: true },
       include: {

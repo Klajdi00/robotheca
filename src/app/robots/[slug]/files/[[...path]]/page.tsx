@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { FileView } from "@/components/robots/files/file-view";
 import { Container } from "@/components/layout/section";
 import { getRobotFiles, getTranslation } from "@/lib/data/robots";
+import { thingiverseDesign, thingUrl } from "@/lib/robots/thingiverse";
 import { formatBytes } from "@/lib/model/viewer";
 import { rawUrl } from "@/lib/robots/links";
 import {
@@ -51,6 +52,9 @@ export default async function FilesPage({ params }: Props) {
   const { slug, path } = await params;
   const robot = await getRobotFiles(slug);
   if (!robot) notFound();
+  // A Thingiverse design's files are on Thingiverse (the owner, 2026-11-05).
+  const thing = thingiverseDesign(robot.sourceRepo);
+  if (thing) redirect(thingUrl(thing));
   const current = decodeSegments(path);
   const filesBase = `/robots/${robot.slug}/files`;
   const repo = { sourceRepo: robot.sourceRepo, sourceRef: robot.sourceRef };

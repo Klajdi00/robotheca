@@ -49,7 +49,7 @@ const {
   softwareListMetadata,
   toRobotLink,
 } = await import("@/lib/software/public");
-const { publicRobots } = await import("@/lib/robots/visibility");
+const { listedRobots } = await import("@/lib/robots/visibility");
 
 type Summary = Parameters<typeof filterSoftware>[0][number];
 
@@ -84,12 +84,13 @@ describe("which entries the public sees", () => {
     expect(select.checkError).toBeUndefined();
   });
 
-  it("an entry's page: a published entry and its public robots only", async () => {
+  it("an entry's page: a published entry and its listed public robots only", async () => {
     findFirst.mockResolvedValue(null);
     expect(await getSoftwarePage("a-draft")).toBeNull();
     const query = findFirst.mock.calls[0][0];
     expect(query.where).toEqual({ slug: "a-draft", status: "PUBLISHED" });
-    expect(query.select.robotLinks.where).toEqual({ robot: publicRobots() });
+    // Listed robots only: an unlisted Thingiverse pilot page is not named.
+    expect(query.select.robotLinks.where).toEqual({ robot: listedRobots() });
     expect(query.select.survey).toBeUndefined();
     expect(query.select.checkError).toBeUndefined();
     expect(query.select.aliases).toBeUndefined();

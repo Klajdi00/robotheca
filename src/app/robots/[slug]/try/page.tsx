@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Container } from "@/components/layout/section";
 import { Simulator } from "@/components/simulate/simulator";
 import { getSimulation } from "@/lib/data/robots";
+import { thingiverseDesign, thingUrl } from "@/lib/robots/thingiverse";
 import { ADJUSTMENT_TEXT } from "@/lib/simulate/adjust";
 
 // "Try it in the browser" (Phase 8): the robot in MuJoCo, in the visitor's
@@ -30,6 +31,9 @@ export default async function TryPage({ params }: Props) {
   const found = await getSimulation(slug);
   if (!found?.plan) notFound();
   const { robot, plan } = found;
+  // No Try it on Robotheca for a Thingiverse design (the owner, 2026-11-05).
+  const thing = thingiverseDesign(robot.sourceRepo);
+  if (thing) redirect(thingUrl(thing));
 
   return (
     <div className="flex-1 bg-bg text-text">

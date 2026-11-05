@@ -33,7 +33,7 @@ export interface FileViewProps {
   /** https://raw.githubusercontent.com/owner/repo/sha */
   rawBase: string;
   filesBase: string;
-  repo: { sourceRepo: string; sourceRef: string };
+  repo: { sourceRepo: string; sourceRef: string; filesOn?: string | null };
   license: string;
   /**
    * Whether Robotheca may re-encode the robot's pictures (the 3D preview
@@ -194,6 +194,7 @@ export function FileView(props: FileViewProps) {
                 rawBase,
                 filesBase,
                 direct: !props.mediaAllowed,
+                outside: props.repo.filesOn,
               }}
               headingOffset={headingOffset}
               originalUrl={translation.credit.originalUrl}
@@ -202,7 +203,13 @@ export function FileView(props: FileViewProps) {
         ) : text.status === "ok" ? (
           <RepoMarkdown
             text={text.text}
-            context={{ path, rawBase, filesBase, direct: !props.mediaAllowed }}
+            context={{
+              path,
+              rawBase,
+              filesBase,
+              direct: !props.mediaAllowed,
+              outside: props.repo.filesOn,
+            }}
             headingOffset={headingOffset}
           />
         ) : (
@@ -236,7 +243,13 @@ export function FileView(props: FileViewProps) {
         {kind === "markdown" ? (
           <RepoMarkdown
             text={text.text}
-            context={{ path, rawBase, filesBase, direct: !props.mediaAllowed }}
+            context={{
+              path,
+              rawBase,
+              filesBase,
+              direct: !props.mediaAllowed,
+              outside: props.repo.filesOn,
+            }}
             headingOffset={headingOffset}
           />
         ) : (

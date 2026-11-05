@@ -4,6 +4,7 @@ import { RobotSection } from "@/components/robots/robot-section";
 import type { RobotPageData } from "@/lib/data/robots";
 import type { AiEvidence } from "@/lib/robots/ai";
 import { filesHref } from "@/lib/robots/repo-files";
+import { thingiverseDesign } from "@/lib/robots/thingiverse";
 
 // "Works with AI" (public beta step 3b, approved by the owner on
 // 2026-10-11, built 2026-10-14): why this robot has the label, each reason
@@ -13,7 +14,15 @@ import { filesHref } from "@/lib/robots/repo-files";
 
 const proofLink = `inline-flex min-h-11 items-center ${linkStyle}`;
 
-function Proof({ evidence, slug }: { evidence: AiEvidence; slug: string }) {
+function Proof({
+  evidence,
+  slug,
+  onThingiverse,
+}: {
+  evidence: AiEvidence;
+  slug: string;
+  onThingiverse: boolean;
+}) {
   switch (evidence.source) {
     case "files":
       return evidence.path ? (
@@ -31,10 +40,13 @@ function Proof({ evidence, slug }: { evidence: AiEvidence; slug: string }) {
     case "robot.yaml":
       // An ai_models entry: the model's own page; otherwise the robot.yaml
       // Robotheca holds for this robot (software.framework).
-      return evidence.url ? (
+      return evidence.url && !onThingiverse ? (
         <External href={evidence.url} className={proofLink}>
           <span className="break-all">{evidence.url}</span>
         </External>
+      ) : evidence.url ? (
+        // A Thingiverse design: named, not linked.
+        <span className="break-all">{evidence.url}</span>
       ) : (
         <a href={`/robots/${slug}/robot.yaml`} className={proofLink}>
           <span className="sr-only">Stated in </span>
@@ -68,10 +80,18 @@ export function WorksWithAi({
   return (
     <RobotSection id="ai" letter={letter} title="Works with AI">
       <p className="mt-3 max-w-[820px] text-[14px] leading-normal text-muted">
-        Found by Robotheca in the project&apos;s files at commit{" "}
-        <span className="font-mono">{robot.sourceRef.slice(0, 7)}</span>, its
-        robot.yaml and Robotheca&apos;s notes on its documents. Never guessed;
-        Robotheca doesn&apos;t run the code.
+        Found by Robotheca in the project&apos;s files
+        {thingiverseDesign(robot.sourceRepo) ? (
+          ""
+        ) : (
+          <>
+            {" "}
+            at commit{" "}
+            <span className="font-mono">{robot.sourceRef.slice(0, 7)}</span>
+          </>
+        )}
+        , its robot.yaml and Robotheca&apos;s notes on its documents. Never
+        guessed; Robotheca doesn&apos;t run the code.
       </p>
       <ul className="mt-2 grid gap-x-12 border-t border-border sm:grid-cols-2">
         {ai.map((evidence, i) => (
@@ -86,7 +106,11 @@ export function WorksWithAi({
                 {evidence.text}
               </p>
             )}
-            <Proof evidence={evidence} slug={robot.slug} />
+            <Proof
+              evidence={evidence}
+              slug={robot.slug}
+              onThingiverse={Boolean(thingiverseDesign(robot.sourceRepo))}
+            />
           </li>
         ))}
       </ul>

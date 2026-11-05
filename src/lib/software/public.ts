@@ -24,7 +24,7 @@ import {
 import { PAGE_SIZE } from "@/lib/robots/explore";
 import { spdxUrl } from "@/lib/robots/links";
 import { originName } from "@/lib/robots/origin";
-import { publicRobots } from "@/lib/robots/visibility";
+import { listedRobots } from "@/lib/robots/visibility";
 import { matchesWords, queryWords } from "@/lib/search/words";
 import {
   LABEL_NAMES,
@@ -1115,8 +1115,9 @@ export const getSoftwarePage = cache(async (slug: string) => {
     select: {
       ...PAGE_SELECT,
       robotLinks: {
-        // Only robots the public sees (published, not local-only).
-        where: { robot: publicRobots() },
+        // Only robots the public sees and that are listed (an unlisted
+        // Thingiverse pilot page is not named here, visibility.ts).
+        where: { robot: listedRobots() },
         select: {
           relation: true,
           source: true,

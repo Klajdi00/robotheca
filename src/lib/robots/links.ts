@@ -66,9 +66,15 @@ export const archiveUrl = (repo: PinnedRepo) =>
 export const forkUrl = (repo: PinnedRepo) =>
   onThingiverse(repo) ?? `${repo.sourceRepo}/fork`;
 
-export const issuesUrl = (repo: PinnedRepo) => `${repo.sourceRepo}/issues`;
+export const issuesUrl = (repo: PinnedRepo) =>
+  onThingiverse(repo) ?? `${repo.sourceRepo}/issues`;
 
-export const pullsUrl = (repo: PinnedRepo) => `${repo.sourceRepo}/pulls`;
+export const pullsUrl = (repo: PinnedRepo) =>
+  onThingiverse(repo) ?? `${repo.sourceRepo}/pulls`;
+
+/** Where to ask the creator: a new issue, or a Thingiverse design's page. */
+export const newIssueUrl = (repo: PinnedRepo) =>
+  onThingiverse(repo) ?? `${repo.sourceRepo}/issues/new`;
 
 /** SPDX page for a single license id; null for expressions and custom refs. */
 export function spdxUrl(expression: string): string | null {

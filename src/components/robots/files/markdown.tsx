@@ -23,6 +23,11 @@ export interface MarkdownContext {
   filesBase: string;
   /** Pictures straight from GitHub (the license keeps them there). */
   direct?: boolean;
+  /**
+   * Where every link leaving Robotheca goes instead (a Thingiverse design's
+   * page, the owner, 2026-11-05).
+   */
+  outside?: string | null;
 }
 
 const encodePath = (p: string) =>
@@ -75,7 +80,7 @@ export function RepoMarkdown({
             const short = shortLinkText(textOf(children));
             return (
               <a
-                href={href}
+                href={context.outside ?? href}
                 target="_blank"
                 rel="noopener noreferrer nofollow"
                 {...(short && { title: href })}
@@ -135,7 +140,7 @@ export function RepoMarkdown({
             if (isBadge(source, alt)) return null;
             return source ? (
               <a
-                href={source}
+                href={context.outside ?? source}
                 target="_blank"
                 rel="noopener noreferrer nofollow"
               >
