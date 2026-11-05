@@ -539,6 +539,15 @@ corrects something.
 - 2026-11-05: a unit test that does real work (simplifying 217,800
   triangles, 2 s alone) timed out at vitest's 5 s beside the other test
   files and failed the full check. Such a test gets its own timeout.
+- 2026-11-05: a server command used a guessed login (root@robotheca.org)
+  and hung 5 minutes before it was stopped (nothing ran). The login is
+  robotheca@5.75.255.4 (HANDOFF); `ssh` and `scp` get `-o BatchMode=yes
+  -o ConnectTimeout=15`, so a wrong host fails at once.
+- 2026-11-05: the survey's Publish button refuses any import whose
+  licence reading has a problem, and "Read the license by hand" records a
+  custom licence: a standard licence (COMET's LGPL-3.0, an Apache notice)
+  has no button. Before promising "the same code as the admin buttons"
+  for an item, read what that button can actually record.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner

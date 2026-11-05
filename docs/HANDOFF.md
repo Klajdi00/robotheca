@@ -131,7 +131,16 @@ them into the repository (private chats, the owner's account name).
 
 Older steps that are the owner's: OWNER_QUEUE.md "Now".
 
-## Now (5 November, 13:55; the owner's answers of 13:36)
+## Now (5 November, 20:30 UTC)
+
+Live: d2012cb (19:58 UTC): the Thingiverse pilot page their way
+(unlisted, noindex). The reviews the owner handed over are done
+(docs/reviews/2026-11-05.md; backup pre-data-reviews-20261105-2020).
+**The build plan is docs/BUILD_PLAN.md**: every report says where we are
+in it; next is item 1, the layouts (branch layouts-v2). New robots wait:
+docs/batches/LATER.md. Thingiverse: nothing until their key and terms.
+
+## Earlier the same day (13:55; the owner's answers of 13:36)
 
 Live: f8d5d15 (deployed 12:50 UTC; deploys.log has a mistyped id and a
 correction line): the link check with Crawl-delay and the second batch of

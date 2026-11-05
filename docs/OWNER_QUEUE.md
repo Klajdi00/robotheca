@@ -1405,6 +1405,25 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
            recording sent. The real import: about 5 to 6 days, a new
            source platform (a data format change) and their API key.
 
+22.33. **The owner's message of 2026-11-05 (evening)**:
+        Part 1, the Thingiverse page their way: **live** d2012cb (backup
+        pre-1105g-20261105-1945, full check EXIT 0), the ODRI Master
+        Board link added; the footer keeps Robotheca's own accounts.
+        Part 2a, the reviews: **done** 20:20 UTC (backup
+        pre-data-reviews-20261105-2020), through the admin buttons' code,
+        recorded as "review-agent (the owner's instruction of
+        2026-11-05)": 106 tags confirmed and 12 rejected; guides SO-ARM-102
+        and MARPY published, the 5 old drafts rejected; 12 software
+        entries published. Left for you, one line each:
+        docs/reviews/2026-11-05.md (8 guides, 25 software, 12 survey
+        imports, 44 tags). **Your decision**: a survey button that records
+        a choice between the standard licences the reader found (COMET,
+        BiDexHand, Rebelia, mjbots quad, Doly DIY), recommended, about
+        half a day with tests. Part 2b: nothing more on Thingiverse until
+        their key and terms. Part 2c: docs/BUILD_PLAN.md. Part 2d:
+        docs/batches/LATER.md (Asimov 1 is already on Robotheca:
+        asimovinc/asimov-1 redirects to menloresearch/asimov-1).
+
 ## Earlier decisions still open
 
 - **Four robot photos and ElectronBot's copy**: **done** 2026-10-29 on

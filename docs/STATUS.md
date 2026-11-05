@@ -604,6 +604,19 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-11-05 (20:20 UTC): the reviews the owner handed over, done on
+  the live data through the admin buttons' code (backup
+  pre-data-reviews-20261105-2020): 106 sensor and board tags confirmed,
+  12 rejected ("Runs on NVIDIA Jetson" now 21 robots); SO-ARM-102's and
+  MARPY's step-by-step guides published, 5 old drafts rejected; 12
+  software and AI model entries published (ROS 1, ROS 2, Space ROS,
+  Gazebo Classic, Nav2, Cosmos, Isaac ROS, GR00T N1.6 and N1.5,
+  Cosmos-Predict2.5, -Transfer2.5, -Reason2). Left for the owner:
+  docs/reviews/2026-11-05.md. The build plan: docs/BUILD_PLAN.md.
+- 2026-11-05 (19:58 UTC): DEPLOYED d2012cb on the owner's go: the
+  Thingiverse page their way (every link leaving goes to the design's
+  page, no 3D viewer), the ODRI Master Board link (backup
+  pre-1105g-20261105-1945).
 - 2026-11-05 (evening): DEPLOYED e398f80 on the owner's go ("put the
   link live [the Thingiverse pilot], I want to present it to them";
   backup pre-1105f-20261105-1812 first; full check unit 1649, database
