@@ -299,6 +299,20 @@ describe("license files", () => {
         { path: "firmware/LICENSE", id: "MIT" },
       ]).software?.expression,
     ).toBe("MIT");
+    // A design license deeper in hardware/ stays the hardware's (ProtoBot,
+    // checked on the live data the same day).
+    expect(
+      assignLicenses([
+        { path: "LICENSE.txt", id: "Apache-2.0" },
+        {
+          path: "hardware/robot/DIY EDITION/LICENSE.txt",
+          id: "CC-BY-NC-SA-4.0",
+        },
+      ]),
+    ).toMatchObject({
+      hardware: { expression: "CC-BY-NC-SA-4.0" },
+      software: { expression: "Apache-2.0" },
+    });
   });
 
   // XLeRobot (decided 2026-10-06): the root LICENSE applies to the robot; a

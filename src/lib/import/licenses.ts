@@ -229,16 +229,18 @@ export function assignLicenses(
       notes.push(f);
       continue;
     }
-    // The role comes from the license's own folder or name, or from a
-    // hardware license's id, never from a folder further up: a library's
-    // LICENSE deep inside firmware/ is that library's (MABEL's
-    // firmware/swerve_drive/sparkcan_py/LICENSE, MIT, was read as the
-    // robot's software license over the root's Apache-2.0, 2026-11-04).
+    // The software role comes from the license's own folder or name, never
+    // from a folder further up: a library's LICENSE deep inside firmware/
+    // is that library's (MABEL's firmware/swerve_drive/sparkcan_py/LICENSE,
+    // MIT, was read as the robot's software license over the root's
+    // Apache-2.0, 2026-11-04). The hardware role still comes from any
+    // folder of the path: a design license in hardware/robot/DIY EDITION/
+    // is the hardware's (ProtoBot, checked on the live data that day).
     const parts = f.path.split("/");
     const name = parts.pop()!;
     const own = `${parts.at(-1) ?? ""}/${name}`;
     const role =
-      (f.id && HARDWARE_LICENSE.test(f.id)) || HARDWARE_PATH.test(own)
+      (f.id && HARDWARE_LICENSE.test(f.id)) || HARDWARE_PATH.test(f.path)
         ? "hardware"
         : SOFTWARE_PATH.test(own)
           ? "software"
