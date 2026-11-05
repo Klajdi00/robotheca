@@ -1170,6 +1170,17 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
             data or numbers copied until the licence of their results is
             known. First: what exists today and the effort; nothing live
             without your go.
+        16. **Your message of 2026-11-05 (afternoon)**: NVIDIA's open
+            robotics stack, research first. (1) Isaac Lab, Isaac Sim, Isaac
+            ROS, Newton, cuRobo, GR00T (models and code), Cosmos (models):
+            which are in the catalogue, the missing ones added the usual
+            way, each licence read from its own repository and shown
+            exactly (NVIDIA's own model licence included), linked to the
+            robots that use them. (2) "Runs on NVIDIA Jetson": the robots
+            whose parts list has a Jetson board (which model, how many
+            each), and a collection or filter proposed; also for your
+            NVIDIA Inception application. Counts and effort first; nothing
+            live without your go.
         The lawyer brief waits.
     27. **Your message of 2026-11-04 (urgent, before the rest of Part A)**:
         MABEL, launched that day (NYU and the University of Toronto; 56

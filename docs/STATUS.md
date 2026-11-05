@@ -604,6 +604,21 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-11-05 (afternoon): DEPLOYED 61c9db1 on the owner's go ("Run it
+  now", 22.30; backups pre-1105c-20261105-1210, taken first, and the
+  deploy's own; migrations 20261105130000_robot_sensors and
+  20261105140000_link_checks). Full check on 61c9db1: unit 1641, database
+  181, browser 358 (17 skipped), EXIT 0, under 9 minutes (one-worker build,
+  4.4 GB free; two earlier runs were stopped by Claude Code for memory). In
+  it: the /bot words for the link check (English and Chinese, the English
+  prevails); the weekly link check (allow-listed sites only, robots.txt
+  first, 10 s per site; its first run an hour after the worker starts;
+  /admin/links); sensor tags (`npm run robots:sensors -- --apply` after
+  the deploy: 34 tags shown on 29 robots, 159 waiting on /admin/sensors);
+  MABEL's "Confirmed by the creator on X, 5 November 2026".
+- 2026-11-05 (midday): DEPLOYED e456e1f ("Report outdated info" and
+  /privacy#outdated; backup pre-1105b-20261105-1116; migration
+  20261105110000_corrections; full check 9 min).
 - 2026-11-05 (morning): DEPLOYED df0ae31 on the owner's go of that
   morning (22.29; backups pre-1105-20261105-1002, taken first, and
   pre-deploy-20261105-1029; no migration, every page 200 on both web
