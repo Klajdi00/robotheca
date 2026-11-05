@@ -6,6 +6,7 @@ import {
   type RobotYaml,
 } from "@/lib/robot-yaml";
 import type { Analysis } from "./analyse";
+import type { ChosenFiles } from "./classify";
 import { type Draft, hasNoLicense } from "./draft";
 import type { ImportKind } from "./rights";
 
@@ -26,6 +27,7 @@ export interface CardInput {
   cost_currency: string;
   urdf: string;
   parts_3d: string;
+  cad: string;
   bom: string;
   image: string;
   steps: string;
@@ -51,6 +53,7 @@ export const cardFields: Array<keyof CardInput> = [
   "cost_currency",
   "urdf",
   "parts_3d",
+  "cad",
   "bom",
   "image",
   "steps",
@@ -82,6 +85,7 @@ export function cardInputOf(draft: Draft): CardInput {
     cost_currency: draft.estimated_cost?.currency ?? "",
     urdf: draft.files?.urdf ?? "",
     parts_3d: draft.files?.parts_3d ?? "",
+    cad: draft.files?.cad ?? "",
     bom: draft.files?.bom ?? "",
     image: draft.files?.images?.[0] ?? "",
     steps: (draft.build_steps ?? [])
@@ -102,21 +106,155 @@ export function cardInputOf(draft: Draft): CardInput {
   };
 }
 
-/** Choices offered for each file field (from the analysis only). */
-export function fileChoices(analysis: Analysis) {
+/** One choice of a file field: what detection found, or another. */
+export interface FileChoice {
+  value: string;
+  label: string;
+  /** Not what detection found: choosing it reads the repository again. */
+  other?: true;
+}
+
+export type FileField = "urdf" | "parts_3d" | "cad" | "bom" | "image";
+
+const fileCount = (n: number) => `${n} file${n === 1 ? "" : "s"}`;
+const plain = (paths: string[]): FileChoice[] =>
+  paths.map((p) => ({ value: p, label: p }));
+
+/**
+ * Choices offered for each file field, from the analysis only: what
+ * detection found first, then (item 15, the forum, 2026-11-04) every other
+ * URDF, print folder and CAD folder of the repository, description and
+ * simulation folders included (analysis.options; absent before).
+ */
+export function fileChoices(
+  analysis: Analysis,
+): Record<FileField, FileChoice[]> {
+  const options = analysis.options;
+  const read = new Set(analysis.urdfs.map((u) => u.path));
+  const urdf: FileChoice[] = [
+    ...analysis.urdfs
+      .filter((u) => !u.error)
+      .map((u) => ({ value: u.path, label: `${u.path} (${u.meshes} meshes)` })),
+    ...(options?.urdfs ?? [])
+      .filter((p) => !read.has(p))
+      .map((p): FileChoice => ({ value: p, label: p, other: true })),
+  ];
+  const found = analysis.found.partsFolders.filter((f) => f.path);
+  const parts: FileChoice[] = [
+    ...found.map((f) => ({
+      value: `${f.path}/`,
+      label: `${f.path}/ (${fileCount(f.count)})`,
+    })),
+    ...(options?.printFolders ?? [])
+      .filter((f) => !found.some((g) => g.path === f.path))
+      .map((f): FileChoice => ({
+        value: `${f.path}/`,
+        label: `${f.path}/ (${fileCount(f.count)})`,
+        other: true,
+      })),
+  ];
+  // Absent in partial analyses (tests): no CAD found.
+  const cad = analysis.found.cad ?? { path: "", count: 0 };
+  const cadFound = cad.count > 0 && cad.path ? [cad] : [];
+  const cadChoices: FileChoice[] = [
+    ...cadFound.map((f) => ({
+      value: `${f.path}/`,
+      label: `${f.path}/ (${fileCount(f.count)})`,
+    })),
+    ...(options?.cadFolders ?? [])
+      .filter((f) => f.path !== cad.path || cadFound.length === 0)
+      .map((f): FileChoice => ({
+        value: `${f.path}/`,
+        label: `${f.path}/ (${fileCount(f.count)})`,
+        other: true,
+      })),
+  ];
   return {
-    urdf: analysis.urdfs.filter((u) => !u.error).map((u) => u.path),
-    parts_3d: analysis.found.partsFolders
-      .filter((f) => f.path)
-      .map((f) => `${f.path}/`),
-    bom: [
+    urdf,
+    parts_3d: parts,
+    cad: cadChoices,
+    bom: plain([
       ...new Set([
         ...(analysis.bom ? [analysis.bom.path] : []),
         ...analysis.found.bomCandidates,
       ]),
-    ],
-    image: analysis.found.images,
+    ]),
+    image: plain(analysis.found.images),
   };
+}
+
+/**
+ * The files the person chose that the analysis did not read (item 15):
+ * a URDF it never opened, a print or CAD folder other than the ones it
+ * found. Null when it read them all; else every file choice of the card,
+ * for a second reading that keeps the card.
+ */
+export function rereadFor(
+  analysis: Analysis,
+  chosen: NonNullable<Draft["files"]>,
+): ChosenFiles | null {
+  const folder = (p: string | undefined) => p?.replace(/\/$/, "") || undefined;
+  const listed = analysis.options;
+  const urdf = chosen.urdf || undefined;
+  const parts = folder(chosen.parts_3d);
+  const cad = folder(chosen.cad);
+  const read = {
+    urdf: !!urdf && analysis.urdfs.some((u) => u.path === urdf),
+    parts: !!parts && analysis.found.partsFolders.some((f) => f.path === parts),
+    cad:
+      !!cad &&
+      (analysis.found.cad?.count ?? 0) > 0 &&
+      analysis.found.cad.path === cad,
+  };
+  // Only what the repository's listing holds is read again: a path the
+  // card keeps from a robot.yaml (not listed) stays as it is, untouched.
+  const isListed = {
+    urdf: !!urdf && !!listed?.urdfs.includes(urdf),
+    parts: !!parts && !!listed?.printFolders.some((f) => f.path === parts),
+    cad: !!cad && !!listed?.cadFolders.some((f) => f.path === cad),
+  };
+  const unread =
+    (isListed.urdf && !read.urdf) ||
+    (isListed.parts && !read.parts) ||
+    (isListed.cad && !read.cad);
+  if (!unread) return null;
+  return {
+    ...((read.urdf || isListed.urdf) && { urdf }),
+    ...((read.parts || isListed.parts) && { parts }),
+    ...((read.cad || isListed.cad) && { cad }),
+  };
+}
+
+/**
+ * The card's file fields after a second reading: the URDF chosen when it
+ * can be shown, the folders chosen when they hold files; else left out,
+ * and the card's page says why (files-found.tsx).
+ */
+export function withChosenFiles(
+  draft: Draft,
+  analysis: Analysis,
+  chosen: ChosenFiles,
+): Draft {
+  const files = { ...(draft.files ?? {}) };
+  if (chosen.urdf) {
+    const urdf = analysis.urdfs.find((u) => u.path === chosen.urdf);
+    if (urdf && !urdf.error) files.urdf = urdf.path;
+    else delete files.urdf;
+  }
+  if (chosen.parts) {
+    if (analysis.found.partsFolders.some((f) => f.path === chosen.parts))
+      files.parts_3d = `${chosen.parts}/`;
+    else delete files.parts_3d;
+  }
+  if (chosen.cad) {
+    if (
+      (analysis.found.cad?.count ?? 0) > 0 &&
+      analysis.found.cad.path === chosen.cad
+    )
+      files.cad = `${chosen.cad}/`;
+    else delete files.cad;
+  }
+  return { ...draft, files };
 }
 
 const number = (raw: string): number | null | "invalid" => {
@@ -219,18 +357,34 @@ export function applyCard(options: {
 
   const choices = fileChoices(analysis);
   const files = { ...(draft.files ?? {}) };
-  const pick = (field: "urdf" | "parts_3d" | "bom", options: string[]) => {
+  const pick = (
+    field: "urdf" | "parts_3d" | "cad" | "bom",
+    options: FileChoice[],
+  ) => {
     const value = input[field].trim();
     if (!value) delete files[field];
-    else if (options.includes(value)) files[field] = value;
+    // The card's own value stays even when detection does not list it (a
+    // robot.yaml's path, item 22.14's review, 2026-11-04).
+    else if (
+      options.some((o) => o.value === value) ||
+      value === before.files?.[field]
+    )
+      files[field] = value;
     else errors[field] = "Choose one of the files found.";
   };
   pick("urdf", choices.urdf);
   pick("parts_3d", choices.parts_3d);
+  pick("cad", choices.cad);
   pick("bom", choices.bom);
   const image = input.image.trim();
   if (!image) delete files.images;
-  else if (choices.image.includes(image)) files.images = [image];
+  else if (
+    choices.image.some((o) => o.value === image) ||
+    image === before.files?.images?.[0]
+  )
+    files.images = [image, ...(before.files?.images ?? []).slice(1)].filter(
+      (p, i, all) => all.indexOf(p) === i,
+    );
   else errors.image = "Choose one of the images found.";
   draft.files = files;
 

@@ -27,6 +27,11 @@ function problemText(p: LicenseProblem): string {
 
 export function FilesFound({ analysis }: { analysis: Analysis }) {
   const { found, licenses } = analysis;
+  // The URDF chosen on the card comes first (item 15); one that cannot be
+  // shown says why.
+  const chosenUrdf = analysis.chosen?.urdf
+    ? analysis.urdfs.find((u) => u.path === analysis.chosen?.urdf)
+    : undefined;
   const urdf = analysis.urdfs.find((u) => !u.error);
   const parts = found.partsFolders[0];
   const items: Item[] = [];
@@ -47,6 +52,14 @@ export function FilesFound({ analysis }: { analysis: Analysis }) {
             status: "missing",
           },
     );
+  }
+  if (chosenUrdf?.error) {
+    items.push({
+      title: "The URDF you chose",
+      detail: chosenUrdf.path,
+      note: `It cannot be shown in 3D: ${chosenUrdf.error}.`,
+      status: "missing",
+    });
   }
   items.push(
     urdf

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { type CardState, saveCardAction } from "@/app/import/actions";
-import type { CardInput } from "@/lib/import/card";
+import type { CardInput, FileChoice, FileField } from "@/lib/import/card";
 
 // Step 3: the robot card. Fields filled in automatically are marked
 // "Please check" (mockups/import.html) until the user changes them or
@@ -45,9 +45,22 @@ const SPDX_SUGGESTIONS = [
 const SELECT_LABELS = {
   urdf: "3D robot description (URDF)",
   parts_3d: "Printable parts folder",
+  cad: "CAD source folder",
   bom: "Parts list",
   image: "Photo",
 } as const;
+
+// Item 15 (the forum, 2026-11-04): every URDF, print and CAD folder of
+// the repository, beside what detection found.
+const OTHER_LABELS: Record<FileField, string> = {
+  urdf: "Other URDF files in the repository",
+  parts_3d: "Other folders with STL, 3MF or OBJ files",
+  cad: "Other folders with CAD files",
+  bom: "Other files",
+  image: "Other images",
+};
+const OTHER_HELP =
+  "Not the right one? Choose another: Robotheca reads the repository again with your choice, and keeps this card.";
 
 const inputClass =
   "h-[46px] w-full rounded-input border bg-bg px-3.5 text-[16px] text-text";
@@ -135,12 +148,7 @@ export interface CardFormProps {
   aiFields: string[];
   kind: "OWNER" | "SUGGESTION";
   from: "robot.yaml" | "llm" | "files" | "robot";
-  choices: {
-    urdf: string[];
-    parts_3d: string[];
-    bom: string[];
-    image: string[];
-  };
+  choices: Record<FileField, FileChoice[]>;
   categories: Array<[string, string]>;
   levels: Array<[string, string]>;
   licenseFiles: { hardware: string | null; software: string | null };
@@ -190,29 +198,56 @@ export function CardForm(props: CardFormProps) {
     </Row>
   );
 
-  const select = (
-    field: "urdf" | "parts_3d" | "bom" | "image",
-    none: string,
-  ) => (
-    <Row field={field} label={SELECT_LABELS[field]} state={fieldState(field)}>
-      {({ className, ...aria }) => (
-        <select
-          id={field}
-          name={field}
-          defaultValue={initial[field]}
-          {...aria}
-          className={`${inputClass} ${className}`}
-        >
-          <option value="">{none}</option>
-          {props.choices[field].map((path) => (
-            <option key={path} value={path}>
-              {path}
-            </option>
-          ))}
-        </select>
-      )}
-    </Row>
+  const option = (c: FileChoice) => (
+    <option key={c.value} value={c.value}>
+      {c.label}
+    </option>
   );
+  const select = (field: FileField, none: string) => {
+    const choices = props.choices[field];
+    const found = choices.filter((c) => !c.other);
+    const other = choices.filter((c) => c.other);
+    // The card's current value is always offered, even when detection does
+    // not list it (a robot.yaml's path).
+    const current = initial[field];
+    const kept =
+      current && !choices.some((c) => c.value === current)
+        ? [{ value: current, label: `${current} (as on the card)` }]
+        : [];
+    return (
+      <Row
+        field={field}
+        label={SELECT_LABELS[field]}
+        help={other.length > 0 ? OTHER_HELP : undefined}
+        state={fieldState(field)}
+      >
+        {({ className, ...aria }) => (
+          <select
+            id={field}
+            name={field}
+            defaultValue={current}
+            {...aria}
+            className={`${inputClass} ${className}`}
+          >
+            <option value="">{none}</option>
+            {kept.map(option)}
+            {other.length > 0 ? (
+              <>
+                <optgroup label="Found by Robotheca">
+                  {found.map(option)}
+                </optgroup>
+                <optgroup label={OTHER_LABELS[field]}>
+                  {other.map(option)}
+                </optgroup>
+              </>
+            ) : (
+              found.map(option)
+            )}
+          </select>
+        )}
+      </Row>
+    );
+  };
 
   const choice = (
     field: "category" | "difficulty",
@@ -377,6 +412,7 @@ export function CardForm(props: CardFormProps) {
         </legend>
         {select("urdf", "No 3D robot description")}
         {select("parts_3d", "No printable parts folder")}
+        {select("cad", "No CAD source folder")}
         {select("bom", "No parts list")}
         {select("image", "No photo")}
       </fieldset>

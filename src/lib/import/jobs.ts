@@ -9,6 +9,8 @@ import { readerHandler } from "@/worker/handlers";
 import type { Runner } from "@/worker/runner";
 import { SandboxError } from "@/worker/sandbox";
 import type { Analysis } from "./analyse";
+import { withChosenFiles } from "./card";
+import type { ChosenFiles } from "./classify";
 import {
   buildDraft,
   type Draft,
@@ -50,7 +52,16 @@ export interface ImportFailure {
 
 export interface AnalyseJobInput {
   importJobId: string;
+  /**
+   * A second reading with the files the person chose on the card (item
+   * 15, 2026-11-04): at the same commit, read first, and the card is kept.
+   */
+  chosen?: ChosenFiles;
 }
+
+/** The note when a second reading did not work: the card stays as it was. */
+const REREAD_FAILED =
+  "Robotheca could not read the files you chose this time. Your card is as you left it: choose again, or continue.";
 
 export interface PublishJobInput {
   importJobId: string;
@@ -96,6 +107,25 @@ async function failImport(
   });
 }
 
+/** A second reading that did not work: back to the card, with a note. */
+async function backToCard(
+  deps: Pick<WorkerDeps, "db">,
+  id: string,
+  errors: unknown,
+) {
+  const notes = (errors ?? {}) as unknown as JobNotes;
+  await deps.db.importJob.update({
+    where: { id },
+    data: {
+      status: "ANALYSED",
+      errors: {
+        ...notes,
+        filesNote: REREAD_FAILED,
+      } as unknown as Prisma.InputJsonValue,
+    },
+  });
+}
+
 export async function runAnalyseJob(
   deps: WorkerDeps,
   input: AnalyseJobInput,
@@ -106,24 +136,47 @@ export async function runAnalyseJob(
     include: { user: { select: { githubId: true } } },
   });
   if (!job || job.status !== "PENDING") return;
+  const chosen = input.chosen;
   const ref: RepoRef = {
     owner: job.repoOwner,
     repo: job.repoName,
-    ref: job.ref,
+    // A second reading stays on the commit the card was made from.
+    ref: chosen ? (job.commitSha ?? job.ref) : job.ref,
   };
 
   let result: { analysis: Analysis; readmeText: string };
   try {
     result = await deps.run(
       "import.analyse",
-      { ref },
+      { ref, ...(chosen && { chosen }) },
       readerHandler(deps.reader),
     );
   } catch (e) {
     if (!(e instanceof SandboxError)) throw e;
+    if (chosen) return backToCard(deps, job.id, job.errors);
     return failImport(deps, job.id, { error: analyseError(e) });
   }
   const { analysis, readmeText } = result;
+  if (chosen) {
+    // The card is kept; its file fields take what this reading found.
+    const draft = (job.prefill ?? {}) as Draft;
+    const notes = (job.errors ?? {}) as unknown as JobNotes;
+    const { filesNote: _old, ...kept } = notes;
+    await db.importJob.update({
+      where: { id: job.id },
+      data: {
+        detectedFiles: analysis as unknown as Prisma.InputJsonValue,
+        prefill: withChosenFiles(
+          draft,
+          analysis,
+          chosen,
+        ) as unknown as Prisma.InputJsonValue,
+        status: "ANALYSED",
+        errors: kept as unknown as Prisma.InputJsonValue,
+      },
+    });
+    return;
+  }
   const found = {
     repoOwner: analysis.repo.owner,
     repoName: analysis.repo.name,
@@ -335,6 +388,10 @@ export async function abandonImportJob(
   const job = await deps.db.importJob.findUnique({ where: { id } });
   if (!job) return;
   if (kind === "import.analyse" && job.status === "PENDING") {
+    // A second reading (item 15): the card and the first reading stay.
+    if ((input as AnalyseJobInput).chosen && job.detectedFiles) {
+      return backToCard(deps, id, job.errors);
+    }
     await deps.db.importJob.update({
       where: { id },
       data: {

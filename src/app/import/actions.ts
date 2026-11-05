@@ -57,7 +57,9 @@ export async function saveCardAction(
       ? { errors: result.errors }
       : { error: result.error };
   }
-  redirect(`/import/${id}/review`);
+  // Files chosen that were never read: the card's page waits for the
+  // second reading, then shows what it found.
+  redirect(result.reread ? `/import/${id}` : `/import/${id}/review`);
 }
 
 export interface FinishState {

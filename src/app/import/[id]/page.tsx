@@ -32,15 +32,33 @@ export default async function ImportJobPage({
   const repository = `github.com/${job.repoOwner}/${job.repoName}`;
 
   if (job.status === "PENDING") {
+    // A second reading with the files chosen on the card (item 15): it
+    // keeps the card and reads the same commit.
+    const again = job.detectedFiles !== null;
     return (
       <div className="flex-1 bg-bg text-text">
         <Container className="flex flex-col gap-7 py-10 sm:py-14">
           <ImportSteps current={2} />
-          <Waiting title="Reading the repository…" href={`/import/${id}`}>
-            Robotheca is reading the files of{" "}
-            <span className="font-mono">{repository}</span>
-            {job.robot ? "" : " and filling in the robot card"}. This usually
-            takes less than a minute.
+          <Waiting
+            title={
+              again ? "Reading the files you chose…" : "Reading the repository…"
+            }
+            href={`/import/${id}`}
+          >
+            {again ? (
+              <>
+                Robotheca is reading the files you chose in{" "}
+                <span className="font-mono">{repository}</span>, at the same
+                commit. Your robot card is kept.
+              </>
+            ) : (
+              <>
+                Robotheca is reading the files of{" "}
+                <span className="font-mono">{repository}</span>
+                {job.robot ? "" : " and filling in the robot card"}.
+              </>
+            )}{" "}
+            This usually takes less than a minute.
           </Waiting>
         </Container>
       </div>
@@ -170,6 +188,14 @@ export default async function ImportJobPage({
             <span className="font-semibold text-link-hover">Please check</span>.
             {notes.dropped.length > 0 &&
               ` ${notes.dropped.length} value${notes.dropped.length > 1 ? "s were" : " was"} left out because the README does not state ${notes.dropped.length > 1 ? "them" : "it"}.`}
+          </p>
+        )}
+        {notes.filesNote && (
+          <p
+            role="alert"
+            className="rounded-card bg-warning-bg px-5 py-3 text-[15px] text-warning"
+          >
+            {notes.filesNote}
           </p>
         )}
         {notes.llmNote && (

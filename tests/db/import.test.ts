@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { fixtureReader } from "@/lib/github/fixtures";
-import { cardInputOf } from "@/lib/import/card";
+import { cardInputOf, fileChoices } from "@/lib/import/card";
 import { importKindFor } from "@/lib/import/rights";
 import {
   type Actor,
@@ -111,6 +111,46 @@ describe("import rights", () => {
     expect(await importKindFor(reader, user, { githubId: null })).toBe(
       "SUGGESTION",
     );
+  });
+});
+
+// Item 15 (the forum, 2026-11-04): a folder detection did not offer is
+// chosen on the card; the repository is read again with it, at the same
+// commit, and the card is kept. Before the tests that publish this
+// repository; carol suggests it, so nothing here is published.
+describe("choosing files detection missed", () => {
+  it("reads the repository again with the folder chosen and keeps the card", async () => {
+    const job = await imported("carol", "alice/arm-with-yaml");
+    expect(job.status).toBe("ANALYSED");
+    // The URDF's meshes are not offered as print parts by detection, but
+    // the folder is listed among the others.
+    const choice = fileChoices(job.analysis).parts_3d.find(
+      (c) => c.value === "urdf/meshes/",
+    );
+    expect(choice?.other).toBe(true);
+
+    const input = { ...cardInputOf(job.draft), parts_3d: "urdf/meshes/" };
+    expect(await saveCard(db, actor("carol"), job.id, input)).toEqual({
+      ok: true,
+      reread: true,
+    });
+    expect((await loadJob(db, actor("carol"), job.id))!.status).toBe("PENDING");
+    await work();
+
+    const after = (await loadJob(db, actor("carol"), job.id))!;
+    expect(after.status).toBe("ANALYSED");
+    expect(after.commitSha).toBe(job.commitSha);
+    expect(after.draft.name).toBe(job.draft.name);
+    expect(after.draft.summary).toBe(job.draft.summary);
+    expect(after.draft.files?.parts_3d).toBe("urdf/meshes/");
+    expect(after.analysis.chosen).toMatchObject({ parts: "urdf/meshes" });
+    expect(after.analysis.found.partsFolders[0]).toMatchObject({
+      path: "urdf/meshes",
+    });
+    // Saved again as it is: nothing more to read.
+    expect(
+      await saveCard(db, actor("carol"), job.id, cardInputOf(after.draft)),
+    ).toEqual({ ok: true });
   });
 });
 

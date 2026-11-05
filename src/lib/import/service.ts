@@ -4,7 +4,7 @@ import { enqueue } from "@/lib/jobs/queue";
 import type { LlmProvider } from "@/lib/llm";
 import { parseRobotYaml } from "@/lib/robot-yaml";
 import type { Analysis } from "./analyse";
-import { applyCard, type CardErrors, type CardInput } from "./card";
+import { applyCard, type CardErrors, type CardInput, rereadFor } from "./card";
 import { type Draft, suggestionBlockers } from "./draft";
 import type { AnalyseJobInput, ImportFailure, PublishJobInput } from "./jobs";
 import { importAnyOwner } from "@/lib/test-mode";
@@ -69,6 +69,8 @@ export interface JobNotes {
   dropped: string[];
   llmNote: string | null;
   problems?: string[];
+  /** Why a second reading with the files chosen did not work (item 15). */
+  filesNote?: string;
 }
 
 export async function sameRepoRobot(db: PrismaClient, url: string) {
@@ -158,7 +160,8 @@ export async function saveCard(
   id: string,
   input: CardInput,
 ): Promise<
-  | { ok: true }
+  /** reread: the repository is read again with the files chosen. */
+  | { ok: true; reread?: true }
   | { ok: false; errors: CardErrors }
   | { ok: false; error: "not_found" | "locked" }
 > {
@@ -173,16 +176,34 @@ export async function saveCard(
     aiFields: job.aiFields,
     allowNoLicense: isRobothecaJob(job),
   });
-  await db.importJob.update({
-    where: { id },
-    data: {
-      prefill: applied.draft as unknown as Prisma.InputJsonValue,
-      aiFields: applied.aiFields,
-    },
-  });
-  return Object.keys(applied.errors).length
-    ? { ok: false, errors: applied.errors }
-    : { ok: true };
+  const valid = Object.keys(applied.errors).length === 0;
+  // Item 15 (the forum, 2026-11-04): a file the analysis never read (a
+  // URDF, a print or CAD folder chosen on the card) is read in a second
+  // reading at the same commit, which keeps this card.
+  const chosen = valid
+    ? rereadFor(job.analysis, applied.draft.files ?? {})
+    : null;
+  const data = {
+    prefill: applied.draft as unknown as Prisma.InputJsonValue,
+    aiFields: applied.aiFields,
+  };
+  if (chosen) {
+    const queued = await db.$transaction(async (tx) => {
+      const { count } = await tx.importJob.updateMany({
+        where: { id, status: "ANALYSED" },
+        data: { ...data, status: "PENDING" },
+      });
+      if (count === 0) return false;
+      await enqueue(tx, "import.analyse", {
+        importJobId: id,
+        chosen,
+      } satisfies AnalyseJobInput as unknown as Prisma.InputJsonValue);
+      return true;
+    });
+    return queued ? { ok: true, reread: true } : { ok: false, error: "locked" };
+  }
+  await db.importJob.update({ where: { id }, data });
+  return valid ? { ok: true } : { ok: false, errors: applied.errors };
 }
 
 export type FinishError =
