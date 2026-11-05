@@ -1195,6 +1195,23 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
         Recommended $9,283.03, Maximum $14,721.06; its open_items.csv lists
         what is not costed yet (the hands' frames and tendons, two Teensy
         4.1 boards, the custom PCBs).
+        **Where it stands (2026-11-04, night)**: built and checked on the
+        local preview, not live. The page: the lab photo (CC BY 4.0, from
+        NOTICE), $8,056.03 first with what it leaves out, both licences,
+        the 49-line parts list (USD and CNY lines; the reader now reads a
+        currency column), 3D view (a 4.1 MB preview), "Try it in the
+        browser" (the URDF loads in MuJoCo with all 91 meshes, no
+        adjustment; about 65 MB to download), score 86 "Ready to build"
+        (one zipped STEP assembly, no print-ready STL: the 312 STL counted
+        at first were other robots' and the apps' meshes). In the
+        Moonshots list first; the row and /collections/moonshots stay
+        hidden until you say publish (MOONSHOTS_PUBLISHED). Card fixes in
+        docs/batches/mabel-1104-card.json, the photo in
+        docs/photos/photo-fix-2026-11-04-mabel.json. **Waiting for**: your
+        go, and about 4 GB of free memory for the full check (1.3 GB free:
+        Chrome holds about 2 GB). Then on the server: backup, deploy, the
+        batch (dry run, card fixes, publish), the photo, the score, the
+        live checks, the link to you.
 
 ## Earlier decisions still open
 

@@ -490,6 +490,20 @@ corrects something.
 - 2026-11-04: a commit went in although the type check had just failed:
   `tsc … | head` gives head's exit code, so `&& git commit` ran anyway.
   Read the type check's output on its own, and commit in a separate step.
+- 2026-11-04: notes, comments, tests and five file names were dated
+  2026-11-05 all evening of the 4th (Paris), and the error spread from
+  note to note. Read the clock (`date`) before writing a date, never the
+  date of the last note.
+- 2026-11-04: a license rule fixed on MABEL's case would have moved
+  ProtoBot's hardware license (CC-BY-NC-SA-4.0) to the root's Apache-2.0;
+  the local data had shown one harmless change. A reader rule is compared
+  on the live data, read-only, before it is committed.
+- 2026-11-04: `set MOONSHOTS_PREVIEW=1 && npm run dev` in cmd set the
+  value "1 " (with the space before &&), and the preview did not show:
+  write `set "NAME=value"`.
+- 2026-11-04: a helper's render check wrote page.html into the
+  repository's root (it then failed the format check): a scratch script
+  run from the repository writes only to absolute scratchpad paths.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner
