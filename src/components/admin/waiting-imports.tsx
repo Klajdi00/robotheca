@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   publishStartedAction,
   readLicenseAction,
+  readStandardLicenseAction,
   skipStartedAction,
 } from "@/app/admin/actions";
 import type { Analysis } from "@/lib/import/analyse";
@@ -253,6 +254,79 @@ export function WaitingImports({ items }: { items: WaitingImport[] }) {
                         className={`${button} border border-border-strong hover:bg-panel-2`}
                       >
                         Record the license
+                      </button>
+                    </div>
+                  </form>
+                </details>
+              )}
+              {blocked && (
+                <details className="mt-3 rounded-card border border-border p-3">
+                  <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold">
+                    Record the standard licenses its files state
+                  </summary>
+                  <form
+                    action={readStandardLicenseAction}
+                    className="mt-2 grid gap-3 sm:grid-cols-2"
+                  >
+                    <input type="hidden" name="job" value={item.jobId} />
+                    <input type="hidden" name="name" value={item.name} />
+                    <p className="text-[14px] text-text-2 sm:col-span-2">
+                      When its files state standard licenses the reader could
+                      not settle (several files for one part, or a standard
+                      license in other words): give each as its SPDX id, as the
+                      files state it. Leave a field empty to keep what the
+                      reader found; NONE when that part has no license.
+                    </p>
+                    {(item.analysis?.licenses.files.length ?? 0) > 0 && (
+                      <ul className="text-[14px] text-text-2 sm:col-span-2">
+                        {item.analysis!.licenses.files.map((f) => (
+                          <li key={f.path} className="break-all">
+                            <span className="font-mono">{f.path}</span>:{" "}
+                            {f.id ?? "not recognised"}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <label className="flex flex-col gap-1 text-[14px] font-semibold">
+                      Hardware license
+                      <input
+                        name="hardware"
+                        maxLength={200}
+                        defaultValue={
+                          item.analysis?.licenses.hardware?.expression ?? ""
+                        }
+                        placeholder="CERN-OHL-W-2.0"
+                        className={`${field} font-mono`}
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1 text-[14px] font-semibold">
+                      Software license
+                      <input
+                        name="software"
+                        maxLength={200}
+                        defaultValue={
+                          item.analysis?.licenses.software?.expression ?? ""
+                        }
+                        placeholder="LGPL-3.0-only"
+                        className={`${field} font-mono`}
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1 text-[14px] font-semibold sm:col-span-2">
+                      Why, for the record (not shown on the site)
+                      <textarea
+                        name="license_note"
+                        maxLength={300}
+                        rows={2}
+                        placeholder="Which file says what"
+                        className={field}
+                      />
+                    </label>
+                    <div>
+                      <button
+                        type="submit"
+                        className={`${button} border border-border-strong hover:bg-panel-2`}
+                      >
+                        Record these licenses
                       </button>
                     </div>
                   </form>

@@ -24,7 +24,8 @@ Think "GitHub + Hugging Face, but for physical robots", with one promise:
 
 Lessons from past mistakes are in `.claude/rules/lessons.md` (loaded with
 this file). Procedures are skills: `/import-batch`, `/check-licenses`,
-`/deploy`.
+`/deploy`. Reviews made on the owner's behalf follow
+`docs/REVIEW_RULES.md`; the plan of features left is `docs/BUILD_PLAN.md`.
 
 ## Non-negotiable rules
 - **No fake numbers.** Never show invented stats, ratings, member counts or

@@ -15,6 +15,7 @@ import {
   skipCandidates,
 } from "@/lib/import/survey";
 import { readLicenseByHand } from "@/lib/import/custom-license";
+import { readStandardLicense } from "@/lib/import/standard-license";
 import { getUser } from "@/lib/session";
 
 // Admin review of suggestions. Each action checks the admin list again.
@@ -141,6 +142,30 @@ export async function readLicenseAction(form: FormData) {
       commercialUse: text("commercial_use", 20) as "YES" | "NO" | "UNKNOWN",
       note: text("license_note", 400),
       url: text("license_url", 600),
+    },
+  );
+  const query = new URLSearchParams(
+    result.ok
+      ? { licenseRead: text("name", 120) }
+      : { refused: text("name", 120), why: result.error },
+  );
+  redirect(`/admin/survey?${query}`);
+}
+
+/** An admin records the standard licenses an import's own files state. */
+export async function readStandardLicenseAction(form: FormData) {
+  const user = await getUser();
+  if (!user) redirect("/login?next=/admin/survey");
+  const text = (key: string, max: number) =>
+    String(form.get(key) ?? "").slice(0, max);
+  const result = await readStandardLicense(
+    importDeps().db,
+    actorOf(user),
+    text("job", 40),
+    {
+      hardware: text("hardware", 200),
+      software: text("software", 200),
+      note: text("license_note", 400),
     },
   );
   const query = new URLSearchParams(

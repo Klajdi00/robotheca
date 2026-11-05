@@ -1,7 +1,7 @@
 import { formatSpdx, lookupLicense, parseSpdx, type SpdxNode } from "./spdx";
 
 // Commercial use rules (docs/ARCHITECTURE.md §6), checked in this order:
-//   NO:      any CC-BY-NC* variant
+//   NO:      any CC-BY-NC* variant, PolyForm-Noncommercial-*
 //   UNKNOWN: any CC-BY-ND* variant (no derivatives: shown with a warning)
 //   YES:     OSI-approved or FSF free/libre in the SPDX list, plus the open
 //            hardware families CERN-OHL-*, TAPR-OHL-*, Solderpad (SHL-*),
@@ -48,7 +48,9 @@ export interface LicenseClassification {
   terms: LicenseTerm[];
 }
 
-const NON_COMMERCIAL = /^CC-BY-NC/;
+// PolyForm Noncommercial since 2026-11-05 (the owner: a non-commercial
+// license is shown as one, never as free to use).
+const NON_COMMERCIAL = /^(CC-BY-NC|PolyForm-Noncommercial)/;
 const NO_DERIVATIVES = /^CC-BY-ND/;
 const OPEN_HARDWARE = /^(CERN-OHL-|TAPR-OHL-|SHL-)/;
 const CREATIVE_COMMONS = /^(CC0-1\.0$|CC-BY-(SA-)?\d)/;

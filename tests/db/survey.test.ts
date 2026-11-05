@@ -3,6 +3,7 @@ import { fixtureReader } from "@/lib/github/fixtures";
 import type { WorkerDeps } from "@/lib/import/jobs";
 import { ROBOTHECA_USER } from "@/lib/import/robotheca-user";
 import { readLicenseByHand } from "@/lib/import/custom-license";
+import { readStandardLicense } from "@/lib/import/standard-license";
 import { approveSuggestion, type Actor } from "@/lib/import/service";
 import {
   candidateLabels,
@@ -433,6 +434,132 @@ describe("a license read by hand", { timeout: 60_000 }, () => {
       },
     });
     expect(robot.robotYaml).not.toContain("customLicenses");
+    await tidy();
+  });
+});
+
+describe("standard licenses recorded by hand", { timeout: 60_000 }, () => {
+  const ROVER = "https://github.com/robot-org/rover";
+  const tidy = async () => {
+    await db.robot.deleteMany({ where: { sourceRepo: ROVER } });
+    await db.candidate.deleteMany({ where: { url: ROVER } });
+  };
+
+  it("lets an admin settle several license files with the ids they state", async () => {
+    await tidy();
+    const candidate = await db.candidate.create({
+      data: { survey: "test", url: ROVER, platform: "github", name: "Rover" },
+    });
+    await importCandidates(db, admin, [candidate.id]);
+    await drainQueue(deps);
+    const { importJobId } = await db.candidate.findUniqueOrThrow({
+      where: { id: candidate.id },
+    });
+    // As COMET's LICENSES/ folder: four texts, the software unsettled.
+    const job = await db.importJob.findUniqueOrThrow({
+      where: { id: importJobId! },
+    });
+    const analysis = job.detectedFiles as {
+      licenses: Record<string, unknown>;
+    };
+    await db.importJob.update({
+      where: { id: job.id },
+      data: {
+        status: "ANALYSED",
+        detectedFiles: {
+          ...analysis,
+          licenses: {
+            hardware: {
+              expression: "CERN-OHL-W-2.0",
+              files: ["LICENSES/LICENSE.CERN-OHL-W-2.0.txt"],
+            },
+            software: null,
+            problems: [
+              {
+                code: "several",
+                role: "software",
+                ids: ["LGPL-3.0-only", "CC0-1.0"],
+              },
+              { code: "unrecognised", path: "LICENSE.md" },
+            ],
+            files: [
+              {
+                path: "LICENSES/LICENSE.CERN-OHL-W-2.0.txt",
+                id: "CERN-OHL-W-2.0",
+              },
+              { path: "LICENSES/LICENSE.LGPL-3.0.txt", id: "LGPL-3.0-only" },
+              { path: "LICENSES/LICENSE.CC0-1.0.txt", id: "CC0-1.0" },
+              { path: "LICENSE.md", id: null },
+            ],
+          },
+        },
+      },
+    });
+
+    const reading = {
+      hardware: "",
+      software: "LGPL-3.0-only",
+      note: "README: hardware CERN-OHL-W-2.0, software LGPL-3.0.",
+    };
+    expect(
+      await readStandardLicense(
+        db,
+        { ...admin, admin: false },
+        job.id,
+        reading,
+      ),
+    ).toEqual({ ok: false, error: "not_allowed" });
+    // Only standard SPDX ids: a custom text goes through the other form.
+    expect(
+      await readStandardLicense(db, admin, job.id, {
+        ...reading,
+        software: "LicenseRef-Rover",
+      }),
+    ).toMatchObject({ ok: false });
+    expect(
+      await readStandardLicense(db, admin, job.id, {
+        ...reading,
+        software: "Lesser GPL 3",
+      }),
+    ).toMatchObject({ ok: false });
+    expect(await readStandardLicense(db, admin, job.id, reading)).toEqual({
+      ok: true,
+      id: "CERN-OHL-W-2.0 / LGPL-3.0-only",
+    });
+    const read = await db.importJob.findUniqueOrThrow({
+      where: { id: job.id },
+    });
+    expect(
+      (read.detectedFiles as { licenses: unknown }).licenses,
+    ).toMatchObject({
+      software: {
+        expression: "LGPL-3.0-only",
+        files: ["LICENSES/LICENSE.LGPL-3.0.txt"],
+      },
+      problems: [],
+      readByHand: { id: "standard", by: admin.id },
+    });
+
+    expect(
+      await publishStarted(deps, admin, job.id, {
+        name: "Rover",
+        summary: "A small rover with its licenses in a LICENSES folder.",
+        category: "rover",
+        difficulty: "beginner",
+      }),
+    ).toEqual({ ok: true });
+    await drainQueue(deps);
+    const robot = await db.robot.findFirstOrThrow({
+      where: { sourceRepo: ROVER },
+    });
+    expect(robot).toMatchObject({
+      hardwareLicense: "CERN-OHL-W-2.0",
+      softwareLicense: "LGPL-3.0-only",
+      commercialUse: "YES",
+    });
+    expect(robot.licenseSources).toMatchObject({
+      software: { from: "file", path: "LICENSES/LICENSE.LGPL-3.0.txt" },
+    });
     await tidy();
   });
 });

@@ -3,7 +3,8 @@
 The owner, 2026-11-05: finish every feature on the plan first, so that
 afterwards the only work left is adding robots and partnerships; every
 report says where we are in it. The order is the owner's of 2026-11-04
-(night; docs/HANDOFF.md) followed by Part B of OWNER_QUEUE item 22.26.
+(night; docs/HANDOFF.md) followed by Part B of OWNER_QUEUE item 22.26,
+then the features the owner added on 2026-11-05 (night): items 15–19.
 Days are days of work, as estimated in each item's plan; a deploy waits
 for the owner's go, as always. Robots that wait: docs/batches/LATER.md.
 
@@ -35,15 +36,24 @@ for the owner's go, as always. Robots that wait: docs/batches/LATER.md.
 | 9 | B10: the assistant for signed-in users (daily limit, monthly cap) | 0.5 plan, about 2 to build | Proposal |
 | 10 | B11: the "Assistive tech" collection and its medical note (its robots join the later list) | 0.5 | Proposal |
 | 11 | B12: docs/VISION.md, the "Before you build" card, "Suggest a correction" | 0.5, then 3–4 | Proposal |
-| 12 | B13: ideas from robotsguide.com ("Would you build this?", "I built this", Rankings, a fuller spec sheet with a degrees-of-freedom filter, Related robots, a classroom collection) | 1 for the proposal, then about 8–10 | Proposal; "Based on" links already exist |
+| 12 | B13: ideas from robotsguide.com ("Would you build this?", Rankings, a fuller spec sheet with a degrees-of-freedom filter, Related robots, a classroom collection; "I built this" is item 17) | 1 for the proposal, then about 5–6 | Proposal; "Based on" links already exist |
 | 13 | B14: the sponsor rule and a media kit (documents, no build) | 1 | Proposal |
 | 14 | B15: RoboColosseum (a catalogue entry, "Tested in the real world" links) | 0.5–1 | Research |
+| 15 | A robot.yaml validator on the site: paste or upload a robot.yaml, see each error in plain words (the schema and parser exist) | 1 | The public GitHub Action robotheca/validate-robot-yaml and the /robot-yaml guide are live; nothing on the site yet |
+| 16 | The rest of the beta checklist (docs/BETA.md): the sign-in email limits counted (what they hold back) and Brevo's quota checked; a restore drill from Scaleway each month, written down; the About page; the lawyer's review of /terms, /privacy and /legal, then their changes | 1, then 1–2 after the lawyer | Email limits live since 2026-10-28; one restore tested 2026-10-16; About live (the operator's name and address are yours to decide); the lawyer waits for your quote (docs/LAWYER_REVIEW.md) |
+| 17 | "I built this": a builder's photo and note on the robot page, a builder badge on the profile, and a "Listed on Robotheca" badge creators can put in their README (text only, no logo) | 6–8 | Plan written (docs/ACCOUNTS_PLAN.md d); needs /terms and /privacy changes, so after the lawyer |
+| 18 | Publishing without GitHub (docs/UPLOADS_PLAN.md): direct upload, a malware scan of every file (GitHub imports' files too, before the worker reads them), a separate domain for user files (files.robotheca.org or a domain of its own: a few euros a year, your OK) | 16–23 | Plan written; nothing built before the lawyer's answer (your decision of 2026-11-04) |
+| 19 | The in-site workspace: open a robot's parts, work on them (notes, status, the 3D view of each part), its wiring | a plan first (1), then about 12–16 | Not planned yet. "My workshop" (item 7) is a smaller first step: what a person owns (tools, budget, parts), not a workspace; the workspace builds on "I'm building this" (docs/ACCOUNTS_PLAN.md c, 3–4 of its days) |
 
-About 36–43 days in all if every proposal is built as proposed (items
-1–7: 17–20 days; Part B: 19–23).
+About 70–90 days in all if every item is built as proposed (items 1–7:
+17–20; Part B, items 8–14: 16–19; items 15–19: 38–52). Items 16–18 wait
+for the lawyer's answers at some point; while they wait, the work moves
+on to the next item.
 
 **Waiting for others, not counted**: the Thingiverse import (5–6 days,
 after their API key and terms and the owner's approval of the terms,
-docs/THINGIVERSE_PILOT.md); publishing without GitHub (after the
-lawyer's answer). **Not features, done alongside**: the Open Source Leg
-creator request, the lawyer list, the reviews left for the owner.
+docs/THINGIVERSE_PILOT.md). **Not features, done alongside**: the Open
+Source Leg creator request, the lawyer list, the reviews left for the
+owner. **Done 2026-11-05 (night), waiting for the next deploy**: the
+survey's "Record the standard licenses its files state" button, and
+PolyForm Noncommercial read as non-commercial.

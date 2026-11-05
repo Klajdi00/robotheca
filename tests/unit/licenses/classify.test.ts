@@ -85,6 +85,13 @@ describe("commercial use rules (docs/ARCHITECTURE.md §6)", () => {
     ["CC-BY-NC-4.0", "NO", "CC-BY-NC-4.0", "non_commercial"],
     ["CC-BY-NC-SA-4.0", "NO", "CC-BY-NC-SA-4.0", "non_commercial"],
     ["CC-BY-NC-ND-3.0", "NO", "CC-BY-NC-ND-3.0", "non_commercial"],
+    // The owner, 2026-11-05: a non-commercial license is shown as one.
+    [
+      "PolyForm-Noncommercial-1.0.0",
+      "NO",
+      "PolyForm-Noncommercial-1.0.0",
+      "non_commercial",
+    ],
     ["CC-BY-ND-4.0", "UNKNOWN", "CC-BY-ND-4.0", "no_derivatives"],
     ["CC-BY-ND-3.0-DE", "UNKNOWN", "CC-BY-ND-3.0-DE", "no_derivatives"],
     ["JSON", "UNKNOWN", "JSON", "not_classified"],
