@@ -131,11 +131,15 @@ them into the repository (private chats, the owner's account name).
 
 Older steps that are the owner's: OWNER_QUEUE.md "Now".
 
-## Now (5 November, 20:30 UTC)
+## Now (5 November, 21:30 UTC)
 
 Live: d2012cb (19:58 UTC): the Thingiverse pilot page their way
-(unlisted, noindex). The reviews the owner handed over are done
-(docs/reviews/2026-11-05.md; backup pre-data-reviews-20261105-2020).
+(unlisted, noindex). The reviews the owner handed over are done, and the
+owner's answers of the night applied (docs/reviews/2026-11-05.md; review
+rules in docs/REVIEW_RULES.md). Built, not live: bd46b79 (the survey's
+standard-licence button, PolyForm Noncommercial as non-commercial): the
+owner's go, then the full check with Chrome closed, then the 9 survey
+imports listed in the review record.
 **The build plan is docs/BUILD_PLAN.md**: every report says where we are
 in it; next is item 1, the layouts (branch layouts-v2). New robots wait:
 docs/batches/LATER.md. Thingiverse: nothing until their key and terms.

@@ -1424,6 +1424,31 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
         docs/batches/LATER.md (Asimov 1 is already on Robotheca:
         asimovinc/asimov-1 redirects to menloresearch/asimov-1).
 
+22.34. **The owner's answers to the review report (2026-11-05, night)**:
+        1. Survey licence button: yes; **built** (bd46b79, database test
+           through to a published robot), **waits for your deploy go** and
+           the full check with Chrome closed (3.9 GB free with it open).
+           After it: COMET, BiDexHand, Rebelia, mjbots quad, Doly DIY,
+           TipToe, Zowi, LoCO and GrowBot, each from its own files
+           (docs/reviews/2026-11-05.md); none left unsettled.
+        2. GR00T Whole-Body Control: **published**, Unknown with the
+           TensorRT note.
+        3. UnifoLM-VLA-0: **published**, "No license", No, the BSD claim as
+           a note (it is in pyproject.toml, not the README). The issue:
+           docs/outreach/requests/2026-11-05-unifolm-vla-license.md,
+           **your OK to post**.
+        4. Rules: docs/REVIEW_RULES.md. (a) the 9 done; (b) Zowi, LoCO,
+           TipToe, Isaac Lab, V-JEPA 2 by scope; Zenoh, MAVROS and
+           QGroundControl are dual or triple licences: **your decision**;
+           (c) Primo **published** (Non-commercial), GrowBot after the
+           deploy (PolyForm Noncommercial now read as non-commercial);
+           (d) Koch and Sawppy **published**, 6 still blocked (5 checker
+           false-alarm kinds: **your decision** on fixing the checker);
+           (e) the 44 tags left. Aero Hand kept for you, its permission
+           quoted in the report.
+        5. Build plan: docs/BUILD_PLAN.md items 15–19, about 70–90 days in
+           all. Then the layouts (item 1).
+
 ## Earlier decisions still open
 
 - **Four robot photos and ElectronBot's copy**: **done** 2026-10-29 on
