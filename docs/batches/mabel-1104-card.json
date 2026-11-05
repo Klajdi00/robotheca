@@ -1,7 +1,7 @@
 {
   "repo": "https://github.com/robotmabel/open_mabel",
-  "commit": "448a2afd7002e33f40d1edabd6db224f60d6eea8",
-  "read": "2026-11-04, GitHub API, by hand",
+  "commit": "2f9229f822b78877ed554d80649e2b7c41a0cbda",
+  "read": "2026-11-04, GitHub API, by hand, at 448a2af; the server's import read 2f9229f (2026-11-04 19:30 UTC, launch day), which changes only hardware/cad/MABEL_full_assembly.step.zip (\"CAD: add missing body part to full assembly\"): the card's paths and facts are the same",
   "changes": {
     "category": {
       "value": "home",

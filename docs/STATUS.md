@@ -604,6 +604,31 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-11-05 (early morning): DEPLOYED 11df7c1 on the owner's go of the
+  night of 4 November (items 22.26 and 22.27; backup
+  pre-deploy-20261105-0438, no migration, every page 200 on both web
+  servers; the rotation removed the two morning dumps of 4 November).
+  Full check on 11df7c1: lint, types, format, unit 1604, database 170,
+  browser 346 (17 skipped), EXIT 0, 8 minutes with 4.2 GB free. In it:
+  the guides' figure captions; the software description queue (an entry
+  tried in the last week waits); the Moonshots row and
+  /collections/moonshots, hidden until the owner says publish
+  (MOONSHOTS_PUBLISHED); About with "Mentioned in"; the robot.yaml guide;
+  the xacro note on the import page; every URDF, print and CAD folder
+  listed for item 15; the parts reader's currency column; parts lists
+  and tree counts named by repository; a software licence only from its
+  own folder, six robots frozen (docs/LICENSE_FREEZE.md); Try it says the
+  size and wait before loading; the pre-commit type check; the full
+  check's low-memory build. The server had restarted itself at 04:30 UTC
+  for a kernel update (Automatic-Reboot-Time), back within a minute.
+  Then MABEL (robotmabel/open_mabel at 2f9229f, launch day; 2f9229f only
+  adds a body part to the zipped CAD over 448a2af, where the card was
+  read): the dry run, the backup pre-mabel-20261105-0446, the card fixes
+  (docs/batches/mabel-1104-card.json), published as Robotheca, the lab
+  photo (photo-fix), scored again: 86 "Ready to build", $8,056.03 the
+  creator's Essential total, 3D preview 4.1 MB, the MuJoCo check passed.
+  Its address is /robots/mabel-2: raspibotics/MABEL (a legged balancing
+  robot) already had /robots/mabel.
 - 2026-11-04 (evening): DEPLOYED 6e2c87a on the owner's go
   (item 22.25; backup pre-deploy-20261104-1939, no migration, every page
   200; the rotation removed the two morning pre-deploy dumps of 4

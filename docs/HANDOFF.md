@@ -34,7 +34,21 @@ promise: if a robot is on Robotheca, you can rebuild it. One owner
 
 ## Live now
 
-- **6e2c87a**, deployed 2026-11-04 19:39 UTC (backup
+- **11df7c1**, deployed 2026-11-05 04:38 UTC (backup
+  pre-deploy-20261105-0438): the robot.yaml guide (/robot-yaml), About
+  with "Mentioned in", the xacro note on the import page, the guides'
+  figure captions, the description queue fix, the Moonshots row and
+  /collections/moonshots **hidden until the owner says publish**
+  (MOONSHOTS_PUBLISHED in src/lib/moonshots.ts; MOONSHOTS_PREVIEW=1 for a
+  local preview), Try it's size and wait before loading, six robots'
+  licences frozen (src/lib/import/frozen-licenses.ts,
+  docs/LICENSE_FREEZE.md). **MABEL** at /robots/mabel-2 (robotmabel/
+  open_mabel at 2f9229f; /robots/mabel is raspibotics/MABEL, another
+  robot): 86 "Ready to build", $8,056.03, Try it works (about 67 MB).
+  Corrections by repository: src/lib/robots/cost-corrections.ts,
+  photo-licenses.ts, src/lib/score/tree-corrections.ts,
+  src/lib/import/bom-files.ts.
+- Before it, **6e2c87a**, deployed 2026-11-04 19:39 UTC (backup
   pre-deploy-20261104-1939): Try it in the browser with "Physics adjusted
   to run in the browser" (held back: CamBot, K2, by repository in
   src/lib/simulate/held.ts), meshes over 200,000 triangles simplified in
@@ -108,7 +122,19 @@ them into the repository (private chats, the owner's account name).
 
 Older steps that are the owner's: OWNER_QUEUE.md "Now".
 
-## The next 10 items (the owner's order of 2026-11-04, night)
+## Now (the owner's answers of the night of 4 November, OWNER_QUEUE 22.28)
+
+1. Guides batch 2: the last hand pass on Sawppy and the JPL rover (word
+   for word from the source, no writer; within the $2 cap, $0.89 spent);
+   docs/guides/batch-2-fixes-2026-11-04.md says what is left.
+2. Item 15's rest: the card offers every URDF, print and CAD folder
+   (analysis.options, already stored by new imports), a second reading
+   with the person's choices that keeps the card (analyseRepo's chosen),
+   and a preview (card and 3D) on the review step. Then items 16 and 17.
+3. Then OWNER_QUEUE 22.26.8 (layouts, READMEs and install commands, the
+   Open Source Leg request), then Part B (22.26 items 9–15).
+
+## The next 10 items (the owner's order of 2026-11-04, night; items 2–3 done)
 
 1. 22.21 layouts (OWNER_QUEUE 22.25.6, docs/LAYOUTS_PLAN.md): a new
    branch from main, from the prototype layouts-1104; key facts in the

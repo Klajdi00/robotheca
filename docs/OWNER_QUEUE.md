@@ -1211,7 +1211,38 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
         go, and about 4 GB of free memory for the full check (1.3 GB free:
         Chrome holds about 2 GB). Then on the server: backup, deploy, the
         batch (dry run, card fixes, publish), the photo, the score, the
-        live checks, the link to you.
+        live checks, the link to you. **Done 2026-11-05 04:50 UTC**:
+        https://robotheca.org/robots/mabel-2 (see 22.28).
+    28. **Your answers of the night of 4 November**:
+        1. Deploy go with MABEL; Try it must say the size and the wait
+           before anything loads, with a click to start (or MABEL's button
+           hidden if that took over 30 minutes). **Done**: 11df7c1 live
+           2026-11-05 04:38 UTC (backup pre-deploy-20261105-0438; full
+           check EXIT 0); the page says "This robot's files are about 67
+           MB: loading takes 1 to 2 minutes." above "Start the
+           simulation". MABEL live at /robots/mabel-2 (/robots/mabel was
+           already raspibotics/MABEL, a legged balancing robot): 86 "Ready
+           to build", $8,056.03 first, the lab photo (CC BY 4.0), Try it
+           checked. Pinned to 2f9229f (launch day, 19:30 UTC), which only
+           adds a body part to the zipped CAD over 448a2af. **Your
+           decision**: keep /robots/mabel-2, or give it /robots/open-mabel
+           (the repository's name; a change of the stored address, made
+           by hand with a backup, minutes after publishing; no tool does
+           it today). Small fix queued: Try it's line "Walking and
+           balancing need the creators' own controllers" shows on every
+           robot, wheeled ones too.
+        2. The full check with fewer browser workers when memory is low.
+           **Done** (11df7c1): the browser tests already ran one at a time;
+           the build, the memory peak, now uses one worker under 3.5 GB
+           free. Its extra time is measured the first time it runs that
+           way (this run had 4.2 GB free: 8 minutes in all).
+        3. The six robots left as they are and frozen; a table. **Done**:
+           src/lib/import/frozen-licenses.ts; the table in
+           docs/LICENSE_FREEZE.md.
+        4. page.html: yes, delete. Moved out of the repository to the
+           session's scratchpad (helper-leftover/); deleting is refused to
+           me even there: it goes when the scratchpad is cleared.
+        Then the next three (HANDOFF "Now").
 
 ## Earlier decisions still open
 
