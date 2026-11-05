@@ -3,6 +3,7 @@ import { checkLink, resultOf } from "@/lib/links/check";
 import {
   allowed,
   blocksAiCrawlers,
+  crawlDelay,
   parseRobotsTxt,
 } from "@/lib/links/robots-txt";
 import { siteStatus } from "@/lib/links/sites";
@@ -43,6 +44,20 @@ Disallow: /
     expect(allowed(parseRobotsTxt("User-agent: *\nDisallow:\n"), "/a")).toBe(
       true,
     );
+  });
+
+  it("reads the Crawl-delay a site asks of us", () => {
+    expect(
+      crawlDelay(parseRobotsTxt("User-agent: *\nCrawl-delay: 60\nDisallow:\n")),
+    ).toBe(60);
+    expect(
+      crawlDelay(
+        parseRobotsTxt(
+          "User-agent: *\nCrawl-delay: 5\n\nUser-agent: RobothecaBot\nCrawl-delay: 100000\n",
+        ),
+      ),
+    ).toBe(100000);
+    expect(crawlDelay(robots)).toBeUndefined();
   });
 
   it("knows a site that turns AI crawlers away", () => {

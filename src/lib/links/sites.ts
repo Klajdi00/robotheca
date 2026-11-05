@@ -29,6 +29,22 @@ export const CHECKED_SITES: SiteRule[] = [
     why: "no terms page found; robots.txt allows product pages (read 2026-11-05)",
   },
   {
+    host: "adafruit.com",
+    why: "no clause in its terms of service; robots.txt allows product pages (read as RobothecaBot, 2026-11-05)",
+  },
+  {
+    host: "adafru.it",
+    why: "Adafruit's short links; robots.txt allows everything (2026-11-05)",
+  },
+  {
+    host: "mjbots.com",
+    why: "its terms page has no text; robots.txt allows everything (read as RobothecaBot, 2026-11-05)",
+  },
+  {
+    host: "de.screwerk.com",
+    why: "no clause in its AGB; robots.txt allows /de/products/, not /de/shop/ (read as RobothecaBot, 2026-11-05)",
+  },
+  {
     host: "mybotshop.de",
     why: "no clause in its AGB; robots.txt allows everything (read 2026-11-05)",
   },
@@ -109,6 +125,24 @@ export const NEVER_CHECKED: SiteRule[] = [
     host: "omc-stepperonline.com",
     why: "terms could not be read (403), until a person reads them (2026-11-05)",
   },
+  {
+    host: "source-robotics.com",
+    why: "its terms: “prohibited from using the site … to spider, crawl, or scrape” (read 2026-11-05)",
+  },
+  ...["ebay.co.uk", "rc-innovations.es", "skroutz.gr"].map((host) => ({
+    host,
+    why: "robots.txt turns AI crawlers away (the /bot promise; read 2026-11-05)",
+  })),
+  {
+    host: "hellasdigital.gr",
+    why: "robots.txt asks for about 28 hours between requests (2026-11-05)",
+  },
+  ...["mouser.com", "mou.sr", "raspberrypi.com", "homedepot.com"].map(
+    (host) => ({
+      host,
+      why: "blocked Robotheca's reader (no answer, a bot check or 403, 2026-11-05)",
+    }),
+  ),
   {
     host: "marutsu.co.jp",
     why: "behind a bot check; terms not read (2026-11-05)",

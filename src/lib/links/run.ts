@@ -2,7 +2,12 @@ import type { PrismaClient } from "@/generated/prisma/client";
 import { BOT_USER_AGENT } from "@/lib/bot";
 import { publicRobots } from "@/lib/robots/visibility";
 import { checkLink, type Fetch, TIMEOUT_MS } from "./check";
-import { allowed, blocksAiCrawlers, parseRobotsTxt } from "./robots-txt";
+import {
+  allowed,
+  blocksAiCrawlers,
+  crawlDelay,
+  parseRobotsTxt,
+} from "./robots-txt";
 import { siteStatus } from "./sites";
 
 // The weekly link check (item 22.16c, the owner's yes of 2026-11-05): each
@@ -13,6 +18,11 @@ import { siteStatus } from "./sites";
 
 export const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 export const PER_SITE_GAP_MS = 10_000;
+/**
+ * A site's own Crawl-delay is kept when longer, up to 10 minutes; a site
+ * that asks for more (one asked for 28 hours) is not checked.
+ */
+export const MAX_CRAWL_DELAY_S = 600;
 export const MAY_BE_BROKEN_AFTER = 2;
 /** Links checked in one run (the worker runs it every hour). */
 export const PER_RUN = 30;
@@ -111,10 +121,12 @@ export async function runLinkChecks(
   });
   const result: RunResult = { checked: 0, ok: 0, failed: 0, notChecked: 0 };
   const lastAsked = new Map<string, number>();
+  const gapFor = new Map<string, number>();
   const robots = new Map<string, Robots>();
   // At most one request per site every 10 seconds.
   const politely = async <T>(host: string, request: () => Promise<T>) => {
-    const wait = (lastAsked.get(host) ?? -Infinity) + PER_SITE_GAP_MS - now();
+    const gap = gapFor.get(host) ?? PER_SITE_GAP_MS;
+    const wait = (lastAsked.get(host) ?? -Infinity) + gap - now();
     if (wait > 0) await sleep(wait);
     try {
       return await request();
@@ -146,6 +158,8 @@ export async function runLinkChecks(
       }
     });
     robots.set(host, read);
+    const delay = read.ok ? crawlDelay(read.rules) : undefined;
+    if (delay) gapFor.set(host, Math.max(PER_SITE_GAP_MS, delay * 1000));
     return read;
   };
 
@@ -165,7 +179,9 @@ export async function runLinkChecks(
     let note: string | null = null;
     if (!site.check) note = site.why;
     else if (rules && !rules.ok) note = rules.why;
-    else if (rules?.ok && blocksAiCrawlers(rules.rules)) {
+    else if (rules?.ok && (crawlDelay(rules.rules) ?? 0) > MAX_CRAWL_DELAY_S) {
+      note = `robots.txt asks for ${crawlDelay(rules.rules)} seconds between requests`;
+    } else if (rules?.ok && blocksAiCrawlers(rules.rules)) {
       note = "robots.txt turns AI crawlers away";
     } else if (rules?.ok && !allowed(rules.rules, url.pathname + url.search)) {
       note = "robots.txt disallows it";

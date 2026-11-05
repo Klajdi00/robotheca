@@ -530,6 +530,9 @@ corrects something.
 - 2026-11-05: a research helper fetched 8 shops' home pages with a
   browser's user agent. A helper brief that reads other sites says: use
   WebFetch, or name RobothecaBot (src/lib/bot.ts); never pose as a browser.
+- 2026-11-05: twice a Python edit run through a Bash heredoc lost its
+  backslashes (a regex's `\b` became a control character; a `\n` search
+  failed). Edits with backslashes go through the Edit tool.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner

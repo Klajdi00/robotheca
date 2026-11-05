@@ -29,6 +29,8 @@ interface Rule {
 interface Group {
   agents: string[];
   rules: Rule[];
+  /** Crawl-delay, in seconds (not in RFC 9309, but asked by sites). */
+  crawlDelay?: number;
 }
 
 export interface RobotsTxt {
@@ -58,6 +60,12 @@ export function parseRobotsTxt(text: string): RobotsTxt {
       // An empty Disallow allows everything: no rule.
       if (value === "") continue;
       current.rules.push({ allow: key === "allow", path: value });
+    } else if (key === "crawl-delay") {
+      lastWasAgent = false;
+      const seconds = Number(value);
+      if (current && Number.isFinite(seconds) && seconds > 0) {
+        current.crawlDelay = Math.max(current.crawlDelay ?? 0, seconds);
+      }
     } else {
       lastWasAgent = false;
     }
@@ -65,16 +73,37 @@ export function parseRobotsTxt(text: string): RobotsTxt {
   return { groups };
 }
 
+function maxDelay(groups: Group[]): number | undefined {
+  const delays = groups.flatMap((g) => (g.crawlDelay ? [g.crawlDelay] : []));
+  return delays.length > 0 ? Math.max(...delays) : undefined;
+}
+
+/** The seconds the site asks between two requests from us, if it asks. */
+export function crawlDelay(
+  robots: RobotsTxt,
+  agent = AGENT_TOKEN,
+): number | undefined {
+  return groupFor(robots, agent)?.crawlDelay;
+}
+
 function groupFor(robots: RobotsTxt, agent: string): Group | null {
   const named = robots.groups.filter((g) =>
     g.agents.some((a) => a !== "*" && agent.includes(a)),
   );
   if (named.length > 0) {
-    return { agents: [agent], rules: named.flatMap((g) => g.rules) };
+    return {
+      agents: [agent],
+      rules: named.flatMap((g) => g.rules),
+      crawlDelay: maxDelay(named),
+    };
   }
   const any = robots.groups.filter((g) => g.agents.includes("*"));
   return any.length > 0
-    ? { agents: ["*"], rules: any.flatMap((g) => g.rules) }
+    ? {
+        agents: ["*"],
+        rules: any.flatMap((g) => g.rules),
+        crawlDelay: maxDelay(any),
+      }
     : null;
 }
 

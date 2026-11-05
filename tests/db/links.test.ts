@@ -63,7 +63,10 @@ function network() {
     asked.push({ url, at: clock, method: init.method });
     if (url.endsWith("/robots.txt")) {
       return new Response(
-        url.includes("teknic") ? "User-agent: *\nDisallow: /wp-admin/\n" : "",
+        url.includes("teknic")
+          ? "User-agent: *\nDisallow: /wp-admin/\n"
+          : // The site asks for a minute between requests: kept.
+            "User-agent: *\nCrawl-delay: 60\n",
         { status: 200 },
       );
     }
@@ -113,7 +116,7 @@ describe("the weekly link check", () => {
     ]);
     for (let i = 1; i < pololu.length; i++) {
       expect(pololu[i].at - pololu[i - 1].at).toBeGreaterThanOrEqual(
-        PER_SITE_GAP_MS,
+        Math.max(PER_SITE_GAP_MS, 60_000),
       );
     }
     // robots.txt disallows it: not asked.
