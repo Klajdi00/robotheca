@@ -201,6 +201,7 @@ async function loadRobotSummaries(): Promise<Summaries> {
       createdAt: r.createdAt,
       // "Works with AI" only with its proof (src/lib/robots/ai.ts).
       labels: withAiLabel(r.labels, ai),
+      sensors: r.sensorTags,
       noLicense: facts.noLicense,
       noCost: cost === null,
       noBuildPhoto: !hasBuildPhoto(r),

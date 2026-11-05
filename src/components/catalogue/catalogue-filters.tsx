@@ -5,6 +5,7 @@ import { formatRateDate } from "@/lib/money/format";
 import { CATEGORIES, DIFFICULTIES } from "@/lib/robot-yaml";
 import { LANGUAGE_NAMES, type SourceLanguage } from "@/lib/robots/guide";
 import { originName } from "@/lib/robots/origin";
+import { SENSOR_TAGS } from "@/lib/robots/sensors";
 import {
   BUILD_BANDS,
   buildBand,
@@ -98,6 +99,10 @@ export function CatalogueFilters({
   );
   const labels = Object.keys(LABEL_NAMES).filter((l) =>
     robots.some((r) => r.labels.includes(l)),
+  );
+  // Sensor tags (item 22.17): only those some robot here has.
+  const sensors = SENSOR_TAGS.filter((t) =>
+    robots.some((r) => r.sensors.includes(t.value)),
   );
   const guideLanguages = (
     Object.keys(LANGUAGE_NAMES) as SourceLanguage[]
@@ -267,6 +272,22 @@ export function CatalogueFilters({
                   checked={query.labels.includes(l)}
                   label={LABEL_NAMES[l]}
                   count={count((r) => r.labels.includes(l))}
+                />
+              ))}
+            </fieldset>
+          )}
+
+          {sensors.length > 0 && (
+            <fieldset>
+              <legend className={legend}>Sensors</legend>
+              {sensors.map((t) => (
+                <Check
+                  key={t.value}
+                  name="sensor"
+                  value={t.value}
+                  checked={query.sensors.includes(t.value)}
+                  label={t.label}
+                  count={count((r) => r.sensors.includes(t.value))}
                 />
               ))}
             </fieldset>

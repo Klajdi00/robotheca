@@ -341,6 +341,14 @@ model Robot {
   /// Editorial labels, database only (Phase 7): "work_in_progress",
   /// "competition". "No license" comes from the licenses (NONE).
   labels                String[]             @default([])
+  /// Sensor tags (item 22.17, src/lib/robots/sensors.ts): each finding
+  /// { tag, foundIn, evidence, sure, rank, decision?: "confirmed" |
+  /// "rejected", by?, at? }, read from the parts list and README by
+  /// `npm run robots:sensors`. Database only.
+  sensors               Json?
+  /// The tags shown: sure ones, and those an admin confirmed on
+  /// /admin/sensors (the owner, 2026-11-05). The Explore filter reads it.
+  sensorTags            String[]             @default([])
   /// Facts written by Robotheca from the repository's documents (Phase 7,
   /// src/lib/describe/about.ts): { capabilities, electronics, wiring,
   /// howToRun, dropped, commitSha, usage }. Null until described.

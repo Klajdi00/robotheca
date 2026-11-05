@@ -396,6 +396,7 @@ const robot = (
   image: null,
   createdAt: new Date("2026-10-04"),
   labels: [],
+  sensors: [],
   noLicense: false,
   noCost: false,
   noBuildPhoto: false,

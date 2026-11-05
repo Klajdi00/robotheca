@@ -11,6 +11,7 @@ import { AI_LABEL } from "./ai";
 import type { DisplayedCost } from "./cost";
 import { LANGUAGE_NAMES, type SourceLanguage } from "./guide";
 import { originName } from "./origin";
+import { SENSOR_TAGS, type SensorTag, sensorLabel } from "./sensors";
 
 // Explore: filters come from the URL (a plain GET form, works without JS).
 
@@ -43,6 +44,11 @@ export interface RobotSummary {
    * 2026-10-14): one list, so cards, filters and chips treat them alike.
    */
   labels: string[];
+  /**
+   * Sensor tags shown (item 22.17): sure ones and those an admin confirmed
+   * (Robot.sensorTags).
+   */
+  sensors: string[];
   /** Hardware or software license NONE: all rights reserved. */
   noLicense: boolean;
   /** No cost shown: no priced parts list, no figure from the creator. */
@@ -113,6 +119,8 @@ export interface ExploreQuery {
   build: BuildBand[];
   /** Editorial labels (LABEL_NAMES), e.g. "competition". */
   labels: string[];
+  /** Sensor tags (SENSOR_TAGS): a robot has every one asked for. */
+  sensors: SensorTag[];
   /** Origins, as ISO 3166-1 alpha-2 codes. */
   origins: string[];
   /** Languages a shown guide was machine-translated from (guideFrom). */
@@ -171,6 +179,11 @@ export function parseExploreQuery(params: Params): ExploreQuery {
       list(params.build).filter(oneOf<BuildBand>(Object.keys(BUILD_BANDS))),
     ),
     labels: unique(list(params.label).filter(oneOf(Object.keys(LABEL_NAMES)))),
+    sensors: unique(
+      list(params.sensor).filter(
+        oneOf<SensorTag>(SENSOR_TAGS.map((t) => t.value)),
+      ),
+    ),
     origins: unique(
       list(params.origin)
         .map((o) => o.trim().toUpperCase())
@@ -208,6 +221,7 @@ export function filterParams(query: ExploreQuery): URLSearchParams {
   for (const l of query.levels) p.append("level", l);
   for (const b of query.build) p.append("build", b);
   for (const l of query.labels) p.append("label", l);
+  for (const s of query.sensors) p.append("sensor", s);
   for (const o of query.origins) p.append("origin", o);
   for (const g of query.guideLanguages) p.append("guide", g);
   if (query.photo) p.set("photo", "1");
@@ -295,6 +309,9 @@ export function activeFilters(
   }
   for (const l of query.labels) {
     add(LABEL_NAMES[l], { labels: query.labels.filter((x) => x !== l) });
+  }
+  for (const t of query.sensors) {
+    add(sensorLabel(t), { sensors: query.sensors.filter((x) => x !== t) });
   }
   for (const o of query.origins) {
     add(`From ${originName(o)}`, {
@@ -398,6 +415,7 @@ function searchText(r: RobotSummary): string {
     LEVEL_LABELS[r.difficulty],
     ...r.tools,
     ...r.labels.map((l) => LABEL_NAMES[l] ?? l),
+    ...r.sensors.map(sensorLabel),
   ].join(" \n ");
 }
 
@@ -414,6 +432,7 @@ export function matches(robot: RobotSummary, query: ExploreQuery): boolean {
       (band !== null && query.build.includes(band))) &&
     (query.labels.length === 0 ||
       query.labels.some((l) => r.labels.includes(l))) &&
+    query.sensors.every((s) => r.sensors.includes(s)) &&
     (query.origins.length === 0 ||
       (r.origin !== null && query.origins.includes(r.origin))) &&
     (query.guideLanguages.length === 0 ||

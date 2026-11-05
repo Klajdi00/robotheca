@@ -64,6 +64,7 @@
     "robots:bom-reread": "tsx scripts/bom-reread.ts",
     "robots:name-fix": "tsx scripts/name-fix.ts",
     "robots:slug-move": "tsx scripts/slug-move.ts",
+    "robots:sensors": "tsx scripts/sensors.ts",
     "robots:listing": "tsx scripts/listing.ts",
     "robots:type-fix": "tsx scripts/type-fix.ts",
     "known:export": "tsx scripts/known-repos.ts",

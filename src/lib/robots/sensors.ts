@@ -154,3 +154,56 @@ export function readSensors(input: {
     (f): f is SensorFinding => !!f,
   );
 }
+
+/** A finding as stored on the robot (Robot.sensors). */
+export interface StoredSensor extends SensorFinding {
+  /**
+   * How likely, for the admins' list (most likely first): 4 sure, 3 a
+   * part's loose name, 2 a model named in the README, 1 a word in it.
+   */
+  rank: number;
+  /** An admin's answer on /admin/sensors. */
+  decision?: "confirmed" | "rejected";
+  by?: string;
+  at?: string;
+}
+
+export function sensorLabel(tag: string): string {
+  return SENSOR_TAGS.find((t) => t.value === tag)?.label ?? tag;
+}
+
+export function checkRank(f: SensorFinding): number {
+  if (f.sure) return 4;
+  if (f.foundIn === "parts list") return 3;
+  return sensorsIn(f.evidence).some((s) => s.tag === f.tag && !s.loose) ? 2 : 1;
+}
+
+/** The new findings, each keeping its tag's earlier answer. */
+export function mergeSensors(
+  found: SensorFinding[],
+  before: StoredSensor[] | null,
+): StoredSensor[] {
+  return found.map((f) => {
+    const old = before?.find((b) => b.tag === f.tag && b.decision);
+    return {
+      ...f,
+      rank: checkRank(f),
+      ...(old && { decision: old.decision, by: old.by, at: old.at }),
+    };
+  });
+}
+
+/**
+ * The tags the site shows: sure ones an admin did not reject, and those an
+ * admin confirmed (the owner, 2026-11-05: "each shows on the site only
+ * after I confirm it").
+ */
+export function shownSensorTags(stored: StoredSensor[]): SensorTag[] {
+  return SENSOR_TAGS.map((t) => t.value).filter((tag) =>
+    stored.some(
+      (s) =>
+        s.tag === tag &&
+        (s.decision === "confirmed" || (s.sure && s.decision !== "rejected")),
+    ),
+  );
+}

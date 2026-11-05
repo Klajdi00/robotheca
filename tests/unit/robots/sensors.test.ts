@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { readSensors, sensorsIn } from "@/lib/robots/sensors";
+import {
+  checkRank,
+  mergeSensors,
+  readSensors,
+  sensorsIn,
+  shownSensorTags,
+} from "@/lib/robots/sensors";
 
 // Sensor tags (item 22.17): read by names and patterns from the parts list
 // and README; sure only from a part's plain name.
@@ -99,5 +105,59 @@ describe("a robot's sensor tags", () => {
     });
     expect(imu).toMatchObject({ foundIn: "parts list", sure: true });
     expect(imu.evidence).toBe("BNO085 IMU");
+  });
+});
+
+describe("stored sensor tags", () => {
+  const lidar = {
+    tag: "lidar" as const,
+    foundIn: "parts list" as const,
+    evidence: "RPLIDAR C1",
+    sure: true,
+  };
+  const imu = {
+    tag: "imu" as const,
+    foundIn: "README" as const,
+    evidence: "It balances with a BNO055.",
+    sure: false,
+  };
+
+  it("rank the ones to check, most likely first", () => {
+    expect(checkRank(lidar)).toBe(4);
+    expect(
+      checkRank({ ...lidar, evidence: "Load cell", tag: "imu", sure: false }),
+    ).toBe(3);
+    expect(checkRank(imu)).toBe(2);
+    expect(checkRank({ ...imu, evidence: "It has an accelerometer." })).toBe(1);
+  });
+
+  it("show sure ones and confirmed ones, never rejected ones", () => {
+    const stored = mergeSensors([lidar, imu], null);
+    expect(shownSensorTags(stored)).toEqual(["lidar"]);
+    const confirmed = stored.map((s) =>
+      s.tag === "imu" ? { ...s, decision: "confirmed" as const } : s,
+    );
+    expect(shownSensorTags(confirmed)).toEqual(["lidar", "imu"]);
+    const rejected = stored.map((s) =>
+      s.tag === "lidar" ? { ...s, decision: "rejected" as const } : s,
+    );
+    expect(shownSensorTags(rejected)).toEqual([]);
+  });
+
+  it("keep an admin's answer when read again", () => {
+    const before = mergeSensors([imu], null).map((s) => ({
+      ...s,
+      decision: "rejected" as const,
+      by: "admin",
+    }));
+    const again = mergeSensors(
+      [{ ...imu, evidence: "Now with a BNO085." }],
+      before,
+    );
+    expect(again[0]).toMatchObject({
+      evidence: "Now with a BNO085.",
+      decision: "rejected",
+      by: "admin",
+    });
   });
 });

@@ -54,6 +54,7 @@ import {
 import { arScale } from "@/lib/model/ar";
 import { formatMoney } from "@/lib/money/format";
 import { correctionsShown } from "@/lib/corrections/correction";
+import { sensorLabel } from "@/lib/robots/sensors";
 import { classifyLicense, classifyRobotLicenses } from "@/lib/licenses";
 import { REASON_NOTE, USE_LABEL } from "@/components/robots/license-notes";
 import { HostedElsewhere } from "@/components/robots/hosted-elsewhere";
@@ -890,6 +891,11 @@ export default async function RobotPage({
                 </Spec>
                 {worksWith.length > 0 && (
                   <Spec term="Works with">{worksWith.join(", ")}</Spec>
+                )}
+                {robot.sensorTags.length > 0 && (
+                  <Spec term="Sensors">
+                    {robot.sensorTags.map(sensorLabel).join(", ")}
+                  </Spec>
                 )}
                 {robot.testedOnHardware && (
                   <Spec term="Tested">On real hardware</Spec>

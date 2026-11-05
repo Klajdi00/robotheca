@@ -66,6 +66,7 @@ const robot = (
   image: null,
   createdAt: new Date("2026-10-04"),
   labels: [],
+  sensors: [],
   noLicense: false,
   noCost: false,
   noBuildPhoto: false,
@@ -81,6 +82,24 @@ const robot = (
 
 const photo = { src: "/p.jpg", alt: "" };
 const names = (robots: RobotSummary[]) => robots.map((r) => r.name);
+
+describe("the sensor filter (item 22.17)", () => {
+  it("keeps the robots with every sensor asked for, and says so", () => {
+    const robots = [
+      robot("Rover", { sensors: ["lidar", "imu"] }),
+      robot("Balancer", { sensors: ["imu"] }),
+      robot("Arm"),
+    ];
+    const query = parseExploreQuery({ sensor: ["lidar", "imu", "radar"] });
+    expect(query.sensors).toEqual(["lidar", "imu"]);
+    expect(exploreRobots(robots, query).map((r) => r.name)).toEqual(["Rover"]);
+    expect(
+      exploreRobots(robots, parseExploreQuery({ q: "imu" })).map((r) => r.name),
+    ).toEqual(["Balancer", "Rover"]);
+    expect(activeFilters(query).map((f) => f.label)).toEqual(["Lidar", "IMU"]);
+    expect(exploreHref(query)).toBe("/explore?sensor=lidar&sensor=imu");
+  });
+});
 
 describe("the address of Explore", () => {
   it("reads the new filters, the view and the default sort", () => {
