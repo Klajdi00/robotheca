@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import { External, inlineLink } from "@/components/robots/page-ui";
 import { licenceSentence } from "@/lib/guides/licence";
+import { noteLabel } from "@/lib/guides/note-label";
 import type { GuideSection, GuideSource, GuideStep } from "@/lib/guides/types";
 
 // "Step by step" (docs/GUIDES_PLAN.md): Robotheca's steps, written from the
@@ -154,16 +155,19 @@ function Step({
           </pre>
         </div>
       ))}
-      {step.warnings.map((w, i) => (
-        <p
-          key={i}
-          role="note"
-          className="mt-3 border-l-2 border-warning py-1 pl-3 text-[15px] leading-snug"
-        >
-          <span className="font-semibold">Note: </span>
-          <LinkedText text={w} />
-        </p>
-      ))}
+      {step.warnings.map((w, i) => {
+        const note = noteLabel(w);
+        return (
+          <p
+            key={i}
+            role="note"
+            className="mt-3 border-l-2 border-warning py-1 pl-3 text-[15px] leading-snug"
+          >
+            <span className="font-semibold">{note.label}: </span>
+            <LinkedText text={note.text} />
+          </p>
+        );
+      })}
       {step.media.length > 0 && (
         <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[14px]">
           {step.media.map((m, i) => (

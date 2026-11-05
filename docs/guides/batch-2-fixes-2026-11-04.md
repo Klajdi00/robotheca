@@ -40,8 +40,37 @@ check on the changed sections only. **AI spend: $0.89 of the $2 cap.**
 | Open Duck Mini v2 | 5 (all false alarms: a screenshot's name, table labels, the creator's "sould") | Ready for your review |
 | Koch v1.1 | 1 (small: "Below are the suggested…" became "Use the suggested…") | Ready for your review |
 | DigiArm | 29 (all false alarms; the re-check's one new note, that no step inserts the second wrist motor, is right: the creator does it later, in "c) Ulnar/Radial Deviation Mechanism") | Ready for your review |
-| Sawppy | 17 | Needs one more hand pass: the re-check of the 25 sections whose links came back found wording the writer made firmer, not on the first list (about 13: "Know that…", "Measure this", "Use any metal shaft", "Assign each servo", notes shown as warnings). Each goes back word for word, no writer. |
-| JPL rover | 43 (most are the table labels you accepted) | Needs one more hand pass: the missing "Use these diagrams to determine how to wire things together" (3.4), and four "Tip" passages shown as notes. |
+| Sawppy | 4 (all table labels: "Value", "Time per wheel", "Wheels", "Total") | Ready for your review (the fourth and fifth passes, below) |
+| JPL rover | 37 (36 table labels you accepted; the two false alarms of "__Important Note if you are using a Raspberry Pi 5:__"'s underscores) | Ready for your review. Two notes for you to judge, the meaning kept: the creator puts "After testing, make sure to disconnect the power supply" before the voltage tests, the steps after them; the creator's collapsed hurricane-nut section is a step of its own ("if you have the goRail nut, skip that step"). |
+
+## The fourth and fifth passes (2026-11-05, early morning)
+
+The owner's go of the night of 4 November ("carry on with your next
+three"). Explicit changes, each refused unless its current line was found
+exactly and its new text is the creator's own words in the source (typos
+kept: "that whose", "It host", "resourcesfulness", "with on"); dry runs
+first, 0 refused. Scripts: the session's scratchpad, guides-1105/fix4/.
+- **Sawppy** (17 → 6 → 4): 47 lines. The writer's "Know that …" and
+  "Note that …" in front of the creator's statements (Differential, 8mm
+  metal shafts, Structural Beams, the servo IDs) are the creator's
+  sentences again; orders made of statements ("Use any metal shaft", "Cut
+  the detent…", "Measure this…", "Assign each servo…", "Install the
+  coupler…", "use the table below", "Choose one of the two ways") back to
+  the creator's words; the tool list's "Alternatives include:" list; added
+  or doubled warnings out (beams "probably", the detent, the servo reset,
+  the screws, the sleeve); the Body Assembly step's title from the
+  creator's "Before attaching the rear body portion to the body sides".
+- **JPL rover** (43 → 40 → 37): "Use these diagrams to determine how to
+  wire things together:" back in 3.4; the crimping and testing "Tip"
+  boxes whole and word for word as tips; "This process is very similar to
+  the steps we did in (1)…", the F/B marking sentences as written; the
+  added "read the important note below", "and test" in a title and three
+  doubled warnings out; "The first step is to install Ubuntu on your RPi."
+- On the page, a note the creator labels ("Tip:", "NOTE:") now shows under
+  that label, not "Note: Tip: …" (src/lib/guides/note-label.ts; live with
+  the next deploy).
+- **AI spend**: the fourth pass $0.247, the fifth $0.086: **$1.219 of the
+  $2 cap** for item 22.26.2 in all.
 
 The AI check's findings change from run to run (a lesson of 2026-10-31):
 each re-check of a section can list points the earlier run did not.
