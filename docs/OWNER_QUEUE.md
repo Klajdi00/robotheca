@@ -1360,6 +1360,29 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
         (0d7b7ef). **Waiting for**: the owner's word to run it again, then
         the deploy (backup first).
 
+22.31. **The owner's answers (2026-11-05, 13:36 and 14:2x)**:
+        1. Link-check update: **live** f8d5d15 (backup pre-1105d, full
+           check). Shops batch 3: ROBOTIS EN checked, Shopee never;
+           ServoCity, Waveshare, robu.in, Seeed not checked (no terms page,
+           terms only with JavaScript, or gone).
+        2. "Runs on NVIDIA Jetson": the sensor-tag way, the 4 sure robots
+           shown, the 21 README ones on /admin/sensors. Built (6f245fa).
+        3. NVIDIA catalogue: each licence exactly as written; Isaac ROS
+           and the non-commercial GR00T models say so, never free to use.
+           Built: six drafts (acb28bb: Isaac ROS "Source available", GR00T
+           N1.6 and N1.5 "Non-commercial weights", Cosmos-Predict2.5,
+           -Transfer2.5, -Reason2 "Custom weights terms"), each with its
+           recommendation; with Isaac Lab, Cosmos 3 and GR00T Whole-Body
+           Control (October's), **9 wait for your click on
+           /admin/software**.
+        4. GR00T N1.7: its note was already live (since 2026-10-15); the
+           issue's line added after the deploy. Issue **posted**:
+           https://github.com/NVIDIA/Isaac-GR00T/issues/803 (the first of
+           the day's 5; docs/outreach/requests/).
+        5. The six unknown shops: done (1).
+        The link check's first run: an hour after each worker restart, so
+        deploys kept postponing it; now 10 minutes after (cd6fddf).
+
 ## Earlier decisions still open
 
 - **Four robot photos and ElectronBot's copy**: **done** 2026-10-29 on
