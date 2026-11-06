@@ -17,7 +17,9 @@ export function SiteHeader() {
   return (
     <header className="relative z-30 bg-bg text-text">
       <div className="mx-auto w-full max-w-page px-[clamp(20px,4vw,56px)]">
-        <div className="flex h-16 items-center gap-x-2 border-b-2 border-text nav:gap-x-9">
+        {/* Tighter gaps below 640px leave room on a 360px phone when text
+            renders wider (Linux, or before the web font loads). */}
+        <div className="flex h-16 items-center gap-x-1 border-b-2 border-text sm:gap-x-2 nav:gap-x-9">
           {/* "Beta" next to the logo for the public beta (step 7,
               2026-10-14), plain text outside the logo's link. */}
           <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
@@ -43,7 +45,7 @@ export function SiteHeader() {
             </nav>
           )}
 
-          <div className="ml-auto flex items-center gap-1 sm:gap-1.5 nav:gap-3">
+          <div className="ml-auto flex items-center gap-0.5 sm:gap-1.5 nav:gap-3">
             {isLive("/import") && (
               <Link
                 href="/import"

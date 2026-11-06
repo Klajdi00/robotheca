@@ -1558,6 +1558,30 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
            e. One page lists the robots: https://robotheca.org/software/lerobot
               ("Robots that can run it", 14 robots; 17 after the go).
 
+22.39. **The owner's answers of 2026-11-06 (late morning)**:
+        1. Deploy f5243f5: **live** (backup pre-1106c-20261106-1118); then
+           (backup pre-data-guides8) LeKiwi, Open Duck and DigiArm's
+           step-by-step guides **published** (AI re-check $0.04; the guide
+           fixes' total $1.54 of the $2 cap), checked live.
+        2. LeRobot v0.7.0 (backup pre-data-lerobot070): the note, "Release
+           v0.7.0", the 3 robots' links (17 on /software/lerobot) and
+           PingTi-Arm's line (the old configure_motor.py, now
+           lerobot-setup-motors) **live**, checked.
+        3. GitHub Actions: **set up** (55b3064; docs/CI_ON_GITHUB.md): the
+           full check by hand before each deploy, free minutes only, no
+           stored secret. Its first run: database and unit jobs passed (the
+           pgvector image fixed October's failures); browser tests 361
+           passed, 2 failed: the phone header squeezed the avatar to 34px at
+           360px on Linux. Fixed (the avatar never shrinks, tighter gaps
+           below 640px), run again.
+        4. Testing robots in simulation: estimated in docs/SIM_REPLAY_PLAN.md
+           (a 9–11 days, b 5–6, c cost only); **your decision**: where a and
+           b go in the build plan.
+        5. Layouts step 3 **built** on layouts-v3 (4944bb4, f522a74), the
+           Hugging Face figures, switched off. **Your decision** before
+           switching on: /bot promises RobothecaBot reads GitHub only and
+           asks a platform before reading it.
+
 ## Earlier decisions still open
 
 - **Four robot photos and ElectronBot's copy**: **done** 2026-10-29 on
