@@ -71,6 +71,13 @@ export function RepoMarkdown({
           h6: ({ children }) => h(6, children),
           a({ href = "", children }) {
             if (href.startsWith("#")) return <a href={href}>{children}</a>;
+            // A video attached in GitHub's editor, written as its bare
+            // address (GitHub plays it there; nothing plays here).
+            if (
+              /^https:\/\/github\.com\/user-attachments\/assets\//.test(href) &&
+              textOf(children).trim() === href
+            )
+              return <VideoLink href={context.outside ?? href} />;
             const inside = resolveRepoPath(context.path, href);
             if (inside !== null && !context.filesOnGitHub) {
               return (
@@ -124,6 +131,11 @@ export function RepoMarkdown({
           },
           img({ src = "", alt = "" }) {
             const source = typeof src === "string" ? src : "";
+            // A video cannot play here: a link to GitHub, which plays it.
+            if (alt === VIDEO_MARK || VIDEO_FILE.test(source.split("?")[0])) {
+              const href = videoOnGitHub(source, context);
+              return href ? <VideoLink href={context.outside ?? href} /> : null;
+            }
             const inside = resolveRepoPath(context.path, source);
             // A picture without alt text still says what it is.
             const named = (path: string) =>
@@ -231,13 +243,74 @@ export function isBadge(url: string, alt: string): boolean {
  * there is shown as written (2026-11-04).
  */
 export function htmlImagesToMarkdown(text: string): string {
+  const image = (alt: string, src: string) =>
+    `![${alt.replace(/[[\]]/g, "")}](${src.replace(/[()\s]/g, encodeURIComponent)})`;
   return outsideCode(text, (prose) =>
-    prose.replace(/<img\b[^>]*>/gi, (tag) => {
-      const src = tag.match(/\ssrc\s*=\s*["']([^"']+)["']/i)?.[1];
-      if (!src) return "";
-      const alt = tag.match(/\salt\s*=\s*["']([^"']*)["']/i)?.[1] ?? "";
-      return `![${alt.replace(/[[\]]/g, "")}](${src.replace(/[()\s]/g, encodeURIComponent)})`;
-    }),
+    prose
+      // A <video> (raw HTML, never rendered here) becomes a marked image:
+      // its own source, or its first <source>'s (the owner, 2026-11-06).
+      .replace(/<video\b[^>]*>(?:[\s\S]*?<\/video>)?/gi, (tag) => {
+        const src = tag.match(/\ssrc\s*=\s*["']([^"']+)["']/i)?.[1];
+        return src ? `\n\n${image(VIDEO_MARK, src)}\n\n` : "";
+      })
+      .replace(/<img\b[^>]*>/gi, (tag) => {
+        const src = tag.match(/\ssrc\s*=\s*["']([^"']+)["']/i)?.[1];
+        if (!src) return "";
+        const alt = tag.match(/\salt\s*=\s*["']([^"']*)["']/i)?.[1] ?? "";
+        return image(alt, src);
+      }),
+  );
+}
+
+/** The alt text marking a README's video (htmlImagesToMarkdown). */
+const VIDEO_MARK = "robotheca-video";
+const VIDEO_FILE = /\.(mp4|m4v|mov|webm|ogv)$/i;
+
+/** A video kept on GitHub: GitHub's own page for it, which plays it. */
+export function videoOnGitHub(
+  source: string,
+  context: Pick<MarkdownContext, "path" | "rawBase">,
+): string | null {
+  const inside = resolveRepoPath(context.path, source);
+  if (inside !== null) {
+    const repo = context.rawBase.match(
+      /^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/([^/]+)$/,
+    );
+    return repo
+      ? `https://github.com/${repo[1]}/${repo[2]}/blob/${repo[3]}/${encodePath(inside)}`
+      : null;
+  }
+  try {
+    const u = new URL(source);
+    if (u.protocol !== "https:") return null;
+    const raw =
+      u.hostname === "raw.githubusercontent.com" &&
+      u.pathname.match(/^\/([^/]+)\/([^/]+)\/(.+)$/);
+    if (raw) return `https://github.com/${raw[1]}/${raw[2]}/blob/${raw[3]}`;
+    return u.href;
+  } catch {
+    return null;
+  }
+}
+
+/** A README's video: a link to where it plays, never an empty player. */
+function VideoLink({ href }: { href: string }) {
+  let host = "GitHub";
+  try {
+    const h = new URL(href).hostname;
+    if (h !== "github.com" && !h.endsWith(".githubusercontent.com"))
+      host = h.replace(/^www\./, "");
+  } catch {}
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer nofollow"
+      className="inline-flex min-h-11 items-center font-semibold"
+    >
+      Watch this video on {host}
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
   );
 }
 

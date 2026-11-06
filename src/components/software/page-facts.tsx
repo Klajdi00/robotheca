@@ -13,18 +13,16 @@ import {
   STATUS_NAMES,
   STATUS_RULES,
 } from "@/lib/software/public";
-import { PendingRow } from "./pending";
 import { SideSection, StackedRow } from "./page-side";
 
 // The side facts (item 21) of a
 // software or AI model page, the way Hugging Face puts a model's figures
 // beside its card (its structure, never its look). Real data only, from
-// getSoftwarePage(); what the owner asked for but Robotheca does not store
-// or read yet says so (PendingRow), never a figure in its place.
+// getSoftwarePage(); a fact shows only when Robotheca has it (the owner,
+// 2026-11-06: no "not stored yet" for visitors; /admin lists what is
+// missing, missingFacts in lib/software/missing.ts).
 // Maintenance (status, newest commit, archived, discontinued, moved, when
 // it was checked) moved here from the current page's Maintenance panel.
-
-const missing = "font-normal text-muted";
 
 export function SoftwareFacts({ data }: { data: SoftwarePageData }) {
   const { entry, about, status, successor, discontinued, hub } = data;
@@ -45,25 +43,19 @@ export function SoftwareFacts({ data }: { data: SoftwarePageData }) {
   return (
     <SideSection id="facts" title="Facts">
       <dl>
-        {ai ? (
-          <>
-            {hub && entry.hubReadAt ? (
+        {ai
+          ? hub &&
+            entry.hubReadAt && (
               <>
-                <Spec term="Parameters">
-                  {hub.parameters !== null ? (
-                    <>
-                      {parametersInWords(hub.parameters)}
-                      <span className="block text-[13px] font-normal text-muted">
-                        {hub.parameters.toLocaleString("en-GB")}, counted by
-                        Hugging Face from the weight files
-                      </span>
-                    </>
-                  ) : (
-                    <span className={missing}>
-                      Not counted by Hugging Face (no safetensors files)
+                {hub.parameters !== null && (
+                  <Spec term="Parameters">
+                    {parametersInWords(hub.parameters)}
+                    <span className="block text-[13px] font-normal text-muted">
+                      {hub.parameters.toLocaleString("en-GB")}, counted by
+                      Hugging Face from the weight files
                     </span>
-                  )}
-                </Spec>
+                  </Spec>
+                )}
                 <Spec term="Downloads on Hugging Face">
                   {hub.downloads.toLocaleString("en-GB")}
                   <span className="block text-[13px] font-normal text-muted">
@@ -85,99 +77,58 @@ export function SoftwareFacts({ data }: { data: SoftwarePageData }) {
                   </StackedRow>
                 )}
               </>
-            ) : (
-              <PendingRow
-                term="Parameters, downloads and likes"
-                status="Not read yet"
-              >
-                Read once a day from Hugging Face&apos;s official API, within
-                its limits.
-              </PendingRow>
+            )
+          : entry.platform !== "OTHER" &&
+            entry.stars !== null &&
+            entry.starsAt && (
+              <Spec term={`${platform} stars`}>
+                {entry.stars.toLocaleString("en-GB")}
+                <span className="block text-[13px] font-normal text-muted">
+                  read on{" "}
+                  {entry.starsAt.toLocaleDateString("en-GB", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                  })}
+                </span>
+              </Spec>
             )}
-            <PendingRow term="GPU memory" status="Not stored yet">
-              The creator&apos;s own figure, shown only when they state one
-              {about?.hardware ? ". Their words on hardware are below." : "."}
-            </PendingRow>
-          </>
-        ) : (
-          entry.platform !== "OTHER" &&
-          (entry.stars !== null && entry.starsAt ? (
-            <Spec term={`${platform} stars`}>
-              {entry.stars.toLocaleString("en-GB")}
-              <span className="block text-[13px] font-normal text-muted">
-                read on{" "}
-                {entry.starsAt.toLocaleDateString("en-GB", {
-                  day: "numeric",
-                  month: "short",
-                  year: "numeric",
-                })}
-              </span>
-            </Spec>
-          ) : (
-            <PendingRow term={`${platform} stars`} status="Not read yet">
-              Robotheca&apos;s check on {platform} reads them.
-            </PendingRow>
-          ))
+
+        {entry.lastCommitAt && (
+          <Spec term={ai ? "Code last updated" : "Last update"}>
+            {formatDate(entry.lastCommitAt)}
+            <span className="block text-[13px] font-normal text-muted">
+              Newest commit
+              {entry.defaultBranch && (
+                <>
+                  {" "}
+                  on <span className="font-mono">{entry.defaultBranch}</span>
+                </>
+              )}
+            </span>
+          </Spec>
         )}
 
-        <Spec term={ai ? "Code last updated" : "Last update"}>
-          {entry.lastCommitAt ? (
-            <>
-              {formatDate(entry.lastCommitAt)}
-              <span className="block text-[13px] font-normal text-muted">
-                Newest commit
-                {entry.defaultBranch && (
-                  <>
-                    {" "}
-                    on <span className="font-mono">{entry.defaultBranch}</span>
-                  </>
-                )}
-              </span>
-            </>
-          ) : (
-            <span className={missing}>Not checked yet</span>
-          )}
-        </Spec>
-
-        <Spec term="Maintenance">
-          {status ? (
-            <>
-              <span className="inline-flex items-center gap-2">
-                <StatusDot tone={STATUS_TONES[status]} />
-                {STATUS_NAMES[status]}
-              </span>
-              <span className="block text-[13px] font-normal text-muted">
-                {STATUS_RULES[status]}
-              </span>
-            </>
-          ) : (
-            <span className={missing}>Not checked yet</span>
-          )}
-        </Spec>
-
-        <Spec term="Difficulty">
-          {entry.difficulty ? (
-            DIFFICULTY_NAMES[entry.difficulty]
-          ) : (
-            <span className={missing}>Not rated yet</span>
-          )}
-        </Spec>
-
-        {!ai && (
-          <PendingRow term="ROS 2 distributions" status="Not stored yet">
-            The ROS 2 releases it supports, as its creator states them in their
-            own documents.
-          </PendingRow>
+        {status && (
+          <Spec term="Maintenance">
+            <span className="inline-flex items-center gap-2">
+              <StatusDot tone={STATUS_TONES[status]} />
+              {STATUS_NAMES[status]}
+            </span>
+            <span className="block text-[13px] font-normal text-muted">
+              {STATUS_RULES[status]}
+            </span>
+          </Spec>
         )}
 
-        {about?.hardware ? (
+        {entry.difficulty && (
+          <Spec term="Difficulty">{DIFFICULTY_NAMES[entry.difficulty]}</Spec>
+        )}
+
+        {about?.hardware && (
           <StackedRow term="Hardware it needs, as the project states it">
             <span className="text-text-2">{about.hardware}</span>
           </StackedRow>
-        ) : (
-          <Spec term="Hardware it needs">
-            <span className={missing}>Not in Robotheca&apos;s summary</span>
-          </Spec>
         )}
 
         {entry.archived && status !== "archived" && (

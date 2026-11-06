@@ -23,6 +23,8 @@ function entries(project: string) {
     },
     model: { slug: `e2e-policy-${project}`, name: `E2E Policy ${project}` },
     draft: { slug: `e2e-drafty-${project}`, name: `E2E Drafty ${project}` },
+    // Published with few facts: what its page leaves out (2026-11-06).
+    bare: { slug: `e2e-bare-${project}`, name: `E2E Bare ${project}` },
   };
 }
 const mine = () => entries(test.info().project.name);
@@ -40,7 +42,7 @@ async function clean(project: string) {
 
 test.beforeAll(async ({}, info) => {
   const project = info.project.name;
-  const { tool, model, draft } = entries(project);
+  const { tool, model, draft, bare } = entries(project);
   await clean(project);
   const insert = (values: Record<string, unknown>) => {
     const columns = Object.keys(values);
@@ -181,6 +183,25 @@ test.beforeAll(async ({}, info) => {
     }),
     lastCommitAt: recent,
     checkedAt: recent,
+  });
+  await insert({
+    id: bare.slug,
+    slug: bare.slug,
+    status: "PUBLISHED",
+    publishedAt: recent,
+    publishedBy: "review-agent",
+    name: bare.name,
+    category: "HUMANOIDS_LEARNING",
+    type: "AI_MODEL",
+    kind: "AI_MODEL",
+    sourceUrl: `https://github.com/example/${bare.slug}`,
+    platform: "GITHUB",
+    codeLicense: "MIT",
+    weightsLicense: "LicenseRef-Llama-2-Community-License",
+    commercialUse: "YES",
+    commercialUseOverride: "YES",
+    commercialUseNote:
+      "Read as the Llama 2 Community License: commercial use allowed, a separate license above 700 million monthly users, and an acceptable use policy.",
   });
   await insert({
     id: draft.slug,
@@ -473,14 +494,52 @@ test("Use it shows the creator's own command, linked to its lines", async ({
     "href",
     `https://github.com/docs-org/robot-lib/blob/${"7".repeat(40)}/docs/source/installation.mdx#L27`,
   );
+  // Which version each part was read at, in one line (2026-11-06).
+  await expect(
+    page.getByText(
+      /^Robotheca read the repository at two versions: the summary, the facts and the README at bbbbbbb \(read on .+\) and the install commands at 7777777 \(read on 6 Nov 2026\)\.$/,
+    ),
+  ).toBeVisible();
   await expectNoAxeErrors(page);
-  // Without blocks, the designed empty state stays.
+  // Without blocks, the creator's own steps, as a link.
   await page.goto(`/software/${model.slug}`);
   await expect(
     page
       .getByRole("region", { name: /Use it/ })
-      .getByText("The loading snippet"),
+      .getByText("How to load it, in the creator's words:"),
   ).toBeVisible();
+});
+
+test("a page shows only the facts Robotheca has, and conditions as conditions", async ({
+  page,
+}) => {
+  const { bare } = mine();
+  await page.goto(`/software/${bare.slug}`, FIRST_VISIT);
+  await expect(
+    page.getByRole("heading", { level: 1, name: bare.name }),
+  ).toBeVisible();
+  const main = page.getByRole("main");
+  // No "not yet" and no box saying what is missing (the owner, 2026-11-06).
+  await expect(
+    main.getByText(/not (stored|read|built|checked|rated) yet/i),
+  ).toHaveCount(0);
+  await expect(main.getByText(/GPU memory|ROS 2 distributions/)).toHaveCount(0);
+  await expect(main.getByText("Description coming soon")).toHaveCount(0);
+  await expect(main.locator(".border-dashed")).toHaveCount(0);
+  // No robot linked: no "Works with", in the page or its contents.
+  await expect(page.getByRole("region", { name: /Works with/ })).toHaveCount(0);
+  await expect(
+    page.getByRole("navigation", { name: "On this page" }).getByRole("link"),
+  ).toHaveText(["AOverview", "BFiles and versions", "CUse it"]);
+  // Commercial use under the Llama 2 license: allowed, with conditions.
+  const licenses = page.getByRole("region", { name: "Licenses" });
+  const use = licenses.getByText("Yes, with conditions", { exact: true });
+  await expect(use).toBeVisible();
+  await expect(use).not.toHaveClass(/text-success/);
+  await expect(
+    licenses.getByText(/a separate license above 700 million monthly users/),
+  ).toBeVisible();
+  await expectNoAxeErrors(page);
 });
 
 test("an admin adds a block only when it is word for word in the file", async ({

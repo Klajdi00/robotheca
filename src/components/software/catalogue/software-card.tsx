@@ -3,6 +3,7 @@ import { FavouriteButton } from "@/components/favourites/favourites";
 import { StatusDot, type StatusTone } from "@/components/robots/status-dot";
 import { cx } from "@/lib/cx";
 import {
+  commercialUseShown,
   LABEL_NAMES,
   type MaintenanceStatus,
   type SoftwareLabel,
@@ -17,15 +18,16 @@ import {
   licenseText,
   type SoftwareSummary,
   STATUS_NAMES,
-  USE_NAMES,
 } from "@/lib/software/public";
 
 // A software catalogue card (Phase 10, step 8), in the robot card's style
 // (docs/DESIGN.md) without a photo: kind and category, name, Robotheca's
-// summary (or a neutral line until it is written), the labels as warning
+// summary (when written), the labels as warning
 // chips, then a spec sheet in monospace: the code license (and the
 // weights' for AI models), commercial use, difficulty and maintenance.
-// Real data only: a fact not read yet says so. The heart (favourites) sits
+// Real data only: a fact not read yet is left out (the owner, 2026-11-06),
+// and commercial use under a custom or conditional license is "Yes, with
+// conditions", not green. The heart (favourites) sits
 // in the top corner of cards and rows.
 
 export const STATUS_TONES: Record<MaintenanceStatus, StatusTone> = {
@@ -35,6 +37,12 @@ export const STATUS_TONES: Record<MaintenanceStatus, StatusTone> = {
   archived: "warn",
   discontinued: "warn",
 };
+
+const USE_TONES = {
+  success: "text-success",
+  warning: "text-warning",
+  plain: "",
+} as const;
 
 /** "Licensed per package" informs; every other label warns. */
 const isWarning = (label: SoftwareLabel) => label !== "licensed_per_package";
@@ -81,7 +89,8 @@ export function SoftwareRow({
   /** Its place in the list, from 1. */
   number: number;
 }) {
-  const showWeights = entry.kind === "AI_MODEL" || entry.weightsLicense;
+  const showWeights = Boolean(entry.weightsLicense);
+  const use = commercialUseShown(entry);
   const fact = "text-muted-dark";
   return (
     <article className="relative grid grid-cols-[36px_minmax(0,1fr)] gap-x-3 gap-y-[3px] border-b border-border-light py-3.5 pr-12 text-text-dark hover:bg-panel-2 has-[a:focus-visible]:[outline:2px_solid_var(--color-accent)] has-[a:focus-visible]:[outline-offset:-2px]">
@@ -116,58 +125,51 @@ export function SoftwareRow({
           {entry.originalName}
         </p>
       )}
-      <p className="col-start-2 max-w-[760px] text-[15px] leading-snug text-muted-dark">
-        {entry.summary ?? "Description coming soon"}
-      </p>
+      {entry.summary && (
+        <p className="col-start-2 max-w-[760px] text-[15px] leading-snug text-muted-dark">
+          {entry.summary}
+        </p>
+      )}
       <SoftwareLabelChips labels={entry.labels} className="col-start-2 mt-1" />
       <p className="col-start-2 mt-1 flex flex-wrap gap-x-[18px] gap-y-0.5 text-[13px]">
-        <span>
-          <span className={fact}>Difficulty </span>
-          <span className={cx("font-semibold", !entry.difficulty && fact)}>
-            {entry.difficulty
-              ? DIFFICULTY_NAMES[entry.difficulty]
-              : "not rated yet"}
+        {entry.difficulty && (
+          <span>
+            <span className={fact}>Difficulty </span>
+            <span className="font-semibold">
+              {DIFFICULTY_NAMES[entry.difficulty]}
+            </span>
           </span>
-        </span>
-        <span>
-          <span className={fact}>Code license </span>
-          <span className={cx("font-semibold", !entry.codeLicense && fact)}>
-            {licenseText(entry.codeLicense, entry.perPackage)}
+        )}
+        {entry.codeLicense && (
+          <span>
+            <span className={fact}>Code license </span>
+            <span className="font-semibold">
+              {licenseText(entry.codeLicense, entry.perPackage)}
+            </span>
           </span>
-        </span>
+        )}
         {showWeights && (
           <span>
             <span className={fact}>Weights </span>
-            <span
-              className={cx("font-semibold", !entry.weightsLicense && fact)}
-            >
+            <span className="font-semibold">
               {licenseText(entry.weightsLicense)}
             </span>
           </span>
         )}
-        <span>
-          <span className={fact}>Commercial use </span>
-          <span
-            className={cx(
-              "font-semibold",
-              entry.commercialUse === "YES" && "text-success",
-              (entry.commercialUse === "NO" ||
-                entry.commercialUse === "UNKNOWN") &&
-                "text-warning",
-              !entry.commercialUse && fact,
-            )}
-          >
-            {entry.commercialUse
-              ? USE_NAMES[entry.commercialUse]
-              : "not read yet"}
+        {use && (
+          <span>
+            <span className={fact}>Commercial use </span>
+            <span className={cx("font-semibold", USE_TONES[use.tone])}>
+              {use.label}
+            </span>
           </span>
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          {entry.status && <StatusDot tone={STATUS_TONES[entry.status]} />}
-          <span className={cx("font-semibold", !entry.status && fact)}>
-            {entry.status ? STATUS_NAMES[entry.status] : "Not checked yet"}
+        )}
+        {entry.status && (
+          <span className="inline-flex items-center gap-1.5">
+            <StatusDot tone={STATUS_TONES[entry.status]} />
+            <span className="font-semibold">{STATUS_NAMES[entry.status]}</span>
           </span>
-        </span>
+        )}
       </p>
     </article>
   );
@@ -175,7 +177,6 @@ export function SoftwareRow({
 
 const row = "flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5";
 const term = "text-[11px] tracking-wider text-muted-dark uppercase";
-const missing = "text-muted-dark";
 
 export function SoftwareCard({
   entry,
@@ -185,7 +186,8 @@ export function SoftwareCard({
   headingLevel?: 2 | 3;
 }) {
   const Heading = `h${headingLevel}` as const;
-  const showWeights = entry.kind === "AI_MODEL" || entry.weightsLicense;
+  const showWeights = Boolean(entry.weightsLicense);
+  const use = commercialUseShown(entry);
   return (
     <article className="group relative flex w-full flex-col gap-2.5 border border-t-2 border-border-light border-t-text-dark bg-card-light p-4 text-text-dark hover:border-text-dark has-[a:focus-visible]:[outline:2px_solid_var(--color-accent)] has-[a:focus-visible]:[outline-offset:2px]">
       <FavouriteButton
@@ -223,71 +225,59 @@ export function SoftwareCard({
           <p className="text-[13px] text-muted-dark">{entry.originalName}</p>
         )}
       </div>
-      <p className="line-clamp-3 text-[13px] leading-snug text-muted-dark">
-        {entry.summary ?? "Description coming soon"}
-      </p>
+      {entry.summary && (
+        <p className="line-clamp-3 text-[13px] leading-snug text-muted-dark">
+          {entry.summary}
+        </p>
+      )}
       <SoftwareLabelChips labels={entry.labels} />
       <dl className="mt-auto flex flex-col gap-1 border-t border-border-light pt-2 font-mono text-[12px]">
-        <div className={row}>
-          <dt className={term}>Code license</dt>{" "}
-          <dd
-            className={cx("min-w-0 text-right", !entry.codeLicense && missing)}
-          >
-            {licenseText(entry.codeLicense, entry.perPackage)}
-          </dd>
-        </div>
+        {entry.codeLicense && (
+          <div className={row}>
+            <dt className={term}>Code license</dt>{" "}
+            <dd className="min-w-0 text-right">
+              {licenseText(entry.codeLicense, entry.perPackage)}
+            </dd>
+          </div>
+        )}
         {showWeights && (
           <div className={row}>
             <dt className={term}>Weights</dt>{" "}
-            <dd
-              className={cx(
-                "min-w-0 text-right",
-                !entry.weightsLicense && missing,
-              )}
-            >
+            <dd className="min-w-0 text-right">
               {licenseText(entry.weightsLicense)}
             </dd>
           </div>
         )}
-        <div className={row}>
-          <dt className={term}>Commercial use</dt>{" "}
-          <dd
-            className={cx(
-              "min-w-0 text-right font-sans font-semibold",
-              entry.commercialUse === "YES" && "text-success",
-              (entry.commercialUse === "NO" ||
-                entry.commercialUse === "UNKNOWN") &&
-                "text-warning",
-              !entry.commercialUse && `font-normal ${missing}`,
-            )}
-          >
-            {entry.commercialUse
-              ? USE_NAMES[entry.commercialUse]
-              : "Not read yet"}
-          </dd>
-        </div>
-        <div className={row}>
-          <dt className={term}>Difficulty</dt>{" "}
-          <dd
-            className={cx("min-w-0 text-right", !entry.difficulty && missing)}
-          >
-            {entry.difficulty
-              ? DIFFICULTY_NAMES[entry.difficulty]
-              : "Not rated yet"}
-          </dd>
-        </div>
-        <div className={row}>
-          <dt className={term}>Status</dt>{" "}
-          <dd
-            className={cx(
-              "flex min-w-0 items-center gap-2 font-sans text-[12px] font-semibold",
-              !entry.status && `font-normal ${missing}`,
-            )}
-          >
-            {entry.status && <StatusDot tone={STATUS_TONES[entry.status]} />}
-            {entry.status ? STATUS_NAMES[entry.status] : "Not checked yet"}
-          </dd>
-        </div>
+        {use && (
+          <div className={row}>
+            <dt className={term}>Commercial use</dt>{" "}
+            <dd
+              className={cx(
+                "min-w-0 text-right font-sans font-semibold",
+                USE_TONES[use.tone],
+              )}
+            >
+              {use.label}
+            </dd>
+          </div>
+        )}
+        {entry.difficulty && (
+          <div className={row}>
+            <dt className={term}>Difficulty</dt>{" "}
+            <dd className="min-w-0 text-right">
+              {DIFFICULTY_NAMES[entry.difficulty]}
+            </dd>
+          </div>
+        )}
+        {entry.status && (
+          <div className={row}>
+            <dt className={term}>Status</dt>{" "}
+            <dd className="flex min-w-0 items-center gap-2 font-sans text-[12px] font-semibold">
+              <StatusDot tone={STATUS_TONES[entry.status]} />
+              {STATUS_NAMES[entry.status]}
+            </dd>
+          </div>
+        )}
       </dl>
     </article>
   );

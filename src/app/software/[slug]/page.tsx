@@ -17,11 +17,10 @@ import { CopyButton } from "@/components/software/copy-button";
 import { CreatorReadme } from "@/components/software/creator-readme";
 import { SoftwareFacts } from "@/components/software/page-facts";
 import { SoftwareLicenses } from "@/components/software/page-licenses";
-import { PendingBlock } from "@/components/software/pending";
-import { EmptyState } from "@/components/ui/empty-state";
 import { getRobotSummariesForCopy } from "@/lib/data/robots";
 import { readSearchMeta } from "@/lib/seo/line";
 import { sourceHref } from "@/lib/software/use-it";
+import { readVersions } from "@/lib/software/versions";
 import { softwareFallbackKind, softwareMeta } from "@/lib/seo/meta";
 import {
   CATEGORY_NAMES,
@@ -155,9 +154,16 @@ const SECTIONS = [
   { id: "works-with", title: "Works with" },
   { id: "use", title: "Use it" },
 ] as const;
-const LETTERS = Object.fromEntries(
-  SECTIONS.map((s, i) => [s.id, String.fromCharCode(65 + i)]),
-) as Record<(typeof SECTIONS)[number]["id"], string>;
+type SectionId = (typeof SECTIONS)[number]["id"];
+
+/** The page's sections and their letters: Works with only with robots. */
+function pageSections(withRobots: boolean) {
+  const shown = SECTIONS.filter((s) => withRobots || s.id !== "works-with");
+  const letters = Object.fromEntries(
+    shown.map((s, i) => [s.id, String.fromCharCode(65 + i)]),
+  ) as Record<SectionId, string>; // a hidden section is never asked
+  return { shown, letters };
+}
 
 export default async function SoftwareEntryPage({ params }: Props) {
   const { slug } = await params;
@@ -174,6 +180,8 @@ export default async function SoftwareEntryPage({ params }: Props) {
   const bySlug = new Map(robots.map((r) => [r.slug, r]));
   const rateDate = rates?.date ?? null;
   const robotsShown = shownCount([...data.uses, ...data.canRun], bySlug);
+  // No empty "Works with" for visitors (the owner, 2026-11-06).
+  const { shown: sections, letters: LETTERS } = pageSections(robotsShown > 0);
 
   const tabPath = KIND_PATHS[entry.kind];
   const categoryHref = softwareHref(entry.kind, {
@@ -202,6 +210,31 @@ export default async function SoftwareEntryPage({ params }: Props) {
       }
     : null;
   const hfPage = huggingFacePage(data.weightsSource);
+  // Which version each part was read at, in one line when they differ
+  // (the owner, 2026-11-06).
+  const dayOf = (value: string | undefined) => {
+    const date = value ? new Date(value) : null;
+    return date && !Number.isNaN(date.getTime()) ? date : null;
+  };
+  const versions = readVersions([
+    {
+      what: "the summary",
+      commit:
+        about && about.points.length > 0 ? (readme?.commit ?? null) : null,
+      at: null,
+    },
+    { what: "the facts", commit: factsCommit, at: entry.checkedAt },
+    {
+      what: "the README",
+      commit: data.creatorReadme?.commit ?? null,
+      at: dayOf(data.creatorReadme?.readAt),
+    },
+    ...data.useIt.map((block) => ({
+      what: "the install commands",
+      commit: block.source.commit,
+      at: dayOf(block.checkedAt),
+    })),
+  ]);
 
   // The header's tags, one plain line: task, type, role, licenses.
   const severalLicenses = ai || entry.weightsLicense || entry.assetsLicense;
@@ -335,15 +368,11 @@ export default async function SoftwareEntryPage({ params }: Props) {
               ))}
             </ul>
 
-            <p
-              className={
-                summary
-                  ? "mt-3.5 max-w-[65ch] text-[17px] leading-normal text-pretty"
-                  : "mt-3.5 max-w-[65ch] text-[15px] text-muted"
-              }
-            >
-              {summary ?? "Description coming soon"}
-            </p>
+            {summary && (
+              <p className="mt-3.5 max-w-[65ch] text-[17px] leading-normal text-pretty">
+                {summary}
+              </p>
+            )}
 
             {/* Every label with its reason, as notices (no chips). */}
             {labels.length > 0 && (
@@ -418,7 +447,7 @@ export default async function SoftwareEntryPage({ params }: Props) {
             aria-label="On this page"
             className="flex flex-wrap items-center gap-x-6 self-start border-t-2 border-b border-text border-b-border text-[14px] min-[900px]:col-start-1 min-[900px]:row-start-2"
           >
-            {SECTIONS.map((s) => (
+            {sections.map((s) => (
               <a
                 key={s.id}
                 href={`#${s.id}`}
@@ -479,9 +508,8 @@ export default async function SoftwareEntryPage({ params }: Props) {
                   </p>
                 </>
               ) : (
-                <p className="mt-4 text-[15px] text-muted">
-                  Robotheca has not written what it does yet. Until then, see
-                  the project&apos;s own page:{" "}
+                <p className="mt-4 text-[15px] text-text-2">
+                  What it does, in its creator&apos;s words:{" "}
                   <External href={entry.sourceUrl} className={inlineLink}>
                     {repoLabel}
                   </External>
@@ -507,43 +535,23 @@ export default async function SoftwareEntryPage({ params }: Props) {
               )}
               {(ai || !data.creatorReadme || !githubRepo) && (
                 <>
+                  {/* The creator's own page: a link, never a box saying
+                      what is not stored yet (the owner, 2026-11-06). */}
                   <h3 className={subHeading}>
                     {ai ? "The model card" : "The README"}
                   </h3>
-                  <div className="mt-2">
-                    {ai ? (
-                      <PendingBlock
-                        what="The creator's model card, credited"
-                        action={
-                          hfPage ? (
-                            <External
-                              href={hfPage}
-                              className={`inline-flex min-h-11 items-center ${inlineLink}`}
-                            >
-                              Read the model card on Hugging Face
-                            </External>
-                          ) : (
-                            readmeLink
-                          )
-                        }
+                  <p className="mt-1 text-[15px]">
+                    {ai && hfPage ? (
+                      <External
+                        href={hfPage}
+                        className={`inline-flex min-h-11 items-center ${inlineLink}`}
                       >
-                        The creator&apos;s own card, from the model&apos;s page
-                        on Hugging Face, with its license and its authors named.
-                        Today Robotheca links to it and copies none of it.
-                      </PendingBlock>
+                        Read the model card on Hugging Face
+                      </External>
                     ) : (
-                      <PendingBlock
-                        what="The creator's README, credited"
-                        action={readmeLink}
-                      >
-                        The creator&apos;s own README, from the repository at
-                        the commit Robotheca read, with its license and its
-                        authors named. Shown here only when its license allows
-                        copying and commercial use; otherwise Robotheca links to
-                        it.
-                      </PendingBlock>
+                      readmeLink
                     )}
-                  </div>
+                  </p>
                 </>
               )}
             </RobotSection>
@@ -636,17 +644,24 @@ export default async function SoftwareEntryPage({ params }: Props) {
                   </li>
                 )}
               </ul>
-              {ai && !hfPage && (
-                <div className="mt-3">
-                  <PendingBlock
-                    what="Its page on Hugging Face"
-                    status="not stored yet"
-                  >
-                    Robotheca doesn&apos;t store this model&apos;s Hugging Face
-                    address yet. It will be the creator&apos;s own page, linked
-                    like the repository above.
-                  </PendingBlock>
-                </div>
+              {versions && (
+                <p className="mt-2 text-[13px] text-muted">
+                  Robotheca read the repository at{" "}
+                  {["", "", "two", "three", "four"][versions.length] ||
+                    versions.length}{" "}
+                  versions:{" "}
+                  {versions.map((v, i) => (
+                    <span key={v.commit}>
+                      {i > 0 && (i === versions.length - 1 ? " and " : ", ")}
+                      {v.what} at{" "}
+                      <span className="font-mono text-text">
+                        {v.commit.slice(0, 7)}
+                      </span>
+                      {v.at && <> (read on {formatDate(v.at)})</>}
+                    </span>
+                  ))}
+                  .
+                </p>
               )}
               <p className="mt-2 text-[13px] text-muted">
                 {ai
@@ -656,33 +671,28 @@ export default async function SoftwareEntryPage({ params }: Props) {
             </RobotSection>
 
             {/* One list (the owner, 2026-10-16): the robots that use it,
-                then those Robotheca linked with a reason; each says how. */}
-            <RobotSection
-              id="works-with"
-              letter={LETTERS["works-with"]}
-              title="Works with"
-              aside={
-                robotsShown > 0
-                  ? `${robotsShown} ${robotsShown === 1 ? "robot" : "robots"} on Robotheca`
-                  : undefined
-              }
-            >
-              <p className="mt-3 max-w-[820px] text-[14px] leading-normal text-muted">
-                The robots on Robotheca that use it or can run it, each with how
-                the link was found.
-              </p>
-              <div className="mt-4">
-                {robotsShown > 0 ? (
+                then those Robotheca linked with a reason; each says how.
+                Only when there are some (2026-11-06). */}
+            {robotsShown > 0 && (
+              <RobotSection
+                id="works-with"
+                letter={LETTERS["works-with"]}
+                title="Works with"
+                aside={`${robotsShown} ${robotsShown === 1 ? "robot" : "robots"} on Robotheca`}
+              >
+                <p className="mt-3 max-w-[820px] text-[14px] leading-normal text-muted">
+                  The robots on Robotheca that use it or can run it, each with
+                  how the link was found.
+                </p>
+                <div className="mt-4">
                   <RobotLinks
                     links={[...data.uses, ...data.canRun]}
                     robots={bySlug}
                     rateDate={rateDate}
                   />
-                ) : (
-                  <EmptyState message="No robot on Robotheca is linked to it yet. Links come from a robot's robot.yaml, from its dependency files read as text, or from Robotheca's editors." />
-                )}
-              </div>
-            </RobotSection>
+                </div>
+              </RobotSection>
+            )}
 
             <RobotSection id="use" letter={LETTERS.use} title="Use it">
               {data.useIt.length > 0 ? (
@@ -705,11 +715,17 @@ export default async function SoftwareEntryPage({ params }: Props) {
                         <p className="mt-1 text-[15px]">
                           <External
                             href={sourceHref(block.source)}
-                            className={`inline-flex min-h-11 items-center break-all ${inlineLink}`}
+                            className={`inline-flex min-h-11 items-center ${inlineLink}`}
                           >
-                            The creator&apos;s install steps:{" "}
-                            {block.source.path} at{" "}
-                            {block.source.commit.slice(0, 7)}
+                            <span>
+                              The creator&apos;s install steps:{" "}
+                              <span className="[overflow-wrap:anywhere]">
+                                {block.source.path}
+                              </span>{" "}
+                              <span className="whitespace-nowrap">
+                                at {block.source.commit.slice(0, 7)}
+                              </span>
+                            </span>
                           </External>
                         </p>
                       </div>
@@ -734,13 +750,23 @@ export default async function SoftwareEntryPage({ params }: Props) {
                         <p className="mt-1 text-[13px] text-muted">
                           <External
                             href={sourceHref(block.source)}
-                            className={`break-all ${inlineLink}`}
+                            className={inlineLink}
                           >
-                            From {block.source.path} at{" "}
-                            {block.source.commit.slice(0, 7)}, line
-                            {block.source.lines[1] > block.source.lines[0]
-                              ? `s ${block.source.lines[0]}–${block.source.lines[1]}`
-                              : ` ${block.source.lines[0]}`}
+                            {/* The path may break anywhere on a phone; the
+                                commit and the line range never (the
+                                owner, 2026-11-06). */}
+                            From{" "}
+                            <span className="[overflow-wrap:anywhere]">
+                              {block.source.path}
+                            </span>{" "}
+                            <span className="whitespace-nowrap">
+                              at {block.source.commit.slice(0, 7)},
+                            </span>{" "}
+                            <span className="whitespace-nowrap">
+                              {block.source.lines[1] > block.source.lines[0]
+                                ? `lines ${block.source.lines[0]}–${block.source.lines[1]}`
+                                : `line ${block.source.lines[0]}`}
+                            </span>
                           </External>
                         </p>
                       </div>
@@ -748,32 +774,23 @@ export default async function SoftwareEntryPage({ params }: Props) {
                   )}
                 </div>
               ) : (
-                <div className="mt-4">
-                  <PendingBlock
-                    what={ai ? "The loading snippet" : "The install command"}
-                    action={
-                      about?.howToStart ? (
-                        <>
-                          <span className="text-muted">
-                            Until then, how to start:{" "}
-                          </span>
-                          <External
-                            href={about.howToStart.url}
-                            className={`inline-flex min-h-11 items-center ${inlineLink}`}
-                          >
-                            {about.howToStart.label}
-                          </External>
-                        </>
-                      ) : (
-                        readmeLink
-                      )
-                    }
-                  >
-                    Copied word for word from the creator&apos;s own
-                    documentation, with a link to the page it comes from and a
-                    copy button. Robotheca never writes a command of its own.
-                  </PendingBlock>
-                </div>
+                // No approved block: the creator's own steps, as a link.
+                <p className="mt-4 text-[15px]">
+                  <span className="text-text-2">
+                    {ai ? "How to load it" : "How to install it"}, in the
+                    creator&apos;s words:{" "}
+                  </span>
+                  {about?.howToStart ? (
+                    <External
+                      href={about.howToStart.url}
+                      className={`inline-flex min-h-11 items-center ${inlineLink}`}
+                    >
+                      {about.howToStart.label}
+                    </External>
+                  ) : (
+                    readmeLink
+                  )}
+                </p>
               )}
               <p role="note" className={`mt-3 ${notice("plain")}`}>
                 Robotheca doesn&apos;t review code. Read it before running it.

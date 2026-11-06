@@ -5,11 +5,8 @@ import {
   LicenseValue,
 } from "@/components/software/catalogue/license-panel";
 import { cx } from "@/lib/cx";
-import {
-  shortUrl,
-  type SoftwarePageData,
-  USE_NAMES,
-} from "@/lib/software/public";
+import { commercialUseShown } from "@/lib/software/facts";
+import { shortUrl, type SoftwarePageData } from "@/lib/software/public";
 import { SideSection, StackedRow } from "./page-side";
 
 // An entry's licenses (item 21) in
@@ -33,15 +30,31 @@ export function SoftwareLicenses({ data }: { data: SoftwarePageData }) {
   } = data;
   const showWeights = entry.kind === "AI_MODEL" || entry.weightsLicense;
   const conflicts = codeSource.conflicts;
+  const use = commercialUseShown({ ...entry, commercialUse });
+  // "Yes, with conditions": the conditions in a line under it, the
+  // editor's note when there is one (the owner, 2026-11-06).
+  const conditions =
+    use?.label === "Yes, with conditions"
+      ? (commercialNote ??
+        "Under the license's own terms: read them before any commercial use.")
+      : null;
+  const note = conditions ? null : commercialNote;
 
   return (
     <SideSection id="licenses" title="Licenses">
       <dl>
         <StackedRow term="Code">
-          <LicenseValue
-            expression={entry.codeLicense}
-            perPackage={perPackage}
-          />
+          {entry.codeLicense === null ? (
+            // Not read yet: the creator's own files, never "not read yet".
+            <External href={entry.sourceUrl} className={inlineLink}>
+              The license files in the repository
+            </External>
+          ) : (
+            <LicenseValue
+              expression={entry.codeLicense}
+              perPackage={perPackage}
+            />
+          )}
           {perPackage && (
             <p className="mt-1 text-[13px] leading-snug text-muted">
               No license at the repository&apos;s root: each package carries its
@@ -52,7 +65,16 @@ export function SoftwareLicenses({ data }: { data: SoftwarePageData }) {
         </StackedRow>
         {showWeights && (
           <StackedRow term="Weights">
-            <LicenseValue expression={entry.weightsLicense} />
+            {entry.weightsLicense === null ? (
+              <External
+                href={weightsSource ?? entry.sourceUrl}
+                className={inlineLink}
+              >
+                On the model&apos;s own page
+              </External>
+            ) : (
+              <LicenseValue expression={entry.weightsLicense} />
+            )}
             {entry.weightsLicense && weightsSource && (
               <p className="mt-1 text-[13px] leading-snug text-muted">
                 Read on{" "}
@@ -69,31 +91,35 @@ export function SoftwareLicenses({ data }: { data: SoftwarePageData }) {
             <LicenseValue expression={entry.assetsLicense} />
           </StackedRow>
         )}
-        <Spec term="Commercial use">
-          <span
-            className={cx(
-              commercialUse === "YES" && "text-success",
-              (commercialUse === "NO" || commercialUse === "UNKNOWN") &&
-                "text-warning",
-              !commercialUse && "font-normal text-muted",
+        {/* Shown once read: no "not read yet" for visitors (the owner,
+            2026-11-06; /admin lists what is missing). */}
+        {use && (
+          <Spec term="Commercial use">
+            <span
+              className={cx(
+                use.tone === "success" && "text-success",
+                use.tone === "warning" && "text-warning",
+              )}
+            >
+              {use.label}
+            </span>
+            {conditions && (
+              <span className="block text-[13px] leading-snug font-normal text-text-2">
+                {conditions}
+              </span>
             )}
-          >
-            {commercialUse ? USE_NAMES[commercialUse] : "Not read yet"}
-          </span>
-        </Spec>
+          </Spec>
+        )}
       </dl>
 
-      {(commercialNote ||
-        closedParts.length > 0 ||
-        conflicts.length > 0 ||
-        copyleft) && (
+      {(note || closedParts.length > 0 || conflicts.length > 0 || copyleft) && (
         <div className="mt-3 flex flex-col gap-2.5">
-          {commercialNote && (
+          {note && (
             <p
               role="note"
               className={notice(commercialUse === "YES" ? "plain" : "warning")}
             >
-              {commercialNote}
+              {note}
             </p>
           )}
           {closedParts.length > 0 && (
