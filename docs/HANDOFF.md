@@ -15,9 +15,10 @@ promise: if a robot is on Robotheca, you can rebuild it. One owner
 - Standing rules: **CLAUDE.md** and **.claude/rules/lessons.md** (read
   both; not repeated here). Reports: plain and short, decisions with a
   recommendation, always ending with the next 3 queue items.
-- Deploys: one go per batch, backup first, `npm run check:all` (about
-  4 GB free) with its EXIT line read on its own before every push and
-  deploy, screenshots at 390 px and desktop before a UI deploy; steps in
+- Deploys: one go per batch, backup first, the full check passed on
+  GitHub Actions for that commit (since 2026-11-06; `npm run check:all`
+  here only when the free minutes are used up, and the owner is told;
+  docs/CI_ON_GITHUB.md), screenshots at 390 px and desktop before a UI deploy; steps in
   the `/deploy` skill and deploy/README.md (server 5.75.255.4, user
   `robotheca`, /srv/robotheca; ssh and scp from PowerShell only, scripts
   with LF endings).

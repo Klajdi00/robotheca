@@ -1,13 +1,17 @@
 name: CI
 
-# GitHub Actions minutes are limited (2,000 a month; the owner set a $0
-# budget on 2026-10-15). The run on the owner's computer before every push
-# and deploy is the CI result (`npm run check:all`, CLAUDE.md). Here, as a
-# safety net only:
-# - each push to main: lint, type check, format and unit tests (~2 min),
+# The full check runs here before each deploy (the owner, 2026-11-06): by
+# hand on the commit to deploy (Actions → CI → Run workflow, or `gh
+# workflow run ci.yml --ref main`), and its result is the CI result
+# (CLAUDE.md). GitHub Free's included minutes are the only budget: no
+# payment method, so when they run out the runs stop, and the full check
+# falls back to `npm run check:all` on the owner's computer (docs/
+# CI_ON_GITHUB.md). No stored secret: every value below is a test value or
+# made for the run.
+# - each push to main: lint, type check, format and unit tests (~3 min),
 #   skipped when only documentation or data changed;
-# - every Sunday, or by hand (Actions → CI → Run workflow): also the
-#   database and browser tests and Lighthouse (~16 min).
+# - by hand: also the database and browser tests on a production build,
+#   as `npm run check:all` runs them; Lighthouse only when asked.
 # Until 2026-10-15 every push ran everything: 2,048 minutes in two weeks,
 # three quarters of them browser tests.
 on:
@@ -19,12 +23,16 @@ on:
       - "**/*.md"
       - ".claude/**"
       - "mockups/**"
-  schedule:
-    - cron: "0 3 * * 0"
   workflow_dispatch:
+    inputs:
+      lighthouse:
+        description: "Also run Lighthouse (about 5 more minutes)"
+        type: boolean
+        default: false
 
+# A push never cancels the full check run by hand on the same branch.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -49,13 +57,16 @@ jobs:
 
   database:
     name: Database tests
-    # Weekly and by hand only (see the top of this file).
+    # By hand only (see the top of this file).
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
       postgres:
-        image: postgres:17-alpine
+        # The server's image (deploy/compose.yaml): the assistant's
+        # migrations need pgvector, which postgres:17-alpine lacks (the
+        # weekly runs of October failed on it).
+        image: pgvector/pgvector:0.8.7-pg17-bookworm
         env:
           POSTGRES_USER: robotheca
           POSTGRES_PASSWORD: robotheca
@@ -77,13 +88,14 @@ jobs:
 
   e2e:
     name: End-to-end tests
-    # Weekly and by hand only (see the top of this file).
+    # By hand only (see the top of this file).
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # 389 browser tests in November 2026 (229 took 16–19 minutes here).
+    timeout-minutes: 45
     services:
       postgres:
-        image: postgres:17-alpine
+        image: pgvector/pgvector:0.8.7-pg17-bookworm
         env:
           POSTGRES_USER: robotheca
           POSTGRES_PASSWORD: robotheca
@@ -118,21 +130,27 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: npx playwright install --with-deps chromium
+      # As scripts/e2e-prod.ts builds it for the local full check: pages
+      # made at build time show the test banner too.
       - run: npm run build
+        env:
+          ROBOTHECA_TEST_MODE: "1"
       - run: npm run test:e2e
       # Phase 3 "done when": performance ≥ 90, accessibility ≥ 95, SEO ≥ 90
       # (median of 3 runs per page), on the same seeded production build.
       - name: Lighthouse (mobile)
+        if: inputs.lighthouse
         run: npx --yes @lhci/cli@0.15.1 autorun --config=lighthouserc.cjs
         env:
           EXCHANGE_RATES_FIXTURE: tests/fixtures/ecb-eurofxref-daily.xml
       - name: Lighthouse (desktop)
+        if: inputs.lighthouse
         run: npx --yes @lhci/cli@0.15.1 autorun --config=lighthouserc.cjs
         env:
           LIGHTHOUSE_FORM_FACTOR: desktop
           EXCHANGE_RATES_FIXTURE: tests/fixtures/ecb-eurofxref-daily.xml
       - uses: actions/upload-artifact@v7
-        if: always()
+        if: always() && inputs.lighthouse
         with:
           name: lighthouse-reports
           path: .lighthouseci/

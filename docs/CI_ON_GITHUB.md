@@ -52,11 +52,22 @@ https://docs.github.com/en/billing/reference/actions-runner-pricing
 minute), both read 2026-11-06; the run times from `gh run list` and
 `gh run view` on Klajdi00/robotheca.
 
-## What it would take to set up (not done)
+## Set up (the owner's yes, 2026-11-06)
 
-1. ci.yml: the full suite on demand (`workflow_dispatch`) instead of the
-   weekly schedule, the browser job's limit at 45 minutes, the production
-   build as `check:all` makes it.
-2. One run fixed until it passes (the 2026-11-01 failures first).
-3. Then the deploy rule changes from "the local run is the CI result" to
-   "the GitHub run of that commit is", written in CLAUDE.md.
+The owner: "The full check runs there before each deploy, with no
+payment method. Put only test values in GitHub's secrets, never the
+server's real ones. If the free minutes run out, fall back to this
+computer and tell me."
+
+1. ci.yml: the full suite by hand (`workflow_dispatch`), the weekly
+   schedule removed, the browser job's limit at 45 minutes, the build
+   with ROBOTHECA_TEST_MODE as `check:all` makes it, Lighthouse only when
+   asked; a push no longer cancels a run started by hand.
+2. The October failures fixed: the database image was postgres:17-alpine,
+   without pgvector; it is now the server's pgvector/pgvector image.
+3. No stored secret: the repository has none, and the workflow needs
+   none (test values written in it; the session secret made for each run;
+   GitHub's own token only to read the seed robots).
+4. The rule in CLAUDE.md and the /deploy skill: the GitHub run of the
+   commit is the CI result; `npm run check:all` here when the minutes are
+   used up, and the owner is told.
