@@ -52,6 +52,16 @@ https://docs.github.com/en/billing/reference/actions-runner-pricing
 minute), both read 2026-11-06; the run times from `gh run list` and
 `gh run view` on Klajdi00/robotheca.
 
+## Measured after the set-up (2026-11-06)
+
+- Run 42210849030 (55b3064): database 3 min and lint + unit 3 min passed;
+  browser tests failed after 20 min (361 passed, 2 failed twice with the
+  retry: the phone header, fixed in 273e795).
+- Run 42213999770 (273e795): **all three jobs passed**: database 2.5 min,
+  lint + type check + unit 3 min, browser tests 10.3 min. Billed (each
+  job rounded up): about 18 minutes, half the estimate above, so the free
+  plan holds about 80–100 full runs a month beside the push checks.
+
 ## Set up (the owner's yes, 2026-11-06)
 
 The owner: "The full check runs there before each deploy, with no
