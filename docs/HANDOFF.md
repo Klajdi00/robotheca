@@ -132,14 +132,27 @@ them into the repository (private chats, the owner's account name).
 
 Older steps that are the owner's: OWNER_QUEUE.md "Now".
 
-## Now (6 November, 14:20 UTC)
+## Now (6 November, 17:25 UTC)
+
+The owner's message of the evening (OWNER_QUEUE 22.44): a search
+engine check (done, read-only; WebSite data and og:site_name added on
+layouts-v3, d51241e), six layout fixes before the deploy (done on
+layouts-v3: d083229 and d51241e; screenshots in the session's
+scratchpad layouts-shots-2/out), then the deploy on the owner's go, then
+Asimov 1, then items 4a and 4b (built after the deploy, shown locally
+first), 4c as a plan, then the robot.yaml validator. GitHub's full check
+on d51241e: run 42261149875. Deploy exactly the commit whose run passed.
+Betaflight's command stays out (the owner, 2026-11-06). Rollback is
+`sh rollback.sh` on the server (update.sh keeps the previous image and
+code).
+
+## Earlier (6 November, 14:20 UTC)
 
 The layouts branch layouts-v3 is pushed to the private repository.
 GitHub's full check on 234d7f4 (run 42231364867) failed 2 browser tests
 (try.spec: two "Try it in the browser" links on the layouts' robot page);
 the test was fixed in 89f919f, and its run 42233480101 passed (unit 1,692,
-database 194, browser 386; 17 skipped). Deploy exactly 89f919f, on the
-owner's go. The deploy then needs: the 4 migrations (hub
+database 194, browser 386; 17 skipped). The deploy then needs: the 4 migrations (hub
 figures, useIt, readme; affiliates is live already), `npm run
 software:use-it -- docs/use-it/batch-1.json --apply` and batch-2 on the
 server (106 commands and 3 links shown, Betaflight's left for the owner),

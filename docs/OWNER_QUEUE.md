@@ -1645,6 +1645,50 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
            89f919f, whose run 42233480101 passed. Then **the owner's go**.
         4. After the layouts deploy: the one-time check of all software
            entries (about 3,600 GitHub reads) for the READMEs: yes.
+22.44. **The owner's message of 2026-11-06 (evening)**, in this order:
+        1. Google shows only the Discourse thread for "robotheca": a check
+           that changes nothing. **Done**: 1,447 sitemap addresses, all
+           200, none noindex, each its own canonical (privacy, terms and
+           legal have none); Googlebot gets 200 on home, a robot, a
+           software entry, an AI model and a collection; Solo-8 is the
+           only noindex page (and not in the sitemap); the sitemap lists
+           the home page and all 491 public robots (with 913 software and
+           AI model pages). Organization data complete; WebSite data was
+           missing: added with og:site_name on layouts-v3 (d51241e), out
+           with the layouts.
+        2. Layouts, six fixes before the deploy, then GitHub's full check:
+           (a) no "not stored/read/built yet" or dashed boxes for
+           visitors, /admin/software lists what each page leaves out;
+           (b) LeRobot's empty Works with was this computer's data (no
+           links here): screenshot with the 6 of its 17 live links whose
+           robots exist here; (c) a README video becomes "Watch this video
+           on GitHub" (LeRobot's "video" is an animated picture that
+           plays; its first frame is dark); (d) "Yes, with conditions"
+           for custom or conditional licenses; (e) one line for the
+           versions read; (f) line ranges whole on phones. Dark theme:
+           light has been the default since the redesign the owner
+           approved on 2026-10-28/29 (the 15 October choice was the black
+           theme); asked. Then **the owner's go**: backup, the commit
+           that passed, the 106 commands and 3 links, Betaflight's left
+           out (its page links to its own steps), the one-time check;
+           previous version ready (rollback.sh); live links of SO-101,
+           LeRobot and OpenVLA after.
+        3. After the deploy: Asimov 1 (Menlo Research, 6 Nov: CAD and full
+           BOM public, DIY kit at menlo.ai/order): the BOM read the usual
+           way if public; the kit price as "Also sold as a kit by Menlo
+           Research: [price], read on [date]" after robots.txt and terms,
+           that one page once; its MJCF in Try it; shown locally first.
+        4. (a) "New on Robotheca" row, "New" badge for 14 days, "What's
+           new" page by week with RSS, a draft X post per new robot in
+           /admin for the owner's approval (never posted automatically);
+           (b) "Mentioned by" line and a /press page (mentions added in
+           /admin, a person's quote only after they said yes, the press
+           kit); both built after the deploy, shown locally first. (c) A
+           robot scout agent: plan, days, monthly cost and place in the
+           build plan only (GitHub API, Hugging Face once they answer,
+           arXiv, the platforms that agree; no X scraping: the X API's
+           price checked), and a "Suggest a robot" button.
+        Then the robot.yaml validator (BUILD_PLAN item 2).
 
 ## Earlier decisions still open
 
