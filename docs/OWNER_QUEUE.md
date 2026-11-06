@@ -1761,6 +1761,18 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
         52872f2). Asked: the MABEL video's link for the press kit; a line
         on /privacy about listing people who mention Robotheca (their
         public name, link and, with their yes, a quote).
+22.48. **The owner's side-column fix (2026-11-07, LeKiwi's screenshot)**:
+        built on next-1106 (a8d79a4): no scrolling inside the desktop
+        column (only Download, Fork, Favourite stay in view), the price
+        large with what it leaves out, the creator's arithmetic behind a
+        closed "How we got this number", long values under their names,
+        the buildability bar the column's width; the same on OSHWHub
+        listings and the software pages' side facts. Checked at 360, 390,
+        1280 and 1440 px, light and dark (24 views, none scrolls inside or
+        is cut off); tests/e2e/side-column.spec.ts. Before and after sent
+        (LeKiwi, SO-101, MABEL). GitHub's check on a8d79a4: run
+        42311765488 (the run on 26c68b9 before it passed: 402 browser
+        tests). Then **the owner's go**, backup first.
 
 ## Earlier decisions still open
 
