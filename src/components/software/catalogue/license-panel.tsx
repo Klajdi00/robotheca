@@ -77,7 +77,7 @@ export function LicenseValue({
 }
 
 /** Where the code license was read, from licenseSources and the review. */
-function CodeSource({
+export function CodeSource({
   source,
   codeLicense,
 }: {

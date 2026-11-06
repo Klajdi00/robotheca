@@ -1046,6 +1046,9 @@ export function toRobotLink(link: {
 /** The columns a public page may show: never survey, checkError, aliases. */
 const PAGE_SELECT = {
   slug: true,
+  // The side column's stars, with their day (item 21).
+  stars: true,
+  starsAt: true,
   name: true,
   originalName: true,
   summary: true,

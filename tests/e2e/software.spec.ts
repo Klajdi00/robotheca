@@ -285,7 +285,8 @@ test("an entry's page shows its licenses, its robots and nothing to buy", async 
     page.getByText("Plans paths for small mobile robots."),
   ).toBeVisible();
 
-  const uses = page.getByRole("region", { name: "Robots that can run it" });
+  // "Robots that can run it" is "Works with" since the layout (item 21).
+  const uses = page.getByRole("region", { name: /Works with/ });
   await expect(
     uses.getByRole("link", { name: /SO-101/ }).first(),
   ).toHaveAttribute("href", "/robots/so-101");
