@@ -586,6 +586,12 @@ corrects something.
   plan, read the owner's answers on that plan in OWNER_QUEUE, not only
   the plan file.
 
+- 2026-11-06: a read-only query of the live database (LeRobot's links,
+  for a screenshot) was refused by the safety check as a production read
+  without the owner's go. For public facts, read the live site's own pages
+  (they hold what visitors see); a read of the live database is asked for
+  first, like a write.
+
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner
   corrected it to "currently non-commercial, with no revenue", and kept

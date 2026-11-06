@@ -1714,6 +1714,32 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
            days only; build only the validator, under the new name.
         Then Asimov 1, "New on Robotheca" and /press (each shown locally
         first), then the robotheca.yaml validator before 1 December.
+22.46. **Layouts live** (d51241e, 2026-11-06 17:54:50 UTC): 109 Use it
+        blocks, Betaflight left out, the one-time check of 1,073 entries
+        running. **Asimov 1, read 2026-11-06** (menlo.ai robots.txt allows
+        all; terms of 8 July 2026: "for personal and informational
+        purposes only", no reproducing or publicly displaying the site's
+        content; Asimov 1 sale terms of 5 August 2026):
+        a. The full BOM is not public: the order page's link is a form
+           ("source your own Asimov 1", tally.so) and the docs send it by
+           email ("Enter your email below to receive the Asimov 1 Bill of
+           Materials"). The repository (menloresearch/asimov-1, also
+           asimovinc/asimov-1, CERN-OHL-S-2.0, newest commit 43aa368 of
+           4 Nov) has a fabrication list (167 machined and printed parts
+           with STEP files, no quantities or prices) and wire lists, no
+           bought parts. Cost stays "Not stated".
+        b. menlo.ai/order: DIY kit "$20,000" (no currency named; Menlo
+           Research Pte. Ltd. is in Singapore), "Order $499 deposit",
+           "Batch 5 Forming", "Final price may vary by destination
+           country". Asked: show the price or only the link.
+        c. Try it runs today (live check: ready in 58 s, 23 joints) from
+           the URDF at the pinned commit f71f3fe (6 Oct). The creator's
+           MJCF loads in MuJoCo (sim-model/xmls/asimov_1.xml at f71f3fe:
+           24 joints, 0 motors; the 4 Nov 25-joint version too, 50 MB) but
+           Try it's rule only takes scene*.xml files in xml/mjcf/mujoco
+           folders, so it is not used. Asked: keep the URDF, or use the
+           creator's MJCF (Asimov only, or a wider rule after a check of
+           the other robots), and re-read Asimov at the 4 Nov commit.
 
 ## Earlier decisions still open
 
