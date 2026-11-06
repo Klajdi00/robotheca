@@ -195,11 +195,20 @@ export default async function GuideReviewPage({
                             · {KIND[d.kind] ?? d.kind}
                             {blocksPublishing(d)
                               ? " · to fix first"
-                              : d.changesFact && " · style, does not block"}
+                              : d.checked
+                                ? " · checked: not a problem"
+                                : d.changesFact && " · style, does not block"}
                             :
                           </span>{" "}
                           {d.note}
                         </p>
+                        {d.checked && (
+                          <p className="mt-1 text-[14px] text-text-2">
+                            Checked by {d.checked.by} on{" "}
+                            {d.checked.at.slice(0, 10)}: {d.checked.why} The
+                            source: &ldquo;{d.checked.source}&rdquo;
+                          </p>
+                        )}
                         {d.original && (
                           <p className="mt-1 text-[14px] text-text-2">
                             Original: “{d.original}”

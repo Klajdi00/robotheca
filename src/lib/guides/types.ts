@@ -50,6 +50,12 @@ export interface GuideDifference {
   adapted: string;
   changesFact: boolean;
   note: string;
+  /**
+   * A person read the source and found the point wrong (the owner,
+   * 2026-11-06): who, when, why, and the source line that shows it. It
+   * then no longer blocks publishing, and /admin/guides shows the check.
+   */
+  checked?: { by: string; at: string; why: string; source: string };
 }
 
 /** The code check of one section: what the steps lost, added or changed. */

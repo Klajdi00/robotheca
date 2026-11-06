@@ -1,9 +1,10 @@
-# Issue: which licence OpenExo's software is under (draft, not posted)
+# Issue: which licence OpenExo's software is under (posted 2026-11-06)
 
 Drafted 2026-11-05 for the owner (their answer 5 of the night of 5
-November: "ask the creators which licence they mean. Show me the issue
-draft before posting"). **Not posted: waiting for the owner's OK.** It
-would count in the 5 a day. Read on 2026-11-05 through the GitHub API:
+November). **The owner's OK of 2026-11-06 ("post it as drafted"); posted
+from the owner's account (Klajdi00):**
+https://github.com/naubiomech/OpenExo/issues/27, the first of 6
+November's 5. Read on 2026-11-05 through the GitHub API:
 naubiomech/OpenExo at 523852a (its last commit, 2026-06-11; last push
 2026-10-16; not archived; issues open), `LICENSE.md`: "OpenExo's software
 is licensed under the GNU Lesser General Public License (LGPL v3.0;

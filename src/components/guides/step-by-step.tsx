@@ -3,6 +3,7 @@ import { External, inlineLink } from "@/components/robots/page-ui";
 import { licenceSentence } from "@/lib/guides/licence";
 import { noteLabel } from "@/lib/guides/note-label";
 import { decodeEntities } from "@/lib/guides/text";
+import { shownLink } from "@/lib/links/affiliate";
 import type { GuideSection, GuideSource, GuideStep } from "@/lib/guides/types";
 
 // "Step by step" (docs/GUIDES_PLAN.md): Robotheca's steps, written from the
@@ -41,6 +42,13 @@ function Plain({ text }: { text: string }) {
   return <>{parts}</>;
 }
 
+/**
+ * A link as Robotheca shows shop links (src/lib/links/affiliate.ts, the
+ * owner, 2026-11-06): tracking that pays no one comes off; a creator's own
+ * code stays; Robotheca's code is never added in a guide.
+ */
+const cleanHref = (href: string) => shownLink(href, []).href;
+
 /** A sentence of the steps: its links and `code` made real, nothing else. */
 export function LinkedText({ text }: { text: string }) {
   const parts: ReactNode[] = [];
@@ -51,7 +59,7 @@ export function LinkedText({ text }: { text: string }) {
       parts.push(<Plain key={`p${last}`} text={text.slice(last, at)} />);
     if (m[1] && m[2]) {
       parts.push(
-        <External key={at} href={m[2]} className={inlineLink}>
+        <External key={at} href={cleanHref(m[2])} className={inlineLink}>
           {m[1]}
         </External>,
       );
@@ -59,7 +67,11 @@ export function LinkedText({ text }: { text: string }) {
       // A sentence's full stop or comma is not part of the address.
       const url = m[3].replace(/[.,;:!?]+$/, "");
       parts.push(
-        <External key={at} href={url} className={`${inlineLink} break-all`}>
+        <External
+          key={at}
+          href={cleanHref(url)}
+          className={`${inlineLink} break-all`}
+        >
           {url}
         </External>,
       );

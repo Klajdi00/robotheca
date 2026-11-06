@@ -1,0 +1,297 @@
+{
+ "note": "Shops with an affiliate programme, from docs/affiliates/SHOPS.md (read 2026-11-06). Help for /admin/affiliates only: a code is on only once the owner saves it there.",
+ "shops": [
+  {
+   "shop": "Amazon",
+   "hosts": [
+    "amazon.com",
+    "amazon.fr",
+    "a.co",
+    "amazon.co.uk",
+    "amzn.eu",
+    "amzn.com",
+    "amzn.to",
+    "amazon.ca",
+    "amazon.in",
+    "amazon.de"
+   ],
+   "network": "Amazon Associates (Amazon's own). amazon.fr = 'Programme Partenaires d'Amazon' / Partenaires Amazon.fr; contracting entity 'Amazon Europe Core S.à r.l.' ('ou Amazon France Services SAS pour certains a",
+   "applyUrl": "https://partenaires.amazon.fr/signup",
+   "howTheCodeWorks": "A query parameter: tag = your tracking ID, one per Amazon store (amazon.fr, amazon.com, amazon.co.uk… each its own programme)."
+  },
+  {
+   "shop": "AliExpress",
+   "hosts": [
+    "aliexpress.com",
+    "s.click.aliexpress.com",
+    "fr.aliexpress.com",
+    "aliexpress.us",
+    "de.aliexpress.com",
+    "a.aliexpress.com",
+    "it.aliexpress.com"
+   ],
+   "network": "Own (AliExpress Portals, portals.aliexpress.com) and Awin ('Programme d'affiliation Aliexpress FR', merchant 26009). Third-party sites also mention CJ, FlexOffers, Admitad (not checked).",
+   "applyUrl": "https://ui.awin.com/merchant-profile/26009 (via Awin); own programme: https://portals.aliexpress.com/",
+   "howTheCodeWorks": "An Awin deep link: https://www.awin1.com/cread.php?awinmid=26009&awinaffid=YOUR_AWIN_ID&ued={url}"
+  },
+  {
+   "shop": "Alibaba.com",
+   "hosts": [
+    "alibaba.com"
+   ],
+   "network": "Awin ('Alibaba UK Affiliate Programme', merchant 17942). Also listed on FlexOffers and vCommission, and an own platform at ads.alibaba.com (not read). Awin shows other Alibaba profiles (17940, 17945) ",
+   "applyUrl": "https://ui.awin.com/merchant-profile/17942",
+   "howTheCodeWorks": "An Awin deep link: https://www.awin1.com/cread.php?awinmid=17942&awinaffid=YOUR_AWIN_ID&ued={url}"
+  },
+  {
+   "shop": "Bambu Lab",
+   "hosts": [
+    "us.store.bambulab.com",
+    "eu.store.bambulab.com",
+    "bambulab.com"
+   ],
+   "network": "Awin ('Bambu Lab Affiliate Program', merchant 46345)",
+   "applyUrl": "https://ui.awin.com/merchant-profile/46345",
+   "howTheCodeWorks": "An Awin deep link: https://www.awin1.com/cread.php?awinmid=46345&awinaffid=YOUR_AWIN_ID&ued={url}"
+  },
+  {
+   "shop": "eBay",
+   "hosts": [
+    "ebay.co.uk",
+    "ebay.de",
+    "ebay.com"
+   ],
+   "network": "eBay Partner Network (eBay's own)",
+   "applyUrl": "https://partnernetwork.ebay.fr/ (sign-up starts there; exact sign-up URL not in the text read)",
+   "howTheCodeWorks": "The link format the programme gives once it accepts Robotheca: a query parameter, or a deep link holding {url}."
+  },
+  {
+   "shop": "Conrad",
+   "hosts": [
+    "conrad.de",
+    "conrad.com"
+   ],
+   "network": "Awin for conrad.de ('Conrad Electronic DE Partnerprogramm', merchant 11354). conrad.com (Conrad's international site): its own affiliate page says CJ (search summary; page returned 403).",
+   "applyUrl": "https://ui.awin.com/merchant-profile/11354",
+   "howTheCodeWorks": "An Awin deep link: https://www.awin1.com/cread.php?awinmid=11354&awinaffid=YOUR_AWIN_ID&ued={url}"
+  },
+  {
+   "shop": "reichelt",
+   "hosts": [
+    "reichelt.de",
+    "reichelt.com"
+   ],
+   "network": "Awin ('reichelt elektronik DE', merchant 14954)",
+   "applyUrl": "https://ui.awin.com/merchant-profile/14954 (contact: affiliate@reichelt.de)",
+   "howTheCodeWorks": "An Awin deep link: https://www.awin1.com/cread.php?awinmid=14954&awinaffid=YOUR_AWIN_ID&ued={url}"
+  },
+  {
+   "shop": "waveshare.com",
+   "hosts": [
+    "waveshare.com"
+   ],
+   "network": "Own",
+   "applyUrl": "https://www.waveshare.com/affiliate/index/approval/",
+   "howTheCodeWorks": "The link format the programme gives once it accepts Robotheca: a query parameter, or a deep link holding {url}."
+  },
+  {
+   "shop": "Prusa",
+   "hosts": [
+    "prusa3d.com"
+   ],
+   "network": "Own (partner.prusa3d.com)",
+   "applyUrl": "https://partner.prusa3d.com/affiliates/signup.php#SignupForm",
+   "howTheCodeWorks": "The link format the programme gives once it accepts Robotheca: a query parameter, or a deep link holding {url}."
+  },
+  {
+   "shop": "seeedstudio.com",
+   "hosts": [
+    "seeedstudio.com"
+   ],
+   "network": "Own",
+   "applyUrl": "https://www.seeedstudio.com/customer/account/create/ (create an account, then fill in the affiliate settings form)",
+   "howTheCodeWorks": "The link format the programme gives once it accepts Robotheca: a query parameter, or a deep link holding {url}."
+  },
+  {
+   "shop": "dfrobot.com",
+   "hosts": [
+    "dfrobot.com"
+   ],
+   "network": "Own",
+   "applyUrl": "https://www.dfrobot.com/account/affiliates",
+   "howTheCodeWorks": "The link format the programme gives once it accepts Robotheca: a query parameter, or a deep link holding {url}."
+  },
+  {
+   "shop": "RS",
+   "hosts": [
+    "de.rs-online.com",
+    "fr.rs-online.com"
+   ],
+   "network": "FlexOffers ('RS Components EU'); FlexOffers also lists an 'RS Components FR' programme (terms not shown). A third-party directory says the UK programme is on CJ (not checked).",
+   "applyUrl": "https://www.flexoffers.com/affiliate-programs/rs-components-fr-affiliate-program (join FlexOffers, then apply)",
+   "howTheCodeWorks": "The link format the programme gives once it accepts Robotheca: a query parameter, or a deep link holding {url}."
+  },
+  {
+   "shop": "homedepot.com",
+   "hosts": [
+    "homedepot.com"
+   ],
+   "network": "Impact (per search summary, unverified); FlexOffers also lists it but says \"we are not currently offering this affiliate program in our system\"",
+   "applyUrl": "https://www.homedepot.com/c/SF_MS_The_Home_Depot_Affiliate_Program",
+   "howTheCodeWorks": "The link format the programme gives once it accepts Robotheca: a query parameter, or a deep link holding {url}."
+  },
+  {
+   "shop": "eckstein-shop.de",
+   "hosts": [
+    "eckstein-shop.de"
+   ],
+   "network": "own (tracked with GoAffPro: the page names \"GoAffPro Affiliate Tracking\", which \"Ermöglicht die Zuordnung von Bestellungen zu unseren Werbepartnern\")",
+   "applyUrl": "https://eckstein-shop.de/Affiliate-EN",
+   "howTheCodeWorks": "The link format the programme gives once it accepts Robotheca: a query parameter, or a deep link holding {url}."
+  },
+  {
+   "shop": "screwfix.com",
+   "hosts": [
+    "screwfix.com"
+   ],
+   "network": "Awin",
+   "applyUrl": "https://www.screwfix.com/help/affiliates",
+   "howTheCodeWorks": "An Awin deep link: https://www.awin1.com/cread.php?awinmid=MERCHANT_ID&awinaffid=YOUR_AWIN_ID&ued={url}"
+  },
+  {
+   "shop": "asus.com",
+   "hosts": [
+    "asus.com"
+   ],
+   "network": "Awin (regional programmes; the one read is ASUS US & Canada, merchant 31828)",
+   "applyUrl": "https://ui.awin.com/merchant-profile/31828",
+   "howTheCodeWorks": "An Awin deep link: https://www.awin1.com/cread.php?awinmid=31828&awinaffid=YOUR_AWIN_ID&ued={url}"
+  },
+  {
+   "shop": "de.farnell.com",
+   "hosts": [
+    "de.farnell.com"
+   ],
+   "network": "FlexOffers (Farnell Germany programme); Farnell also has other country programmes on other networks (per search summary, unverified, e.g. Farnell Poland on CJ)",
+   "applyUrl": "https://www.flexoffers.com/affiliate-programs/farnell-germany-affiliate-program/",
+   "howTheCodeWorks": "The link format the programme gives once it accepts Robotheca: a query parameter, or a deep link holding {url}."
+  },
+  {
+   "shop": "esun3d.com",
+   "hosts": [
+    "esun3d.com"
+   ],
+   "network": "Awin (advertiser 'eSUN official store', ID 99267). eSUN's Australian site also describes an Amazon Associates route (page not readable automatically).",
+   "applyUrl": "https://ui.awin.com/publisher-signup/us/awin?advertiser=99267 (new Awin account) or https://ui.awin.com/user/affiliate-signup/join/merchant/99267 (existing Awin account)",
+   "howTheCodeWorks": "An Awin deep link: https://www.awin1.com/cread.php?awinmid=MERCHANT_ID&awinaffid=YOUR_AWIN_ID&ued={url}"
+  },
+  {
+   "shop": "flexispot.com",
+   "hosts": [
+    "flexispot.com"
+   ],
+   "network": "FlexOffers (listing for flexispot.com). The UK store (flexispot.co.uk) runs a separate programme on Awin (ID 22506); FlexOffers also lists separate Canada and SE programmes.",
+   "applyUrl": "https://www.flexoffers.com/goal/publisher/?r=https%3A%2F%2Fpublisherprobeta.flexoffers.com%2Fsignup%2FaccountInfo%3Faid%3D235851 (FlexOffers, flexispot.com); https://ui.awin.com/publisher-signup/en/awin?advertiser=22506 (Awin, FlexiSpot UK)",
+   "howTheCodeWorks": "An Awin deep link: https://www.awin1.com/cread.php?awinmid=MERCHANT_ID&awinaffid=YOUR_AWIN_ID&ued={url}"
+  },
+  {
+   "shop": "lazada.co.th",
+   "hosts": [
+    "lazada.co.th"
+   ],
+   "network": "Own programme (Lazada Affiliate Program, sign-up at adsense.lazada.co.th); also offered through the Involve Asia network",
+   "applyUrl": "http://adsense.lazada.co.th (Lazada's own 'Join us' link); Involve Asia: https://invl.me/clmpu6y (short link on Involve Asia's own page), then search 'Lazada Thailand' in Offers",
+   "howTheCodeWorks": "The link format the programme gives once it accepts Robotheca: a query parameter, or a deep link holding {url}."
+  },
+  {
+   "shop": "logitech.com",
+   "hosts": [
+    "logitech.com"
+   ],
+   "network": "Impact",
+   "applyUrl": "http://app.impact.com/campaign-campaign-info-v2/Logitech.brand",
+   "howTheCodeWorks": "The link format the programme gives once it accepts Robotheca: a query parameter, or a deep link holding {url}."
+  },
+  {
+   "shop": "nanuk.com",
+   "hosts": [
+    "nanuk.com"
+   ],
+   "network": "Awin (programme 'NANUK Affiliate Program', advertiser ID 93989)",
+   "applyUrl": "https://ui.awin.com/merchant-profile/93989 (join button: https://ui.awin.com/publisher-signup/us/awin?advertiser=93989)",
+   "howTheCodeWorks": "An Awin deep link: https://www.awin1.com/cread.php?awinmid=MERCHANT_ID&awinaffid=YOUR_AWIN_ID&ued={url}"
+  },
+  {
+   "shop": "petoi.com",
+   "hosts": [
+    "petoi.com"
+   ],
+   "network": "Shopify Collabs (Petoi's own creator programme; page titled 'Collabs – Petoi', apply link on api.collabs.shopify.com)",
+   "applyUrl": "https://api.collabs.shopify.com/creator/signup/community_application/58c2e2bc9870404b?origin=THEME_EXTENSION (programme page: https://www.petoi.com/pages/collab)",
+   "howTheCodeWorks": "The link format the programme gives once it accepts Robotheca: a query parameter, or a deep link holding {url}."
+  },
+  {
+   "shop": "radiomasterrc.com",
+   "hosts": [
+    "radiomasterrc.com"
+   ],
+   "network": "Own programme 'RadioMaster Affiliate Program', run on UpPromote (sign-up at af.uppromote.com)",
+   "applyUrl": "https://af.uppromote.com/radiomasterrc/register (programme page: https://radiomasterrc.com/pages/become-an-affiliate)",
+   "howTheCodeWorks": "The link format the programme gives once it accepts Robotheca: a query parameter, or a deep link holding {url}."
+  },
+  {
+   "shop": "rapala.com",
+   "hosts": [
+    "rapala.com"
+   ],
+   "network": "FlexOffers",
+   "applyUrl": "https://www.flexoffers.com/affiliate-programs/rapala-affiliate-program (Apply button: https://www.flexoffers.com/goal/publisher/?r=https%3A%2F%2Fpublisherprobeta.flexoffers.com%2Fsignup%2FaccountInfo%3Faid%3D171748)",
+   "howTheCodeWorks": "The link format the programme gives once it accepts Robotheca: a query parameter, or a deep link holding {url}."
+  },
+  {
+   "shop": "uk.banggood.com",
+   "hosts": [
+    "uk.banggood.com"
+   ],
+   "network": "FlexOffers (listing 'Banggood UK Affiliate Program'). Per search summary, unverified: also on Webgains, and Banggood runs its own affiliate programme.",
+   "applyUrl": "https://www.flexoffers.com/goal/publisher/?r=https%3A%2F%2Fpublisherprobeta.flexoffers.com%2Fsignup%2FaccountInfo%3Faid%3D180560",
+   "howTheCodeWorks": "The link format the programme gives once it accepts Robotheca: a query parameter, or a deep link holding {url}."
+  },
+  {
+   "shop": "matterhackers.com",
+   "hosts": [
+    "matterhackers.com"
+   ],
+   "network": "Own affiliate programme; affiliates view stats by 'logging into Affiliatly', so it appears to run on Affiliatly. Per search summaries, unverified: also listed on AWIN (affilitizer.com) or ShareASale (",
+   "applyUrl": null,
+   "howTheCodeWorks": "The link format the programme gives once it accepts Robotheca: a query parameter, or a deep link holding {url}."
+  },
+  {
+   "shop": "monoprice.com",
+   "hosts": [
+    "monoprice.com"
+   ],
+   "network": "FlexOffers ('Monoprice.com Affiliate Program'). Per search summary, unverified: also on CJ Affiliate.",
+   "applyUrl": "https://www.flexoffers.com/goal/publisher/?r=https%3A%2F%2Fpublisherprobeta.flexoffers.com%2Fsignup%2FaccountInfo%3Faid%3D158698",
+   "howTheCodeWorks": "The link format the programme gives once it accepts Robotheca: a query parameter, or a deep link holding {url}."
+  },
+  {
+   "shop": "newark.com",
+   "hosts": [
+    "newark.com"
+   ],
+   "network": "FlexOffers listing ('Newark Affiliate Program'; the page shows network 'N/A'). Per search summary, unverified: run on CJ Affiliate, and a CueLinks listing shows the campaign paused.",
+   "applyUrl": "https://www.flexoffers.com/goal/publisher/?r=https%3A%2F%2Fpublisherprobeta.flexoffers.com%2Fsignup%2FaccountInfo%3Faid%3D161797",
+   "howTheCodeWorks": "The link format the programme gives once it accepts Robotheca: a query parameter, or a deep link holding {url}."
+  },
+  {
+   "shop": "pcbway.com",
+   "hosts": [
+    "pcbway.com"
+   ],
+   "network": "Own referral programme (rewards in PCBWay coupons only)",
+   "applyUrl": "https://member.pcbway.com/specials/referrals",
+   "howTheCodeWorks": "The link format the programme gives once it accepts Robotheca: a query parameter, or a deep link holding {url}."
+  }
+ ]
+}

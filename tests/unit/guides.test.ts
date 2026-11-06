@@ -436,6 +436,92 @@ describe("the code check", () => {
     // A count after such a word in a sentence is still a fact.
     expect([...digitTokens("Repeat the steps for 4 wheels.")]).toEqual(["4"]);
   });
+
+  // The owner, 2026-11-06: the last three blocked guides.
+  it("reads a footnote's mark in a table cell as a pointer (LeKiwi)", () => {
+    const original =
+      "| [Servo wheel hub](https://example.org/hub.stl) | 3 | Use Supports<sup>[1](#footnote1)</sup> |\n| [RasPi case Top](https://example.org/top.stl) | 1 | <sup>[2](#footnote2)</sup> |";
+    const code = codeCheck(original, [
+      step({
+        title: "Print the parts",
+        tables: [
+          {
+            caption: "Parts",
+            header: [],
+            rows: [
+              [
+                "Servo wheel hub (https://example.org/hub.stl)",
+                "3",
+                "Use Supports (footnote 1)",
+              ],
+              [
+                "RasPi case Top (https://example.org/top.stl)",
+                "1",
+                "(footnote 2)",
+              ],
+            ],
+          },
+        ],
+      }),
+    ]);
+    expect(code.notExact).toEqual([]);
+  });
+
+  it("reads a footnote's own label as a pointer too (LeKiwi)", () => {
+    const original =
+      '## Footnotes\n<a name="footnote1">1</a>: Modified from [VEX VersaHub model](https://www.vexrobotics.com/versahubs.html)\n\n<a name="footnote2">2</a>: Modified from [Micro Center model](https://www.printables.com/model/605060-raspberry-pi-5-case-wpower-button-v2)';
+    const code = codeCheck(original, [
+      step({
+        title: "Footnotes",
+        warnings: [
+          "Footnote 1: Modified from [VEX VersaHub model](https://www.vexrobotics.com/versahubs.html)",
+          "Footnote 2: Modified from [Micro Center model](https://www.printables.com/model/605060-raspberry-pi-5-case-wpower-button-v2)",
+        ],
+      }),
+    ]);
+    expect(code.added).toEqual([]);
+    expect(code.missing).toEqual([]);
+  });
+
+  it("reads a screenshot's automatic name as no fact (Open Duck)", () => {
+    expect([
+      ...digitTokens(
+        "![Capture d’écran du 2025-04-25 09-55-34](https://github.com/user-attachments/assets/e3c4)",
+      ),
+    ]).toEqual([]);
+    // A picture's alt text that states a value still counts.
+    expect([
+      ...digitTokens("![The 12V supply](https://example.org/a.png)"),
+    ]).toEqual(["12V"]);
+  });
+
+  it("lets a point a person checked against the source stop blocking (DigiArm)", () => {
+    const code = codeCheck("Insert the motor.", [
+      step({ title: "Wrist", actions: ["Insert the motor."] }),
+    ]);
+    const point = {
+      step: 3,
+      kind: "missing" as const,
+      original: "Tower with both motors installed",
+      adapted: "",
+      changesFact: true,
+      note: "No step inserts the second motor.",
+    };
+    expect(blockingCount(code, [point])).toBe(1);
+    expect(
+      blockingCount(code, [
+        {
+          ...point,
+          checked: {
+            by: "review-agent",
+            at: "2026-11-06",
+            why: "The creator inserts it in the next section.",
+            source: "Insert the front motor into the tower.",
+          },
+        },
+      ]),
+    ).toBe(0);
+  });
 });
 
 describe("licences", () => {

@@ -27,6 +27,7 @@ import {
   readOwned,
 } from "@/lib/parts/owned";
 import { TOOLS, toolLabel, type ToolId } from "@/lib/parts/tools";
+import { CommissionNote } from "@/components/links/commission-note";
 
 // "What can I build with my parts?": the parts picker, the tools, and the
 // robots that match. Signed out, the list lives in this browser only; signed
@@ -595,6 +596,11 @@ function MissingList({ missing, tools }: { missing: Need[]; tools: ToolId[] }) {
           </li>
         ))}
       </ul>
+      {/* The owner, 2026-11-06: beside a buy link with Robotheca's code. */}
+      {missing.some((n) => {
+        const line = n.lines.find((l) => l.unitPrice !== null) ?? n.lines[0];
+        return line.supplierUrl && line.ours;
+      }) && <CommissionNote className="mt-2 text-[13px] text-muted-dark" />}
     </div>
   );
 }

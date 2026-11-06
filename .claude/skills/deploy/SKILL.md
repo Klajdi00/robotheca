@@ -23,10 +23,14 @@ for this deployment. The full procedure and its reasons are in
 
 ## Before (every deployment)
 1. On `main`, clean tree, pushed.
-2. The local run is the CI result (GitHub Actions minutes are limited; never
-   wait for GitHub CI): `npm run check:all` passes for this commit (lint,
-   type check, unit, database and browser tests); the migrations to ship are
-   committed (`npx prisma migrate status` against a test database).
+2. The full check passed on GitHub for this commit (the owner, 2026-11-06):
+   as Klajdi00, `gh workflow run ci.yml --ref main`, then `gh run list
+   --workflow ci.yml --event workflow_dispatch --limit 1` and `gh run view
+   <id>` until all three jobs passed on this commit's sha. If the free
+   minutes are used up (the jobs fail in seconds with a billing message),
+   `npm run check:all` here is the result, and the owner is told. The
+   migrations to ship are committed (`npx prisma migrate status` against a
+   test database).
 3. Note what changes for visitors and any new `.env` value (`deploy/env.example`).
 
 ## first: the first deployment (public beta step 9)

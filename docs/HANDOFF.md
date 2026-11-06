@@ -15,9 +15,10 @@ promise: if a robot is on Robotheca, you can rebuild it. One owner
 - Standing rules: **CLAUDE.md** and **.claude/rules/lessons.md** (read
   both; not repeated here). Reports: plain and short, decisions with a
   recommendation, always ending with the next 3 queue items.
-- Deploys: one go per batch, backup first, `npm run check:all` (about
-  4 GB free) with its EXIT line read on its own before every push and
-  deploy, screenshots at 390 px and desktop before a UI deploy; steps in
+- Deploys: one go per batch, backup first, the full check passed on
+  GitHub Actions for that commit (since 2026-11-06; `npm run check:all`
+  here only when the free minutes are used up, and the owner is told;
+  docs/CI_ON_GITHUB.md), screenshots at 390 px and desktop before a UI deploy; steps in
   the `/deploy` skill and deploy/README.md (server 5.75.255.4, user
   `robotheca`, /srv/robotheca; ssh and scp from PowerShell only, scripts
   with LF endings).
@@ -131,7 +132,31 @@ them into the repository (private chats, the owner's account name).
 
 Older steps that are the owner's: OWNER_QUEUE.md "Now".
 
-## Now (5 November, 22:20 UTC)
+## Now (6 November, 11:00 UTC)
+
+Live: 41a2190 (about 10:00 UTC; backup pre-1106b-20261106-0959): the
+professional site (/legal, /how-robotheca-earns, the click counter, shop
+codes switched off). On page-fixes-1104, not live: 042a65c and 459519d,
+the guide checker's fixes for LeKiwi, Open Duck and DigiArm; after the
+deploy go, run scratchpad reviews/guides-fix8.ts with ops8.json (backup
+first). Waiting for the same kind of go: the LeRobot v0.7.0 data
+(scratchpad lerobot-070/lerobot-apply.sh: LeRobot's check, its note, the
+3 robots' links). GitHub Actions answer: docs/CI_ON_GITHUB.md. Next:
+layouts step 3 (the Hugging Face figures), then step 4 with LeRobot
+v0.7.0's commands (docs/LAYOUTS_PLAN.md). Details: OWNER_QUEUE 22.38.
+
+## Earlier (6 November, 06:10 UTC)
+
+Live: 1479b5b (05:35 UTC). Built, waiting for the owner's deploy go:
+7e4ed07, Robotheca as a professional site (docs/OWNER_QUEUE.md 22.37;
+migration 20261106060000_affiliates_and_clicks; every shop code empty, so
+nothing changes on links until the owner sets one on /admin/affiliates).
+Layouts steps 1–2 on the local branch layouts-v3 (worktree in the
+session's scratchpad layouts-wt); next: layouts step 3 (the Hugging Face
+figures: its API terms and robots.txt first). The layouts branch is behind
+7e4ed07 and must take its robot page changes (the parts list's lines).
+
+## Earlier (5 November, 22:20 UTC)
 
 Live: f7a3108 (21:55 UTC): the survey's standard-licence button and
 PolyForm Noncommercial as non-commercial; the 9 survey imports, Primo and

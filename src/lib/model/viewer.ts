@@ -4,6 +4,7 @@ import {
   type RobothecaPartLinks,
 } from "@/lib/robots/part-links";
 import { shopLink, shopName } from "@/lib/bom/shop";
+import { shownLink } from "@/lib/links/affiliate";
 import { filesOn } from "@/lib/robots/links";
 import { isAssemblyPath, isStepPath, type ModelFile } from "./plan";
 
@@ -147,7 +148,11 @@ export function viewerModel(robot: {
   for (const [key, { line, addedBy }] of Object.entries(links)) {
     const item = robot.bomItems.find((i) => i.position === line);
     if (!item) continue;
-    const link = shopLink(item);
+    // As Robotheca shows shop links, without its own code here: the
+    // viewer's part panel has no room for the commission line
+    // (src/lib/links/affiliate.ts).
+    const raw = shopLink(item);
+    const link = raw ? shownLink(raw, []).href : null;
     partBom[key] = {
       line,
       addedBy,

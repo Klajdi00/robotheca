@@ -1482,6 +1482,82 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
         robot page (research only; no affiliate link before the lawyer and
         a disclosure).
 
+22.36. **The night of 5–6 November, after the owner's answers**:
+        - Layouts, steps 1 and 2 **built** on the local branch layouts-v3
+          (worktree in the session's scratchpad layouts-wt; not pushed,
+          not deployed): the robot page (section bar, build guide first,
+          key facts in a side column, buttons first in it; 116 browser
+          tests passed; screenshots sent) and the software and AI model
+          pages (14 browser tests passed). Steps 3 to 5 next; the full
+          check before the owner's go.
+        - The shops list: docs/affiliates/SHOPS.md, SHOPS.xlsx and
+          tagged-links-2026-11-06.csv (128 shops, 31 with a programme; 157
+          links on 27 robots already carry someone's code). **Your
+          decisions**: the rule for those tagged links; whether the rows
+          read for Taobao, Tmall and JD stay (the method's slip, said in
+          the file).
+        - Still waiting for your go: the deploy of 4ff42ff; the OpenExo
+          issue.
+
+22.37. **The owner's answers of 2026-11-06 (morning)**:
+        1. Deploy 4ff42ff: **live** as 1479b5b (the same code, two documents
+           after it; backup pre-1106a-20261106-0530). Then (backups
+           pre-data-guides7, pre-data-aero) Sesame, the JPL rover and
+           JetRacer's guides **published**, DigiArm 1 left (the wrist
+           motor, an AI false alarm), Aero Hand Open **published** with the
+           owner's note (Non-commercial), all checked live.
+        2. OpenExo issue: **posted**,
+           https://github.com/naubiomech/OpenExo/issues/27.
+        3. Creators' links: the rule in docs/REVIEW_RULES.md 6, built with
+           item 5 (a creator's link kept as written; tracking that pays no
+           one removed; the creator's line).
+        4. Taobao, Tmall and JD rows: "not read" only (docs/affiliates).
+        5. Robotheca as a professional site: **built** (7e4ed07; tests at
+           desktop and phone; screenshots sent), the full check, then **your
+           go** to deploy (backup first). The lawyer's questions G–J added
+           to docs/LAWYER_REVIEW.md.
+
+22.38. **The owner's message of 2026-11-06 (after 09:00 UTC)**:
+        1. Deploy 7e4ed07: **live** as 41a2190 (7e4ed07, the build-time fix
+           dae945f, two test fixes; backup pre-1106b-20261106-0959; the full
+           check passed in foreground parts).
+        2. The four choices (no code on non-commercial robots, the
+           commission line only where our code is, "Order this board"
+           unchanged, the 3D viewer's links): kept.
+        3. The three blocked guides: the checker's fixes **committed**
+           (042a65c, 459519d: footnote marks and labels are pointers; a
+           screenshot's automatic name is no fact; a checked false alarm
+           does not block; guide links lose tracking that pays no one, as
+           SO-101's Alibaba "?spm=" link). Dry run on the stored drafts:
+           Open Duck 2 → 0, DigiArm 1 → 0 (the wrist motor recorded as
+           checked, with the creator's line 321), LeKiwi's code check clean
+           (its last point is replaced by the AI re-check). **Waiting for
+           your go**: the deploy, then the data script guides-fix8 (backup
+           first; it publishes each guide left at 0).
+        4. GitHub Actions for the full check: docs/CI_ON_GITHUB.md (about
+           35–40 minutes per run; about 40 runs a month inside the free
+           plan; $0.24 a run beyond it). Nothing set up.
+        5. LeRobot v0.7.0 (released 2026-11-05): read (release notes, blog,
+           pyproject and guides at 410c095).
+           a. The software page: a note with the date, what's new and the
+              install change, and LeRobot's check (latest release v0.7.0)
+              **prepared, waiting for your go** (the permission check
+              stopped the write to the live data).
+           b. No stored text on the site shows "lerobot[async]"; step 4's
+              commands from v0.7.0 written in docs/LAYOUTS_PLAN.md.
+           c. The 14 LeRobot robots: their "Works with" and How to run it
+              still hold (forks, pinned versions, or docs identical at
+              v0.7.0; AIRA and TRLC-DK1's code uses names v0.7.0 keeps).
+              PingTi's "configure_motor.py" is from an old LeRobot (before
+              v0.7.0). Three robots that run LeRobot are missing from its
+              page: their links (found by the link finder, with the file
+              line) **wait for the same go**.
+           d. docs/batches/LATER.md: reBot B601 (already live, link to
+              LeRobot later), YAM (no open hardware: not added), the nine
+              models with what to read.
+           e. One page lists the robots: https://robotheca.org/software/lerobot
+              ("Robots that can run it", 14 robots; 17 after the go).
+
 ## Earlier decisions still open
 
 - **Four robot photos and ElectronBot's copy**: **done** 2026-10-29 on

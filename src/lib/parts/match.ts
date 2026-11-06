@@ -17,6 +17,8 @@ export interface ModelLine {
   currency: string | null;
   supplier: string | null;
   supplierUrl: string | null;
+  /** The link carries Robotheca's code (src/lib/links/affiliate.ts). */
+  ours?: boolean;
   key: string;
   label: string;
 }

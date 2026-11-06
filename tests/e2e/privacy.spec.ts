@@ -34,7 +34,8 @@ test("the privacy page is linked from every page and explains download and delet
   await expect(page.getByText("Download my data:")).toBeVisible();
   await expect(page.getByText("Delete my account:")).toBeVisible();
   await expect(
-    page.getByText(/no ads, no analytics and no\s+tracking cookies/),
+    // The wording since 2026-11-06 (the click counter's daily totals).
+    page.getByText(/no ads, no tracking cookies and no\s+analytics service/),
   ).toBeVisible();
   // The build assistant's section (approved by the owner, 2026-10-23).
   await expect(

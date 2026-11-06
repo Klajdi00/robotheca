@@ -74,10 +74,14 @@ Everything else is routine: do it without waiting for approval, then report
 ## Working style
 - Work from `docs/PLAN.md`. Write a phase's plan in docs/ and start; at the end of
   a phase, check every acceptance criterion.
-- GitHub Actions minutes are limited (budget $0, the owner, 2026-10-15):
-  never wait for GitHub CI. Before every push and every deploy, run here
-  lint, type check, unit, database and browser tests (`npm run check:all`);
-  that local run is the CI result. No test runner on the production server.
+- The full check runs on GitHub Actions before each deploy (the owner,
+  2026-11-06): push the commit, run CI by hand on it (`gh workflow run
+  ci.yml --ref main` as Klajdi00), and deploy only when that run passed.
+  Free minutes only: no payment method, no stored secret (test values
+  only, never the server's). If the minutes run out, run `npm run
+  check:all` here instead and tell the owner. Before a push, the quick
+  checks (lint, type check, unit tests, and the tests of what changed) run
+  here. No test runner on the production server (docs/CI_ON_GITHUB.md).
 - Small commits with clear messages, pushed to main. Keep `docs/` up to date when
   decisions change, and `docs/STATUS.md` when a step is done.
 - Put open questions in `docs/OPEN_QUESTIONS.md` instead of guessing.

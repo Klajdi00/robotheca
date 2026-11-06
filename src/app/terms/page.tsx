@@ -31,7 +31,7 @@ const mail = (
 // owner's decision, 2026-10-14); it is reconsidered before any revenue.
 export default function TermsPage() {
   return (
-    <LegalPage title="Terms of use" updated="24 October 2026">
+    <LegalPage title="Terms of use" updated="6 November 2026">
       <p>
         These terms apply when you use robotheca.org. By using the site or
         creating an account, you accept them. They are written to be read:
@@ -40,8 +40,8 @@ export default function TermsPage() {
 
       <h2 className={h2}>What Robotheca is</h2>
       <p>
-        Robotheca is a free library of open-source physical robots, run by a
-        private individual in France (see the{" "}
+        Robotheca is a free library of open-source physical robots, published by
+        HAKA Klajdi, a micro-entreprise in France (see the{" "}
         <Link href="/legal" className={link}>
           legal notice
         </Link>{" "}
@@ -174,6 +174,29 @@ export default function TermsPage() {
         The build assistant is an AI. Its answers can be wrong and are not
         professional or legal advice. Check the creator&apos;s guide before
         cutting, soldering, charging or plugging anything in.
+      </p>
+
+      <h2 id="affiliate" className={h2}>
+        Shops and affiliate links
+      </h2>
+      <p>
+        Robotheca sells nothing. The shops a parts list names are the
+        creator&apos;s choice; you buy from them under their own terms, prices
+        and availability, which can change. Some links to shops can be affiliate
+        links: if you buy through one, the shop may pay Robotheca a small
+        commission, at no extra cost to you. Robotheca says so beside every list
+        and buy button with such a link, keeps creators&apos; own affiliate
+        links as they wrote them, and a commission never changes what Robotheca
+        shows or recommends (
+        <Link href="/how-robotheca-earns" className={link}>
+          How Robotheca earns
+        </Link>
+        ). When you follow a link to another site, Robotheca counts the visit to
+        that site, with nothing about you (
+        <Link href="/privacy#clicks" className={link}>
+          Privacy
+        </Link>
+        ).
       </p>
 
       <h2 className={h2}>Our responsibility</h2>

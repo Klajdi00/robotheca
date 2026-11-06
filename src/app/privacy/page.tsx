@@ -25,19 +25,21 @@ const mail = (
 // for the public beta (2026-10-11). Change the date with every change.
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy" updated="5 November 2026">
+    <LegalPage title="Privacy" updated="6 November 2026">
       <p>
         Robotheca keeps as little about you as it can. You can browse every
-        robot without an account. There are no ads, no analytics and no tracking
-        cookies. This page says what Robotheca stores, why, for how long, and
-        what you can ask.
+        robot without an account. There are no ads, no tracking cookies and no
+        analytics service: Robotheca keeps only daily totals (pages viewed,
+        clicks to other sites) that say nothing about you. This page says what
+        Robotheca stores, why, for how long, and what you can ask.
       </p>
 
       <h2 className={h2}>Who is responsible</h2>
       <p>
-        Robotheca is run by Klajdi Haka, a private individual in France, who is
-        responsible for your information (the &ldquo;controller&rdquo; under the
-        GDPR). For anything on this page, write to {mail}. See also the{" "}
+        Robotheca is run by Klajdi Haka (HAKA Klajdi, Entrepreneur individuel, a
+        micro-entreprise in France), who is responsible for your information
+        (the &ldquo;controller&rdquo; under the GDPR). For anything on this
+        page, write to {mail}. See also the{" "}
         <Link href="/legal" className={link}>
           legal notice
         </Link>
@@ -74,6 +76,32 @@ export default function PrivacyPage() {
         the 3D view and of &ldquo;Try it in the browser&rdquo;, so they open
         faster next time; they stay on your device, and clearing this
         site&apos;s data in your browser removes them.
+      </p>
+
+      <h2 id="clicks" className={h2}>
+        When you follow a link to another site
+      </h2>
+      <p>
+        When you follow a link that leaves Robotheca (a shop, GitHub,
+        Thingiverse and so on), a small script in the page tells our server
+        which site you are going to, by its name only (such as github.com or
+        reichelt.de), and the server adds one to that site&apos;s total for the
+        day. Nothing else is sent or kept: not who you are, not the page you
+        were on, no cookie. We count these to show shops and partners how many
+        visitors Robotheca sends them. The request reaches our server like a
+        page view, so its technical logs (above) see it for 7 days at most.
+        Browsers that ask not to be tracked (Global Privacy Control or Do Not
+        Track) send nothing.
+      </p>
+      <p id="affiliate">
+        Some links to shops can be affiliate links (see{" "}
+        <Link href="/how-robotheca-earns" className={link}>
+          How Robotheca earns
+        </Link>
+        ). When you follow one, the shop may set its own cookie, on its own site
+        and under its own privacy policy, to know that you came from Robotheca.
+        Robotheca sets no cookie for it, and the shop does not tell Robotheca
+        who you are or what you bought.
       </p>
 
       <h2 className={h2}>When you sign in</h2>
@@ -233,8 +261,9 @@ export default function PrivacyPage() {
         <li>
           A session ends when you sign out or about a week after your last
           visit, and its record is then deleted. Server logs: 7 days at most,
-          deleted automatically. The daily visit totals contain no personal
-          data; we keep them to compare visits over time.
+          deleted automatically. The daily visit totals and the daily totals of
+          clicks to other sites contain no personal data; we keep them to
+          compare over time.
         </li>
         <li>
           Questions to the build assistant and their answers: 30 days, deleted
@@ -281,6 +310,11 @@ export default function PrivacyPage() {
           in with them, under their own privacy policies; Robotheca also reads
           public repositories on GitHub, and your browser loads some files from
           GitHub (above).
+        </li>
+        <li>
+          <strong className={strong}>Shops</strong>, when you follow a link to
+          one, under their own privacy policies (above): Robotheca shares
+          nothing about you with them.
         </li>
         <li>
           <strong className={strong}>Anthropic</strong> (USA): Robotheca uses

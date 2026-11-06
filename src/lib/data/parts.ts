@@ -6,6 +6,8 @@ import { getPhotoVideos } from "@/lib/data/photo-videos";
 import { testMode } from "@/lib/test-mode";
 import { photoOf } from "@/lib/robots/photos";
 import { shopLink, shopName } from "@/lib/bom/shop";
+import { shownLink } from "@/lib/links/affiliate";
+import { codesForRobot, loadShopCodes } from "@/lib/links/affiliate-codes";
 import { listModelNumbers } from "@/lib/parts/model-number";
 import { partCatalogue, type RobotParts } from "@/lib/parts/match";
 import { readOwned } from "@/lib/parts/owned";
@@ -47,6 +49,8 @@ const partsIndex = freshCache({
 
 async function loadPartsIndex(): Promise<PartsIndex> {
   const videos = await getPhotoVideos();
+  // Robotheca's shop codes, as on robot pages (src/lib/links/affiliate.ts).
+  const codes = await loadShopCodes(db);
   const rows = await db.robot.findMany({
     where: publicRobots({ bomItems: { some: {} } }),
     select: {
@@ -84,8 +88,10 @@ async function loadPartsIndex(): Promise<PartsIndex> {
       const model = models[i];
       if (!model) return [];
       // The link the robot page shows: the EU shop first, named from the
-      // link itself (src/lib/bom/shop.ts).
-      const supplierUrl = shopLink(b);
+      // link itself (src/lib/bom/shop.ts), as Robotheca shows shop links.
+      const raw = shopLink(b);
+      const shown = raw ? shownLink(raw, codesForRobot(codes, r)) : null;
+      const supplierUrl = shown?.href ?? null;
       return [
         {
           position: b.position,
@@ -97,6 +103,7 @@ async function loadPartsIndex(): Promise<PartsIndex> {
             ? shopName(supplierUrl, b.supplier)
             : b.supplier,
           supplierUrl,
+          ours: shown?.ours ?? false,
           key: model.key,
           label: model.label,
         },
