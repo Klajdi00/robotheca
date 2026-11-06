@@ -135,10 +135,11 @@ count as standard:
   (`px4io/...`, build_deb_package.yml pushes to px4io and ghcr.io/px4),
   BoxMOT (`boxmot/boxmot`, docker.yml), OpenDroneMap (`opendronemap/odm`,
   docker.yaml).
-- Still the owner's: Betaflight, which builds its image from its own
-  containerfile on Docker's official Debian image
+- Left out (the owner, 2026-11-06): Betaflight, which builds its image
+  from its own containerfile on Docker's official Debian image
   (docker.io/library/debian:13-slim), not an image from Betaflight's own
-  account.
+  account. It was not applied (batch 2 went to the server without it, 89
+  blocks); its page's Use it links to Betaflight's own install steps.
 - Shown as a link to the creator's steps, not the command: Isaac GR00T
   and PlotJuggler (a downloaded script run by the install), with the
   owner's line "This install runs a script downloaded from the internet;

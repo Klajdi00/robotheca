@@ -35,6 +35,18 @@ promise: if a robot is on Robotheca, you can rebuild it. One owner
 
 ## Live now
 
+- **d51241e, the layouts**, deployed 2026-11-06 17:54:50 UTC on the
+  owner's go (GitHub's full check run 42261149875 passed; backups
+  pre-layouts-20261106-1748, pre-deploy-20261106-1749 and, before the
+  data, pre-data-layouts-20261106-1755): robot, software and AI model
+  pages in the new layout with the owner's six fixes, WebSite data and
+  og:site_name. Then 109 "Use it" blocks saved (20 + 89, none refused;
+  Betaflight's left out, docs/use-it/README.md) and the one-time check of
+  the 1,073 GitHub software entries started in the worker (log
+  /tmp/check-all.log in the worker container). Rollback: `sh rollback.sh`
+  on the server. main = d51241e + docs (merge 62c8888).
+- Built, not live: the theme following the device (branch theme-device,
+  6bfaa8c, its browser tests passed here), out with the next deploy.
 - **df0ae31**, deployed 2026-11-05 10:35 UTC (backups
   pre-1105-20261105-1002 and pre-deploy-20261105-1029): item 15 (the
   card's file choices, a second reading, a preview before publishing),
