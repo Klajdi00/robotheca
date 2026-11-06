@@ -161,18 +161,21 @@ export function HostedElsewhere({ data }: { data: RobotPageData }) {
                 Project information
               </h2>
               <dl className="border-t-2 border-text">
-                <Spec term="Estimated cost">
+                {/* As on robot pages (the owner, 2026-11-07): the price
+                    large, under its name. */}
+                <Spec term="Estimated cost" stacked={cost !== null}>
                   {cost ? (
                     <>
-                      <Price
-                        amount={cost.amount}
-                        min={cost.min}
-                        under={cost.under}
-                        currency={cost.currency}
-                        eur={costEur}
-                        rateDate={rates?.date ?? null}
-                        className="justify-end"
-                      />
+                      <span className="block text-[24px] leading-tight font-extrabold">
+                        <Price
+                          amount={cost.amount}
+                          min={cost.min}
+                          under={cost.under}
+                          currency={cost.currency}
+                          eur={costEur}
+                          rateDate={rates?.date ?? null}
+                        />
+                      </span>
                       <span className="block text-[12px] font-normal text-muted">
                         As stated by the creator on {platform}.
                       </span>
@@ -183,7 +186,7 @@ export function HostedElsewhere({ data }: { data: RobotPageData }) {
                 </Spec>
                 <Spec term="Level">{LEVEL_LABELS[robot.difficulty]}</Spec>
                 <Spec term="Files">On {platform}</Spec>
-                <Spec term="License">
+                <Spec term="License" stacked>
                   {listing?.licenseAsStated ?? robot.hardwareLicense}
                   <span className="block text-[12px] font-normal text-muted">
                     As {platform} states it, for the whole project

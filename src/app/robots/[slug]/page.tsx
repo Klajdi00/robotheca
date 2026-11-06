@@ -38,6 +38,7 @@ import { External, inlineLink, linkStyle } from "@/components/robots/page-ui";
 import { ReadmeBadges } from "@/components/robots/readme-badges";
 import { NoPhoto, RobotImage } from "@/components/robots/robot-photo";
 import {
+  LONG_VALUE,
   noticeClass as notice,
   RobotSection,
   sectionLink,
@@ -810,15 +811,15 @@ export default async function RobotPage({
         Project information
       </h2>
       <dl className="border-t-2 border-text">
+        {/* Under its name, the bar the column's full width: nothing is
+            cut off at the right (the owner, 2026-11-07). */}
         {data.buildability && (
-          <div className="flex items-center gap-4 border-b border-border py-2.5">
-            <dt className="w-[140px] flex-none text-[14px] text-muted">
-              Buildability
-            </dt>
-            <dd className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-x-3 gap-y-1">
+          <div className="border-b border-border py-2.5">
+            <dt className="text-[14px] text-muted">Buildability</dt>
+            <dd className="mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5">
               <ScoreSegments
                 score={data.buildability}
-                className="h-[5px] max-w-[220px] min-w-[120px] flex-1"
+                className="h-[5px] min-w-0 flex-1"
               />
               <a
                 href="#buildability"
@@ -827,28 +828,31 @@ export default async function RobotPage({
                 {data.buildability.total}/100
               </a>
               <span
-                className={`w-full text-right text-[13px] font-semibold ${labelTone(data.buildability.total, facts)}`}
+                className={`w-full text-[13px] font-semibold ${labelTone(data.buildability.total, facts)}`}
               >
                 {scoreLabel(data.buildability.total, facts)}
               </span>
             </dd>
           </div>
         )}
-        <Spec term="Estimated cost">
+        {/* The price large, then what it leaves out; how the number was
+            reached behind a click (the owner, 2026-11-07). */}
+        <Spec term="Estimated cost" stacked={cost !== null}>
           {cost ? (
             <>
-              {cost.partial && <span>From </span>}
-              <Price
-                amount={cost.amount}
-                min={cost.min}
-                under={cost.under}
-                currency={cost.currency}
-                eur={costEur}
-                rateDate={rateDate}
-                className="justify-end"
-              />
+              <span className="block text-[24px] leading-tight font-extrabold">
+                {cost.partial && <span>From </span>}
+                <Price
+                  amount={cost.amount}
+                  min={cost.min}
+                  under={cost.under}
+                  currency={cost.currency}
+                  eur={costEur}
+                  rateDate={rateDate}
+                />
+              </span>
               {cost.leavesOut && (
-                <span className="block text-[14px] font-semibold">
+                <span className="mt-0.5 block text-[14px] font-normal text-text-2">
                   {cost.leavesOut}
                 </span>
               )}
@@ -860,37 +864,43 @@ export default async function RobotPage({
                   robot.tools,
                 ),
               ) && (
-                <span className="block text-[14px] font-semibold">
+                <span className="mt-0.5 block text-[14px] font-normal text-text-2">
                   excluding 3D-printing filament
                 </span>
               )}
-              {/* Paths in these notes may not fit the column on a
-                  phone (MABEL's bom_summary.json, 2026-11-04). */}
-              {cost.note && (
-                <span className="block text-[13px] font-normal break-words text-muted">
-                  {cost.note}.
-                </span>
-              )}
-              <span className="block text-[12px] font-normal break-words text-muted">
-                {cost.label
-                  ? cost.label
-                  : cost.source === "stated"
-                    ? `As stated by the creator in ${cost.path}.`
-                    : cost.source === "readme"
-                      ? "As stated by the creator."
-                      : cost.partial
-                        ? "Total of the priced parts."
-                        : "Total of the parts list."}
-                {cost.sourceLink && (
-                  <>
-                    {" "}
-                    <External href={cost.sourceLink.url} className={inlineLink}>
-                      {cost.sourceLink.text}
-                    </External>
-                    .
-                  </>
+              <details className="mt-1 text-[13px] font-normal text-muted">
+                <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-link hover:text-link-hover">
+                  How we got this number
+                </summary>
+                {/* Paths in these notes may not fit the column on a
+                    phone (MABEL's bom_summary.json, 2026-11-04). */}
+                {cost.note && (
+                  <span className="block break-words">{cost.note}.</span>
                 )}
-              </span>
+                <span className="mt-1 block break-words">
+                  {cost.label
+                    ? cost.label
+                    : cost.source === "stated"
+                      ? `As stated by the creator in ${cost.path}.`
+                      : cost.source === "readme"
+                        ? "As stated by the creator."
+                        : cost.partial
+                          ? "Total of the priced parts."
+                          : "Total of the parts list."}
+                  {cost.sourceLink && (
+                    <>
+                      {" "}
+                      <External
+                        href={cost.sourceLink.url}
+                        className={inlineLink}
+                      >
+                        {cost.sourceLink.text}
+                      </External>
+                      .
+                    </>
+                  )}
+                </span>
+              </details>
             </>
           ) : (
             <span className="font-normal text-muted">Not stated</span>
@@ -928,22 +938,31 @@ export default async function RobotPage({
           <Spec term="Tools">{robot.tools.join(", ")}</Spec>
         )}
         {robot.hardwareLicense === robot.softwareLicense ? (
-          <Spec term="Licenses">
+          <Spec term="Licenses" stacked>
             {licenseValue(robot.hardwareLicense, custom)}
             <span className="font-normal">, hardware and software</span>
           </Spec>
         ) : (
           <>
-            <Spec term="Hardware license">
+            <Spec
+              term="Hardware license"
+              stacked={robot.hardwareLicense.length > LONG_VALUE}
+            >
               {licenseValue(robot.hardwareLicense, custom)}
             </Spec>
-            <Spec term="Software license">
+            <Spec
+              term="Software license"
+              stacked={robot.softwareLicense.length > LONG_VALUE}
+            >
               {licenseValue(robot.softwareLicense, custom)}
             </Spec>
           </>
         )}
         {robot.documentationLicense && (
-          <Spec term="Documentation license">
+          <Spec
+            term="Documentation license"
+            stacked={robot.documentationLicense.length > LONG_VALUE}
+          >
             {licenseValue(robot.documentationLicense, custom)}
           </Spec>
         )}
@@ -1864,10 +1883,13 @@ export default async function RobotPage({
           {/* On desktop, the key facts, the main buttons and related
               robots stay in view beside the sections. */}
           <aside aria-label="Key facts" className="hidden lg:block">
-            <div className="sticky top-[60px] flex max-h-[calc(100dvh-72px)] flex-col gap-5 overflow-y-auto pb-4">
-              {/* The buttons first: with many facts the column is taller
-                  than the screen, and Download was cut off below them. */}
+            {/* No scrolling inside the column (the owner, 2026-11-07): the
+                facts move with the page; only the three buttons stay in
+                view, held by the column, which is as tall as the page. */}
+            <div className="sticky top-[60px] z-10 bg-bg pt-1 pb-3">
               {mainButtons("side")}
+            </div>
+            <div className="flex flex-col gap-5 pb-4">
               {projectInfo("side")}
               <LicenseNotes data={data} where="side" />
               {/* The mascot's chat, about this robot (the owner, 2026-10-24),

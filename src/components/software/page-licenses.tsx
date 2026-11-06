@@ -94,7 +94,7 @@ export function SoftwareLicenses({ data }: { data: SoftwarePageData }) {
         {/* Shown once read: no "not read yet" for visitors (the owner,
             2026-11-06; /admin lists what is missing). */}
         {use && (
-          <Spec term="Commercial use">
+          <Spec term="Commercial use" stacked={Boolean(conditions)}>
             <span
               className={cx(
                 use.tone === "success" && "text-success",

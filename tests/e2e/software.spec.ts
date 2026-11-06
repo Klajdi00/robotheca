@@ -539,6 +539,27 @@ test("a page shows only the facts Robotheca has, and conditions as conditions", 
   await expect(
     licenses.getByText(/a separate license above 700 million monthly users/),
   ).toBeVisible();
+  // The side facts never scroll inside, nor reach past the column
+  // (the owner, 2026-11-07).
+  for (const region of [
+    page.getByRole("region", { name: "Facts" }),
+    licenses,
+  ]) {
+    const issues = await region.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return [el, ...el.querySelectorAll("*")].filter((e) => {
+        if (e.closest(".sr-only")) return false;
+        const s = getComputedStyle(e);
+        const r = e.getBoundingClientRect();
+        return (
+          (/(auto|scroll)/.test(s.overflowY) &&
+            e.scrollHeight > e.clientHeight + 1) ||
+          (r.width > 1 && (r.right > box.right + 1 || r.left < box.left - 1))
+        );
+      }).length;
+    });
+    expect(issues).toBe(0);
+  }
   await expectNoAxeErrors(page);
 });
 

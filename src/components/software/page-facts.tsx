@@ -48,7 +48,7 @@ export function SoftwareFacts({ data }: { data: SoftwarePageData }) {
             entry.hubReadAt && (
               <>
                 {hub.parameters !== null && (
-                  <Spec term="Parameters">
+                  <Spec term="Parameters" stacked>
                     {parametersInWords(hub.parameters)}
                     <span className="block text-[13px] font-normal text-muted">
                       {hub.parameters.toLocaleString("en-GB")}, counted by
@@ -56,13 +56,13 @@ export function SoftwareFacts({ data }: { data: SoftwarePageData }) {
                     </span>
                   </Spec>
                 )}
-                <Spec term="Downloads on Hugging Face">
+                <Spec term="Downloads on Hugging Face" stacked>
                   {hub.downloads.toLocaleString("en-GB")}
                   <span className="block text-[13px] font-normal text-muted">
                     in the 30 days before {formatDate(entry.hubReadAt)}
                   </span>
                 </Spec>
-                <Spec term="Likes on Hugging Face">
+                <Spec term="Likes on Hugging Face" stacked>
                   {hub.likes.toLocaleString("en-GB")}
                   <span className="block text-[13px] font-normal text-muted">
                     read on {formatDate(entry.hubReadAt)}
@@ -81,7 +81,7 @@ export function SoftwareFacts({ data }: { data: SoftwarePageData }) {
           : entry.platform !== "OTHER" &&
             entry.stars !== null &&
             entry.starsAt && (
-              <Spec term={`${platform} stars`}>
+              <Spec term={`${platform} stars`} stacked>
                 {entry.stars.toLocaleString("en-GB")}
                 <span className="block text-[13px] font-normal text-muted">
                   read on{" "}
@@ -95,7 +95,7 @@ export function SoftwareFacts({ data }: { data: SoftwarePageData }) {
             )}
 
         {entry.lastCommitAt && (
-          <Spec term={ai ? "Code last updated" : "Last update"}>
+          <Spec term={ai ? "Code last updated" : "Last update"} stacked>
             {formatDate(entry.lastCommitAt)}
             <span className="block text-[13px] font-normal text-muted">
               Newest commit
@@ -110,7 +110,7 @@ export function SoftwareFacts({ data }: { data: SoftwarePageData }) {
         )}
 
         {status && (
-          <Spec term="Maintenance">
+          <Spec term="Maintenance" stacked>
             <span className="inline-flex items-center gap-2">
               <StatusDot tone={STATUS_TONES[status]} />
               {STATUS_NAMES[status]}

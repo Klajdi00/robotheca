@@ -60,14 +60,46 @@ export function noticeClass(tone: "warning" | "plain"): string {
     : "border-l-2 border-border-strong py-1 pl-3 text-[14px] leading-snug text-muted";
 }
 
-/** One line of a spec sheet: its name, and its value on the right. */
+/**
+ * A value this long takes more than one line beside its name in a side
+ * column (about 17 characters at 360 px and on desktop): it goes under it.
+ */
+export const LONG_VALUE = 16;
+
+/** The text of a value, for its length (strings and numbers only). */
+function textLength(node: ReactNode): number {
+  if (typeof node === "string" || typeof node === "number")
+    return String(node).length;
+  if (Array.isArray(node)) return node.reduce((n, c) => n + textLength(c), 0);
+  return 0;
+}
+
+/**
+ * One line of a spec sheet: its name, and its value on the right; a value
+ * that takes more than one line goes under its name, full width and left
+ * aligned (the owner, 2026-11-07: "excluding 3D- / printing filament"
+ * broke badly squeezed at the right). `stacked` says so for a value that
+ * is not plain text (a value and its note, a bar).
+ */
 export function Spec({
   term,
+  stacked,
   children,
 }: {
   term: string;
+  stacked?: boolean;
   children: ReactNode;
 }) {
+  if (stacked ?? textLength(children) > LONG_VALUE) {
+    return (
+      <div className="border-b border-border py-[9px]">
+        <dt className="text-[14px] text-muted">{term}</dt>
+        <dd className="mt-0.5 min-w-0 text-[15px] font-semibold [overflow-wrap:anywhere]">
+          {children}
+        </dd>
+      </div>
+    );
+  }
   return (
     <div className="flex items-baseline gap-4 border-b border-border py-[9px]">
       <dt className="w-[140px] flex-none text-[14px] text-muted">{term}</dt>
