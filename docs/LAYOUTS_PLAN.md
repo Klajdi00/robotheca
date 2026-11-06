@@ -106,6 +106,16 @@ Steps 1 and 2 can go out together; 3 to 5 follow, one go each.
   "From <path> at <commit>, lines a–b" linked; an entry without blocks
   keeps today's empty state.
 
+### Step 4 built so far (2026-11-06, layouts-v3)
+
+- Part 1 (1e9c054, d43aecb): Software.useIt, the guard, the page's "Use
+  it", /admin/software/<slug>/use-it; unit, database and browser tests.
+- Part 2 (23f3b4b, then batch 2): batch 1 (docs/use-it/batch-1.json): the first 25 of
+  the order, 20 blocks for 9 entries, LeRobot's six from v0.7.0; the
+  guard takes inline code too; batch 2, entries 26–100: 90 blocks for 43
+  entries. The first 100 entries are done: 110 blocks for 52; all are
+  applied after the layouts deploy (`npm run software:use-it`).
+
 ## Step 4, install commands: LeRobot from v0.7.0 (the owner, 2026-11-06)
 
 LeRobot v0.7.0 came out on 5 November (tag v0.7.0, commit 410c095). Its

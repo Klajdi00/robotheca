@@ -47,3 +47,28 @@ composed):
 - AI models' loading snippets on Hugging Face model cards wait for
   Hugging Face's answer (docs/outreach/requests/2026-11-06-hugging-face-api.md);
   only snippets in GitHub repositories are used meanwhile.
+
+## Batch 2 (2026-11-06): entries 26–100
+
+90 blocks for 43 entries, all 90 passing the guard on the real files.
+Three helpers proposed block numbers and labels from the candidates (481
+blocks for 56 entries); the review agent read every proposed block and
+kept them, with two changes: a label repeated in one entry for the steps
+of one procedure is numbered ("Native setup on Linux and macOS (step 1
+of 4)"), and toppra's C++ build is "C++: Building". SmolVLA's two blocks
+come from LeRobot's docs at the v0.7.0 release (docs/source/smolvla.mdx),
+its entry pointing to Hugging Face. At most 4 blocks per entry.
+
+Left without blocks (their page keeps its empty state):
+- No fenced install block at the pinned commit: diagnostics, Adafruit
+  ServoKit, tf_transformations, Vosk, Cartographer, rosbridge_suite,
+  pointcloud_to_laserscan, Adafruit Blinka, realtime_tools,
+  message_filters, kdl_parser, twist_mux, image_transport_plugins,
+  OpenCV, arduino-esp32, Point Cloud Library, PlatformIO, esptool.
+- Only docs, tests or contributor steps: launch (ROS 2), Foxglove SDK,
+  skrl, ESP-IDF, Isaac Lab.
+- Only steps for end-of-life ROS releases or a lone fragment: slam_toolbox,
+  rmw_cyclonedds, Apollo.
+- A placeholder the reader would fill in, or no install of the program
+  itself: SimpleFOC, the ODRI Master Board, visionpro-teleop, rosbag2,
+  teleop_twist_keyboard, Autoware.

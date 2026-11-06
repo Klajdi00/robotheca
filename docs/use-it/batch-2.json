@@ -1,0 +1,542 @@
+[
+ {
+  "slug": "image-common",
+  "label": "From binary packages",
+  "code": "sudo apt install ros-$ROS_DISTRO-image-common",
+  "sourceUrl": "https://github.com/ros-perception/image_common/blob/faf0db265fa97d15631d343f79d64d86c423ee8f/README.md"
+ },
+ {
+  "slug": "image-common",
+  "label": "From source",
+  "code": "mkdir -p ~/ros2_ws/src\ncd ~/ros2_ws/src\ngit clone https://github.com/ros-perception/image_common.git\ncd ~/ros2_ws\nrosdep install --from-paths src --ignore-src -r -y\ncolcon build --packages-select image_common",
+  "sourceUrl": "https://github.com/ros-perception/image_common/blob/faf0db265fa97d15631d343f79d64d86c423ee8f/README.md"
+ },
+ {
+  "slug": "librealsense",
+  "label": "Build from Source (step 1 of 3)",
+  "code": "   git clone https://github.com/realsenseai/librealsense.git\n   cd librealsense\n   mkdir build && cd build",
+  "sourceUrl": "https://github.com/realsenseai/librealsense/blob/c84fe6438bd14a4cc69f46deae92c993268232c6/readme.md"
+ },
+ {
+  "slug": "librealsense",
+  "label": "Build from Source (step 2 of 3)",
+  "code": "    cmake ..",
+  "sourceUrl": "https://github.com/realsenseai/librealsense/blob/c84fe6438bd14a4cc69f46deae92c993268232c6/readme.md"
+ },
+ {
+  "slug": "librealsense",
+  "label": "Build from Source (step 3 of 3)",
+  "code": "    cmake --build .",
+  "sourceUrl": "https://github.com/realsenseai/librealsense/blob/c84fe6438bd14a4cc69f46deae92c993268232c6/readme.md"
+ },
+ {
+  "slug": "librealsense",
+  "label": "Install",
+  "code": "pip install pyrealsense2 # Stable\npip install pyrealsense2-beta # Beta",
+  "sourceUrl": "https://github.com/realsenseai/librealsense/blob/c84fe6438bd14a4cc69f46deae92c993268232c6/readme.md"
+ },
+ {
+  "slug": "dm-control",
+  "label": "Installation",
+  "code": "pip install dm_control",
+  "sourceUrl": "https://github.com/google-deepmind/dm_control/blob/e94f1e998bba39bc27875771f5156acfdd630755/README.md"
+ },
+ {
+  "slug": "realsense-ros",
+  "label": "Option 2: Install from source (step 1 of 4)",
+  "code": "      mkdir -p ~/ros2_ws/src\n      cd ~/ros2_ws/src/",
+  "sourceUrl": "https://github.com/realsenseai/realsense-ros/blob/7a87097c499e3b0b69518d54a8e7a9ac1924e87c/README.md"
+ },
+ {
+  "slug": "realsense-ros",
+  "label": "Option 2: Install from source (step 2 of 4)",
+  "code": "      git clone https://github.com/realsenseai/realsense-ros.git -b ros2-master\n      cd ~/ros2_ws",
+  "sourceUrl": "https://github.com/realsenseai/realsense-ros/blob/7a87097c499e3b0b69518d54a8e7a9ac1924e87c/README.md"
+ },
+ {
+  "slug": "realsense-ros",
+  "label": "Option 2: Install from source (step 3 of 4)",
+  "code": "   sudo apt-get install python3-rosdep -y\n   sudo rosdep init # \"sudo rosdep init --include-eol-distros\" for Foxy and earlier\n   rosdep update # \"sudo rosdep update --include-eol-distros\" for Foxy and earlier\n   rosdep install -i --from-path src --rosdistro $ROS_DISTRO --skip-keys=librealsense2 -y",
+  "sourceUrl": "https://github.com/realsenseai/realsense-ros/blob/7a87097c499e3b0b69518d54a8e7a9ac1924e87c/README.md"
+ },
+ {
+  "slug": "realsense-ros",
+  "label": "Option 2: Install from source (step 4 of 4)",
+  "code": "   colcon build",
+  "sourceUrl": "https://github.com/realsenseai/realsense-ros/blob/7a87097c499e3b0b69518d54a8e7a9ac1924e87c/README.md"
+ },
+ {
+  "slug": "robosuite",
+  "label": "Install from pip (step 1 of 2)",
+  "code": "   $ pip install robosuite",
+  "sourceUrl": "https://github.com/ARISE-Initiative/robosuite/blob/5ce6643f3092639d08f7b0f90ed1c6a84f50552c/docs/installation.md"
+ },
+ {
+  "slug": "robosuite",
+  "label": "Install from pip (step 2 of 2)",
+  "code": "   $ python -m robosuite.demos.demo_random_action",
+  "sourceUrl": "https://github.com/ARISE-Initiative/robosuite/blob/5ce6643f3092639d08f7b0f90ed1c6a84f50552c/docs/installation.md"
+ },
+ {
+  "slug": "robosuite",
+  "label": "Install from source (step 1 of 2)",
+  "code": "   $ git clone https://github.com/ARISE-Initiative/robosuite.git\n   $ cd robosuite",
+  "sourceUrl": "https://github.com/ARISE-Initiative/robosuite/blob/5ce6643f3092639d08f7b0f90ed1c6a84f50552c/docs/installation.md"
+ },
+ {
+  "slug": "robosuite",
+  "label": "Install from source (step 2 of 2)",
+  "code": "   $ pip3 install -r requirements.txt",
+  "sourceUrl": "https://github.com/ARISE-Initiative/robosuite/blob/5ce6643f3092639d08f7b0f90ed1c6a84f50552c/docs/installation.md"
+ },
+ {
+  "slug": "meta-world",
+  "label": "Installation (step 1 of 2)",
+  "code": "pip install git+https://github.com/Farama-Foundation/Metaworld.git@master#egg=metaworld",
+  "sourceUrl": "https://github.com/Farama-Foundation/Metaworld/blob/c0dafaf1557f31cad3b96ba2b62462f45638f5a5/docs/installation/installation.md"
+ },
+ {
+  "slug": "meta-world",
+  "label": "Installation (step 2 of 2)",
+  "code": "git clone https://github.com/Farama-Foundation/Metaworld.git\ncd Metaworld\npip install -e .",
+  "sourceUrl": "https://github.com/Farama-Foundation/Metaworld/blob/c0dafaf1557f31cad3b96ba2b62462f45638f5a5/docs/installation/installation.md"
+ },
+ {
+  "slug": "robomimic",
+  "label": "Install robomimic (step 1 of 3)",
+  "code": "$ conda create -n robomimic_venv python=3.8.0\n$ conda activate robomimic_venv",
+  "sourceUrl": "https://github.com/ARISE-Initiative/robomimic/blob/d309eaecc18acf4152a830a895a6984b8ac71b05/docs/introduction/installation.md"
+ },
+ {
+  "slug": "robomimic",
+  "label": "Install robomimic (step 2 of 3)",
+  "code": "# Can change pytorch, torchvision versions\n$ conda install pytorch==2.0.0 torchvision==0.15.1 -c pytorch",
+  "sourceUrl": "https://github.com/ARISE-Initiative/robomimic/blob/d309eaecc18acf4152a830a895a6984b8ac71b05/docs/introduction/installation.md"
+ },
+ {
+  "slug": "robomimic",
+  "label": "Install robomimic (step 3 of 3)",
+  "code": "$ pip install robomimic",
+  "sourceUrl": "https://github.com/ARISE-Initiative/robomimic/blob/d309eaecc18acf4152a830a895a6984b8ac71b05/docs/introduction/installation.md"
+ },
+ {
+  "slug": "nvidia-warp",
+  "label": "Installing",
+  "code": "pip install warp-lang",
+  "sourceUrl": "https://github.com/NVIDIA/warp/blob/770de4334b12b05eaae318d111ef51596cda6e1c/README.md"
+ },
+ {
+  "slug": "nvidia-warp",
+  "label": "Running Examples",
+  "code": "pip install warp-lang[examples]",
+  "sourceUrl": "https://github.com/NVIDIA/warp/blob/770de4334b12b05eaae318d111ef51596cda6e1c/README.md"
+ },
+ {
+  "slug": "torchrl",
+  "label": "Installation",
+  "code": "pip install torchrl",
+  "sourceUrl": "https://github.com/pytorch/rl/blob/37ac1bd07d6633742b1bc208d53b03c91ce22b30/README.md"
+ },
+ {
+  "slug": "mujoco-warp",
+  "label": "Getting started",
+  "code": "pip install mujoco-warp",
+  "sourceUrl": "https://github.com/google-deepmind/mujoco_warp/blob/d41a47c0837fc71abb44d7d4799bf85ca19ff7ab/README.md"
+ },
+ {
+  "slug": "mink",
+  "label": "Installation (step 1 of 2)",
+  "code": "uv add mink",
+  "sourceUrl": "https://github.com/kevinzakka/mink/blob/8258583167086a1f41afe32ebc8ee8ff595ebb1e/README.md"
+ },
+ {
+  "slug": "mink",
+  "label": "Installation (step 2 of 2)",
+  "code": "git clone https://github.com/kevinzakka/mink.git && cd mink\nuv sync",
+  "sourceUrl": "https://github.com/kevinzakka/mink/blob/8258583167086a1f41afe32ebc8ee8ff595ebb1e/README.md"
+ },
+ {
+  "slug": "rtabmap-ros",
+  "label": "Binaries",
+  "code": "sudo apt install ros-$ROS_DISTRO-rtabmap-ros",
+  "sourceUrl": "https://github.com/introlab/rtabmap_ros/blob/f04a52d255ded6396dc11a54bfe01079ec0b0023/README.md"
+ },
+ {
+  "slug": "rtabmap-ros",
+  "label": "From Source",
+  "code": "    cd ~/ros2_ws\n    git clone https://github.com/introlab/rtabmap.git src/rtabmap\n    git clone --branch ros2 https://github.com/introlab/rtabmap_ros.git src/rtabmap_ros\n    rosdep update && rosdep install --from-paths src --ignore-src -r -y\n    export MAKEFLAGS=\"-j6\" # Can be ignored if you have a lot of RAM (>16GB)\n    colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release",
+  "sourceUrl": "https://github.com/introlab/rtabmap_ros/blob/f04a52d255ded6396dc11a54bfe01079ec0b0023/README.md"
+ },
+ {
+  "slug": "moteus",
+  "label": "To use",
+  "code": "pip3 install moteus  # or 'moteus-pi3hat' on a pi3hat",
+  "sourceUrl": "https://github.com/mjbots/moteus/blob/b5d5a423aafc0d4119971c9a73a152c161e7e44f/lib/python/README.md"
+ },
+ {
+  "slug": "moteus",
+  "label": "moteus GUI tools",
+  "code": "pip3 install moteus-gui\npython3 -m moteus_gui.tview",
+  "sourceUrl": "https://github.com/mjbots/moteus/blob/b5d5a423aafc0d4119971c9a73a152c161e7e44f/utils/gui/README.md"
+ },
+ {
+  "slug": "dex-retargeting",
+  "label": "Installation (step 1 of 2)",
+  "code": "pip install dex_retargeting",
+  "sourceUrl": "https://github.com/dexsuite/dex-retargeting/blob/3f56141bc8bd2760d5e452e382937269554ebb21/README.md"
+ },
+ {
+  "slug": "dex-retargeting",
+  "label": "Installation (step 2 of 2)",
+  "code": "git clone https://github.com/dexsuite/dex-retargeting\ncd dex-retargeting\npip install -e \".[example]\"",
+  "sourceUrl": "https://github.com/dexsuite/dex-retargeting/blob/3f56141bc8bd2760d5e452e382937269554ebb21/README.md"
+ },
+ {
+  "slug": "toppra",
+  "label": "Overview",
+  "code": "pip install toppra",
+  "sourceUrl": "https://github.com/hungpham2511/toppra/blob/ad1f2ae2c5e4055de9280d15294f91073df289e9/README.md"
+ },
+ {
+  "slug": "toppra",
+  "label": "C++: Building",
+  "code": "# clone\ngit clone -b develop https://github.com/hungpham2511/toppra\n\n# build\nmkdir -p cpp/build && cd cpp/build\ncmake ..\nmake -j4\n\n# run test\n./tests/all_tests",
+  "sourceUrl": "https://github.com/hungpham2511/toppra/blob/ad1f2ae2c5e4055de9280d15294f91073df289e9/cpp/README.md"
+ },
+ {
+  "slug": "pytorch-kinematics",
+  "label": "Installation",
+  "code": "pip install pytorch-kinematics",
+  "sourceUrl": "https://github.com/UM-ARM-Lab/pytorch_kinematics/blob/295e225fcb54c2142786ecacd5f6c52e1c038782/README.md"
+ },
+ {
+  "slug": "spatialmath-python",
+  "label": "Using pip",
+  "code": "pip install spatialmath-python",
+  "sourceUrl": "https://github.com/rai-opensource/spatialmath-python/blob/824a459e671c0830b1750c494ba9011e4a43b5a3/README.md"
+ },
+ {
+  "slug": "spatialmath-python",
+  "label": "From GitHub",
+  "code": "git clone https://github.com/rai-opensource/spatialmath-python.git\ncd spatialmath-python\npip install -e .\n# Optional: if you would like to contribute and commit code changes to the repository,\n# install the development tools (including pre-commit) and set up the git hooks\n# pip install -e .[dev]\n# pre-commit install",
+  "sourceUrl": "https://github.com/rai-opensource/spatialmath-python/blob/824a459e671c0830b1750c494ba9011e4a43b5a3/README.md"
+ },
+ {
+  "slug": "xarm-python-sdk",
+  "label": "Installation (from source) (step 1 of 2)",
+  "code": "    git clone https://github.com/xArm-Developer/xArm-Python-SDK.git\n    cd xArm-Python-SDK",
+  "sourceUrl": "https://github.com/xArm-Developer/xArm-Python-SDK/blob/8a6fa5c22dbcbde1e633c3aa0ad0b5d0764d2455/README.md"
+ },
+ {
+  "slug": "xarm-python-sdk",
+  "label": "Installation (from source) (step 2 of 2)",
+  "code": "      pip install .",
+  "sourceUrl": "https://github.com/xArm-Developer/xArm-Python-SDK/blob/8a6fa5c22dbcbde1e633c3aa0ad0b5d0764d2455/README.md"
+ },
+ {
+  "slug": "xarm-python-sdk",
+  "label": "Installation (pip)",
+  "code": "  pip install xarm-python-sdk",
+  "sourceUrl": "https://github.com/xArm-Developer/xArm-Python-SDK/blob/8a6fa5c22dbcbde1e633c3aa0ad0b5d0764d2455/README.md"
+ },
+ {
+  "slug": "mplib",
+  "label": "Installation",
+  "code": "pip install mplib",
+  "sourceUrl": "https://github.com/haosulab/MPlib/blob/5225ea50e6e8c604c967a914f441db7d756e5a0a/README.md"
+ },
+ {
+  "slug": "px4-msgs",
+  "label": "From source (recommended today)",
+  "code": "mkdir -p ~/ros2_ws/src && cd ~/ros2_ws/src\ngit clone https://github.com/PX4/px4_msgs.git\ncd ~/ros2_ws\nsource /opt/ros/jazzy/setup.bash      # or humble / kilted / rolling\ncolcon build --packages-select px4_msgs",
+  "sourceUrl": "https://github.com/PX4/px4_msgs/blob/83cd9920d697e6c73026df1b36b21465dcbe8abd/README.md"
+ },
+ {
+  "slug": "px4-msgs",
+  "label": "From a binary (apt)",
+  "code": "sudo apt install ros-${ROS_DISTRO}-px4-msgs",
+  "sourceUrl": "https://github.com/PX4/px4_msgs/blob/83cd9920d697e6c73026df1b36b21465dcbe8abd/README.md"
+ },
+ {
+  "slug": "swift-sim",
+  "label": "Using pip",
+  "code": "pip install swift-sim",
+  "sourceUrl": "https://github.com/jhavl/swift/blob/8c95575cdecc23a9828aa5688f2760bb1210230b/README.md"
+ },
+ {
+  "slug": "swift-sim",
+  "label": "From GitHub",
+  "code": "git clone https://github.com/jhavl/swift.git\ncd swift\npip install -e .",
+  "sourceUrl": "https://github.com/jhavl/swift/blob/8c95575cdecc23a9828aa5688f2760bb1210230b/README.md"
+ },
+ {
+  "slug": "pick-ik",
+  "label": "Install from binaries",
+  "code": "sudo apt install ros-${ROS_DISTRO}-pick-ik",
+  "sourceUrl": "https://github.com/PickNikRobotics/pick_ik/blob/7c97fe2d4221483dab2235a4030289654e0563b5/doc/INSTALL.md"
+ },
+ {
+  "slug": "smolvla",
+  "label": "Set Up Your Environment",
+  "code": "pip install -e \".[smolvla]\"",
+  "sourceUrl": "https://github.com/huggingface/lerobot/blob/410c095eacc0011d998a73383eb94abed2715af0/docs/source/smolvla.mdx"
+ },
+ {
+  "slug": "smolvla",
+  "label": "Finetune SmolVLA on your data",
+  "code": "lerobot-train \\\n  --policy.path=lerobot/smolvla_base \\\n  --dataset.repo_id=lerobot/svla_so100_pickplace \\\n  --policy.repo_id=${HF_USER}/my_smolvla \\\n  --rename_map='{\"observation.images.top\": \"observation.images.camera1\", \"observation.images.wrist\": \"observation.images.camera2\"}' \\\n  --batch_size=64 \\\n  --steps=20000 \\\n  --output_dir=outputs/train/my_smolvla \\\n  --job_name=my_smolvla_training \\\n  --policy.device=cuda \\\n  --trackio.enable=true",
+  "sourceUrl": "https://github.com/huggingface/lerobot/blob/410c095eacc0011d998a73383eb94abed2715af0/docs/source/smolvla.mdx"
+ },
+ {
+  "slug": "openpilot",
+  "label": "Native setup on Linux and macOS (step 1 of 4)",
+  "code": "git clone https://github.com/commaai/openpilot.git",
+  "sourceUrl": "https://github.com/commaai/openpilot/blob/afedebcfd4213a76b99b1f11b5310ed05cee04df/tools/README.md"
+ },
+ {
+  "slug": "openpilot",
+  "label": "Native setup on Linux and macOS (step 2 of 4)",
+  "code": "cd openpilot\ntools/op.sh setup",
+  "sourceUrl": "https://github.com/commaai/openpilot/blob/afedebcfd4213a76b99b1f11b5310ed05cee04df/tools/README.md"
+ },
+ {
+  "slug": "openpilot",
+  "label": "Native setup on Linux and macOS (step 3 of 4)",
+  "code": "source .venv/bin/activate",
+  "sourceUrl": "https://github.com/commaai/openpilot/blob/afedebcfd4213a76b99b1f11b5310ed05cee04df/tools/README.md"
+ },
+ {
+  "slug": "openpilot",
+  "label": "Native setup on Linux and macOS (step 4 of 4)",
+  "code": "scons -u",
+  "sourceUrl": "https://github.com/commaai/openpilot/blob/afedebcfd4213a76b99b1f11b5310ed05cee04df/tools/README.md"
+ },
+ {
+  "slug": "ultralytics-yolo",
+  "label": "Install Ultralytics (pip)",
+  "code": "        pip install -U ultralytics",
+  "sourceUrl": "https://github.com/ultralytics/ultralytics/blob/58876de5529055aed27e0edd3cb2eb38e32118da/docs/en/quickstart.md"
+ },
+ {
+  "slug": "ultralytics-yolo",
+  "label": "Install Ultralytics (conda)",
+  "code": "        conda create --name ultralytics-env -c conda-forge python=3.11 ultralytics torchvision -y\n        conda activate ultralytics-env",
+  "sourceUrl": "https://github.com/ultralytics/ultralytics/blob/58876de5529055aed27e0edd3cb2eb38e32118da/docs/en/quickstart.md"
+ },
+ {
+  "slug": "ultralytics-yolo",
+  "label": "Install Ultralytics (Docker)",
+  "code": "        # Pull the latest ultralytics image and run it with GPU support\n        sudo docker pull ultralytics/ultralytics:latest\n        sudo docker run -it --ipc=host --device nvidia.com/gpu=all ultralytics/ultralytics:latest",
+  "sourceUrl": "https://github.com/ultralytics/ultralytics/blob/58876de5529055aed27e0edd3cb2eb38e32118da/docs/en/quickstart.md"
+ },
+ {
+  "slug": "ultralytics-yolo",
+  "label": "Install Ultralytics (from source)",
+  "code": "        git clone https://github.com/ultralytics/ultralytics\n        cd ultralytics\n        pip install -e .",
+  "sourceUrl": "https://github.com/ultralytics/ultralytics/blob/58876de5529055aed27e0edd3cb2eb38e32118da/docs/en/quickstart.md"
+ },
+ {
+  "slug": "whisper-cpp",
+  "label": "Quick start (step 1 of 4)",
+  "code": "git clone https://github.com/ggml-org/whisper.cpp.git",
+  "sourceUrl": "https://github.com/ggml-org/whisper.cpp/blob/482279b8a18855ba741d7b88c30fcb3874691f59/README.md"
+ },
+ {
+  "slug": "whisper-cpp",
+  "label": "Quick start (step 2 of 4)",
+  "code": "cd whisper.cpp",
+  "sourceUrl": "https://github.com/ggml-org/whisper.cpp/blob/482279b8a18855ba741d7b88c30fcb3874691f59/README.md"
+ },
+ {
+  "slug": "whisper-cpp",
+  "label": "Quick start (step 3 of 4)",
+  "code": "sh ./models/download-ggml-model.sh base.en",
+  "sourceUrl": "https://github.com/ggml-org/whisper.cpp/blob/482279b8a18855ba741d7b88c30fcb3874691f59/README.md"
+ },
+ {
+  "slug": "whisper-cpp",
+  "label": "Quick start (step 4 of 4)",
+  "code": "# build the project\ncmake -B build\ncmake --build build -j --config Release\n\n# transcribe an audio file\n./build/bin/whisper-cli -f samples/jfk.wav",
+  "sourceUrl": "https://github.com/ggml-org/whisper.cpp/blob/482279b8a18855ba741d7b88c30fcb3874691f59/README.md"
+ },
+ {
+  "slug": "pythonrobotics",
+  "label": "How to use",
+  "code": "   git clone https://github.com/AtsushiSakai/PythonRobotics.git",
+  "sourceUrl": "https://github.com/AtsushiSakai/PythonRobotics/blob/8c392897c7f41a6e4d9aab9cb2e9737a7a6fa031/README.md"
+ },
+ {
+  "slug": "pythonrobotics",
+  "label": "How to use (conda)",
+  "code": "  conda env create -f requirements/environment.yml",
+  "sourceUrl": "https://github.com/AtsushiSakai/PythonRobotics/blob/8c392897c7f41a6e4d9aab9cb2e9737a7a6fa031/README.md"
+ },
+ {
+  "slug": "pythonrobotics",
+  "label": "How to use (pip)",
+  "code": "  pip install -r requirements/requirements.txt",
+  "sourceUrl": "https://github.com/AtsushiSakai/PythonRobotics/blob/8c392897c7f41a6e4d9aab9cb2e9737a7a6fa031/README.md"
+ },
+ {
+  "slug": "genesis",
+  "label": "Using pip",
+  "code": "pip install genesis-world  # Requires Python>=3.10,<3.14;",
+  "sourceUrl": "https://github.com/Genesis-Embodied-AI/genesis-world/blob/1daee8d5210cdfdfb3e238c592bfabe7f7b11814/README.md"
+ },
+ {
+  "slug": "genesis",
+  "label": "Using uv (step 1 of 2)",
+  "code": "git clone https://github.com/Genesis-Embodied-AI/genesis-world.git\ncd genesis-world\nuv sync",
+  "sourceUrl": "https://github.com/Genesis-Embodied-AI/genesis-world/blob/1daee8d5210cdfdfb3e238c592bfabe7f7b11814/README.md"
+ },
+ {
+  "slug": "genesis",
+  "label": "Using uv (step 2 of 2)",
+  "code": "uv run examples/rigid/single_franka.py",
+  "sourceUrl": "https://github.com/Genesis-Embodied-AI/genesis-world/blob/1daee8d5210cdfdfb3e238c592bfabe7f7b11814/README.md"
+ },
+ {
+  "slug": "ardupilot",
+  "label": "Get the Source",
+  "code": "git clone --recurse-submodules https://github.com/ArduPilot/ardupilot.git\ncd ardupilot",
+  "sourceUrl": "https://github.com/ArduPilot/ardupilot/blob/278a68a57aa0d9b98e6dbaaf9346f6b485f4c9ac/BUILD.md"
+ },
+ {
+  "slug": "ardupilot",
+  "label": "Basic usage",
+  "code": "    ./waf configure --board CubeBlack\n    ./waf copter",
+  "sourceUrl": "https://github.com/ArduPilot/ardupilot/blob/278a68a57aa0d9b98e6dbaaf9346f6b485f4c9ac/BUILD.md"
+ },
+ {
+  "slug": "carla",
+  "label": "Building CARLA with Unreal Engine 5.8 (clone)",
+  "code": "git clone -b ue58-dev https://github.com/carla-simulator/carla.git CarlaUE5",
+  "sourceUrl": "https://github.com/carla-simulator/carla/blob/538ecebea575b47efd748ae4421d727fd56ce485/README.md"
+ },
+ {
+  "slug": "carla",
+  "label": "Building CARLA with Unreal Engine 5.8 (Linux)",
+  "code": "cd CarlaUE5\n./CarlaSetup.sh --interactive",
+  "sourceUrl": "https://github.com/carla-simulator/carla/blob/538ecebea575b47efd748ae4421d727fd56ce485/README.md"
+ },
+ {
+  "slug": "carla",
+  "label": "Building CARLA with Unreal Engine 5.8 (Windows)",
+  "code": "cd CarlaUE5\nCarlaSetup.bat",
+  "sourceUrl": "https://github.com/carla-simulator/carla/blob/538ecebea575b47efd748ae4421d727fd56ce485/README.md"
+ },
+ {
+  "slug": "open3d",
+  "label": "Python quick start",
+  "code": "# Install\npip install open3d       # or\npip install open3d-cpu   # Smaller CPU only wheel on x86_64 Linux (v0.17+)\n\n# Verify installation\npython -c \"import open3d as o3d; print(o3d.__version__)\"\n\n# Python API\npython -c \"import open3d as o3d; \\\n           mesh = o3d.geometry.TriangleMesh.create_sphere(); \\\n           mesh.compute_vertex_normals(); \\\n           o3d.visualization.draw(mesh, raw_mode=True)\"\n\n# Open3D CLI\nopen3d example visualization/draw",
+  "sourceUrl": "https://github.com/isl-org/Open3D/blob/b6c5e196384ad71e75b6e6f9c5da22d046221f1d/README.md"
+ },
+ {
+  "slug": "colmap",
+  "label": "pycolmap: Installation",
+  "code": "pip install pycolmap",
+  "sourceUrl": "https://github.com/colmap/colmap/blob/f956ce629c21a88d75a7f7b3107298d1faf3dcf3/python/README.md"
+ },
+ {
+  "slug": "px4-autopilot",
+  "label": "Try PX4",
+  "code": "docker run --rm -it -p 14550:14550/udp px4io/px4-sitl:latest",
+  "sourceUrl": "https://github.com/PX4/PX4-Autopilot/blob/2b54c6a27b77e14fc1e7bbb15143e53a3a8b9fc2/README.md"
+ },
+ {
+  "slug": "px4-autopilot",
+  "label": "Build from Source",
+  "code": "git clone https://github.com/PX4/PX4-Autopilot.git --recursive\ncd PX4-Autopilot\nmake px4_sitl",
+  "sourceUrl": "https://github.com/PX4/PX4-Autopilot/blob/2b54c6a27b77e14fc1e7bbb15143e53a3a8b9fc2/README.md"
+ },
+ {
+  "slug": "cosmos",
+  "label": "Generate your first video",
+  "code": "uv venv --python 3.13 --seed --managed-python && source .venv/bin/activate\nuv pip install --torch-backend=auto \\\n  \"diffusers @ git+https://github.com/huggingface/diffusers.git\" \\\n  accelerate av cosmos_guardrail huggingface_hub imageio imageio-ffmpeg \\\n  torch torchvision transformers\nuvx hf@latest auth login   # Authenticate for the gated Guardrail repository",
+  "sourceUrl": "https://github.com/NVIDIA/Cosmos/blob/8e2f3c7fb606304ed5fdcbdc437b108c7fcd3af3/README.md"
+ },
+ {
+  "slug": "f-prime",
+  "label": "Getting Started (install)",
+  "code": "pip install fprime-bootstrap",
+  "sourceUrl": "https://github.com/nasa/fprime/blob/15ebbf3db89f9102ff16e9f66e7302d5fa32fba0/README.md"
+ },
+ {
+  "slug": "f-prime",
+  "label": "Getting Started (new project)",
+  "code": "fprime-bootstrap project",
+  "sourceUrl": "https://github.com/nasa/fprime/blob/15ebbf3db89f9102ff16e9f66e7302d5fa32fba0/README.md"
+ },
+ {
+  "slug": "betaflight",
+  "label": "Building with Docker/Devcontainers",
+  "code": "# With VS Code: Install \"Dev Containers\" extension, open folder, and select \"Reopen in Container\"\n\n# Or command-line only:\ndocker build -t betaflight-dev -f .devcontainer/containerfile .devcontainer/\ndocker run --rm -v \"${PWD}:/workspace\" -w /workspace betaflight-dev make TARGET=SPEEDYBEEF405WING",
+  "sourceUrl": "https://github.com/betaflight/betaflight/blob/a6603693a3f06456d6fd789e64d2683661aa3b03/README.md"
+ },
+ {
+  "slug": "kornia",
+  "label": "From pip",
+  "code": "  pip install kornia",
+  "sourceUrl": "https://github.com/kornia/kornia/blob/19ffd3c06e45551400a456e264af06781e089a4b/README.md"
+ },
+ {
+  "slug": "kornia",
+  "label": "From Github url (latest version)",
+  "code": "  pip install git+https://github.com/kornia/kornia",
+  "sourceUrl": "https://github.com/kornia/kornia/blob/19ffd3c06e45551400a456e264af06781e089a4b/README.md"
+ },
+ {
+  "slug": "orb-slam3",
+  "label": "3. Building ORB-SLAM3 library and examples (clone)",
+  "code": "git clone https://github.com/UZ-SLAMLab/ORB_SLAM3.git ORB_SLAM3",
+  "sourceUrl": "https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/4452a3c4ab75b1cde34e5505a36ec3f9edcdc4c4/README.md"
+ },
+ {
+  "slug": "orb-slam3",
+  "label": "3. Building ORB-SLAM3 library and examples (build)",
+  "code": "cd ORB_SLAM3\nchmod +x build.sh\n./build.sh",
+  "sourceUrl": "https://github.com/UZ-SLAMLab/ORB_SLAM3/blob/4452a3c4ab75b1cde34e5505a36ec3f9edcdc4c4/README.md"
+ },
+ {
+  "slug": "boxmot",
+  "label": "Installation",
+  "code": "pip install boxmot\nboxmot --help",
+  "sourceUrl": "https://github.com/mikel-brostrom/boxmot/blob/fc8c62ed2e7c5bbaa14b551d6a593e5783bb2441/README.md"
+ },
+ {
+  "slug": "boxmot",
+  "label": "Minimal Usage",
+  "code": "boxmot track --detector yolo26n --reid lmbn_n_duke --tracker occluboost \\\n  --source 0 --save --show",
+  "sourceUrl": "https://github.com/mikel-brostrom/boxmot/blob/fc8c62ed2e7c5bbaa14b551d6a593e5783bb2441/README.md"
+ },
+ {
+  "slug": "boxmot",
+  "label": "Docker",
+  "code": "docker run --rm -it --gpus all \\\n  -v \"$PWD:/workspace\" \\\n  --workdir /workspace \\\n  boxmot/boxmot:24.0.0",
+  "sourceUrl": "https://github.com/mikel-brostrom/boxmot/blob/fc8c62ed2e7c5bbaa14b551d6a593e5783bb2441/docs/getting-started/installation.md"
+ },
+ {
+  "slug": "openvla",
+  "label": "Installation",
+  "code": "# Create and activate conda environment\nconda create -n openvla python=3.10 -y\nconda activate openvla\n\n# Install PyTorch. Below is a sample command to do this, but you should check the following link\n# to find installation instructions that are specific to your compute platform:\n# https://pytorch.org/get-started/locally/\nconda install pytorch torchvision torchaudio pytorch-cuda=12.4 -c pytorch -c nvidia -y  # UPDATE ME!\n\n# Clone and install the openvla repo\ngit clone https://github.com/openvla/openvla.git\ncd openvla\npip install -e .\n\n# Install Flash Attention 2 for training (https://github.com/Dao-AILab/flash-attention)\n#   =>> If you run into difficulty, try `pip cache remove flash_attn` first\npip install packaging ninja\nninja --version; echo $?  # Verify Ninja --> should return exit code \"0\"\npip install \"flash-attn==2.5.5\" --no-build-isolation",
+  "sourceUrl": "https://github.com/openvla/openvla/blob/c8f03f48af692657d3060c19588038c7220e9af9/README.md"
+ },
+ {
+  "slug": "opendronemap",
+  "label": "Quickstart",
+  "code": "docker pull opendronemap/odm",
+  "sourceUrl": "https://github.com/OpenDroneMap/ODM/blob/681350f9f9f06cf1c19ad0e8d1b0211eda2261fd/README.md"
+ },
+ {
+  "slug": "plotjuggler",
+  "label": "Debian and Ubuntu (apt repository)",
+  "code": "curl -fsSL https://apt.plotjuggler.io/pj4_install.sh | sudo sh",
+  "sourceUrl": "https://github.com/PlotJuggler/PlotJuggler/blob/0345ec513bde7f05ad3148548ac30401f2b6f7a7/README.md"
+ },
+ {
+  "slug": "piper-tts",
+  "label": "README",
+  "code": "pip install piper-tts",
+  "sourceUrl": "https://github.com/OHF-Voice/piper1-gpl/blob/057093803be0aa53153abc9d5be9ea4ddec378f8/README.md"
+ }
+]
