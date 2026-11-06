@@ -1615,6 +1615,18 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
            **Waiting for the owner's go** to deploy, with GitHub's full
            check (run 42222920516).
 
+22.42. **The owner's answers of 2026-11-06 (after 13:00 UTC)**:
+        1. The band fix: **live** as 3e80250 (GitHub's full check passed;
+           backup pre-1106e-20261106-1325); checked on the live site at
+           1440 px and 390 px: after Back, no bar and full colour.
+        2. Install commands: the review is the review agent's, under the
+           owner's rules (docs/use-it/README.md): 101 of the 110 approved,
+           9 left for the owner, each with one line why (a download piped
+           into a shell, sudo beyond a package install, a download from
+           another site, Docker). Applied after the layouts deploy; the 9
+           wait on /admin/use-it with their reason.
+        3. Then layouts step 5.
+
 ## Earlier decisions still open
 
 - **Four robot photos and ElectronBot's copy**: **done** 2026-10-29 on
