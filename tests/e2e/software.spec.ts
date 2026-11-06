@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
-import { pool } from "./support/session";
+import { pool, signInAs } from "./support/session";
 import { refreshPages } from "./support/refresh";
 
 // Phase 10, step 8: the public catalogue, /software and /ai-models, and an
@@ -85,6 +85,21 @@ test.beforeAll(async ({}, info) => {
     lastCommitAt: recent,
     defaultBranch: "main",
     checkedAt: recent,
+    // "Use it" as the admin page saves it (layouts step 4).
+    useIt: JSON.stringify([
+      {
+        label: "From PyPI",
+        code: "pip install robot-lib",
+        source: {
+          repo: "docs-org/robot-lib",
+          path: "docs/source/installation.mdx",
+          commit: "7".repeat(40),
+          lines: [27, 27],
+        },
+        checkedBy: "review-agent",
+        checkedAt: "2026-11-06T12:00:00.000Z",
+      },
+    ]),
   });
   await insert({
     id: model.slug,
@@ -372,6 +387,69 @@ test("an AI model's page shows its Hugging Face figures with the day they were r
       .getByRole("region", { name: "Facts" })
       .getByText("Downloads on Hugging Face"),
   ).toHaveCount(0);
+});
+
+test("Use it shows the creator's own command, linked to its lines", async ({
+  page,
+}) => {
+  const { tool, model } = mine();
+  await page.goto(`/software/${tool.slug}`);
+  const use = page.getByRole("region", { name: /Use it/ });
+  await expect(use.getByRole("heading", { name: "From PyPI" })).toBeVisible();
+  await expect(use.locator("pre")).toHaveText("pip install robot-lib");
+  await expect(
+    use.getByRole("button", { name: /Copy the From PyPI block/ }),
+  ).toBeVisible();
+  await expect(
+    use.getByRole("link", {
+      name: /From docs\/source\/installation\.mdx at 7777777, line 27/,
+    }),
+  ).toHaveAttribute(
+    "href",
+    `https://github.com/docs-org/robot-lib/blob/${"7".repeat(40)}/docs/source/installation.mdx#L27`,
+  );
+  await expectNoAxeErrors(page);
+  // Without blocks, the designed empty state stays.
+  await page.goto(`/software/${model.slug}`);
+  await expect(
+    page
+      .getByRole("region", { name: /Use it/ })
+      .getByText("The loading snippet"),
+  ).toBeVisible();
+});
+
+test("an admin adds a block only when it is word for word in the file", async ({
+  page,
+  context,
+}) => {
+  const { model } = mine();
+  await signInAs(context, "admin");
+  await page.goto(`/admin/software/${model.slug}/use-it`);
+  await expect(
+    page.getByRole("heading", { level: 1, name: `${model.name}: Use it` }),
+  ).toBeVisible();
+  const file = `https://github.com/docs-org/robot-lib/blob/${"7".repeat(40)}/docs/source/installation.mdx`;
+  await page.getByLabel("Label").fill("Remote");
+  await page
+    .getByLabel("The code, copied from the file")
+    .fill("pip install 'robot-lib[remote]'");
+  await page.getByLabel("The file on GitHub, at a full commit").fill(file);
+  await page.getByRole("button", { name: "Add the block" }).click();
+  await expect(page.getByRole("alert")).toContainText("not word for word");
+
+  await page.getByLabel("Label").fill("From source");
+  await page
+    .getByLabel("The code, copied from the file")
+    .fill("git clone https://github.com/docs-org/robot-lib.git\ncd robot-lib");
+  await page.getByRole("button", { name: "Add the block" }).click();
+  await expect(page.getByRole("status")).toContainText(
+    'Saved "From source": lines 8–9 of docs/source/installation.mdx.',
+  );
+  await expect(page.getByRole("heading", { name: "Blocks (1)" })).toBeVisible();
+  await page.getByRole("button", { name: "Remove" }).click();
+  await expect(
+    page.getByRole("heading", { name: "No block yet" }),
+  ).toBeVisible();
 });
 
 test("a draft has no page and is not in the sitemap", async ({ page }) => {

@@ -1,0 +1,14 @@
+{
+  "owner": {
+    "login": "docs-org",
+    "id": 3201,
+    "type": "Organization"
+  },
+  "defaultBranch": "main",
+  "sha": "7777777777777777777777777777777777777777",
+  "description": "Fixture: a library whose install guide the \"Use it\" blocks are copied from (layouts step 4)",
+  "licenseSpdx": "Apache-2.0",
+  "createdAt": "2026-07-01T09:00:00Z",
+  "pushedAt": "2026-11-05T17:00:00Z",
+  "stars": 12
+}

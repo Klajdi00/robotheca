@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/layout/section";
 import {
@@ -198,6 +199,11 @@ export default async function SoftwareAdminPage() {
         ) : (
           <p className="text-muted">No description yet.</p>
         )}
+        <p className="text-[14px]">
+          <Link href={`/admin/software/${e.slug}/use-it`} className={link}>
+            Use it: the creator&apos;s commands
+          </Link>
+        </p>
         <div className="flex flex-wrap items-start gap-4">
           <PublishButtons
             slug={e.slug}

@@ -1211,6 +1211,11 @@ model Software {
   hubFigures            Json?
   /// When hubFigures was last read (or found missing).
   hubReadAt             DateTime?
+  /// "Use it" (layouts step 4, src/lib/software/use-it.ts): the creator's
+  /// own install commands or loading snippets, each [{ label, code,
+  /// source { repo, path, commit, lines }, checkedBy, checkedAt }], saved
+  /// only when the code is word for word in that file at that commit.
+  useIt                 Json?
   /// The last automatic check. A failed check keeps the last good facts and
   /// leaves its error here, shown only in the admin page.
   checkedAt             DateTime?

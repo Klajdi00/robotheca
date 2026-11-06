@@ -88,6 +88,24 @@ Steps 1 and 2 can go out together; 3 to 5 follow, one go each.
   (downloads, likes, parameter count), through its official API, within
   its limits, a few seconds apart."
 
+## Step 4, how it is built (2026-11-06)
+
+- Stored on the entry: Software.useIt, a list of blocks { label (the
+  creator's own heading, "From PyPI"), code, source { repo, path, commit,
+  lines } }, with who checked it and when.
+- The guard: a block is saved only if its code is in that file at that
+  commit, word for word (only spaces at line ends and blank lines may
+  differ), read through the GitHub reader; otherwise it is refused with
+  the reason. So a command can never be composed (the lesson of
+  2026-11-06).
+- Filled by a script from each creator's install page (the most-viewed
+  entries first, LeRobot's v0.7.0 installation guide the first), every
+  block read by a person before it is saved (docs/REVIEW_RULES.md); an
+  admin form edits or removes a block, through the same guard.
+- The page: "Use it" shows each block with its label, a copy button and
+  "From <path> at <commit>, lines a–b" linked; an entry without blocks
+  keeps today's empty state.
+
 ## Step 4, install commands: LeRobot from v0.7.0 (the owner, 2026-11-06)
 
 LeRobot v0.7.0 came out on 5 November (tag v0.7.0, commit 410c095). Its

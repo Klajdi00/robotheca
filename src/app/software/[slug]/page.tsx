@@ -20,6 +20,7 @@ import { PendingBlock } from "@/components/software/pending";
 import { EmptyState } from "@/components/ui/empty-state";
 import { getRobotSummariesForCopy } from "@/lib/data/robots";
 import { readSearchMeta } from "@/lib/seo/line";
+import { sourceHref } from "@/lib/software/use-it";
 import { softwareFallbackKind, softwareMeta } from "@/lib/seo/meta";
 import {
   CATEGORY_NAMES,
@@ -654,32 +655,71 @@ export default async function SoftwareEntryPage({ params }: Props) {
             </RobotSection>
 
             <RobotSection id="use" letter={LETTERS.use} title="Use it">
-              <div className="mt-4">
-                <PendingBlock
-                  what={ai ? "The loading snippet" : "The install command"}
-                  action={
-                    about?.howToStart ? (
-                      <>
-                        <span className="text-muted">
-                          Until then, how to start:{" "}
-                        </span>
+              {data.useIt.length > 0 ? (
+                <div className="mt-4 flex max-w-[820px] flex-col gap-5">
+                  <p className="text-[14px] leading-normal text-muted">
+                    Copied word for word from the creator&apos;s own
+                    documentation; each block links to the lines it comes from.
+                  </p>
+                  {data.useIt.map((block, i) => (
+                    <div key={i} className="min-w-0">
+                      <div className="flex flex-wrap items-center justify-between gap-x-4">
+                        <h3 className="text-[16px] font-bold">{block.label}</h3>
+                        <CopyButton
+                          text={block.code}
+                          label="Copy"
+                          hiddenLabel={`the ${block.label} block`}
+                        />
+                      </div>
+                      <pre
+                        tabIndex={0}
+                        className="relative mt-1 overflow-x-auto rounded-card border border-border bg-panel-2 p-3 font-mono text-[13px] leading-relaxed whitespace-pre"
+                      >
+                        <code>{block.code}</code>
+                      </pre>
+                      <p className="mt-1 text-[13px] text-muted">
                         <External
-                          href={about.howToStart.url}
-                          className={`inline-flex min-h-11 items-center ${inlineLink}`}
+                          href={sourceHref(block.source)}
+                          className={`break-all ${inlineLink}`}
                         >
-                          {about.howToStart.label}
+                          From {block.source.path} at{" "}
+                          {block.source.commit.slice(0, 7)}, line
+                          {block.source.lines[1] > block.source.lines[0]
+                            ? `s ${block.source.lines[0]}–${block.source.lines[1]}`
+                            : ` ${block.source.lines[0]}`}
                         </External>
-                      </>
-                    ) : (
-                      readmeLink
-                    )
-                  }
-                >
-                  Copied word for word from the creator&apos;s own
-                  documentation, with a link to the page it comes from and a
-                  copy button. Robotheca never writes a command of its own.
-                </PendingBlock>
-              </div>
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="mt-4">
+                  <PendingBlock
+                    what={ai ? "The loading snippet" : "The install command"}
+                    action={
+                      about?.howToStart ? (
+                        <>
+                          <span className="text-muted">
+                            Until then, how to start:{" "}
+                          </span>
+                          <External
+                            href={about.howToStart.url}
+                            className={`inline-flex min-h-11 items-center ${inlineLink}`}
+                          >
+                            {about.howToStart.label}
+                          </External>
+                        </>
+                      ) : (
+                        readmeLink
+                      )
+                    }
+                  >
+                    Copied word for word from the creator&apos;s own
+                    documentation, with a link to the page it comes from and a
+                    copy button. Robotheca never writes a command of its own.
+                  </PendingBlock>
+                </div>
+              )}
               <p role="note" className={`mt-3 ${notice("plain")}`}>
                 Robotheca doesn&apos;t review code. Read it before running it.
               </p>
