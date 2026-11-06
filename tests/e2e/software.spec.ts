@@ -435,14 +435,18 @@ test("an admin adds a block only when it is word for word in the file", async ({
     .fill("pip install 'robot-lib[remote]'");
   await page.getByLabel("The file on GitHub, at a full commit").fill(file);
   await page.getByRole("button", { name: "Add the block" }).click();
-  await expect(page.getByRole("alert")).toContainText("not word for word");
+  await expect(page.locator("#use-it-error")).toContainText(
+    "not word for word",
+  );
 
   await page.getByLabel("Label").fill("From source");
   await page
     .getByLabel("The code, copied from the file")
     .fill("git clone https://github.com/docs-org/robot-lib.git\ncd robot-lib");
   await page.getByRole("button", { name: "Add the block" }).click();
-  await expect(page.getByRole("status")).toContainText(
+  await expect(
+    page.getByRole("status").filter({ hasText: "Saved" }),
+  ).toContainText(
     'Saved "From source": lines 8–9 of docs/source/installation.mdx.',
   );
   await expect(page.getByRole("heading", { name: "Blocks (1)" })).toBeVisible();
