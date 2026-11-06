@@ -85,7 +85,8 @@ test.beforeAll(async ({}, info) => {
     lastCommitAt: recent,
     defaultBranch: "main",
     checkedAt: recent,
-    // "Use it" as the admin page saves it (layouts step 4).
+    // "Use it" as saved (layouts step 4): one block the owner approved,
+    // one still waiting for the owner (never shown).
     useIt: JSON.stringify([
       {
         label: "From PyPI",
@@ -98,6 +99,22 @@ test.beforeAll(async ({}, info) => {
         },
         checkedBy: "review-agent",
         checkedAt: "2026-11-06T12:00:00.000Z",
+        status: "approved",
+        approvedBy: "owner",
+        approvedAt: "2026-11-07T09:00:00.000Z",
+      },
+      {
+        label: `From source ${project}`,
+        code: "git clone https://github.com/docs-org/robot-lib.git\ncd robot-lib",
+        source: {
+          repo: "docs-org/robot-lib",
+          path: "docs/source/installation.mdx",
+          commit: "7".repeat(40),
+          lines: [8, 9],
+        },
+        checkedBy: "review-agent",
+        checkedAt: "2026-11-06T12:00:00.000Z",
+        status: "pending",
       },
     ]),
   });
@@ -396,7 +413,9 @@ test("Use it shows the creator's own command, linked to its lines", async ({
   await page.goto(`/software/${tool.slug}`);
   const use = page.getByRole("region", { name: /Use it/ });
   await expect(use.getByRole("heading", { name: "From PyPI" })).toBeVisible();
+  // Only the block the owner approved; the pending one waits.
   await expect(use.locator("pre")).toHaveText("pip install robot-lib");
+  await expect(use.getByText(/From source/)).toHaveCount(0);
   await expect(
     use.getByRole("button", { name: /Copy the From PyPI block/ }),
   ).toBeVisible();
@@ -450,10 +469,43 @@ test("an admin adds a block only when it is word for word in the file", async ({
     'Saved "From source": lines 8–9 of docs/source/installation.mdx.',
   );
   await expect(page.getByRole("heading", { name: "Blocks (1)" })).toBeVisible();
+  // An admin's own block is that admin's check: shown at once.
+  await expect(page.getByText("· shown on the page")).toBeVisible();
   await page.getByRole("button", { name: "Remove" }).click();
   await expect(
     page.getByRole("heading", { name: "No block yet" }),
   ).toBeVisible();
+});
+
+test("the owner approves a waiting block on /admin/use-it, then it shows", async ({
+  page,
+  context,
+}, testInfo) => {
+  const { tool } = mine();
+  const label = `From source ${testInfo.project.name}`;
+  await signInAs(context, "admin");
+  await page.goto("/admin/use-it");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Install commands to check" }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: label })).toBeVisible();
+  await page
+    .getByRole("button", { name: `Approve "${label}" for ${tool.name}` })
+    .click();
+  await expect(page.getByRole("heading", { name: label })).toHaveCount(0);
+  // The entry's page shows it now (its ready copy made again).
+  await expect
+    .poll(
+      async () => {
+        await page.goto(`/software/${tool.slug}`);
+        return page
+          .getByRole("region", { name: /Use it/ })
+          .getByRole("heading", { name: label })
+          .count();
+      },
+      { timeout: 20_000 },
+    )
+    .toBe(1);
 });
 
 test("a draft has no page and is not in the sitemap", async ({ page }) => {

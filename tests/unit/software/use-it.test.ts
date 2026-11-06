@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  blockId,
   findInSource,
   parseSourceUrl,
   readUseIt,
+  shownUseIt,
   sourceHref,
 } from "@/lib/software/use-it";
 
@@ -133,7 +135,40 @@ describe("Use it", () => {
         { ...good, code: "" },
         "nonsense",
       ]),
-    ).toEqual([good]);
+    ).toEqual([{ ...good, id: blockId(good), status: "pending" }]);
     expect(readUseIt(null)).toEqual([]);
+  });
+
+  it("shows a block only once the owner approved it", () => {
+    const block = {
+      label: "From PyPI",
+      code: "pip install lerobot",
+      source: { repo: "a/b", path: "x.md", commit: COMMIT, lines: [3, 3] },
+      checkedBy: "review-agent",
+      checkedAt: "2026-11-06T12:00:00.000Z",
+    };
+    const approved = {
+      ...block,
+      label: "Quick Start",
+      status: "approved",
+      approvedBy: "owner",
+      approvedAt: "2026-11-07T09:00:00.000Z",
+    };
+    const blocks = readUseIt([
+      block,
+      { ...block, label: "Odd", status: "shown" },
+      approved,
+    ]);
+    expect(blocks.map((b) => b.status)).toEqual([
+      "pending",
+      "pending",
+      "approved",
+    ]);
+    expect(shownUseIt(blocks).map((b) => b.label)).toEqual(["Quick Start"]);
+    // The id comes from the content: the same block, the same id.
+    expect(blockId(block)).toBe(blockId({ ...block }));
+    expect(blockId(block)).not.toBe(
+      blockId({ ...block, code: "pip install x" }),
+    );
   });
 });

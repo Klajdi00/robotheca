@@ -1,12 +1,19 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtureReader } from "@/lib/github/fixtures";
 import { createPrismaClient } from "@/lib/prisma-client";
-import { addUseItBlock, removeUseItBlock } from "@/lib/software/use-it-save";
-import { readUseIt } from "@/lib/software/use-it";
+import {
+  addUseItBlock,
+  approveUseItBlock,
+  pendingUseIt,
+  removeUseItBlock,
+} from "@/lib/software/use-it-save";
+import { readUseIt, shownUseIt } from "@/lib/software/use-it";
 import { TEST_DATABASE_URL } from "./setup";
 
 // Saving "Use it" blocks (layouts step 4): only code that is word for word
-// in the creator's file at a pinned commit. The file is the fixture
+// in the creator's file at a pinned commit; a batch's block waits for the
+// owner's approval, 20 at a time (the owner's decision 6, 2026-11-04). The
+// file is the fixture
 // tests/fixtures/github/docs-org/robot-lib/docs/source/installation.mdx.
 
 const db = createPrismaClient(TEST_DATABASE_URL);
@@ -38,23 +45,31 @@ afterAll(async () => {
   await db.$disconnect();
 });
 
-const add = (label: string, code: string, sourceUrl = DOC) =>
+const add = (
+  label: string,
+  code: string,
+  sourceUrl = DOC,
+  status: "pending" | "approved" = "pending",
+) =>
   addUseItBlock(db, reader, {
     softwareId: id,
     label,
     code,
     sourceUrl,
     by: "review-agent",
+    status,
     now: NOW,
   });
+const stored = async () =>
+  readUseIt((await db.software.findUniqueOrThrow({ where: { id } })).useIt);
 
 describe("Use it blocks", () => {
-  it("saves the creator's code with its file, commit and lines", async () => {
+  it("saves the creator's code with its file, commit and lines, pending", async () => {
     const saved = await add(
       "From source",
       "git clone https://github.com/docs-org/robot-lib.git\ncd robot-lib",
     );
-    expect(saved).toEqual({
+    expect(saved).toMatchObject({
       ok: true,
       block: {
         label: "From source",
@@ -67,20 +82,21 @@ describe("Use it blocks", () => {
         },
         checkedBy: "review-agent",
         checkedAt: NOW.toISOString(),
+        status: "pending",
       },
     });
     // Indented under a list item in the docs.
     expect((await add("From PyPI", "pip install robot-lib")).ok).toBe(true);
-    const stored = readUseIt(
-      (await db.software.findUniqueOrThrow({ where: { id } })).useIt,
-    );
-    expect(stored.map((b) => [b.label, b.source.lines])).toEqual([
-      ["From source", [8, 9]],
-      ["From PyPI", [27, 27]],
+    const blocks = await stored();
+    expect(blocks.map((b) => [b.label, b.source.lines, b.status])).toEqual([
+      ["From source", [8, 9], "pending"],
+      ["From PyPI", [27, 27], "pending"],
     ]);
+    // Nothing shows before the owner approves it.
+    expect(shownUseIt(blocks)).toEqual([]);
   });
 
-  it("refuses code that is not in the file, a branch, or a missing file", async () => {
+  it("refuses code that is not in the file, a branch, a missing file or a copy", async () => {
     const composed = await add("Remote", "pip install 'robot-lib[remote]'");
     expect(composed.ok).toBe(false);
     if (!composed.ok) expect(composed.reason).toMatch(/not word for word/);
@@ -96,22 +112,63 @@ describe("Use it blocks", () => {
       `https://github.com/docs-org/robot-lib/blob/${COMMIT}/docs/nothing.md`,
     );
     expect(missing.ok).toBe(false);
-    if (!missing.ok)
+    if (!missing.ok) {
       expect(missing.reason).toMatch(/is not in docs-org\/robot-lib/);
+    }
     expect((await add("", "pip install robot-lib")).ok).toBe(false);
-    // Nothing was added by the refusals.
-    expect(
-      readUseIt((await db.software.findUniqueOrThrow({ where: { id } })).useIt),
-    ).toHaveLength(2);
+    const again = await add("From PyPI", "pip install robot-lib");
+    expect(again.ok).toBe(false);
+    if (!again.ok) expect(again.reason).toMatch(/already on the entry/);
+    expect(await stored()).toHaveLength(2);
   });
 
-  it("removes a block by its place", async () => {
-    expect(await removeUseItBlock(db, id, 0)).toBe(true);
-    expect(await removeUseItBlock(db, id, 5)).toBe(false);
+  it("lists the pending blocks for the owner, and shows a block once approved", async () => {
+    const queue = await pendingUseIt(db, 20);
+    const ours = queue.blocks.filter((b) => b.slug === SLUG);
+    expect(ours.map((b) => b.block.label)).toEqual([
+      "From source",
+      "From PyPI",
+    ]);
+    expect(queue.total).toBeGreaterThanOrEqual(2);
+    const [first] = ours;
+    expect(await approveUseItBlock(db, id, first.block.id, "owner", NOW)).toBe(
+      true,
+    );
+    // Approving twice changes nothing.
+    expect(await approveUseItBlock(db, id, first.block.id, "owner")).toBe(
+      false,
+    );
+    const blocks = await stored();
+    expect(shownUseIt(blocks).map((b) => [b.label, b.approvedBy])).toEqual([
+      ["From source", "owner"],
+    ]);
     expect(
-      readUseIt(
-        (await db.software.findUniqueOrThrow({ where: { id } })).useIt,
-      ).map((b) => b.label),
+      (await pendingUseIt(db, 20)).blocks
+        .filter((b) => b.slug === SLUG)
+        .map((b) => b.block.label),
     ).toEqual(["From PyPI"]);
+  });
+
+  it("an admin's own block is approved at once", async () => {
+    const own = await add(
+      "Install it in editable mode",
+      'pip install -e ".[core_scripts]"  # For robot workflows',
+      DOC,
+      "approved",
+    );
+    expect(own).toMatchObject({
+      ok: true,
+      block: { status: "approved", approvedBy: "review-agent" },
+    });
+  });
+
+  it("rejecting removes a block by its id", async () => {
+    const pyPi = (await stored()).find((b) => b.label === "From PyPI")!;
+    expect(await removeUseItBlock(db, id, pyPi.id)).toBe(true);
+    expect(await removeUseItBlock(db, id, "nothing")).toBe(false);
+    expect((await stored()).map((b) => b.label)).toEqual([
+      "From source",
+      "Install it in editable mode",
+    ]);
   });
 });

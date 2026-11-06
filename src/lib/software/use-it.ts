@@ -2,8 +2,10 @@
 // install commands and loading snippets, each copied word for word from a
 // file of their repository at a pinned commit, with its lines. Robotheca
 // never writes a command of its own (the lesson of 2026-11-06): a block is
-// saved only when findInSource finds its code in that file. Nothing here
-// reads the database: pages and tests import it.
+// saved only when findInSource finds its code in that file. And each block
+// shows only once the owner approved it on /admin/use-it, 20 at a time
+// (the owner's decision 6 on the layouts, 2026-11-04): until then it is
+// "pending". Nothing here reads the database: pages and tests import it.
 
 export interface UseItSource {
   /** "owner/name" on GitHub. */
@@ -16,12 +18,40 @@ export interface UseItSource {
 }
 
 export interface UseItBlock {
+  /** Made from its content (blockId): how the admin pages name it. */
+  id: string;
   /** The creator's own heading for it ("From PyPI"). */
   label: string;
   code: string;
   source: UseItSource;
+  /** Who saved it (the guard passed), and when. */
   checkedBy: string;
   checkedAt: string;
+  /** Shown on the page only when "approved" by the owner. */
+  status: "pending" | "approved";
+  approvedBy?: string;
+  approvedAt?: string;
+}
+
+/** A short id from the block's content (FNV-1a), the same everywhere. */
+export function blockId(block: {
+  label: string;
+  code: string;
+  source: Pick<UseItSource, "repo" | "path" | "commit">;
+}): string {
+  const text = [
+    block.label,
+    block.code,
+    block.source.repo,
+    block.source.path,
+    block.source.commit,
+  ].join("\u0000");
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(36).padStart(7, "0");
 }
 
 export const USE_IT_MAX_BLOCKS = 8;
@@ -146,19 +176,32 @@ export function readUseIt(value: unknown): UseItBlock[] {
     ) {
       return [];
     }
+    const source: UseItSource = {
+      repo: s.repo,
+      path: s.path,
+      commit: s.commit,
+      lines: [lines[0], lines[1]],
+    };
+    const approved = v.status === "approved";
     return [
       {
+        id: blockId({ label, code, source }),
         label,
         code,
-        source: {
-          repo: s.repo,
-          path: s.path,
-          commit: s.commit,
-          lines: [lines[0], lines[1]],
-        },
+        source,
         checkedBy: text(v.checkedBy) ?? "",
         checkedAt: text(v.checkedAt) ?? "",
+        // Anything not marked approved waits for the owner.
+        status: approved ? "approved" : "pending",
+        ...(approved && {
+          approvedBy: text(v.approvedBy) ?? "",
+          approvedAt: text(v.approvedAt) ?? "",
+        }),
       },
     ];
   });
 }
+
+/** What the page shows: the blocks the owner approved, nothing else. */
+export const shownUseIt = (blocks: UseItBlock[]) =>
+  blocks.filter((b) => b.status === "approved");

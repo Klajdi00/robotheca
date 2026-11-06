@@ -2,7 +2,8 @@
 // "Use it" blocks from a reviewed batch (layouts step 4; docs/use-it/):
 // each { slug, label, code, sourceUrl }, saved through the same guard as
 // the admin page (src/lib/software/use-it-save.ts): the file is read at its
-// commit and the block refused unless its code is word for word in it. An
+// commit and the block refused unless its code is word for word in it;
+// saved as pending, shown once the owner approves it on /admin/use-it. An
 // entry that had blocks before the run is left as it is. Dry run unless
 // --apply (the same check, nothing written).
 
@@ -62,6 +63,8 @@ async function main() {
           code: b.code,
           sourceUrl: b.sourceUrl,
           by: REVIEWER,
+          // Shown only once the owner approves it on /admin/use-it.
+          status: "pending",
         });
         if (outcome.ok) {
           ok++;

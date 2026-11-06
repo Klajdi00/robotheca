@@ -7,7 +7,7 @@ import { External, inlineLink } from "@/components/robots/page-ui";
 import { db } from "@/lib/db";
 import { getUser, isAdmin } from "@/lib/session";
 import { readUseIt, sourceHref } from "@/lib/software/use-it";
-import { removeUseItAction } from "../../use-it-actions";
+import { approveUseItAction, removeUseItAction } from "../../use-it-actions";
 
 // One entry's "Use it" blocks (layouts step 4, docs/LAYOUTS_PLAN.md): the
 // creator's own commands, each saved only when it is word for word in the
@@ -69,16 +69,43 @@ export default async function UseItAdminPage({
           </h2>
           {blocks.length > 0 && (
             <ol className="flex max-w-[820px] flex-col gap-5">
-              {blocks.map((block, i) => (
-                <li key={i} className="min-w-0 border-t border-border pt-3">
+              {blocks.map((block) => (
+                <li
+                  key={block.id}
+                  className="min-w-0 border-t border-border pt-3"
+                >
                   <div className="flex flex-wrap items-center justify-between gap-x-4">
-                    <h3 className="text-[17px] font-bold">{block.label}</h3>
+                    <h3 className="text-[17px] font-bold">
+                      {block.label}{" "}
+                      <span className="text-[14px] font-semibold text-muted">
+                        {block.status === "approved"
+                          ? "· shown on the page"
+                          : "· waiting for your approval"}
+                      </span>
+                    </h3>
+                    {block.status === "pending" && (
+                      <form
+                        action={approveUseItAction.bind(
+                          null,
+                          entry.id,
+                          entry.slug,
+                          block.id,
+                        )}
+                      >
+                        <button
+                          type="submit"
+                          className="inline-flex min-h-11 items-center text-[15px] font-semibold text-link hover:underline"
+                        >
+                          Approve
+                        </button>
+                      </form>
+                    )}
                     <form
                       action={removeUseItAction.bind(
                         null,
                         entry.id,
                         entry.slug,
-                        i,
+                        block.id,
                       )}
                     >
                       <button
@@ -103,6 +130,8 @@ export default async function UseItAdminPage({
                     </External>
                     {block.checkedAt &&
                       ` · checked ${block.checkedAt.slice(0, 10)}`}
+                    {block.approvedAt &&
+                      ` · approved ${block.approvedAt.slice(0, 10)}`}
                   </p>
                 </li>
               ))}
