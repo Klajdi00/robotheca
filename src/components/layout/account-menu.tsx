@@ -161,6 +161,11 @@ export function AccountMenu({
           </Link>
         )}
         {admin && (
+          <Link href="/admin/mentions" className={item}>
+            Mentions and press
+          </Link>
+        )}
+        {admin && (
           <Link href="/admin/links" className={item}>
             Link check
           </Link>

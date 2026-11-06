@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHead } from "@/components/catalogue/catalogue";
 import { Container } from "@/components/layout/section";
-import { External } from "@/components/robots/page-ui";
 
 // About Robotheca (the owner, 2026-11-04): what it is, who runs it, and
-// where it was mentioned, names in plain text, no logos. Each mention's
-// link and date were read on its own page on 2026-11-04 (robots.txt first).
+// where it was mentioned: since 2026-11-06 the mentions are on /press
+// (added on /admin/mentions; the two listed here moved there).
 
 export const metadata: Metadata = {
   title: "About",
@@ -14,23 +13,6 @@ export const metadata: Metadata = {
     "Robotheca is the open-source library for physical robots: where it comes from, who runs it, and where it was mentioned.",
   alternates: { canonical: "/about" },
 };
-
-/** Where Robotheca was mentioned, newest first. */
-const MENTIONS = [
-  {
-    name: "Weekly Robotics",
-    title: "Weekly Robotics #383",
-    url: "https://www.weeklyrobotics.com/weekly-robotics-383",
-    date: "2 November 2026",
-  },
-  {
-    name: "RoboActu",
-    title: "Robotheca réunit 475 robots open source réellement constructibles",
-    url: "https://www.roboactu.fr/robotheca-475-robots-open-source-constructibles/",
-    date: "26 October 2026",
-    language: "French",
-  },
-];
 
 const h2 = "border-t-2 border-text pt-3 text-[22px] font-extrabold";
 const link =
@@ -95,21 +77,13 @@ export default function AboutPage() {
           <h2 id="about-mentioned" className={h2}>
             Mentioned in
           </h2>
-          <ul className="mt-3 flex flex-col">
-            {MENTIONS.map((m) => (
-              <li key={m.url} className="border-b border-border py-3">
-                <span className="font-bold">{m.name}</span>,{" "}
-                <External href={m.url} className={link}>
-                  {m.title}
-                </External>
-                <span className="text-muted">
-                  {" "}
-                  · {m.date}
-                  {m.language && ` · in ${m.language}`}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <p className="mt-3">
+            Every mention of Robotheca, with the press kit, is on the{" "}
+            <Link href="/press" className={link}>
+              Press
+            </Link>{" "}
+            page.
+          </p>
         </section>
       </Container>
     </div>

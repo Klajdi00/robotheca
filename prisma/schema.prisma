@@ -1332,3 +1332,27 @@ model OutboundClickDay {
   @@id([day, host])
   @@index([host])
 }
+
+/// Where Robotheca was mentioned (the owner, 2026-11-06, item 4b): the
+/// "Mentioned by" line at the bottom of every page and the /press page.
+/// Names in plain text, never a logo; added by an admin on /admin/mentions.
+model Mention {
+  id             String   @id @default(cuid())
+  /// The day it was published, as the outlet or the person dates it.
+  date           DateTime @db.Date
+  /// The outlet or the person, as text.
+  name           String
+  /// A person (their quote needs their yes) rather than an outlet.
+  person         Boolean  @default(false)
+  /// The article's or post's own title.
+  title          String
+  url            String   @unique
+  /// "French" when it is not in English.
+  language       String?
+  /// At most one short quote, in its own words (240 characters at most).
+  quote          String?
+  /// The day the owner recorded the yes to showing the quote; null: the
+  /// quote is not shown (only the name and the link).
+  quoteAllowedOn DateTime? @db.Date
+  createdAt      DateTime @default(now())
+}

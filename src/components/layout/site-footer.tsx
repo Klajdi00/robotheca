@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SocialLinks } from "@/components/layout/social-links";
 import { START_HREF } from "@/lib/learn/kinds";
 import { contactEmail, siteName } from "@/lib/site";
+import { MentionedBy } from "./mentioned-by";
 
 // The redesign's footer (docs/REDESIGN_PLAN.md, the owner's decisions of
 // 2026-10-28): a 2px ink rule, what Robotheca is, "Built by Klajdi", and
@@ -14,6 +15,7 @@ const links = [
   { href: "/score", label: "How we score" },
   { href: "/numbers", label: "In numbers" },
   { href: "/whats-new", label: "What's new" },
+  { href: "/press", label: "Press" },
   { href: "/about", label: "About" },
   { href: "/terms", label: "Terms of use" },
   { href: "/legal", label: "Legal notice" },
@@ -43,6 +45,8 @@ export function SiteFooter() {
             </p>
             <p className="mt-2 text-text">Built by Klajdi.</p>
             <SocialLinks className="mt-2" />
+            {/* Where Robotheca was mentioned, to /press (item 4b). */}
+            <MentionedBy className="mt-1" />
           </div>
           <nav aria-label="Footer">
             <ul className="flex max-w-[520px] flex-wrap gap-x-5">
