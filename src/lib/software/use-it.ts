@@ -88,6 +88,8 @@ function dedent(lines: string[]): string[] {
  * Where the code is in the file, word for word: the 1-based first and last
  * line, or null. Only spaces at line ends, blank lines around the code and
  * an indentation shared by all its lines (a list in the docs) may differ.
+ * A one-line command may also be inline code in the creator's sentence
+ * ("use `pip install gymnasium`", Gymnasium's README), backticks and all.
  */
 export function findInSource(
   code: string,
@@ -102,6 +104,11 @@ export function findInSource(
   for (let i = 0; i + wanted.length <= lines.length; i++) {
     const window = lines.slice(i, i + wanted.length);
     if (dedent(window).join("\n") === want) return [i + 1, i + wanted.length];
+  }
+  if (wanted.length === 1 && !want.includes("`")) {
+    const inline = `\`${want.trim()}\``;
+    const at = lines.findIndex((l) => l.includes(inline));
+    if (at >= 0) return [at + 1, at + 1];
   }
   return null;
 }

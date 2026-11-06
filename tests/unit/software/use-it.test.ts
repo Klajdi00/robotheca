@@ -84,6 +84,19 @@ describe("Use it", () => {
     expect(findInSource("   \n  ", DOC)).toBeNull();
   });
 
+  it("takes a one-line command from the creator's inline code, whole", () => {
+    // Gymnasium's README, line 31 at c08564b.
+    const readme =
+      "## Installation\n\nTo install the base Gymnasium library, use `pip install gymnasium`\n";
+    expect(findInSource("pip install gymnasium", readme)).toEqual([3, 3]);
+    // Part of the inline code, or more than it, is not the creator's.
+    expect(findInSource("pip install", readme)).toBeNull();
+    expect(findInSource("pip install gymnasium[all]", readme)).toBeNull();
+    expect(
+      findInSource("install the base Gymnasium library", readme),
+    ).toBeNull();
+  });
+
   it("links the block to its lines at the commit", () => {
     expect(
       sourceHref({

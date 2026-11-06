@@ -40,6 +40,7 @@
     "software:seed": "tsx scripts/software-seed.ts",
     "software:check": "tsx scripts/software-check.ts",
     "software:hub": "tsx scripts/software-hub.ts",
+    "software:use-it": "tsx scripts/software-use-it.ts",
     "software:describe": "tsx scripts/software-describe.ts",
     "seo:write": "tsx scripts/search-meta.ts",
     "software:publish": "tsx scripts/software-publish.ts",

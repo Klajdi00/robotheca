@@ -1,0 +1,122 @@
+[
+ {
+  "slug": "lerobot",
+  "label": "Quick Start",
+  "code": "pip install lerobot\nlerobot-info",
+  "sourceUrl": "https://github.com/huggingface/lerobot/blob/410c095eacc0011d998a73383eb94abed2715af0/README.md"
+ },
+ {
+  "slug": "lerobot",
+  "label": "Environment Setup (conda)",
+  "code": "conda create -y -n lerobot python=3.12",
+  "sourceUrl": "https://github.com/huggingface/lerobot/blob/410c095eacc0011d998a73383eb94abed2715af0/docs/source/installation.mdx"
+ },
+ {
+  "slug": "lerobot",
+  "label": "From Source",
+  "code": "git clone https://github.com/huggingface/lerobot.git\ncd lerobot",
+  "sourceUrl": "https://github.com/huggingface/lerobot/blob/410c095eacc0011d998a73383eb94abed2715af0/docs/source/installation.mdx"
+ },
+ {
+  "slug": "lerobot",
+  "label": "From Source: install",
+  "code": "pip install -e \".[core_scripts]\"  # For robot workflows (recording, replaying, calibrate)\npip install -e \".[training]\"      # For training policies\npip install -e \".[all]\"           # Everything (all policies, envs, hardware, dev tools)",
+  "sourceUrl": "https://github.com/huggingface/lerobot/blob/410c095eacc0011d998a73383eb94abed2715af0/docs/source/installation.mdx"
+ },
+ {
+  "slug": "lerobot",
+  "label": "Installation from PyPI",
+  "code": "pip install 'lerobot[core_scripts]'          # Record, replay, calibrate\npip install 'lerobot[training]'              # Train policies\npip install 'lerobot[core_scripts,training]' # Record + train\npip install 'lerobot[all]'                   # Everything",
+  "sourceUrl": "https://github.com/huggingface/lerobot/blob/410c095eacc0011d998a73383eb94abed2715af0/docs/source/installation.mdx"
+ },
+ {
+  "slug": "lerobot",
+  "label": "Remote inference: Install on both computers",
+  "code": "uv sync --locked --extra remote --extra core_scripts --extra feetech\n# Add the policy extra on the server when required, for example --extra pi.",
+  "sourceUrl": "https://github.com/huggingface/lerobot/blob/410c095eacc0011d998a73383eb94abed2715af0/docs/source/remote_inference.mdx"
+ },
+ {
+  "slug": "vins-fusion",
+  "label": "2. Build VINS-Fusion",
+  "code": "    cd ~/catkin_ws/src\n    git clone https://github.com/HKUST-Aerial-Robotics/VINS-Fusion.git\n    cd ../\n    catkin_make\n    source ~/catkin_ws/devel/setup.bash",
+  "sourceUrl": "https://github.com/HKUST-Aerial-Robotics/VINS-Fusion/blob/be55a937a57436548ddfb1bd324bc1e9a9e828e0/README.md"
+ },
+ {
+  "slug": "isaac-gr00t",
+  "label": "Clone the Repository",
+  "code": "git clone --recurse-submodules https://github.com/NVIDIA/Isaac-GR00T\ncd Isaac-GR00T",
+  "sourceUrl": "https://github.com/NVIDIA/Isaac-GR00T/blob/c56f54128d92f743889b7e4cecfc1ceafd88739e/README.md"
+ },
+ {
+  "slug": "isaac-gr00t",
+  "label": "Set Up the Environment",
+  "code": "curl -LsSf https://astral.sh/uv/install.sh | sh",
+  "sourceUrl": "https://github.com/NVIDIA/Isaac-GR00T/blob/c56f54128d92f743889b7e4cecfc1ceafd88739e/README.md"
+ },
+ {
+  "slug": "isaac-gr00t",
+  "label": "dGPU (x86_64) — Default",
+  "code": "uv sync --python 3.12",
+  "sourceUrl": "https://github.com/NVIDIA/Isaac-GR00T/blob/c56f54128d92f743889b7e4cecfc1ceafd88739e/README.md"
+ },
+ {
+  "slug": "vesc-tool",
+  "label": "Nix",
+  "code": "nix run",
+  "sourceUrl": "https://github.com/vedderb/vesc_tool/blob/f83a3ae1586a1a91ce9d57951fbfbcecbbc4c32c/README.md"
+ },
+ {
+  "slug": "holosoma",
+  "label": "Setup",
+  "code": "# For IsaacSim training\n# Requires Ubuntu 22.04 or later due to IsaacSim dependencies\nbash scripts/setup_isaacsim.sh\n\n# For MJWarp training and MuJoCo simulation (inference) — conda\nbash scripts/setup_mujoco.sh\n\n# For MJWarp training and MuJoCo simulation (inference) — uv (alternative)\nbash scripts/setup_mujoco_via_uv.sh\n\n# For inference/deployment\nbash scripts/setup_inference.sh\n\n# For motion retargeting\nbash scripts/setup_retargeting.sh",
+  "sourceUrl": "https://github.com/amazon-far/holosoma/blob/ac810ce65adfa036cb4894a84573cc9fd9b0d642/README.md"
+ },
+ {
+  "slug": "holosoma",
+  "label": "Inference: Setup the Environment",
+  "code": "cd ~/holosoma\nbash scripts/setup_inference.sh             # Create a virtual environment with all dependencies\nsource scripts/source_inference_setup.sh    # Activate the virtual environment",
+  "sourceUrl": "https://github.com/amazon-far/holosoma/blob/ac810ce65adfa036cb4894a84573cc9fd9b0d642/src/holosoma_inference/README.md"
+ },
+ {
+  "slug": "mujoco",
+  "label": "Python (>= 3.11)",
+  "code": "pip install mujoco",
+  "sourceUrl": "https://github.com/google-deepmind/mujoco/blob/c39fe6f021dd8e40a8db456f636ab78cd3016345/README.md"
+ },
+ {
+  "slug": "mujoco",
+  "label": "MJX: Installation",
+  "code": "pip install mujoco-mjx",
+  "sourceUrl": "https://github.com/google-deepmind/mujoco/blob/c39fe6f021dd8e40a8db456f636ab78cd3016345/mjx/README.md"
+ },
+ {
+  "slug": "mujoco",
+  "label": "WebAssembly: Installation",
+  "code": "npm install @mujoco/mujoco",
+  "sourceUrl": "https://github.com/google-deepmind/mujoco/blob/c39fe6f021dd8e40a8db456f636ab78cd3016345/wasm/README.md"
+ },
+ {
+  "slug": "stable-baselines3",
+  "label": "Install using pip",
+  "code": "pip install 'stable-baselines3[extra]'",
+  "sourceUrl": "https://github.com/DLR-RM/stable-baselines3/blob/0cdcd200deef06b9ad0af72f6ddfb07c06c6df39/README.md"
+ },
+ {
+  "slug": "stable-baselines3",
+  "label": "Bleeding-edge version",
+  "code": "pip install git+https://github.com/DLR-RM/stable-baselines3",
+  "sourceUrl": "https://github.com/DLR-RM/stable-baselines3/blob/0cdcd200deef06b9ad0af72f6ddfb07c06c6df39/docs/guide/install.md"
+ },
+ {
+  "slug": "ikpy",
+  "label": "Installation",
+  "code": "   pip install ikpy",
+  "sourceUrl": "https://github.com/Phylliade/ikpy/blob/76852e9a7fbb757b4ede2ad1a217d249549665ae/README.md"
+ },
+ {
+  "slug": "gymnasium",
+  "label": "Installation",
+  "code": "pip install gymnasium",
+  "sourceUrl": "https://github.com/Farama-Foundation/Gymnasium/blob/c08564bb8edd741ff20430d3b500b2e76966772d/README.md"
+ }
+]
