@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   blockId,
+  DOWNLOADED_SCRIPT_NOTE,
   findInSource,
   parseSourceUrl,
   readUseIt,
@@ -135,8 +136,35 @@ describe("Use it", () => {
         { ...good, code: "" },
         "nonsense",
       ]),
-    ).toEqual([{ ...good, id: blockId(good), status: "pending" }]);
+    ).toEqual([
+      { ...good, id: blockId(good), status: "pending", show: "code" },
+    ]);
     expect(readUseIt(null)).toEqual([]);
+  });
+
+  it("reads a block shown as a link to the creator's steps", () => {
+    const [block] = readUseIt([
+      {
+        label: "Set Up the Environment",
+        code: "curl -LsSf https://astral.sh/uv/install.sh | sh",
+        source: {
+          repo: "a/b",
+          path: "README.md",
+          commit: COMMIT,
+          lines: [9, 9],
+        },
+        checkedBy: "review-agent",
+        checkedAt: "2026-11-06T12:00:00.000Z",
+        status: "approved",
+        show: "link",
+        linkNote: DOWNLOADED_SCRIPT_NOTE,
+      },
+    ]);
+    expect(block).toMatchObject({
+      show: "link",
+      linkNote:
+        "This install runs a script downloaded from the internet; read it on the creator's page first.",
+    });
   });
 
   it("shows a block only once the owner approved it", () => {

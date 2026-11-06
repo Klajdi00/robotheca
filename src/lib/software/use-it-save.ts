@@ -39,6 +39,12 @@ export async function addUseItBlock(
     status: UseItBlock["status"];
     /** For a pending block: why it waits for the owner. */
     note?: string;
+    /**
+     * "link": the page links to the creator's steps instead of showing the
+     * code (which the guard still checks), with linkNote as its one line.
+     */
+    show?: UseItBlock["show"];
+    linkNote?: string;
     now?: Date;
   },
 ): Promise<UseItOutcome> {
@@ -115,6 +121,11 @@ export async function addUseItBlock(
     checkedAt: now,
     status: input.status,
     ...(input.note?.trim() && { note: input.note.trim().slice(0, 300) }),
+    show: input.show ?? "code",
+    ...(input.show === "link" &&
+      input.linkNote?.trim() && {
+        linkNote: input.linkNote.trim().slice(0, 300),
+      }),
     ...(input.status === "approved" && {
       approvedBy: input.by,
       approvedAt: now,

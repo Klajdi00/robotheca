@@ -111,6 +111,25 @@ test.beforeAll(async ({}, info) => {
         approvedBy: "owner",
         approvedAt: "2026-11-07T09:00:00.000Z",
       },
+      // A downloaded script run by the install: a link, never the command.
+      {
+        label: "Then install it",
+        code: "Then install it in editable mode:",
+        source: {
+          repo: "docs-org/robot-lib",
+          path: "docs/source/installation.mdx",
+          commit: "7".repeat(40),
+          lines: [12, 12],
+        },
+        checkedBy: "review-agent",
+        checkedAt: "2026-11-06T12:00:00.000Z",
+        status: "approved",
+        approvedBy: "review-agent",
+        approvedAt: "2026-11-06T13:00:00.000Z",
+        show: "link",
+        linkNote:
+          "This install runs a script downloaded from the internet; read it on the creator's page first.",
+      },
       {
         label: `From source ${project}`,
         code: "git clone https://github.com/docs-org/robot-lib.git\ncd robot-lib",
@@ -425,6 +444,24 @@ test("Use it shows the creator's own command, linked to its lines", async ({
   // Only the block the owner approved; the pending one waits.
   await expect(use.locator("pre")).toHaveText("pip install robot-lib");
   await expect(use.getByText(/From source/)).toHaveCount(0);
+  // A block shown as a link: its line and the creator's steps, no command.
+  await expect(
+    use.getByRole("heading", { name: "Then install it" }),
+  ).toBeVisible();
+  await expect(
+    use.getByText(
+      "This install runs a script downloaded from the internet; read it on the creator's page first.",
+    ),
+  ).toBeVisible();
+  await expect(
+    use.getByRole("link", { name: /The creator's install steps/ }),
+  ).toHaveAttribute(
+    "href",
+    `https://github.com/docs-org/robot-lib/blob/${"7".repeat(40)}/docs/source/installation.mdx#L12`,
+  );
+  await expect(use.getByText("Then install it in editable mode:")).toHaveCount(
+    0,
+  );
   await expect(
     use.getByRole("button", { name: /Copy the From PyPI block/ }),
   ).toBeVisible();

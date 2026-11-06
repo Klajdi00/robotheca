@@ -67,8 +67,7 @@
   "label": "Option 2: Install from source (step 3 of 4)",
   "code": "   sudo apt-get install python3-rosdep -y\n   sudo rosdep init # \"sudo rosdep init --include-eol-distros\" for Foxy and earlier\n   rosdep update # \"sudo rosdep update --include-eol-distros\" for Foxy and earlier\n   rosdep install -i --from-path src --rosdistro $ROS_DISTRO --skip-keys=librealsense2 -y",
   "sourceUrl": "https://github.com/realsenseai/realsense-ros/blob/7a87097c499e3b0b69518d54a8e7a9ac1924e87c/README.md",
-  "review": "owner",
-  "why": "Uses sudo for rosdep init, which writes a system-wide rosdep source list (not a package install)."
+  "review": "approve"
  },
  {
   "slug": "realsense-ros",
@@ -383,8 +382,7 @@
   "label": "Install Ultralytics (Docker)",
   "code": "        # Pull the latest ultralytics image and run it with GPU support\n        sudo docker pull ultralytics/ultralytics:latest\n        sudo docker run -it --ipc=host --device nvidia.com/gpu=all ultralytics/ultralytics:latest",
   "sourceUrl": "https://github.com/ultralytics/ultralytics/blob/58876de5529055aed27e0edd3cb2eb38e32118da/docs/en/quickstart.md",
-  "review": "owner",
-  "why": "Runs Docker with sudo, beyond a normal package install, and gives the container the GPU."
+  "review": "approve"
  },
  {
   "slug": "ultralytics-yolo",
@@ -517,8 +515,7 @@
   "label": "Try PX4",
   "code": "docker run --rm -it -p 14550:14550/udp px4io/px4-sitl:latest",
   "sourceUrl": "https://github.com/PX4/PX4-Autopilot/blob/2b54c6a27b77e14fc1e7bbb15143e53a3a8b9fc2/README.md",
-  "review": "owner",
-  "why": "Runs Docker (PX4's own image from Docker Hub), not one of the tools you listed."
+  "review": "approve"
  },
  {
   "slug": "px4-autopilot",
@@ -532,8 +529,8 @@
   "label": "Generate your first video",
   "code": "uv venv --python 3.13 --seed --managed-python && source .venv/bin/activate\nuv pip install --torch-backend=auto \\\n  \"diffusers @ git+https://github.com/huggingface/diffusers.git\" \\\n  accelerate av cosmos_guardrail huggingface_hub imageio imageio-ffmpeg \\\n  torch torchvision transformers\nuvx hf@latest auth login   # Authenticate for the gated Guardrail repository",
   "sourceUrl": "https://github.com/NVIDIA/Cosmos/blob/8e2f3c7fb606304ed5fdcbdc437b108c7fcd3af3/README.md",
-  "review": "owner",
-  "why": "Installs diffusers straight from its GitHub repository (huggingface/diffusers), not the project's own or a package registry."
+  "review": "link",
+  "linkNote": "This install takes a library straight from another project's GitHub, at no fixed version: follow the creator's own instructions."
  },
  {
   "slug": "f-prime",
@@ -555,7 +552,7 @@
   "code": "# With VS Code: Install \"Dev Containers\" extension, open folder, and select \"Reopen in Container\"\n\n# Or command-line only:\ndocker build -t betaflight-dev -f .devcontainer/containerfile .devcontainer/\ndocker run --rm -v \"${PWD}:/workspace\" -w /workspace betaflight-dev make TARGET=SPEEDYBEEF405WING",
   "sourceUrl": "https://github.com/betaflight/betaflight/blob/a6603693a3f06456d6fd789e64d2683661aa3b03/README.md",
   "review": "owner",
-  "why": "Builds and runs a Docker image, not one of the tools you listed."
+  "why": "Builds its image from Betaflight's own containerfile, on Docker's official Debian image (docker.io/library/debian:13-slim), not an image from Betaflight's own account."
  },
  {
   "slug": "kornia",
@@ -604,8 +601,7 @@
   "label": "Docker",
   "code": "docker run --rm -it --gpus all \\\n  -v \"$PWD:/workspace\" \\\n  --workdir /workspace \\\n  boxmot/boxmot:24.0.0",
   "sourceUrl": "https://github.com/mikel-brostrom/boxmot/blob/fc8c62ed2e7c5bbaa14b551d6a593e5783bb2441/docs/getting-started/installation.md",
-  "review": "owner",
-  "why": "Runs Docker with the current folder mounted, not one of the tools you listed."
+  "review": "approve"
  },
  {
   "slug": "openvla",
@@ -619,16 +615,15 @@
   "label": "Quickstart",
   "code": "docker pull opendronemap/odm",
   "sourceUrl": "https://github.com/OpenDroneMap/ODM/blob/681350f9f9f06cf1c19ad0e8d1b0211eda2261fd/README.md",
-  "review": "owner",
-  "why": "Pulls a Docker image, not one of the tools you listed."
+  "review": "approve"
  },
  {
   "slug": "plotjuggler",
   "label": "Debian and Ubuntu (apt repository)",
   "code": "curl -fsSL https://apt.plotjuggler.io/pj4_install.sh | sudo sh",
   "sourceUrl": "https://github.com/PlotJuggler/PlotJuggler/blob/0345ec513bde7f05ad3148548ac30401f2b6f7a7/README.md",
-  "review": "owner",
-  "why": "Pipes a download from apt.plotjuggler.io into a root shell (curl ... | sudo sh)."
+  "review": "link",
+  "linkNote": "This install runs a script downloaded from the internet; read it on the creator's page first."
  },
  {
   "slug": "piper-tts",

@@ -4,7 +4,8 @@
 // the admin page (src/lib/software/use-it-save.ts): the file is read at its
 // commit and the block refused unless its code is word for word in it.
 // The owner handed the review to the review agent on 2026-11-06: a block
-// with "review": "approve" is saved approved, recorded as reviewed by the
+// with "review": "approve" is saved approved ("link": approved, shown as a
+// link to the creator's steps with its linkNote), recorded as reviewed by the
 // agent on that instruction; one with "review": "owner" (a download piped
 // into a shell, sudo beyond a package install, a download from another
 // site, a system change, Docker) and any block without a review wait as
@@ -26,8 +27,9 @@ async function main() {
     label: string;
     code: string;
     sourceUrl: string;
-    review?: "approve" | "owner";
+    review?: "approve" | "link" | "owner";
     why?: string;
+    linkNote?: string;
   }>;
   const { prisma } = await import("../src/lib/prisma-client");
   const { githubReader } = await import("../src/lib/github");
@@ -70,10 +72,18 @@ async function main() {
           code: b.code,
           sourceUrl: b.sourceUrl,
           by: REVIEWER,
-          // Approved under the owner's rules, or left for the owner.
-          status: b.review === "approve" ? "approved" : "pending",
+          // Approved under the owner's rules (as the command, or as a link
+          // to the creator's steps), or left for the owner.
+          status:
+            b.review === "approve" || b.review === "link"
+              ? "approved"
+              : "pending",
           note:
-            b.review === "approve" ? undefined : (b.why ?? "Not reviewed yet."),
+            b.review === "approve" || b.review === "link"
+              ? undefined
+              : (b.why ?? "Not reviewed yet."),
+          show: b.review === "link" ? "link" : "code",
+          linkNote: b.linkNote,
         });
         if (outcome.ok) {
           ok++;

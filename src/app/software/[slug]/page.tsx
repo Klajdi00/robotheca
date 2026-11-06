@@ -691,36 +691,61 @@ export default async function SoftwareEntryPage({ params }: Props) {
                     Copied word for word from the creator&apos;s own
                     documentation; each block links to the lines it comes from.
                   </p>
-                  {data.useIt.map((block, i) => (
-                    <div key={i} className="min-w-0">
-                      <div className="flex flex-wrap items-center justify-between gap-x-4">
+                  {data.useIt.map((block, i) =>
+                    block.show === "link" ? (
+                      // The creator's steps on GitHub, not the command
+                      // (the owner's rules of 2026-11-06).
+                      <div key={i} className="min-w-0">
                         <h3 className="text-[16px] font-bold">{block.label}</h3>
-                        <CopyButton
-                          text={block.code}
-                          label="Copy"
-                          hiddenLabel={`the ${block.label} block`}
-                        />
+                        {block.linkNote && (
+                          <p className="mt-1 text-[15px] text-text-2">
+                            {block.linkNote}
+                          </p>
+                        )}
+                        <p className="mt-1 text-[15px]">
+                          <External
+                            href={sourceHref(block.source)}
+                            className={`inline-flex min-h-11 items-center break-all ${inlineLink}`}
+                          >
+                            The creator&apos;s install steps:{" "}
+                            {block.source.path} at{" "}
+                            {block.source.commit.slice(0, 7)}
+                          </External>
+                        </p>
                       </div>
-                      <pre
-                        tabIndex={0}
-                        className="relative mt-1 overflow-x-auto rounded-card border border-border bg-panel-2 p-3 font-mono text-[13px] leading-relaxed whitespace-pre"
-                      >
-                        <code>{block.code}</code>
-                      </pre>
-                      <p className="mt-1 text-[13px] text-muted">
-                        <External
-                          href={sourceHref(block.source)}
-                          className={`break-all ${inlineLink}`}
+                    ) : (
+                      <div key={i} className="min-w-0">
+                        <div className="flex flex-wrap items-center justify-between gap-x-4">
+                          <h3 className="text-[16px] font-bold">
+                            {block.label}
+                          </h3>
+                          <CopyButton
+                            text={block.code}
+                            label="Copy"
+                            hiddenLabel={`the ${block.label} block`}
+                          />
+                        </div>
+                        <pre
+                          tabIndex={0}
+                          className="relative mt-1 overflow-x-auto rounded-card border border-border bg-panel-2 p-3 font-mono text-[13px] leading-relaxed whitespace-pre"
                         >
-                          From {block.source.path} at{" "}
-                          {block.source.commit.slice(0, 7)}, line
-                          {block.source.lines[1] > block.source.lines[0]
-                            ? `s ${block.source.lines[0]}–${block.source.lines[1]}`
-                            : ` ${block.source.lines[0]}`}
-                        </External>
-                      </p>
-                    </div>
-                  ))}
+                          <code>{block.code}</code>
+                        </pre>
+                        <p className="mt-1 text-[13px] text-muted">
+                          <External
+                            href={sourceHref(block.source)}
+                            className={`break-all ${inlineLink}`}
+                          >
+                            From {block.source.path} at{" "}
+                            {block.source.commit.slice(0, 7)}, line
+                            {block.source.lines[1] > block.source.lines[0]
+                              ? `s ${block.source.lines[0]}–${block.source.lines[1]}`
+                              : ` ${block.source.lines[0]}`}
+                          </External>
+                        </p>
+                      </div>
+                    ),
+                  )}
                 </div>
               ) : (
                 <div className="mt-4">

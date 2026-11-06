@@ -81,6 +81,8 @@ export default async function UseItAdminPage({
                         {block.status === "approved"
                           ? "· shown on the page"
                           : "· waiting for your approval"}
+                        {block.show === "link" &&
+                          " · as a link to the creator's steps"}
                       </span>
                     </h3>
                     {block.status === "pending" && (

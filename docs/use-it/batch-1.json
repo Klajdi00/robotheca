@@ -60,8 +60,8 @@
   "label": "Set Up the Environment",
   "code": "curl -LsSf https://astral.sh/uv/install.sh | sh",
   "sourceUrl": "https://github.com/NVIDIA/Isaac-GR00T/blob/c56f54128d92f743889b7e4cecfc1ceafd88739e/README.md",
-  "review": "owner",
-  "why": "Pipes a download from astral.sh (uv's installer) into a shell."
+  "review": "link",
+  "linkNote": "This install runs a script downloaded from the internet; read it on the creator's page first."
  },
  {
   "slug": "isaac-gr00t",

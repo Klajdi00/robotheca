@@ -36,7 +36,19 @@ export interface UseItBlock {
    * shell"; the owner's rules of 2026-11-06), shown on /admin/use-it.
    */
   note?: string;
+  /**
+   * "link": the page shows a link to the creator's install steps instead
+   * of the command (a script downloaded from the internet and run, or an
+   * install from another project's GitHub at no fixed version; the
+   * owner's rules of 2026-11-06), with linkNote as its one line.
+   */
+  show: "code" | "link";
+  linkNote?: string;
 }
+
+/** The one line the owner wrote for an install that runs a downloaded script. */
+export const DOWNLOADED_SCRIPT_NOTE =
+  "This install runs a script downloaded from the internet; read it on the creator's page first.";
 
 /** A short id from the block's content (FNV-1a), the same everywhere. */
 export function blockId(block: {
@@ -203,6 +215,8 @@ export function readUseIt(value: unknown): UseItBlock[] {
           approvedAt: text(v.approvedAt) ?? "",
         }),
         ...(text(v.note) && { note: text(v.note)! }),
+        show: v.show === "link" ? "link" : "code",
+        ...(text(v.linkNote) && { linkNote: text(v.linkNote)! }),
       },
     ];
   });

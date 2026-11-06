@@ -123,3 +123,29 @@ the creator's own.
 - OpenDroneMap, "Quickstart": pulls a Docker image.
 - PlotJuggler, "Debian and Ubuntu (apt repository)": pipes a download
   from apt.plotjuggler.io into a root shell.
+
+**The owner's decisions on the 9 (2026-11-06)**, now in
+docs/REVIEW_RULES.md 8; the owner also agreed that conda, uv, make,
+catkin_make, Nix, rosdep without sudo and the projects' own build scripts
+count as standard:
+- Approved: RealSense ROS (`sudo rosdep init`, the official ROS step), and
+  the Docker images from the project's own account, as each project's
+  publishing workflow at the pinned commit shows: Ultralytics
+  (`ultralytics/ultralytics`, .github/workflows/docker.yml), PX4
+  (`px4io/...`, build_deb_package.yml pushes to px4io and ghcr.io/px4),
+  BoxMOT (`boxmot/boxmot`, docker.yml), OpenDroneMap (`opendronemap/odm`,
+  docker.yaml).
+- Still the owner's: Betaflight, which builds its image from its own
+  containerfile on Docker's official Debian image
+  (docker.io/library/debian:13-slim), not an image from Betaflight's own
+  account.
+- Shown as a link to the creator's steps, not the command: Isaac GR00T
+  and PlotJuggler (a downloaded script run by the install), with the
+  owner's line "This install runs a script downloaded from the internet;
+  read it on the creator's page first."; Cosmos 3 (diffusers from its
+  GitHub at no tag or commit), with "This install takes a library
+  straight from another project's GitHub, at no fixed version: follow the
+  creator's own instructions."
+
+So, after the deploy: 106 commands and 3 links shown, 1 waiting for the
+owner on /admin/use-it.
