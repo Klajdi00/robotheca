@@ -579,6 +579,12 @@ corrects something.
   unseen since 2026-10-11 because its test only clicked forward. A
   loading state ends when its navigation ends, and its test covers Back;
   the page is never dimmed while loading.
+- 2026-11-06: "Use it" was first built to show the review agent's blocks
+  at once, though the owner's decision 6 on the layouts (2026-11-04,
+  OWNER_QUEUE) says the owner approves install commands on /admin, 20 at
+  a time; caught before anything went live. Before building a step of a
+  plan, read the owner's answers on that plan in OWNER_QUEUE, not only
+  the plan file.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner
