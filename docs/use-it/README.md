@@ -10,6 +10,12 @@ are live with `npm run software:use-it -- docs/use-it/batch-N.json`
 src/lib/software/use-it-save.ts (word for word in that file at that
 commit, or refused). An entry that already has blocks is left alone.
 
+Saved blocks wait as pending: **the owner approves or rejects them on
+/admin/use-it, 20 at a time**, and only approved blocks show on a page
+(the owner's decision 6 on the layouts, 2026-11-04). After the layouts
+deploy, the 110 blocks of batches 1 and 2 are the owner's to check there:
+six rounds of 20 at most.
+
 How a batch is made: `scripts/use-it-candidates.ts` lists the fenced code
 blocks that look like install or start commands in each entry's README
 and install docs at its pinned commit, with their heading and lines; a

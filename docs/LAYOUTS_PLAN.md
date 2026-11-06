@@ -115,6 +115,11 @@ Steps 1 and 2 can go out together; 3 to 5 follow, one go each.
   guard takes inline code too; batch 2, entries 26–100: 90 blocks for 43
   entries. The first 100 entries are done: 110 blocks for 52; all are
   applied after the layouts deploy (`npm run software:use-it`).
+- The owner's approval (d2bd080; the owner's decision 6, 2026-11-04):
+  every batch block waits as pending until the owner approves it on
+  /admin/use-it, 20 at a time ("Approve these 20" too); an admin's own
+  block on the entry's admin page is approved at once; the page shows
+  approved blocks only.
 
 ## Step 4, install commands: LeRobot from v0.7.0 (the owner, 2026-11-06)
 
