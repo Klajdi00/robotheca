@@ -34,7 +34,29 @@ docs/reviews/<date>.md.
    links in this list are the creator's own affiliate links." Robotheca's
    own codes go only on links that carry none, never in place of a
    creator's.
-7. **Always the owner's**: a licence that is unclear, anything that would
+8. **Install commands ("Use it"; the owner, 2026-11-06)**. Approved only
+   when copied word for word from the creator's own file at the pinned
+   commit (the save's guard checks it) and run with standard tools: pip,
+   npm, apt, git clone, colcon, cmake, conda, uv, make, catkin_make, Nix,
+   rosdep without sudo, and the project's own scripts (waf, scons,
+   build.sh, setup scripts). Each approval is recorded as reviewed by the
+   review agent on the owner's instruction of 6 November.
+   - Docker: approved when the image comes from the project's own official
+     account (Docker Hub or GitHub's registry), as its publishing workflow
+     or docs show; any other image stays for the owner.
+   - `sudo rosdep init`: approved (the official ROS setup step).
+   - An install from another project's GitHub: approved only when pinned
+     to a tag or a commit; otherwise the page shows a link to the
+     creator's install instructions instead of the command.
+   - A download piped into a shell (`curl ... | bash`): never shown; the
+     page links to the creator's install section with the line "This
+     install runs a script downloaded from the internet; read it on the
+     creator's page first."
+   - Left for the owner, with one line why: sudo for anything other than a
+     normal package install, a download from a site other than the
+     project's own repository or a standard registry, a change to system
+     settings, an image not from the project's own account.
+9. **Always the owner's**: a licence that is unclear, anything that would
    change a licence rule, possible weapons, film character replicas, a
    creator's complaint or removal request, anything about money (Aero Hand
    Open's sales permission). Prosthetics and anything that carries a
