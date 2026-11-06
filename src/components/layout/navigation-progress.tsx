@@ -6,9 +6,16 @@ import { useEffect, useState } from "react";
 
 // Instant feedback when a link is followed or a search is sent (2026-10-11:
 // clicks felt unanswered while the next page rendered). A thin bar runs
-// along the top and the page dims a little until the new address shows.
-// Pages still render in full on the server, so their HTTP status (404) and
-// redirects stay exact, which streaming with loading.tsx would lose.
+// along the top until the new address shows. Pages still render in full on
+// the server, so their HTTP status (404) and redirects stay exact, which
+// streaming with loading.tsx would lose.
+//
+// The owner's report of 2026-11-06: back on the page a click had left, the
+// bar ran again to 96% and the page stayed dimmed for 10 seconds (the home
+// page's blue band looked disabled). The click's starting address was never
+// forgotten, so returning to it counted as the same navigation. Now a
+// navigation ends as soon as the address changes, Back and Forward never
+// start one, and the page is never dimmed: the bar alone says it is loading.
 
 /** Where a click or a form leads, if it is a new page of this site. */
 function internalTarget(url: URL): boolean {
@@ -26,6 +33,9 @@ export function NavigationProgress() {
   // The address the navigation started from: it runs until the address
   // changes (the new page is on screen) or the safety delay ends.
   const [startedOn, setStartedOn] = useState<string | null>(null);
+  // The new page is on screen: the navigation is over, and forgotten, so
+  // coming back to its starting address (Back) is not the same navigation.
+  if (startedOn !== null && startedOn !== here) setStartedOn(null);
   const active = startedOn === here;
 
   useEffect(() => {
@@ -55,13 +65,23 @@ export function NavigationProgress() {
       ).toString();
       if (internalTarget(url)) start();
     }
+    // Back and Forward are the browser's own: never ours to show. A page
+    // the browser restores from its cache (pageshow) starts clean too.
+    const stop = () => setStartedOn(null);
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) stop();
+    };
     document.addEventListener("click", onClick, true);
     document.addEventListener("submit", onSubmit, true);
+    window.addEventListener("popstate", stop);
+    window.addEventListener("pageshow", onPageShow);
     // Clicks are answered from now on (the browser tests wait for it).
     document.documentElement.dataset.navigationReady = "";
     return () => {
       document.removeEventListener("click", onClick, true);
       document.removeEventListener("submit", onSubmit, true);
+      window.removeEventListener("popstate", stop);
+      window.removeEventListener("pageshow", onPageShow);
       delete document.documentElement.dataset.navigationReady;
     };
   }, []);
