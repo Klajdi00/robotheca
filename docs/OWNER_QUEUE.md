@@ -1640,7 +1640,9 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
            creator's steps. The rules: docs/REVIEW_RULES.md 8.
         3. Layouts: the branch layouts-v3 pushed to the private repository;
            GitHub's full check run 42231364867; screenshots sent (SO-101,
-           LeRobot, OpenVLA at 390 px and 1440 px). Then **the owner's go**.
+           LeRobot, OpenVLA at 390 px and 1440 px). That run failed 2
+           browser tests (a test that found two Try it links); fixed in
+           89f919f, whose run 42233480101 passed. Then **the owner's go**.
         4. After the layouts deploy: the one-time check of all software
            entries (about 3,600 GitHub reads) for the READMEs: yes.
 

@@ -134,9 +134,12 @@ Older steps that are the owner's: OWNER_QUEUE.md "Now".
 
 ## Now (6 November, 14:20 UTC)
 
-The layouts branch layouts-v3 (234d7f4) is pushed to the private
-repository; GitHub's full check on it: run 42231364867. Waiting for the
-owner's go to deploy it. The deploy then needs: the 4 migrations (hub
+The layouts branch layouts-v3 is pushed to the private repository.
+GitHub's full check on 234d7f4 (run 42231364867) failed 2 browser tests
+(try.spec: two "Try it in the browser" links on the layouts' robot page);
+the test was fixed in 89f919f, and its run 42233480101 passed (unit 1,692,
+database 194, browser 386; 17 skipped). Deploy exactly 89f919f, on the
+owner's go. The deploy then needs: the 4 migrations (hub
 figures, useIt, readme; affiliates is live already), `npm run
 software:use-it -- docs/use-it/batch-1.json --apply` and batch-2 on the
 server (106 commands and 3 links shown, Betaflight's left for the owner),
