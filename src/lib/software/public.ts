@@ -36,6 +36,7 @@ import {
   softwareLabels,
 } from "./facts";
 import { readStoredHub } from "./hub";
+import { readmeAllowed, readStoredReadme } from "./readme";
 import { readUseIt, shownUseIt } from "./use-it";
 import { CATEGORY_NAMES, DIFFICULTY_NAMES, PLATFORM_NAMES } from "./names";
 import { starGains } from "@/lib/robots/repo-stats";
@@ -1082,6 +1083,7 @@ const PAGE_SELECT = {
   hubFigures: true,
   hubReadAt: true,
   useIt: true,
+  readme: true,
   archived: true,
   discontinued: true,
   movedTo: true,
@@ -1156,7 +1158,8 @@ export const getSoftwarePage = cache(async (slug: string) => {
   }
 
   const now = new Date();
-  const { robotLinks, review, ...facts } = entry;
+  // The README's text goes once, as creatorReadme, never inside entry.
+  const { robotLinks, review, readme: _readme, ...facts } = entry;
   const links = robotLinks.map(toRobotLink);
   const commercialUse = effectiveUse(entry);
   return {
@@ -1171,6 +1174,13 @@ export const getSoftwarePage = cache(async (slug: string) => {
     hub: readStoredHub(entry.hubFigures),
     /** The creator's own commands the owner approved, with their lines. */
     useIt: shownUseIt(readUseIt(entry.useIt)),
+    /**
+     * The creator's README, copied as written, only while the code's licence
+     * allows copying and commercial use (step 5; src/lib/software/readme.ts).
+     */
+    creatorReadme: readmeAllowed(entry.codeLicense)
+      ? readStoredReadme(entry.readme)
+      : null,
     relatedRepos: readRelatedRepos(entry.relatedRepos),
     closedParts: readClosedParts(entry.closedParts),
     perPackage: isPerPackage(review),

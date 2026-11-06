@@ -85,6 +85,14 @@ test.beforeAll(async ({}, info) => {
     lastCommitAt: recent,
     defaultBranch: "main",
     checkedAt: recent,
+    // The creator's README, as the weekly check keeps it under Apache-2.0
+    // (layouts step 5).
+    readme: JSON.stringify({
+      path: "README.md",
+      commit: COMMIT,
+      text: "# Pathfinder\n\nPlans paths for small robots. See [the guide](docs/guide.md).\n",
+      readAt: "2026-11-06T12:00:00.000Z",
+    }),
     // "Use it" as saved (layouts step 4): one block the owner approved,
     // one still waiting for the owner (never shown).
     useIt: JSON.stringify([
@@ -514,6 +522,43 @@ test("the owner approves a waiting block on /admin/use-it, then it shows", async
       { timeout: 20_000 },
     )
     .toBe(1);
+});
+
+test("Overview shows the creator's README under its licence, credited", async ({
+  page,
+}) => {
+  const { tool } = mine();
+  await page.goto(`/software/${tool.slug}`);
+  const overview = page.getByRole("region", { name: /Overview/ });
+  await expect(
+    overview.getByText(
+      /The creator's own README, copied as written: README\.md by @example, at commit bbbbbbb, under/,
+    ),
+  ).toBeVisible();
+  await expect(
+    overview.getByRole("link", { name: /The original on GitHub/ }),
+  ).toHaveAttribute(
+    "href",
+    `https://github.com/example/${tool.slug}/blob/${COMMIT}/README.md`,
+  );
+  // Closed at first; its text is in the page all the same.
+  const more = overview.getByText("Read the README here");
+  await expect(more).toBeVisible();
+  await expect(
+    overview.getByText("Plans paths for small robots."),
+  ).toBeHidden();
+  await more.click();
+  await expect(
+    overview.getByText("Plans paths for small robots."),
+  ).toBeVisible();
+  // A link to a file of the repository opens it on GitHub, at the commit.
+  await expect(
+    overview.getByRole("link", { name: /the guide/ }),
+  ).toHaveAttribute(
+    "href",
+    `https://github.com/example/${tool.slug}/blob/${COMMIT}/docs/guide.md`,
+  );
+  await expectNoAxeErrors(page);
 });
 
 test("a draft has no page and is not in the sitemap", async ({ page }) => {

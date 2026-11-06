@@ -1216,6 +1216,10 @@ model Software {
   /// source { repo, path, commit, lines }, checkedBy, checkedAt }], saved
   /// only when the code is word for word in that file at that commit.
   useIt                 Json?
+  /// The creator's README (layouts step 5, src/lib/software/readme.ts):
+  /// { path, commit, text, readAt }, read by the weekly check and kept only
+  /// while the code's licence allows copying and commercial use.
+  readme                Json?
   /// The last automatic check. A failed check keeps the last good facts and
   /// leaves its error here, shown only in the admin page.
   checkedAt             DateTime?

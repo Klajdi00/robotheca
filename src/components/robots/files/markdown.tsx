@@ -28,6 +28,12 @@ export interface MarkdownContext {
    * page, the owner, 2026-11-05).
    */
   outside?: string | null;
+  /**
+   * filesBase is the repository on GitHub at the commit (a software
+   * entry's README, layouts step 5): links to its files open there, in a
+   * new tab, like every other link leaving Robotheca.
+   */
+  filesOnGitHub?: boolean;
 }
 
 const encodePath = (p: string) =>
@@ -66,7 +72,7 @@ export function RepoMarkdown({
           a({ href = "", children }) {
             if (href.startsWith("#")) return <a href={href}>{children}</a>;
             const inside = resolveRepoPath(context.path, href);
-            if (inside !== null) {
+            if (inside !== null && !context.filesOnGitHub) {
               return (
                 <Link
                   href={`${context.filesBase}/${encodePath(inside)}`}
@@ -76,11 +82,15 @@ export function RepoMarkdown({
                 </Link>
               );
             }
+            const target =
+              inside !== null
+                ? `${context.filesBase}/${encodePath(inside)}`
+                : href;
             // A link written as its full address shows only its site.
             const short = shortLinkText(textOf(children));
             return (
               <a
-                href={context.outside ?? href}
+                href={context.outside ?? target}
                 target="_blank"
                 rel="noopener noreferrer nofollow"
                 {...(short && { title: href })}

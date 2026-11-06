@@ -14,6 +14,7 @@ import {
   shownCount,
 } from "@/components/software/catalogue/robot-links";
 import { CopyButton } from "@/components/software/copy-button";
+import { CreatorReadme } from "@/components/software/creator-readme";
 import { SoftwareFacts } from "@/components/software/page-facts";
 import { SoftwareLicenses } from "@/components/software/page-licenses";
 import { PendingBlock } from "@/components/software/pending";
@@ -182,6 +183,13 @@ export default async function SoftwareEntryPage({ params }: Props) {
   const summary = entry.summary?.trim() || null;
   const platform = PLATFORM_NAMES[entry.platform];
   const repoLabel = shortUrl(entry.sourceUrl);
+  // "owner/name" when the code is on GitHub (the README's pictures and
+  // links go there).
+  const githubRepo =
+    entry.platform === "GITHUB"
+      ? (/^https:\/\/github\.com\/([^/]+\/[^/]+)$/.exec(entry.sourceUrl)?.[1] ??
+        null)
+      : null;
   const factsCommit =
     entry.sourceRef && commitHref(entry, entry.sourceRef)
       ? entry.sourceRef
@@ -481,41 +489,63 @@ export default async function SoftwareEntryPage({ params }: Props) {
                 </p>
               )}
 
-              <h3 className={subHeading}>
-                {ai ? "The model card" : "The README"}
-              </h3>
-              <div className="mt-2">
-                {ai ? (
-                  <PendingBlock
-                    what="The creator's model card, credited"
-                    action={
-                      hfPage ? (
-                        <External
-                          href={hfPage}
-                          className={`inline-flex min-h-11 items-center ${inlineLink}`}
-                        >
-                          Read the model card on Hugging Face
-                        </External>
-                      ) : (
-                        readmeLink
-                      )
+              {/* The creator's README, when its licence allows copying
+                  (step 5); otherwise the link below, as before. */}
+              {data.creatorReadme && githubRepo && (
+                <>
+                  <h3 className={subHeading}>The README</h3>
+                  <CreatorReadme
+                    readme={data.creatorReadme}
+                    repo={githubRepo}
+                    creator={
+                      entry.organisation ?? `@${githubRepo.split("/")[0]}`
                     }
-                  >
-                    The creator&apos;s own card, from the model&apos;s page on
-                    Hugging Face, with its license and its authors named. Today
-                    Robotheca links to it and copies none of it.
-                  </PendingBlock>
-                ) : (
-                  <PendingBlock
-                    what="The creator's README, credited"
-                    action={readmeLink}
-                  >
-                    The creator&apos;s own README, from the repository at the
-                    commit Robotheca read, with its license and its authors
-                    named. Today Robotheca links to it and copies none of it.
-                  </PendingBlock>
-                )}
-              </div>
+                    licence={entry.codeLicense ?? ""}
+                    licenceHref={data.codeSource.files[0]?.href ?? null}
+                  />
+                </>
+              )}
+              {(ai || !data.creatorReadme || !githubRepo) && (
+                <>
+                  <h3 className={subHeading}>
+                    {ai ? "The model card" : "The README"}
+                  </h3>
+                  <div className="mt-2">
+                    {ai ? (
+                      <PendingBlock
+                        what="The creator's model card, credited"
+                        action={
+                          hfPage ? (
+                            <External
+                              href={hfPage}
+                              className={`inline-flex min-h-11 items-center ${inlineLink}`}
+                            >
+                              Read the model card on Hugging Face
+                            </External>
+                          ) : (
+                            readmeLink
+                          )
+                        }
+                      >
+                        The creator&apos;s own card, from the model&apos;s page
+                        on Hugging Face, with its license and its authors named.
+                        Today Robotheca links to it and copies none of it.
+                      </PendingBlock>
+                    ) : (
+                      <PendingBlock
+                        what="The creator's README, credited"
+                        action={readmeLink}
+                      >
+                        The creator&apos;s own README, from the repository at
+                        the commit Robotheca read, with its license and its
+                        authors named. Shown here only when its license allows
+                        copying and commercial use; otherwise Robotheca links to
+                        it.
+                      </PendingBlock>
+                    )}
+                  </div>
+                </>
+              )}
             </RobotSection>
 
             <RobotSection
