@@ -45,9 +45,18 @@ test("Order this board opens the creator's shared project, with nothing added", 
     `UPDATE "Robot" SET "orderLinks" = $1::jsonb WHERE slug = 'koch-v1-1'`,
     [JSON.stringify(links)],
   );
-  await refreshPages();
   try {
-    await page.goto("/robots/koch-v1-1");
+    // A ready copy: refreshed until the change shows, never once
+    // (lessons.md, 2026-10-29).
+    await expect
+      .poll(async () => {
+        await refreshPages();
+        await page.goto("/robots/koch-v1-1");
+        return page
+          .getByRole("link", { name: /Order this board on PCBWay/ })
+          .count();
+      }, SLOW)
+      .toBeGreaterThan(0);
     const order = page.getByRole("link", {
       name: /Order this board on PCBWay/,
     });
