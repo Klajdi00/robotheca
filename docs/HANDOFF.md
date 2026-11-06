@@ -132,7 +132,22 @@ them into the repository (private chats, the owner's account name).
 
 Older steps that are the owner's: OWNER_QUEUE.md "Now".
 
-## Now (6 November, 12:40 UTC)
+## Now (6 November, 14:00 UTC)
+
+Live: 3e80250 (13:27 UTC; backup pre-1106e-20261106-1325): the band fix
+(the navigation bar never runs on Back; the page never dimmed). The
+layouts branch layouts-v3 (scratchpad layouts-wt, 6fe9137) has all five
+steps: robot page, software pages, Hugging Face figures (off), "Use it"
+(the owner's approval queue /admin/use-it; batches 1–2 reviewed under the
+owner's rules: 101 approved, 9 left for the owner, docs/use-it/README.md)
+and the creator's README (step 5). Next: get it ready to deploy (merge
+main in, push the branch, GitHub's full check on it, screenshots at
+390 px and desktop), then the owner's go; after the deploy, `npm run
+software:use-it` on both batches and a software check for the READMEs.
+Hugging Face: the owner wrote to them on 6 November; **no answer by 20
+November: tell the owner**.
+
+## Earlier (6 November, 12:40 UTC)
 
 Live: 273e795 (12:25 UTC; backup pre-1106d-20261106-1223). Waiting for
 others: the message to Hugging Face (docs/outreach/requests/
