@@ -42,6 +42,48 @@ Screenshots at 360 px, 390 px and desktop, light theme, sent 2026-11-04
 
 Steps 1 and 2 can go out together; 3 to 5 follow, one go each.
 
+## Step 3, the Hugging Face figures: what was read first (2026-11-06)
+
+- huggingface.co/robots.txt (read on its own, as RobothecaBot): "User-
+  agent: * Allow: /", no rule against bots or AI crawlers.
+- Its terms of service (huggingface.co/terms-of-service): nothing against
+  reading public pages or the API; content stays under its own licence
+  ("Neither party is permitted to remove reference to any such license").
+- Its rate limits (huggingface.co/docs/hub/rate-limits): counted per
+  5-minute window, per bucket (Hub API, resolvers, pages); a 429 answer
+  when one is passed; RateLimit and RateLimit-Policy headers say what is
+  left. The tier figures are in a table the page builds with scripts, not
+  read here.
+- So the job: once a day, one Hub API call per AI model entry with a
+  Hugging Face source (its public figures: downloads, likes, and the
+  parameter count when the card states it), a few seconds apart, as
+  RobothecaBot, stopping at the first 429 and honouring the headers; the
+  figures stored with their day and shown with it, never estimated.
+
+## Step 4, install commands: LeRobot from v0.7.0 (the owner, 2026-11-06)
+
+LeRobot v0.7.0 came out on 5 November (tag v0.7.0, commit 410c095). Its
+commands come from docs/source/installation.mdx at that commit, word for
+word, with the page linked:
+- Python 3.12 (`conda create -y -n lerobot python=3.12`, or `uv python
+  install 3.12` and `uv venv --python 3.12`); the guide says Python
+  >=3.12.
+- From source: `git clone https://github.com/huggingface/lerobot.git`,
+  `cd lerobot`, `pip install -e ".[core_scripts]"` (robot workflows);
+  `.[training]` and `.[all]` as the guide lists them.
+- From PyPI: `pip install lerobot`, with the extras of the guide's table
+  (`'lerobot[core_scripts]'`, `'lerobot[training]'`, `'lerobot[feetech]'`).
+- Remote inference: the `remote` extra on both computers
+  (docs/source/remote_inference.mdx: `uv sync --locked --extra remote
+  --extra core_scripts --extra feetech`). The async extra is removed in
+  v0.7.0: no page offers it.
+Checked on 2026-11-06: no stored text on the live site (software and robot
+summaries, How to run it, guides, notes) contains "lerobot[async]"; one
+software draft (griffin-alpha-s, not public) says its policies work with
+"the async inference server", to fix at its review. The SO-101, Koch and
+LeKiwi guides' LeRobot commands come from docs at 3f797de, and those three
+docs are the same at v0.7.0.
+
 ## Step 1, the robot page: built (2026-11-06, local branch layouts-v3)
 
 Carried by hand onto the robot page of 8cd8a41 (today's live code plus
