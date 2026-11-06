@@ -200,10 +200,10 @@ test("an admin asks about a robot from the mascot button", async ({
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(launcher(page)).toBeFocused();
 
-  // "Ask the assistant" in the side menu opens the same panel.
+  // "Ask the assistant" on the page (under the header on phones, in the
+  // side column on desktop: item 21) opens the same panel.
   await page
-    .getByRole("navigation", { name: "On this page" })
-    .getByRole("button", { name: "Ask the assistant" })
+    .getByRole("button", { name: "Ask the assistant", exact: true })
     .click();
   await expect(chat).toBeVisible();
   await chat.getByRole("button", { name: "Close the assistant" }).click();
