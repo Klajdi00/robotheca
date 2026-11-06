@@ -1809,9 +1809,11 @@ export default async function RobotPage({
               robots stay in view beside the sections. */}
           <aside aria-label="Key facts" className="hidden lg:block">
             <div className="sticky top-[60px] flex max-h-[calc(100dvh-72px)] flex-col gap-5 overflow-y-auto pb-4">
+              {/* The buttons first: with many facts the column is taller
+                  than the screen, and Download was cut off below them. */}
+              {mainButtons("side")}
               {projectInfo("side")}
               <LicenseNotes data={data} where="side" />
-              {mainButtons("side")}
               {/* The mascot's chat, about this robot (the owner, 2026-10-24),
                   shown only while the assistant is open to this visitor. */}
               <AskAssistantButton className="inline-flex min-h-11 items-center font-semibold text-link hover:text-link-hover" />
