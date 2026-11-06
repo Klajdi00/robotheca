@@ -1,5 +1,10 @@
 # Email: reading AI models' public figures through Hugging Face's API (draft)
 
+**Sent by the owner on 2026-11-06**, in their own words, to
+legal@huggingface.co ("I sent the message myself today"); this draft was
+not needed. The figures stay off until Hugging Face answers; **with no
+answer by 20 November, tell the owner**.
+
 Drafted 2026-11-06 for the owner (their answer 2 of that day: "option A",
 sent by the owner from contact@robotheca.org). /bot says RobothecaBot
 reads GitHub only and "Before reading one, we ask that platform": this is
