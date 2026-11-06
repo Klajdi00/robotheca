@@ -2,10 +2,15 @@
 // "Use it" blocks from a reviewed batch (layouts step 4; docs/use-it/):
 // each { slug, label, code, sourceUrl }, saved through the same guard as
 // the admin page (src/lib/software/use-it-save.ts): the file is read at its
-// commit and the block refused unless its code is word for word in it;
-// saved as pending, shown once the owner approves it on /admin/use-it. An
-// entry that had blocks before the run is left as it is. Dry run unless
-// --apply (the same check, nothing written).
+// commit and the block refused unless its code is word for word in it.
+// The owner handed the review to the review agent on 2026-11-06: a block
+// with "review": "approve" is saved approved, recorded as reviewed by the
+// agent on that instruction; one with "review": "owner" (a download piped
+// into a shell, sudo beyond a package install, a download from another
+// site, a system change, Docker) and any block without a review wait as
+// pending on /admin/use-it, with "why" shown there. An entry that had
+// blocks before the run is left as it is. Dry run unless --apply (the same
+// check, nothing written).
 
 import "dotenv/config";
 import { readFileSync } from "node:fs";
@@ -21,6 +26,8 @@ async function main() {
     label: string;
     code: string;
     sourceUrl: string;
+    review?: "approve" | "owner";
+    why?: string;
   }>;
   const { prisma } = await import("../src/lib/prisma-client");
   const { githubReader } = await import("../src/lib/github");
@@ -63,13 +70,15 @@ async function main() {
           code: b.code,
           sourceUrl: b.sourceUrl,
           by: REVIEWER,
-          // Shown only once the owner approves it on /admin/use-it.
-          status: "pending",
+          // Approved under the owner's rules, or left for the owner.
+          status: b.review === "approve" ? "approved" : "pending",
+          note:
+            b.review === "approve" ? undefined : (b.why ?? "Not reviewed yet."),
         });
         if (outcome.ok) {
           ok++;
           console.log(
-            `  saved ${b.slug} "${b.label}" (L${outcome.block.source.lines.join("-")})`,
+            `  saved ${b.slug} "${b.label}" (L${outcome.block.source.lines.join("-")}), ${outcome.block.status}`,
           );
         } else {
           refused++;
@@ -91,7 +100,7 @@ async function main() {
       if (lines) ok++;
       else refused++;
       console.log(
-        `  ${lines ? "would save" : "REFUSED"} ${b.slug} "${b.label}"${lines ? ` (L${lines[0]}-${lines[1]})` : ""}`,
+        `  ${lines ? "would save" : "REFUSED"} ${b.slug} "${b.label}"${lines ? ` (L${lines[0]}-${lines[1]}), ${b.review === "approve" ? "approved" : "for the owner"}` : ""}`,
       );
     }
     console.log(

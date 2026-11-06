@@ -115,6 +115,7 @@ test.beforeAll(async ({}, info) => {
         checkedBy: "review-agent",
         checkedAt: "2026-11-06T12:00:00.000Z",
         status: "pending",
+        note: "Runs Docker, not one of the tools you listed.",
       },
     ]),
   });
@@ -489,6 +490,13 @@ test("the owner approves a waiting block on /admin/use-it, then it shows", async
     page.getByRole("heading", { level: 1, name: "Install commands to check" }),
   ).toBeVisible();
   await expect(page.getByRole("heading", { name: label })).toBeVisible();
+  // The review agent's reason for leaving it to the owner.
+  await expect(
+    page
+      .getByRole("listitem")
+      .filter({ has: page.getByRole("heading", { name: label }) })
+      .getByText("Left for you: Runs Docker, not one of the tools you listed."),
+  ).toBeVisible();
   await page
     .getByRole("button", { name: `Approve "${label}" for ${tool.name}` })
     .click();

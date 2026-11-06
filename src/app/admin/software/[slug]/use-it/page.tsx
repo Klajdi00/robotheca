@@ -116,6 +116,11 @@ export default async function UseItAdminPage({
                       </button>
                     </form>
                   </div>
+                  {block.note && block.status === "pending" && (
+                    <p className="mt-1 rounded-card bg-warning-bg px-3 py-2 text-[15px] font-semibold text-warning">
+                      Left for you: {block.note}
+                    </p>
+                  )}
                   <pre tabIndex={0} className={pre}>
                     <code>{block.code}</code>
                   </pre>

@@ -162,6 +162,28 @@ describe("Use it blocks", () => {
     });
   });
 
+  it("a block left for the owner keeps its reason", async () => {
+    const left = await addUseItBlock(db, reader, {
+      softwareId: id,
+      label: "Then install it",
+      code: "Then install it in editable mode:",
+      sourceUrl: DOC,
+      by: "review-agent",
+      status: "pending",
+      note: "Pipes a download into a shell.",
+      now: NOW,
+    });
+    expect(left).toMatchObject({
+      ok: true,
+      block: { status: "pending", note: "Pipes a download into a shell." },
+    });
+    const stored2 = (await stored()).find(
+      (b) => b.label === "Then install it",
+    )!;
+    expect(stored2.note).toBe("Pipes a download into a shell.");
+    expect(await removeUseItBlock(db, id, stored2.id)).toBe(true);
+  });
+
   it("rejecting removes a block by its id", async () => {
     const pyPi = (await stored()).find((b) => b.label === "From PyPI")!;
     expect(await removeUseItBlock(db, id, pyPi.id)).toBe(true);

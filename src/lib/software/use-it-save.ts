@@ -32,8 +32,13 @@ export async function addUseItBlock(
     code: string;
     sourceUrl: string;
     by: string;
-    /** "approved" only when the admin adding it is the one checking it. */
+    /**
+     * "approved" only by the one checking it: an admin adding it, or the
+     * review agent under the owner's rules of 2026-11-06.
+     */
     status: UseItBlock["status"];
+    /** For a pending block: why it waits for the owner. */
+    note?: string;
     now?: Date;
   },
 ): Promise<UseItOutcome> {
@@ -109,6 +114,7 @@ export async function addUseItBlock(
     checkedBy: input.by,
     checkedAt: now,
     status: input.status,
+    ...(input.note?.trim() && { note: input.note.trim().slice(0, 300) }),
     ...(input.status === "approved" && {
       approvedBy: input.by,
       approvedAt: now,

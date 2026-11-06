@@ -31,6 +31,11 @@ export interface UseItBlock {
   status: "pending" | "approved";
   approvedBy?: string;
   approvedAt?: string;
+  /**
+   * Why the review agent left it for the owner ("pipes a download into a
+   * shell"; the owner's rules of 2026-11-06), shown on /admin/use-it.
+   */
+  note?: string;
 }
 
 /** A short id from the block's content (FNV-1a), the same everywhere. */
@@ -197,6 +202,7 @@ export function readUseIt(value: unknown): UseItBlock[] {
           approvedBy: text(v.approvedBy) ?? "",
           approvedAt: text(v.approvedAt) ?? "",
         }),
+        ...(text(v.note) && { note: text(v.note)! }),
       },
     ];
   });

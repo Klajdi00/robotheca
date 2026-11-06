@@ -78,3 +78,48 @@ Left without blocks (their page keeps its empty state):
 - A placeholder the reader would fill in, or no install of the program
   itself: SimpleFOC, the ODRI Master Board, visionpro-teleop, rosbag2,
   teleop_twist_keyboard, Autoware.
+
+## The review of batches 1 and 2 (2026-11-06, the owner's rules)
+
+The owner, 2026-11-06: "Approve a command only if it's copied word for
+word from the creator's own file at the pinned commit, and uses only
+standard tools (pip, npm, apt, git clone, colcon, cmake, the project's own
+scripts). Leave for me, with one line each on why: any command that pipes
+a download into a shell (curl ... | bash), uses sudo for anything other
+than a normal package install, downloads from a site other than the
+project's own repository or a standard package registry, or changes
+system settings. Record each approval as before, as reviewed by you on my
+instruction of 6 November."
+
+Each block's `review` ("approve" or "owner") and, for the owner, `why`
+are in the batch files; the save script records an approval as
+"review-agent (the owner's instruction of 2026-11-06)" and shows `why` on
+/admin/use-it. All 110 are word for word at their commit (the guard, on
+the real files). A rule check (pipes into a shell, sudo, URLs outside the
+project's own repository or organisation, system changes, Docker), then a
+reading of every block.
+
+**101 approved.** Standard tools, as read: pip, npm, apt (with sudo, a
+package install only), git clone, colcon, cmake, and also conda, uv,
+make, catkin_make, rosdep without sudo, Nix and the projects' own build
+scripts (waf, scons, build.sh, setup scripts). OpenVLA's two web
+addresses are in comments, not downloads. A project's own script may
+fetch more when it runs (CARLA's setup, Holosoma's); the command shown is
+the creator's own.
+
+**9 left for the owner**, each with its reason:
+- Isaac GR00T, "Set Up the Environment": pipes a download from astral.sh
+  (uv's installer) into a shell.
+- RealSense ROS, "Option 2: Install from source (step 3 of 4)": sudo for
+  rosdep init, which writes a system-wide rosdep source list.
+- Ultralytics, "Install Ultralytics (Docker)": Docker with sudo, and the
+  container gets the GPU.
+- PX4, "Try PX4": runs Docker (PX4's own image from Docker Hub).
+- Cosmos 3, "Generate your first video": installs diffusers straight from
+  its GitHub repository, not the project's own or a registry.
+- Betaflight, "Building with Docker/Devcontainers": builds and runs a
+  Docker image.
+- BoxMOT, "Docker": runs Docker with the current folder mounted.
+- OpenDroneMap, "Quickstart": pulls a Docker image.
+- PlotJuggler, "Debian and Ubuntu (apt repository)": pipes a download
+  from apt.plotjuggler.io into a root shell.

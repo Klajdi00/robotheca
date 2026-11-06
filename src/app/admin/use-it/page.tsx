@@ -84,6 +84,11 @@ export default async function UseItQueuePage() {
                 </Link>
               </p>
               <h2 className="mt-1 text-[18px] font-bold">{b.block.label}</h2>
+              {b.block.note && (
+                <p className="mt-1 rounded-card bg-warning-bg px-3 py-2 text-[15px] font-semibold text-warning">
+                  Left for you: {b.block.note}
+                </p>
+              )}
               <pre tabIndex={0} className={pre}>
                 <code>{b.block.code}</code>
               </pre>
