@@ -57,6 +57,7 @@ import { arScale } from "@/lib/model/ar";
 import { formatMoney } from "@/lib/money/format";
 import { correctionsShown } from "@/lib/corrections/correction";
 import { tagsOf } from "@/lib/robots/sensors";
+import { makerKit } from "@/lib/robots/maker-kits";
 import { thingiverseDesign, thingUrl } from "@/lib/robots/thingiverse";
 import { classifyLicense, classifyRobotLicenses } from "@/lib/licenses";
 import { REASON_NOTE, USE_LABEL } from "@/components/robots/license-notes";
@@ -170,6 +171,12 @@ const LINK_TYPES: Record<ExternalLinkType, string> = {
   cad: "CAD",
   shop: "Shop",
 };
+
+/** "6 Nov 2026": the day a maker's kit page was read. */
+const kitDay = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "medium",
+  timeZone: "UTC",
+});
 
 function hours(n: number) {
   return `${n.toLocaleString("en")} ${n === 1 ? "hour" : "hours"}`;
@@ -561,6 +568,8 @@ export default async function RobotPage({
   const checked = lastChecked(robot.repoSnapshots[0]);
   // The Thingiverse pilot (thingiverse.ts): every download goes there.
   const thing = thingiverseDesign(robot.sourceRepo);
+  // A kit its makers sell (maker-kits.ts): a link, no price.
+  const kit = makerKit(robot.sourceRepo, robot.commercialUse);
   const suggester = data.suggestedBy;
   const custom = (robot.customLicenses ?? {}) as unknown as CustomLicenses;
   const creator = robot.sourceOwner && (
@@ -885,6 +894,16 @@ export default async function RobotPage({
             </>
           ) : (
             <span className="font-normal text-muted">Not stated</span>
+          )}
+          {kit && (
+            <span className="block text-[13px] font-normal text-text-2">
+              Also sold as{" "}
+              {/* The link names what it opens: the maker's order page. */}
+              <External href={kit.url} className={inlineLink}>
+                {kit.what} by {kit.seller}
+              </External>
+              , read on {kitDay.format(new Date(`${kit.readOn}T00:00:00Z`))}
+            </span>
           )}
         </Spec>
         <Spec term="Level">{LEVEL_LABELS[robot.difficulty]}</Spec>

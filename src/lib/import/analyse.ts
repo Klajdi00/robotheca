@@ -26,7 +26,7 @@ import {
 } from "./classify";
 import { type ReadmeClaims, readmeClaims } from "./readme-claims";
 import { readmeImages } from "./readme-images";
-import { bomFileFor } from "./bom-files";
+import { bomFileFor, notBomFilesFor } from "./bom-files";
 import { withFrozenLicenses } from "./frozen-licenses";
 import {
   assignLicenses,
@@ -270,12 +270,14 @@ export async function analyseRepo(
   // The parts list: robot.yaml's file first, then one named for this
   // repository (bom-files.ts), then likely files, the README last.
   const named = bomFileFor(owner, name);
+  // An accessory's list (bom-files.ts) is never the robot's.
+  const notBom = notBomFilesFor(owner, name);
   const candidates = [
     ...(robotYaml?.ok && robotYaml.robot.files?.bom
       ? [robotYaml.robot.files.bom]
       : []),
     ...(named ? [named] : []),
-    ...classified.bomCandidates,
+    ...classified.bomCandidates.filter((p) => !notBom.has(p)),
   ].filter((p, i, all) => all.indexOf(p) === i && tree.has(p));
   let bom: Analysis["bom"] = null;
   let bomCounts: NonNullable<Analysis["score"]>["bom"] = null;

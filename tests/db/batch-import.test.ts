@@ -1,6 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtureReader } from "@/lib/github/fixtures";
-import { type BatchNotes, renderReport, runBatch } from "@/lib/import/batch";
+import {
+  type BatchNotes,
+  decideJob,
+  publishAsRobotheca,
+  renderReport,
+  runBatch,
+} from "@/lib/import/batch";
+import { startReread } from "@/lib/import/reread";
 import type { WorkerDeps } from "@/lib/import/jobs";
 import { ROBOTHECA_USER } from "@/lib/import/robotheca-user";
 import type { SurveyEntry } from "@/lib/import/survey";
@@ -364,5 +371,65 @@ describe("a batch import", { timeout: 120_000 }, () => {
     expect(
       await db.robot.count({ where: { sourceRepo: { startsWith: ORG } } }),
     ).toBe(3);
+  });
+
+  // A robot Robotheca published, read again at a newer commit (the owner,
+  // 2026-11-06: Asimov 1; scripts/robot-reread.ts).
+  it("a published robot is read again as Robotheca and updated, keeping its page", async () => {
+    const robot = await db.robot.findFirstOrThrow({
+      where: { sourceRepo: repo("desk-arm") },
+    });
+    expect(robot.ownerId).toBeNull();
+    const started = await startReread(deps, robot.slug);
+    expect(started).toMatchObject({ ok: true });
+    await drainQueue(deps);
+    const job = await db.importJob.findUniqueOrThrow({
+      where: { id: (started as { jobId: string }).jobId },
+    });
+    expect(job).toMatchObject({
+      status: "ANALYSED",
+      kind: "SUGGESTION",
+      robotId: robot.id,
+      userId: ROBOTHECA_USER.id,
+    });
+    // The card starts from the page.
+    expect((job.prefill as { name?: string }).name).toBe(robot.name);
+    expect(decideJob({ ...job, status: "SUBMITTED" }).outcome).toBe("publish");
+    expect(await publishAsRobotheca(deps, job)).toEqual([]);
+    await drainQueue(deps);
+    expect(
+      (await db.importJob.findUniqueOrThrow({ where: { id: job.id } })).status,
+    ).toBe("PUBLISHED");
+    const after = await db.robot.findMany({
+      where: { sourceRepo: repo("desk-arm") },
+    });
+    expect(after.map((r) => [r.slug, r.id, r.ownerId])).toEqual([
+      [robot.slug, robot.id, null],
+    ]);
+  });
+
+  it("a creator's own robot or a missing one is never read again as Robotheca", async () => {
+    expect(await startReread(deps, "no-such-robot")).toEqual({
+      ok: false,
+      error: "not_found",
+    });
+    const robot = await db.robot.findFirstOrThrow({
+      where: { sourceRepo: repo("nc-rover") },
+    });
+    await db.robot.update({
+      where: { id: robot.id },
+      data: { ownerId: ROBOTHECA_USER.id },
+    });
+    try {
+      expect(await startReread(deps, robot.slug)).toEqual({
+        ok: false,
+        error: "has_owner",
+      });
+    } finally {
+      await db.robot.update({
+        where: { id: robot.id },
+        data: { ownerId: null },
+      });
+    }
   });
 });

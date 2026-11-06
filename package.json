@@ -72,6 +72,7 @@
     "known:export": "tsx scripts/known-repos.ts",
     "robots:score": "tsx scripts/score.ts",
     "robots:simulate": "tsx scripts/simulate.ts",
+    "robots:reread": "tsx scripts/robot-reread.ts",
     "visits:count": "tsx scripts/visits.ts",
     "guide:permission": "tsx scripts/guide-permission.ts",
     "guide:opt-out": "tsx scripts/guide-opt-out.ts"

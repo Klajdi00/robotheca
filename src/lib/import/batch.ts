@@ -631,7 +631,7 @@ async function markForReview(
 }
 
 /** Publishes one import as Robotheca, the way the admin's Publish does. */
-async function publishAsRobotheca(
+export async function publishAsRobotheca(
   deps: ImportDeps,
   job: { id: string; prefill: unknown; errors: unknown },
 ): Promise<string[]> {

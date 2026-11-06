@@ -18,8 +18,35 @@ export const BOM_FILES: BomFile[] = [
   },
 ];
 
+/**
+ * Files named like a parts list that are not the robot's, checked by hand
+ * (the owner's re-read of Asimov 1, 2026-11-06: its only BOM.csv is the
+ * stool accessory's; the robot's full list is sent by Menlo Research by
+ * email). Never read as the robot's parts list.
+ */
+export const NOT_BOM_FILES: BomFile[] = [
+  {
+    repo: "https://github.com/menloresearch/asimov-1",
+    path: "mechanical/accessories/stool/BOM.csv",
+    why: "mechanical/accessories/stool/README.md at 43aa368: “CAD, parts inventory, and fabrication information for the Asimov 1 support stool”",
+  },
+];
+
+const repoUrlOf = (owner: string, name: string) =>
+  `https://github.com/${owner}/${name}`.toLowerCase();
+
 /** The parts list named for this repository, if any. */
 export function bomFileFor(owner: string, name: string): string | undefined {
-  const url = `https://github.com/${owner}/${name}`.toLowerCase();
+  const url = repoUrlOf(owner, name);
   return BOM_FILES.find((b) => b.repo.toLowerCase() === url)?.path;
+}
+
+/** The files of this repository that are never its parts list. */
+export function notBomFilesFor(owner: string, name: string): Set<string> {
+  const url = repoUrlOf(owner, name);
+  return new Set(
+    NOT_BOM_FILES.filter((b) => b.repo.toLowerCase() === url).map(
+      (b) => b.path,
+    ),
+  );
 }
