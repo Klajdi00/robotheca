@@ -604,6 +604,13 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-11-06 (about 10:00 UTC): DEPLOYED 41a2190 (7e4ed07, the
+  build-time fix dae945f, two test fixes) on the owner's go (backup
+  pre-1106b-20261106-0959; the full check in foreground parts): Robotheca
+  as a professional site, checked live (/legal, /how-robotheca-earns,
+  /api/out, the creators' links kept). Built after it, not live: the
+  guide checker's fixes for the last three blocked guides (042a65c,
+  459519d).
 - 2026-11-06 (05:35 UTC): DEPLOYED 1479b5b (4ff42ff's code) on the
   owner's go (backup pre-1106a-20261106-0530): the guide checker fix,
   the creator's "↔" and emphasis, Aero Hand's note, "Either license, your

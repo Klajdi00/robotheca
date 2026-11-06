@@ -131,7 +131,20 @@ them into the repository (private chats, the owner's account name).
 
 Older steps that are the owner's: OWNER_QUEUE.md "Now".
 
-## Now (6 November, 06:10 UTC)
+## Now (6 November, 11:00 UTC)
+
+Live: 41a2190 (about 10:00 UTC; backup pre-1106b-20261106-0959): the
+professional site (/legal, /how-robotheca-earns, the click counter, shop
+codes switched off). On page-fixes-1104, not live: 042a65c and 459519d,
+the guide checker's fixes for LeKiwi, Open Duck and DigiArm; after the
+deploy go, run scratchpad reviews/guides-fix8.ts with ops8.json (backup
+first). Waiting for the same kind of go: the LeRobot v0.7.0 data
+(scratchpad lerobot-070/lerobot-apply.sh: LeRobot's check, its note, the
+3 robots' links). GitHub Actions answer: docs/CI_ON_GITHUB.md. Next:
+layouts step 3 (the Hugging Face figures), then step 4 with LeRobot
+v0.7.0's commands (docs/LAYOUTS_PLAN.md). Details: OWNER_QUEUE 22.38.
+
+## Earlier (6 November, 06:10 UTC)
 
 Live: 1479b5b (05:35 UTC). Built, waiting for the owner's deploy go:
 7e4ed07, Robotheca as a professional site (docs/OWNER_QUEUE.md 22.37;

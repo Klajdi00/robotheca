@@ -45,3 +45,46 @@ from there. Nothing here is imported or fetched before then.
   after Robotheca's commit (pushed 2026-11-04); read it again at a new
   pinned commit, and if the organisation's new name (asimovinc) is the
   creator's home now, show it where the creator is credited.
+
+## From LeRobot v0.7.0 (released 2026-11-05; the owner, 2026-11-06)
+
+Read on 2026-11-06 from the release notes (GitHub API, tag v0.7.0 =
+410c095) and the release blog (huggingface.co/blog/lerobot/
+lerobot-release-v070). Licences are read from each project's own files
+and model cards at import, never from the blog.
+
+Robots (only if their hardware is open):
+- **reBot B601 (Seeed)**: already on Robotheca as reBot DevArm B601-DM
+  (Seeed-Projects/reBot-DevArm, hardware CERN-OHL-W-2.0, software
+  Apache-2.0, published). New in v0.7.0: LeRobot drives it natively
+  (src/lerobot/robots/rebot_b601_follower, the `rebot` extra), with
+  RobStride motors (B601-RS) as well as Damiao. Later: link it to LeRobot
+  ("Works with", with that folder as the source), and check whether the
+  B601-RS variant is a separate design in the same repository.
+- **YAM (I2RT)**: not added. Its repository (i2rt-robotics/i2rt, MIT)
+  holds the SDK and simulation models (URDF and meshes under
+  i2rt/robot_models/), no files to make the arm; the blog does not call
+  its hardware open. Look again only if I2RT publishes its CAD.
+
+AI models (licence to check on each model card and code repository):
+- **FLUX 3 Action** (Black Forest Labs): new; has an SO-101 checkpoint
+  (black-forest-labs/flux-3-action-so101). LeRobot extra `flux3`.
+- **FineART-VLA** (credited to Scale AI and Hugging Face in the blog):
+  new. Extra `fineart_vla`.
+- **LaWAM** (the RLinf team; RLinf itself is on Robotheca, Apache-2.0):
+  new. Extra `lawam`.
+- **Long-WAM** (NVIDIA's LongLive team): new. Extra `longwam`.
+- **Wall-OSS-0.5** (X Square Robot; its X-Planner and X-Tokenizer are on
+  Robotheca): new. Extra `wall_oss_05`.
+- **Cosmos 3 Nano and Edge** (NVIDIA): "Cosmos 3" is published
+  (/software/cosmos) with the Edge weights (OpenMDW-1.1); add Nano's
+  model card and read its licence. Extra `cosmos3`.
+- **G0.5** (OpenGalaxea): a draft, "Galaxea G0 and G0.5" (weights
+  CC-BY-NC-SA-4.0, G0.5 under its own non-commercial Community License);
+  the blog names an SO-101 checkpoint in the G0.5 collection: read its
+  card. Extra `g05`.
+- **LingBot-VLA 2.0** (Robbyant): already published as LingBot-VLA
+  (weights robbyant/lingbot-vla-v2-6b, Apache-2.0); nothing to add but
+  "runs in LeRobot" (extra `lingbot_vla_v2`).
+- **DM0.5** (Dexmal): a draft, DM0.5 (OpenDM) (code Apache-2.0, weights
+  under the Gemma terms); now runs in LeRobot (extra `dm05`).
