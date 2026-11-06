@@ -132,7 +132,20 @@ them into the repository (private chats, the owner's account name).
 
 Older steps that are the owner's: OWNER_QUEUE.md "Now".
 
-## Now (6 November, 14:00 UTC)
+## Now (6 November, 14:20 UTC)
+
+The layouts branch layouts-v3 (234d7f4) is pushed to the private
+repository; GitHub's full check on it: run 42231364867. Waiting for the
+owner's go to deploy it. The deploy then needs: the 4 migrations (hub
+figures, useIt, readme; affiliates is live already), `npm run
+software:use-it -- docs/use-it/batch-1.json --apply` and batch-2 on the
+server (106 commands and 3 links shown, Betaflight's left for the owner),
+and `npm run software:check -- --due 1000` once (the owner's yes, about
+3,600 GitHub reads) for the READMEs. HUB_FIGURES stays unset. This
+computer's own database already has those migrations and the batches
+(for the screenshots).
+
+## Earlier (6 November, 14:00 UTC)
 
 Live: 3e80250 (13:27 UTC; backup pre-1106e-20261106-1325): the band fix
 (the navigation bar never runs on Back; the page never dimmed). The

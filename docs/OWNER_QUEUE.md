@@ -1627,6 +1627,23 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
            wait on /admin/use-it with their reason.
         3. Then layouts step 5.
 
+22.43. **The owner's answers of 2026-11-06 (afternoon, on the 9 and the
+       layouts)**:
+        1. conda, uv, make, catkin_make, Nix, rosdep without sudo and the
+           projects' own build scripts count as standard.
+        2. The 9: Docker images from the project's own account approved
+           (Ultralytics, PX4, BoxMOT, OpenDroneMap, each checked in its
+           publishing workflow); Betaflight stays the owner's (it builds its
+           image on Docker's Debian image); RealSense ROS approved; Cosmos 3
+           (diffusers from GitHub at no fixed version), Isaac GR00T and
+           PlotJuggler (a downloaded script) shown as a link to the
+           creator's steps. The rules: docs/REVIEW_RULES.md 8.
+        3. Layouts: the branch layouts-v3 pushed to the private repository;
+           GitHub's full check run 42231364867; screenshots sent (SO-101,
+           LeRobot, OpenVLA at 390 px and 1440 px). Then **the owner's go**.
+        4. After the layouts deploy: the one-time check of all software
+           entries (about 3,600 GitHub reads) for the READMEs: yes.
+
 ## Earlier decisions still open
 
 - **Four robot photos and ElectronBot's copy**: **done** 2026-10-29 on
