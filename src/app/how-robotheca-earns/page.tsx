@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { h2, LegalPage, link, list } from "@/components/legal/legal-page";
 import { COMMISSION_LINE } from "@/components/links/commission-note";
 import { db } from "@/lib/db";
@@ -13,14 +14,15 @@ export const metadata: Metadata = {
     "Robotheca's affiliate links: which shops, what stays the creator's, and why a commission never changes what Robotheca shows or recommends.",
 };
 
-// Read at most once a minute: the list of shops follows /admin/affiliates.
-export const revalidate = 60;
-
 // How Robotheca earns (the owner, 2026-11-06): affiliate links and which
 // shops (those with a code set on /admin/affiliates, read here, never a
 // list written by hand), that creators' own codes are kept, and that a
 // commission never changes what Robotheca shows or recommends.
 export default async function HowRobothecaEarnsPage() {
+  // Made on each visit, never when the site is built: the server builds
+  // without a database (lessons.md, 2026-10-28), and the list of shops
+  // follows /admin/affiliates at once.
+  await connection();
   const codes = (await loadShopCodes(db)).filter(isSet);
   const shops = codes.map((c) => c.shop).sort((a, b) => a.localeCompare(b));
   return (
