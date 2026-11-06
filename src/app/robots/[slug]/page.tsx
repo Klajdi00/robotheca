@@ -1785,37 +1785,41 @@ export default async function RobotPage({
                   {USE_LABEL[robot.commercialUse]}
                 </Spec>
                 <Spec term="Made by">
-                  {thing ? (
-                    <>
-                      {thing.creator}
-                      <span className="font-normal">
-                        , on{" "}
-                        <External
-                          href={thingUrl(thing)}
-                          className={`text-text ${inlineLink}`}
-                        >
-                          Thingiverse, thing:{thing.thing}
-                        </External>
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      {creator ?? "Its creator"}
-                      <span className="font-normal">
-                        , in{" "}
-                        <External
-                          href={robot.sourceRepo}
-                          className={`break-all text-text ${inlineLink}`}
-                        >
-                          {repoLabel}
-                        </External>{" "}
-                        at commit{" "}
-                        <span className="font-mono text-[13px]">
-                          {robot.sourceRef.slice(0, 7)}
+                  {/* A sentence: its links follow the text (WCAG 2.5.8's
+                      inline exception), as in the header's credit line. */}
+                  <p>
+                    {thing ? (
+                      <>
+                        {thing.creator}
+                        <span className="font-normal">
+                          , on{" "}
+                          <External
+                            href={thingUrl(thing)}
+                            className={`text-text ${inlineLink}`}
+                          >
+                            Thingiverse, thing:{thing.thing}
+                          </External>
                         </span>
-                      </span>
-                    </>
-                  )}
+                      </>
+                    ) : (
+                      <>
+                        {creator ?? "Its creator"}
+                        <span className="font-normal">
+                          , in{" "}
+                          <External
+                            href={robot.sourceRepo}
+                            className={`break-all text-text ${inlineLink}`}
+                          >
+                            {repoLabel}
+                          </External>{" "}
+                          at commit{" "}
+                          <span className="font-mono text-[13px]">
+                            {robot.sourceRef.slice(0, 7)}
+                          </span>
+                        </span>
+                      </>
+                    )}
+                  </p>
                 </Spec>
               </dl>
             </RobotSection>
