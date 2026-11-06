@@ -604,6 +604,11 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-11-06 (12:25 UTC): DEPLOYED 273e795 on the owner's go (backup
+  pre-1106d-20261106-1223), the first deploy after GitHub's full check
+  passed (run 42213999770): the phone header's avatar never squeezed.
+  Before it, 11:20 UTC: f5243f5 (the guide checker), then the three
+  guides published and LeRobot v0.7.0's data (OWNER_QUEUE 22.39).
 - 2026-11-06 (about 10:00 UTC): DEPLOYED 41a2190 (7e4ed07, the
   build-time fix dae945f, two test fixes) on the owner's go (backup
   pre-1106b-20261106-0959; the full check in foreground parts): Robotheca
