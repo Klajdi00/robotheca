@@ -148,25 +148,45 @@ test("the theme button switches to dark and the choice stays", async ({
   await expect(root).not.toHaveAttribute("data-theme", "dark");
 });
 
-// Light for every first visit, even on a device set to dark mode: dark
-// only after a click on the button (the owner, 2026-10-29).
-test("a device in dark mode still gets the light theme first", async ({
+// A first visit follows the device's setting; the button's choice wins
+// from then on (the owner, 2026-11-06).
+test("a first visit follows the device's dark mode, and the choice wins", async ({
   browser,
 }) => {
   const context = await browser.newContext({ colorScheme: "dark" });
   const page = await context.newPage();
   await page.goto("/");
   const root = page.locator("html");
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  const background = () =>
+    page.evaluate(
+      () => getComputedStyle(document.documentElement).backgroundColor,
+    );
+  expect(await background()).not.toBe("rgb(250, 249, 245)");
+  // The visitor chooses light: it stays light on this dark device.
+  await page
+    .getByRole("button", { name: "Switch to light theme" })
+    .first()
+    .click();
   await expect(root).not.toHaveAttribute("data-theme", "dark");
-  await expect(
-    page.getByRole("button", { name: "Switch to dark theme" }).first(),
-  ).toBeAttached();
-  const background = await page.evaluate(
-    () => getComputedStyle(document.documentElement).backgroundColor,
-  );
+  await page.reload();
+  await expect(root).not.toHaveAttribute("data-theme", "dark");
   // Paper #FAF9F5, the light theme's page colour.
-  expect(background).toBe("rgb(250, 249, 245)");
+  expect(await background()).toBe("rgb(250, 249, 245)");
+  // A missing page (built in the browser) follows the same rule.
+  await page.goto("/this-page-does-not-exist");
+  await expect(root).not.toHaveAttribute("data-theme", "dark");
   await context.close();
+
+  // A device in light mode gets the light theme first.
+  const light = await browser.newContext({ colorScheme: "light" });
+  const lightPage = await light.newPage();
+  await lightPage.goto("/");
+  await expect(lightPage.locator("html")).not.toHaveAttribute(
+    "data-theme",
+    "dark",
+  );
+  await light.close();
 });
 
 for (const start of [

@@ -34,7 +34,9 @@ Sections below marked "until step N" describe parts not rebuilt yet.
   its licence checked, the page's weight measured before and after.
 
 ## Colors
-Light by default; dark when the visitor chooses it with the header's button
+A first visit follows the device's setting (dark when the phone or
+computer is in dark mode, light otherwise; the owner, 2026-11-06); the
+visitor's choice with the header's button wins from then on
 (`data-theme="dark"` on `<html>`, set before the page paints, kept in the
 browser only). The blue fill is the same in both themes; only blue text
 changes tone. Every text colour passes WCAG AA (4.5:1) on its background in
