@@ -64,7 +64,9 @@ export function AccountMenu({
         event.currentTarget.open = false;
         close({ focusButton: true });
       }}
-      className="group relative"
+      // Never narrower than its avatar: on a 360px phone the GitHub runner's
+      // Linux text (2026-11-06) squeezed it to 34px.
+      className="group relative shrink-0"
     >
       <summary
         ref={summary}
