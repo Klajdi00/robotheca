@@ -326,7 +326,7 @@ test("an AI model's page shows the weights license and the robots that can run i
   ).toHaveAttribute("href", `https://huggingface.co/example/${model.slug}`);
   await expect(licenses.getByText("No", { exact: true })).toBeVisible();
 
-  const canRun = page.getByRole("region", { name: "Robots that can run it" });
+  const canRun = page.getByRole("region", { name: /Works with/ });
   await expect(
     canRun.getByText(`${model.name} runs on the SO-101 arm.`),
   ).toBeVisible();
