@@ -1203,6 +1203,14 @@ model Software {
   /// added across platforms.
   stars                 Int?
   starsAt               DateTime?
+  /// An AI model's public figures on Hugging Face, for its weightsSource
+  /// (layouts step 3, 2026-11-06; src/lib/software/hub.ts): { repo,
+  /// downloads (the last 30 days), likes, parameters (Hugging Face's count
+  /// from the weight files, or null), gated }, read once a day through its
+  /// API and shown with hubReadAt, never estimated.
+  hubFigures            Json?
+  /// When hubFigures was last read (or found missing).
+  hubReadAt             DateTime?
   /// The last automatic check. A failed check keeps the last good facts and
   /// leaves its error here, shown only in the admin page.
   checkedAt             DateTime?

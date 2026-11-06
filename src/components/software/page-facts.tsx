@@ -3,6 +3,7 @@ import { External, inlineLink } from "@/components/robots/page-ui";
 import { Spec } from "@/components/robots/robot-section";
 import { StatusDot } from "@/components/robots/status-dot";
 import { STATUS_TONES } from "@/components/software/catalogue/software-card";
+import { parametersInWords } from "@/lib/software/hub";
 import { DIFFICULTY_NAMES, PLATFORM_NAMES } from "@/lib/software/names";
 import {
   entryHref,
@@ -26,7 +27,7 @@ import { SideSection, StackedRow } from "./page-side";
 const missing = "font-normal text-muted";
 
 export function SoftwareFacts({ data }: { data: SoftwarePageData }) {
-  const { entry, about, status, successor, discontinued } = data;
+  const { entry, about, status, successor, discontinued, hub } = data;
   const ai = entry.kind === "AI_MODEL";
   const platform = PLATFORM_NAMES[entry.platform];
 
@@ -46,10 +47,53 @@ export function SoftwareFacts({ data }: { data: SoftwarePageData }) {
       <dl>
         {ai ? (
           <>
-            <PendingRow term="Parameters, downloads and likes">
-              To be read from Hugging Face&apos;s official API, cached, within
-              its limits.
-            </PendingRow>
+            {hub && entry.hubReadAt ? (
+              <>
+                <Spec term="Parameters">
+                  {hub.parameters !== null ? (
+                    <>
+                      {parametersInWords(hub.parameters)}
+                      <span className="block text-[13px] font-normal text-muted">
+                        {hub.parameters.toLocaleString("en-GB")}, counted by
+                        Hugging Face from the weight files
+                      </span>
+                    </>
+                  ) : (
+                    <span className={missing}>
+                      Not counted by Hugging Face (no safetensors files)
+                    </span>
+                  )}
+                </Spec>
+                <Spec term="Downloads on Hugging Face">
+                  {hub.downloads.toLocaleString("en-GB")}
+                  <span className="block text-[13px] font-normal text-muted">
+                    in the 30 days before {formatDate(entry.hubReadAt)}
+                  </span>
+                </Spec>
+                <Spec term="Likes on Hugging Face">
+                  {hub.likes.toLocaleString("en-GB")}
+                  <span className="block text-[13px] font-normal text-muted">
+                    read on {formatDate(entry.hubReadAt)}
+                  </span>
+                </Spec>
+                {hub.gated && (
+                  <StackedRow term="Access">
+                    <span className="text-text-2">
+                      Gated on Hugging Face: downloading the weights needs
+                      accepting the creator&apos;s terms there.
+                    </span>
+                  </StackedRow>
+                )}
+              </>
+            ) : (
+              <PendingRow
+                term="Parameters, downloads and likes"
+                status="Not read yet"
+              >
+                Read once a day from Hugging Face&apos;s official API, within
+                its limits.
+              </PendingRow>
+            )}
             <PendingRow term="GPU memory" status="Not stored yet">
               The creator&apos;s own figure, shown only when they state one
               {about?.hardware ? ". Their words on hardware are below." : "."}

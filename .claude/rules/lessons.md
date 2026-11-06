@@ -568,6 +568,11 @@ corrects something.
   not give (they write `lerobot[remote]` and `uv sync --locked --extra
   remote ...`). A command shown on a page is copied from the creator's
   own page, never composed.
+- 2026-11-06: a test request to Hugging Face's API was sent as
+  RobothecaBot while /bot says the bot reads GitHub only and that "Before
+  reading one, we ask that platform". Before RobothecaBot reads a new
+  source, even once, read /bot's promises; a new source is added to /bot
+  (and asked, as it promises) before the job runs.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner

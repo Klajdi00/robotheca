@@ -104,6 +104,15 @@ test.beforeAll(async ({}, info) => {
     codeLicense: "MIT",
     weightsLicense: "CC-BY-NC-4.0",
     weightsSource: `https://huggingface.co/example/${model.slug}`,
+    // As the worker's Hugging Face run stores them (layouts step 3).
+    hubFigures: JSON.stringify({
+      repo: `example/${model.slug}`,
+      downloads: 161900,
+      likes: 492,
+      parameters: 450046176,
+      gated: true,
+    }),
+    hubReadAt: new Date("2026-11-06T09:00:00Z"),
     commercialUse: "NO",
     licenseSources: JSON.stringify({
       commit: COMMIT,
@@ -331,6 +340,36 @@ test("an AI model's page shows the weights license and the robots that can run i
     canRun.getByText(`${model.name} runs on the SO-101 arm.`),
   ).toBeVisible();
   await expectNoAxeErrors(page);
+});
+
+test("an AI model's page shows its Hugging Face figures with the day they were read", async ({
+  page,
+}) => {
+  const { model, tool } = mine();
+  await page.goto(`/software/${model.slug}`);
+  const facts = page.getByRole("region", { name: "Facts" });
+  await expect(facts.getByText("450 million")).toBeVisible();
+  await expect(
+    facts.getByText(
+      "450,046,176, counted by Hugging Face from the weight files",
+    ),
+  ).toBeVisible();
+  await expect(facts.getByText("161,900")).toBeVisible();
+  await expect(
+    facts.getByText("in the 30 days before 6 Nov 2026"),
+  ).toBeVisible();
+  await expect(facts.getByText("492", { exact: true })).toBeVisible();
+  await expect(facts.getByText(/Gated on Hugging Face/)).toBeVisible();
+  await expect(facts.getByText("Not read yet")).toHaveCount(0);
+  await expectNoAxeErrors(page);
+
+  // Software has no Hugging Face figures.
+  await page.goto(`/software/${tool.slug}`);
+  await expect(
+    page
+      .getByRole("region", { name: "Facts" })
+      .getByText("Downloads on Hugging Face"),
+  ).toHaveCount(0);
 });
 
 test("a draft has no page and is not in the sitemap", async ({ page }) => {

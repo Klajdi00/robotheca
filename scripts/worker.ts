@@ -24,6 +24,7 @@ import {
 import { deleteOldModeration } from "../src/lib/reports/decide";
 import { dueRepoStatsIds } from "../src/lib/robots/repo-stats";
 import { dueSoftwareIds } from "../src/lib/software/check";
+import { readHubFigures } from "../src/lib/software/hub-job";
 import { undescribedSoftwareIds } from "../src/lib/software/describe";
 import { dueSoftwareStatsIds } from "../src/lib/software/stats";
 import { recover, runJob } from "../src/worker/loop";
@@ -55,6 +56,15 @@ const SOFTWARE_STATS_PER_HOUR = 100;
  */
 const LINK_CHECK_EVERY_MS = 60 * 60_000;
 const LINK_CHECK_FIRST_MS = 10 * 60_000;
+/**
+ * AI models' figures on Hugging Face (layouts step 3,
+ * src/lib/software/hub-job.ts): a run every hour, the first 15 minutes after
+ * the worker starts, beside the job loop like the link check. Only with
+ * HUB_FIGURES=on (off until the /bot page that announces it is live), never
+ * in test mode.
+ */
+const HUB_FIGURES_EVERY_MS = 60 * 60_000;
+const HUB_FIGURES_FIRST_MS = 15 * 60_000;
 
 const positive = (value: string | undefined, fallback: number) => {
   const n = Number(value);
@@ -115,6 +125,28 @@ async function main() {
       linkCheck();
       setInterval(linkCheck, LINK_CHECK_EVERY_MS).unref();
     }, LINK_CHECK_FIRST_MS).unref();
+  }
+
+  if (!testMode() && process.env.HUB_FIGURES === "on") {
+    let reading = false;
+    const hubFigures = () => {
+      if (reading || stopping) return;
+      reading = true;
+      readHubFigures(prisma)
+        .then((r) =>
+          console.log(
+            `Hugging Face figures: ${r.read} read, ${r.missing} without figures${r.stopped ? `, stopped (${r.stopped}${r.detail ? `: ${r.detail}` : ""})` : ""}`,
+          ),
+        )
+        .catch((e) => console.error("Hugging Face figures failed:", e))
+        .finally(() => {
+          reading = false;
+        });
+    };
+    setTimeout(() => {
+      hubFigures();
+      setInterval(hubFigures, HUB_FIGURES_EVERY_MS).unref();
+    }, HUB_FIGURES_FIRST_MS).unref();
   }
 
   console.log(

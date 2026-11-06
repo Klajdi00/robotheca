@@ -35,6 +35,7 @@ import {
   type SoftwareLabel,
   softwareLabels,
 } from "./facts";
+import { readStoredHub } from "./hub";
 import { CATEGORY_NAMES, DIFFICULTY_NAMES, PLATFORM_NAMES } from "./names";
 import { starGains } from "@/lib/robots/repo-stats";
 import { recentSoftwareSnapshots } from "./stats";
@@ -1077,6 +1078,8 @@ const PAGE_SELECT = {
   lastCommitAt: true,
   defaultBranch: true,
   latestRelease: true,
+  hubFigures: true,
+  hubReadAt: true,
   archived: true,
   discontinued: true,
   movedTo: true,
@@ -1162,6 +1165,8 @@ export const getSoftwarePage = cache(async (slug: string) => {
     successor,
     discontinued: readDiscontinued(entry.discontinued),
     release: readRelease(entry.latestRelease),
+    /** Its figures on Hugging Face, with entry.hubReadAt (layouts step 3). */
+    hub: readStoredHub(entry.hubFigures),
     relatedRepos: readRelatedRepos(entry.relatedRepos),
     closedParts: readClosedParts(entry.closedParts),
     perPackage: isPerPackage(review),

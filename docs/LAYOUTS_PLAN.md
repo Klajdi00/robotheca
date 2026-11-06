@@ -60,6 +60,34 @@ Steps 1 and 2 can go out together; 3 to 5 follow, one go each.
   RobothecaBot, stopping at the first 429 and honouring the headers; the
   figures stored with their day and shown with it, never estimated.
 
+### Step 3 built (2026-11-06, layouts-v3), switched off
+
+- One test request (lerobot/smolvla_base) confirmed the answer: downloads
+  (the last 30 days), likes, gated, and safetensors.total, the parameter
+  count Hugging Face makes from the weight files; header `RateLimit:
+  "api";r=499;t=159` and `RateLimit-Policy: "fixed window";"api";q=500;
+  w=300`. The fields asked for are the ones huggingface_hub's model_info
+  sends (`expand`, huggingface_hub v2.4.0).
+- Software.hubFigures and hubReadAt (migration
+  20261106120000_software_hub_figures); src/lib/software/hub.ts (reading
+  the address and the answer, no database) and hub-job.ts (the run: at
+  most 60 published AI models a run, read again after 20 hours, 3 seconds
+  apart, stops at a 429, at any Hugging Face error and when fewer than 50
+  requests are left in the window); the worker runs it every hour beside
+  the job loop, like the link check, only with HUB_FIGURES=on and never in
+  test mode; `npm run software:hub -- [--list] [N]` by hand.
+- The page's Facts: Parameters (in words, with Hugging Face's exact
+  count), Downloads on Hugging Face (in the 30 days before the day read),
+  Likes, and "Gated on Hugging Face" when access needs accepting terms;
+  "Not read yet" until then.
+- **Before HUB_FIGURES=on** (the owner's decision): /bot says RobothecaBot
+  reads GitHub only and "Before reading one, we ask that platform". So
+  first, Hugging Face is asked (a short message, shown to the owner
+  first) and /bot gets a line, in English and Chinese: "Hugging Face:
+  once a day, the public figures of the AI models listed on Robotheca
+  (downloads, likes, parameter count), through its official API, within
+  its limits, a few seconds apart."
+
 ## Step 4, install commands: LeRobot from v0.7.0 (the owner, 2026-11-06)
 
 LeRobot v0.7.0 came out on 5 November (tag v0.7.0, commit 410c095). Its
