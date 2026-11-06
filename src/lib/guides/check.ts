@@ -25,6 +25,9 @@ export function digitTokens(text: string): Set<string> {
     // A screenshot's automatic name in its alt text is not a fact (Open
     // Duck's "Capture d’écran du 2025-04-25 09-55-34", 2026-11-06).
     .replace(AUTO_SCREENSHOT, "![]")
+    // A footnote's own label ('<a name="footnote1">1</a>: Modified from…',
+    // LeKiwi 2026-11-06) is the same pointer as its mark.
+    .replace(/<a\s[^>]*footnote[^>]*>\s*\d+\s*<\/a>/gi, " ")
     .replace(/<\/?[a-zA-Z][^>]*>/g, " ")
     .replace(LINK, " ")
     // A footnote marker ("[7](#myfootnote7)", Koch 2026-10-31) is not a

@@ -467,6 +467,22 @@ describe("the code check", () => {
     expect(code.notExact).toEqual([]);
   });
 
+  it("reads a footnote's own label as a pointer too (LeKiwi)", () => {
+    const original =
+      '## Footnotes\n<a name="footnote1">1</a>: Modified from [VEX VersaHub model](https://www.vexrobotics.com/versahubs.html)\n\n<a name="footnote2">2</a>: Modified from [Micro Center model](https://www.printables.com/model/605060-raspberry-pi-5-case-wpower-button-v2)';
+    const code = codeCheck(original, [
+      step({
+        title: "Footnotes",
+        warnings: [
+          "Footnote 1: Modified from [VEX VersaHub model](https://www.vexrobotics.com/versahubs.html)",
+          "Footnote 2: Modified from [Micro Center model](https://www.printables.com/model/605060-raspberry-pi-5-case-wpower-button-v2)",
+        ],
+      }),
+    ]);
+    expect(code.added).toEqual([]);
+    expect(code.missing).toEqual([]);
+  });
+
   it("reads a screenshot's automatic name as no fact (Open Duck)", () => {
     expect([
       ...digitTokens(
