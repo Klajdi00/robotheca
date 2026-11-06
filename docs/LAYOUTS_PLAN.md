@@ -121,6 +121,18 @@ Steps 1 and 2 can go out together; 3 to 5 follow, one go each.
   block on the entry's admin page is approved at once; the page shows
   approved blocks only.
 
+## Step 5 built (2026-11-06, a8e2a84): the creator's README
+
+The owner's decision of 2026-11-04 (OWNER_QUEUE item 6 of that night):
+the README only under a licence that allows copying and commercial use,
+credited (licence, creator, original, commit), a link otherwise, the
+summary first. Software.readme, kept by the weekly check while
+readmeAllowed(codeLicense); the page's Overview shows it closed until
+opened, its pictures and links on GitHub at that commit. After the
+deploy, each entry's README appears with its next weekly check (or at
+once with `npm run software:check -- --due 1000`). Model cards on Hugging
+Face wait for Hugging Face's answer.
+
 ## Step 4, install commands: LeRobot from v0.7.0 (the owner, 2026-11-06)
 
 LeRobot v0.7.0 came out on 5 November (tag v0.7.0, commit 410c095). Its
