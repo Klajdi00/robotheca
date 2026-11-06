@@ -604,6 +604,10 @@ a beta step is done.
   and pre-data-20261029-2113 (FloatingFace's clean render, labelled "3D
   render" wherever it shows; the home's six photos take real photos
   first).
+- 2026-11-06 (13:27 UTC): DEPLOYED 3e80250 on the owner's go (backup
+  pre-1106e-20261106-1325; GitHub's full check run 42222920516 passed):
+  the navigation bar ends with its navigation, never runs on Back, and
+  the page is never dimmed (the home page's band had looked disabled).
 - 2026-11-06 (12:25 UTC): DEPLOYED 273e795 on the owner's go (backup
   pre-1106d-20261106-1223), the first deploy after GitHub's full check
   passed (run 42213999770): the phone header's avatar never squeezed.
