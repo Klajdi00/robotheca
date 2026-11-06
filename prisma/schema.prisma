@@ -1277,3 +1277,41 @@ model RobotSoftware {
   @@unique([robotId, softwareId])
   @@index([softwareId])
 }
+
+/// A shop's affiliate code for Robotheca (the owner, 2026-11-06: ready but
+/// switched off, filled in by the owner on /admin/affiliates once each shop
+/// accepts Robotheca). Added only to that shop's links that carry no code,
+/// never in place of a creator's (docs/REVIEW_RULES.md 6;
+/// src/lib/links/affiliate.ts). Empty value or template: off.
+model AffiliateCode {
+  id        String   @id @default(cuid())
+  /// The shop, as /admin/affiliates and /how-robotheca-earns name it.
+  shop      String   @unique
+  /// The hosts it covers ("amazon.fr"; "www." is never written).
+  hosts     String[]
+  /// "param": the code as a query parameter (Amazon's tag=); "wrap": the
+  /// link goes through the network's deep link, {url} being the shop's link.
+  kind      String
+  param     String?
+  value     String?
+  template  String?
+  updatedBy String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/// Outbound clicks, counted (the owner, 2026-11-06): per day and per site a
+/// visitor left Robotheca for, a shop or a source site (GitHub,
+/// Thingiverse, OSHWLab...). Counts only: no cookie, no IP address, nothing
+/// about the visitor (src/lib/links/clicks.ts, /privacy#clicks).
+model OutboundClickDay {
+  /// The UTC day.
+  day   DateTime @db.Date
+  host  String
+  /// "shop", "source" or "other".
+  kind  String
+  count Int      @default(0)
+
+  @@id([day, host])
+  @@index([host])
+}

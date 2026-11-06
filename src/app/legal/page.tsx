@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { h2, LegalPage, link } from "@/components/legal/legal-page";
+import { HOST, PUBLISHER } from "@/lib/publisher";
 import { contactEmail } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -17,26 +18,25 @@ const mail = (
 
 // The legal notice (French LCEN art. 1-1, formerly art. 6 III) and the DSA
 // contact points (Art. 11 for authorities, Art. 12 for users), in English
-// with a French version. Since 2026-10-16 the minimum the law allows a
-// non-professional publisher (the owner's choice, docs/LEGAL_MINIMUM.md):
-// no name, address or phone here; the host holds them.
+// with a French version. Since 2026-11-06 Robotheca is published by the
+// owner's micro-entreprise (the owner's decision, the lawyer to review it
+// later): their name, SIREN and RCS, the city only (no street address, the
+// owner's choice), phone, the director of publication; no VAT number (VAT
+// franchise): src/lib/publisher.ts.
 export default function LegalNoticePage() {
   return (
-    <LegalPage title="Legal notice" updated="16 October 2026">
+    <LegalPage title="Legal notice" updated="6 November 2026">
       <h2 className={h2}>Publisher</h2>
       <p>
-        robotheca.org is published by a private individual on a non-professional
-        basis. As French law allows for non-professional publishers (article
-        1-1, II of law no. 2004-575 of 21 June 2004), the publisher&apos;s
-        identity, postal address and phone number are not published here: they
-        have been given to the host. Contact, including a right of reply: {mail}
-        .
+        robotheca.org is published by {PUBLISHER.name}, {PUBLISHER.form}. SIREN{" "}
+        {PUBLISHER.siren}, {PUBLISHER.rcs}. {PUBLISHER.city}. Phone:{" "}
+        {PUBLISHER.phone}. Email: {mail}.
       </p>
+      <p>Director of publication: {PUBLISHER.director}.</p>
 
       <h2 className={h2}>Host</h2>
       <p>
-        Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Germany.
-        Phone: +49 9831 505-0.
+        {HOST.name}, {HOST.address}. Phone: {HOST.phone}.
       </p>
 
       <h2 id="contact" className={h2}>
@@ -70,6 +70,10 @@ export default function LegalNoticePage() {
         <Link href="/privacy" className={link}>
           Privacy
         </Link>
+        . How Robotheca earns money:{" "}
+        <Link href="/how-robotheca-earns" className={link}>
+          How Robotheca earns
+        </Link>
         .
       </p>
 
@@ -79,16 +83,13 @@ export default function LegalNoticePage() {
       >
         <h2 className={h2}>Mentions légales</h2>
         <p>
-          Éditeur : un particulier, éditeur à titre non professionnel.
-          Conformément à l&apos;article 1-1, II de la loi n° 2004-575 du 21 juin
-          2004 pour la confiance dans l&apos;économie numérique, son identité,
-          son adresse et son numéro de téléphone ne sont pas publiés : ils ont
-          été communiqués à l&apos;hébergeur. Contact, y compris pour un droit
-          de réponse : {mail}.
+          Éditeur : {PUBLISHER.name}, {PUBLISHER.form}. SIREN {PUBLISHER.siren},{" "}
+          {PUBLISHER.rcs}. {PUBLISHER.city}. Téléphone : {PUBLISHER.phone}.
+          Courriel : {mail}.
         </p>
+        <p>Directeur de la publication : {PUBLISHER.director}.</p>
         <p>
-          Hébergeur : Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen,
-          Allemagne. Téléphone : +49 9831 505-0.
+          Hébergeur : {HOST.name}, {HOST.addressFr}. Téléphone : {HOST.phone}.
         </p>
         <p>
           Points de contact (règlement sur les services numériques, art. 11 et
@@ -109,6 +110,10 @@ export default function LegalNoticePage() {
           ; données personnelles :{" "}
           <Link href="/privacy" className={link}>
             Privacy
+          </Link>{" "}
+          ; liens affiliés :{" "}
+          <Link href="/how-robotheca-earns" className={link}>
+            How Robotheca earns
           </Link>{" "}
           (en anglais).
         </p>

@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { AssistantProvider } from "@/components/assistant/assistant";
 import { FavouritesProvider } from "@/components/favourites/favourites";
 import { SessionProvider } from "@/components/layout/session";
+import { OutboundClicks } from "@/components/links/outbound-clicks";
 import { siteUrl } from "@/lib/site";
 import { testMode } from "@/lib/test-mode";
 import "./globals.css";
@@ -77,6 +78,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}>
           <NavigationProgress />
         </Suspense>
+        {/* Outbound clicks, counted per site: no cookie, nothing about the
+            visitor (src/lib/links/clicks.ts). Renders nothing. */}
+        <OutboundClicks />
         <SessionProvider>
           <FavouritesProvider>
             <AssistantProvider>

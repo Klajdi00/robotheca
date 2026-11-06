@@ -5,7 +5,9 @@ without a name; the owner checked that the Hetzner account holds their full
 name, home address and phone) and item 3 (/terms). Item 2: /privacy keeps
 the providers' names (the owner's choice; the controller's name stays, as
 the GDPR requires). Before any revenue, /legal's "private individual"
-wording changes (docs/LAWYER_REVIEW.md).
+wording changes (docs/LAWYER_REVIEW.md). **Superseded 2026-11-06**: the
+owner's micro-entreprise publishes Robotheca; /legal names it
+(docs/LAWYER_REVIEW.md, "Added 2026-11-06").
 
 Originally: a proposal, 2026-10-16. Research by a helper on 2026-10-15 from
 primary sources (French law as adopted, EUR-Lex texts, CNIL, EDPB/WP29);

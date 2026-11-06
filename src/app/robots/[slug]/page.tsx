@@ -69,6 +69,8 @@ import { hasPrintedParts, leavesOutFilament } from "@/lib/robots/cost";
 import { filesHref } from "@/lib/robots/repo-files";
 import { chosenOnRobotheca } from "@/lib/robots/chosen-licenses";
 import { licenceNote } from "@/lib/robots/licence-notes";
+import { shownLink } from "@/lib/links/affiliate";
+import { CommissionNote } from "@/components/links/commission-note";
 import type { ExternalLinkType } from "@/lib/robot-yaml";
 import {
   BUILD_BANDS,
@@ -573,7 +575,24 @@ export default async function RobotPage({
       ),
     ),
   ].slice(0, 3);
-  const rows: BomRow[] = robot.bomItems.map((i) => ({
+  // Shop links as Robotheca shows them (the owner, 2026-11-06): the
+  // creator's codes kept, tracking that pays no one removed, Robotheca's
+  // code only where a shop has one and the link carries none
+  // (src/lib/links/affiliate.ts).
+  const showLink = (href: string | null) =>
+    href ? shownLink(href, data.shopCodes) : null;
+  const shopLinks = robot.bomItems.map((i) => ({
+    main: showLink(i.supplierUrl),
+    eu: showLink(i.euSupplierUrl),
+  }));
+  // The link each line shows: the EU shop's when it has one (shopLink).
+  const linksShown = shopLinks.flatMap((l) => {
+    const one = l.eu ?? l.main;
+    return one ? [one] : [];
+  });
+  const earnsCommission = linksShown.some((l) => l.ours);
+  const creatorCodes = linksShown.some((l) => l.creatorCode);
+  const rows: BomRow[] = robot.bomItems.map((i, n) => ({
     position: i.position,
     name: i.name,
     category: i.category,
@@ -583,8 +602,8 @@ export default async function RobotPage({
     totalPrice: i.totalPrice,
     currency: i.currency,
     supplier: i.supplier,
-    supplierUrl: i.supplierUrl,
-    euSupplierUrl: i.euSupplierUrl,
+    supplierUrl: shopLinks[n].main?.href ?? null,
+    euSupplierUrl: shopLinks[n].eu?.href ?? null,
     section: i.section,
     group: i.group,
   }));
@@ -1319,6 +1338,19 @@ export default async function RobotPage({
                     : null
                 }
               />
+              {/* The owner, 2026-11-06: a creator's own codes said so; a
+                  link with Robotheca's code says so beside the list. */}
+              {!thing && (creatorCodes || earnsCommission) && (
+                <div className="mt-3 flex flex-col gap-1 text-[14px] text-muted">
+                  {creatorCodes && (
+                    <p>
+                      Some links in this list are the creator&apos;s own
+                      affiliate links.
+                    </p>
+                  )}
+                  {earnsCommission && <CommissionNote />}
+                </div>
+              )}
               {(() => {
                 const line =
                   cost?.source === "parts"

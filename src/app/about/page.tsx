@@ -77,12 +77,17 @@ export default function AboutPage() {
             Who runs it
           </h2>
           <p className="mt-3">
-            Robotheca is built by Klajdi and published by a private individual
-            on a non-professional basis (
+            Robotheca is built by Klajdi and published by Klajdi Haka&apos;s
+            micro-entreprise, HAKA Klajdi (
             <Link href="/legal" className={link}>
               legal notice
             </Link>
-            ). It is currently non-commercial, with no revenue.
+            ). It can earn small commissions from affiliate links to shops;
+            creators&apos; own links come first (
+            <Link href="/how-robotheca-earns" className={link}>
+              How Robotheca earns
+            </Link>
+            ).
           </p>
         </section>
 

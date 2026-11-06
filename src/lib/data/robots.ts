@@ -52,6 +52,7 @@ import { stepViewNote, viewerModel } from "@/lib/model/viewer";
 import { simulationPlan } from "@/lib/simulate/plan";
 import { hasPrintableParts, labelFacts } from "@/lib/score/buildability";
 import type { StoredBuildability } from "@/lib/score/store";
+import { codesForRobot, loadShopCodes } from "@/lib/links/affiliate-codes";
 
 /** The buildability score, when it was measured at the pinned commit. */
 function currentScore(robot: {
@@ -273,7 +274,7 @@ function englishGuide(
  * `revalidate`), and so is its share image.
  */
 export const getRobotPage = cache(async (slug: string) => {
-  const [found, rates, videos] = await Promise.all([
+  const [found, rates, videos, allCodes] = await Promise.all([
     db.robot.findFirst({
       where: publicRobots({ slug }),
       include: {
@@ -317,6 +318,8 @@ export const getRobotPage = cache(async (slug: string) => {
     }),
     getEurRates(),
     getPhotoVideos(),
+    // Robotheca's shop codes (/admin/affiliates; affiliate.ts).
+    loadShopCodes(db),
   ]);
   if (!found) return null;
   // The file list is read here, not shown: the project files browser has it.
@@ -350,6 +353,8 @@ export const getRobotPage = cache(async (slug: string) => {
     : [];
   return {
     robot,
+    /** The shop codes its parts list may get (none on a non-commercial design). */
+    shopCodes: codesForRobot(allCodes, robot),
     basedOn: basedOn && {
       ...basedOn,
       parts: basedOn.parts.map((part) => ({

@@ -181,3 +181,30 @@ the mirror, the builds and the uploads not before these answers.
   open-source exclusion), illegal content, malware.
 - F. The privacy page for builders' names, links and photos, and for
   embedded videos that set cookies.
+
+## Added 2026-11-06: Robotheca as a professional site (built before this review)
+
+The owner's decision of 2026-11-06: Robotheca is published by the owner's
+micro-entreprise so it can use affiliate links; the lawyer reviews it
+later. Built (docs/STATUS.md, 2026-11-06): /legal names the publisher
+(HAKA Klajdi, EI, SIREN 951 662 006, RCS Bourg-en-Bresse, the city only,
+no street address: the owner's choice; no VAT number: VAT franchise), the
+director of publication and the host (from Hetzner's own legal notice);
+/how-robotheca-earns; an affiliate section in /terms (#affiliate) and in
+/privacy (#affiliate, #clicks); one line beside every list and buy button
+with Robotheca's code; shops' codes switched off until the owner sets
+them; an outbound click counter (daily totals per site, no cookie, nothing
+about the visitor). Questions for the review:
+
+- G. LCEN art. 1-1 for a professional publisher: is the city enough, or
+  must the address be in full (a domiciliation address)?
+- H. The affiliate disclosure: is "Some links earn Robotheca a small
+  commission, at no extra cost to you." beside each list enough (French
+  consumer code, "publicité" marking; Amazon.fr's own required sentence)?
+- I. Robotheca adds its code only on robots whose licence allows
+  commercial use (a non-commercial design's parts list earns nothing): is
+  that the right line, and is a creator's own affiliate code in their list
+  something Robotheca may show as it is?
+- J. The click counter: no personal data kept (daily totals per site); the
+  request itself reaches the server's 7-day logs: anything to add to
+  /privacy?

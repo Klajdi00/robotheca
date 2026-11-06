@@ -26,7 +26,15 @@ docs/reviews/<date>.md.
    only factual errors and missing content block (the owner, 2026-11-05,
    night).
 5. **Unclear sensor and board tags**: left as they are until 1.0.
-6. **Always the owner's**: a licence that is unclear, anything that would
+6. **Links in a creator's parts list** (the owner, 2026-11-06): they stay
+   exactly as the creator wrote them, affiliate codes included (many
+   creators fund their work this way, and Robotheca credits creators).
+   Only tracking parameters that pay no one come off (utm_*, fbclid,
+   gclid, spm and the like). A parts list with such codes says: "Some
+   links in this list are the creator's own affiliate links." Robotheca's
+   own codes go only on links that carry none, never in place of a
+   creator's.
+7. **Always the owner's**: a licence that is unclear, anything that would
    change a licence rule, possible weapons, film character replicas, a
    creator's complaint or removal request, anything about money (Aero Hand
    Open's sales permission). Prosthetics and anything that carries a
