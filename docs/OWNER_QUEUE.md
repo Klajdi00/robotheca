@@ -1482,6 +1482,23 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
         robot page (research only; no affiliate link before the lawyer and
         a disclosure).
 
+22.36. **The night of 5–6 November, after the owner's answers**:
+        - Layouts, steps 1 and 2 **built** on the local branch layouts-v3
+          (worktree in the session's scratchpad layouts-wt; not pushed,
+          not deployed): the robot page (section bar, build guide first,
+          key facts in a side column, buttons first in it; 116 browser
+          tests passed; screenshots sent) and the software and AI model
+          pages (14 browser tests passed). Steps 3 to 5 next; the full
+          check before the owner's go.
+        - The shops list: docs/affiliates/SHOPS.md, SHOPS.xlsx and
+          tagged-links-2026-11-06.csv (128 shops, 31 with a programme; 157
+          links on 27 robots already carry someone's code). **Your
+          decisions**: the rule for those tagged links; whether the rows
+          read for Taobao, Tmall and JD stay (the method's slip, said in
+          the file).
+        - Still waiting for your go: the deploy of 4ff42ff; the OpenExo
+          issue.
+
 ## Earlier decisions still open
 
 - **Four robot photos and ElectronBot's copy**: **done** 2026-10-29 on
