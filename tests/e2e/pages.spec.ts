@@ -120,14 +120,13 @@ test.describe("home", () => {
     await expect(
       types.getByRole("link", { name: /^All \d+ robots$/ }),
     ).toHaveAttribute("href", "/explore");
-    // New this week, or the latest robots added: at most 5 photos, each
-    // with the day it was added, and a link to all robots, newest first.
-    const fresh = page.getByRole("region", {
-      name: /^New (this week|on Robotheca)$/,
-    });
+    // New on Robotheca (item 4a, 2026-11-06): robots with a real photo
+    // first, then software and AI models, at most 10, each with the day it
+    // was added, and a link to every addition by week.
+    const fresh = page.getByRole("region", { name: "New on Robotheca" });
     const tiles = fresh.getByRole("listitem");
     expect(await tiles.count()).toBeGreaterThan(0);
-    expect(await tiles.count()).toBeLessThanOrEqual(5);
+    expect(await tiles.count()).toBeLessThanOrEqual(10);
     await expect(tiles.first()).toContainText(/Added \d{1,2} [A-Z][a-z]{2}/);
     // What the license allows, as on the "Ready to build" cards.
     await expect(tiles.first()).toContainText(
@@ -138,8 +137,8 @@ test.describe("home", () => {
       /^\/robots\/[a-z0-9-]+$/,
     );
     await expect(
-      fresh.getByRole("link", { name: "All robots, newest first" }),
-    ).toHaveAttribute("href", "/explore?sort=newest");
+      fresh.getByRole("link", { name: "Everything added, week by week" }),
+    ).toHaveAttribute("href", "/whats-new");
     const collections = page.getByRole("region", { name: "Collections" });
     await expect(
       collections.getByRole("link", { name: "All collections" }),

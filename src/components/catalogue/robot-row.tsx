@@ -6,6 +6,7 @@ import { NoPhoto, RobotImage } from "@/components/robots/robot-photo";
 import { cx } from "@/lib/cx";
 import { CATEGORY_LABELS, type RobotSummary } from "@/lib/robots/explore";
 import type { HomeList } from "@/lib/robots/home-rows";
+import { ADDITION_NAMES, type Addition } from "@/lib/whats-new";
 
 // The home page's trending and new robots, as photos (the owner found the
 // numbered text lists lifeless, 2026-10-29): "Trending this week" puts the
@@ -200,4 +201,77 @@ export function NewRow({ list, aside }: { list: HomeList; aside?: ReactNode }) {
       </p>
     </section>
   );
+}
+
+/**
+ * "New on Robotheca" (the owner, 2026-11-06, item 4a), right under the
+ * home page's top section: the newest robots with a real photo first, then
+ * the newest software and AI models (lib/whats-new.ts), each with the day
+ * it was added. A software tile shows its summary where a robot shows its
+ * photo.
+ */
+export function NewAdditionsRow({
+  items,
+  aside,
+}: {
+  items: Addition[];
+  aside?: ReactNode;
+}) {
+  const titleId = "home-new-on-robotheca";
+  return (
+    <section aria-labelledby={titleId}>
+      <SectionHead id={titleId} title="New on Robotheca" aside={aside} />
+      <ul className="mt-5 grid grid-cols-2 gap-x-5 gap-y-7 min-[600px]:grid-cols-3 min-[900px]:grid-cols-5">
+        {items.map((item, i) => (
+          <li
+            key={`${item.kind}:${item.slug}`}
+            className={cx(tileClass, additionTileClass(i))}
+          >
+            {item.robot ? (
+              <Photo
+                robot={item.robot}
+                sizes="(max-width: 600px) 50vw, (max-width: 900px) 33vw, 260px"
+                className="aspect-[4/3]"
+              />
+            ) : (
+              <div className="flex aspect-[4/3] items-end bg-panel-2 p-3">
+                <p className="line-clamp-4 text-[13px] leading-snug text-text-2">
+                  {item.summary}
+                </p>
+              </div>
+            )}
+            <p className="mt-2.5 text-[12px] font-semibold text-muted-dark">
+              {item.robot
+                ? licenseLine(item.robot)
+                : `${ADDITION_NAMES[item.kind]} · ${item.detail}`}
+            </p>
+            <h3 className="mt-1 text-[16px] leading-tight font-bold [overflow-wrap:anywhere] group-hover:text-link-hover">
+              <Link
+                data-stretched
+                href={item.href}
+                prefetch={false}
+                className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+              >
+                {item.name}
+              </Link>
+            </h3>
+            <p className="mt-0.5 text-[13px] text-muted-dark">
+              {item.robot ? `${CATEGORY_LABELS[item.robot.category]} · ` : ""}
+              Added{" "}
+              <time dateTime={item.addedAt.toISOString()}>
+                {ADDED.format(item.addedAt)}
+              </time>
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Which additions show at each width: 4 on phones, 6, then 10. */
+function additionTileClass(i: number): string {
+  if (i < 4) return "flex";
+  if (i < 6) return "hidden min-[600px]:flex";
+  return "hidden min-[900px]:flex";
 }

@@ -3,6 +3,7 @@ import { FavouriteButton } from "@/components/favourites/favourites";
 import { cx } from "@/lib/cx";
 import { formatApproxEur, formatCostAmount } from "@/lib/money/format";
 import type { RobotSummary } from "@/lib/robots/explore";
+import { isNew } from "@/lib/whats-new";
 import {
   BUILD_BANDS,
   buildLabel,
@@ -150,6 +151,12 @@ export function RobotCard({
       )}
       <div className="flex flex-1 flex-col px-3 pt-2.5 pb-2">
         <p className="text-[12px] font-semibold text-muted-dark">
+          {/* Added in the last 14 days (the owner, 2026-11-06). */}
+          {isNew(robot.createdAt, new Date()) && (
+            <>
+              <span className="font-bold text-link">New</span> ·{" "}
+            </>
+          )}
           {licenseLine(robot)}
         </p>
         <Heading className="mt-1 text-[16px] leading-tight font-bold [overflow-wrap:anywhere]">

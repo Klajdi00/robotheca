@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { NewRow, TrendingBlock } from "@/components/catalogue/robot-row";
+import {
+  NewAdditionsRow,
+  TrendingBlock,
+} from "@/components/catalogue/robot-row";
 import { CollectionTiles } from "@/components/home/collection-tiles";
 import { MoonshotCards } from "@/components/home/moonshot-cards";
 import { HeroPhotos } from "@/components/home/featured-robot";
@@ -38,6 +41,7 @@ import {
   readyRobots,
   typeTiles,
 } from "@/lib/robots/home-rows";
+import { CATEGORY_NAMES as SOFTWARE_CATEGORY_NAMES } from "@/lib/software/names";
 import { getPublishedSoftwareForCopy } from "@/lib/software/public";
 import {
   contactEmail,
@@ -46,6 +50,7 @@ import {
   siteUrl,
   socialLinks,
 } from "@/lib/site";
+import { additions, newOnRobotheca } from "@/lib/whats-new";
 
 // The home page (the redesign's step 3, docs/design/Robotheca Home.dc.html):
 // the headline with six robot photos and the search, the three steps,
@@ -149,7 +154,12 @@ export default async function HomePage({ params }: PageProps<"/home/[copy]">) {
   const types = typeTiles(robots);
   const lists = homeLists(robots, now);
   const trending = lists.find((l) => l.id === "trending");
-  const fresh = lists.find((l) => l.id === "new");
+  // "New on Robotheca" under the top section (the owner, 2026-11-06): it
+  // replaces the robots-only "New this week" row lower down.
+  const fresh = newOnRobotheca(
+    additions(robots, software, (s) => SOFTWARE_CATEGORY_NAMES[s.category]),
+    now,
+  );
   const collections = collectionTiles(robots, photos);
   const cheapest = cheapestRobot(robots);
   const tries = TRIES.filter((t) => exploreRobots(robots, t.query).length > 0);
@@ -255,6 +265,19 @@ export default async function HomePage({ params }: PageProps<"/home/[copy]">) {
               )}
             </div>
           </section>
+
+          {fresh.length > 0 && (
+            <div className="mt-[clamp(32px,3.4vw,48px)]">
+              <NewAdditionsRow
+                items={fresh}
+                aside={
+                  <Link href="/whats-new" className={asideLink}>
+                    Everything added, week by week
+                  </Link>
+                }
+              />
+            </div>
+          )}
 
           {robots.length === 0 && (
             <div className="mt-10">
@@ -449,22 +472,6 @@ export default async function HomePage({ params }: PageProps<"/home/[copy]">) {
           {trending && (
             <div className="mt-[clamp(48px,5vw,72px)]">
               <TrendingBlock list={trending} />
-            </div>
-          )}
-
-          {fresh && (
-            <div className="mt-[clamp(48px,5vw,72px)]">
-              <NewRow
-                list={fresh}
-                aside={
-                  <Link
-                    href={catalogueHref(query({ sort: "newest" }))}
-                    className={asideLink}
-                  >
-                    All robots, newest first
-                  </Link>
-                }
-              />
             </div>
           )}
 

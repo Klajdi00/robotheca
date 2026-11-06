@@ -2,6 +2,7 @@ import Link from "next/link";
 import { FavouriteButton } from "@/components/favourites/favourites";
 import { StatusDot, type StatusTone } from "@/components/robots/status-dot";
 import { cx } from "@/lib/cx";
+import { isNew } from "@/lib/whats-new";
 import {
   commercialUseShown,
   LABEL_NAMES,
@@ -117,6 +118,11 @@ export function SoftwareRow({
           </Link>
         </h3>
         <span className="text-[13px] text-muted-dark">
+          {isNew(entry.publishedAt, new Date()) && (
+            <>
+              <span className="font-bold text-link">New</span> ·{" "}
+            </>
+          )}
           {CATEGORY_NAMES[entry.category]}
         </span>
       </div>
@@ -200,6 +206,10 @@ export function SoftwareCard({
         aria-label="Kind and category"
         className="flex flex-wrap gap-1.5 pr-9 text-[12px] font-semibold"
       >
+        {/* Published in the last 14 days (the owner, 2026-11-06). */}
+        {isNew(entry.publishedAt, new Date()) && (
+          <li className="py-0.5 font-bold text-link">New</li>
+        )}
         <li className="rounded-chip bg-pill-humanoid-bg px-2 py-0.5 text-pill-humanoid">
           {KIND_NAMES[entry.kind]}
         </li>

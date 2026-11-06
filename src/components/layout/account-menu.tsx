@@ -156,6 +156,11 @@ export function AccountMenu({
           </Link>
         )}
         {admin && (
+          <Link href="/admin/x-posts" className={item}>
+            Draft X posts
+          </Link>
+        )}
+        {admin && (
           <Link href="/admin/links" className={item}>
             Link check
           </Link>

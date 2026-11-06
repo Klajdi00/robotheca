@@ -24,6 +24,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // The robot.yaml guide (queue item 22.14, 2026-11-04).
     { url: `${siteUrl}/robot-yaml`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${siteUrl}/numbers`, changeFrequency: "weekly", priority: 0.4 },
+    // Every addition by week, with its RSS feed (item 4a, 2026-11-06).
+    { url: `${siteUrl}/whats-new`, changeFrequency: "daily", priority: 0.5 },
     // About, with "Mentioned in" (queue item 22.26.7, 2026-11-04).
     { url: `${siteUrl}/about`, changeFrequency: "monthly", priority: 0.4 },
     // A guide and a news page (the owner, 2026-10-21).
