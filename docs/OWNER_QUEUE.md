@@ -1740,6 +1740,27 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
            folders, so it is not used. Asked: keep the URDF, or use the
            creator's MJCF (Asimov only, or a wider rule after a check of
            the other robots), and re-read Asimov at the 4 Nov commit.
+        The one-time check of the software entries ended (2026-11-06 20:28
+        UTC): 1,073 read, 5 failed (too many files for GitHub's tree,
+        e.g. zephyr-rtos), 959 entries show their README.
+22.47. **The owner's answers of 2026-11-06 (night, on Asimov 1)**: the kit
+        line without a price ("Also sold as a DIY kit by Menlo Research,
+        read on 6 Nov 2026", the owner writes to Menlo about the currency,
+        price and parts list); Asimov re-read at 43aa368, the URDF kept
+        for Try it; robotheca.yaml part a with the validator (2.5 days,
+        before 1 December). **Built on branch next-1106, shown locally,
+        waiting for GitHub's check (run 42288627833) and the owner's go**:
+        the theme following the device (6bfaa8c); Asimov 1's kit line and
+        the re-read tool (`npm run robots:reread -- asimov-1 --ref
+        43aa368… --publish`, run on the server after the deploy; the
+        stool's BOM.csv never read as the robot's: score 68 here); "New on
+        Robotheca" under the home page's top section, the "New" mark for
+        14 days, /whats-new with its RSS feed, /admin/x-posts (drafts
+        only; 69d7dd9); /press, the "Mentioned by" line, /admin/mentions
+        (migration 20261106200000_mentions with the two mentions;
+        52872f2). Asked: the MABEL video's link for the press kit; a line
+        on /privacy about listing people who mention Robotheca (their
+        public name, link and, with their yes, a quote).
 
 ## Earlier decisions still open
 

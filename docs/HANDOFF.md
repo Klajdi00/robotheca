@@ -144,7 +144,18 @@ them into the repository (private chats, the owner's account name).
 
 Older steps that are the owner's: OWNER_QUEUE.md "Now".
 
-## Now (6 November, 17:25 UTC)
+## Now (6 November, 20:35 UTC)
+
+The layouts are live (d51241e). The next deploy is branch **next-1106**
+(main checkout; OWNER_QUEUE 22.47): theme, Asimov 1, What's new, /press;
+GitHub's check run 42288627833; deploy only on the owner's go, the exact
+commit that passed. After that deploy, on the server: `docker compose
+exec worker npm run robots:reread -- asimov-1 --ref
+43aa368adebcce099c3d80d33b37df68b6d48bf1` (dry run first, then
+`--publish`). Then the robotheca.yaml validator with part a
+(docs/ROBOTHECA_YAML_PLAN.md), live before 1 December.
+
+## Earlier (6 November, 17:25 UTC)
 
 The owner's message of the evening (OWNER_QUEUE 22.44): a search
 engine check (done, read-only; WebSite data and og:site_name added on
