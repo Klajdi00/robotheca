@@ -131,7 +131,18 @@ them into the repository (private chats, the owner's account name).
 
 Older steps that are the owner's: OWNER_QUEUE.md "Now".
 
-## Now (5 November, 22:20 UTC)
+## Now (6 November, 06:10 UTC)
+
+Live: 1479b5b (05:35 UTC). Built, waiting for the owner's deploy go:
+7e4ed07, Robotheca as a professional site (docs/OWNER_QUEUE.md 22.37;
+migration 20261106060000_affiliates_and_clicks; every shop code empty, so
+nothing changes on links until the owner sets one on /admin/affiliates).
+Layouts steps 1–2 on the local branch layouts-v3 (worktree in the
+session's scratchpad layouts-wt); next: layouts step 3 (the Hugging Face
+figures: its API terms and robots.txt first). The layouts branch is behind
+7e4ed07 and must take its robot page changes (the parts list's lines).
+
+## Earlier (5 November, 22:20 UTC)
 
 Live: f7a3108 (21:55 UTC): the survey's standard-licence button and
 PolyForm Noncommercial as non-commercial; the 9 survey imports, Primo and

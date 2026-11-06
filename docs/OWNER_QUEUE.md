@@ -1499,6 +1499,24 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
         - Still waiting for your go: the deploy of 4ff42ff; the OpenExo
           issue.
 
+22.37. **The owner's answers of 2026-11-06 (morning)**:
+        1. Deploy 4ff42ff: **live** as 1479b5b (the same code, two documents
+           after it; backup pre-1106a-20261106-0530). Then (backups
+           pre-data-guides7, pre-data-aero) Sesame, the JPL rover and
+           JetRacer's guides **published**, DigiArm 1 left (the wrist
+           motor, an AI false alarm), Aero Hand Open **published** with the
+           owner's note (Non-commercial), all checked live.
+        2. OpenExo issue: **posted**,
+           https://github.com/naubiomech/OpenExo/issues/27.
+        3. Creators' links: the rule in docs/REVIEW_RULES.md 6, built with
+           item 5 (a creator's link kept as written; tracking that pays no
+           one removed; the creator's line).
+        4. Taobao, Tmall and JD rows: "not read" only (docs/affiliates).
+        5. Robotheca as a professional site: **built** (7e4ed07; tests at
+           desktop and phone; screenshots sent), the full check, then **your
+           go** to deploy (backup first). The lawyer's questions G–J added
+           to docs/LAWYER_REVIEW.md.
+
 ## Earlier decisions still open
 
 - **Four robot photos and ElectronBot's copy**: **done** 2026-10-29 on
