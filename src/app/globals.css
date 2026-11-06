@@ -393,7 +393,9 @@
 }
 
 /* Navigation feedback (src/components/layout/navigation-progress.tsx): a bar
-   that fills quickly then slows, and the page dims while the next renders. */
+   that fills quickly then slows while the next page renders. The page itself
+   is never dimmed (the owner, 2026-11-06: the dimmed home page's blue band
+   looked disabled), so it stays at full colour and usable. */
 .navigation-progress > div {
   transform-origin: left;
   animation: navigation-progress 8s cubic-bezier(0.1, 0.8, 0.2, 1) forwards;
@@ -406,18 +408,8 @@
     transform: scaleX(0.96);
   }
 }
-html[data-navigating] {
-  cursor: progress;
-}
-html[data-navigating] main {
-  opacity: 0.7;
-  transition: opacity 0.2s ease 0.1s;
-}
 @media (prefers-reduced-motion: reduce) {
   .navigation-progress > div {
     animation: none;
-  }
-  html[data-navigating] main {
-    transition: none;
   }
 }

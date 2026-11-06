@@ -1582,6 +1582,39 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
            switching on: /bot promises RobothecaBot reads GitHub only and
            asks a platform before reading it.
 
+22.40. **The owner's answers of 2026-11-06 (after noon)**:
+        1. The phone header fix: **live** as 273e795 (the commit GitHub's
+           full check passed; backup pre-1106d-20261106-1223), checked live.
+        2. Hugging Face: option A. The message is drafted for the owner to
+           send from contact@robotheca.org, to legal@huggingface.co (the
+           address their terms give): docs/outreach/requests/
+           2026-11-06-hugging-face-api.md. The figures stay off until they
+           answer. **Two weeks after it is sent without an answer, tell the
+           owner** (if sent on 6 November: 20 November).
+        3. Simulation: b (Sim-ready badge and commands, with the free
+           Hugging Face Jobs command) is item 2b, right after the validator;
+           a (the replay) after 1.0; no training on our own GPUs.
+        4. Then layouts step 4.
+
+22.41. **The owner's message of 2026-11-06 (afternoon)**:
+        1. The phone header fix: already live (273e795, item 22.40).
+        2. Hugging Face: the owner **sent the message themselves** on
+           6 November to legal@huggingface.co. The figures stay off; **no
+           answer by 20 November: tell the owner**.
+        3. Simulation: as placed in 22.40 (2b after the validator, the
+           replay after 1.0, no training on our own GPUs).
+        4. The home page's blue band looked disabled, the top line stuck
+           near 90%: **fixed** (3e80250). Reproduced on the live site at
+           1440 px and 390 px, normal and slow connection: back on a page a
+           click had left, the navigation bar ran again to 96% and the page
+           was at 70% opacity for 10 seconds. Now the bar ends with its
+           navigation, Back and Forward never start it, the page is never
+           dimmed. New browser test tests/e2e/home-band.spec.ts (fails on the
+           old code); the band's contrast passes WCAG AA in both themes
+           (white on the blue 4.63:1). Before and after screenshots sent.
+           **Waiting for the owner's go** to deploy, with GitHub's full
+           check (run 42222920516).
+
 ## Earlier decisions still open
 
 - **Four robot photos and ElectronBot's copy**: **done** 2026-10-29 on

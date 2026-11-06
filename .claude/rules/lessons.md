@@ -573,6 +573,12 @@ corrects something.
   reading one, we ask that platform". Before RobothecaBot reads a new
   source, even once, read /bot's promises; a new source is added to /bot
   (and asked, as it promises) before the job runs.
+- 2026-11-06: the owner found the home page dimmed with the top bar stuck
+  at 96% for 10 seconds: the navigation bar kept the address a click
+  started from and ran again whenever the page came back to it (Back),
+  unseen since 2026-10-11 because its test only clicked forward. A
+  loading state ends when its navigation ends, and its test covers Back;
+  the page is never dimmed while loading.
 
 ## Working with the owner
 - 2026-10-23: a letter said Robotheca is "not commercial"; the owner
