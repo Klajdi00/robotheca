@@ -42,6 +42,31 @@ Screenshots at 360 px, 390 px and desktop, light theme, sent 2026-11-04
 
 Steps 1 and 2 can go out together; 3 to 5 follow, one go each.
 
+## Step 1, the robot page: built (2026-11-06, local branch layouts-v3)
+
+Carried by hand onto the robot page of 8cd8a41 (today's live code plus
+the deploy waiting for the owner), keeping every feature added since the
+prototype: the Thingiverse rule (no GitHub link, no 3D viewer, no
+Simulation section for a Thingiverse design), sensors and "Runs on",
+"Includes" and "Based on", "Last checked", "Report outdated info", the
+licence notes (with their own ids where they show twice).
+- The section bar stays in view: Overview, 3D, Build guide, Parts (BOM),
+  Files, Licence and credits, Simulation when Try it works; "Jump to" on
+  phones.
+- The build guide comes before the parts; new "Licence and credits" and
+  "Simulation" sections.
+- Key facts in the side column only on desktop (the owner's decision 2):
+  under the header on phones. One change from the prototype: the side
+  column shows the buttons first, then the facts (on LeKiwi, with its long
+  cost note, the column is taller than the screen and Download was cut
+  off below the facts).
+- Checks: the type check; the robot page's browser tests (pages, the
+  Thingiverse rule, sensors, outdated info, the assistant, listings) on
+  desktop and phone, 116 passed after two tests were updated to the new
+  page (the assistant's button, the visible "Sensors" fact); screenshots
+  of SO-101 and LeKiwi at 390 px and 1440 px, no sideways scroll. The full
+  check runs with step 2, before the owner's go.
+
 ## Decisions for the owner
 
 1. The structure itself: robot page as prototyped (recommended: yes).
