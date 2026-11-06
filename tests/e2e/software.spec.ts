@@ -358,7 +358,9 @@ test("an AI model's page shows its Hugging Face figures with the day they were r
   await expect(
     facts.getByText("in the 30 days before 6 Nov 2026"),
   ).toBeVisible();
-  await expect(facts.getByText("492", { exact: true })).toBeVisible();
+  await expect(
+    facts.locator("div", { hasText: "Likes on Hugging Face" }).last(),
+  ).toHaveText("Likes on Hugging Face492read on 6 Nov 2026");
   await expect(facts.getByText(/Gated on Hugging Face/)).toBeVisible();
   await expect(facts.getByText("Not read yet")).toHaveCount(0);
   await expectNoAxeErrors(page);
