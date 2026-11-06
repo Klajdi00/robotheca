@@ -1689,6 +1689,31 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
            arXiv, the platforms that agree; no X scraping: the X API's
            price checked), and a "Suggest a robot" button.
         Then the robot.yaml validator (BUILD_PLAN item 2).
+22.45. **The owner's answers of 2026-11-06 (night)**:
+        1. Deploy the layouts: go, once GitHub's full check passes; backup
+           first, the approved install commands (Betaflight left out),
+           then the one-time check of all software entries; the live links
+           of SO-101, LeRobot and OpenVLA after.
+        2. Theme: first visits follow the device's setting (dark when the
+           phone or computer is in dark mode, light otherwise); the toggle
+           keeps the visitor's choice. Built after the deploy, out with
+           the next one.
+        3. Google: the owner has Search Console and resubmits the sitemap
+           and asks for indexing themselves.
+        4. Scout: yes, BUILD_PLAN item 2c (after 2b), $5 a month AI cap. No
+           X API: the owner pastes links found with Grok on X into a box
+           in /admin; only the linked files are read, never X. The public
+           "Suggest a robot" without sign-in waits for the lawyer.
+        5. robotheca.yaml becomes Robotheca's own standard, open, with
+           Robotheca as its home (docs/ROBOTHECA_YAML_PLAN.md): the name
+           robotheca.yaml (robot.yaml accepted forever; the guide moves to
+           /robotheca-yaml with a redirect), spec 1.0 under CC BY 4.0, the
+           validator and Action under Apache-2.0, Robotheca decides each
+           version; what creators get, the tools, 20 adoption pull
+           requests for the owner's approval (at most 5 a day). Plan and
+           days only; build only the validator, under the new name.
+        Then Asimov 1, "New on Robotheca" and /press (each shown locally
+        first), then the robotheca.yaml validator before 1 December.
 
 ## Earlier decisions still open
 

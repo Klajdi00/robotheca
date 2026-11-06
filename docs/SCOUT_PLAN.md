@@ -1,6 +1,13 @@
 # The robot scout: plan (item 4c of the owner's message of 2026-11-06)
 
-A plan only: nothing is built until the owner places it and says go.
+**The owner's answers (2026-11-06, night):** yes, right after item 2b
+(BUILD_PLAN item 2c), with a $5 monthly AI cap (`SCOUT_BUDGET_USD=5`).
+No X API. The owner pastes a daily list of links found with Grok on X
+into a box in /admin (several links at once); they go to the survey
+queue, and Robotheca reads only the linked files (GitHub and the other
+sources below), never X: an x.com or twitter.com link is set aside with
+a note, not opened. The public "Suggest a robot" without sign-in waits
+for the lawyer.
 
 ## What it does
 
@@ -61,7 +68,8 @@ changed first: the owner's decision, after the lawyer.
 | arXiv source | 1 |
 | The daily job, its alert when it fails (the server check), tests | 1 |
 | "Suggest a robot" button (signed-in flow) | 0.5 |
-| **Total** | **6** (Hugging Face: half a day more once they answer) |
+| The owner's paste box in /admin: several links at once, each matched and read like a scout find, x.com links set aside | 0.5 |
+| **Total** | **6.5** (Hugging Face: half a day more once they answer) |
 
 ## Monthly cost
 
@@ -74,6 +82,5 @@ changed first: the owner's decision, after the lawyer.
 
 ## Where it fits
 
-Proposed: right after item 2b (Sim-ready) in docs/BUILD_PLAN.md, so the
-robot.yaml validator keeps its 1 December date and 2b its place the owner
-chose; or before item 3 if the owner wants the catalogue to grow first.
+Right after item 2b (Sim-ready): BUILD_PLAN item 2c (the owner,
+2026-11-06).
