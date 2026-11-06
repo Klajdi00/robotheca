@@ -12,12 +12,19 @@ import type { CodeCheck, GuideDifference, GuideStep } from "./types";
 const LINK = /https?:\/\/[^\s"')>\]]+/g;
 const MEDIA = /\.(mp4|webm|mov|png|jpe?g|gif|webp|svg)(?:[?#].*)?$/i;
 
+/** A picture whose alt text is a screenshot's automatic name, with its date. */
+const AUTO_SCREENSHOT =
+  /!\[(?:Screenshot|Screen Shot|Capture d['’]écran|Bildschirmfoto|Schermafbeelding|Captura de pantalla|Istantanea|Zrzut ekranu|スクリーンショット|截屏|屏幕截图)[^\]]*\d{4}-\d{2}-\d{2}[^\]]*\]/gi;
+
 /** Tokens holding a digit (12V, M3x6mm, 1000000, so101_follower), outside page code and addresses. */
 export function digitTokens(text: string): Set<string> {
   // HTML codes are their characters ("&#8594;" holds no fact), and bold or
   // underline marks are not part of a number (DigiArm's "**1.**", the JPL
   // rover's "Pi 5:__"; the owner, 2026-11-05).
   const plain = unmarked(decodeEntities(text), "")
+    // A screenshot's automatic name in its alt text is not a fact (Open
+    // Duck's "Capture d’écran du 2025-04-25 09-55-34", 2026-11-06).
+    .replace(AUTO_SCREENSHOT, "![]")
     .replace(/<\/?[a-zA-Z][^>]*>/g, " ")
     .replace(LINK, " ")
     // A footnote marker ("[7](#myfootnote7)", Koch 2026-10-31) is not a
@@ -112,6 +119,17 @@ export function strengthLevels(text: string): Map<string, string> {
 const squash = (s: string) => s.replace(/\s+/g, " ").trim();
 
 /**
+ * A footnote's mark is a pointer, not a fact, in a table cell too (LeKiwi,
+ * 2026-11-06): the creator's "<sup>[1](#footnote1)</sup>" and the steps'
+ * "(footnote 1)" both read as nothing.
+ */
+const withoutFootnoteMarks = (s: string) =>
+  s
+    .replace(/<sup>\s*\[\^?\d+\]\(#[^)\s]*\)\s*<\/sup>/gi, "")
+    .replace(/\[\^\d+\](?:\(#[^)\s]*\))?/g, "")
+    .replace(/\s*\((?:see\s+)?footnote\s+\d+\)/gi, "");
+
+/**
  * Text as a reader sees it, for "copied exactly": a Markdown link and the
  * same words with the address after them read alike ("[Leader](url)" and
  * "Leader (url)", SO-ARM-102 2026-10-31), and bold or code marks do not
@@ -119,7 +137,7 @@ const squash = (s: string) => s.replace(/\s+/g, " ").trim();
  */
 const asRead = (s: string) =>
   squash(
-    decodeEntities(s)
+    withoutFootnoteMarks(decodeEntities(s))
       .replace(/\[([^\]]*)\]\(([^)\s]*)\)/g, "$1 $2")
       .replace(/\((https?:\/\/[^)\s]+)\)/g, "$1")
       .replace(/\*\*|__|`/g, ""),
@@ -212,7 +230,9 @@ const STYLE_KINDS: ReadonlySet<GuideDifference["kind"]> = new Set([
  * the page still shows them to the person who reviews.
  */
 export function blocksPublishing(d: GuideDifference): boolean {
-  return d.changesFact && !STYLE_KINDS.has(d.kind);
+  // A point a person checked against the source and found wrong does not
+  // block either (GuideDifference.checked, the owner, 2026-11-06).
+  return d.changesFact && !STYLE_KINDS.has(d.kind) && !d.checked;
 }
 
 /**

@@ -53,4 +53,16 @@ describe("guide text", () => {
       '<code class="rounded bg-panel-2 px-1 font-mono text-[0.9em]">make</code>',
     );
   });
+
+  it("takes tracking that pays no one off a guide's links, and keeps a creator's code (SO-101)", () => {
+    const html = render(
+      "In a single bundle on Alibaba: https://www.alibaba.com/product-detail/6PCS-7-4V-STS3215-Servos-for_1601428584027.html?spm=a2747.product_manager.0.0.757c2c3clU7uH3",
+    );
+    expect(html).toContain(
+      'href="https://www.alibaba.com/product-detail/6PCS-7-4V-STS3215-Servos-for_1601428584027.html"',
+    );
+    expect(
+      render("[Buy it](https://www.amazon.com/dp/B0D3XQ97XM?tag=creator-20)"),
+    ).toContain('href="https://www.amazon.com/dp/B0D3XQ97XM?tag=creator-20"');
+  });
 });
