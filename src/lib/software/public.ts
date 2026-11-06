@@ -35,6 +35,9 @@ import {
   type SoftwareLabel,
   softwareLabels,
 } from "./facts";
+import { readStoredHub } from "./hub";
+import { readmeAllowed, readStoredReadme } from "./readme";
+import { readUseIt, shownUseIt } from "./use-it";
 import { CATEGORY_NAMES, DIFFICULTY_NAMES, PLATFORM_NAMES } from "./names";
 import { starGains } from "@/lib/robots/repo-stats";
 import { recentSoftwareSnapshots } from "./stats";
@@ -1046,6 +1049,9 @@ export function toRobotLink(link: {
 /** The columns a public page may show: never survey, checkError, aliases. */
 const PAGE_SELECT = {
   slug: true,
+  // The side column's stars, with their day (item 21).
+  stars: true,
+  starsAt: true,
   name: true,
   originalName: true,
   summary: true,
@@ -1074,6 +1080,10 @@ const PAGE_SELECT = {
   lastCommitAt: true,
   defaultBranch: true,
   latestRelease: true,
+  hubFigures: true,
+  hubReadAt: true,
+  useIt: true,
+  readme: true,
   archived: true,
   discontinued: true,
   movedTo: true,
@@ -1148,7 +1158,8 @@ export const getSoftwarePage = cache(async (slug: string) => {
   }
 
   const now = new Date();
-  const { robotLinks, review, ...facts } = entry;
+  // The README's text goes once, as creatorReadme, never inside entry.
+  const { robotLinks, review, readme: _readme, ...facts } = entry;
   const links = robotLinks.map(toRobotLink);
   const commercialUse = effectiveUse(entry);
   return {
@@ -1159,6 +1170,17 @@ export const getSoftwarePage = cache(async (slug: string) => {
     successor,
     discontinued: readDiscontinued(entry.discontinued),
     release: readRelease(entry.latestRelease),
+    /** Its figures on Hugging Face, with entry.hubReadAt (layouts step 3). */
+    hub: readStoredHub(entry.hubFigures),
+    /** The creator's own commands the owner approved, with their lines. */
+    useIt: shownUseIt(readUseIt(entry.useIt)),
+    /**
+     * The creator's README, copied as written, only while the code's licence
+     * allows copying and commercial use (step 5; src/lib/software/readme.ts).
+     */
+    creatorReadme: readmeAllowed(entry.codeLicense)
+      ? readStoredReadme(entry.readme)
+      : null,
     relatedRepos: readRelatedRepos(entry.relatedRepos),
     closedParts: readClosedParts(entry.closedParts),
     perPackage: isPerPackage(review),

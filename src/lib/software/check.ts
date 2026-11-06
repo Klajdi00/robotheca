@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { Prisma, PrismaClient } from "@/generated/prisma/client";
+import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import { GitHubError } from "@/lib/github/types";
 import { classifyTree } from "@/lib/import/classify";
 import { identifyLicenseText } from "@/lib/import/licenses";
@@ -10,6 +10,7 @@ import {
   type LicenseFileFact,
   softwareCommercialUse,
 } from "./facts";
+import { MAX_README_CHARS, readmeAllowed, readStoredReadme } from "./readme";
 import type { SoftwareSource } from "./source";
 
 // The weekly check of one catalogue entry (Phase 10, steps 2 and 3; the job
@@ -88,7 +89,12 @@ async function readLicenses(
   name: string,
   sha: string,
   now: Date,
-): Promise<{ codeLicense: string | null; sources: LicenseSources }> {
+): Promise<{
+  codeLicense: string | null;
+  sources: LicenseSources;
+  /** The README as read, for the page when its licence allows (step 5). */
+  readmeText: { path: string; text: string } | null;
+}> {
   const tree = await source.tree(owner, name, sha);
   const found = classifyTree(tree);
   const files: LicenseFileFact[] = [];
@@ -109,12 +115,14 @@ async function readLicenses(
   const code = codeLicenseFrom(files);
 
   let readme: LicenseSources["readme"] = null;
+  let readmeText: { path: string; text: string } | null = null;
   let conflict: string[] | null = null;
   if (found.readme) {
     try {
       const text = decode(
         await source.file(owner, name, sha, found.readme, MAX_README_BYTES),
       );
+      readmeText = { path: found.readme, text };
       const named = readmeClaims(text).licenses;
       readme = { path: found.readme, named };
       const ids = files.flatMap((f) => (f.id ? [f.id] : []));
@@ -136,6 +144,61 @@ async function readLicenses(
       readme,
       conflict,
     },
+    readmeText,
+  };
+}
+
+/** The README alone, at a commit (an unchanged repository, step 5). */
+async function readReadme(
+  source: SoftwareSource,
+  owner: string,
+  name: string,
+  sha: string,
+): Promise<{ path: string; text: string } | null> {
+  const found = classifyTree(await source.tree(owner, name, sha));
+  if (!found.readme) return null;
+  try {
+    return {
+      path: found.readme,
+      text: decode(
+        await source.file(owner, name, sha, found.readme, MAX_README_BYTES),
+      ),
+    };
+  } catch (e) {
+    if (!(e instanceof GitHubError)) throw e;
+    return null;
+  }
+}
+
+/**
+ * What to store as the entry's README (layouts step 5): the text read at
+ * this commit while the code's licence allows copying it, nothing (DbNull)
+ * when it no longer does or the README is gone, or undefined to keep it.
+ */
+async function readmeUpdate(
+  source: SoftwareSource,
+  repo: { owner: string; name: string; sha: string },
+  read: { path: string; text: string } | null | undefined,
+  stored: unknown,
+  codeLicense: string | null,
+  now: Date,
+): Promise<Prisma.InputJsonValue | typeof Prisma.DbNull | undefined> {
+  const had = readStoredReadme(stored);
+  if (!readmeAllowed(codeLicense)) return had ? Prisma.DbNull : undefined;
+  // The same commit, already stored: nothing to read again.
+  if (read === undefined && had?.commit === repo.sha) return undefined;
+  const text =
+    read === undefined
+      ? await readReadme(source, repo.owner, repo.name, repo.sha)
+      : read;
+  if (!text || text.text.length > MAX_README_CHARS) {
+    return had ? Prisma.DbNull : undefined;
+  }
+  return {
+    path: text.path,
+    commit: repo.sha,
+    text: text.text,
+    readAt: now.toISOString(),
   };
 }
 
@@ -185,6 +248,15 @@ export async function checkSoftware(
     const codeLicense = reviewed
       ? entry.codeLicense
       : (licenses?.codeLicense ?? entry.codeLicense);
+    // The README for the page, under the licence just settled (step 5).
+    const readme = await readmeUpdate(
+      source,
+      { owner, name, sha: head.sha },
+      licenses ? licenses.readmeText : undefined,
+      entry.readme,
+      codeLicense,
+      now,
+    );
 
     await db.software.update({
       where: { id: entry.id },
@@ -201,6 +273,7 @@ export async function checkSoftware(
           licenseSources: json(sources),
         }),
         commercialUse: softwareCommercialUse({ ...entry, codeLicense }),
+        ...(readme !== undefined && { readme }),
         checkedAt: now,
         checkError: null,
       },

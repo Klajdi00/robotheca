@@ -44,6 +44,9 @@ export const metadata: Metadata = {
   },
   description:
     "Discover open-source physical robots: 3D models, parts lists with prices, code, AI models and build guides, all in one place.",
+  // The site's name for search engines and shares (og:site_name), with
+  // the home page's WebSite data (2026-11-06).
+  openGraph: { siteName: "Robotheca" },
 };
 
 // The same for every visitor (the owner's capacity fix 3, 2026-10-28):

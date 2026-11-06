@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/layout/section";
 import {
@@ -14,6 +15,7 @@ import {
   openConflicts,
   softwareLabels,
 } from "@/lib/software/facts";
+import { missingFacts, NOT_STORED_ANYWHERE } from "@/lib/software/missing";
 import { CATEGORY_NAMES, KIND_NAMES } from "@/lib/software/names";
 import { publishBlockers } from "@/lib/software/publish";
 import { PublishButtons } from "@/components/software/publish-buttons";
@@ -104,6 +106,7 @@ export default async function SoftwareAdminPage() {
     const labels = softwareLabels(e, now);
     const review = e.review as { at?: string } | null;
     const blockers = publishBlockers(e, waitingForOwner);
+    const missing = missingFacts(e);
     return (
       <li
         key={e.id}
@@ -198,6 +201,19 @@ export default async function SoftwareAdminPage() {
         ) : (
           <p className="text-muted">No description yet.</p>
         )}
+        {/* Left out of the public page until Robotheca has them (the
+            owner, 2026-11-06). */}
+        {missing.length > 0 && (
+          <p className="text-[14px] text-text-2">
+            <strong className="text-text">Not shown on its page:</strong>{" "}
+            {missing.join("; ")}.
+          </p>
+        )}
+        <p className="text-[14px]">
+          <Link href={`/admin/software/${e.slug}/use-it`} className={link}>
+            Use it: the creator&apos;s commands
+          </Link>
+        </p>
         <div className="flex flex-wrap items-start gap-4">
           <PublishButtons
             slug={e.slug}
@@ -271,6 +287,11 @@ export default async function SoftwareAdminPage() {
             : `${first.length} ${first.length === 1 ? "is" : "are"} waiting for you: confirm or change each recommendation.`}{" "}
           The weekly check reads licenses from each project&apos;s files; what
           it cannot settle comes here. Publishing comes with the descriptions.
+        </p>
+        <p className="text-[14px] text-text-2">
+          Pages show a fact only when Robotheca has it; each entry below lists
+          what its page leaves out. Not stored for any entry yet:{" "}
+          {NOT_STORED_ANYWHERE.join(", ")}.
         </p>
         {first.length > 0 && (
           <section className="flex flex-col gap-4">

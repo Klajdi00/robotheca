@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
-import { pool } from "./support/session";
+import { pool, signInAs } from "./support/session";
 import { refreshPages } from "./support/refresh";
 
 // Phase 10, step 8: the public catalogue, /software and /ai-models, and an
@@ -23,6 +23,8 @@ function entries(project: string) {
     },
     model: { slug: `e2e-policy-${project}`, name: `E2E Policy ${project}` },
     draft: { slug: `e2e-drafty-${project}`, name: `E2E Drafty ${project}` },
+    // Published with few facts: what its page leaves out (2026-11-06).
+    bare: { slug: `e2e-bare-${project}`, name: `E2E Bare ${project}` },
   };
 }
 const mine = () => entries(test.info().project.name);
@@ -40,7 +42,7 @@ async function clean(project: string) {
 
 test.beforeAll(async ({}, info) => {
   const project = info.project.name;
-  const { tool, model, draft } = entries(project);
+  const { tool, model, draft, bare } = entries(project);
   await clean(project);
   const insert = (values: Record<string, unknown>) => {
     const columns = Object.keys(values);
@@ -85,6 +87,66 @@ test.beforeAll(async ({}, info) => {
     lastCommitAt: recent,
     defaultBranch: "main",
     checkedAt: recent,
+    // The creator's README, as the weekly check keeps it under Apache-2.0
+    // (layouts step 5).
+    readme: JSON.stringify({
+      path: "README.md",
+      commit: COMMIT,
+      text: "# Pathfinder\n\nPlans paths for small robots. See [the guide](docs/guide.md).\n",
+      readAt: "2026-11-06T12:00:00.000Z",
+    }),
+    // "Use it" as saved (layouts step 4): one block the owner approved,
+    // one still waiting for the owner (never shown).
+    useIt: JSON.stringify([
+      {
+        label: "From PyPI",
+        code: "pip install robot-lib",
+        source: {
+          repo: "docs-org/robot-lib",
+          path: "docs/source/installation.mdx",
+          commit: "7".repeat(40),
+          lines: [27, 27],
+        },
+        checkedBy: "review-agent",
+        checkedAt: "2026-11-06T12:00:00.000Z",
+        status: "approved",
+        approvedBy: "owner",
+        approvedAt: "2026-11-07T09:00:00.000Z",
+      },
+      // A downloaded script run by the install: a link, never the command.
+      {
+        label: "Then install it",
+        code: "Then install it in editable mode:",
+        source: {
+          repo: "docs-org/robot-lib",
+          path: "docs/source/installation.mdx",
+          commit: "7".repeat(40),
+          lines: [12, 12],
+        },
+        checkedBy: "review-agent",
+        checkedAt: "2026-11-06T12:00:00.000Z",
+        status: "approved",
+        approvedBy: "review-agent",
+        approvedAt: "2026-11-06T13:00:00.000Z",
+        show: "link",
+        linkNote:
+          "This install runs a script downloaded from the internet; read it on the creator's page first.",
+      },
+      {
+        label: `From source ${project}`,
+        code: "git clone https://github.com/docs-org/robot-lib.git\ncd robot-lib",
+        source: {
+          repo: "docs-org/robot-lib",
+          path: "docs/source/installation.mdx",
+          commit: "7".repeat(40),
+          lines: [8, 9],
+        },
+        checkedBy: "review-agent",
+        checkedAt: "2026-11-06T12:00:00.000Z",
+        status: "pending",
+        note: "Runs Docker, not one of the tools you listed.",
+      },
+    ]),
   });
   await insert({
     id: model.slug,
@@ -104,6 +166,15 @@ test.beforeAll(async ({}, info) => {
     codeLicense: "MIT",
     weightsLicense: "CC-BY-NC-4.0",
     weightsSource: `https://huggingface.co/example/${model.slug}`,
+    // As the worker's Hugging Face run stores them (layouts step 3).
+    hubFigures: JSON.stringify({
+      repo: `example/${model.slug}`,
+      downloads: 161900,
+      likes: 492,
+      parameters: 450046176,
+      gated: true,
+    }),
+    hubReadAt: new Date("2026-11-06T09:00:00Z"),
     commercialUse: "NO",
     licenseSources: JSON.stringify({
       commit: COMMIT,
@@ -112,6 +183,25 @@ test.beforeAll(async ({}, info) => {
     }),
     lastCommitAt: recent,
     checkedAt: recent,
+  });
+  await insert({
+    id: bare.slug,
+    slug: bare.slug,
+    status: "PUBLISHED",
+    publishedAt: recent,
+    publishedBy: "review-agent",
+    name: bare.name,
+    category: "HUMANOIDS_LEARNING",
+    type: "AI_MODEL",
+    kind: "AI_MODEL",
+    sourceUrl: `https://github.com/example/${bare.slug}`,
+    platform: "GITHUB",
+    codeLicense: "MIT",
+    weightsLicense: "LicenseRef-Llama-2-Community-License",
+    commercialUse: "YES",
+    commercialUseOverride: "YES",
+    commercialUseNote:
+      "Read as the Llama 2 Community License: commercial use allowed, a separate license above 700 million monthly users, and an acceptable use policy.",
   });
   await insert({
     id: draft.slug,
@@ -285,7 +375,8 @@ test("an entry's page shows its licenses, its robots and nothing to buy", async 
     page.getByText("Plans paths for small mobile robots."),
   ).toBeVisible();
 
-  const uses = page.getByRole("region", { name: "Robots that can run it" });
+  // "Robots that can run it" is "Works with" since the layout (item 21).
+  const uses = page.getByRole("region", { name: /Works with/ });
   await expect(
     uses.getByRole("link", { name: /SO-101/ }).first(),
   ).toHaveAttribute("href", "/robots/so-101");
@@ -325,10 +416,244 @@ test("an AI model's page shows the weights license and the robots that can run i
   ).toHaveAttribute("href", `https://huggingface.co/example/${model.slug}`);
   await expect(licenses.getByText("No", { exact: true })).toBeVisible();
 
-  const canRun = page.getByRole("region", { name: "Robots that can run it" });
+  const canRun = page.getByRole("region", { name: /Works with/ });
   await expect(
     canRun.getByText(`${model.name} runs on the SO-101 arm.`),
   ).toBeVisible();
+  await expectNoAxeErrors(page);
+});
+
+test("an AI model's page shows its Hugging Face figures with the day they were read", async ({
+  page,
+}) => {
+  const { model, tool } = mine();
+  await page.goto(`/software/${model.slug}`);
+  const facts = page.getByRole("region", { name: "Facts" });
+  await expect(facts.getByText("450 million")).toBeVisible();
+  await expect(
+    facts.getByText(
+      "450,046,176, counted by Hugging Face from the weight files",
+    ),
+  ).toBeVisible();
+  await expect(facts.getByText("161,900")).toBeVisible();
+  await expect(
+    facts.getByText("in the 30 days before 6 Nov 2026"),
+  ).toBeVisible();
+  await expect(
+    facts.locator("div", { hasText: "Likes on Hugging Face" }).last(),
+  ).toHaveText("Likes on Hugging Face492read on 6 Nov 2026");
+  await expect(facts.getByText(/Gated on Hugging Face/)).toBeVisible();
+  await expect(facts.getByText("Not read yet")).toHaveCount(0);
+  await expectNoAxeErrors(page);
+
+  // Software has no Hugging Face figures.
+  await page.goto(`/software/${tool.slug}`);
+  await expect(
+    page
+      .getByRole("region", { name: "Facts" })
+      .getByText("Downloads on Hugging Face"),
+  ).toHaveCount(0);
+});
+
+test("Use it shows the creator's own command, linked to its lines", async ({
+  page,
+}) => {
+  const { tool, model } = mine();
+  await page.goto(`/software/${tool.slug}`);
+  const use = page.getByRole("region", { name: /Use it/ });
+  await expect(use.getByRole("heading", { name: "From PyPI" })).toBeVisible();
+  // Only the block the owner approved; the pending one waits.
+  await expect(use.locator("pre")).toHaveText("pip install robot-lib");
+  await expect(use.getByText(/From source/)).toHaveCount(0);
+  // A block shown as a link: its line and the creator's steps, no command.
+  await expect(
+    use.getByRole("heading", { name: "Then install it" }),
+  ).toBeVisible();
+  await expect(
+    use.getByText(
+      "This install runs a script downloaded from the internet; read it on the creator's page first.",
+    ),
+  ).toBeVisible();
+  await expect(
+    use.getByRole("link", { name: /The creator's install steps/ }),
+  ).toHaveAttribute(
+    "href",
+    `https://github.com/docs-org/robot-lib/blob/${"7".repeat(40)}/docs/source/installation.mdx#L12`,
+  );
+  await expect(use.getByText("Then install it in editable mode:")).toHaveCount(
+    0,
+  );
+  await expect(
+    use.getByRole("button", { name: /Copy the From PyPI block/ }),
+  ).toBeVisible();
+  await expect(
+    use.getByRole("link", {
+      name: /From docs\/source\/installation\.mdx at 7777777, line 27/,
+    }),
+  ).toHaveAttribute(
+    "href",
+    `https://github.com/docs-org/robot-lib/blob/${"7".repeat(40)}/docs/source/installation.mdx#L27`,
+  );
+  // Which version each part was read at, in one line (2026-11-06).
+  await expect(
+    page.getByText(
+      /^Robotheca read the repository at two versions: the summary, the facts and the README at bbbbbbb \(read on .+\) and the install commands at 7777777 \(read on 6 Nov 2026\)\.$/,
+    ),
+  ).toBeVisible();
+  await expectNoAxeErrors(page);
+  // Without blocks, the creator's own steps, as a link.
+  await page.goto(`/software/${model.slug}`);
+  await expect(
+    page
+      .getByRole("region", { name: /Use it/ })
+      .getByText("How to load it, in the creator's words:"),
+  ).toBeVisible();
+});
+
+test("a page shows only the facts Robotheca has, and conditions as conditions", async ({
+  page,
+}) => {
+  const { bare } = mine();
+  await page.goto(`/software/${bare.slug}`, FIRST_VISIT);
+  await expect(
+    page.getByRole("heading", { level: 1, name: bare.name }),
+  ).toBeVisible();
+  const main = page.getByRole("main");
+  // No "not yet" and no box saying what is missing (the owner, 2026-11-06).
+  await expect(
+    main.getByText(/not (stored|read|built|checked|rated) yet/i),
+  ).toHaveCount(0);
+  await expect(main.getByText(/GPU memory|ROS 2 distributions/)).toHaveCount(0);
+  await expect(main.getByText("Description coming soon")).toHaveCount(0);
+  await expect(main.locator(".border-dashed")).toHaveCount(0);
+  // No robot linked: no "Works with", in the page or its contents.
+  await expect(page.getByRole("region", { name: /Works with/ })).toHaveCount(0);
+  await expect(
+    page.getByRole("navigation", { name: "On this page" }).getByRole("link"),
+  ).toHaveText(["AOverview", "BFiles and versions", "CUse it"]);
+  // Commercial use under the Llama 2 license: allowed, with conditions.
+  const licenses = page.getByRole("region", { name: "Licenses" });
+  const use = licenses.getByText("Yes, with conditions", { exact: true });
+  await expect(use).toBeVisible();
+  await expect(use).not.toHaveClass(/text-success/);
+  await expect(
+    licenses.getByText(/a separate license above 700 million monthly users/),
+  ).toBeVisible();
+  await expectNoAxeErrors(page);
+});
+
+test("an admin adds a block only when it is word for word in the file", async ({
+  page,
+  context,
+}) => {
+  const { model } = mine();
+  await signInAs(context, "admin");
+  await page.goto(`/admin/software/${model.slug}/use-it`);
+  await expect(
+    page.getByRole("heading", { level: 1, name: `${model.name}: Use it` }),
+  ).toBeVisible();
+  const file = `https://github.com/docs-org/robot-lib/blob/${"7".repeat(40)}/docs/source/installation.mdx`;
+  await page.getByLabel("Label").fill("Remote");
+  await page
+    .getByLabel("The code, copied from the file")
+    .fill("pip install 'robot-lib[remote]'");
+  await page.getByLabel("The file on GitHub, at a full commit").fill(file);
+  await page.getByRole("button", { name: "Add the block" }).click();
+  await expect(page.locator("#use-it-error")).toContainText(
+    "not word for word",
+  );
+
+  await page.getByLabel("Label").fill("From source");
+  await page
+    .getByLabel("The code, copied from the file")
+    .fill("git clone https://github.com/docs-org/robot-lib.git\ncd robot-lib");
+  await page.getByRole("button", { name: "Add the block" }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Saved" }),
+  ).toContainText(
+    'Saved "From source": lines 8–9 of docs/source/installation.mdx.',
+  );
+  await expect(page.getByRole("heading", { name: "Blocks (1)" })).toBeVisible();
+  // An admin's own block is that admin's check: shown at once.
+  await expect(page.getByText("· shown on the page")).toBeVisible();
+  await page.getByRole("button", { name: "Remove" }).click();
+  await expect(
+    page.getByRole("heading", { name: "No block yet" }),
+  ).toBeVisible();
+});
+
+test("the owner approves a waiting block on /admin/use-it, then it shows", async ({
+  page,
+  context,
+}, testInfo) => {
+  const { tool } = mine();
+  const label = `From source ${testInfo.project.name}`;
+  await signInAs(context, "admin");
+  await page.goto("/admin/use-it");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Install commands to check" }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: label })).toBeVisible();
+  // The review agent's reason for leaving it to the owner.
+  await expect(
+    page
+      .getByRole("listitem")
+      .filter({ has: page.getByRole("heading", { name: label }) })
+      .getByText("Left for you: Runs Docker, not one of the tools you listed."),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: `Approve "${label}" for ${tool.name}` })
+    .click();
+  await expect(page.getByRole("heading", { name: label })).toHaveCount(0);
+  // The entry's page shows it now (its ready copy made again).
+  await expect
+    .poll(
+      async () => {
+        await page.goto(`/software/${tool.slug}`);
+        return page
+          .getByRole("region", { name: /Use it/ })
+          .getByRole("heading", { name: label })
+          .count();
+      },
+      { timeout: 20_000 },
+    )
+    .toBe(1);
+});
+
+test("Overview shows the creator's README under its licence, credited", async ({
+  page,
+}) => {
+  const { tool } = mine();
+  await page.goto(`/software/${tool.slug}`);
+  const overview = page.getByRole("region", { name: /Overview/ });
+  await expect(
+    overview.getByText(
+      /The creator's own README, copied as written: README\.md by @example, at commit bbbbbbb, under/,
+    ),
+  ).toBeVisible();
+  await expect(
+    overview.getByRole("link", { name: /The original on GitHub/ }),
+  ).toHaveAttribute(
+    "href",
+    `https://github.com/example/${tool.slug}/blob/${COMMIT}/README.md`,
+  );
+  // Closed at first; its text is in the page all the same.
+  const more = overview.getByText("Read the README here");
+  await expect(more).toBeVisible();
+  await expect(
+    overview.getByText("Plans paths for small robots."),
+  ).toBeHidden();
+  await more.click();
+  await expect(
+    overview.getByText("Plans paths for small robots."),
+  ).toBeVisible();
+  // A link to a file of the repository opens it on GitHub, at the commit.
+  await expect(
+    overview.getByRole("link", { name: /the guide/ }),
+  ).toHaveAttribute(
+    "href",
+    `https://github.com/example/${tool.slug}/blob/${COMMIT}/docs/guide.md`,
+  );
   await expectNoAxeErrors(page);
 });
 

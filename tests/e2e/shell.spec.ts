@@ -54,9 +54,19 @@ test("the footer links to Robotheca's accounts, links only", async ({
     (await page.locator('script[type="application/ld+json"]').textContent()) ??
       "{}",
   );
-  expect(data["@type"]).toBe("Organization");
-  expect(data.name).toBe("Robotheca");
-  expect(data.sameAs).toEqual(socialLinks.map((l) => l.href));
+  // Organization and WebSite, the site's name for search results
+  // (2026-11-06).
+  const [org, site] = data["@graph"];
+  expect(org["@type"]).toBe("Organization");
+  expect(org.name).toBe("Robotheca");
+  expect(org.sameAs).toEqual(socialLinks.map((l) => l.href));
+  expect(site["@type"]).toBe("WebSite");
+  expect(site.name).toBe("Robotheca");
+  expect(site.url).toBe(org.url);
+  await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute(
+    "content",
+    "Robotheca",
+  );
 });
 
 // Public beta steps 5 and 7 (2026-10-14): the Beta label, a feedback link,

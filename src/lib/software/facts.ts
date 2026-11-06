@@ -103,6 +103,41 @@ export function softwareCommercialUse(
   return "YES";
 }
 
+/**
+ * A license with its own terms (a LicenseRef-: Llama, Gemma, NVIDIA's) or
+ * with use restrictions (the OpenRAIL family): commercial use, when
+ * allowed, comes with conditions.
+ */
+const CONDITIONAL_LICENSE = /LicenseRef-|RAIL/i;
+
+/**
+ * Commercial use as shown (the owner, 2026-11-06): "Yes, with conditions"
+ * (not green) when it is allowed under a custom or conditional license,
+ * as OpenVLA's weights under the Llama 2 Community License.
+ */
+export function commercialUseShown(entry: {
+  commercialUse: CommercialUse | null;
+  codeLicense: string | null;
+  weightsLicense: string | null;
+  assetsLicense: string | null;
+}): { label: string; tone: "success" | "warning" | "plain" } | null {
+  const { commercialUse } = entry;
+  if (!commercialUse) return null;
+  if (commercialUse !== "YES")
+    return {
+      label: commercialUse === "NO" ? "No" : "Unknown",
+      tone: "warning",
+    };
+  const conditional = [
+    entry.codeLicense,
+    entry.weightsLicense,
+    entry.assetsLicense,
+  ].some((license) => license && CONDITIONAL_LICENSE.test(license));
+  return conditional
+    ? { label: "Yes, with conditions", tone: "plain" }
+    : { label: "Yes", tone: "success" };
+}
+
 export type SoftwareLabel =
   | "no_license"
   | "licensed_per_package"

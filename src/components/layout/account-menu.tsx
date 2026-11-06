@@ -151,6 +151,11 @@ export function AccountMenu({
           </Link>
         )}
         {admin && (
+          <Link href="/admin/use-it" className={item}>
+            Install commands to check
+          </Link>
+        )}
+        {admin && (
           <Link href="/admin/links" className={item}>
             Link check
           </Link>

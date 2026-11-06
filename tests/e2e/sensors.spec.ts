@@ -44,8 +44,10 @@ test("an admin confirms a tag; it then shows on the page and in Explore", async 
   const sensorsOf = async () => {
     await refreshPages();
     await page.goto("/robots/lekiwi");
+    // The facts show under the header on phones and in the side column on
+    // desktop (item 21): the one in view.
     return page
-      .locator("dt", { hasText: /^Sensors$/ })
+      .locator("dt:visible", { hasText: /^Sensors$/ })
       .locator("xpath=following-sibling::dd[1]")
       .innerText()
       .catch(() => "");
