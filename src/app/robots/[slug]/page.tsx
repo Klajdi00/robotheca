@@ -154,6 +154,7 @@ export async function generateMetadata({
       title,
       description,
       type: "article",
+      siteName: "Robotheca",
       url: `/robots/${robot.slug}`,
       // The image is the share card (opengraph-image.tsx, 2026-10-23),
       // with the photo inside it when its license allows.

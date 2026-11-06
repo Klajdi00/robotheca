@@ -34,7 +34,8 @@ export function readVersions(parts: ReadPart[]): ReadGroup[] | null {
   for (const part of parts) {
     if (!part.commit) continue;
     const group = groups.get(part.commit) ?? { what: [], at: null };
-    group.what.push(part.what);
+    // Several install blocks at one commit are named once.
+    if (!group.what.includes(part.what)) group.what.push(part.what);
     if (part.at && (!group.at || part.at > group.at)) group.at = part.at;
     groups.set(part.commit, group);
   }

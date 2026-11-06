@@ -69,16 +69,34 @@ export async function generateStaticParams() {
 }
 const COPY = HOME_COPY_PATH.split("/").pop();
 
-/** Schema.org Organization, on the home page as Google recommends. */
+/**
+ * Schema.org Organization and WebSite, on the home page as Google
+ * recommends: WebSite's name is the site name Google shows in results
+ * (developers.google.com/search/docs/appearance/site-names, read
+ * 2026-11-06; the owner: "robotheca" found only our Discourse thread).
+ */
 const organizationJsonLd = {
   "@context": "https://schema.org",
-  "@type": "Organization",
-  name: siteName,
-  url: siteUrl,
-  logo: `${siteUrl}/icon.svg`,
-  description: "The open-source library for physical robots.",
-  email: contactEmail,
-  sameAs: socialLinks.map((link) => link.href),
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${siteUrl}/#organization`,
+      name: siteName,
+      url: siteUrl,
+      logo: `${siteUrl}/icon.svg`,
+      description: "The open-source library for physical robots.",
+      email: contactEmail,
+      sameAs: socialLinks.map((link) => link.href),
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      name: siteName,
+      alternateName: "robotheca.org",
+      url: siteUrl,
+      publisher: { "@id": `${siteUrl}/#organization` },
+    },
+  ],
 };
 
 const query = (q: Partial<ExploreQuery>): ExploreQuery => ({

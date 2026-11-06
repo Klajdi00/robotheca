@@ -114,6 +114,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       type: "article",
+      siteName: "Robotheca",
       url: entryHref(entry.slug),
     },
   };

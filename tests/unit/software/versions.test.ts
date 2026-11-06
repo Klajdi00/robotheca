@@ -41,6 +41,20 @@ describe("readVersions", () => {
     ).toBeNull();
   });
 
+  it("names several install blocks at one commit once", () => {
+    expect(
+      readVersions([
+        { what: "the facts", commit: "a", at: null },
+        { what: "the install commands", commit: "b", at: null },
+        { what: "the install commands", commit: "b", at: day("2026-11-06") },
+      ])?.[1],
+    ).toEqual({
+      what: "the install commands",
+      commit: "b",
+      at: day("2026-11-06"),
+    });
+  });
+
   it("joins three parts with commas", () => {
     const groups = readVersions([
       { what: "the summary", commit: "a", at: null },
