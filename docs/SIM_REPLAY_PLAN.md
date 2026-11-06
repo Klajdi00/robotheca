@@ -80,8 +80,13 @@ user by Hugging Face; Robotheca would only show that command (with b).
 
 ## Where it fits
 
+**The owner's decision of 2026-11-06**: "as you recommend": b right after
+the robot.yaml validator (docs/BUILD_PLAN.md item 2b), with the free
+command that trains on the user's own Hugging Face account; a after 1.0;
+"No cloud training on our own GPUs."
+
 "1.0" read as the end of the build plan (every feature done, then robots
-and partnerships). Recommended:
+and partnerships). The recommendation was:
 - **b before 1.0**, right after the validator (item 2): it uses layouts
   step 4's commands and the worker's MuJoCo check, and backs the promise
   "you can rebuild it" with "you can simulate it".
