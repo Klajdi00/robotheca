@@ -62,7 +62,9 @@ export default async function MentionsAdminPage() {
               >
                 <p className="text-[15px]">
                   <span className="font-bold">{m.name}</span>
-                  {m.person && <span className="text-muted"> (a person)</span>},{" "}
+                  {m.person && (
+                    <span className="text-muted"> (a person)</span>
+                  )},{" "}
                   <a href={m.url} className="text-link underline">
                     {m.title}
                   </a>
