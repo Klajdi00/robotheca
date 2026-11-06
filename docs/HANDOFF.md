@@ -132,7 +132,18 @@ them into the repository (private chats, the owner's account name).
 
 Older steps that are the owner's: OWNER_QUEUE.md "Now".
 
-## Now (6 November, 12:00 UTC)
+## Now (6 November, 12:40 UTC)
+
+Live: 273e795 (12:25 UTC; backup pre-1106d-20261106-1223). Waiting for
+others: the message to Hugging Face (docs/outreach/requests/
+2026-11-06-hugging-face-api.md), sent by the owner; the figures stay off
+until the answer; **with no answer two weeks after it is sent (20
+November if sent on the 6th), tell the owner**. Simulation: item 2b of
+docs/BUILD_PLAN.md after the validator; the replay after 1.0. Layouts
+step 4 in progress on layouts-v3 (docs/use-it/: batch 1 done, entries
+26–100 next).
+
+## Earlier (6 November, 12:00 UTC)
 
 Live: f5243f5 (11:20 UTC; backup pre-1106c-20261106-1118), then the data
 of OWNER_QUEUE 22.39 (the three guides published; LeRobot v0.7.0's note,
