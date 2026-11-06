@@ -31,10 +31,11 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ["400"],
 });
 
-// The visitor's theme, set before the page paints (light unless they chose
-// dark with the header's button, theme-toggle.tsx): every visitor gets the
-// same ready copy of a page, so the choice cannot come from the server.
-const THEME_SCRIPT = `try{if(localStorage.getItem("robotheca-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}`;
+// The visitor's theme, set before the page paints: their choice with the
+// header's button (theme-toggle.tsx), or on a first visit their device's
+// setting (the owner, 2026-11-06). Every visitor gets the same ready copy
+// of a page, so the choice cannot come from the server.
+const THEME_SCRIPT = `try{var t=localStorage.getItem("robotheca-theme");if(t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark"}catch(e){}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

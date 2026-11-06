@@ -3,14 +3,20 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { cx } from "@/lib/cx";
 
-// Light or dark (the redesign, the owner, 2026-10-28): light by default,
-// dark when the visitor chooses it here. The choice stays in this browser
-// only (localStorage), and src/app/layout.tsx applies it before the page
-// paints.
+// Light or dark (the redesign, the owner, 2026-10-28): a first visit
+// follows the device's setting (the owner, 2026-11-06), and the visitor's
+// choice here wins from then on. The choice stays in this browser only
+// (localStorage), and src/app/layout.tsx applies it before the page paints.
 
 export const THEME_KEY = "robotheca-theme";
 
 type Theme = "light" | "dark";
+
+/** The theme to show: the stored choice, or the device's setting. */
+export function wantedTheme(stored: string | null, deviceDark: boolean): Theme {
+  if (stored === "dark" || stored === "light") return stored;
+  return deviceDark ? "dark" : "light";
+}
 
 const listeners = new Set<() => void>();
 function subscribe(listener: () => void) {
@@ -32,14 +38,19 @@ export function ThemeToggle({ className }: { className?: string }) {
   // A page the browser builds by itself (Next's error shell, e.g. a
   // missing robot's 404) never ran the head script: apply the choice here.
   useEffect(() => {
+    const root = document.documentElement;
+    let stored: string | null = null;
     try {
-      const root = document.documentElement;
-      if (localStorage.getItem(THEME_KEY) === "dark" && !root.dataset.theme) {
-        root.dataset.theme = "dark";
-        for (const listener of listeners) listener();
-      }
+      stored = localStorage.getItem(THEME_KEY);
     } catch {
-      // Storage blocked: the light theme stays.
+      // Storage blocked: the device's setting decides.
+    }
+    const deviceDark = window.matchMedia(
+      "(prefers-color-scheme: dark)",
+    ).matches;
+    if (wantedTheme(stored, deviceDark) === "dark" && !root.dataset.theme) {
+      root.dataset.theme = "dark";
+      for (const listener of listeners) listener();
     }
   }, []);
 
