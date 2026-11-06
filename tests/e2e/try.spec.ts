@@ -45,7 +45,12 @@ test.describe("Try it in the browser", () => {
     });
 
     await page.goto("/robots/so-101");
-    await page.getByRole("link", { name: "Try it in the browser" }).click();
+    // The layouts' robot page has it twice (by the 3D view and in the
+    // Simulation section), both to the same page: the first one.
+    await page
+      .getByRole("link", { name: "Try it in the browser" })
+      .first()
+      .click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "Try SO-101 in the browser",
     );
