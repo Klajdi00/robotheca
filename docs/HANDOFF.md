@@ -132,18 +132,20 @@ them into the repository (private chats, the owner's account name).
 
 Older steps that are the owner's: OWNER_QUEUE.md "Now".
 
-## Now (6 November, 11:00 UTC)
+## Now (6 November, 12:00 UTC)
 
-Live: 41a2190 (about 10:00 UTC; backup pre-1106b-20261106-0959): the
-professional site (/legal, /how-robotheca-earns, the click counter, shop
-codes switched off). On page-fixes-1104, not live: 042a65c and 459519d,
-the guide checker's fixes for LeKiwi, Open Duck and DigiArm; after the
-deploy go, run scratchpad reviews/guides-fix8.ts with ops8.json (backup
-first). Waiting for the same kind of go: the LeRobot v0.7.0 data
-(scratchpad lerobot-070/lerobot-apply.sh: LeRobot's check, its note, the
-3 robots' links). GitHub Actions answer: docs/CI_ON_GITHUB.md. Next:
-layouts step 3 (the Hugging Face figures), then step 4 with LeRobot
-v0.7.0's commands (docs/LAYOUTS_PLAN.md). Details: OWNER_QUEUE 22.38.
+Live: f5243f5 (11:20 UTC; backup pre-1106c-20261106-1118), then the data
+of OWNER_QUEUE 22.39 (the three guides published; LeRobot v0.7.0's note,
+check and links; PingTi's line). main is at 273e795 (the phone header's
+avatar fix and docs), not live; the full check now runs on GitHub before
+each deploy (docs/CI_ON_GITHUB.md). Layouts: layouts-v3 (worktree in the
+session's scratchpad layouts-wt) has steps 1–3, main merged in (383a885);
+step 3, the Hugging Face figures, is switched off (HUB_FIGURES) until the
+owner decides about /bot's promise. Its browser tests run from the main
+checkout with the branch's commit checked out (Turbopack does not follow
+the worktree's node_modules junction), then `git checkout
+page-fixes-1104` and `npx prisma generate`. Next: layouts step 4 (install
+commands, LeRobot v0.7.0's first; docs/LAYOUTS_PLAN.md).
 
 ## Earlier (6 November, 06:10 UTC)
 
