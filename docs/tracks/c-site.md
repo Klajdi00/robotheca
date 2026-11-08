@@ -108,8 +108,43 @@ keep it when you merge main.
 65a030f, clean). Checked here: lint, format, type check, 1,986
 unit tests.
 
-**Next**: item 2 of the owner's message, the six home photos changing
-every Monday.
+**Done: the six home photos change every Monday** (1788890, 7936134; the
+owner's item 2 of 2026-11-08):
+- Robots scored 80 or more with a real photo (never a 3D render), at most
+  one per creator, every type before a second of any, never a robot shown
+  the week before. A diagram or a blurry stage shot can't be told from a
+  photo by code: the admin keeps such a robot off.
+- One pick per week, stored the first time the week's home page is made
+  (HomeWeek), so every visitor sees the same six and the ready copy stays
+  valid; written again only when a pin, a block or an unpublished robot
+  changes it, keeping the rest. The week turns on Monday at 00:00 UTC, as
+  the featured robot's does (01:00 in Paris).
+- /admin/home-photos ("Home photos" in the admin menu): this week's six
+  with "Keep off the home page", up to 2 pins for the week (a name or an
+  address), the robots kept off with "Show again".
+- The featured robot keeps its place, first; the credit line is unchanged.
+- Migration 20261108180315_c_home_week (three tables of mine, no links to
+  other tables) matches the schema. Robot summaries now carry the
+  repository and its owner.
+
+Checked here: lint, format, 1,992 unit tests, 235 database tests (the
+pick's rules; the week stored once and kept; last week left out; a pin
+and a block mid-week keeping the rest; two pins at most), a build with no
+database (the home page still made on its first visit); signed in as an
+admin on local data at 1440 and 390 px: a pin goes first, a robot kept
+off is replaced, four of the six stay. Screenshots shown to the owner.
+
+**Ready for the check: 7936134** (after 21363fa; can go in a later
+deploy than Monday's).
+
+**Questions for the owner**
+1. **Too few robots at 80** (does not happen on the live site today: it
+   matters for a young catalogue and the browser tests' database): the
+   rest is filled with real photos of robots scored 50 or more, still
+   never last week's, never a render. Keep that (recommended), or show
+   fewer than six photos?
+2. **The week turns at 00:00 UTC on Monday** (01:00 in Paris), like the
+   featured robot. Keep (recommended), or midnight in Paris for both?
 
 ### 2026-11-08 (night): the mascot built; My workshop's text approved
 
