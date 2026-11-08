@@ -1,6 +1,7 @@
 import loadMujoco from "@mujoco/mujoco";
 import { describe, expect, it } from "vitest";
 import {
+  fellOver,
   judgePhysics,
   measurePhysics,
   PHYSICS_VERSION,
@@ -151,6 +152,7 @@ describe("joints that follow another, and a robot that tips over", () => {
     expect(tall.tiltDegrees).toBeGreaterThan(45);
     // Recorded only: falling over is the owner's question.
     expect(judgePhysics(tall).problems.join(" ")).not.toMatch(/tip|fell over/);
+    expect(fellOver(tall.tiltDegrees)).toBe(true);
     expect((await run(arm(joint(revolute), joint(revolute)))).tiltDegrees).toBe(
       null,
     );

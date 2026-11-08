@@ -31,6 +31,14 @@ const MAX_STEPS = 30_000;
 /** The speeds are read over the last half second. */
 const END_SECONDS = 0.5;
 
+/**
+ * A free-standing robot tipped further than this fell over: recorded, not
+ * a failure (the owner, 2026-11-08: it needs its controller to stand).
+ */
+export const FELL_OVER_DEGREES = 45;
+export const fellOver = (tiltDegrees: number | null | undefined): boolean =>
+  typeof tiltDegrees === "number" && tiltDegrees > FELL_OVER_DEGREES;
+
 /** Thresholds (calibrated on the live models after a deploy). */
 export const PHYSICS_LIMITS = {
   /** Fastest part at the end (m/s). */

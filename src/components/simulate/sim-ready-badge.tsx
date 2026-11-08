@@ -36,6 +36,14 @@ export function SimReadyBadge({
         <span className="font-mono">{simReady.commit.slice(0, 7)}</span> on{" "}
         {day(simReady.checkedAt)}.
       </p>
+      {simReady.fallsOver && (
+        // The owner, 2026-11-08: a robot that tips over without its own
+        // controller is still Sim-ready; its page says why it falls.
+        <p className="text-[15px] text-text-2">
+          It falls over in the simulation: standing needs its creator&apos;s own
+          controller, which the simulation does not run.
+        </p>
+      )}
       <Link
         href="/sim-ready"
         className="inline-flex min-h-11 items-center self-start text-[14px] font-semibold text-link hover:text-link-hover"

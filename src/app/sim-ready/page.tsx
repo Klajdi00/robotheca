@@ -45,10 +45,12 @@ export default async function SimReadyPage() {
         </li>
         <li>
           It holds together: the robot runs for {SETTLE_SECONDS} seconds with
-          gravity, held where it starts. No number becomes invalid, MuJoCo never
-          has to reset it, no part moves more than {PHYSICS_LIMITS.extents}{" "}
-          times the robot&apos;s size (at least {PHYSICS_LIMITS.minDisplacement}{" "}
-          m) from where it started, and at the end no part moves faster than{" "}
+          gravity, held where it starts (joints driven by torque motors are held
+          by Robotheca&apos;s own joint targets, as in &ldquo;Try it in the
+          browser&rdquo;). No number becomes invalid, MuJoCo never has to reset
+          it, no part moves more than {PHYSICS_LIMITS.extents} times the
+          robot&apos;s size (at least {PHYSICS_LIMITS.minDisplacement} m) from
+          where it started, and at the end no part moves faster than{" "}
           {PHYSICS_LIMITS.endSpeed} m/s.
         </li>
       </ul>
@@ -63,6 +65,12 @@ export default async function SimReadyPage() {
         <li>
           That you can train a robot in simulation out of the box: that needs a
           task (a scene, goals, rewards), which robot projects rarely ship.
+        </li>
+        <li>
+          That it stands on its own. A robot that balances (a humanoid, a robot
+          dog) needs its creator&apos;s controller to stand, which the check
+          does not run: if it falls over in the check, it is still Sim-ready,
+          and its page says so.
         </li>
       </ul>
 

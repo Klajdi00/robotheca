@@ -59,7 +59,25 @@ describe("simReady", () => {
       ready: true,
       commit: COMMIT,
       checkedAt: "2026-11-08T10:00:00.000Z",
+      fallsOver: false,
     });
+  });
+
+  it("stays ready when it tips over without its controller, and says so (the owner, 2026-11-08)", () => {
+    const fell = simReady(
+      robot({
+        ...loaded,
+        physics: judgePhysics({ ...measures, tiltDegrees: 80 }),
+      }),
+    );
+    expect(fell).toMatchObject({ ready: true, fallsOver: true });
+    const leaned = simReady(
+      robot({
+        ...loaded,
+        physics: judgePhysics({ ...measures, tiltDegrees: 20 }),
+      }),
+    );
+    expect(leaned).toMatchObject({ ready: true, fallsOver: false });
   });
 
   it("is not ready without a check, or with one of another commit", () => {
