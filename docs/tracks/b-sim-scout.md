@@ -100,6 +100,207 @@ the header; say so in your status when you add it).
 
 ## Status
 
+### 2026-11-08 (latest): the dry run's three doubts, and proposed fixes
+
+arXiv was already behind its own switch, off by default (`SCOUT_ARXIV`,
+f408ee0, below): the scout searches GitHub only.
+
+**What I changed in the check** (b58c865, 194fe67; PHYSICS_VERSION 3, so
+the simulate job checks every robot again; the label stays off):
+1. **Asimov 1**: a joint that follows a driven one (a URDF mimic joint)
+   now counts as driven. Its 10 gripper joints should pass.
+2. **"Still moving" was partly measured wrong.** The speed came from
+   MuJoCo's `cvel`, whose linear part is taken at a point near the
+   robot's root, not at each part, so a part far from the root read too
+   fast or too slow. The speed is now each part's own centre of mass over
+   one step. Some of the 13 may pass on that alone.
+3. **Recorded for the next dry run, never a reason to fail:**
+   `tiltDegrees` (how far a free-standing robot tipped), `unheldJoints`
+   (joints only torque or speed motors drive, which nothing holds in the
+   check), `endDrift` (how far any part really moved in the last half
+   second) and `fastestPart`.
+
+**What I found on small test models:** an arm with torque motors hangs
+limp in the check and swings (1 m/s after 3 s, so "still moving"); the
+same arm with position servos settles at once. A robot with torque
+motors needs its creator's controller to hold still, which the check
+does not run. That is the likely cause of many of the 13.
+
+**Proposed fixes, for the lead's approval** (after the next dry run,
+which shows each robot's `unheldJoints`, `endDrift` and `tiltDegrees`):
+- **A. Torque-driven joints:** during the check only, hold the joints
+  that only torque or speed motors drive with Robotheca's own joint
+  targets, as the browser already holds a URDF robot's joints. The check
+  is about the model holding together, not about the creator's
+  controller. **Recommended**, if the dry run shows `unheldJoints` on the
+  robots still failing.
+- **B. Jitter:** if some robots still fail with a high end speed but an
+  `endDrift` under 1 cm (parts touching and shaking in place), judge
+  "still moving" on `endDrift` over the last half second (for example
+  under 5 cm) instead of the fastest instant. Only if the dry run shows
+  such robots.
+- **C. OpenFigure (0.83 m):** the next dry run gives its `tiltDegrees`.
+  Over about 45°, it fell over. Whether that fails is the owner's
+  question 2 below (I recommend it does not: the check is about holding
+  together). The 1 m minimum stays: it only matters for robots smaller
+  than about 33 cm.
+
+### 2026-11-08 (late night): waiting for the lead's runs
+
+**Done** (all pushed; main merged at 5f5ed45):
+- **The scout runs on GitHub only** (f408ee0), after the lead found
+  export.arxiv.org's robots.txt says "Disallow: /". arXiv sits behind its
+  own switch, `SCOUT_ARXIV=on`, off by default; without it no request
+  goes to arXiv. /bot (never live with arXiv) now names GitHub's search
+  only, in English and Chinese, and a test checks /bot's text does not
+  name arXiv. /admin/scout and deploy/env.example say the same.
+- **The Sim-ready check, after the lead's dry run** (b58c865, f85f8f5):
+  - A joint that follows a driven one (a URDF `<mimic>`, which MuJoCo
+    loads as an active joint equality) now counts as driven, through
+    chains. Asimov 1's 10 gripper joints should pass that rule now.
+  - A free-standing robot's tilt over the 3 seconds is recorded
+    (`tiltDegrees`), never a reason to fail until the owner decides
+    (question 2 below). For OpenFigure, the next dry run shows it.
+  - PHYSICS_VERSION is 2: the simulate job checks every robot again, so
+    the lead's next dry run uses the new rules.
+  - /sim-ready says a joint may follow one that is driven.
+- "Suggest a robot" on Explore now sits in track C's explore-page.tsx
+  (one import, one line), since main moved the page there.
+- Checks: lint, type check, unit tests (1,898), database tests (206
+  passed; the 17 assistant tests still need pgvector 0.7+ here).
+
+**For the lead:**
+- "Still moving after 3 s" was the first reason (13 robots). To tell a
+  threshold too strict from a real problem, I need three of them with
+  their stored measures (`endSpeed`, `endSpin`, `motors`, and whether
+  the robot has a free joint): then I can say whether the end speed limit
+  (0.5 m/s) or the holding of motor-driven robots is the cause.
+- The scout is ready to try on the server in GitHub-only mode (`SCOUT=on`,
+  `SCOUT_ARXIV` unset); deploy/watch.sh is to be copied there.
+
+**Questions for the owner:**
+1. **arXiv.** Its robots.txt disallows every robot, so by the rules the
+   scout does not read it. Options: (a) leave arXiv off; the scout reads
+   GitHub only (as built now); (b) write to arXiv (a letter drafted by
+   Claude, sent by you) to ask whether the scout may use their API once
+   a day, and switch it on only after a yes, with /bot updated first.
+   **I recommend (a)** now; (b) later if GitHub alone misses robots that
+   papers publish.
+2. **A free-standing robot that falls over** in the 3 seconds (a humanoid
+   or a dog cannot stand without its own balance controller, which the
+   check does not run): Sim-ready or not? Options: (a) it can still be
+   Sim-ready: the check is about the model loading and holding together,
+   and /sim-ready says such robots may fall without their creators'
+   controllers; (b) not Sim-ready when it tips more than 45°. **I
+   recommend (a)**: (b) would leave out nearly every legged robot. The
+   tilt is already measured, so either rule is one line.
+
+**Next**: nothing in my brief can move before the lead's runs. Waiting
+for the results.
+
+### 2026-11-08 (night)
+
+**Ready for the check: item 2, the scout** (up to 31d6fb8). The whole
+item: GitHub search and arXiv, matching against the catalogue, the
+queue and the robots turned down, at most 20 a day into /admin/survey,
+what each candidate holds (licence from the licence files, the
+"Non-commercial" label), the daily job and its alert, the paste box and
+"Suggest a robot". It needs the four steps under "For the lead, before
+`SCOUT=on`" below before its first real run.
+
+Done since the evening:
+- **Main merged** (57513cf, with item 1). Main holds my migration
+  `20261108124013_b_sim_commands` as it was: it is unchanged here. The
+  scout's ScoutRun table, which I had added to that file before item 1
+  was merged, is now its own migration, `20261108150000_b_scout_runs`
+  (checked with `prisma migrate diff`: no difference). So track B has two
+  migrations; the second is not on main yet.
+- **The paste box on /admin/scout** (897f55f): several links at once.
+  GitHub repositories go to the survey queue as "paste-YYYY-MM-DD",
+  matched like scout finds, and the worker reads them (a new `scout.read`
+  job). x.com and twitter.com links are set aside with a note and never
+  opened, as are other sites and GitHub's own pages. The page also shows
+  the last daily runs and what was found in 7 days. "Scout" is at the end
+  of the admin menu.
+- **"Suggest a robot"** (31d6fb8), as the owner asked (not in the header):
+  on the Import from GitHub page, a section under the link box for
+  someone who isn't the creator; on Explore, a band under the robots
+  (track C's Catalogue is unchanged: the band sits beside it in
+  src/app/explore/page.tsx). Both open the suggestion flow that exists.
+- Screenshots in docs/tracks/b-screens/ (admin-scout-*, suggest-*), at
+  390 and 1440 px, light and dark, signed in as a test admin on a local
+  server with sample rows: no page scrolls sideways. One React warning
+  found and fixed (a method on a form whose action is a function).
+- Checks: lint, type check, unit tests (1,813), database tests (195
+  passed; the 17 assistant tests still need pgvector 0.7+ here).
+- Not done: a browser test for /admin/scout and the suggest bands. The
+  browser tests' database is seeded from real GitHub, which this session
+  may not read, so I could not run one, and a browser test is never
+  committed before it has passed alone (lessons). Proposed for the lead's
+  full check: /admin/scout is a 404 for a visitor and opens for an admin;
+  a paste with an x.com link shows it under "Set aside, not opened".
+
+**Next**: waiting for the check and the lead's dry runs (Sim-ready, the
+scout). Then the Sim-ready commands batch once the lead has read the
+projects' documentation.
+
+### 2026-11-08 (evening)
+
+**Done** (all pushed, main merged at 5a8571c):
+- **The Sim-ready label is off by default** (the owner's decision above):
+  it shows only with `SIM_READY_LABEL=on`. While off, the label, the
+  commands that need it and /sim-ready (a 404, left out of the sitemap)
+  are hidden; the worker's check still runs and stores its results for
+  the lead's dry run (fceeef0).
+- **/bot** (the owner's yes), in English and Chinese: once a day, GitHub's
+  search through its API and arXiv's official API, within their published
+  limits, what they find waiting for a person. Two other lines changed to
+  stay true: "Projects from GitHub only" and "Beyond that daily search".
+  A test checks the search spacing against GitHub's limits (fceeef0).
+- **What each candidate holds** (c6efa65): the import's own reader (no
+  AI) in the sandboxed child: files, licences from the licence files, a
+  photo candidate (not looked at), the parts list, a robotheca.yaml. The
+  candidate's licence line on /admin/survey says "Non-commercial" when a
+  licence file forbids commercial use; its notes say what was found.
+- **arXiv** (ab86693): one request a day for the newest cs.RO papers; a
+  paper's GitHub link counts only when that repository's file list holds
+  hardware (URDF, print, CAD or board files). Each find links the paper's
+  abstract page.
+- **The daily job and its alert** (2bb632d): an hourly tick in the worker
+  (only with `SCOUT=on`), one run a day, each run recorded (ScoutRun). The
+  server check (deploy/watch.sh) alerts when the last run failed or none
+  finished well for 30 hours; its query and logic were tried on a test
+  database for each state. Both switches are in deploy/env.example, off.
+- Checks: lint, type check, unit tests (1,807 passed), database tests (193
+  passed; the 17 assistant tests still need pgvector 0.7+ here).
+
+**For the lead, before `SCOUT=on`:**
+1. Read export.arxiv.org's robots.txt, on its own (this session may not
+   read outside sites).
+2. Try the job on the server once before switching it on (lessons:
+   "a server job is tried on the server"), and read its first finds. The
+   GitHub code search queries (`robot extension:urdf`, `mujoco worldbody
+   extension:xml`, `filename:robotheca.yaml`) were never sent to GitHub:
+   check each answers, and how many finds are robots.
+3. Copy the new deploy/watch.sh to the server (it is not part of the app's
+   tar).
+- My one migration is renamed `20261108124013_b_sim_and_scout` (it now
+  holds ScoutRun too). It was never on main or applied anywhere but my
+  test databases.
+- The scout spends no AI: SCOUT_BUDGET_USD has nothing to cap yet. The AI
+  pre-fill happens only when a person imports a candidate, under the
+  import's own budget.
+
+**Proposed lesson** (lessons.md is yours): a dev server leaves route
+types in `.next/dev/`; after main moves pages, they fail the pre-commit
+type check. I moved the folder aside (nothing deleted). Rule: after a
+local dev server, move `.next` aside before the next commit if pages
+moved.
+
+**Next**: the owner's paste box on /admin/scout (several links at once,
+read like a scout find, x.com and twitter.com links set aside with a
+note), then "Suggest a robot" beside "Import from GitHub" and on Explore.
+
 ### 2026-11-08 (later)
 
 **Ready for the check: item 1, Sim-ready** (commits up to the one
@@ -130,12 +331,36 @@ simulator.tsx (the robot's type, for the walking note); my change there
 is the start box's classes and one `[overflow-wrap:anywhere]`, near but
 not on the same lines.
 
-**Blocked by**: since the afternoon, this session gets "repository not
-found" from GitHub (git fetch and push, and the GitHub API), although
-the first push worked. Commits wait locally until access is back; I
-could not merge main this time.
+GitHub refused this session for part of the afternoon ("repository not
+found"); access came back, everything is pushed, and main is merged
+(b4f1f5e).
 
-**Next**: item 2, the scout.
+**Item 2, the scout: first step done** (478f0bf). Searches GitHub
+(robot topics pushed in the last three days; robotheca.yaml, URDF and
+MuJoCo files), merges the finds by repository, leaves out forks and
+archives, ranks them (robotheca.yaml first, then robot files, then topics
+alone), matches each by repository against the catalogue, the survey
+queue and the imports turned down, and puts at most 20 new ones a day in
+/admin/survey (survey "scout-YYYY-MM-DD") with where and when it found
+them. It never publishes and never starts an import. Search has its own
+small interface (src/lib/scout/search.ts), so the import's GitHubReader
+(src/lib/github, shared) is unchanged. Fixtures only.
+
+**Proposal for the owner (/bot, a public page): needed before the
+scout's first real run.** /bot says RobothecaBot reads "only the projects
+someone suggests or imports, or that Robotheca adds to its library". The
+daily search reads more than that (search results: names, descriptions,
+file paths), and arXiv isn't on /bot at all. A suggested line under
+"What it reads": "Once a day, GitHub's search (through its API) for new
+public robot projects, and arXiv's official API for new robotics papers
+that link to hardware; what it finds waits for a person, who decides
+whether it is added." I recommend adding it with the deploy that carries
+the scout; I won't change /bot without your OK.
+
+**Next**: what the scout found for each candidate (the import's dry-run
+reader: files, licence from the licence files, photo, parts list; the
+non-commercial label), then arXiv, then the daily job and its alert, the
+paste box on /admin/scout, and "Suggest a robot".
 
 ### 2026-11-08
 
