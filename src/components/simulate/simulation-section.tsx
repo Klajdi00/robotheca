@@ -135,10 +135,10 @@ export async function SimulationSection({
       {groups.length > 0 && files && (
         <div className="mt-6 flex max-w-[820px] flex-col gap-6">
           <p className="text-[14px] leading-normal text-muted">
-            On your own computer. Each command is copied word for word from the
-            project&apos;s own documentation and links to the lines it comes
-            from. Training uses recordings of the real robot: robot projects
-            rarely ship a task to train on in simulation.
+            To use it on your own computer: each command is copied word for word
+            from the project&apos;s own documentation and links to the lines it
+            comes from. Training uses recordings of the real robot: robot
+            projects rarely ship a task to train on in simulation.
           </p>
           {groups.map(({ tool, commands }) => (
             <section key={tool} aria-labelledby={`sim-${tool}`}>

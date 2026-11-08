@@ -37,7 +37,7 @@ export const SIM_TOOL_TEXT: Record<SimTool, { title: string; intro: string }> =
     hf_jobs: {
       title: "Train on your Hugging Face account",
       intro:
-        "LeRobot can send the same training to Hugging Face Jobs on your own account; Hugging Face bills it to you, not Robotheca.",
+        "LeRobot can send a training run to Hugging Face Jobs on your own Hugging Face account; Hugging Face bills it to you, not Robotheca.",
     },
   };
 

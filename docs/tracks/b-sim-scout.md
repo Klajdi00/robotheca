@@ -59,7 +59,52 @@ Not yours: src/lib/robot-yaml/, the import's file reading, the guide
 src/components/layout/site-header.tsx, nothing else there (track C owns
 the header; say so in your status when you add it).
 
+## Owner's decisions
+
+- 2026-11-08: a robot that loads only after Robotheca adjusted its
+  physics is **not** Sim-ready (as built).
+- 2026-11-08: a command with an example path is shown exactly as
+  written, with one line saying which of the robot's files goes there
+  (as built).
+
 ## Status
+
+### 2026-11-08 (later)
+
+**Ready for the check: item 1, Sim-ready** (commits up to the one
+named "Sim-ready: phone fixes after the screenshots").
+
+What to look at: the robot page's Simulation section and the Try page of
+a robot that loaded in MuJoCo, and /sim-ready. Screenshots in
+docs/tracks/b-screens/ (390 px and 1440 px, light and dark), taken on a
+local server with sample rows (a robot with a passed check, a LeRobot
+link, three approved commands from the fixture, and a long unbroken file
+path); no page scrolls sideways.
+
+Fixed after looking:
+- The Try page scrolled 726 px sideways on a phone: the URDF's path in
+  "Files come from GitHub…" never broke. It may now break anywhere.
+- The Try page's start box cut its own text at the top and bottom on a
+  phone (a fixed 300 px height; it was so before my changes): before the
+  simulation starts, the box now grows with its text; once it runs, the
+  stage keeps its size. Not checked with a running simulation here (that
+  downloads from GitHub): the lead's check should press "Start the
+  simulation" once on a phone.
+- Two wordings: Hugging Face Jobs no longer says "the same training"
+  (LeRobot's own commands may not be above it), and the commands'
+  introduction is a full sentence.
+
+For the lead's merge: track C also changed src/components/simulate/
+simulator.tsx (the robot's type, for the walking note); my change there
+is the start box's classes and one `[overflow-wrap:anywhere]`, near but
+not on the same lines.
+
+**Blocked by**: since the afternoon, this session gets "repository not
+found" from GitHub (git fetch and push, and the GitHub API), although
+the first push worked. Commits wait locally until access is back; I
+could not merge main this time.
+
+**Next**: item 2, the scout.
 
 ### 2026-11-08
 
