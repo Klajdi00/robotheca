@@ -349,7 +349,11 @@ function AssistantSays({
         aria-hidden="true"
         className="mt-0.5 grid size-8 flex-none place-items-center rounded-full bg-[#0B0B0C] ring-1 ring-[#1F6FEB]/60"
       >
-        <Mascot className="size-6" />
+        {/* Thinking while the answer is written, then happy (design B). */}
+        <Mascot
+          className="size-6"
+          state={busy ? "thinking" : mark ? "happy" : "idle"}
+        />
       </span>
       <div
         aria-busy={busy || undefined}

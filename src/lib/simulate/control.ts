@@ -100,7 +100,16 @@ export function readControls(m: ModelArrays): {
     });
   }
   if (motors.length > 0) return { mode: "motors", controls: motors };
+  return { mode: "joints", controls: jointTargets(m) };
+}
 
+/**
+ * Robotheca's own target for each hinge and slide joint (a spring and
+ * damper scaled by what the joint moves): how a model without motors is
+ * held, and, in the worker's physics check, the joints only torque or
+ * speed motors drive (the owner, 2026-11-08).
+ */
+export function jointTargets(m: ModelArrays): Control[] {
   const joints: Control[] = [];
   for (let j = 0; j < m.njnt; j++) {
     const type = m.jnt_type[j];
@@ -129,7 +138,7 @@ export function readControls(m: ModelArrays): {
       kd: 2 * inertia * STIFFNESS,
     });
   }
-  return { mode: "joints", controls: joints };
+  return joints;
 }
 
 /** The force a joint target asks for (critically damped spring). */

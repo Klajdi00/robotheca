@@ -1,8 +1,15 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/layout/section";
-import { PartsPlanner } from "@/components/parts/parts-planner";
+import {
+  type PlannerBudget,
+  PartsPlanner,
+} from "@/components/parts/parts-planner";
 import { getOwnedParts, getPartsIndex } from "@/lib/data/parts";
+import { getRobotSummaries } from "@/lib/data/robots";
+import { getBudget } from "@/lib/data/workshop";
+import { formatMoney } from "@/lib/money/format";
 import { getUser } from "@/lib/session";
+import { budgetEur, workshopShown } from "@/lib/workshop";
 
 export const metadata: Metadata = {
   title: "What can I build with my parts?",
@@ -14,6 +21,10 @@ export const metadata: Metadata = {
 export default async function PartsPage() {
   const [index, user] = await Promise.all([getPartsIndex(), getUser()]);
   const saved = user ? await getOwnedParts(user.id) : null;
+  const budget =
+    user && workshopShown()
+      ? await plannerBudget(user.id, new Set(index.robots.map((r) => r.slug)))
+      : null;
 
   return (
     <div className="flex-1 bg-bg-light text-text-dark">
@@ -32,6 +43,7 @@ export default async function PartsPage() {
           catalogue={index.catalogue}
           signedIn={user !== null}
           saved={saved}
+          budget={budget}
         />
         <p className="mt-10 max-w-[70ch] text-[14px] text-muted-dark">
           Parts are matched by model number only. Check each line&apos;s details
@@ -45,4 +57,30 @@ export default async function PartsPage() {
       </Container>
     </div>
   );
+}
+
+/**
+ * My workshop's budget for the planner (track C): in euros at the day's
+ * ECB rate, with each robot's cost in euros. Null without a budget, or
+ * without a rate for its currency.
+ */
+async function plannerBudget(
+  userId: string,
+  /** The robots the planner can show (with model numbers). */
+  slugs: ReadonlySet<string>,
+): Promise<PlannerBudget | null> {
+  const budget = await getBudget(userId);
+  if (!budget) return null;
+  const { robots, rates } = await getRobotSummaries();
+  const eur = budgetEur(budget, rates?.perEur ?? {});
+  if (eur === null) return null;
+  return {
+    label: formatMoney(budget.amount, budget.currency),
+    eur,
+    costs: Object.fromEntries(
+      robots
+        .filter((r) => slugs.has(r.slug))
+        .map((r) => [r.slug, r.cost?.partial ? null : r.costEur]),
+    ),
+  };
 }

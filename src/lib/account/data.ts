@@ -42,6 +42,10 @@ export async function accountData(db: PrismaClient, userId: string) {
         },
       },
       ownedParts: { select: { parts: true, tools: true, updatedAt: true } },
+      // My workshop's budget (track C, docs/ACCOUNTS_PLAN.md b).
+      workshop: {
+        select: { budgetAmount: true, budgetCurrency: true, updatedAt: true },
+      },
       reports: {
         select: {
           id: true,
@@ -160,6 +164,7 @@ export async function accountData(db: PrismaClient, userId: string) {
       startedAt: b.startedAt,
     })),
     partsYouOwn: user.ownedParts,
+    yourWorkshop: user.workshop,
     reportsYouSent: user.reports,
     outdatedInfoYouReported: user.corrections,
     questionsToTheAssistant: user.assistantQuestions.map(({ robot, ...q }) => ({

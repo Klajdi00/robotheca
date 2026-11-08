@@ -30,6 +30,7 @@ model User {
   builds          Build[]
   importJobs      ImportJob[]
   ownedParts      OwnedParts?
+  workshop        Workshop?
   reports         Report[]
   decisions       ModerationDecision[]
   /// Robots this admin confirmed are not weapons, to feature them.
@@ -1439,6 +1440,19 @@ model SimCommand {
   createdAt    DateTime  @default(now())
 
   @@index([tool, status])
+}
+
+/// My workshop (track C, docs/ACCOUNTS_PLAN.md b): what a signed-in person
+/// sets beside the parts and tools of OwnedParts. Only the budget, the one
+/// thing "What can I build?" uses that OwnedParts does not hold.
+model Workshop {
+  userId         String   @id
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// A whole amount in budgetCurrency (src/lib/workshop.ts checks it).
+  budgetAmount   Int
+  /// One of src/lib/money/currencies.ts.
+  budgetCurrency String
+  updatedAt      DateTime @updatedAt
 }
 
 /// Track B: one daily run of the scout (BUILD_PLAN 2c, src/lib/scout/job.ts),

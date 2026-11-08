@@ -1,6 +1,7 @@
 import loadMujoco from "@mujoco/mujoco";
 import { describe, expect, it } from "vitest";
 import {
+  fellOver,
   judgePhysics,
   measurePhysics,
   PHYSICS_VERSION,
@@ -151,6 +152,7 @@ describe("joints that follow another, and a robot that tips over", () => {
     expect(tall.tiltDegrees).toBeGreaterThan(45);
     // Recorded only: falling over is the owner's question.
     expect(judgePhysics(tall).problems.join(" ")).not.toMatch(/tip|fell over/);
+    expect(fellOver(tall.tiltDegrees)).toBe(true);
     expect((await run(arm(joint(revolute), joint(revolute)))).tiltDegrees).toBe(
       null,
     );
@@ -164,17 +166,18 @@ describe("reading 'still moving' (the dry run, 2026-11-08)", () => {
       <body name="lower" pos="0 0.3 0"><joint name="j2" type="hinge" axis="1 0 0" range="-170 170"/><geom type="capsule" fromto="0 0 0 0 0.3 0" size="0.02" mass="0.2"/></body>
     </body></worldbody><actuator>${actuators}</actuator></mujoco>`;
 
-  it("finds a robot with torque motors hanging limp and swinging", async () => {
-    const limp = await run(
+  it("holds a robot with torque motors by its joints, so it settles (the owner, 2026-11-08)", async () => {
+    // Without that it hung limp and swung at about 1 m/s after 3 s.
+    const torque = await run(
       arm(
         '<motor joint="j1" ctrlrange="-5 5"/><motor joint="j2" ctrlrange="-5 5"/>',
       ),
       "scene.xml",
     );
-    expect(limp.unheldJoints).toBe(2);
-    expect(limp.endDrift).toBeGreaterThan(0.05);
-    expect(limp.fastestPart).toBe("lower");
-    expect(judgePhysics(limp).problems.join(" ")).toMatch(/still moving/);
+    expect(torque.heldJoints).toBe(2);
+    expect(torque.endSpeed).toBeLessThan(0.05);
+    expect(torque.endDrift).toBeLessThan(0.01);
+    expect(judgePhysics(torque).passed).toBe(true);
   }, 60_000);
 
   it("holds the same arm with position servos", async () => {
@@ -184,7 +187,7 @@ describe("reading 'still moving' (the dry run, 2026-11-08)", () => {
       ),
       "scene.xml",
     );
-    expect(held.unheldJoints).toBe(0);
+    expect(held.heldJoints).toBe(0);
     expect(held.endDrift).toBeLessThan(0.01);
     expect(judgePhysics(held).passed).toBe(true);
   }, 60_000);
@@ -209,7 +212,7 @@ const good: PhysicsMeasures = {
   tiltDegrees: null,
   endDrift: 0,
   fastestPart: null,
-  unheldJoints: 0,
+  heldJoints: 0,
   motors: 6,
 };
 
