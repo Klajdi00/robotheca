@@ -3,11 +3,8 @@
 import { Fragment, useId, useMemo, useState } from "react";
 import { shopLink, shopName } from "@/lib/bom/shop";
 import { cx } from "@/lib/cx";
-import {
-  formatApproxEur,
-  formatMoney,
-  formatRateDate,
-} from "@/lib/money/format";
+import { formatMoney, formatRateDate } from "@/lib/money/format";
+import { Approx, ApproxSign, useCurrency } from "./currency";
 
 // The parts list (the redesign's section A, "What to buy", docs/design/
 // Robotheca SO-101.dc.html): each line's quantity in condensed figures, the
@@ -57,8 +54,10 @@ type Props = {
   total?: { amount: number; currency: string; partial?: boolean } | null;
 };
 
+/** The amount in euros; shown as "≈" in the visitor's currency (currency.tsx). */
 function approxEur(amount: number, currency: string, rates: Props["rates"]) {
-  if (currency === "EUR" || !rates?.perEur[currency]) return null;
+  if (currency === "EUR") return rates ? amount : null;
+  if (!rates?.perEur[currency]) return null;
   return amount / rates.perEur[currency];
 }
 
@@ -100,16 +99,21 @@ export function BomTable({ rows, csvHref, rates, total = null }: Props) {
       (category === "ALL" || r.category === category) &&
       r.name.toLowerCase().includes(search.trim().toLowerCase()),
   );
-  const hasForeign = rows.some((r) => r.currency && r.currency !== "EUR");
+  const chosen = useCurrency();
+  const hasForeign = rows.some((r) => r.currency && r.currency !== chosen);
   const long = rows.length >= TOOLS_FROM;
 
   const money = (amount: number, currency: string) => (
     <>
       {formatMoney(amount, currency)}
-      {approxEur(amount, currency, rates) !== null && (
-        <span className="block text-[12px] font-normal text-muted">
-          ≈ {formatApproxEur(approxEur(amount, currency, rates)!)}
-        </span>
+      {rates && approxEur(amount, currency, rates) !== null && (
+        <Approx
+          eur={approxEur(amount, currency, rates)!}
+          from={currency}
+          rateDate={rates.date}
+          variant="short"
+          className="block text-[12px] font-normal text-muted"
+        />
       )}
     </>
   );
@@ -400,22 +404,24 @@ export function BomTable({ rows, csvHref, rates, total = null }: Props) {
           </span>
           <span className="text-right text-[clamp(36px,3.4vw,48px)] leading-none font-extrabold [font-stretch:62%]">
             {formatMoney(totalAmount, total.currency)}
-            {approxEur(totalAmount, total.currency, rates) !== null && (
-              <span className="block text-[14px] leading-normal font-semibold text-muted [font-stretch:100%]">
-                ≈{" "}
-                {formatApproxEur(
-                  approxEur(totalAmount, total.currency, rates)!,
-                )}
-              </span>
-            )}
+            {rates &&
+              approxEur(totalAmount, total.currency, rates) !== null && (
+                <Approx
+                  eur={approxEur(totalAmount, total.currency, rates)!}
+                  from={total.currency}
+                  rateDate={rates.date}
+                  variant="short"
+                  className="block text-[14px] leading-normal font-semibold text-muted [font-stretch:100%]"
+                />
+              )}
           </span>
         </div>
       )}
 
       {hasForeign && rates && (
         <p className="mt-3 text-[13px] text-muted">
-          ≈ € amounts use the ECB reference rate of {formatRateDate(rates.date)}
-          , for comparison only.
+          <ApproxSign /> amounts use the ECB reference rate of{" "}
+          {formatRateDate(rates.date)}, for comparison only.
         </p>
       )}
     </div>

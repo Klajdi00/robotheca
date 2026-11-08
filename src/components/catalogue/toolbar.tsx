@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CurrencySelect } from "@/components/robots/currency";
 import { Icon } from "@/components/ui/icon";
 import { catalogueHref } from "@/lib/robots/collections";
 import {
@@ -12,7 +13,8 @@ import {
 // The results bar (the redesign, 2026-10-28): the count, then the sort menu
 // and the Grid / Table switch, over a hairline. Search and "Filters" are at
 // the top of the filters column. Sort and view are links (no script), kept
-// out of search engines.
+// out of search engines. The "≈ prices in" menu (the owner's choice 4C)
+// sits beside Sort.
 
 export function CatalogueToolbar({
   query,
@@ -38,8 +40,11 @@ export function CatalogueToolbar({
         {total === 1 ? "robot" : "robots"}
         {filtered && total !== all && <> of {all}</>}
       </h2>
-      <div className="flex min-w-0 items-center gap-2.5">
+      <div className="flex min-w-0 flex-wrap items-center gap-2.5">
         <SortMenu query={query} />
+        {/* The visitor's "≈" currency (4C, 2026-11-08); in the browser
+            only, so it shows once the page's script runs. */}
+        <CurrencySelect className="flex items-center gap-1.5" />
         <ViewSwitch query={query} />
       </div>
     </div>

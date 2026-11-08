@@ -3,6 +3,7 @@ import {
   categoryScope,
   type Collection,
   listedCollections,
+  type Scope,
   scopeQuery,
   type ScopeLink,
 } from "./collections";
@@ -282,6 +283,51 @@ export function collectionTiles(
     })),
     others: listed.filter((c) => !withPhotos.includes(c)).map(linkOf),
   };
+}
+
+/**
+ * One photo for each card of /collections (item 22.10, the owner's choice
+ * 2A of 2026-11-08), by the collection tiles' rule: the best documented
+ * robot of the card scored TILE_FLOOR or more with a still photo, never a
+ * robot, photo or name another card on the page shows; the smallest scopes
+ * choose first. A scope left out has no photo to show.
+ */
+export function scopePhotos(
+  robots: RobotSummary[],
+  scopes: Scope[],
+): Map<string, RobotSummary> {
+  const keys = (r: RobotSummary) => [
+    r.slug,
+    r.name.toLowerCase(),
+    ...(r.image ? [r.image.src] : []),
+  ];
+  const taken = new Set<string>();
+  const counted = scopes.map((scope) => {
+    const query = scopeQuery(scope);
+    const inScope = robots.filter((r) => matches(r, query));
+    return { scope, inScope };
+  });
+  const pictured = new Map<string, RobotSummary>();
+  for (const { scope, inScope } of counted.sort(
+    (a, b) =>
+      a.inScope.length - b.inScope.length ||
+      a.scope.path.localeCompare(b.scope.path),
+  )) {
+    const picked = inScope
+      .filter(
+        (r) =>
+          r.buildability !== null &&
+          r.buildability >= TILE_FLOOR &&
+          r.image !== null &&
+          !r.image.video &&
+          !keys(r).some((k) => taken.has(k)),
+      )
+      .sort(photosFirst(byBuildability))[0];
+    if (!picked) continue;
+    keys(picked).forEach((k) => taken.add(k));
+    pictured.set(scope.path, picked);
+  }
+  return pictured;
 }
 
 /**

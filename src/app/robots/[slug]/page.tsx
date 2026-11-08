@@ -893,6 +893,7 @@ export default async function RobotPage({
                   currency={cost.currency}
                   eur={costEur}
                   rateDate={rateDate}
+                  changeable
                 />
               </span>
               {cost.leavesOut && (

@@ -7,6 +7,7 @@ import {
 } from "@/components/catalogue/robot-row";
 import { CollectionTiles } from "@/components/home/collection-tiles";
 import { MoonshotCards } from "@/components/home/moonshot-cards";
+import { NumbersLine } from "@/components/home/numbers-line";
 import { HeroPhotos } from "@/components/home/featured-robot";
 import { asideLink, SectionHead } from "@/components/home/section-head";
 import { Container } from "@/components/layout/section";
@@ -27,6 +28,7 @@ import {
   moonshotsShown,
 } from "@/lib/moonshots";
 import { catalogueHref } from "@/lib/robots/collections";
+import { libraryNumbers } from "@/lib/robots/numbers";
 import {
   exploreRobots,
   NO_FILTERS,
@@ -149,6 +151,8 @@ export default async function HomePage({ params }: PageProps<"/home/[copy]">) {
   const rateDate = rates?.date ?? null;
   const shots = moonshotsShown() ? moonshots(MOONSHOTS, robots, software) : [];
   const counts = exploreCounts(robots, software);
+  // The numbers band (1A, 2026-11-08), counted as /numbers counts them.
+  const library = libraryNumbers(robots);
   const photos = heroRobots(robots, featured?.slug ?? null);
   const ready = readyRobots(robots);
   const types = typeTiles(robots);
@@ -266,6 +270,17 @@ export default async function HomePage({ params }: PageProps<"/home/[copy]">) {
             </div>
           </section>
 
+          <div className="mt-[clamp(24px,2.6vw,36px)]">
+            <NumbersLine
+              figures={{
+                robots: library.robots,
+                ready: library.ready,
+                software: counts.SOFTWARE,
+                models: counts.AI_MODEL,
+              }}
+            />
+          </div>
+
           {fresh.length > 0 && (
             <div className="mt-[clamp(32px,3.4vw,48px)]">
               <NewAdditionsRow
@@ -309,9 +324,7 @@ export default async function HomePage({ params }: PageProps<"/home/[copy]">) {
                           cheapest.cost.amount,
                           cheapest.cost.currency,
                         )}
-                        {approxEur(cheapest, rateDate) &&
-                          ` (${approxEur(cheapest, rateDate)})`}{" "}
-                        for{" "}
+                        {approxEur(cheapest, rateDate, "paren")} for{" "}
                         <Link
                           href={`/robots/${cheapest.slug}`}
                           prefetch={false}
