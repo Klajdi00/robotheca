@@ -144,7 +144,19 @@ them into the repository (private chats, the owner's account name).
 
 Older steps that are the owner's: OWNER_QUEUE.md "Now".
 
-## Now (6 November, 20:35 UTC)
+## Now (8 November)
+
+**a8d79a4 is live** (2026-11-08, backup pre-1108-20261108-1045) and
+Asimov 1 was re-read on the server (43aa368). Branch **next-1108**
+(4c54629): the /privacy line on the Press page's mentions and the MABEL
+reel on /press, waiting for GitHub's check and the owner's go. The
+**parallel tracks** are approved (docs/PARALLEL_TRACKS.md, briefs in
+docs/tracks/): three cloud sessions on track/a-standard,
+track/b-sim-scout, track/c-site; this computer reviews, runs GitHub's
+full check when a track's status says "Ready for the check", merges and
+deploys on the owner's go, and sends one daily report (decisions first).
+
+## Earlier (6 November, 20:35 UTC)
 
 The layouts are live (d51241e). The next deploy is branch **next-1106**
 (main checkout; OWNER_QUEUE 22.47): theme, Asimov 1, What's new, /press;

@@ -88,3 +88,48 @@ AI models (licence to check on each model card and code repository):
   "runs in LeRobot" (extra `lingbot_vla_v2`).
 - **DM0.5** (Dexmal): a draft, DM0.5 (OpenDM) (code Apache-2.0, weights
   under the Gemma terms); now runs in LeRobot (extra `dm05`).
+
+## Added 2026-11-08 (the owner's message; read through GitHub's API, nothing imported)
+
+- **OpenRoboKit** (github.com/openrobokit, announced 6 November by
+  Jianglong Ye): software for the catalogue.
+  - **RoboKit** (openrobokit/robokit): LICENSE "MIT License",
+    "Copyright (c) 2025 OpenRoboKit"; newest push 2026-11-06, 64 stars.
+    README: "a high-performance, general-purpose toolkit for versatile
+    robotic tasks. It scales from one problem to thousands in parallel"
+    (inverse kinematics, motion planning, retargeting, grasping, MPC and
+    reinforcement learning in simulation); the README's citation is a CoRL
+    2026 paper, Jianglong Ye first author.
+  - **RetargetingKit** (openrobokit/retargetingkit): LICENSE "MIT
+    License", same copyright; newest push 2026-11-06, 16 stars. README:
+    "maps live or recorded human motion to robot hands, arms, and
+    humanoids", for real-time teleoperation and offline retargeting.
+  - Robots they name that are on Robotheca: ORCA Hand (orcahand),
+    Berkeley Humanoid Lite (berkeley_humanoid_lite), ToddlerBot
+    (toddlerbot_2xc), in RoboKit's docs/guide/assets.md; LEAP Hand only as
+    the robot entry "LEAP ROS2" (to check it is the same hand). Not on
+    Robotheca as robots: Unitree G1, Franka, xArm (software entries only),
+    Inspire, Allegro. SO-101 is not named. Their robot model files are on
+    Hugging Face, not read (Robotheca waits for Hugging Face's answer).
+  - The org also has graspkit and roboskills: not read yet.
+- **Reachy Mini** (Pollen Robotics, pollen-robotics/reachy_mini): on
+  Robotheca only as software ("Reachy Mini SDK", /software/reachy-mini).
+  LICENSE "Apache License Version 2.0" (the code); the README says
+  "Hardware design files are licensed under Creative Commons BY-SA-NC",
+  with no licence file for them, and no CAD, STEP or parts list in the
+  repository (only simulation meshes under
+  src/reachy_mini/descriptions/). Not a robot entry until its hardware
+  files are published with their licence: a person checks the hardware
+  documentation first (its pages point to Hugging Face, not opened).
+- **Microduck** (Pollen Robotics): on Robotheca twice, neither from
+  Pollen: "MicroDuck" (laotawayer/microduck, an unofficial copy) and
+  "Microduck Replica" (fanhao375/microduck-replica-cad, CAD and parts
+  folders, no licence file at the root). Pollen's own:
+  pollen-robotics/microduck (the robot's software, LICENSE Apache-2.0,
+  newest push 2026-11-06) and pollen-robotics/microduck_rl (training,
+  LICENSE Apache-2.0; LICENSE-MODELS.md puts the STL meshes under
+  src/mjlab_microduck/robot/microduck/assets/ under "Creative Commons
+  Attribution-NonCommercial-ShareAlike 4.0 International License (CC
+  BY-NC-SA 4.0)"); no editable CAD or parts list published. The owner's
+  decision: point "MicroDuck" to Pollen's repositories, or add them as an
+  entry of their own (labelled Non-commercial for the meshes).

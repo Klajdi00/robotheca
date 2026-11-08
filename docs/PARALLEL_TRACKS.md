@@ -1,6 +1,11 @@
-# Parallel tracks: proposal (the owner, 2026-11-08)
+# Parallel tracks (the owner, 2026-11-08)
 
-**A proposal: nothing starts before the owner approves it.**
+**Approved by the owner on 2026-11-08**, with two additions: the whole
+history scanned for secrets before the repository is connected to the
+cloud (done 2026-11-08: clean, see below), and the traffic-spike work of
+Part B (page caching and the load test) in track C right after the home
+page, since the owner then starts contacting the press. The briefs:
+docs/tracks/a-standard.md, b-sim-scout.md, c-site.md.
 
 The owner upgraded the Claude plan and asked how to split the build plan
 into parallel tracks without breaking anything: this computer stays the
@@ -31,7 +36,7 @@ happens only on the server, after a deploy.
 |---|---|---|---|
 | **A, the standard** | Item 2: the robotheca.yaml validator with part a (the name in the import, the guide's move to /robotheca-yaml, the redirects), live before 1 December; then 2d: spec 1.0 (b), the generator and cost (d), the page that updates itself, the badge, visits (c, without the file search), the 20 adoption pull requests drafted for the owner (e) | 2.5, then about 14 | validator **13 Nov**; the rest **28 Nov** (pull requests sent after that, at most 5 a day, each on the owner's approval) |
 | **B, simulation and discovery** | 2b Sim-ready (badge, checks, the copy-paste commands, the free training command), then 2c the scout (GitHub and arXiv daily, the owner's paste box, "Suggest a robot"), with 2d c's search for robotheca.yaml files | 5–6, then 6.5 + 1.5 | Sim-ready **15 Nov**; the scout **26 Nov** |
-| **C, the site** | Item 4 (small fixes), item 22.10 (the numbers band, photos on collection cards, a search box on Collections, a currency picker: proposals first, the owner chooses), item 6 (the mascot, design B), item 7 (3D viewer joints), item 8 ("My workshop") | 0.5 + 4–5 + 1 + 3 + 2–3 | 22.10 **17 Nov**; all **26 Nov** |
+| **C, the site** | Item 4 (small fixes), item 22.10 (the numbers band, photos on collection cards, a search box on Collections, a currency picker: proposals first, the owner chooses), then the traffic-spike code of item 9 (the public pages still made at each visit become cached copies; a repeatable load-test script), then item 6 (the mascot, design B), item 7 (3D viewer joints), item 8 ("My workshop") | 0.5 + 4–5 + 2 + 1 + 3 + 2–3 | 22.10 **17 Nov**; traffic spike **19 Nov** (the lead's load test on the live site the night after its deploy: ready for the press about **21 Nov**); all **29 Nov** |
 
 The lead, alongside: the next deploy (waiting for the go), Asimov 1's
 re-read, the merges and deploys, the beta checklist items that need no
@@ -107,13 +112,39 @@ every track:
 The tracks write their part in docs/tracks/<track>.md on their branch; the
 lead reads every branch and its checks to write the report.
 
-## To start (after the owner's approval)
+## The secrets scan (2026-11-08)
 
-1. The owner connects the private repository to Claude Code on the web
-   (claude.ai/code, GitHub access to Klajdi00/robotheca), and creates one
-   environment: network limited to the package registry and GitHub, the
-   test values of docs/CI_ON_GITHUB.md as its variables, no server secret.
-2. The lead writes each track's first brief (its scope, its files, these
-   rules) in docs/tracks/, merges it to main, and the owner opens one
-   session per track with it.
+Every line ever added in the repository's history (621 commits, all
+branches, 293,220 lines) was checked for provider keys (Anthropic,
+OpenAI-style, GitHub, AWS, Google, Slack, Stripe, Brevo, Scaleway),
+private keys, tokens, passwords in addresses and in assignments, and for
+files such as .env, keys and dumps. Nothing secret was found: the 7
+matches are test words ("release-token", "user:pass", "must-not-leak",
+"encrypted-access-token"), a Scaleway-shaped test key made of the letters A
+to Q, and the sign-in form's development-only fallback, which the code
+refuses in production. No .env file was ever committed (only
+.env.example, placeholders). scripts/_check-auth.ts is in the repository
+against CLAUDE.md's rule, with no secret in it (it prints yes/no checks):
+removing it is the owner's decision (a deletion).
+
+## The cloud's limits (Claude Code docs, read 2026-11-08)
+
+- The repository's CLAUDE.md and .claude/rules load in cloud sessions;
+  the owner's own ~/.claude/CLAUDE.md does not, so the briefs restate the
+  rules that matter.
+- Environment variables are visible to anyone using the environment: test
+  values only. PostgreSQL 16 and Docker come installed; a setup script
+  runs as root (apt works).
+- GitHub's free plan cannot protect `main` on a private repository from a
+  push: the briefs forbid it, every deploy is of a commit this computer
+  checked, and `merge --ff-only` here fails if main moved elsewhere.
+
+## To start
+
+1. The owner installs the Claude GitHub App on Klajdi00/robotheca only,
+   creates the environment, and opens one session per track with its
+   brief (the steps are in the owner's report of 2026-11-08).
+2. Each session works on its branch, writes its status in its
+   docs/tracks/ file, and says there when a feature is ready; the lead runs
+   GitHub's full check, reviews, and merges on the owner's go.
 3. First report the evening of the first day.

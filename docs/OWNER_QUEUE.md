@@ -1773,6 +1773,28 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
         (LeKiwi, SO-101, MABEL). GitHub's check on a8d79a4: run
         42311765488 (the run on 26c68b9 before it passed: 402 browser
         tests). Then **the owner's go**, backup first.
+22.49. **The owner's answers of 2026-11-08**:
+        1. Deploy go: **a8d79a4 live** 2026-11-08 ~10:50 UTC (backup
+           pre-1108-20261108-1045): side column, theme, Asimov 1's kit
+           line, What's new, /press. Asimov 1 re-read on the server: dry
+           run passed every check, then published (f71f3fe → 43aa368, the
+           27-joint URDF, no parts list, licences unchanged).
+        2. The MABEL reel linked on /press with its credit line (no
+           robotheca-mabel.mp4 in the project: no download).
+        3. /privacy: the owner's line on the Press page's mentions (the
+           lawyer reviews it later). 2 and 3 on branch next-1108
+           (4c54629), for the next deploy.
+        4. Parallel tracks approved (docs/PARALLEL_TRACKS.md), with the
+           secrets scan (clean; scripts/_check-auth.ts tracked against
+           the rule, no secret in it: removal is the owner's call) and
+           the traffic-spike code in track C after the home page. Briefs:
+           docs/tracks/. The owner sets up claude.ai/code.
+        5. Later list: OpenRoboKit (RoboKit, RetargetingKit, MIT), Reachy
+           Mini (hardware files not published), Microduck (Pollen's
+           repositories; the owner decides how the "MicroDuck" entry
+           changes): docs/batches/LATER.md.
+        6. Not urgent: a slimmer version of the instructions loaded at
+           each session, before and after with sizes, before any change.
 
 ## Earlier decisions still open
 
