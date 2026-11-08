@@ -1,4 +1,8 @@
-import { generateRobotYaml, type RobotYaml } from "@/lib/robot-yaml";
+import {
+  generateRobotYaml,
+  oldestVersionFor,
+  type RobotYaml,
+} from "@/lib/robot-yaml";
 import type { Draft } from "./draft";
 
 // The robot card as a robot.yaml (the review pages show it; publish.ts
@@ -11,11 +15,13 @@ export function robotYamlOf(
 ): RobotYaml {
   // Licenses read by hand stay in the database, not in robot.yaml.
   const { customLicenses: _custom, ...card } = draft;
-  return {
-    format_version: "0.1",
+  const robot = {
     ...card,
     source: { repository, ...(ref && { ref }) },
-  } as RobotYaml;
+  } as Omit<RobotYaml, "format_version">;
+  // "0.1" unless the card uses a field that came in 1.0 (a creator's 1.0
+  // file keeps its new fields).
+  return { format_version: oldestVersionFor(robot), ...robot } as RobotYaml;
 }
 
 /**

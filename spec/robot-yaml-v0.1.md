@@ -1,5 +1,9 @@
 # robot.yaml — format v0.1
 
+> The current version is 1.0 (`robotheca-yaml-v1.0.md`): the file is now
+> named `robotheca.yaml`. Files written for 0.1 stay valid, and this page
+> stays here unchanged.
+
 `robot.yaml` is a small file placed at the root of a robot's repository. It
 describes the robot in a standard way so that any website or tool (starting
 with Robotheca) can understand it: what it is, what it costs, how hard it is,

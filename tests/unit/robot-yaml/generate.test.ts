@@ -133,7 +133,9 @@ describe("robot.yaml generator", () => {
     const robot = read(exampleYaml);
     const text = generateRobotYaml({ ...robot, tools: undefined });
     expect(
-      text.startsWith("# Robot description in the robot.yaml format"),
+      text.startsWith(
+        "# Robot description in the robotheca.yaml format, version 0.1.",
+      ),
     ).toBe(true);
     expect(text).not.toContain("tools");
   });

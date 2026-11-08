@@ -87,11 +87,18 @@ const messages: Record<RobotYamlErrorCode, (p: ErrorParams) => string> = {
   not_a_mapping: () =>
     "The file must be a mapping of fields (like `name: My robot`), not a list or a single value.",
   missing_field: (p) => `${p.field} is required.`,
-  unknown_field: (p) => `${p.field} is not a field of robotheca.yaml 0.1.`,
+  unknown_field: (p) =>
+    p.since
+      ? `${p.field} came in version ${p.since}. To use it, write format_version: "${p.since}" at the top of the file.`
+      : `${p.field} is not a field of robotheca.yaml ${p.version ?? "0.1"}.`,
   wrong_type: (p) => `${p.field} must be ${p.expected}.`,
-  invalid_value: (p) => `${p.field} must be one of: ${list(p.allowed)}.`,
+  invalid_value: (p) =>
+    `${p.field} must be one of: ${list(p.allowed)}.` +
+    (p.since
+      ? ` The value you wrote came in version ${p.since}: to use it, write format_version: "${p.since}" at the top of the file.`
+      : ""),
   unsupported_version: (p) =>
-    `format_version must be "${p.expected}" (in quotes). This file says ${p.actual}.`,
+    `format_version must be ${(Array.isArray(p.expected) ? p.expected : [String(p.expected)]).map((v) => `"${v}"`).join(" or ")} (in quotes). This file says ${p.actual}.`,
   empty_value: (p) => `${p.field} must not be empty.`,
   too_long: (p) =>
     `${p.field} must be at most ${p.limit} characters (it has ${p.actual}).`,
@@ -102,6 +109,8 @@ const messages: Record<RobotYamlErrorCode, (p: ErrorParams) => string> = {
     `${p.field} must be a real date written YYYY-MM-DD, like 2026-09-01.`,
   invalid_currency: (p) =>
     `${p.field} must be a three-letter ISO 4217 currency code in capitals, like EUR or USD.`,
+  range_order: (p) =>
+    `${p.field} must be at least estimated_cost.${p.low}, the low end of the range.`,
   conflicting_fields: (p) =>
     `${p.field} must have ${list(p.fields).replace(", ", " or ")}, not both.`,
   unsafe_url: (p) => `${p.field} must start with https:// or http://.`,

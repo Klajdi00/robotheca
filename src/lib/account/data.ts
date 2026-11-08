@@ -106,6 +106,17 @@ export async function accountData(db: PrismaClient, userId: string) {
     select: { id: true, repoUrl: true, status: true, reviewedAt: true },
     orderBy: { reviewedAt: "asc" },
   });
+  // The robotheca.yaml generator's requests (track A), kept 7 days.
+  const proposals = await db.robothecaYamlProposal.findMany({
+    where: { userId },
+    select: {
+      repoUrl: true,
+      status: true,
+      commitSha: true,
+      createdAt: true,
+    },
+    orderBy: { createdAt: "asc" },
+  });
 
   return {
     about:
@@ -155,5 +166,6 @@ export async function accountData(db: PrismaClient, userId: string) {
       ...q,
       robot: robot?.slug ?? null,
     })),
+    robothecaYamlRequests: proposals,
   };
 }
