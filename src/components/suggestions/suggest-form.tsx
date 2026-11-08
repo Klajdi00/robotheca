@@ -276,7 +276,7 @@ export function SuggestForm({
 
       <p className="text-[14px] text-muted">
         What we keep, and for how long:{" "}
-        <Link href="/privacy" className={link}>
+        <Link href="/privacy#suggestions" className={link}>
           privacy
         </Link>
         .

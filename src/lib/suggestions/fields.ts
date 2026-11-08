@@ -5,11 +5,11 @@
 // Pure: the card, the form and tests read it.
 
 /**
- * Off until the owner approves the /privacy lines (B12). False hides the
- * links and the form; SUGGESTIONS_PREVIEW=1 shows them on a local preview
- * and in the browser tests.
+ * Open since the owner's yes to the /privacy lines (B12, 2026-11-08;
+ * /privacy#suggestions). False hides the links and the form again;
+ * SUGGESTIONS_PREVIEW=1 then shows them on a local preview.
  */
-export const SUGGESTIONS_OPEN = false;
+export const SUGGESTIONS_OPEN = true;
 
 export function suggestionsShown(): boolean {
   return SUGGESTIONS_OPEN || process.env.SUGGESTIONS_PREVIEW === "1";

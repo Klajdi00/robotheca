@@ -337,6 +337,19 @@ opening, B13, B15.
   came with step 1). An earlier note of mine said deleteOldCorrections
   was never called: wrong, scripts/worker.ts calls it hourly; nothing to
   do. RobotReading rows stay when a robot is removed (no personal data).
+- **The owner's yes to the /privacy lines (2026-11-08, night), exactly as
+  written: in, and "Suggest a correction" switched on** in one commit
+  (`SUGGESTIONS_OPEN = true`; /privacy#suggestions; the "How long" and
+  "Why we may use it" lines; Download my data and Delete my account name
+  them, the latter saying accepted ones keep their credit as "a Robotheca
+  member", as the approved "How long" line does). /privacy keeps its date,
+  9 November 2026. The browser tests no longer need SUGGESTIONS_PREVIEW;
+  privacy.spec.ts checks the new section.
+- **B12 is ready for the check** (d8ba7b8, a37587c and the /privacy
+  commit). The browser tests were run here only against a preview test
+  database (suggestions.spec.ts 6 of 6; privacy.spec.ts passes except the
+  account deletion's last step, which looks up two seed robots that
+  database does not have): GitHub's full check runs them on the real seed.
 - Next: B10's 80% alert and the opening settings.
 
 **This brief's five items are done as asked:** B12's vision (built) and

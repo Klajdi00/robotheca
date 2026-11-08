@@ -4,8 +4,8 @@ import { pool, signInAs } from "./support/session";
 // "Suggest a correction" (track A, B12, the owner's yes of 2026-11-08):
 // from the "Before you build" card, a signed-in person suggests a new cost,
 // tools, level or time with a source; an admin reads it on /admin/reports.
-// Shown here with SUGGESTIONS_PREVIEW=1 until the owner approves its
-// /privacy lines. LeKiwi is a seed robot others use: the admin declines,
+// Open since the owner's yes to its /privacy lines (2026-11-08,
+// /privacy#suggestions). LeKiwi is a seed robot others use: the admin declines,
 // never accepts.
 
 const SLOW = { timeout: 30_000 };

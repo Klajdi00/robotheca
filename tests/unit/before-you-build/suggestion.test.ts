@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RobotYaml } from "@/lib/robot-yaml/types";
+import { SUGGESTIONS_OPEN, suggestionsShown } from "@/lib/suggestions/fields";
 import {
   applyToRobotYaml,
   currentValue,
@@ -162,5 +163,14 @@ describe("an accepted suggestion", () => {
         "cost",
       ),
     ).toBe("none in robotheca.yaml");
+  });
+});
+
+describe("the switch", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  it("is open since the owner's yes to the /privacy lines", () => {
+    expect(SUGGESTIONS_OPEN).toBe(true);
+    vi.stubEnv("SUGGESTIONS_PREVIEW", "");
+    expect(suggestionsShown()).toBe(true);
   });
 });
