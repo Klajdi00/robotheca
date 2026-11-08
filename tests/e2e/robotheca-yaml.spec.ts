@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
+import { signInAs } from "./support/session";
 
 // The robotheca.yaml checker (/robotheca-yaml/check) and the old addresses'
 // redirects (src/lib/robot-yaml/moves.ts). docs/tracks/a-standard.md item 1.
@@ -182,4 +183,66 @@ test("the example is a valid 1.0 file", async ({ page }) => {
     "This file is valid: it follows robotheca.yaml version 1.0.",
   );
   await expect(result(page)).toContainText("The cost it states: €320–€380.");
+});
+
+// The generator (the owner's go of 2026-11-08): the guide's "Make my
+// robotheca.yaml" box. The worker reads the fixture repository in test
+// mode (tests/fixtures/github). Its own person, so no other spec shares its
+// hourly limit.
+const MAKER = {
+  id: "e2e-track-a-maker",
+  name: "track-a-maker",
+  login: "track-a-maker",
+  githubId: "880001",
+};
+
+test("signed out, the box asks to sign in", async ({ page }) => {
+  await page.goto("/robotheca-yaml");
+  const box = page.getByRole("region", { name: "Make my robotheca.yaml" });
+  await box
+    .getByLabel("Your robot's GitHub repository")
+    .fill("github.com/alice/arm-readme");
+  await box.getByRole("button", { name: "Make my robotheca.yaml" }).click();
+  await expect(box.getByRole("alert")).toContainText("Please sign in first");
+  await expect(box.getByRole("link", { name: "Sign in" })).toHaveAttribute(
+    "href",
+    "/login?next=%2Frobotheca-yaml%23make",
+  );
+});
+
+test("signed in, a repository becomes a proposed file to copy", async ({
+  page,
+  context,
+}) => {
+  await signInAs(context, MAKER);
+  await page.goto("/robotheca-yaml");
+  const box = page.getByRole("region", { name: "Make my robotheca.yaml" });
+  await box
+    .getByLabel("Your robot's GitHub repository")
+    .fill("github.com/alice/arm-readme");
+  await box.getByRole("button", { name: "Make my robotheca.yaml" }).click();
+  await expect(page).toHaveURL(/\/robotheca-yaml\/make\/[a-z0-9]+$/);
+  // The worker reads the repository; the page updates by itself.
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Your robotheca.yaml" }),
+  ).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText("Nothing was guessed")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Fill in these lines first" }),
+  ).toBeVisible();
+  const file = page.locator("pre");
+  await expect(file).toContainText('format_version: "1.0"');
+  await expect(file).toContainText("hardware: Apache-2.0");
+  await expect(file).toContainText("category: # choose one:");
+  await expect(
+    page.getByRole("button", { name: "Copy the file" }),
+  ).toBeVisible();
+  await expectNoA11yViolations(page);
+
+  // Nobody else sees it.
+  const url = page.url();
+  await context.clearCookies();
+  await signInAs(context, "bob");
+  const other = await page.goto(url);
+  expect(other?.status()).toBe(404);
 });

@@ -1356,3 +1356,36 @@ model Mention {
   quoteAllowedOn DateTime? @db.Date
   createdAt      DateTime @default(now())
 }
+
+/// robotheca.yaml proposals (track A, the generator on /robotheca-yaml):
+/// a signed-in visitor's public repository, read by the worker as the
+/// import reads it (no AI, nothing published). Kept 7 days, and removed
+/// with the person's account (src/lib/auth.ts beforeDelete). No relation
+/// to User (track A adds its own models only): userId is the User's id.
+model RobothecaYamlProposal {
+  id        String   @id @default(cuid())
+  userId    String
+  /// https://github.com/<owner>/<repo>, as entered (owner and name cased by GitHub once read).
+  repoUrl   String
+  repoOwner String
+  repoName  String
+  /// A /tree/<ref> link's branch or tag; null: the default branch.
+  ref       String?
+  /// PENDING (the worker reads it), DONE or FAILED.
+  status    String   @default("PENDING")
+  /// The commit read.
+  commitSha String?
+  /// The proposed file (src/lib/robot-yaml/propose.ts).
+  text      String?
+  /// Required fields left for the person to fill in.
+  toFill    String[] @default([])
+  /// The repository already has a valid robotheca.yaml (or robot.yaml).
+  fromCreator Boolean @default(false)
+  /// Why reading failed (an import error code, src/components/import/messages.ts).
+  error     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+}

@@ -244,6 +244,85 @@ example": valid 1.0, with its cost; a 0.1 file with `files.mujoco`: told
 to write "1.0"), the two schema files under /robotheca-yaml/. Browser
 specs: tests/e2e/robotheca-yaml.spec.ts, phone-layout.spec.ts.
 
-- Next: the generator's page once the owner answers; meanwhile item 4's
-  parts that need no new table (the badge offered on the robot's manage
-  page, the visits per week from VisitDay).
+### Owner's answers (2026-11-08, through the session)
+
+- The generator: (a), a box on /robotheca-yaml for signed-in visitors;
+  the lead checks the new table.
+- The GitHub Action: published with the 1.0 deploy, after the lead's
+  full check (steps below).
+- Item 4: start. Visits per week: counts only, no personal data, no new
+  cookies; a /privacy change is proposed here, never made.
+
+### The generator, built (option a)
+
+- The box "Make my robotheca.yaml" on /robotheca-yaml (src/app/robotheca-yaml/make/).
+  A signed-in person pastes a public repository; the worker reads it in
+  its sandbox exactly as the import does (no AI, nothing published); the
+  page /robotheca-yaml/make/<id> waits, then shows the file, the lines to
+  fill in, "Copy the file", and the checker. Only its author sees it
+  (404 for anyone else). Limit: 10 per person per hour
+  (ROBOTHECA_YAML_PROPOSALS_PER_HOUR).
+- **For the lead, the new table** RobothecaYamlProposal (end of
+  prisma/schema.prisma, CRLF kept; migration
+  20261108140050_a_robotheca_yaml_proposals, written by `prisma migrate
+  diff` from the schema before and after). `prisma validate` passes. I
+  could not run `migrate diff --from-config-datasource` on a test
+  database (this session's pgvector stops the migrations); please run
+  it in the full check. It has no relation to User (track A adds its
+  own models only), so:
+  - **rows are removed by code** (please look): a request older than 7
+    days is deleted by the worker before each new request
+    (removeOldProposals), and all of a person's requests are deleted with
+    their account (one line in src/lib/auth.ts beforeDelete). They are in
+    "Download my data" while kept (src/lib/account/data.ts).
+- The worker: job kind "robotheca.propose" (src/lib/jobs/queue.ts, a case
+  in src/worker/loop.ts, a lost or failed job marks its request failed).
+  The web side never loads worker code (proposals.ts for the web,
+  proposal-job.ts for the worker).
+- Tests: tests/db/robotheca-yaml-proposals.test.ts (8 tests; I ran them
+  here against a scratch test database holding only the two tables they
+  use: all pass, with the real sandboxed child reading the fixtures), and
+  two browser tests in tests/e2e/robotheca-yaml.spec.ts (signed out:
+  asked to sign in; signed in: the file proposed, and 404 for another
+  person). Screens checked at 390 px and desktop: nothing scrolls
+  sideways, no accessibility errors.
+
+**Proposed /privacy text (for the owner's OK; the page is not changed).**
+The generator keeps who asked for which public repository, 7 days. In
+"What we collect", after "Your imports":
+
+> **Your robotheca.yaml requests:** the public repositories you ask
+> Robotheca to make a robotheca.yaml for, and the file it proposed. Only
+> you can see them.
+
+In "How long we keep it", a new line:
+
+> Your robotheca.yaml requests: 7 days, or until you delete your
+> account.
+
+And "Why we may use it" already covers it if "robotheca.yaml requests"
+is added to the first line (to provide the service you ask for).
+
+### The GitHub Action: steps for the lead, with the 1.0 deploy
+
+After the full check has passed and the 1.0 deploy is live (the page
+/robotheca-yaml/spec answers):
+1. In the public repository robotheca/validate-robot-yaml, replace its
+   files with this branch's tools/validate-robot-yaml/ (action.yml,
+   validate.mjs, README.md, LICENSE, robot.schema.json, and the new
+   robotheca.schema.json). Check the two schemas are byte for byte
+   spec/'s (`cmp`), as tests/unit/robot-yaml/action.test.ts does.
+2. Commit with the message "Version 1.1: robotheca.yaml 1.0 and both file
+   names", tag it `v1.1.0`, and move the `v1` tag to that commit (`git
+   tag -f v1 && git push -f origin v1`, the usual way for Actions'
+   major tags): creators who use `@v1` get it, and every file that
+   passed v1 still passes.
+3. Make a GitHub release for v1.1.0 with the README's "Status" lines.
+4. Try it once in a scratch public repository with a robotheca.yaml, a
+   robot.yaml and a broken file (three runs), before telling anyone.
+5. Renaming the repository to validate-robotheca-yaml is a separate
+   choice of the owner's (GitHub redirects the old name); not part of
+   this deploy.
+
+- Next: item 4 (the badge offered on the robot's manage page, the visits
+  per week from VisitDay).

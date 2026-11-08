@@ -19,6 +19,7 @@ import {
   VALIDATOR_WORKFLOW_YAML,
 } from "./example";
 import { Code, FieldList, OPTIONAL_FIELDS, REQUIRED_FIELDS } from "./fields";
+import { MakeForm } from "./make/make-form";
 
 // /robotheca-yaml (at /robot-yaml until 2026-11-08, which redirects here:
 // src/lib/robot-yaml/moves.ts), the robotheca.yaml guide (queue item 22.14,
@@ -110,6 +111,23 @@ export default function RobotYamlGuidePage() {
             .
           </p>
         </header>
+
+        {/* The generator (the owner's go of 2026-11-08, option a). */}
+        <section
+          id="make"
+          aria-labelledby="make-title"
+          className="mt-8 flex max-w-[860px] scroll-mt-4 flex-col gap-3 rounded-card border border-border bg-panel p-5"
+        >
+          <h2 id="make-title" className="text-[21px] font-extrabold">
+            Make my robotheca.yaml
+          </h2>
+          <p className="text-[15px] leading-relaxed text-text-2">
+            Paste your repository: Robotheca reads it as its import does and
+            proposes your file, ready to check and copy. What your files do not
+            say is left for you to fill in.
+          </p>
+          <MakeForm />
+        </section>
 
         <nav
           aria-label="On this page"
