@@ -168,11 +168,6 @@ export default async function HomePage({ params }: PageProps<"/home/[copy]">) {
   const cheapest = cheapestRobot(robots);
   const tries = TRIES.filter((t) => exploreRobots(robots, t.query).length > 0);
   const hasHumanoids = robots.some((r) => r.category === "humanoid");
-  const catalogues = [
-    { label: "Robots", count: counts.ROBOTS, href: "/explore" },
-    { label: "Software", count: counts.SOFTWARE, href: "/software" },
-    { label: "AI models", count: counts.AI_MODEL, href: "/ai-models" },
-  ];
 
   return (
     <>
@@ -222,33 +217,9 @@ export default async function HomePage({ params }: PageProps<"/home/[copy]">) {
 
             <div className="min-w-0 min-[900px]:col-start-1 min-[900px]:row-start-2">
               <SiteSearchForm id="search-home" />
-              {/* On phones, the three catalogues with their live counts
-                  (the owner, 2026-10-28), ink only. */}
-              <nav
-                aria-label="Catalogues"
-                className="mt-3 max-w-[600px] border-y border-border-light md:hidden"
-              >
-                <ul className="flex flex-wrap items-center gap-x-1 text-[15px]">
-                  {catalogues.map((c, i) => (
-                    <li key={c.href} className="flex items-center gap-x-1">
-                      {i > 0 && (
-                        <span aria-hidden="true" className="text-muted-dark">
-                          ·
-                        </span>
-                      )}
-                      <Link
-                        href={c.href}
-                        className="inline-flex min-h-11 items-center gap-1.5 px-1 font-bold underline-offset-4 hover:underline"
-                      >
-                        {c.label}
-                        <span className="font-normal text-muted-dark">
-                          {c.count}
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
+              {/* The phones' "Robots · Software · AI models" line (the
+                  owner, 2026-10-28) gave way to the numbers band below
+                  (the owner, 2026-11-08). */}
               <p className="mt-3 max-w-[600px] text-[15px] leading-normal text-pretty">
                 Open source means the creator shares the plans for free.
                 Robotheca doesn&apos;t sell robots.
