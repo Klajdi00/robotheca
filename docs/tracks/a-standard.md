@@ -242,8 +242,21 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
   **For the lead:** the five pages to read first (robots.txt first, each
   on its own; arXiv by a person in a browser), and what to note. Three
   questions for the owner.
-- Next: the B10 plan (the assistant for signed-in users; the live
-  figures from the lead).
+- **The B10 plan is ready:** docs/proposals/B10-assistant-plan.md: who
+  uses it today (admins; "1" already means signed-in people only), the
+  model and prices, what already protects the money (daily and
+  per-minute limits, the monthly euro cap with "resting until", the
+  ledger), the research's cost estimate with its caveats, questions per
+  €7 / €10 / €20, a plan around $7 (a €6–7 cap, 10 a day, keep qwen3.6,
+  an 80% alert to build, ½ day), what is missing. **For the lead:** the
+  live ledger figures to read (with the owner's go). Five questions for
+  the owner; nothing built.
+
+**This brief's five items are done as asked:** B12's vision (built) and
+proposal, B14's rule and media kit, B13's and B15's proposals, the B10
+plan. Waiting on the owner's answers (B12: 5, B13: 6, B15: 3, B10: 5;
+B14's /press and donations proposals) and the lead's readings (B14's
+media:numbers, B15's five pages, B10's ledger).
 
 ### 2026-11-08 (Sunday)
 
