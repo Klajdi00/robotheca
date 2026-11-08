@@ -84,6 +84,9 @@ beforeAll(async () => {
       tools: ["3d-printer"],
     },
   });
+  await db.workshop.create({
+    data: { userId: USER, budgetAmount: 250, budgetCurrency: "GBP" },
+  });
 });
 
 afterAll(async () => {
@@ -123,6 +126,11 @@ describe("Download my data", () => {
       parts: [{ key: "STS3215", label: "STS3215", quantity: 6 }],
       tools: ["3d-printer"],
     });
+    // My workshop's budget (track C).
+    expect(data.yourWorkshop).toMatchObject({
+      budgetAmount: 250,
+      budgetCurrency: "GBP",
+    });
     const text = JSON.stringify(data);
     expect(text).not.toContain("encrypted-access-token");
     expect(text).not.toContain("id-token");
@@ -145,6 +153,7 @@ describe("Deleting a user (as Better Auth does)", () => {
     expect(await db.account.count({ where: { userId: USER } })).toBe(0);
     expect(await db.importJob.count({ where: { userId: USER } })).toBe(0);
     expect(await db.ownedParts.count({ where: { userId: USER } })).toBe(0);
+    expect(await db.workshop.count({ where: { userId: USER } })).toBe(0);
     expect(
       await db.robot.findUniqueOrThrow({ where: { slug: SLUG } }),
     ).toMatchObject({

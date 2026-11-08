@@ -10,6 +10,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { emailSignInEnabled } from "@/lib/mail";
 import { googleEnabled } from "@/lib/session";
+import { workshopShown } from "@/lib/workshop";
 
 export const metadata: Metadata = {
   title: "Your account",
@@ -131,6 +132,25 @@ export default async function AccountPage({
               </Link>
             </div>
           </section>
+
+          {/* My workshop (track C), hidden until the owner approves its
+              /privacy line (src/lib/workshop.ts). */}
+          {workshopShown() && (
+            <section aria-labelledby="workshop-title" className={card}>
+              <h2 id="workshop-title" className="text-[20px] font-extrabold">
+                My workshop
+              </h2>
+              <p className="text-[15px] text-text-2">
+                Your tools, parts and budget: &ldquo;What can I build?&rdquo;
+                shows first the robots you can build with them. Only you see it.
+              </p>
+              <div>
+                <Link href="/account/workshop" className={button}>
+                  Open your workshop
+                </Link>
+              </div>
+            </section>
+          )}
 
           <section aria-labelledby="data-title" className={card}>
             <h2 id="data-title" className="text-[20px] font-extrabold">
