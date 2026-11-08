@@ -58,6 +58,73 @@ keep it when you merge main.
 
 ## Status
 
+### 2026-11-08 (evening): item 3 ready for the check; the owner's choices
+
+**The owner's choices for item 2** (given to me in this session, for the
+lead to copy into "Owner's decisions"): 1A (the numbers line under the
+headline), 2A (one photo on top of each collection card), 3C (one search
+box for both), 4C (the currency picker beside Sort in the robot list, and
+"Change currency" on robot pages; the header stays as it is). The default
+currency comes from the visitor's browser language and region, read in
+the browser only (nothing sent anywhere, no location lookup). The ten
+currencies as proposed. Item 3 comes first: the owner contacts the press
+once it is done. Main merged in (5a8571c).
+
+**Done: item 3, ready for a traffic spike.**
+- The plain addresses of Explore, the type pages, Collections and each
+  collection, Software, AI models, What's new, Press and Numbers are now
+  served from ready copies kept 5 minutes, as robot pages and the home
+  page already were. On 28 October these pages were 3 to 5 times slower
+  under load than the robot pages (docs/load-tests/2026-10-28.md).
+- An address with a filter, a search, a sort or a page number is still
+  made at each visit: those combinations never end, and copies of them
+  would fill the disk. A campaign tag (utm_source…) still gets the copy.
+  Only real type and collection names are sent to a copy.
+- When the site changes one of these pages (a mention added, software
+  reviewed, a sensor tag), its copy is made again at once, on both web
+  processes.
+- Files in public/ (press kit, the KiCad viewer's script, licences) and
+  the site's icon: browsers keep them a day, then a week more while they
+  check for a new one. Next's own scripts were already kept a year.
+- A repeatable load test: `npm run load-test -- --base
+  https://robotheca.org` (scripts/load-test.ts; `--dry` shows the plan).
+  Same method as 28 October (2, 4, 8, 16, 24 at once, 45 s each, stop above
+  2% errors or 8 s), plus a column counting answers from a ready copy.
+
+**Checked here**: lint, type check, formatting, 1,771 unit tests, 196
+database tests; a production build with no database (the nine copies are
+"●", none made at build time); that build started on the test database:
+each plain address answers MISS then HIT, filtered ones are made at each
+visit, wrong names give 404, the header links navigate with no error, the
+static files carry the new header. **Not checked here**: the browser
+tests (their seed reads GitHub) and figures on real data (this database
+has no robots).
+
+**Ready for the check: f0b0174** (and the status commit after it). To
+look at: /explore, /explore/robot-arms, /collections, /collections/under-200,
+/software, /ai-models, /whats-new, /press, /numbers, each opened twice
+(the second answer has `x-nextjs-cache: HIT`); a filtered /explore still
+works.
+
+**For the lead**
+- After the deploy, at night: `npm run load-test -- --base
+  https://robotheca.org --out <scratchpad>/loadtest-<date>.json`, then a
+  report like docs/load-tests/2026-10-28.md. I can write the report from
+  the output if you paste it here.
+- A robot published from /admin shows in Explore and the collections
+  within 5 minutes (when the copy is made again), as on the home page.
+- As with /home/<anything>, an address like /ready/<anything>/explore
+  gives a 404 that is kept 5 minutes; robots.txt now keeps search engines
+  out of /ready/, as it does /home/latest.
+- I edited `src/app/robots.ts` (one line), `next.config.ts` (the rewrites
+  and the headers), `src/lib/cache/revalidate.ts`, and moved the bodies of
+  /whats-new, /press, /numbers and /collections into
+  src/components/pages/ (their page files stay, thin).
+
+**Next**: item 2 as chosen (1A, 2A, 3C, 4C), target 17 November.
+
+**Blocked by**: nothing.
+
 ### 2026-11-08 (afternoon): item 2, the proposals
 
 Item 1 is approved for the check (the lead runs it, merges, re-scores).

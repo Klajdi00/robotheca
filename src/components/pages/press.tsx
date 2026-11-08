@@ -15,7 +15,8 @@ import {
 // /press (the owner, 2026-11-06, item 4b): every mention of Robotheca,
 // names in plain text (no logo unless its outlet allows one), at most one
 // short quote each, shown only once the owner recorded the yes; then the
-// press kit: key figures counted at each visit, Robotheca's own logo,
+// press kit: key figures counted for a ready copy kept 5 minutes
+// (src/lib/ready-copies.ts), Robotheca's own logo,
 // screenshots of the site, and the contact address. Mentions are added on
 // /admin/mentions.
 

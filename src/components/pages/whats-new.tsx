@@ -11,8 +11,9 @@ import { ADDITION_NAMES, additions, byWeek, isNew } from "@/lib/whats-new";
 
 // "What's new" (the owner, 2026-11-06, item 4a): every robot, software
 // entry and AI model added to Robotheca, by week, newest first, with an
-// RSS feed (/whats-new/feed.xml). Read from the database at each visit, as
-// /numbers is: the days of addition are the real ones.
+// RSS feed (/whats-new/feed.xml). Read from the database for a ready copy
+// kept 5 minutes (src/lib/ready-copies.ts), as /numbers is: the days of
+// addition are the real ones.
 
 export const WHATS_NEW_METADATA: Metadata = {
   title: "What's new",
