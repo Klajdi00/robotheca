@@ -14,6 +14,15 @@ import {
 // (physics.ts). Pure: the robot page, the Try page and tests read it.
 
 /**
+ * Whether the label shows on pages at all (the owner, 2026-11-08: on no
+ * live page until the owner has seen the lead's dry run on the live
+ * robots). Off unless SIM_READY_LABEL=on; the worker's check runs and is
+ * stored either way.
+ */
+export const simReadyShown = (): boolean =>
+  process.env.SIM_READY_LABEL === "on";
+
+/**
  * Physics changes that leave the creator's physics as it is: a mesh
  * simplified to fit MuJoCo changes the shape's detail, not masses or
  * joints. Any other change means MuJoCo refused the creator's physics.

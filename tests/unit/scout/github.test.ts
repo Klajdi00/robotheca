@@ -9,7 +9,12 @@ import {
   searchGitHub,
 } from "@/lib/scout/github";
 import { scoutNotes } from "@/lib/scout/run";
-import { fixtureSearch, type GitHubSearch } from "@/lib/scout/search";
+import {
+  CODE_SEARCH_SPACING_MS,
+  fixtureSearch,
+  type GitHubSearch,
+  SEARCH_SPACING_MS,
+} from "@/lib/scout/search";
 
 // The scout's GitHub source (BUILD_PLAN 2c): which searches it makes, how
 // it merges and orders what they find. Fixtures only, never GitHub.
@@ -138,5 +143,12 @@ describe("searchGitHub", () => {
     };
     const report = await searchGitHub(search, NOW, async () => {});
     expect(report.failed).toEqual([repositoryQueries(NOW)[0]]);
+  });
+});
+
+describe("what /bot promises", () => {
+  it("keeps GitHub's searches inside its published limits (30 a minute, 10 for code)", () => {
+    expect(60_000 / SEARCH_SPACING_MS).toBeLessThanOrEqual(30);
+    expect(60_000 / CODE_SEARCH_SPACING_MS).toBeLessThanOrEqual(10);
   });
 });

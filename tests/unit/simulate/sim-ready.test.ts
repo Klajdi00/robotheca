@@ -1,7 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { judgePhysics, type PhysicsMeasures } from "@/lib/simulate/physics";
 import type { SimulationCheck } from "@/lib/simulate/plan";
-import { simReady, simulationFiles } from "@/lib/simulate/sim-ready";
+import {
+  simReady,
+  simReadyShown,
+  simulationFiles,
+} from "@/lib/simulate/sim-ready";
 
 // "Sim-ready" (BUILD_PLAN 2b): the model loads in MuJoCo as the creator
 // wrote it, at the pinned commit, and passes the physics check.
@@ -163,5 +167,18 @@ describe("simulationFiles", () => {
     expect(
       simulationFiles(simulated("urdf", "https://oshwhub.com/a/arm")),
     ).toBe(null);
+  });
+});
+
+describe("simReadyShown", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("is off unless SIM_READY_LABEL is on (the owner, 2026-11-08)", () => {
+    vi.stubEnv("SIM_READY_LABEL", "");
+    expect(simReadyShown()).toBe(false);
+    vi.stubEnv("SIM_READY_LABEL", "1");
+    expect(simReadyShown()).toBe(false);
+    vi.stubEnv("SIM_READY_LABEL", "on");
+    expect(simReadyShown()).toBe(true);
   });
 });
