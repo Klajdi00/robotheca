@@ -89,6 +89,7 @@ Everything else is routine: do it, then report.
 ## Where things are (open when needed)
 
 - Local environment, ports, test databases, the hooks: docs/LOCAL_ENV.md
+- What Robotheca is for, and its three numbers each month: docs/VISION.md
 - Stack and data model: docs/ARCHITECTURE.md; design: docs/DESIGN.md;
   goals: docs/BRIEF.md; the standard: spec/
 - Deploys: the /deploy skill, deploy/README.md; CI: docs/CI_ON_GITHUB.md

@@ -185,6 +185,22 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
 
 ## Status
 
+### The next brief (B12, B14, B13, B15, the B10 plan): 2026-11-08, evening
+
+- main merged (240ca28 and after). This session now has pgvector 0.8.7
+  (docs/tracks/cloud-setup.sh, run once): the database tests run here,
+  all 230 pass.
+- **B12, part 1 done:** docs/VISION.md (the owner's sentence, its three
+  parts, the three numbers each month with what each counts and why one
+  is "not counted yet"), linked from CLAUDE.md's "Where things are".
+  The numbers: src/lib/vision/numbers.ts and `npm run vision:numbers --
+  YYYY-MM` (read only), with tests/db/vision-numbers.test.ts.
+  **For the lead:** one line for docs/HANDOFF.md, which only the lead
+  edits: "What Robotheca is for, and its three numbers each month:
+  docs/VISION.md".
+- Next: B12's proposal (the "Before you build" card and "Suggest a
+  correction", with effort and mock-ups at 390 px and desktop).
+
 ### 2026-11-08 (Sunday)
 
 **Done today: item 1, the checker and the new name.**
