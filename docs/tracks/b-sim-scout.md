@@ -92,6 +92,59 @@ the header; say so in your status when you add it).
 
 ## Status
 
+### 2026-11-08 (late night): waiting for the lead's runs
+
+**Done** (all pushed; main merged at 5f5ed45):
+- **The scout runs on GitHub only** (f408ee0), after the lead found
+  export.arxiv.org's robots.txt says "Disallow: /". arXiv sits behind its
+  own switch, `SCOUT_ARXIV=on`, off by default; without it no request
+  goes to arXiv. /bot (never live with arXiv) now names GitHub's search
+  only, in English and Chinese, and a test checks /bot's text does not
+  name arXiv. /admin/scout and deploy/env.example say the same.
+- **The Sim-ready check, after the lead's dry run** (b58c865, f85f8f5):
+  - A joint that follows a driven one (a URDF `<mimic>`, which MuJoCo
+    loads as an active joint equality) now counts as driven, through
+    chains. Asimov 1's 10 gripper joints should pass that rule now.
+  - A free-standing robot's tilt over the 3 seconds is recorded
+    (`tiltDegrees`), never a reason to fail until the owner decides
+    (question 2 below). For OpenFigure, the next dry run shows it.
+  - PHYSICS_VERSION is 2: the simulate job checks every robot again, so
+    the lead's next dry run uses the new rules.
+  - /sim-ready says a joint may follow one that is driven.
+- "Suggest a robot" on Explore now sits in track C's explore-page.tsx
+  (one import, one line), since main moved the page there.
+- Checks: lint, type check, unit tests (1,898), database tests (206
+  passed; the 17 assistant tests still need pgvector 0.7+ here).
+
+**For the lead:**
+- "Still moving after 3 s" was the first reason (13 robots). To tell a
+  threshold too strict from a real problem, I need three of them with
+  their stored measures (`endSpeed`, `endSpin`, `motors`, and whether
+  the robot has a free joint): then I can say whether the end speed limit
+  (0.5 m/s) or the holding of motor-driven robots is the cause.
+- The scout is ready to try on the server in GitHub-only mode (`SCOUT=on`,
+  `SCOUT_ARXIV` unset); deploy/watch.sh is to be copied there.
+
+**Questions for the owner:**
+1. **arXiv.** Its robots.txt disallows every robot, so by the rules the
+   scout does not read it. Options: (a) leave arXiv off; the scout reads
+   GitHub only (as built now); (b) write to arXiv (a letter drafted by
+   Claude, sent by you) to ask whether the scout may use their API once
+   a day, and switch it on only after a yes, with /bot updated first.
+   **I recommend (a)** now; (b) later if GitHub alone misses robots that
+   papers publish.
+2. **A free-standing robot that falls over** in the 3 seconds (a humanoid
+   or a dog cannot stand without its own balance controller, which the
+   check does not run): Sim-ready or not? Options: (a) it can still be
+   Sim-ready: the check is about the model loading and holding together,
+   and /sim-ready says such robots may fall without their creators'
+   controllers; (b) not Sim-ready when it tips more than 45°. **I
+   recommend (a)**: (b) would leave out nearly every legged robot. The
+   tilt is already measured, so either rule is one line.
+
+**Next**: nothing in my brief can move before the lead's runs. Waiting
+for the results.
+
 ### 2026-11-08 (night)
 
 **Ready for the check: item 2, the scout** (up to 31d6fb8). The whole
