@@ -77,6 +77,52 @@ the header; say so in your status when you add it).
 
 ## Status
 
+### 2026-11-08 (night)
+
+**Ready for the check: item 2, the scout** (up to 31d6fb8). The whole
+item: GitHub search and arXiv, matching against the catalogue, the
+queue and the robots turned down, at most 20 a day into /admin/survey,
+what each candidate holds (licence from the licence files, the
+"Non-commercial" label), the daily job and its alert, the paste box and
+"Suggest a robot". It needs the four steps under "For the lead, before
+`SCOUT=on`" below before its first real run.
+
+Done since the evening:
+- **Main merged** (57513cf, with item 1). Main holds my migration
+  `20261108124013_b_sim_commands` as it was: it is unchanged here. The
+  scout's ScoutRun table, which I had added to that file before item 1
+  was merged, is now its own migration, `20261108150000_b_scout_runs`
+  (checked with `prisma migrate diff`: no difference). So track B has two
+  migrations; the second is not on main yet.
+- **The paste box on /admin/scout** (897f55f): several links at once.
+  GitHub repositories go to the survey queue as "paste-YYYY-MM-DD",
+  matched like scout finds, and the worker reads them (a new `scout.read`
+  job). x.com and twitter.com links are set aside with a note and never
+  opened, as are other sites and GitHub's own pages. The page also shows
+  the last daily runs and what was found in 7 days. "Scout" is at the end
+  of the admin menu.
+- **"Suggest a robot"** (31d6fb8), as the owner asked (not in the header):
+  on the Import from GitHub page, a section under the link box for
+  someone who isn't the creator; on Explore, a band under the robots
+  (track C's Catalogue is unchanged: the band sits beside it in
+  src/app/explore/page.tsx). Both open the suggestion flow that exists.
+- Screenshots in docs/tracks/b-screens/ (admin-scout-*, suggest-*), at
+  390 and 1440 px, light and dark, signed in as a test admin on a local
+  server with sample rows: no page scrolls sideways. One React warning
+  found and fixed (a method on a form whose action is a function).
+- Checks: lint, type check, unit tests (1,813), database tests (195
+  passed; the 17 assistant tests still need pgvector 0.7+ here).
+- Not done: a browser test for /admin/scout and the suggest bands. The
+  browser tests' database is seeded from real GitHub, which this session
+  may not read, so I could not run one, and a browser test is never
+  committed before it has passed alone (lessons). Proposed for the lead's
+  full check: /admin/scout is a 404 for a visitor and opens for an admin;
+  a paste with an x.com link shows it under "Set aside, not opened".
+
+**Next**: waiting for the check and the lead's dry runs (Sim-ready, the
+scout). Then the Sim-ready commands batch once the lead has read the
+projects' documentation.
+
 ### 2026-11-08 (evening)
 
 **Done** (all pushed, main merged at 5a8571c):
