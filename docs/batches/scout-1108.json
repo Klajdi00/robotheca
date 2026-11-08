@@ -1,0 +1,14 @@
+[
+  {
+    "name": "YUBI",
+    "card_name": "YUBI",
+    "url": "https://github.com/Toyota/yubi-hw",
+    "platform": "github",
+    "category": "arm",
+    "license": "Hardware CERN-OHL-W-2.0 (LICENSE, Copyright 2026 Toyota Motor Corporation); COMMERCIAL.md: making and selling allowed, with the licence notice, attribution and the source location. No software in this repository: the operator-side ROS 2 software is airoa-org/yubi-sw, Apache-2.0 (LICENSE, newest commit 2026-07-31). Read at commit dd8bd13, 2026-11-08.",
+    "stars": 195,
+    "status": "finished",
+    "summary": "A finger-driven dexterous manipulation system from Toyota's Frontier Research Center: a teleoperation glove, a DYNAMIXEL-driven gripper with flanges for Franka, OpenArm and Unitree G1 arms, and two data-collection rigs.",
+    "notes": "The owner's X scout of 2026-11-08 (Grok); every fact read from the files at dd8bd13. 48 STEP and 45 STL files, bills of materials in docs/BOM/ (quantities, no prices), assembly PDFs in docs/AssemblyInstruction/. Type arm, as the RhinoV2.0 gripper and the hand exoskeleton. The README names the maker: Frontier Research Center, Toyota Motor Corporation."
+  }
+]
