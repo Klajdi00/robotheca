@@ -136,6 +136,15 @@ the header; say so in your status when you add it).
   by hardware evidence (print, CAD, board or parts list files) and stars,
   and leave out finds with a URDF or MJCF alone. deploy/watch.sh now
   checks the scout only while SCOUT=on in .env (2b6b0e1, on the server).
+- 2026-11-08 (the owner): the scout stays off. Of the trial's 20 finds,
+  19 were turned down on /admin/survey; codejeroo/ESP32-Robot (6 STL
+  files) waits for the owner. The second trial runs after your ranking
+  fix (above). HomeBot and CocoNuts are held too (held.ts): no 3D viewer,
+  no Sim-ready answer.
+- 2026-11-08 (the lead): fixes A and C (fd65eaf) are merged into
+  lead/monday with track C's items, for the deploy before the owner's
+  announcement on Monday 9 November (15:00 Paris). After it: the 51
+  previews rebuilt (track C), then the second dry run.
 
 ## Status
 
