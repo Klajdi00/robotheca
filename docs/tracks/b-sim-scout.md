@@ -106,6 +106,35 @@ the header; say so in your status when you add it).
   code, while the repository is the RL Boy humanoid; AlohaMini2's URDF is
   AlohaMini1's; Bambot's is a Unitree G1 (held, src/lib/model/held.ts).
   A held model should not get a Sim-ready answer either.
+- 2026-11-08 (the owner): Sim-ready proposals **A yes** (hold the joints
+  only torque or speed motors drive, during the check, as the browser
+  already does) and **C yes** (a robot that tips over without its own
+  controller does not fail; its page may say it needs its controller to
+  stand). **B only if** the next dry run shows robots shaking in place.
+  Build A and C now; the lead runs the second dry run once they are merged
+  and deployed, and shows the owner. The label stays off until then.
+- 2026-11-08 (the owner): a pass on the wrong model does not count. Of the
+  26 passes, 3 are not on the robot's own model (miniloong, coconuts: a
+  leg test bench, homebot: the SO-101 arm it carries) and open-quadruped
+  is doubtful: docs/sim-ready/dry-run-2026-11-08.md. Give no Sim-ready
+  answer to a held model (held.ts, now with AlohaMini2 and MiniLoong too).
+- 2026-11-08 (the owner): **the weekly look at a repository's newest
+  commit** (track A's item 4: it updates the robot's page, a licence change
+  waits for a person) moves to you, since you own the worker's schedule.
+- 2026-11-08 (the lead): **before you merge main**: track C's item 5 (the
+  3D viewer's moving joints, 3a7a40b) adds one line each to three of your
+  worker files: src/lib/jobs/queue.ts (the job kind "robot.urdf-preview"),
+  src/worker/child.ts (the "model.urdf" conversion) and
+  src/worker/loop.ts (its case). Keep them when you merge.
+- 2026-11-08 (the lead): the scout's trial run on the server (GitHub
+  only): 267 found, 3 already on Robotheca, 20 added (the daily cap), 0
+  searches failed. But the 20 are mostly not robots one can build:
+  coursework, inverse-kinematics libraries, MuJoCo plugins, an objects
+  dataset; and they are in alphabetical order (a… to f…), so the cap is
+  filled alphabetically inside a tier. Before SCOUT=on: rank inside a tier
+  by hardware evidence (print, CAD, board or parts list files) and stars,
+  and leave out finds with a URDF or MJCF alone. deploy/watch.sh now
+  checks the scout only while SCOUT=on in .env (2b6b0e1, on the server).
 
 ## Status
 

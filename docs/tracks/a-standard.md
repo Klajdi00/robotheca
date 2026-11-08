@@ -97,6 +97,10 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
   announcement. The adoption
   drafts and sending rules are merged into main; the SO-101 draft passed
   the pre-send checks and waits for the owner's yes.
+- 2026-11-08 (the owner): your brief is finished. df6186a (the sending
+  rules, the Sim-ready line) passed its check and is live (bc36602). The
+  weekly look at a repository's newest commit moves to track B (it owns
+  the worker's schedule). Your next brief comes after the owner's OK.
 
 ## Status
 
