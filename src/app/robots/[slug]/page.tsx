@@ -765,7 +765,23 @@ export default async function RobotPage({
           </External>
         </figcaption>
       )}
-      {photo && (
+      {photo?.byRobotheca && (
+        // A render Robotheca made from the CAD files (robotheca-renders.ts).
+        <figcaption className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted">
+          <span>
+            <span className="font-bold text-text">3D render</span>{" "}
+            {photo.byRobotheca.caption}
+          </span>
+          <span aria-hidden="true">·</span>
+          <External
+            href={photo.byRobotheca.sourceUrl}
+            className={`inline-flex min-h-11 items-center text-text ${inlineLink}`}
+          >
+            CAD files
+          </External>
+        </figcaption>
+      )}
+      {photo && !photo.byRobotheca && (
         <figcaption className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted">
           <span className="font-bold text-text">
             {photo.render ? "3D render, not a photo" : "Photo"}

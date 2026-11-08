@@ -2,6 +2,7 @@ import { previewAllowed } from "@/lib/model/plan";
 import type { RobotYaml } from "@/lib/robot-yaml";
 import { fileUrl, rawUrl } from "./links";
 import { photoLicense } from "./photo-licenses";
+import { noDerivatives, robothecaRender } from "./robotheca-renders";
 
 // Which repository files may be shown as a robot's photo: raster images only.
 // SVG is never one (it can carry scripts); next.config.ts also keeps the
@@ -277,6 +278,8 @@ export interface Photo {
     /** Its real authors, when not the repository owner (photo-licenses.ts). */
     author?: { name: string; url: string };
   };
+  /** A render Robotheca made from the CAD files (robotheca-renders.ts). */
+  byRobotheca?: { caption: string; sourceUrl: string };
 }
 
 function creditOf(
@@ -510,7 +513,7 @@ export function photoOf(robot: {
   previewOptOut: boolean;
 }): Photo | null {
   const path = photoPath(robot);
-  if (!path || !previewAllowed(robot)) return null;
+  if (!path || !previewAllowed(robot)) return renderByRobotheca(robot);
   const src = rawUrl(robot, path);
   if (!src) return null;
   const render = isRender(robot.sourceRepo, path);
@@ -522,5 +525,31 @@ export function photoOf(robot: {
     // license, unless the creator gives the photo's folder its own
     // (photo-licenses.ts, 2026-10-25).
     credit: creditOf(robot, path),
+  };
+}
+
+/**
+ * A render Robotheca made from the CAD files, for a robot with no photo it
+ * may show: only when its licence allows commercial use and derivatives.
+ */
+function renderByRobotheca(robot: {
+  sourceRepo: string;
+  hardwareLicense: string;
+  commercialUse: "YES" | "NO" | "UNKNOWN";
+  previewOptOut: boolean;
+}): Photo | null {
+  const made = robothecaRender(robot.sourceRepo);
+  if (!made || !previewAllowed(robot) || noDerivatives(robot.hardwareLicense))
+    return null;
+  return {
+    src: made.src,
+    alt: made.alt,
+    render: true,
+    credit: {
+      owner: null,
+      license: robot.hardwareLicense,
+      fileUrl: made.sourceUrl,
+    },
+    byRobotheca: { caption: made.caption, sourceUrl: made.sourceUrl },
   };
 }
