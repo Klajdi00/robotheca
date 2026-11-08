@@ -112,10 +112,9 @@ everything worked, nothing scrolls sideways, and the redirects answered
   published repository: **please confirm robotheca/validate-robot-yaml@v1
   has the `path` input** before the deploy.
 
-**Not done, on purpose:** /privacy still says "robot.yaml" once (line
-322: "the repository's README when it has no robot.yaml"). It is a legal
-page, so I did not touch it. Proposal: change "robot.yaml" to
-"robotheca.yaml" there.
+**/privacy:** it said "robot.yaml" once (line 322). The owner said yes
+on 2026-11-08 to changing the name only: done, nothing else changed on
+the page.
 
 **Blocked by (environment, not code):**
 - The database tests and the browser tests cannot run in this session:

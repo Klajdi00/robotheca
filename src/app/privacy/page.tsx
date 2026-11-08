@@ -319,7 +319,7 @@ export default function PrivacyPage() {
         <li>
           <strong className={strong}>Anthropic</strong> (USA): Robotheca uses
           Claude, Anthropic&apos;s AI model, to fill in the robot card from a
-          repository&apos;s README when it has no robot.yaml, to write
+          repository&apos;s README when it has no robotheca.yaml, to write
           Robotheca&apos;s notes and to translate build guides into English.
           Claude receives the repository&apos;s public text, not information
           about you.
