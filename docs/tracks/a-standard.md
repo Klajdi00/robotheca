@@ -91,8 +91,10 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
   **v1.2.0**; its README's Status says so. Tried privately on GitHub's
   runners first (Klajdi00/validate-robot-yaml-trial: the new file found
   by itself, an old robot.yaml, a broken file that fails): all passed.
-  Publishing it waits for the owner (the lead's session may not push to a
-  public repository); no release page, no announcement. The adoption
+  Published on 2026-11-08 by the owner's command: robotheca/
+  validate-robot-yaml at 744d9b4, tags `v1.2.0` and `v1` (moved); the same
+  trial through `@v1` passed (run 42503319522). No release page, no
+  announcement. The adoption
   drafts and sending rules are merged into main; the SO-101 draft passed
   the pre-send checks and waits for the owner's yes.
 
