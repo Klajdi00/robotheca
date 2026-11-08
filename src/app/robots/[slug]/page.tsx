@@ -108,6 +108,7 @@ import { categoryScope } from "@/lib/robots/collections";
 import { OrderBoard } from "@/components/robots/order-board";
 import { SimulationSection } from "@/components/simulate/simulation-section";
 import { entryHref } from "@/lib/software/public";
+import { guideStepTexts } from "@/lib/guides/part-steps";
 
 // The robot page (the redesign's step 4, docs/design/Robotheca
 // SO-101.dc.html): the photo on its plate beside a spec sheet, the two
@@ -1160,6 +1161,11 @@ export default async function RobotPage({
                 model={model}
                 robotName={robot.name}
                 hasPhoto={photo !== null}
+                guideSteps={
+                  data.stepByStep
+                    ? guideStepTexts(data.stepByStep.sections)
+                    : undefined
+                }
                 actions={
                   <>
                     {data.canSimulate && (

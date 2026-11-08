@@ -274,7 +274,7 @@ files: { urdf: robot/arm.urdf, bom: robot/BOM.md }
       urdfPath: "robot/arm.urdf",
       originalsPath: "robot",
       missing: [],
-      converterVersion: "1",
+      converterVersion: "2",
       previewNote: null,
     });
     expect(

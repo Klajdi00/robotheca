@@ -1,3 +1,7 @@
+import {
+  runUrdfPreviewJob,
+  type UrdfPreviewJobInput,
+} from "@/lib/model/urdf-preview-job";
 import { assistantMode } from "@/lib/assistant/flag";
 import {
   type AssistantIndexJobInput,
@@ -78,6 +82,13 @@ export async function runJob(deps: WorkerDeps, job: ClaimedJob) {
         const input = job.input as StepPreviewJobInput;
         const outcome = await runStepPreviewJob(deps, input);
         console.log(`Robot ${input.robotId} STEP preview: ${outcome}`);
+        break;
+      }
+      case "robot.urdf-preview": {
+        // The 3D viewer's joints (track C): src/lib/model/urdf-preview-job.ts.
+        const input = job.input as UrdfPreviewJobInput;
+        const outcome = await runUrdfPreviewJob(deps, input);
+        console.log(`Robot ${input.robotId} URDF preview: ${outcome}`);
         break;
       }
       case "robot.simulate": {

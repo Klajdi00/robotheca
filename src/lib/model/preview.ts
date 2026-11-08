@@ -19,7 +19,7 @@ import type { Urdf, UrdfOrigin, Vec3 } from "./urdf";
 // Robots without URDF: one node per printable part (extras.part).
 
 /** Bump when the output changes, so cached previews are rebuilt. */
-export const CONVERTER_VERSION = "1";
+export const CONVERTER_VERSION = "2";
 
 export interface PreviewSource {
   repository: string;
@@ -152,6 +152,12 @@ export async function buildPreviewGlb(
         ...child.getExtras(),
         joint: joint.name,
         jointType: joint.type,
+        // Since converter 2: the viewer moves joints within these.
+        axis: joint.axis,
+        ...(joint.limit && {
+          lower: joint.limit.lower,
+          upper: joint.limit.upper,
+        }),
       });
       nodes.get(joint.parent)!.addChild(child);
     }
