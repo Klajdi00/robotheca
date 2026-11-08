@@ -77,6 +77,63 @@ the header; say so in your status when you add it).
 
 ## Status
 
+### 2026-11-08 (evening)
+
+**Done** (all pushed, main merged at 5a8571c):
+- **The Sim-ready label is off by default** (the owner's decision above):
+  it shows only with `SIM_READY_LABEL=on`. While off, the label, the
+  commands that need it and /sim-ready (a 404, left out of the sitemap)
+  are hidden; the worker's check still runs and stores its results for
+  the lead's dry run (fceeef0).
+- **/bot** (the owner's yes), in English and Chinese: once a day, GitHub's
+  search through its API and arXiv's official API, within their published
+  limits, what they find waiting for a person. Two other lines changed to
+  stay true: "Projects from GitHub only" and "Beyond that daily search".
+  A test checks the search spacing against GitHub's limits (fceeef0).
+- **What each candidate holds** (c6efa65): the import's own reader (no
+  AI) in the sandboxed child: files, licences from the licence files, a
+  photo candidate (not looked at), the parts list, a robotheca.yaml. The
+  candidate's licence line on /admin/survey says "Non-commercial" when a
+  licence file forbids commercial use; its notes say what was found.
+- **arXiv** (ab86693): one request a day for the newest cs.RO papers; a
+  paper's GitHub link counts only when that repository's file list holds
+  hardware (URDF, print, CAD or board files). Each find links the paper's
+  abstract page.
+- **The daily job and its alert** (2bb632d): an hourly tick in the worker
+  (only with `SCOUT=on`), one run a day, each run recorded (ScoutRun). The
+  server check (deploy/watch.sh) alerts when the last run failed or none
+  finished well for 30 hours; its query and logic were tried on a test
+  database for each state. Both switches are in deploy/env.example, off.
+- Checks: lint, type check, unit tests (1,807 passed), database tests (193
+  passed; the 17 assistant tests still need pgvector 0.7+ here).
+
+**For the lead, before `SCOUT=on`:**
+1. Read export.arxiv.org's robots.txt, on its own (this session may not
+   read outside sites).
+2. Try the job on the server once before switching it on (lessons:
+   "a server job is tried on the server"), and read its first finds. The
+   GitHub code search queries (`robot extension:urdf`, `mujoco worldbody
+   extension:xml`, `filename:robotheca.yaml`) were never sent to GitHub:
+   check each answers, and how many finds are robots.
+3. Copy the new deploy/watch.sh to the server (it is not part of the app's
+   tar).
+- My one migration is renamed `20261108124013_b_sim_and_scout` (it now
+  holds ScoutRun too). It was never on main or applied anywhere but my
+  test databases.
+- The scout spends no AI: SCOUT_BUDGET_USD has nothing to cap yet. The AI
+  pre-fill happens only when a person imports a candidate, under the
+  import's own budget.
+
+**Proposed lesson** (lessons.md is yours): a dev server leaves route
+types in `.next/dev/`; after main moves pages, they fail the pre-commit
+type check. I moved the folder aside (nothing deleted). Rule: after a
+local dev server, move `.next` aside before the next commit if pages
+moved.
+
+**Next**: the owner's paste box on /admin/scout (several links at once,
+read like a scout find, x.com and twitter.com links set aside with a
+note), then "Suggest a robot" beside "Import from GitHub" and on Explore.
+
 ### 2026-11-08 (later)
 
 **Ready for the check: item 1, Sim-ready** (commits up to the one
