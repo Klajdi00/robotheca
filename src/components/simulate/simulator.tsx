@@ -48,7 +48,14 @@ const ERRORS: Record<ViewerErrorCode, string> = {
 const button =
   "inline-flex min-h-11 items-center rounded-button border border-border-strong px-4 text-[14px] font-semibold hover:bg-selected";
 
-export function Simulator({ plan }: { plan: SimulationPlan }) {
+export function Simulator({
+  plan,
+  legged = false,
+}: {
+  plan: SimulationPlan;
+  /** A humanoid, quadruped or hexapod: say walking isn't simulated. */
+  legged?: boolean;
+}) {
   const [state, setState] = useState<State>({ status: "idle" });
   const [values, setValues] = useState<number[]>([]);
   const [gravity, setGravity] = useState(true);
@@ -445,9 +452,14 @@ export function Simulator({ plan }: { plan: SimulationPlan }) {
             Files come from GitHub at commit {sha}
             {plan.mjcf
               ? `: the creator's MuJoCo scene (${plan.mjcf.path}) when it loads, else the URDF.`
-              : `: the URDF (${plan.urdf.path}) and its meshes.`}{" "}
-            Walking and balancing need the creators&apos; own controllers and
-            are not simulated here.
+              : `: the URDF (${plan.urdf.path}) and its meshes.`}
+            {legged && (
+              <>
+                {" "}
+                Walking and balancing need the creators&apos; own controllers
+                and are not simulated here.
+              </>
+            )}
           </p>
         )}
         {ready?.source.fallback && (
