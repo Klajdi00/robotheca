@@ -67,5 +67,76 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
 
 ## Status
 
-(Write here: done today, tomorrow, blocked by, questions for the owner,
-"Ready for the check: <commit>".)
+### 2026-11-08 (Sunday)
+
+**Done today: item 1, the checker and the new name.**
+
+- /robotheca-yaml/check: paste a file or choose it on your computer, press
+  "Check the file". Each problem is shown in plain words with its line.
+  Checked in the browser: nothing is sent or kept. A file named
+  robot.yaml is checked the same way, with a note that the name is now
+  robotheca.yaml. A Robocorp robot.yaml (software robots, same name) is
+  recognised and explained. "Try the example" loads the guide's example.
+- YAML mistakes in plain words: a tab, lines not lined up, a missing
+  quote, a missing ":", a ": " inside a value, an unclosed list…
+  (src/lib/robot-yaml/errors.ts), each with a unit test.
+- The guide moved to /robotheca-yaml; /robot-yaml redirects there for
+  good (308). Each robot's file is at /robots/<slug>/robotheca.yaml; the
+  old address redirects. Sitemap updated, with the checker added.
+- The import reads robotheca.yaml first, then robot.yaml
+  (classify.ts). "Files we found" shows the file's real name.
+- Texts on the site now say robotheca.yaml: the guide, the import pages,
+  the download (now named robotheca.yaml), the robot page's file link.
+- Tests: tests/unit/robot-yaml/check.test.ts (wording, names, Robocorp,
+  redirects, import order); tests/e2e/robotheca-yaml.spec.ts (a good
+  file, a broken file, a tab, a robot.yaml chosen, Robocorp's file, the
+  redirects, the guide's link). Existing browser tests updated for the
+  new words (import, listing, phone layout).
+
+**Checks run here:** lint (0 errors), type check (passed), unit tests
+(1,753 of 1,754 passed; the one failure is not mine, see "Blocked by").
+I drove the checker in Chromium on a dev server, at 390 px and desktop:
+everything worked, nothing scrolls sideways, and the redirects answered
+308 with the right address.
+
+**For the lead (shared files touched, a few lines each):**
+- src/app/robots/[slug]/page.tsx: only text, 4 lines (the file link's
+  address and label, "Links come from its robotheca.yaml", "Listed in
+  robotheca.yaml"). No new section.
+- src/components/import/files-found.tsx, card-form.tsx,
+  src/app/import/* (texts and the download's file name),
+  src/components/robots/order-board.tsx (also matches robotheca.yaml),
+  works-with-ai.tsx, admin-edit-form.tsx, admin/suggestions: text only.
+- The guide's GitHub Action example now has `with: path: robotheca.yaml`.
+  The Action's README documents the `path` input, but I cannot read the
+  published repository: **please confirm robotheca/validate-robot-yaml@v1
+  has the `path` input** before the deploy.
+
+**Not done, on purpose:** /privacy still says "robot.yaml" once (line
+322: "the repository's README when it has no robot.yaml"). It is a legal
+page, so I did not touch it. Proposal: change "robot.yaml" to
+"robotheca.yaml" there.
+
+**Blocked by (environment, not code):**
+- The database tests and the browser tests cannot run in this session:
+  the cloud setup installs pgvector 0.6.0 (Ubuntu's package), and the
+  migration 20261023174621_assistant_pieces needs `halfvec` (pgvector 0.7
+  or later). Only the PostgreSQL project's own apt source has a newer
+  one, and track rules forbid reading other sites, so I left it. Fix: the
+  environment's setup script installs postgresql-16-pgvector from
+  apt.postgresql.org. My change touches no database code; the import
+  database test that uses robot.yaml should be unaffected.
+- tests/unit/robots/visibility.test.ts fails here only because the
+  environment sets ROBOTHECA_TEST_MODE=1 for the whole session (it passes
+  without it, and fails the same way on main).
+
+**Ready for the check: see the commit below this note** (branch
+track/a-standard). What to look at: /robotheca-yaml/check (paste a
+broken file, choose a robot.yaml), /robotheca-yaml, /robot-yaml and
+/robots/so-101/robot.yaml (both redirect). The browser spec to watch:
+tests/e2e/robotheca-yaml.spec.ts.
+
+**Questions for the owner:** none today.
+
+**Tomorrow:** item 2, the spec 1.0 draft
+(docs/robotheca-yaml-1.0-draft.md), for the owner.

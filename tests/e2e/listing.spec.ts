@@ -104,7 +104,13 @@ test("a listing shows its facts and sends every file to its page", async ({
 test("a listing has no files browser, simulator, robot.yaml or claim", async ({
   request,
 }) => {
-  for (const path of ["files", "try", "robot.yaml", "manage"]) {
+  for (const path of [
+    "files",
+    "try",
+    "robotheca.yaml",
+    "robot.yaml",
+    "manage",
+  ]) {
     const response = await request.get(`/robots/${SLUG}/${path}`);
     expect(response.status(), path).toBe(404);
   }

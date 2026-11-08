@@ -1,6 +1,6 @@
-// The texts the robot.yaml guide shows (src/app/robot-yaml/page.tsx).
+// The texts the robotheca.yaml guide shows (src/app/robotheca-yaml/page.tsx).
 // EXAMPLE_ROBOT_YAML is a fictional robot that uses every field of
-// robot.yaml v0.1; it must stay valid against spec/robot.schema.json
+// robotheca.yaml v0.1; it must stay valid against spec/robot.schema.json
 // (checked with parseRobotYaml when it changes).
 
 export const EXAMPLE_ROBOT_YAML = `# An example only: Example Hexapod H6 is a fictional robot.
@@ -76,9 +76,10 @@ export const OTHER_FOLDERS_YAML = `files:
 /**
  * The workflow from the validator's README
  * (tools/validate-robot-yaml/README.md, published as
- * robotheca/validate-robot-yaml).
+ * robotheca/validate-robot-yaml). The published Action looks for robot.yaml
+ * by default: `path` points it at robotheca.yaml (its input since v1).
  */
-export const VALIDATOR_WORKFLOW_YAML = `name: robot.yaml
+export const VALIDATOR_WORKFLOW_YAML = `name: robotheca.yaml
 on: [push, pull_request]
 jobs:
   check:
@@ -86,4 +87,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: robotheca/validate-robot-yaml@v1
+        with:
+          path: robotheca.yaml
 `;

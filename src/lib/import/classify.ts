@@ -10,6 +10,7 @@ export interface Folder {
 }
 
 export interface Classified {
+  /** robotheca.yaml at the root, else robot.yaml (its old name). */
   robotYaml: string | null;
   readme: string | null;
   urdfs: string[];
@@ -506,7 +507,10 @@ export function classifyTree(
   ];
 
   return {
-    robotYaml: root(/^robot\.yaml$/),
+    // robotheca.yaml first, then the old name, robot.yaml (accepted
+    // forever). A robot.yaml of another tool (Robocorp's) fails the
+    // schema and is left out of the card.
+    robotYaml: root(/^robotheca\.yaml$/) ?? root(/^robot\.yaml$/),
     readme,
     urdfs: find(/\.urdf$/i).map(([p]) => p),
     xacros: find(/\.xacro$/i).map(([p]) => p),
