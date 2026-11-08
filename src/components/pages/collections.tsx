@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { PageHead } from "@/components/catalogue/catalogue";
 import { Container } from "@/components/layout/section";
-import {
-  type CollectionCardData,
-  CollectionCards,
-} from "@/components/catalogue/collection-cards";
+import type { CollectionCardData } from "@/components/catalogue/collection-cards";
+import { CollectionsSearch } from "@/components/catalogue/collections-search";
 import { getRobotSummaries, getRobotSummariesForCopy } from "@/lib/data/robots";
 import {
   categoryScope,
@@ -66,19 +64,18 @@ export async function CollectionsPage({
         intro={`${robots.length} open-source robots, grouped by type and by what matters for a build.`}
         crumbs={[{ href: "/explore", label: "Explore" }]}
       />
-      <Container className="flex flex-col gap-10 py-8">
-        <section aria-labelledby="collections-title">
-          <h2 id="collections-title" className="text-[22px] font-extrabold">
-            Collections
-          </h2>
-          <CollectionCards cards={cards(collections)} label="Collections" />
-        </section>
-        <section aria-labelledby="types-title">
-          <h2 id="types-title" className="text-[22px] font-extrabold">
-            Robot types
-          </h2>
-          <CollectionCards cards={cards(types)} label="Robot types" />
-        </section>
+      <Container className="flex flex-col gap-8 py-8">
+        {/* The search box narrows these cards in the browser (3C). */}
+        <CollectionsSearch
+          sections={[
+            {
+              id: "collections-title",
+              title: "Collections",
+              cards: cards(collections),
+            },
+            { id: "types-title", title: "Robot types", cards: cards(types) },
+          ]}
+        />
         <p className="text-[13px] leading-normal text-muted-dark">
           Photos from each robot&apos;s repository, shown under its license;
           credits on each robot&apos;s page.
