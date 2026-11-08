@@ -122,7 +122,7 @@ export default async function SuggestionPage({
             className="flex min-w-0 flex-[1_1_420px] flex-col gap-3"
           >
             <h2 id="yaml-title" className="text-[22px] font-extrabold">
-              robot.yaml as suggested
+              robotheca.yaml as suggested
             </h2>
             {job.aiFields.length > 0 && (
               <p className="text-[14px] text-text-2">

@@ -21,7 +21,7 @@ describe("robot.yaml is untrusted input", () => {
       const e = expectError(padTo(MAX_BYTES + 1), "too_large", "");
       expect(e.params.limit).toBe(MAX_BYTES);
       expect(e.message).toBe(
-        "The file is too large. robot.yaml files must be at most 64 KB.",
+        "The file is too large. robotheca.yaml files must be at most 64 KB.",
       );
     });
 

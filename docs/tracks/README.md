@@ -50,7 +50,9 @@ CLAUDE.md and .claude/rules/lessons.md first: they apply to you in full.
 
 - Run, before each push: `npm run lint`, `npm run typecheck`, `npm test`
   (unit), and the database tests (`npm run test:db`). PostgreSQL 16 is
-  installed in your session (pgvector by the environment's setup script);
+  installed in your session (pgvector 0.8.7 by the environment's setup
+  script, docs/tracks/cloud-setup.sh; ROBOTHECA_TEST_MODE stays on and
+  every test passes with it on or off);
   start it each session: `service postgresql start`, then once
   `sudo -u postgres psql -c "CREATE ROLE robotheca LOGIN SUPERUSER PASSWORD 'robotheca'"`
   and `sudo -u postgres createdb -O robotheca robotheca_test`

@@ -174,9 +174,15 @@ function parseUntrusted(source: string): RobotYamlResult {
       );
     } else {
       const detail = e.message.split("\n")[0];
-      syntaxErrors.push(
-        withLine(makeError("yaml_syntax", [], { detail }), e.pos[0]),
+      const error = withLine(
+        makeError("yaml_syntax", [], { detail, yamlCode: e.code }),
+        e.pos[0],
       );
+      // The library can report the same mistake twice on one line.
+      const seen = syntaxErrors.some(
+        (s) => s.line === error.line && s.message === error.message,
+      );
+      if (!seen) syntaxErrors.push(error);
     }
   }
   if (syntaxErrors.length > 0) return fail(syntaxErrors);

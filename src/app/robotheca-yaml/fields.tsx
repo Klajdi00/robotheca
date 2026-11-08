@@ -8,7 +8,7 @@ import {
 } from "@/lib/robot-yaml";
 import { CATEGORY_LABELS } from "@/lib/robots/explore";
 
-// Every field of robot.yaml v0.1 for the guide (src/app/robot-yaml/page.tsx),
+// Every field of robotheca.yaml v0.1 for the guide (src/app/robotheca-yaml/page.tsx),
 // in the order of spec/robot-yaml-v0.1.md's table: the meaning from the
 // spec, the values and limits from spec/robot.schema.json (through
 // src/lib/robot-yaml, kept in step with it by its tests). Change this file

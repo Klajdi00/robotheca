@@ -525,6 +525,7 @@ export const getSimulation = cache(async (slug: string) => {
       hardwareLicense: true,
       softwareLicense: true,
       repoTree: true,
+      category: true,
       model: {
         select: {
           kind: true,

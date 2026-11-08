@@ -32,8 +32,9 @@ function whereFrom(link: OrderLink): string {
     const date = link.checkedAt.slice(0, 10);
     return `Robotheca checked${date ? ` on ${date}` : ""} that the robot's creator shared it.`;
   }
-  return link.foundIn === "robot.yaml" || link.foundIn?.endsWith("/robot.yaml")
-    ? "Linked in the creator's robot.yaml."
+  // robotheca.yaml, or its old name robot.yaml (src/lib/import/classify.ts).
+  return /(^|\/)robot(heca)?\.yaml$/.test(link.foundIn ?? "")
+    ? "Linked in the creator's robotheca.yaml."
     : "Linked in the creator's README.";
 }
 

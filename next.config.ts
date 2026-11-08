@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { robothecaYamlRedirects } from "./src/lib/robot-yaml/moves";
 import { slugRedirects } from "./src/lib/robots/slug-moves";
 
 const nextConfig: NextConfig = {
@@ -22,7 +23,12 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/favicon.ico", destination: "/icon.svg", permanent: true },
+      // Robot pages live under /robots/<slug> and the list at /explore: the
+      // parent address leads to the list (a 404 until 2026-11-08).
+      { source: "/robots", destination: "/explore", permanent: true },
       ...slugRedirects(),
+      // robot.yaml became robotheca.yaml (src/lib/robot-yaml/moves.ts).
+      ...robothecaYamlRedirects(),
     ];
   },
   // Send metadata (title, description) in the <head> for every client, not

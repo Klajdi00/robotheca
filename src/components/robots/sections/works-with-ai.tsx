@@ -48,9 +48,9 @@ function Proof({
         // A Thingiverse design: named, not linked.
         <span className="break-all">{evidence.url}</span>
       ) : (
-        <a href={`/robots/${slug}/robot.yaml`} className={proofLink}>
+        <a href={`/robots/${slug}/robotheca.yaml`} className={proofLink}>
           <span className="sr-only">Stated in </span>
-          <span className="font-mono text-[13px]">robot.yaml</span>
+          <span className="font-mono text-[13px]">robotheca.yaml</span>
         </a>
       );
     case "capabilities":
@@ -90,7 +90,7 @@ export function WorksWithAi({
             <span className="font-mono">{robot.sourceRef.slice(0, 7)}</span>
           </>
         )}
-        , its robot.yaml and Robotheca&apos;s notes on its documents. Never
+        , its robotheca.yaml and Robotheca&apos;s notes on its documents. Never
         guessed; Robotheca doesn&apos;t run the code.
       </p>
       <ul className="mt-2 grid gap-x-12 border-t border-border sm:grid-cols-2">

@@ -304,8 +304,8 @@ export function CardForm(props: CardFormProps) {
     >
       {props.from === "robot.yaml" && (
         <p className="rounded-card bg-success-bg px-3 py-2 text-[14px] text-success">
-          Filled in from the repository&apos;s robot.yaml, as the creator wrote
-          it.
+          Filled in from the repository&apos;s robotheca.yaml, as the creator
+          wrote it.
         </p>
       )}
       {props.from === "robot" && (

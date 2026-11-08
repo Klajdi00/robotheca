@@ -66,6 +66,14 @@ the header; say so in your status when you add it).
 - 2026-11-08: a command with an example path is shown exactly as
   written, with one line saying which of the robot's files goes there
   (as built).
+- 2026-11-08: the Sim-ready label shows on no live page until the owner
+  has seen a dry run: the lead runs its physics check on the live robots
+  (the owner's go to read the live database for this) and shows how many
+  pass and fail, with examples. Keep the label off live pages until the
+  lead tells you.
+- 2026-11-08: track C changed three lines in your files, now on main (the
+  Try page, simulator.tsx, src/lib/data/robots.ts: the walking note on
+  legged robots only, be743bd). Keep them when you merge main.
 
 ## Status
 
