@@ -239,6 +239,8 @@ async function loadRobotSummaries(
       origin: r.origin,
       repoCreatedAt: r.repoCreatedAt,
       starsThisWeek: gains.get(r.id) ?? null,
+      sourceRepo: r.sourceRepo,
+      creator: creatorOf(r.sourceOwner, r.sourceRepo),
     };
   });
   return { robots, rates };
@@ -565,4 +567,12 @@ export async function getTranslation(
     sections: translation.sections as TranslatedSection[] | null,
     credit: translationCredit(robot, path),
   };
+}
+
+/** The repository's owner, lower case ("https://github.com/Acme/arm" → "acme"). */
+function creatorOf(owner: string | null, repo: string): string {
+  if (owner) return owner.toLowerCase();
+  return (
+    repo.replace(/^https?:\/\/[^/]+\//, "").split("/")[0] ?? repo
+  ).toLowerCase();
 }

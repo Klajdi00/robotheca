@@ -175,6 +175,11 @@ export function AccountMenu({
             Scout
           </Link>
         )}
+        {admin && (
+          <Link href="/admin/home-photos" className={item}>
+            Home photos
+          </Link>
+        )}
         <form action={signOut}>
           <button type="submit" className={item}>
             Sign out
