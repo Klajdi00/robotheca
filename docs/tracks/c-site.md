@@ -94,6 +94,29 @@ keep it when you merge main.
 
 ## Status
 
+### 2026-11-08 (late night): the phone-width sweep of track C's pages
+
+Main merged in (bd202cd, clean). On a local production build (local
+data, signed in as an admin), 17 pages at 390 px light, 390 px dark and
+1440 px: /, /explore (plain and searched), a type page, /collections and
+a collection, /software, /ai-models, /whats-new, /press, /numbers,
+/parts, /account, /account/workshop, /admin/home-photos, a robot page,
+/privacy. Checked: sideways scroll, axe WCAG A and AA (the browser tests'
+tool), and controls under 44 px tall.
+
+- **Found and fixed**: on /parts, "Clear my parts and tools" was 21 px
+  tall (older than my changes); it is 44 px now.
+- **Everything else passed**: no sideways scroll, no axe violation, in
+  either theme. Swept again after the fix: 0 pages with a problem.
+- Not covered: the 3D viewer open (checked on 8 November with its
+  sliders), the currency menu open, text from real repositories (this
+  database holds fake robots).
+
+**Ready for the check: 271bae0** (the fix), with 7936134.
+
+**Next**: the load-test report when the lead puts the night run's output
+in docs/load-tests/2026-11-08-night.md.
+
 ### 2026-11-08 (night): robotheca.yaml on the home page; My workshop on
 
 **For Monday's deploy (the robotheca.yaml announcement, 9 November,
