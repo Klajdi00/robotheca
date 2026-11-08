@@ -68,6 +68,66 @@ keep it when you merge main.
 
 ## Status
 
+### 2026-11-08 (late): the phone line removed; item 5 (3D viewer) ready
+
+Main merged in (5f5ed45, clean).
+
+**Done**
+- **The phones' catalogue line** (0358ff8, the owner's answer): the
+  "Robots · Software · AI models" line under the home search is gone; the
+  numbers band replaces it. Its browser test now checks the band (steps
+  passed on local data at 1440 and 390 px).
+- **Item 5, 3D viewer steps 2–3** (3a7a40b), from the viewer-joints
+  prototype. That branch shares no history with today's main (main was
+  rewritten after 31 Oct), so I applied its one commit (0a582d1) as a
+  patch rather than merging it. Then:
+  - Joints: a slider per URDF joint within its URDF limits (degrees, or
+    mm for sliding joints), rounded inwards so it never passes them (the
+    caption gives the slider's real range: −99°, not "−100°", for a limit
+    of −99.98°); a continuous joint turns freely and says so; a joint
+    without valid limits is not offered; a part's card shows its joint.
+  - "Where the guide names it": on a robot with a published step-by-step
+    guide, a part's card lists the steps whose own words name it, linked
+    to the step; otherwise "the guide never names …".
+  - Stored previews now carry each joint's axis and limits (converter 2).
+    The URDF previews made before are converted again once by a new
+    worker job, `robot.urdf-preview`, run in the sandboxed child like the
+    STEP job; a refused or failed preview stays as it is, a failed
+    conversion keeps the old one.
+
+**Checked here**: lint, type check, 1,885 unit tests, 217 database tests
+(including the new job's rules); in a browser on a fake robot whose
+preview I built from a test URDF (three joints, cube meshes): "Move the
+joints (3)", the sliders' ranges, 60° and −45° applied, "Back to the
+URDF's rest position", a part's card with its joint, no page error, no
+sideways scroll, at 1440 and 390 px. **Not checked here**: a real robot
+(SO-101's guide links were checked on the prototype on 31 Oct), the
+browser tests.
+
+**Ready for the check: 3a7a40b.**
+
+**For the lead, after the deploy (the 3D joints show only once this runs)**
+1. `docker compose exec worker npm run models:rebuild -- --dry`: lists the
+   URDF robots whose stored preview is older (about 51).
+2. Then `-- --all`: queues them; each job reads the robot's URDF and
+   meshes from GitHub again at its commit (sandboxed). The worker's log
+   says "URDF preview: converted" per robot.
+3. Look at SO-101's "View in 3D" (6 joints, the limits in
+   docs/VIEWER_PLAN.md) at 390 px and desktop.
+- I touched track B's worker files with one small addition each:
+  `src/worker/child.ts` (the "model.urdf" task, 4 lines plus an import),
+  `src/worker/loop.ts` (the job's case), `src/worker/runner.ts` (the task
+  name); and `src/lib/jobs/queue.ts` (the job name). The work itself is in
+  my files: src/lib/model/urdf-convert.ts and urdf-preview-job.ts.
+
+**Mascot**: its design files are not on main yet (checked just now); I
+build it the morning they are.
+
+**Next**: item 6, "My workshop" (docs/ACCOUNTS_PLAN.md b), starting with
+the /privacy line it needs, as a proposal for the owner.
+
+**Blocked by**: the mascot's files only.
+
 ### 2026-11-08 (night): item 2 built as chosen; the mascot waits for its files
 
 Main merged in again (57513cf; one conflict in package.json's last lines,
