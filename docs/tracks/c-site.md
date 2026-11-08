@@ -144,17 +144,13 @@ database (the home page still made on its first visit); signed in as an
 admin on local data at 1440 and 390 px: a pin goes first, a robot kept
 off is replaced, four of the six stay. Screenshots shown to the owner.
 
-**Ready for the check: 7936134** (after 21363fa; can go in a later
-deploy than Monday's).
+**Ready for the check: 7936134** (after 21363fa). **The owner, 2026-11-08:
+it goes in the deploy after Monday's.**
 
-**Questions for the owner**
-1. **Too few robots at 80** (does not happen on the live site today: it
-   matters for a young catalogue and the browser tests' database): the
-   rest is filled with real photos of robots scored 50 or more, still
-   never last week's, never a render. Keep that (recommended), or show
-   fewer than six photos?
-2. **The week turns at 00:00 UTC on Monday** (01:00 in Paris), like the
-   featured robot. Keep (recommended), or midnight in Paris for both?
+**The owner's answers (2026-11-08)**: both as recommended. With fewer
+than six robots at 80, real photos of robots scored 50 or more fill the
+places (never last week's, never a render); the week turns on Monday at
+00:00 UTC, like the featured robot. Both are what 7936134 does.
 
 ### 2026-11-08 (night): the mascot built; My workshop's text approved
 
