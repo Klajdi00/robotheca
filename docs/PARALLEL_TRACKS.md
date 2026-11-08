@@ -90,7 +90,10 @@ After these, Part B (items 9 to 15) can be shared out the same way.
    tracks: about 900 minutes of the 2,000 free a month (about 210 used so
    far in November, an estimate: the exact count needs a permission the
    GitHub tool lacks). If the minutes run short: fewer, larger merges;
-   never a paid plan without the owner.
+   never a paid plan without the owner. The owner, 2026-11-08: one full
+   check per deploy, on one branch holding everything for it; if the month
+   is on track to run out before its end, tell the owner early (they would
+   rather pay for GitHub Pro, 3,000 minutes, than stop checking).
 9. **Proposals and outside steps** stay the owner's, as today: anything
    public (the Action's repository, pull requests to creators), spending,
    legal pages, robotheca.yaml's fields (spec/), deletions.
