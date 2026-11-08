@@ -84,6 +84,33 @@ keep it when you merge main.
 
 ## Status
 
+### 2026-11-08 (night): robotheca.yaml on the home page; My workshop on
+
+**For Monday's deploy (the robotheca.yaml announcement, 9 November,
+15:00 Paris)**
+
+1. **The home page's robotheca.yaml line and band** (e108e95, the owner's
+   item 1 of 2026-11-08): above the headline, "New: robotheca.yaml 1.0,
+   the open standard for buildable robots", linked to /robotheca-yaml,
+   gone by itself from 24 November 00:00 Paris (unit test); after the
+   robot rows, before the blue import band, "Made an open-source robot?
+   Add one file." with one line and two buttons, "Make my robotheca.yaml"
+   (/robotheca-yaml#make, the generator) and "Check a file"
+   (/robotheca-yaml/check). Nothing in the header. Screenshots at 390 px
+   and 1440 px, light and dark, shown to the owner on 8 November.
+2. **My workshop switched on** (21363fa, the owner's note above): the
+   three /privacy changes word for word as approved, and
+   `WORKSHOP_LIVE = true`; a unit test ties the switch to those lines.
+   /privacy keeps "Last updated: 8 November 2026" (the day the text was
+   approved); change it to the deploy's day if you prefer.
+
+**Ready for the check: 21363fa** (with e108e95; main merged in at
+65a030f, clean). Checked here: lint, format, type check, 1,986
+unit tests.
+
+**Next**: item 2 of the owner's message, the six home photos changing
+every Monday.
+
 ### 2026-11-08 (night): the mascot built; My workshop's text approved
 
 **The owner's answers (2026-11-08), for the lead's "Owner's decisions"**:
