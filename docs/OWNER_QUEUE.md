@@ -1804,10 +1804,10 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
            docs/tracks/README.md): CLAUDE.md 7.0 → 5.1 KB, lessons.md
            38.5 → 9.1 KB (the full history in docs/LESSONS_HISTORY.md), the
            local setup in docs/LOCAL_ENV.md, the memory index 7.8 → 3.3 KB.
-        3. scripts/_check-auth.ts out of the repository: in .gitignore;
-           `git rm --cached` was refused by this computer's permissions,
-           so the owner runs it (or allows it). MicroDuck stays on the
-           later list.
+        3. scripts/_check-auth.ts out of the repository: the owner ran
+           `git rm --cached` (this computer's permissions refuse it to
+           Claude), committed 19c5c83; the local copy stays, in
+           .gitignore. MicroDuck stays on the later list.
         4. Daily report: scheduled on this computer (~18:47 Paris, the
            first tonight), renewed on 14 November before it expires on the
            15th; a track that pushed nothing is named in the report. No
