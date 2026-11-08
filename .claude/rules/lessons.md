@@ -82,7 +82,8 @@ day a mistake happens or the owner corrects something.
 - After a merge moves a route folder, the type check fails on stale route
   types: refresh them with `next typegen` and a short `next dev` for each
   build folder (.next, `NEXT_DIST_DIR=.next-e2e`); deleting .next/dev is
-  refused.
+  refused. A merge that changes schema.prisma needs `npx prisma generate`
+  before its commit (the pre-commit type check refuses it otherwise).
 
 ## Pages
 
