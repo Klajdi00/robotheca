@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { PageHead } from "@/components/catalogue/catalogue";
 import { Container } from "@/components/layout/section";
-import { Icon } from "@/components/ui/icon";
+import {
+  type CollectionCardData,
+  CollectionCards,
+} from "@/components/catalogue/collection-cards";
 import { getRobotSummaries, getRobotSummariesForCopy } from "@/lib/data/robots";
 import {
   categoryScope,
@@ -12,6 +14,7 @@ import {
 } from "@/lib/robots/collections";
 import { CATEGORIES } from "@/lib/robot-yaml";
 import { matches } from "@/lib/robots/explore";
+import { scopePhotos } from "@/lib/robots/home-rows";
 
 export const COLLECTIONS_INDEX_METADATA: Metadata = {
   title: "Collections",
@@ -19,47 +22,6 @@ export const COLLECTIONS_INDEX_METADATA: Metadata = {
     "Robots grouped by type and by what matters for a build: ready to build, for beginners, under €200, 3D printable, commercial use and more.",
   alternates: { canonical: "/collections" },
 };
-
-function ScopeCards({
-  scopes,
-  count,
-  label,
-}: {
-  scopes: Scope[];
-  count: (scope: Scope) => number;
-  label: string;
-}) {
-  return (
-    <ul
-      aria-label={label}
-      className="mt-4 grid gap-3 sm:grid-cols-[repeat(auto-fill,minmax(300px,1fr))]"
-    >
-      {scopes.map((scope) => (
-        <li key={scope.path} className="flex">
-          <Link
-            href={scope.path}
-            className="flex w-full flex-col gap-2 rounded-card border border-border-light bg-card-light p-4 hover:border-accent hover:glow-accent motion-safe:transition-[border-color,box-shadow]"
-          >
-            <span className="flex items-baseline justify-between gap-3">
-              <span className="text-[17px] font-bold">{scope.title}</span>
-              <span className="font-mono text-[13px] text-muted-dark">
-                {count(scope)}
-                <span className="sr-only"> robots</span>
-              </span>
-            </span>
-            <span className="text-[14px] leading-snug text-muted-dark">
-              {scope.description}
-            </span>
-            <span className="mt-auto inline-flex items-center gap-1.5 pt-1 text-[14px] font-semibold text-link-light">
-              See the robots
-              <Icon name="arrowRight" className="size-4" />
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 export async function CollectionsPage({
   copy = false,
@@ -77,6 +39,25 @@ export async function CollectionsPage({
     .sort((a, b) => count(b) - count(a));
   // Only collections with their minimum of robots (never a near-empty page).
   const collections = listedCollections(robots).map((l) => l.collection);
+  // One photo per card, never one robot twice on the page (2A).
+  const photos = scopePhotos(robots, [...collections, ...types]);
+  const cards = (scopes: Scope[]): CollectionCardData[] =>
+    scopes.map((scope) => {
+      const robot = photos.get(scope.path);
+      return {
+        path: scope.path,
+        title: scope.title,
+        description: scope.description,
+        count: count(scope),
+        pictured: robot?.image
+          ? {
+              name: robot.name,
+              src: robot.image.src,
+              render: robot.image.render ?? false,
+            }
+          : null,
+      };
+    });
 
   return (
     <div className="flex-1 bg-bg-light text-text-dark">
@@ -90,14 +71,18 @@ export async function CollectionsPage({
           <h2 id="collections-title" className="text-[22px] font-extrabold">
             Collections
           </h2>
-          <ScopeCards scopes={collections} count={count} label="Collections" />
+          <CollectionCards cards={cards(collections)} label="Collections" />
         </section>
         <section aria-labelledby="types-title">
           <h2 id="types-title" className="text-[22px] font-extrabold">
             Robot types
           </h2>
-          <ScopeCards scopes={types} count={count} label="Robot types" />
+          <CollectionCards cards={cards(types)} label="Robot types" />
         </section>
+        <p className="text-[13px] leading-normal text-muted-dark">
+          Photos from each robot&apos;s repository, shown under its license;
+          credits on each robot&apos;s page.
+        </p>
       </Container>
     </div>
   );

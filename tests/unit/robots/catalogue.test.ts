@@ -40,6 +40,7 @@ import {
   LIST_SIZE,
   READY_SHOWN,
   readyRobots,
+  scopePhotos,
   TILE_COLLECTIONS,
   TILE_FLOOR,
   typeTiles,
@@ -1084,5 +1085,60 @@ describe("collections by guide language", () => {
         total: 1,
       }).robots,
     ).toBeUndefined();
+  });
+});
+
+// The cards of /collections (item 22.10, the owner's choice 2A of
+// 2026-11-08): the collection tiles' photo rule, across the whole page.
+describe("the photos of the Collections page", () => {
+  const still = (n: number) => ({ src: `/c${n}.jpg`, alt: "" });
+  const beginner = collectionByName("beginner")!;
+  const arms = categoryScope("arm");
+  const rovers = categoryScope("rover");
+
+  it("a still photo above TILE_FLOOR, the best first, never twice", () => {
+    const photos = scopePhotos(
+      [
+        robot("Arm A", {
+          difficulty: "beginner",
+          buildability: 95,
+          image: still(1),
+        }),
+        robot("Arm B", { buildability: 85, image: still(2) }),
+        robot("Arm thin", { buildability: 79, image: still(3) }),
+        robot("Arm moving", {
+          buildability: 99,
+          image: {
+            src: "/g.gif",
+            alt: "",
+            video: { src: "/g.mp4" },
+          } as unknown as RobotSummary["image"],
+        }),
+        robot("Rover hidden", { category: "rover", buildability: 90 }),
+      ],
+      [beginner, arms, rovers],
+    );
+    // "Beginner" holds one robot and chooses first; the arms take the next.
+    expect(photos.get(beginner.path)?.name).toBe("Arm A");
+    expect(photos.get(arms.path)?.name).toBe("Arm B");
+    // No photo it may show: the card goes without.
+    expect(photos.has(rovers.path)).toBe(false);
+  });
+
+  it("never the same photo or name on two cards", () => {
+    const photos = scopePhotos(
+      [
+        robot("Duck", {
+          difficulty: "beginner",
+          buildability: 90,
+          image: still(1),
+        }),
+        robot("Duck copy", { buildability: 88, image: still(1) }),
+        robot("duck", { buildability: 87, image: still(2) }),
+      ],
+      [beginner, arms],
+    );
+    expect(photos.get(beginner.path)?.name).toBe("Duck");
+    expect(photos.has(arms.path)).toBe(false);
   });
 });
