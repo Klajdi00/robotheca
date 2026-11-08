@@ -11,6 +11,7 @@ import {
   scopeOf,
   typeLinks,
 } from "@/lib/robots/collections";
+import { SuggestOnExplore } from "@/components/scout/suggest-robot";
 import {
   exploreRobots,
   parseExploreQuery,
@@ -51,14 +52,17 @@ export default async function ExplorePage({
   ]);
 
   return (
-    <Catalogue
-      tabs={<ExploreTabs current="ROBOTS" counts={counts} />}
-      robots={robots}
-      rates={rates}
-      query={query}
-      title="Explore robots"
-      intro="Open-source robots with their licenses, parts and source files. Every page is pinned to a commit on GitHub."
-      more={[...typeLinks(robots), ...collectionLinks(robots)]}
-    />
+    <>
+      <Catalogue
+        tabs={<ExploreTabs current="ROBOTS" counts={counts} />}
+        robots={robots}
+        rates={rates}
+        query={query}
+        title="Explore robots"
+        intro="Open-source robots with their licenses, parts and source files. Every page is pinned to a commit on GitHub."
+        more={[...typeLinks(robots), ...collectionLinks(robots)]}
+      />
+      <SuggestOnExplore />
+    </>
   );
 }
