@@ -136,5 +136,19 @@ tests/e2e/robotheca-yaml.spec.ts.
 
 **Questions for the owner:** none today.
 
-**Tomorrow:** item 2, the spec 1.0 draft
-(docs/robotheca-yaml-1.0-draft.md), for the owner.
+**Item 2, later the same day:** the spec 1.0 draft is written:
+docs/robotheca-yaml-1.0-draft.md. Every 0.1 field kept, every 0.1 file
+valid forever; a few optional fields added (most approved on
+2026-10-07, never built); the changelog and the CC BY 4.0 notice. Its
+end holds **four questions for the owner**, each with my
+recommendation. Nothing in spec/ or the schema changes until the lead
+says the owner approved it.
+
+**Blocked by (since about 13:00 UTC):** this session's GitHub access
+stopped: every push and even reading the repository answers "repository
+not found" (the first push of the day worked). Commits wait here and go
+out at the next push that works.
+
+**Next, while waiting for the owner's answers on the draft:** item 3's
+parts that do not depend on the spec: the generator from the import's
+analysis, read through the test fixtures, and the cost in the checker.
