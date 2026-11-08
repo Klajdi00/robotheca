@@ -12,6 +12,7 @@ import {
   checkRobothecaYaml,
   fileNameNote,
   MAX_BYTES,
+  statedCostOf,
   tooLargeResult,
 } from "@/lib/robot-yaml";
 import { EXAMPLE_ROBOT_YAML } from "../example";
@@ -51,6 +52,20 @@ function NameNote({ check }: { check: CheckResult }) {
   return null;
 }
 
+/** The cost the file states, as robot pages write it. */
+function StatedCost({ check }: { check: CheckResult }) {
+  const cost = check.result.ok ? statedCostOf(check.result.robot) : null;
+  if (!cost) return null;
+  return (
+    <p className="text-[15px] leading-relaxed text-text-2">
+      The cost it states:{" "}
+      <strong className="font-semibold text-text">{cost.amount}</strong>.
+      {cost.note && <> Your note: &ldquo;{cost.note}&rdquo;</>} Robotheca shows
+      it in its own currency, never converted.
+    </p>
+  );
+}
+
 function Result({ check }: { check: CheckResult }) {
   const { result } = check;
   if (result.ok) {
@@ -61,9 +76,11 @@ function Result({ check }: { check: CheckResult }) {
           {result.robot.format_version}.
         </p>
         <NameNote check={check} />
+        <StatedCost check={check} />
         <p className="text-[15px] leading-relaxed text-text-2">
           This checks the file alone. When you import the robot, Robotheca also
-          checks that every path in it exists in the repository.
+          checks that every path in it exists in the repository, and adds up the
+          parts list beside your figure, as robot pages show it.
         </p>
       </div>
     );

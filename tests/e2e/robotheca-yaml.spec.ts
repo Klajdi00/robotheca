@@ -181,4 +181,5 @@ test("the example is a valid 1.0 file", async ({ page }) => {
   await expect(result(page)).toContainText(
     "This file is valid: it follows robotheca.yaml version 1.0.",
   );
+  await expect(result(page)).toContainText("The cost it states: €320–€380.");
 });

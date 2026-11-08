@@ -5,6 +5,7 @@ import {
   fileNameNote,
   MAX_BYTES,
   robothecaYamlRedirects,
+  statedCostOf,
   tooLargeResult,
 } from "@/lib/robot-yaml";
 import { errorsOf, minimal } from "./helpers";
@@ -159,5 +160,28 @@ describe("the name robotheca.yaml", () => {
         permanent: true,
       },
     ]);
+  });
+});
+
+describe("the cost a file states", () => {
+  it("is written as robot pages write it, never converted", () => {
+    expect(statedCostOf({})).toBeNull();
+    expect(
+      statedCostOf({ estimated_cost: { amount: 150, currency: "EUR" } }),
+    ).toEqual({ amount: "€150", note: null });
+    expect(
+      statedCostOf({
+        estimated_cost: {
+          amount: 50,
+          amount_max: 60,
+          currency: "USD",
+          note: "Without the camera.",
+        },
+      }),
+    ).toEqual({ amount: "$50–$60", note: "Without the camera." });
+    expect(
+      statedCostOf({ estimated_cost: { amount: 2400, currency: "CNY" } })
+        ?.amount,
+    ).toBe("¥2,400");
   });
 });

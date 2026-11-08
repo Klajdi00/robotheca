@@ -229,4 +229,21 @@ the job queue keeps no result, so the page needs one of:
   before publishing. Smallest, but its card is filled in by the AI
   when that is allowed, so the file would hold AI guesses.
 
-- Next, while waiting: the cost in the checker (item 3's other half).
+**Item 3, the cost in the checker: the half that needs no repository is
+done.** A valid file's own cost shows as robot pages write it ("€320–€380"),
+with its note, never converted (statedCostOf, src/lib/robot-yaml/check.ts).
+The parts list's total needs the parts file from the repository, which
+the browser does not have: it comes with the generator's reading (the
+owner's answer above), as the same worker job. The Sim-ready line waits
+for track B's Sim-ready.
+
+**Ready for the check: spec 1.0, the generator's core and the checker's
+cost (this branch's latest commit).** What to look at: /robotheca-yaml/spec,
+/robotheca-yaml (the guide on 1.0), /robotheca-yaml/check ("Try the
+example": valid 1.0, with its cost; a 0.1 file with `files.mujoco`: told
+to write "1.0"), the two schema files under /robotheca-yaml/. Browser
+specs: tests/e2e/robotheca-yaml.spec.ts, phone-layout.spec.ts.
+
+- Next: the generator's page once the owner answers; meanwhile item 4's
+  parts that need no new table (the badge offered on the robot's manage
+  page, the visits per week from VisitDay).

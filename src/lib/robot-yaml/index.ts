@@ -8,6 +8,7 @@ export {
   checkRobothecaYaml,
   type FileNameNote,
   fileNameNote,
+  statedCostOf,
   tooLargeResult,
 } from "./check";
 export { formatPath } from "./errors";
