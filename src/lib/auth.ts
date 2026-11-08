@@ -139,6 +139,10 @@ export const auth = betterAuth({
     deleteUser: {
       enabled: true,
       beforeDelete: async (user) => {
+        // robotheca.yaml generator requests name who asked (track A).
+        await prisma.robothecaYamlProposal.deleteMany({
+          where: { userId: user.id },
+        });
         await prisma.importJob.updateMany({
           where: { reviewedById: user.id },
           data: { reviewedById: null },

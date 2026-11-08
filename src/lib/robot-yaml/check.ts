@@ -2,11 +2,12 @@
 // creator pasted or chose. It runs in the visitor's browser (nothing is
 // sent or stored), on the same parser the import uses.
 
+import { formatCostAmount } from "@/lib/money/format";
 import { makeError } from "./errors";
 import { MAX_BYTES } from "./limits";
 import { FILE_NAMES } from "./moves";
 import { parseRobotYaml } from "./parse";
-import type { RobotYamlError, RobotYamlResult } from "./types";
+import type { RobotYaml, RobotYamlError, RobotYamlResult } from "./types";
 
 /**
  * Top-level keys of Robocorp's (Sema4.ai's) robot.yaml, a configuration
@@ -82,5 +83,23 @@ export function checkRobothecaYaml(
     fileName,
     nameNote: fileName === null ? null : fileNameNote(fileName),
     robocorp: !result.ok && looksLikeRobocorp(result.errors),
+  };
+}
+
+/**
+ * The cost a valid file states, written as robot pages write it ("€150",
+ * "€150–€190"), with the file's note; null when it states none. Never
+ * converted. The parts list's own total needs the repository: the import
+ * adds it up.
+ */
+export function statedCostOf(
+  robot: Pick<RobotYaml, "estimated_cost">,
+): { amount: string; note: string | null } | null {
+  const cost = robot.estimated_cost;
+  if (!cost) return null;
+  const high = cost.amount_max ?? cost.amount;
+  return {
+    amount: formatCostAmount(high, cost.currency, cost.amount),
+    note: cost.note ?? null,
   };
 }

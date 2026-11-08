@@ -124,9 +124,12 @@ export function recordFromRobotYaml(
         ? (classifyLicense(robot.license.documentation).expression ??
           robot.license.documentation)
         : null,
-      projectStatus: robot.status
-        ? (robot.status.toUpperCase() as RobotRecord["projectStatus"])
-        : null,
+      // end_of_life (1.0) is not a stage of building: it becomes the robot's
+      // "End of life" label, not a project status.
+      projectStatus:
+        robot.status && robot.status !== "end_of_life"
+          ? (robot.status.toUpperCase() as RobotRecord["projectStatus"])
+          : null,
       commercialUse: licenses.commercialUse,
       sourceRepo: github?.url ?? robot.source.repository,
       sourceOwner: github?.owner ?? null,

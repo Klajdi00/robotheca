@@ -64,7 +64,9 @@ export default function PrivacyPage() {
         day&apos;s totals are kept; they say nothing about you. This uses no
         cookie and no script. Automated visitors (search engines and other bots)
         are left out, and so are browsers that ask not to be tracked: to be left
-        out, turn on Global Privacy Control or Do Not Track in your browser.
+        out, turn on Global Privacy Control or Do Not Track in your browser. A
+        robot&apos;s creator sees how many times its page was viewed each week,
+        on the robot&apos;s manage page: numbers only.
       </p>
       <p>
         Some of a robot&apos;s content is shown straight from the creator&apos;s
@@ -132,6 +134,11 @@ export default function PrivacyPage() {
           <strong className={strong}>Your imports:</strong> the repositories you
           import or suggest, the robot card you fill in, and their status. A
           robot you suggest says &ldquo;Suggested by&rdquo; you on its page.
+        </li>
+        <li>
+          <strong className={strong}>Your robotheca.yaml requests:</strong> the
+          public repositories you ask Robotheca to make a robotheca.yaml for,
+          and the file it proposed. Only you can see them.
         </li>
         <li>
           <strong className={strong}>Your parts:</strong> if you use &ldquo;What
@@ -238,8 +245,9 @@ export default function PrivacyPage() {
       <h2 className={h2}>Why we may use it</h2>
       <ul className={list}>
         <li>
-          Your profile, sign-in accounts, imports, parts list and favourites: to
-          provide the service you ask for (GDPR Art. 6(1)(b)).
+          Your profile, sign-in accounts, imports, robotheca.yaml requests,
+          parts list and favourites: to provide the service you ask for (GDPR
+          Art. 6(1)(b)).
         </li>
         <li>
           Server logs, session IP addresses and browser names: our legitimate
@@ -271,6 +279,10 @@ export default function PrivacyPage() {
         <li>
           Your profile, sign-in accounts, imports, parts list and favourites:
           until you delete them or your account.
+        </li>
+        <li>
+          Your robotheca.yaml requests: 7 days, or until you delete your
+          account.
         </li>
         <li>
           A session ends when you sign out or about a week after your last

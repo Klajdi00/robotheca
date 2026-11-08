@@ -750,9 +750,11 @@ test.describe("SEO", () => {
     expect(text).toContain("Disallow: /login");
     expect(text).toContain("Disallow: /robots/*/files");
     expect(text).toMatch(/Sitemap: \S+\/sitemap\.xml/);
-    // The home page's ready copy keeps its own address out of search.
+    // The ready copies keep their own addresses out of search: the home
+    // page's, and the catalogue pages' (src/lib/ready-copies.ts, track C).
     expect(text).toContain("Disallow: /home/latest");
-    expect(text.match(/Disallow:/g)).toHaveLength(3);
+    expect(text).toContain("Disallow: /ready/latest/");
+    expect(text.match(/Disallow:/g)).toHaveLength(4);
   });
 
   test("robot pages have a title, description, canonical and image", async ({

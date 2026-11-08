@@ -71,6 +71,8 @@ describe("counting visits from the access log", () => {
       pages: { "/robots/so-101": 2, "/": 1, "/start": 1 },
       referrers: { "reddit.com": 1 },
       devices: { phone: 1, tablet: 0, computer: 1 },
+      // Each robot page's views (track A, item 4): counts only.
+      robotPages: { "so-101": 2 },
     });
   });
 

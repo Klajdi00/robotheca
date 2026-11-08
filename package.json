@@ -76,7 +76,8 @@
     "visits:count": "tsx scripts/visits.ts",
     "guide:permission": "tsx scripts/guide-permission.ts",
     "guide:opt-out": "tsx scripts/guide-opt-out.ts",
-    "sim:commands": "tsx scripts/sim-commands.ts"
+    "sim:commands": "tsx scripts/sim-commands.ts",
+    "load-test": "tsx scripts/load-test.ts"
   },
   "dependencies": {
     "@gltf-transform/core": "4.5.1",

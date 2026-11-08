@@ -1,5 +1,12 @@
-// TypeScript shape of robot.yaml v0.1. spec/robot.schema.json is the source of
-// truth; tests/unit/robot-yaml/schema-sync.test.ts fails if the two drift.
+// TypeScript shape of robotheca.yaml, versions 0.1 and 1.0.
+// spec/robot.schema.json (0.1) and spec/robotheca.schema.json (1.0) are the
+// source of truth; tests/unit/robot-yaml/schema-sync.test.ts fails if they
+// drift. The fields marked "1.0" are allowed only in files that say
+// format_version "1.0" (the owner, 2026-11-08).
+
+/** The versions Robotheca reads, the newest last. */
+export const FORMAT_VERSIONS = ["0.1", "1.0"] as const;
+export type FormatVersion = (typeof FORMAT_VERSIONS)[number];
 
 export const CATEGORIES = [
   "arm",
@@ -23,6 +30,12 @@ export const PROJECT_STATUSES = [
   "tested",
 ] as const;
 
+/** 1.0 adds end_of_life: the creator stopped the project. */
+export const PROJECT_STATUSES_1_0 = [
+  ...PROJECT_STATUSES,
+  "end_of_life",
+] as const;
+
 export const EXTERNAL_LINK_TYPES = [
   "bom",
   "docs",
@@ -32,14 +45,25 @@ export const EXTERNAL_LINK_TYPES = [
   "shop",
 ] as const;
 
-export type ExternalLinkType = (typeof EXTERNAL_LINK_TYPES)[number];
+/** 1.0 adds code (another repository) and dataset (approved 2026-10-07). */
+export const EXTERNAL_LINK_TYPES_1_0 = [
+  ...EXTERNAL_LINK_TYPES,
+  "code",
+  "dataset",
+] as const;
+
+/** 1.0: what a closed part is (absent means part). */
+export const CLOSED_PART_KINDS = ["part", "software"] as const;
+
+export type ExternalLinkType = (typeof EXTERNAL_LINK_TYPES_1_0)[number];
+export type ClosedPartKind = (typeof CLOSED_PART_KINDS)[number];
 
 export type RobotCategory = (typeof CATEGORIES)[number];
 export type RobotDifficulty = (typeof DIFFICULTIES)[number];
-export type ProjectStatusValue = (typeof PROJECT_STATUSES)[number];
+export type ProjectStatusValue = (typeof PROJECT_STATUSES_1_0)[number];
 
 export interface RobotYaml {
-  format_version: "0.1";
+  format_version: FormatVersion;
   name: string;
   summary: string;
   category: RobotCategory;
@@ -48,8 +72,16 @@ export interface RobotYaml {
   /** documentation: the guide's text and pictures, when it differs. */
   license: { hardware: string; software: string; documentation?: string };
   source: { repository: string; ref?: string };
-  /** As the creator states it; never converted. currency: ISO 4217. */
-  estimated_cost?: { amount: number; currency: string };
+  /**
+   * As the creator states it; never converted. currency: ISO 4217.
+   * 1.0: amount_max (a range's high end, at least amount) and note.
+   */
+  estimated_cost?: {
+    amount: number;
+    currency: string;
+    amount_max?: number;
+    note?: string;
+  };
   build_time_hours?: number;
   print_time_hours?: number;
   tools?: string[];
@@ -61,10 +93,13 @@ export interface RobotYaml {
     bom?: string;
     docs?: string;
     simulation?: string;
+    /** 1.0: the robot's main MuJoCo file. */
+    mujoco?: string;
     images?: string[];
   };
   software?: { framework?: string; ros_version?: string };
-  ai_models?: Array<{ name: string; url: string }>;
+  /** 1.0: license, the weights' licence (SPDX). */
+  ai_models?: Array<{ name: string; url: string; license?: string }>;
   specs?: Record<string, string | number | boolean>;
   /** doc: instructions in the repository; url: outside it (not both). */
   build_steps?: Array<{
@@ -82,8 +117,8 @@ export interface RobotYaml {
     url: string;
     label?: string;
   }>;
-  /** Parts the robot needs whose design is not open. */
-  closed_parts?: Array<{ name: string; note: string }>;
+  /** Parts the robot needs whose design is not open. 1.0: kind. */
+  closed_parts?: Array<{ name: string; note: string; kind?: ClosedPartKind }>;
 }
 
 /**
@@ -114,6 +149,7 @@ export type RobotYamlErrorCode =
   | "invalid_date"
   | "invalid_currency"
   | "conflicting_fields"
+  | "range_order"
   // Safety rules for untrusted files
   | "unsafe_url"
   | "unsafe_path"

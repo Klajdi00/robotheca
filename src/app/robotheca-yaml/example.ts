@@ -1,11 +1,11 @@
 // The texts the robotheca.yaml guide shows (src/app/robotheca-yaml/page.tsx).
 // EXAMPLE_ROBOT_YAML is a fictional robot that uses every field of
-// robotheca.yaml v0.1; it must stay valid against spec/robot.schema.json
-// (checked with parseRobotYaml when it changes).
+// robotheca.yaml 1.0; it must stay valid against spec/robotheca.schema.json
+// (tests/unit/robot-yaml/guide.test.ts).
 
 export const EXAMPLE_ROBOT_YAML = `# An example only: Example Hexapod H6 is a fictional robot.
 # Its repository and its links do not exist.
-format_version: "0.1"
+format_version: "1.0"
 name: Example Hexapod H6
 summary: A six-legged walking robot with 18 servos, printed in PLA and run by a Raspberry Pi, that walks and turns on flat ground.
 category: hexapod
@@ -20,10 +20,12 @@ source:
   ref: v1.2.0
 estimated_cost:
   amount: 320
+  amount_max: 380
   currency: EUR
+  note: The higher figure is with metal-gear servos.
 build_time_hours: 12
 print_time_hours: 40
-tools: ["3D printer", "soldering iron", "hex keys"]
+tools: ["3D printer", "Soldering iron", "hex keys"]
 files:
   urdf: hexapod_h6_description/urdf/hexapod_h6.urdf
   parts_3d: stl/
@@ -32,6 +34,7 @@ files:
   bom: bom.csv
   docs: docs/
   simulation: simulation/
+  mujoco: simulation/mjcf/scene.xml
   images: ["docs/img/hexapod-h6.jpg"]
 software:
   framework: ros2
@@ -39,6 +42,7 @@ software:
 ai_models:
   - name: Hexapod H6 walking policy
     url: https://huggingface.co/example/hexapod-h6-walk
+    license: Apache-2.0
 specs:
   legs: 6
   dof: 18
@@ -62,9 +66,14 @@ maintainers:
 external_links:
   - { type: video, url: https://example.org/hexapod-h6/build-video, label: Build video }
   - { type: forum, url: https://example.org/hexapod-h6/forum, label: Questions and answers }
+  - { type: code, url: https://example.org/hexapod-h6/firmware, label: Servo board firmware }
+  - { type: dataset, url: https://example.org/hexapod-h6/walking-data, label: Recorded walks }
 closed_parts:
   - name: Servo driver board
     note: Bought ready-made; its design is not published.
+  - name: Servo board configuration tool
+    note: Published as a program only, without its source.
+    kind: software
 `;
 
 /** Files kept in a folder with another name (the importer section). */
