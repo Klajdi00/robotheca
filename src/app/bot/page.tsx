@@ -20,8 +20,8 @@ const mail = (
 // The page RobothecaBot's user agent points to (site/bot/ until the move,
 // 2026-10-15). It says what the bot does today, in English and Simplified
 // Chinese: projects from GitHub only, through its API and file servers;
-// once a day, GitHub's search and arXiv's official API (the scout, the
-// owner's yes of 2026-11-08)
+// once a day, GitHub's search through its API (the scout, the owner's yes
+// of 2026-11-08; arXiv left out while its robots.txt disallows robots)
 // (docs/SECURITY.md, CLAUDE.md "Sources"), and the weekly link check (the
 // owner's yes of 2026-11-05, docs/BOT_LINK_CHECK_DRAFT.md), published before
 // its first run. The English version prevails. Change it when a platform is
@@ -45,9 +45,8 @@ export default function BotPage() {
         </li>
         <li>
           Once a day, GitHub&apos;s search (through its API) for new public
-          robot projects, and arXiv&apos;s official API for new robotics papers
-          that link to hardware, both within their published limits; what it
-          finds waits for a person, who decides whether it is added.
+          robot projects, within its published limits; what it finds waits for a
+          person, who decides whether it is added.
         </li>
         <li>
           Beyond that daily search, only the projects someone suggests or
@@ -104,9 +103,8 @@ export default function BotPage() {
             模型、照片）。
           </li>
           <li>
-            每天一次：通过 GitHub 的 API 搜索新的公开机器人项目，并通过 arXiv
-            的官方 API
-            查找附有硬件链接的新机器人论文，均在其公布的限额之内；找到的内容由人工审核，再决定是否收录。
+            每天一次：通过 GitHub 的 API
+            搜索新的公开机器人项目，在其公布的限额之内；找到的内容由人工审核，再决定是否收录。
           </li>
           <li>
             除上述每日搜索外，只读取有人推荐或导入、或由 Robotheca

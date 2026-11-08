@@ -12,9 +12,12 @@ import { readCandidates } from "./read";
 import { runScout, type ScoutReport } from "./run";
 import type { GitHubSearch } from "./search";
 
-// The scout's daily job (BUILD_PLAN 2c): GitHub's search and arXiv, the
-// matching and the daily cap (run.ts), then a reading of each new
-// candidate (read.ts). The worker ticks it every hour (scripts/worker.ts,
+/** arXiv's switch: off unless SCOUT_ARXIV=on (the owner's decision). */
+export const scoutArxivOn = (): boolean => process.env.SCOUT_ARXIV === "on";
+
+// The scout's daily job (BUILD_PLAN 2c): GitHub's search and, only with
+// SCOUT_ARXIV=on, arXiv; the matching and the daily cap (run.ts), then a
+// reading of each new candidate (read.ts). The worker ticks it every hour (scripts/worker.ts,
 // only with SCOUT=on); it runs once a day. Each run is a ScoutRun row, so
 // the server check (deploy/watch.sh) can alert when a run fails or none
 // has succeeded for more than a day. No AI: the scout spends nothing (the
@@ -26,13 +29,19 @@ export interface ScoutDeps {
   reader: GitHubReader;
   run: Runner;
   search: GitHubSearch;
-  fetchArxiv: ArxivFetch;
+  /**
+   * arXiv's API, only when SCOUT_ARXIV=on (scoutArxivOn); null: GitHub only.
+   * export.arxiv.org's robots.txt said "Disallow: /" on 2026-11-08 (the
+   * lead), so arXiv stays off until the owner decides.
+   */
+  fetchArxiv: ArxivFetch | null;
   /** Waits between GitHub searches (tests pass a no-op). */
   wait?: (ms: number) => Promise<void>;
 }
 
 export interface ScoutRunReport extends ScoutReport {
-  arxiv: { papers: number; withRepo: number };
+  /** null when arXiv is off (GitHub only). */
+  arxiv: { papers: number; withRepo: number } | null;
   /** New candidates whose repository could not be read. */
   unread: number;
 }
@@ -71,21 +80,24 @@ export async function runDailyScout(
   const run = await db.scoutRun.create({ data: { day, startedAt: now } });
   try {
     const github = await searchGitHub(deps.search, now, deps.wait);
-    const arxiv = await searchArxiv(deps.fetchArxiv, deps.reader, now);
-    const failed = [...github.failed, ...arxiv.failed];
+    const arxiv = deps.fetchArxiv
+      ? await searchArxiv(deps.fetchArxiv, deps.reader, now)
+      : null;
+    const failed = [...github.failed, ...(arxiv?.failed ?? [])];
     const report = await runScout(
       db,
-      { finds: combineFinds(github.finds, arxiv.finds), failed },
+      { finds: combineFinds(github.finds, arxiv?.finds ?? []), failed },
       now,
     );
     const outcomes = await readCandidates(deps, report.added);
     const full: ScoutRunReport = {
       ...report,
-      arxiv: { papers: arxiv.papers, withRepo: arxiv.withRepo },
+      arxiv: arxiv && { papers: arxiv.papers, withRepo: arxiv.withRepo },
       unread: outcomes.filter((o) => !o.ok).length,
     };
     // Some searches may fail and the run still count; all of them: a failure.
-    const searches = repositoryQueries(now).length + CODE_QUERIES.length + 1;
+    const searches =
+      repositoryQueries(now).length + CODE_QUERIES.length + (arxiv ? 1 : 0);
     const ok = failed.length < searches;
     await db.scoutRun.update({
       where: { id: run.id },

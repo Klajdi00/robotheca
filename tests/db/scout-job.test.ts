@@ -80,6 +80,27 @@ describe("the scout's daily job", () => {
     ).toEqual({ status: "already_today" });
   }, 120_000);
 
+  it("searches GitHub only when arXiv is off", async () => {
+    const outcome = await runDailyScout(deps({ fetchArxiv: null }), NOW);
+    expect(outcome.status).toBe("done");
+    if (outcome.status !== "done") return;
+    expect(outcome.report.arxiv).toBe(null);
+    const arm = await db.candidate.findUniqueOrThrow({
+      where: { url: `${PREFIX}new-arm` },
+    });
+    expect(arm.notes).not.toMatch(/arxiv/i);
+    // Every GitHub search refused, arXiv off: nothing searched, a failure.
+    await db.scoutRun.deleteMany({});
+    const none = await runDailyScout(
+      deps({
+        search: refused,
+        fetchArxiv: null,
+      }),
+      NOW,
+    );
+    expect(none).toEqual({ status: "failed", error: "Every search failed" });
+  }, 120_000);
+
   it("records a failure when every search fails, and tries again in the next hour", async () => {
     const outcome = await runDailyScout(
       deps({

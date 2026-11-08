@@ -66,8 +66,8 @@ export default async function ScoutAdminPage() {
             Scout
           </h1>
           <p className="mt-2 max-w-[70ch] text-[16px] text-text-2">
-            New robots found on GitHub and arXiv once a day, and the links you
-            paste here. Each one waits on{" "}
+            New robots found on GitHub once a day, and the links you paste here.
+            Each one waits on{" "}
             <Link href="/admin/survey" className="text-link underline">
               /admin/survey
             </Link>{" "}

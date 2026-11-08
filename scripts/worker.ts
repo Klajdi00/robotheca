@@ -28,7 +28,7 @@ import { readHubFigures } from "../src/lib/software/hub-job";
 import { undescribedSoftwareIds } from "../src/lib/software/describe";
 import { dueSoftwareStatsIds } from "../src/lib/software/stats";
 import { arxivFetch } from "../src/lib/scout/arxiv";
-import { runDailyScout } from "../src/lib/scout/job";
+import { runDailyScout, scoutArxivOn } from "../src/lib/scout/job";
 import { octokitSearch } from "../src/lib/scout/search";
 import { recover, runJob } from "../src/worker/loop";
 import { childRunner } from "../src/worker/runner";
@@ -169,7 +169,8 @@ async function main() {
       runDailyScout({
         ...deps,
         search: octokitSearch(),
-        fetchArxiv: arxivFetch,
+        // GitHub only unless SCOUT_ARXIV=on (arXiv's robots.txt, 2026-11-08).
+        fetchArxiv: scoutArxivOn() ? arxivFetch : null,
       })
         .then((r) => {
           if (r.status === "done")

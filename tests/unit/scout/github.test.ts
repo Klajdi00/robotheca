@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { GitHubError } from "@/lib/github/types";
 import {
   CODE_QUERIES,
@@ -8,6 +10,7 @@ import {
   ROBOT_TOPICS,
   searchGitHub,
 } from "@/lib/scout/github";
+import { scoutArxivOn } from "@/lib/scout/job";
 import { scoutNotes } from "@/lib/scout/run";
 import {
   CODE_SEARCH_SPACING_MS,
@@ -150,5 +153,25 @@ describe("what /bot promises", () => {
   it("keeps GitHub's searches inside its published limits (30 a minute, 10 for code)", () => {
     expect(60_000 / SEARCH_SPACING_MS).toBeLessThanOrEqual(30);
     expect(60_000 / CODE_SEARCH_SPACING_MS).toBeLessThanOrEqual(10);
+  });
+});
+
+describe("arXiv stays off (its robots.txt, 2026-11-08)", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("runs only with SCOUT_ARXIV=on, and /bot names it only then", () => {
+    vi.stubEnv("SCOUT_ARXIV", "");
+    expect(scoutArxivOn()).toBe(false);
+    vi.stubEnv("SCOUT_ARXIV", "on");
+    expect(scoutArxivOn()).toBe(true);
+    // The page's own text, without its code comments.
+    const page = readFileSync(
+      path.join(process.cwd(), "src/app/bot/page.tsx"),
+      "utf8",
+    )
+      .split("\n")
+      .filter((l) => !l.trim().startsWith("//"))
+      .join("\n");
+    expect(page).not.toMatch(/arxiv/i);
   });
 });
