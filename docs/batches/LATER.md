@@ -170,3 +170,12 @@ YUBI (Toyota/yubi-hw) was published that day: docs/batches/scout-1108-report.md.
 - **MiNI-Q**: its design files are not released yet (the owner). No
   repository by that name found on GitHub on 2026-11-08. Check again
   around 29 November.
+
+## The scout's trial of 2026-11-08
+
+- **ESP32-Robot** (codejeroo/ESP32-Robot): the one find of the scout's
+  trial that may be a real robot (a URDF, six STL files, a Webots
+  model). No licence file and no licence named in the repository
+  (GitHub's API, 2026-11-08: license null, 0 stars, last push
+  2026-10-15), so it can't go on Robotheca (the owner, 2026-11-08). It
+  stays new in /admin/survey. Check again when a licence appears.
