@@ -130,8 +130,7 @@ page, so I did not touch it. Proposal: change "robot.yaml" to
   environment sets ROBOTHECA_TEST_MODE=1 for the whole session (it passes
   without it, and fails the same way on main).
 
-**Ready for the check: see the commit below this note** (branch
-track/a-standard). What to look at: /robotheca-yaml/check (paste a
+**Ready for the check: 0b5ea40** (branch track/a-standard). What to look at: /robotheca-yaml/check (paste a
 broken file, choose a robot.yaml), /robotheca-yaml, /robot-yaml and
 /robots/so-101/robot.yaml (both redirect). The browser spec to watch:
 tests/e2e/robotheca-yaml.spec.ts.
