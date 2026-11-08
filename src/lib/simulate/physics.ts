@@ -3,6 +3,7 @@ import {
   applyControls,
   type ControlData,
   type ModelArrays,
+  jointTargets,
   readControls,
   startTargets,
 } from "@/lib/simulate/control";
@@ -17,9 +18,11 @@ import {
 /** Bumped when the check or its thresholds change: older results re-run. */
 // 2 (2026-11-08): joints that follow a driven one count as driven; the
 // tilt of a free-standing robot is recorded (the lead's dry run).
-// 3 (2026-11-08): endDrift, fastestPart and unheldJoints recorded, to
+// 3 (2026-11-08): endDrift, fastestPart and the torque-driven joints recorded, to
 // read the dry run's "still moving" failures.
-export const PHYSICS_VERSION = 3;
+// 4 (2026-11-08): joints only torque or speed motors drive are held by
+// Robotheca's joint targets during the check (the owner's yes).
+export const PHYSICS_VERSION = 4;
 
 /** Simulated time: long enough for a held robot to settle. */
 export const SETTLE_SECONDS = 3;
@@ -27,6 +30,14 @@ export const SETTLE_SECONDS = 3;
 const MAX_STEPS = 30_000;
 /** The speeds are read over the last half second. */
 const END_SECONDS = 0.5;
+
+/**
+ * A free-standing robot tipped further than this fell over: recorded, not
+ * a failure (the owner, 2026-11-08: it needs its controller to stand).
+ */
+export const FELL_OVER_DEGREES = 45;
+export const fellOver = (tiltDegrees: number | null | undefined): boolean =>
+  typeof tiltDegrees === "number" && tiltDegrees > FELL_OVER_DEGREES;
 
 /** Thresholds (calibrated on the live models after a deploy). */
 export const PHYSICS_LIMITS = {
@@ -89,10 +100,10 @@ export interface PhysicsMeasures {
   /** The part moving fastest at the end, by the model's name for it. */
   fastestPart: string | null;
   /**
-   * Joints driven only by torque or speed motors: nothing holds them in
-   * the check, so the robot hangs limp and may swing.
+   * Joints driven only by torque or speed motors, held during the check by
+   * Robotheca's own joint targets (else the robot hangs limp and swings).
    */
-  unheldJoints: number;
+  heldJoints: number;
   /** The model's motors (actuators). */
   motors: number;
 }
@@ -153,6 +164,22 @@ export function measurePhysics(
       d,
       m.nkey > 0 ? m.key_ctrl : null,
     );
+    // Joints only torque or speed motors drive are held by Robotheca's own
+    // joint targets during the check, as the browser holds a model without
+    // motors: the check is about the model holding together, not about its
+    // creator's controller (the owner, 2026-11-08). Position servos keep
+    // their own targets.
+    const servoJoints = new Set<number>();
+    const motorJoints = new Set<number>();
+    if (mode === "motors")
+      for (const c of controls) {
+        if (c.joint < 0) continue;
+        (c.unit === "ctrl" ? motorJoints : servoJoints).add(c.joint);
+      }
+    const held = jointTargets(arrays).filter(
+      (c) => motorJoints.has(c.joint) && !servoJoints.has(c.joint),
+    );
+    const heldTargets = startTargets("joints", held, d, null);
     const start = Float64Array.from(d.xpos);
     const moving = movingBodies(m);
     // A free-standing robot's root: its up axis now, to measure its tilt.
@@ -181,6 +208,7 @@ export function measurePhysics(
     for (let s = 0; s < steps; s++) {
       if (s >= endFrom) prevCom = Float64Array.from(d.xipos);
       applyControls(mode, controls, targets, d);
+      if (held.length > 0) applyControls("joints", held, heldTargets, d);
       mujoco.mj_step(model, data);
       if (s % 25 !== 0 && s < endFrom) continue;
       if (!finiteAll(d.qpos) || !finiteAll(d.qvel)) {
@@ -248,24 +276,11 @@ export function measurePhysics(
       tiltDegrees = Math.round((Math.acos(cos) * 180) / Math.PI);
     }
 
-    // Joints only a torque or speed motor drives: nothing holds them in the
-    // check (the position a creator's controller would ask for is unknown).
-    const servoJoints = new Set<number>();
-    const motorJoints = new Set<number>();
-    if (mode === "motors")
-      for (const c of controls) {
-        if (c.joint < 0) continue;
-        (c.unit === "ctrl" ? motorJoints : servoJoints).add(c.joint);
-      }
-    const unheldJoints = [...motorJoints].filter(
-      (j) => !servoJoints.has(j),
-    ).length;
-
     return {
       tiltDegrees,
       endDrift: Math.round(endDrift * 1000) / 1000,
       fastestPart: fastest >= 0 ? model.body(fastest).name || null : null,
-      unheldJoints,
+      heldJoints: held.length,
       seconds: Math.round(steps * timestep * 1000) / 1000,
       finite,
       unstable: warned,
@@ -449,7 +464,7 @@ export function failedPhysics(message: string): PhysicsCheck {
     tiltDegrees: null,
     endDrift: 0,
     fastestPart: null,
-    unheldJoints: 0,
+    heldJoints: 0,
     motors: 0,
     passed: false,
     problems: [`The physics check stopped: ${message.slice(0, 200)}`],
