@@ -1,7 +1,11 @@
 import type { Adjustment } from "@/lib/simulate/adjust";
 import { heldSimulation } from "@/lib/simulate/held";
 import { physicsCheck } from "@/lib/simulate/physics";
-import { simulationCheck } from "@/lib/simulate/plan";
+import {
+  type SimulatedRobot,
+  simulationCheck,
+  simulationPlan,
+} from "@/lib/simulate/plan";
 
 // "Sim-ready" (BUILD_PLAN 2b): the rule, written once. A robot is
 // Sim-ready when the worker's check, at the commit the robot is pinned
@@ -30,6 +34,31 @@ export type SimReady =
       /** In plain words, for the admin pages and the page's note. */
       reasons: string[];
     };
+
+/**
+ * The files the simulation commands name: the URDF, and the creator's
+ * MuJoCo scene when that is the model that loaded. Null when it does not
+ * load at the pinned commit, or is not on GitHub.
+ */
+export function simulationFiles(robot: SimulatedRobot): {
+  repo: string;
+  commit: string;
+  urdf: string;
+  scene: string | null;
+} | null {
+  const plan = simulationPlan(robot);
+  const repo = /^https:\/\/github\.com\/([^/]+\/[^/]+?)\/*$/.exec(
+    robot.sourceRepo,
+  )?.[1];
+  if (!plan || !repo) return null;
+  const check = simulationCheck(robot.model?.simulation);
+  return {
+    repo,
+    commit: robot.sourceRef,
+    urdf: plan.urdf.path,
+    scene: check?.source === "mjcf" ? (plan.mjcf?.path ?? null) : null,
+  };
+}
 
 export function simReady(robot: SimReadyRobot): SimReady {
   const check = simulationCheck(robot.simulation);

@@ -1869,6 +1869,8 @@ export default async function RobotPage({
                 slug={robot.slug}
                 name={robot.name}
                 simReady={data.simReady}
+                lerobot={data.softwareLinks.some((l) => l.slug === "lerobot")}
+                files={data.simulationFiles}
               />
             )}
           </div>

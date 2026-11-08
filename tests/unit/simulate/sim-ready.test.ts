@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { judgePhysics, type PhysicsMeasures } from "@/lib/simulate/physics";
 import type { SimulationCheck } from "@/lib/simulate/plan";
-import { simReady } from "@/lib/simulate/sim-ready";
+import { simReady, simulationFiles } from "@/lib/simulate/sim-ready";
 
 // "Sim-ready" (BUILD_PLAN 2b): the model loads in MuJoCo as the creator
 // wrote it, at the pinned commit, and passes the physics check.
@@ -118,5 +118,50 @@ describe("simReady", () => {
     );
     expect(result.ready).toBe(false);
     expect(result.ready === false && result.reasons[0]).toMatch(/come apart/);
+  });
+});
+
+describe("simulationFiles", () => {
+  const files = [
+    { path: "urdf/arm.urdf", size: 100 },
+    { path: "urdf/meshes/base.stl", size: 684, ref: "meshes/base.stl" },
+  ];
+  const simulated = (source: "urdf" | "mjcf", sourceRepo: string) => ({
+    slug: "arm",
+    name: "Arm",
+    sourceRepo,
+    sourceRef: COMMIT,
+    repoTree: [
+      ["urdf/arm.urdf", 100],
+      ["urdf/meshes/base.stl", 684],
+      ["urdf/scene.xml", 300],
+    ],
+    model: {
+      kind: "URDF" as const,
+      urdfPath: "urdf/arm.urdf",
+      files,
+      originalBytes: 784,
+      simulation: { ...loaded, files, source },
+    },
+  });
+
+  it("names the URDF, and the creator's scene when that is what loaded", () => {
+    expect(
+      simulationFiles(simulated("urdf", "https://github.com/a/arm")),
+    ).toEqual({
+      repo: "a/arm",
+      commit: COMMIT,
+      urdf: "urdf/arm.urdf",
+      scene: null,
+    });
+    expect(
+      simulationFiles(simulated("mjcf", "https://github.com/a/arm/"))?.scene,
+    ).toBe("urdf/scene.xml");
+  });
+
+  it("is null off GitHub", () => {
+    expect(
+      simulationFiles(simulated("urdf", "https://oshwhub.com/a/arm")),
+    ).toBe(null);
   });
 });

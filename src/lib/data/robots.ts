@@ -50,7 +50,7 @@ import { type ModelFile, previewAllowed } from "@/lib/model/plan";
 import { stlPartsCount } from "@/lib/score/facts";
 import { stepViewNote, viewerModel } from "@/lib/model/viewer";
 import { simulationPlan } from "@/lib/simulate/plan";
-import { simReady } from "@/lib/simulate/sim-ready";
+import { simReady, simulationFiles } from "@/lib/simulate/sim-ready";
 import { hasPrintableParts, labelFacts } from "@/lib/score/buildability";
 import type { StoredBuildability } from "@/lib/score/store";
 import { codesForRobot, loadShopCodes } from "@/lib/links/affiliate-codes";
@@ -401,6 +401,8 @@ export const getRobotPage = cache(async (slug: string) => {
       simulationPlan({ ...robot, repoTree })?.adjustments ?? [],
     /** "Sim-ready" (BUILD_PLAN 2b, track B): the rule in sim-ready.ts. */
     simReady: simReady({ ...robot, simulation: robot.model?.simulation }),
+    /** The files its simulation commands name (track B). */
+    simulationFiles: simulationFiles({ ...robot, repoTree }),
     /**
      * Who suggested it (addedVia SUGGESTION): their GitHub login, or only
      * their name when they signed in with Google and have no GitHub linked.
