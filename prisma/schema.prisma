@@ -1389,3 +1389,19 @@ model RobothecaYamlProposal {
   @@index([userId, createdAt])
   @@index([createdAt])
 }
+
+/// A robot page's views on one UTC day (track A, item 4): counted from the
+/// access log with the day's totals (scripts/visits.ts,
+/// src/lib/admin/visits.ts), numbers only. The robot's manage page shows
+/// its creator the views per week. The row with slug "" marks a counted
+/// day (its views: all robot pages), so a missing row on a counted day is
+/// a real 0 and a day never counted is never shown as 0.
+model RobotViewDay {
+  day   DateTime @db.Date
+  /// The robot's slug as in its address (/robots/<slug>); "" marks the day.
+  slug  String
+  views Int
+
+  @@id([day, slug])
+  @@index([slug, day])
+}

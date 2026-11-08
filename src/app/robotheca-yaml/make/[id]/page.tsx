@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { BadgeSection } from "@/components/creators/creator-sections";
 import { AutoRefresh } from "@/components/import/auto-refresh";
 import { START_ERRORS } from "@/components/import/messages";
 import { Container } from "@/components/layout/section";
@@ -10,6 +11,7 @@ import { db } from "@/lib/db";
 import type { AnalyseError } from "@/lib/import/jobs";
 import { CHECK_PATH, GUIDE_PATH } from "@/lib/robot-yaml";
 import { loadProposal, PROPOSAL_DAYS } from "@/lib/robot-yaml/proposals";
+import { publicRobots } from "@/lib/robots/visibility";
 import { getUser } from "@/lib/session";
 
 // The robotheca.yaml Robotheca proposes for a repository (the guide's
@@ -92,6 +94,15 @@ export default async function ProposalPage({
     );
   }
 
+  // Already listed: the badge for its README is offered too.
+  const listed = await db.robot.findFirst({
+    where: publicRobots({
+      sourcePlatform: "GITHUB",
+      sourceRepo: { equals: proposal.repoUrl, mode: "insensitive" },
+    }),
+    select: { slug: true, name: true },
+  });
+
   return (
     <Shell title="Your robotheca.yaml">
       <p className="text-[17px] leading-relaxed text-text-2">
@@ -164,6 +175,18 @@ export default async function ProposalPage({
           <span className="font-mono">robotheca.yaml</span>.
         </li>
       </ol>
+      {listed && (
+        <>
+          <p className="text-[16px] text-text-2">
+            {listed.name} is already on Robotheca:{" "}
+            <Link href={`/robots/${listed.slug}`} className={inlineLink}>
+              see its page
+            </Link>
+            .
+          </p>
+          <BadgeSection slug={listed.slug} />
+        </>
+      )}
       <p className="text-[14px] text-muted">
         Only you can see this page. Robotheca keeps it {PROPOSAL_DAYS} days,
         then removes it.

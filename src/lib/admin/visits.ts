@@ -33,9 +33,19 @@ export interface DayTotals {
   /** Sites that linked to us, by name only: host → views (at most TOP). */
   referrers: Record<string, number>;
   devices: Record<Device, number>;
+  /**
+   * Every robot page's views: slug → views (track A, item 4: the robot's
+   * manage page shows its creator the views per week). The page itself
+   * only (/robots/<slug>), at most MAX_ROBOT_PAGES slugs.
+   */
+  robotPages: Record<string, number>;
 }
 
 export const TOP = 30;
+/** More slugs than robots will ever be listed: junk addresses stop here. */
+export const MAX_ROBOT_PAGES = 5000;
+/** A robot page itself, not its files, guide or manage pages. */
+const ROBOT_PAGE = /^\/robots\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/;
 
 const BOT =
   /bot|crawl|spider|slurp|fetch|preview|scan|monitor|uptime|curl|wget|python|httpclient|okhttp|java\/|go-http|node-fetch|axios|headless|lighthouse|pingdom|facebookexternalhit|embedly|whatsapp|telegram|discord|slack/i;
@@ -123,6 +133,7 @@ export function dayCounter(
   const visitors = new Set<string>();
   const pages = new Map<string, number>();
   const referrers = new Map<string, number>();
+  const robotPages = new Map<string, number>();
   const devices: Record<Device, number> = { phone: 0, tablet: 0, computer: 0 };
   let pageViews = 0;
   return {
@@ -143,6 +154,13 @@ export function dayCounter(
       }
       const path = (req.uri ?? "").split("?")[0];
       pages.set(path, (pages.get(path) ?? 0) + 1);
+      const robot = ROBOT_PAGE.exec(path)?.[1];
+      if (
+        robot &&
+        (robotPages.has(robot) || robotPages.size < MAX_ROBOT_PAGES)
+      ) {
+        robotPages.set(robot, (robotPages.get(robot) ?? 0) + 1);
+      }
       const site = referrerOf(entry, ownHost);
       if (site) referrers.set(site, (referrers.get(site) ?? 0) + 1);
     },
@@ -152,6 +170,7 @@ export function dayCounter(
       pages: top(pages),
       referrers: top(referrers),
       devices: { ...devices },
+      robotPages: Object.fromEntries(robotPages),
     }),
   };
 }

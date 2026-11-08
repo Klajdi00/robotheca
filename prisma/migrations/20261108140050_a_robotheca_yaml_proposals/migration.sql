@@ -1,5 +1,7 @@
--- robotheca.yaml proposals (track A, the generator on /robotheca-yaml; the
--- owner's go of 2026-11-08). Kept 7 days, removed with the account.
+-- Track A (one migration): robotheca.yaml proposals (the generator on
+-- /robotheca-yaml; the owner's go of 2026-11-08), kept 7 days and removed
+-- with the account; and robot page views per day (the manage page's visits
+-- per week, counts only).
 -- CreateTable
 CREATE TABLE "RobothecaYamlProposal" (
     "id" TEXT NOT NULL,
@@ -20,9 +22,21 @@ CREATE TABLE "RobothecaYamlProposal" (
     CONSTRAINT "RobothecaYamlProposal_pkey" PRIMARY KEY ("id")
 );
 
+-- CreateTable
+CREATE TABLE "RobotViewDay" (
+    "day" DATE NOT NULL,
+    "slug" TEXT NOT NULL,
+    "views" INTEGER NOT NULL,
+
+    CONSTRAINT "RobotViewDay_pkey" PRIMARY KEY ("day","slug")
+);
+
 -- CreateIndex
 CREATE INDEX "RobothecaYamlProposal_userId_createdAt_idx" ON "RobothecaYamlProposal"("userId", "createdAt");
 
 -- CreateIndex
 CREATE INDEX "RobothecaYamlProposal_createdAt_idx" ON "RobothecaYamlProposal"("createdAt");
+
+-- CreateIndex
+CREATE INDEX "RobotViewDay_slug_day_idx" ON "RobotViewDay"("slug", "day");
 

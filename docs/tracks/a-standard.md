@@ -324,5 +324,51 @@ After the full check has passed and the 1.0 deploy is live (the page
    choice of the owner's (GitHub redirects the old name); not part of
    this deploy.
 
-- Next: item 4 (the badge offered on the robot's manage page, the visits
-  per week from VisitDay).
+### Item 4, what creators get: badge and visits built
+
+- **The badge offered** (it already showed on the robot page): on the
+  manage page ("Add the badge to your README", with "Copy the
+  Markdown"), and on the generator's result when the repository is
+  already a listed robot. Text only, no logo (/robots/<slug>/badge.svg).
+- **Visits per week on the manage page**, for the robot's creator only:
+  the last 8 weeks, from the nightly count. VisitDay keeps only the 30
+  most viewed pages a day, so most robots would have shown nothing (or a
+  false 0). The nightly count (scripts/visits.ts, src/lib/admin/visits.ts)
+  now also keeps each robot page's views per day in a new table,
+  RobotViewDay (in track A's one migration, with the generator's table).
+  Numbers only: no address, no visitor, no cookie, no script; bots and
+  "do not track" visitors left out, as before. A row marks each counted
+  day, so a day never counted is never shown as 0, and a week partly
+  counted says so ("3 of 7 days counted"). Before the first count: "No
+  figures yet".
+- Tests: tests/unit/creators/visits.test.ts, tests/db/creator-visits.test.ts
+  (run here on the scratch test database: pass), the visits unit test's
+  expected totals gain `robotPages`. The two manage-page sections were
+  rendered and read; the full page (a signed-in GitHub creator) waits
+  for GitHub's full check.
+- **For the lead:** the server's nightly visits service runs
+  scripts/visits.ts from the app: the new rows need the migration
+  deployed first (in the same deploy, nothing else to change on the
+  server; deploy/compose.yaml unchanged).
+
+**/privacy and the visits: a proposal for the owner (the page is not
+changed).** The page already says the nightly count records "which
+pages" were viewed and keeps "only the day's totals"; per-robot daily
+views are such totals, so no rule changes. Showing a robot's own
+counts to its creator is a new use, so I propose one sentence at the end
+of the "Once a day, our server counts…" paragraph:
+
+> A robot's creator sees how many times its page was viewed each week,
+> on the robot's manage page: numbers only.
+
+**Item 4, the weekly look at a repository's newest commit:** not built.
+It is a job on the worker's schedule, which is track B's (the brief:
+"Not yours: the worker's schedule"). Proposal for the lead: a weekly job
+per GitHub robot that reads the newest commit; when the files changed,
+it queues the import's re-read as "Edit" does today (the creator's card
+kept), and a licence change waits for a person (as for software). I can
+write the job's code in src/lib/robot-yaml/ if the lead adds the
+schedule line, or track B adds both.
+
+- Next: item 5 (adoption drafts, docs/adoption/), unless the lead says
+  otherwise.
