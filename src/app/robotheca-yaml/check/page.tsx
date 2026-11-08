@@ -3,11 +3,16 @@ import Link from "next/link";
 import { Container } from "@/components/layout/section";
 import { inlineLink } from "@/components/robots/page-ui";
 import { GUIDE_PATH } from "@/lib/robot-yaml";
+import { simReadyShown } from "@/lib/simulate/sim-ready";
 import { RobothecaYamlChecker } from "./checker";
 
 // /robotheca-yaml/check (BUILD_PLAN item 2; docs/ROBOTHECA_YAML_PLAN.md):
 // a creator pastes or chooses their robotheca.yaml and sees each problem in
 // plain words, with its line. Checked in the browser (checker.tsx).
+
+// Made again every 5 minutes on the server, so the Sim-ready switch
+// (SIM_READY_LABEL, read at render) takes effect without a new build.
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Check your robotheca.yaml",
@@ -40,7 +45,7 @@ export default function RobothecaYamlCheckPage() {
               .
             </p>
           </header>
-          <RobothecaYamlChecker />
+          <RobothecaYamlChecker simReady={simReadyShown()} />
         </div>
       </Container>
     </div>

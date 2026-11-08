@@ -15,6 +15,7 @@ import {
   statedCostOf,
   tooLargeResult,
 } from "@/lib/robot-yaml";
+import { simReadyHint } from "@/lib/robot-yaml/sim-ready-line";
 import { EXAMPLE_ROBOT_YAML } from "../example";
 
 // The checker (BUILD_PLAN item 2, docs/tracks/a-standard.md item 1): the
@@ -66,7 +67,42 @@ function StatedCost({ check }: { check: CheckResult }) {
   );
 }
 
-function Result({ check }: { check: CheckResult }) {
+/**
+ * What Sim-ready will check, once the robot is on Robotheca (the checker
+ * cannot run MuJoCo: it reads only the file). Only while the label shows.
+ */
+function SimReadyLine({ check }: { check: CheckResult }) {
+  if (!check.result.ok) return null;
+  const hint = simReadyHint(check.result.robot);
+  return (
+    <p className="text-[15px] leading-relaxed text-text-2">
+      {hint.model ? (
+        <>
+          Sim-ready: once the robot is on Robotheca, Robotheca checks whether
+          the model your file names (
+          <code className="font-mono [overflow-wrap:anywhere]">
+            {hint.model}
+          </code>
+          ) loads in MuJoCo as you wrote it and holds together with gravity.
+        </>
+      ) : (
+        <>
+          Sim-ready needs a model to check: name your URDF in{" "}
+          <code className="font-mono">files.urdf</code>, or your MuJoCo file in{" "}
+          <code className="font-mono">files.mujoco</code>.
+        </>
+      )}
+    </p>
+  );
+}
+
+function Result({
+  check,
+  simReady,
+}: {
+  check: CheckResult;
+  simReady: boolean;
+}) {
   const { result } = check;
   if (result.ok) {
     return (
@@ -77,6 +113,7 @@ function Result({ check }: { check: CheckResult }) {
         </p>
         <NameNote check={check} />
         <StatedCost check={check} />
+        {simReady && <SimReadyLine check={check} />}
         <p className="text-[15px] leading-relaxed text-text-2">
           This checks the file alone. When you import the robot, Robotheca also
           checks that every path in it exists in the repository, and adds up the
@@ -122,7 +159,12 @@ function Result({ check }: { check: CheckResult }) {
   );
 }
 
-export function RobothecaYamlChecker() {
+export function RobothecaYamlChecker({
+  simReady = false,
+}: {
+  /** The Sim-ready label shows on the site (simReadyShown, on the server). */
+  simReady?: boolean;
+}) {
   const textId = useId();
   const fileId = useId();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -230,7 +272,7 @@ export function RobothecaYamlChecker() {
         </h2>
         <div aria-live="polite">
           {check ? (
-            <Result check={check} />
+            <Result check={check} simReady={simReady} />
           ) : (
             <p className="text-[15px] text-muted">
               Paste or choose a file, then press &ldquo;Check the file&rdquo;.

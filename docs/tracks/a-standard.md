@@ -458,6 +458,28 @@ until they have answered what is already open with them; the SO-101
 draft is shown to the owner before the first send. A unit test keeps
 each draft in line with these rules.
 
-- Next: item 3's last part, the Sim-ready line in the checker (track B's
-  Sim-ready is now in main); the item 4 weekly update waits for the
-  schedule (track B or the lead).
+**Item 3's last part, the Sim-ready line: done**, shown only while the
+Sim-ready label shows (simReadyShown, SIM_READY_LABEL: off on every live
+page until the owner's go, 2026-11-08).
+- The checker reads only the file in the browser and sends nothing, so
+  it cannot run MuJoCo: for a valid file it says which model Sim-ready
+  will check once the robot is on Robotheca (files.mujoco first, else
+  files.urdf), or that it needs one named (src/lib/robot-yaml/sim-ready-line.ts).
+  The page is made again every 5 minutes on the server, so the switch
+  takes effect without a new build.
+- The generator's result, for a robot already listed: its actual
+  Sim-ready result, read as its page reads it (track B's simReady(),
+  used, not changed).
+- Checked in the browser: no line with the switch off; the line with it
+  on (SIM_READY_LABEL=on); nothing scrolls sideways at 390 px. The
+  generator's sentence needs a signed-in visitor and a listed robot:
+  GitHub's full check.
+
+**My brief's items are all done, except two that wait on others:**
+the item 4 weekly update (the worker's schedule: track B or the lead;
+proposal above) and sending the adoption drafts (the lead, after the
+deploy, on the owner's rules).
+
+- Next: the lead's word (the full check of this branch's newest
+  commits: the adoption rules, the Sim-ready line), and whatever the
+  owner or the lead gives track A next.
