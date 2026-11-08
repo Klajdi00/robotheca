@@ -15,7 +15,9 @@ import {
 // them; sim-ready.ts decides the badge. Nothing here reads the database.
 
 /** Bumped when the check or its thresholds change: older results re-run. */
-export const PHYSICS_VERSION = 1;
+// 2 (2026-11-08): joints that follow a driven one count as driven; the
+// tilt of a free-standing robot is recorded (the lead's dry run).
+export const PHYSICS_VERSION = 2;
 
 /** Simulated time: long enough for a held robot to settle. */
 export const SETTLE_SECONDS = 3;
@@ -63,8 +65,19 @@ export interface PhysicsMeasures {
   limited: number;
   /** Hinges without limits (continuous joints: wheels). */
   unlimitedHinges: number;
-  /** Joints a motor drives or that have an effort limit. */
+  /**
+   * Joints a motor drives or that have an effort limit, or that follow one
+   * of those (a URDF mimic joint).
+   */
   driven: number;
+  /** Of the driven joints, those driven only by following another. */
+  coupled: number;
+  /**
+   * How far a free-standing robot (a free joint) tipped in the 3 seconds,
+   * in degrees; null for a robot fixed to the ground. Recorded, never a
+   * reason to fail (falling over is the owner's question, 2026-11-08).
+   */
+  tiltDegrees: number | null;
   /** The model's motors (actuators). */
   motors: number;
 }
@@ -79,7 +92,10 @@ export interface PhysicsCheck extends PhysicsMeasures {
 // mjtJoint and mjtTrn values.
 const SLIDE = 2;
 const HINGE = 3;
+const FREE = 0;
 const TRN_JOINT = 0;
+// mjtEq: a joint tied to another (URDF mimic joints).
+const EQ_JOINT = 2;
 
 const finiteAll = (a: ArrayLike<number>) => {
   for (let i = 0; i < a.length; i++) if (!Number.isFinite(a[i])) return false;
@@ -111,6 +127,7 @@ export function measurePhysics(
     const { mode, controls } = readControls(arrays);
     const d = data as unknown as ControlData & {
       xpos: ArrayLike<number>;
+      xmat: ArrayLike<number>;
       cvel: ArrayLike<number>;
       warning: { get(i: number): { number: number } | undefined };
     };
@@ -122,6 +139,16 @@ export function measurePhysics(
     );
     const start = Float64Array.from(d.xpos);
     const moving = movingBodies(m);
+    // A free-standing robot's root: its up axis now, to measure its tilt.
+    let root = -1;
+    for (let j = 0; j < m.njnt && root < 0; j++)
+      if (m.jnt_type[j] === FREE) root = m.jnt_bodyid[j];
+    const upOf = (b: number) => [
+      d.xmat[9 * b + 2],
+      d.xmat[9 * b + 5],
+      d.xmat[9 * b + 8],
+    ];
+    const startUp = root >= 0 ? upOf(root) : null;
     const timestep = m.opt.timestep;
     const steps = Math.min(MAX_STEPS, Math.round(SETTLE_SECONDS / timestep));
     const endFrom = steps - Math.round(END_SECONDS / timestep);
@@ -161,8 +188,21 @@ export function measurePhysics(
       mujoco.mjtWarning.mjWARN_BADQPOS,
       mujoco.mjtWarning.mjWARN_BADQVEL,
     ].some((w) => (d.warning.get(w.value as number)?.number ?? 0) > 0);
+    let tiltDegrees: number | null = null;
+    if (startUp && finite) {
+      const up = upOf(root);
+      const cos = Math.min(
+        1,
+        Math.max(
+          -1,
+          up[0] * startUp[0] + up[1] * startUp[1] + up[2] * startUp[2],
+        ),
+      );
+      tiltDegrees = Math.round((Math.acos(cos) * 180) / Math.PI);
+    }
 
     return {
+      tiltDegrees,
       seconds: Math.round(steps * timestep * 1000) / 1000,
       finite,
       unstable: warned,
@@ -183,6 +223,7 @@ type Arrays = Record<string, ArrayLike<number>> & {
   nbody: number;
   njnt: number;
   nu: number;
+  neq?: number;
 };
 
 /** Parts that can move: those not welded to the world. */
@@ -203,6 +244,7 @@ export function countStatics(
   | "limited"
   | "unlimitedHinges"
   | "driven"
+  | "coupled"
   | "motors"
 > {
   let invalidMasses = 0;
@@ -225,22 +267,47 @@ export function countStatics(
   let joints = 0;
   let limited = 0;
   let unlimitedHinges = 0;
-  let driven = 0;
+  const own = new Set<number>();
+  const moving: number[] = [];
   for (let j = 0; j < m.njnt; j++) {
     const type = m.jnt_type[j];
     if (type !== HINGE && type !== SLIDE) continue;
     joints++;
+    moving.push(j);
     if (m.jnt_limited[j]) limited++;
     else if (type === HINGE) unlimitedHinges++;
-    if (motorOn.has(j) || m.jnt_actfrclimited?.[j]) driven++;
+    if (motorOn.has(j) || m.jnt_actfrclimited?.[j]) own.add(j);
   }
+  // A joint that follows another (a URDF <mimic>, which MuJoCo loads as an
+  // active joint equality; the lead's dry run of 2026-11-08: Asimov 1's
+  // gripper) is driven when the one it is tied to is; a joint locked to a
+  // fixed value (no second joint) is held. Followed through chains.
+  const driven = new Set(own);
+  for (let changed = true; changed;) {
+    changed = false;
+    for (let e = 0; e < (m.neq ?? 0); e++) {
+      if (m.eq_type[e] !== EQ_JOINT || !m.eq_active0?.[e]) continue;
+      const a = m.eq_obj1id[e];
+      const b = m.eq_obj2id[e];
+      const tie = (from: number, to: number) => {
+        if (to >= 0 && !driven.has(to) && (from < 0 || driven.has(from))) {
+          driven.add(to);
+          changed = true;
+        }
+      };
+      tie(b, a);
+      tie(a, b);
+    }
+  }
+  const drivenMoving = moving.filter((j) => driven.has(j)).length;
   return {
     invalidMasses,
     totalMass: Math.round(totalMass * 1e6) / 1e6,
     joints,
     limited,
     unlimitedHinges,
-    driven,
+    driven: drivenMoving,
+    coupled: drivenMoving - moving.filter((j) => own.has(j)).length,
     motors: m.nu,
   };
 }
@@ -315,6 +382,8 @@ export function failedPhysics(message: string): PhysicsCheck {
     limited: 0,
     unlimitedHinges: 0,
     driven: 0,
+    coupled: 0,
+    tiltDegrees: null,
     motors: 0,
     passed: false,
     problems: [`The physics check stopped: ${message.slice(0, 200)}`],
