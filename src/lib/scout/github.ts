@@ -30,7 +30,9 @@ export const ROBOT_TOPICS = [
 /** How far back a repository's last push may be. */
 export const PUSHED_WITHIN_DAYS = 3;
 
-export type FileKind = "robotheca_yaml" | "urdf" | "mjcf";
+/** Files that make a find a robot: by code search, or in a paper's repository. */
+export type FileKind =
+  "robotheca_yaml" | "urdf" | "mjcf" | "cad" | "board" | "print";
 
 /** Code searches and the kind of file each finds. */
 export const CODE_QUERIES: ReadonlyArray<{ q: string; kind: FileKind }> = [
@@ -59,8 +61,10 @@ export interface Find {
   topics: string[];
   /** The files found by code search, by kind. */
   files: Array<{ path: string; kind: FileKind }>;
-  /** The searches that found it ("topic:robot", "urdf"). */
+  /** The searches that found it ("topic:robot", "urdf", "arxiv:2611.01234"). */
   via: string[];
+  /** The arXiv papers that link it (their abstract pages). */
+  papers?: string[];
   fork: boolean;
   archived: boolean;
 }
@@ -135,6 +139,27 @@ export function rankFinds(finds: Find[]): Find[] {
       (b.stars ?? -1) - (a.stars ?? -1) ||
       a.fullName.localeCompare(b.fullName),
   );
+}
+
+/** Two sources' finds as one list, merged by repository and ranked. */
+export function combineFinds(...lists: Find[][]): Find[] {
+  const byRepo = new Map<string, Find>();
+  for (const f of lists.flat()) {
+    const key = f.fullName.toLowerCase();
+    const seen = byRepo.get(key);
+    if (!seen) {
+      byRepo.set(key, { ...f, files: [...f.files], via: [...f.via] });
+      continue;
+    }
+    seen.description ??= f.description;
+    seen.stars ??= f.stars;
+    for (const file of f.files)
+      if (!seen.files.some((x) => x.path === file.path)) seen.files.push(file);
+    for (const v of f.via) if (!seen.via.includes(v)) seen.via.push(v);
+    if (f.papers)
+      seen.papers = [...new Set([...(seen.papers ?? []), ...f.papers])];
+  }
+  return rankFinds([...byRepo.values()]);
 }
 
 export interface SearchReport {

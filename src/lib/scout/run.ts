@@ -58,6 +58,7 @@ export function scoutNotes(find: Find, day: string): string {
   return [
     `Found by the scout on ${day} (${find.via.join(", ")}).`,
     files ? `Files: ${files}${find.files.length > 5 ? ", …" : ""}.` : "",
+    find.papers?.length ? `Paper: ${find.papers.join(", ")}.` : "",
   ]
     .filter(Boolean)
     .join(" ")
