@@ -27,6 +27,7 @@ import {
   readOwned,
 } from "@/lib/parts/owned";
 import { TOOLS, toolLabel, type ToolId } from "@/lib/parts/tools";
+import { type BudgetFit, byBudget } from "@/lib/workshop";
 import { CommissionNote } from "@/components/links/commission-note";
 
 // "What can I build with my parts?": the parts picker, the tools, and the
@@ -79,11 +80,22 @@ function writeBrowser(owned: Owned | null): boolean {
   }
 }
 
+/** My workshop's budget (track C), when the person set one. */
+export interface PlannerBudget {
+  /** "€200", "$300": as the person wrote it. */
+  label: string;
+  /** In euros, at the ECB rate of the day. */
+  eur: number;
+  /** Each robot's cost in euros (null when unknown), by slug. */
+  costs: Record<string, number | null>;
+}
+
 type PlannerProps = {
   robots: RobotParts[];
   catalogue: Catalogue;
   signedIn: boolean;
   saved: Owned | null;
+  budget?: PlannerBudget | null;
 };
 
 export function PartsPlanner(props: PlannerProps) {
@@ -108,6 +120,7 @@ function Planner({
   catalogue,
   signedIn,
   saved,
+  budget = null,
   browser,
 }: PlannerProps & { browser: Owned | null }) {
   const local = browser && !isEmpty(browser) ? browser : null;
@@ -345,17 +358,33 @@ function Planner({
           </p>
         ) : (
           <>
+            {budget && (
+              <p className="flex flex-wrap items-center gap-x-3 border-y border-border-light py-1 text-[15px]">
+                <span>
+                  Using your workshop: a budget of{" "}
+                  <strong>{budget.label}</strong>. Robots within it come first.
+                </span>
+                <Link
+                  href="/account/workshop"
+                  className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:text-link-hover"
+                >
+                  Change it
+                </Link>
+              </p>
+            )}
             <Results
               id="build-now"
               title="You can build now"
               empty="No robot yet: every one still misses at least one part or tool."
               matches={result.now}
+              budget={budget}
             />
             <Results
               id="almost"
               title="Missing only a few parts"
               empty="No robot misses only one to three parts or tools."
               matches={result.almost}
+              budget={budget}
             />
           </>
         )}
@@ -413,12 +442,20 @@ function Results({
   title,
   empty,
   matches,
+  budget,
 }: {
   id: string;
   title: string;
   empty: string;
   matches: RobotMatch[];
+  budget: PlannerBudget | null;
 }) {
+  // Within the budget first, then unknown costs, then over (src/lib/workshop.ts).
+  const ordered = byBudget(
+    matches,
+    (m) => budget?.costs[m.robot.slug] ?? null,
+    budget?.eur ?? null,
+  );
   return (
     <section aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`} className="text-[24px] font-extrabold">
@@ -431,9 +468,9 @@ function Results({
         <p className="mt-2 text-[15px] text-muted-dark">{empty}</p>
       ) : (
         <ul className="mt-4 flex flex-col gap-4">
-          {matches.map((m) => (
+          {ordered.map(({ item: m, fit }) => (
             <li key={m.robot.slug}>
-              <MatchCard match={m} />
+              <MatchCard match={m} fit={fit} />
             </li>
           ))}
         </ul>
@@ -446,7 +483,14 @@ function amount(n: number): string {
   return Number.isInteger(n) ? String(n) : n.toFixed(2);
 }
 
-function MatchCard({ match }: { match: RobotMatch }) {
+function MatchCard({
+  match,
+  fit = null,
+}: {
+  match: RobotMatch;
+  /** Against My workshop's budget, when one is set. */
+  fit?: BudgetFit | null;
+}) {
   const { robot, matched, missing, missingTools, missingCost } = match;
   const partial = missing.filter((n) => n.have > 0);
   return (
@@ -474,6 +518,17 @@ function MatchCard({ match }: { match: RobotMatch }) {
             {robot.name}
           </Link>
         </h3>
+        {fit === "over" && (
+          <p className="mt-1 text-[14px] font-semibold text-warning">
+            Over your budget
+          </p>
+        )}
+        {fit === "unknown" && (
+          <p className="mt-1 text-[14px] text-muted-dark">
+            Its cost is not known, so it can&apos;t be compared with your
+            budget.
+          </p>
+        )}
         {matched.length > 0 && (
           <>
             <p className="mt-1 text-[15px]">

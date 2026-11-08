@@ -4,6 +4,7 @@ import {
   byBudget,
   MAX_BUDGET,
   readBudget,
+  readWorkshopForm,
   WORKSHOP_LIVE,
   workshopShown,
 } from "@/lib/workshop";
@@ -44,6 +45,26 @@ describe("My workshop", () => {
     ]) {
       expect(readBudget(amount, currency), `${amount} ${currency}`).toBeNull();
     }
+  });
+
+  it("reads the form: an empty budget clears it, unknown tools are dropped", () => {
+    expect(
+      readWorkshopForm({
+        budget: "300",
+        currency: "CHF",
+        tools: ["3d-printer", "3d-printer", "laser-sword", 7],
+      }),
+    ).toEqual({
+      ok: true,
+      budget: { amount: 300, currency: "CHF" },
+      tools: ["3d-printer"],
+    });
+    expect(
+      readWorkshopForm({ budget: "  ", currency: "EUR", tools: [] }),
+    ).toEqual({ ok: true, budget: null, tools: [] });
+    expect(
+      readWorkshopForm({ budget: "a lot", currency: "EUR", tools: [] }),
+    ).toEqual({ ok: false, error: "budget" });
   });
 
   it("converts the budget to euros at the ECB rate", () => {

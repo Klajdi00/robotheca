@@ -1,4 +1,5 @@
 import { type CurrencyCode, fromEur, isCurrency } from "@/lib/money/currencies";
+import { isToolId, type ToolId } from "@/lib/parts/tools";
 import { testMode } from "@/lib/test-mode";
 
 // My workshop (track C, docs/ACCOUNTS_PLAN.md b): a signed-in person's
@@ -81,4 +82,29 @@ export function byBudget<T>(
     .map((f, i) => ({ f, i }))
     .sort((a, b) => RANK[a.f.fit!] - RANK[b.f.fit!] || a.i - b.i)
     .map(({ f }) => f);
+}
+
+export type WorkshopForm =
+  | { ok: true; budget: Budget | null; tools: ToolId[] }
+  | { ok: false; error: "budget" };
+
+/**
+ * The workshop form's fields: an empty budget clears it; unknown tools are
+ * dropped (src/lib/parts/tools.ts).
+ */
+export function readWorkshopForm(fields: {
+  budget: unknown;
+  currency: unknown;
+  tools: unknown[];
+}): WorkshopForm {
+  const tools = [
+    ...new Set(fields.tools.filter((t): t is string => typeof t === "string")),
+  ].filter(isToolId);
+  const empty =
+    fields.budget === null ||
+    fields.budget === undefined ||
+    (typeof fields.budget === "string" && fields.budget.trim() === "");
+  if (empty) return { ok: true, budget: null, tools };
+  const budget = readBudget(fields.budget, fields.currency);
+  return budget ? { ok: true, budget, tools } : { ok: false, error: "budget" };
 }
