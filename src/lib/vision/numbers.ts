@@ -18,8 +18,8 @@ export interface VisionNumbers {
   pagesChecked: number | null;
   /**
    * Corrections accepted in the month: "Report outdated info" reports an
-   * admin marked done (Correction.doneAt). "Suggest a correction" (B12)
-   * adds its approved suggestions once it exists.
+   * admin marked done (Correction.doneAt), and "Suggest a correction"
+   * suggestions an admin accepted (B12, CorrectionSuggestion.decidedAt).
    */
   correctionsAccepted: number;
   /**
@@ -56,9 +56,13 @@ export async function visionNumbers(
   month: string,
 ): Promise<VisionNumbers> {
   const { from, to } = monthBounds(month);
-  const correctionsAccepted = await db.correction.count({
-    where: { status: "DONE", doneAt: { gte: from, lt: to } },
-  });
+  const correctionsAccepted =
+    (await db.correction.count({
+      where: { status: "DONE", doneAt: { gte: from, lt: to } },
+    })) +
+    (await db.correctionSuggestion.count({
+      where: { status: "ACCEPTED", decidedAt: { gte: from, lt: to } },
+    }));
   return {
     month,
     pagesChecked: null,

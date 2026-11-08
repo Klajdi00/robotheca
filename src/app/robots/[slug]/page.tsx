@@ -74,7 +74,7 @@ import {
   cardDay,
 } from "@/components/before-you-build/card";
 import { beforeYouBuildData } from "@/lib/before-you-build/data";
-import { suggestionsShown } from "@/lib/suggestions/fields";
+import { fieldLabel, suggestionsShown } from "@/lib/suggestions/fields";
 import { HostedElsewhere } from "@/components/robots/hosted-elsewhere";
 import {
   PLATFORM_COLUMN,
@@ -857,6 +857,22 @@ export default async function RobotPage({
   // "Before you build" (track A, B12, the owner's yes of 2026-11-08): the
   // cost, tools, level, time and licences at the top of the page, in one
   // card; the facts box keeps what the card does not show.
+  // Both shop columns a parts list can have (its own, and an EU shop).
+  const byb = await beforeYouBuildData(
+    robot.id,
+    robot.bomItems.flatMap((i) => [i.supplierUrl, i.euSupplierUrl]),
+  );
+  // A cost a reader corrected ("Suggest a correction", B12) says so, not
+  // "As stated by the creator".
+  const costCredit = [...byb.credits]
+    .reverse()
+    .find(
+      (c) =>
+        c.value?.field === "cost" &&
+        cost?.source === "readme" &&
+        c.value.amount === robot.estimatedCost &&
+        c.value.currency === robot.estimatedCostCurrency,
+    );
   const costContent = (
     <>
       {cost ? (
@@ -902,13 +918,15 @@ export default async function RobotPage({
             <span className="mt-1 block break-words">
               {cost.label
                 ? cost.label
-                : cost.source === "stated"
-                  ? `As stated by the creator in ${cost.path}.`
-                  : cost.source === "readme"
-                    ? "As stated by the creator."
-                    : cost.partial
-                      ? "Total of the priced parts."
-                      : "Total of the parts list."}
+                : costCredit
+                  ? `As corrected on ${cardDay(costCredit.decidedAt)} from a source a reader gave, checked by Robotheca.`
+                  : cost.source === "stated"
+                    ? `As stated by the creator in ${cost.path}.`
+                    : cost.source === "readme"
+                      ? "As stated by the creator."
+                      : cost.partial
+                        ? "Total of the priced parts."
+                        : "Total of the parts list."}
               {cost.sourceLink && (
                 <>
                   {" "}
@@ -980,11 +998,6 @@ export default async function RobotPage({
     robot.handsOnHours !== null && `${hours(robot.handsOnHours)} hands-on`,
     robot.printHours !== null && `${hours(robot.printHours)} printing`,
   ].filter(Boolean);
-  // Both shop columns a parts list can have (its own, and an EU shop).
-  const byb = await beforeYouBuildData(
-    robot.id,
-    robot.bomItems.flatMap((i) => [i.supplierUrl, i.euSupplierUrl]),
-  );
   const beforeYouBuild = (
     <BeforeYouBuildCard
       facts={{
@@ -1935,6 +1948,21 @@ export default async function RobotPage({
                 <Spec term="Commercial use">
                   {USE_LABEL[robot.commercialUse]}
                 </Spec>
+                {byb.credits.length > 0 && (
+                  <Spec term="Corrections">
+                    <ul>
+                      {byb.credits.map((c, i) => (
+                        <li key={i} className="font-normal">
+                          <span className="font-semibold">
+                            {fieldLabel(c.field)}
+                          </span>
+                          , by {c.name ?? "a Robotheca member"} (
+                          {cardDay(c.decidedAt)})
+                        </li>
+                      ))}
+                    </ul>
+                  </Spec>
+                )}
                 <Spec term="Made by">
                   {/* A sentence: its links follow the text (WCAG 2.5.8's
                       inline exception), as in the header's credit line. */}

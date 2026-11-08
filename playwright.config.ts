@@ -36,6 +36,9 @@ const testEnv = {
   ASSISTANT_DAILY_LIMIT: "1000",
   // One admin asks many questions in a few seconds across the tests.
   ASSISTANT_PER_MINUTE: "1000",
+  // "Suggest a correction" (track A, B12), shown while the owner reads
+  // its /privacy lines (src/lib/suggestions/fields.ts).
+  SUGGESTIONS_PREVIEW: "1",
   // Google sign-in is offered (tests sign in with test sessions: Google is
   // never contacted).
   GOOGLE_CLIENT_ID: "test-not-used",

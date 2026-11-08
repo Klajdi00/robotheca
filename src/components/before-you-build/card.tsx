@@ -66,6 +66,7 @@ function Row({
           <SuggestLink
             href={suggestPath(suggest.slug, suggest.field)}
             open={suggest.open}
+            label={`Suggest a correction: ${term.toLowerCase()}`}
             className={`mt-0.5 flex min-h-11 items-center text-[13px] sm:min-h-0 ${linkClass}`}
           >
             Suggest a correction

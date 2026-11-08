@@ -10,19 +10,22 @@ import { useSession } from "@/components/layout/session";
 export function SuggestLink({
   href,
   open,
+  label,
   className,
   children,
 }: {
   href: string;
   /** Suggestions are open (src/lib/suggestions/fields.ts). */
   open: boolean;
+  /** Its name for screen readers: the visible words first (WCAG 2.5.3). */
+  label?: string;
   className?: string;
   children: React.ReactNode;
 }) {
   const session = useSession();
   if (!open || session.loading || !session.user) return null;
   return (
-    <a href={href} className={className}>
+    <a href={href} aria-label={label} className={className}>
       {children}
     </a>
   );

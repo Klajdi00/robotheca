@@ -282,8 +282,62 @@ opening, B13, B15.
   and four existing specs that read the cost or licences moved to the
   card). The browser tests cannot run in this session (their database's
   seed reads GitHub): GitHub's full check runs them.
-- Next: B12 step 2, "Suggest a correction" (off until the owner OKs the
-  /privacy lines).
+- **B12 step 2 done: "Suggest a correction", built and switched off**
+  (`SUGGESTIONS_OPEN = false` in src/lib/suggestions/fields.ts) until the
+  owner approves the /privacy lines below. Signed-in visitors get a
+  "Suggest a correction" link on the card's cost, tools, level and time
+  rows; /robots/[slug]/suggest asks which detail, then the new value,
+  "Where did you read it?" (required, 5 to 300 characters) and "Credit me
+  by my name" (unticked). Ten a day per person. Admins see them on
+  /admin/reports, "Suggested corrections" (the page's value, the
+  suggested one, the source, who, credit yes/no): **Accept and change the
+  page** rewrites the robot's robotheca.yaml and columns in one step and
+  refreshes the page; **Decline** leaves it. Accept is offered only for
+  robots Robotheca published (a creator's robot is theirs: the admin is
+  told to tell them), and never for a cost set by hand in
+  cost-corrections.ts. One click never touches licences, files, photo or
+  guide. An accepted cost reads "As corrected on … from a source a reader
+  gave, checked by Robotheca" (not "As stated by the creator"); every
+  accepted correction adds a line to "Licence and credits": "Corrections:
+  Total cost, by alice (8 Nov 2026)", or "by a Robotheca member". A later
+  re-read keeps it (reread.ts takes the words from the robot's page).
+  Download my data includes them; a deleted account deletes the waiting
+  and declined ones and keeps the accepted ones as "a Robotheca member"
+  (src/lib/auth.ts); after a year the worker deletes the waiting and
+  declined ones and strips the accepted ones to their credit
+  (scripts/worker.ts, forgetOldSuggestions). Accepted ones count in
+  docs/VISION.md's "community corrections accepted" (vision:numbers).
+  Checks: lint, type check, format, unit (2013 pass), db (240 pass,
+  6 new), and the new browser test tests/e2e/suggestions.spec.ts run
+  here against a stand-in LeKiwi in a preview test database (6 of 6, phone
+  and desktop); playwright.config.ts sets SUGGESTIONS_PREVIEW=1 so GitHub's
+  full check runs it on the real seed. Looked at at 390 px: the form, its
+  errors, the admin card, Accept, the card and the credit afterwards (no
+  sideways scroll, no accessibility error).
+- **For the owner: the exact /privacy lines** (from the B12 proposal,
+  unchanged). /privacy is not touched; on the owner's yes they go in and
+  `SUGGESTIONS_OPEN` becomes true, in one commit:
+  > **When you suggest a correction.** Signed in, you can suggest a new
+  > value for a detail of a robot page (its cost, tools, level or time).
+  > We store the detail, the value you suggest, the source you give, the
+  > robot and your account. A person reads each one and accepts or
+  > declines it. If it is accepted and you ticked "Credit me by my name",
+  > the page shows your name on Robotheca beside the correction;
+  > otherwise it says "a Robotheca member". Only the people who run
+  > Robotheca see the suggestions themselves.
+  >
+  > How long: Suggested corrections: one year after you sent them, or
+  > until you delete your account. A credit on a page stays until you
+  > delete your account; it then reads "a Robotheca member".
+  >
+  > "Why we may use it" gains "suggested corrections" beside reports of
+  > outdated information (legitimate interest in keeping robot pages
+  > accurate). "Download my data" and "Delete my account" include them.
+- For the lead: no new table or migration in step 2 (CorrectionSuggestion
+  came with step 1). An earlier note of mine said deleteOldCorrections
+  was never called: wrong, scripts/worker.ts calls it hourly; nothing to
+  do. RobotReading rows stay when a robot is removed (no personal data).
+- Next: B10's 80% alert and the opening settings.
 
 **This brief's five items are done as asked:** B12's vision (built) and
 proposal, B14's rule and media kit, B13's and B15's proposals, the B10

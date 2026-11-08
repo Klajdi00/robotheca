@@ -11,6 +11,7 @@ import {
   restoreRobot,
 } from "@/lib/reports/decide";
 import { getUser, isAdmin } from "@/lib/session";
+import { acceptSuggestion, declineSuggestion } from "@/lib/suggestions/store";
 import { siteUrl } from "@/lib/site";
 
 // An admin decides a report, or publishes a robot again after a review.
@@ -112,4 +113,40 @@ export async function correctionDoneAction(form: FormData): Promise<void> {
   if (!actor) return;
   await markCorrectionDone(db, String(form.get("id") ?? ""), actor.id);
   revalidatePath("/admin/reports");
+}
+
+export interface SuggestionDecideState {
+  error?: string;
+}
+
+const SUGGESTION_ERRORS = {
+  not_found: "This suggestion or its robot no longer exists.",
+  decided: "Someone already decided this suggestion.",
+  cannot_apply: "It can't be applied to this robot in one click.",
+  invalid: "The robot's robotheca.yaml can't take this value.",
+} as const;
+
+/**
+ * "Suggest a correction" (track A, B12): Accept changes the robot's
+ * robotheca.yaml and page; Decline leaves the page as it is.
+ */
+export async function suggestionDecideAction(
+  _previous: SuggestionDecideState,
+  form: FormData,
+): Promise<SuggestionDecideState> {
+  const actor = await adminActor();
+  if (!actor) return { error: "Only an admin can decide suggestions." };
+  const id = String(form.get("id") ?? "");
+  if (form.get("decision") === "decline") {
+    const done = await declineSuggestion(db, id, actor.id);
+    revalidatePath("/admin/reports");
+    return done ? {} : { error: SUGGESTION_ERRORS.decided };
+  }
+  const result = await acceptSuggestion(db, id, actor.id);
+  if (!result.ok) {
+    return { error: result.why ?? SUGGESTION_ERRORS[result.error] };
+  }
+  revalidatePath("/admin/reports");
+  revalidatePath(`/robots/${result.slug}`);
+  return {};
 }
