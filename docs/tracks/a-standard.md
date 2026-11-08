@@ -413,7 +413,7 @@ schedule line, or track B adds both.
   the type check.
 
 **Ready for the check: spec 1.0 and the generator, with item 4's badge
-and visits and the /privacy additions (this branch's latest commit).**
+and visits and the /privacy additions: 8b10006.**
 What to look at: /robotheca-yaml (the "Make my robotheca.yaml" box,
 signed out and signed in), /robotheca-yaml/make/<id>, /robotheca-yaml/spec,
 /robotheca-yaml/check, /robot-yaml and /robot-yaml/check (both
@@ -424,4 +424,24 @@ prisma/schema.prisma` on a test database: this session cannot), and
 tests/db/robotheca-yaml-proposals.test.ts, tests/db/creator-visits.test.ts.
 Browser specs: tests/e2e/robotheca-yaml.spec.ts, phone-layout.spec.ts.
 
-- Next: item 5 (adoption drafts, docs/adoption/).
+### Item 5, adoption drafts: done (nothing sent)
+
+docs/adoption/: README.md (the 20, why each, how they were made, the
+message, what was left out and why) and one draft per project: the
+proposed robotheca.yaml 1.0, the pull request's title and message, its
+sources, notes, and the lead's checks before sending. Facts from the
+repository only (seed files, docs/batches/ reports and batch files),
+matched by repository. 18 files are valid as they stand; MABEL
+(robotmabel/open_mabel) and YUBI lack the level, which our records do
+not hold (take it from the live page). Three messages carry one
+question only the creators can answer (Asimov 1's software licence file,
+Project Quiver's single licence, YUBI's software in another
+repository); no message holds a number or says what the law says.
+tests/unit/robot-yaml/adoption.test.ts keeps the files valid as the
+spec changes. **For the owner:** read the drafts and say yes or no to
+each (file and message); the lead sends the approved ones, at most 5 a
+day, once 1.0 and the generator are live, after the checks in each
+draft.
+
+- Next: the lead's or the owner's word on the drafts and on the check;
+  the item 4 weekly update waits for the schedule (track B or the lead).
