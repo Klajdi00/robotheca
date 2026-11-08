@@ -252,6 +252,39 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
   live ledger figures to read (with the owner's go). Five questions for
   the owner; nothing built.
 
+### The owner's answers (2026-11-08, night) and B12's build
+
+The owner: B12 yes (recommended answers, the /privacy lines sent before
+they go live); B14 approved (the lead fills the brand counts; the /press
+section once the kit has its real figures; donations later); B13 yes
+except the classroom licence question (to send with a recommendation);
+B15 yes once the lead has read the five pages; B10 yes (signed-in, €7,
+10 a day, the current model, an 80% alert; it opens only once the lead
+has checked the real cost per question). Order: B12, B10's alert and
+opening, B13, B15.
+
+- **B12 step 1 done: the "Before you build" card on every robot page**
+  (src/components/before-you-build/), under the name and summary; the
+  facts box keeps what the card does not show (the score, the parts
+  count, the documentation licence, works with, sensors, specs). The
+  cost row is the page's own (price, "approx.", "How we got this number",
+  "Also sold as"); "Parts still sold" from the shop links (both columns)
+  and the weekly link check; "Unknown" with why for each missing fact;
+  the last line "Read from the repository at commit …, read on …" from a
+  new table, RobotReading, written by every save (src/lib/ingest/save.ts).
+  Migration 20261108221921_a_before_you_build (RobotReading and
+  CorrectionSuggestion for step 2), checked with `prisma migrate diff
+  --from-config-datasource` on the test database: empty.
+  Looked at on two robots saved through the real save path into a
+  preview test database (390 px and desktop: no sideways scroll, no
+  accessibility error). Tests: unit (shop links and their words), db
+  (the reading at each save), browser (tests/e2e/before-you-build.spec.ts,
+  and four existing specs that read the cost or licences moved to the
+  card). The browser tests cannot run in this session (their database's
+  seed reads GitHub): GitHub's full check runs them.
+- Next: B12 step 2, "Suggest a correction" (off until the owner OKs the
+  /privacy lines).
+
 **This brief's five items are done as asked:** B12's vision (built) and
 proposal, B14's rule and media kit, B13's and B15's proposals, the B10
 plan. Waiting on the owner's answers (B12: 5, B13: 6, B15: 3, B10: 5;
