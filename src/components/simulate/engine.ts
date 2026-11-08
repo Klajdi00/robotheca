@@ -25,10 +25,11 @@ import {
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import {
+  applyControls,
   type Control,
-  jointForce,
   type ModelArrays,
   readControls,
+  startTargets,
 } from "@/lib/simulate/control";
 import {
   type CompileCallbacks,
@@ -188,12 +189,11 @@ async function build(
     actuatorName: (i: number) => model.actuator(i).name,
   }) as unknown as ModelArrays;
   const { mode, controls } = readControls(arrays);
-  const targets = controls.map((c) =>
-    mode === "motors" && model.nkey > 0
-      ? Math.min(c.max, Math.max(c.min, model.key_ctrl[c.index] ?? c.value))
-      : mode === "joints"
-        ? Math.min(c.max, Math.max(c.min, data.qpos[c.qposadr!]))
-        : c.value,
+  const targets = startTargets(
+    mode,
+    controls,
+    data,
+    model.nkey > 0 ? model.key_ctrl : null,
   );
   const initialTargets = [...targets];
   for (const [i, c] of controls.entries()) c.value = targets[i];
@@ -363,19 +363,7 @@ async function build(
   let frame = 0;
   const timestep = option.timestep as number;
   const step = () => {
-    if (mode === "motors") {
-      for (const [i, c] of controls.entries()) data.ctrl[c.index] = targets[i];
-    } else {
-      const force = data.qfrc_applied;
-      for (const [i, c] of controls.entries()) {
-        force[c.dofadr!] = jointForce(
-          c,
-          targets[i],
-          data.qpos[c.qposadr!],
-          data.qvel[c.dofadr!],
-        );
-      }
-    }
+    applyControls(mode, controls, targets, data);
     mujoco.mj_step(model, data);
   };
   const drawContacts = () => {

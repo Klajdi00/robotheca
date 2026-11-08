@@ -2,6 +2,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { fixtureReader } from "@/lib/github/fixtures";
 import { createPrismaClient } from "@/lib/prisma-client";
 import { runSimulateJob } from "@/lib/simulate/job";
+import { PHYSICS_VERSION } from "@/lib/simulate/physics";
 import { simulationCheck, simulationPlan } from "@/lib/simulate/plan";
 import { childRunner, type Runner } from "@/worker/runner";
 import { SandboxError } from "@/worker/sandbox";
@@ -136,6 +137,29 @@ describe("the worker's MuJoCo check", () => {
         }),
       ),
     ).toBeNull();
+  }, 120_000);
+
+  it("runs the physics check in the child, and checks again a robot loaded before it", async () => {
+    const { id } = await robot();
+    expect(await runSimulateJob(deps(), { robotId: id })).toBe("loaded");
+    const check = (await stored(id))!;
+    // The fixture's links have masses and its joints limits and efforts.
+    expect(check.physics).toMatchObject({
+      version: PHYSICS_VERSION,
+      seconds: 3,
+      finite: true,
+    });
+    expect(Array.isArray(check.physics?.problems)).toBe(true);
+
+    // A check stored before the physics check existed is not up to date.
+    const { physics: _, ...before } = check;
+    await db.robotModel.update({
+      where: { robotId: id },
+      data: { simulation: before as object },
+    });
+    expect(await runSimulateJob(deps(), { robotId: id })).toBe("loaded");
+    expect((await stored(id))?.physics?.version).toBe(PHYSICS_VERSION);
+    expect(await runSimulateJob(deps(), { robotId: id })).toBe("up_to_date");
   }, 120_000);
 
   it("leaves robots without a URDF alone", async () => {

@@ -1,0 +1,18 @@
+{
+  "decided": "The owner, 2026-11-08: YUBI's software licence is Apache-2.0, from airoa-org/yubi-sw's own LICENSE file, with a link to that repository, instead of the CERN-OHL-W of the hardware repository (Toyota/yubi-hw has no software). Read through GitHub's API at the pinned commits.",
+  "changes": [
+    {
+      "slug": "yubi",
+      "repo": "https://github.com/Toyota/yubi-hw",
+      "add_links": [
+        {
+          "type": "docs",
+          "url": "https://github.com/airoa-org/yubi-sw/tree/1eccb041efc4d8966b03e4ccf4b402aa79d78be4",
+          "label": "YUBI's software: the operator-side ROS 2 bringup (airoa-org/yubi-sw, Apache-2.0)"
+        }
+      ],
+      "software_license": "Apache-2.0",
+      "why": "airoa-org/yubi-sw LICENSE at 1eccb04 (2026-07-31): \"Apache License Version 2.0, January 2004\"; Toyota/yubi-hw LICENSE at dd8bd13: CERN-OHL-W v2, hardware only (STEP, STL, BOMs, assembly PDFs; no code)"
+    }
+  ]
+}

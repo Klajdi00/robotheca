@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { getRobotSlugs, getRobotSummaries } from "@/lib/data/robots";
 import { collectionLinks, typeLinks } from "@/lib/robots/collections";
 import { getSoftwareSlugs } from "@/lib/software/public";
+import { simReadyShown } from "@/lib/simulate/sim-ready";
 import { siteUrl } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -88,5 +89,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: 0.8,
     })),
+    ...(simReadyShown()
+      ? [
+          {
+            url: `${siteUrl}/sim-ready`,
+            changeFrequency: "monthly" as const,
+            priority: 0.4,
+          },
+        ]
+      : []),
   ];
 }

@@ -1356,3 +1356,38 @@ model Mention {
   quoteAllowedOn DateTime? @db.Date
   createdAt      DateTime @default(now())
 }
+
+/// Track B: the copy-paste simulation commands (BUILD_PLAN 2b), each copied
+/// word for word from a project's own documentation at a pinned commit,
+/// with its lines (src/lib/simulate/commands.ts; saved only through the
+/// guard in commands-save.ts). A command shows on Sim-ready robots' pages
+/// once approved after a person's review.
+model SimCommand {
+  id           String    @id @default(cuid())
+  /// "mujoco", "isaac_lab", "lerobot" or "hf_jobs" (commands.ts SIM_TOOLS).
+  tool         String
+  /// Its place among its tool's commands, smallest first.
+  position     Int       @default(0)
+  /// The documentation's own heading for it.
+  label        String
+  code         String
+  /// "owner/name" on GitHub, the file, the full commit and its lines.
+  sourceRepo   String
+  sourcePath   String
+  sourceCommit String
+  lineStart    Int
+  lineEnd      Int
+  /// The example path in the command the visitor replaces with the
+  /// robot's own file ("/path/to/some/mjcf.xml"); it is in the code.
+  placeholder  String?
+  /// Who saved it (the guard passed), and when.
+  checkedBy    String
+  checkedAt    DateTime  @default(now())
+  /// "pending" until a person approves it; only "approved" is shown.
+  status       String    @default("pending")
+  approvedBy   String?
+  approvedAt   DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([tool, status])
+}

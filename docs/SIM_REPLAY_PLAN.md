@@ -49,6 +49,11 @@ What it depends on:
 
 ## b. "Sim-ready" badge and commands: 5–6 days
 
+Status (track B, 2026-11-08): the physics check, the rule, the badge,
+/sim-ready and the commands' table and guard built on
+track/b-sim-scout (f854684, cc98c1c); waiting for the live run, the
+real commands and the lead's check.
+
 | Step | Days |
 |---|---|
 | The physics check in the worker (its MuJoCo load check exists: 45 of 60 robots load): a settle test with gravity (no invalid numbers, no part flying off, speeds that stay small), masses and inertias valid, joint limits and motors present | 2 |

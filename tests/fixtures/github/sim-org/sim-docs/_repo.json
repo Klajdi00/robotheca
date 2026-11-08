@@ -1,0 +1,14 @@
+{
+  "owner": {
+    "login": "sim-org",
+    "id": 3301,
+    "type": "Organization"
+  },
+  "defaultBranch": "main",
+  "sha": "5555555555555555555555555555555555555555",
+  "description": "Fixture: a simulator's documentation the Sim-ready commands are copied from (track B, BUILD_PLAN 2b)",
+  "licenseSpdx": "Apache-2.0",
+  "createdAt": "2026-07-01T09:00:00Z",
+  "pushedAt": "2026-11-08T12:00:00Z",
+  "stars": 3
+}

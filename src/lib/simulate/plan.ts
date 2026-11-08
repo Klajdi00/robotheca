@@ -1,5 +1,6 @@
 import type { Adjustment } from "@/lib/simulate/adjust";
 import type { ModelFile } from "@/lib/model/plan";
+import type { PhysicsCheck } from "@/lib/simulate/physics";
 import { ORIGINALS_VIEWER_LIMIT } from "@/lib/model/viewer";
 
 // "Try it in the browser" (Phase 8): what the simulator may download for a
@@ -96,6 +97,11 @@ export interface SimulationCheck {
    * "Physics adjusted to run in the browser". Absent when none.
    */
   adjustments?: Adjustment[];
+  /**
+   * The settle test with gravity once it loaded (physics.ts), read by the
+   * Sim-ready rule (sim-ready.ts). Absent in checks made before it.
+   */
+  physics?: PhysicsCheck;
   checkedAt: string;
 }
 

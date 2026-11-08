@@ -3,7 +3,9 @@
 // the creator's own files (docs/cards/): links (a parts list or CAD kept
 // elsewhere, code in another repository), the framework the README names,
 // a hardware license the creator states (with the commercial use it
-// means), or hiding a robot (draft, never deleted). The owner decides each
+// means), the software's own licence file in another repository
+// (src/lib/robots/software-elsewhere.ts), or hiding a robot (draft, never
+// deleted). The owner decides each
 // file (item 17, 2026-10-30). Dry run by default: prints what would change.
 // With --apply it writes the robot (its columns and robot.yaml) and its
 // published import's draft, so a re-publish keeps the choice, then scores
@@ -28,6 +30,8 @@ interface Decision {
   add_links?: Link[];
   framework?: string;
   hardware_license?: string;
+  /** The software's own licence file, in another repository (software-elsewhere.ts). */
+  software_license?: string;
   commercial_use?: { value: "YES" | "NO" | "UNKNOWN"; note: string };
   hide?: boolean;
   why: string;
@@ -49,9 +53,13 @@ function withFacts<T extends Partial<RobotYaml>>(card: T, d: Decision): T {
     ...(d.framework && {
       software: { ...(card.software ?? {}), framework: d.framework },
     }),
-    ...(d.hardware_license &&
+    ...((d.hardware_license || d.software_license) &&
       card.license && {
-        license: { ...card.license, hardware: d.hardware_license },
+        license: {
+          ...card.license,
+          ...(d.hardware_license && { hardware: d.hardware_license }),
+          ...(d.software_license && { software: d.software_license }),
+        },
       }),
   };
 }
@@ -101,6 +109,7 @@ async function main() {
           externalLinks: true,
           software: true,
           hardwareLicense: true,
+          softwareLicense: true,
           commercialUse: true,
           importJobs: {
             where: { status: "PUBLISHED" },
@@ -133,6 +142,8 @@ async function main() {
         d.framework && `framework ${d.framework}`,
         d.hardware_license &&
           `hardware ${robot.hardwareLicense} → ${d.hardware_license}`,
+        d.software_license &&
+          `software ${robot.softwareLicense} → ${d.software_license}`,
         d.commercial_use &&
           `commercial use ${robot.commercialUse} → ${d.commercial_use.value}`,
         d.hide && "hidden (draft)",
@@ -153,6 +164,7 @@ async function main() {
             }),
             ...(d.framework && { software: json(card.software) }),
             ...(d.hardware_license && { hardwareLicense: d.hardware_license }),
+            ...(d.software_license && { softwareLicense: d.software_license }),
             ...(d.commercial_use && {
               commercialUse: d.commercial_use.value,
               commercialUseOverride: d.commercial_use.value,

@@ -25,6 +25,12 @@ async function main() {
         "user-agent": BOT_USER_AGENT,
       },
     });
+    // An account that no longer exists (renamed or deleted): its robots stay
+    // empty and the run goes on (it stopped at RevolutionLA, 2026-11-08).
+    if (res.status === 404) {
+      owners.set(login, { type: "Missing", location: null });
+      return owners.get(login)!;
+    }
     if (!res.ok) throw new Error(`GitHub answered ${res.status} for ${login}`);
     const body = (await res.json()) as {
       type: string;
@@ -47,6 +53,10 @@ async function main() {
       let source = origin ? "Published on a platform in this region" : null;
       if (!origin && robot.sourceOwner) {
         const owner = await profile(robot.sourceOwner);
+        if (owner.type === "Missing") {
+          unclear.push(`${robot.slug} (@${robot.sourceOwner}: no account)`);
+          continue;
+        }
         if (owner.type !== "Organization") {
           individuals++;
           continue;
