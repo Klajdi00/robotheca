@@ -85,17 +85,19 @@ export function shownQuote(m: Pick<MentionShown, "quote" | "quoteAllowedOn">) {
   return m.quote && m.quoteAllowedOn ? m.quote : null;
 }
 
-/** "Mentioned by RoboActu, Weekly Robotics, …": each name once, newest first. */
+/**
+ * The footer's names, in the owner's order (2026-11-08): ROS News first.
+ * Any other outlet shows on /press only (Robonews, the owner's choice).
+ */
+export const FOOTER_NAMES = ["ROS News", "Weekly Robotics", "RoboActu"];
+
+/** "Mentioned by ROS News, Weekly Robotics, …": the footer's names that have a mention, in its order. */
 export function mentionedBy(
-  mentions: Array<Pick<MentionShown, "name" | "date">>,
+  mentions: Array<Pick<MentionShown, "name">>,
+  footer: readonly string[] = FOOTER_NAMES,
   max = 4,
 ): { names: string[]; more: boolean } {
-  const names = [
-    ...new Set(
-      [...mentions]
-        .sort((a, b) => b.date.getTime() - a.date.getTime())
-        .map((m) => m.name),
-    ),
-  ];
+  const named = new Set(mentions.map((m) => m.name));
+  const names = footer.filter((name) => named.has(name));
   return { names: names.slice(0, max), more: names.length > max };
 }

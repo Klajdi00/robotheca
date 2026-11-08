@@ -60,6 +60,12 @@ import { correctionsShown } from "@/lib/corrections/correction";
 import { tagsOf } from "@/lib/robots/sensors";
 import { makerKit } from "@/lib/robots/maker-kits";
 import { partsOnRequest } from "@/lib/robots/parts-on-request";
+import {
+  licenseFileUrl,
+  repoName,
+  type SoftwareElsewhere,
+  softwareElsewhere,
+} from "@/lib/robots/software-elsewhere";
 import { thingiverseDesign, thingUrl } from "@/lib/robots/thingiverse";
 import { classifyLicense, classifyRobotLicenses } from "@/lib/licenses";
 import { REASON_NOTE, USE_LABEL } from "@/components/robots/license-notes";
@@ -227,6 +233,19 @@ function licenseValue(expression: string, custom: CustomLicenses) {
     </External>
   ) : (
     <span>{expression}</span>
+  );
+}
+
+/** ", from airoa-org/yubi-sw": software under another repository's licence file. */
+function SoftwareFrom({ elsewhere }: { elsewhere: SoftwareElsewhere | null }) {
+  if (!elsewhere) return null;
+  return (
+    <span className="font-normal">
+      , from{" "}
+      <External href={licenseFileUrl(elsewhere)} className={inlineLink}>
+        {repoName(elsewhere)}
+      </External>
+    </span>
   );
 }
 
@@ -575,6 +594,8 @@ export default async function RobotPage({
   const kit = makerKit(robot.sourceRepo, robot.commercialUse);
   // A parts list the maker sends on request (parts-on-request.ts).
   const onRequest = partsOnRequest(robot.sourceRepo);
+  // Software in another repository, under its own licence file.
+  const elsewhere = softwareElsewhere(robot.sourceRepo);
   const suggester = data.suggestedBy;
   const custom = (robot.customLicenses ?? {}) as unknown as CustomLicenses;
   const creator = robot.sourceOwner && (
@@ -964,9 +985,10 @@ export default async function RobotPage({
             </Spec>
             <Spec
               term="Software license"
-              stacked={robot.softwareLicense.length > LONG_VALUE}
+              stacked={robot.softwareLicense.length > LONG_VALUE || !!elsewhere}
             >
               {licenseValue(robot.softwareLicense, custom)}
+              <SoftwareFrom elsewhere={elsewhere} />
             </Spec>
           </>
         )}
@@ -1830,6 +1852,7 @@ export default async function RobotPage({
                     </Spec>
                     <Spec term="Software license">
                       {licenseValue(robot.softwareLicense, custom)}
+                      <SoftwareFrom elsewhere={elsewhere} />
                     </Spec>
                   </>
                 )}

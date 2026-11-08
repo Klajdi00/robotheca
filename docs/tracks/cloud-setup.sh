@@ -8,7 +8,7 @@
 set -euo pipefail
 
 apt-get update
-apt-get install -y --no-install-recommends build-essential git postgresql-server-dev-16
+apt-get install -y --no-install-recommends build-essential ca-certificates git postgresql-server-dev-16
 
 src="$(mktemp -d)"
 git clone --quiet --depth 1 --branch v0.8.7 https://github.com/pgvector/pgvector.git "$src"
