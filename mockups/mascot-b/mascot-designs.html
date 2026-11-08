@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mascot proposals: three kit robots</title>
+<style>
+  /* The site's tokens (docs/DESIGN.md), light and dark. */
+  :root {
+    --bg: #FAF9F5; --panel: #FFFFFF; --panel-2: #F1F0EB; --border: #DAD8D1;
+    --border-strong: #8F8C84; --text: #0B0B0C; --text-2: #2B2D31; --muted: #55585F;
+  }
+  [data-theme="dark"] {
+    --bg: #111113; --panel: #18181B; --panel-2: #1E1E22; --border: #2D2D31;
+    --border-strong: #6B6B72; --text: #F3F2EE; --text-2: #D9D8D3; --muted: #A3A39D;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  .lede { color: var(--muted); margin: 0 0 20px; font-size: 15px; max-width: 70ch; }
+  section.option { border-top: 2px solid var(--text); padding: 14px 0 22px; }
+  section.option h2 { font-size: 19px; margin: 0; display: flex; gap: 10px; align-items: baseline; }
+  section.option h2 .letter { color: var(--muted); font-weight: 700; }
+  section.option p.idea { margin: 4px 0 12px; color: var(--text-2); font-size: 15px; max-width: 64ch; }
+  .states { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--border); }
+  .state { padding: 12px 6px 6px; display: flex; flex-direction: column; align-items: center; gap: 8px; border-right: 1px solid var(--border); }
+  .state:last-child { border-right: 0; }
+  .state .num { align-self: flex-start; font-size: 13px; font-weight: 700; color: var(--muted); }
+  .state .cap { font-size: 13px; color: var(--muted); text-align: center; }
+  .tile { display: grid; place-items: center; border-radius: 9999px; background: #0B0B0C; box-shadow: 0 0 0 2px rgba(31,111,235,.6); }
+  .tile.big { width: 112px; height: 112px; }
+  .tile.big svg { width: 80px; height: 80px; }
+  .tile.real { width: 64px; height: 64px; }
+  .tile.real svg { width: 46px; height: 46px; }
+  .tile.chat { width: 32px; height: 32px; box-shadow: 0 0 0 1px rgba(31,111,235,.6); }
+  .tile.chat svg { width: 25px; height: 25px; }
+  /* 5: the page's corner as on the site, and an answer in the chat. */
+  .site { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+  .corner { display: flex; gap: 8px; align-items: flex-end; justify-content: flex-end; }
+  .bubble { margin: 0 0 10px; max-width: 150px; border: 1px solid var(--border-strong); background: var(--panel);
+    border-radius: 10px; padding: 6px 10px; font-size: 13px; font-weight: 600; }
+  .answer { display: flex; gap: 8px; align-items: flex-start; }
+  .answer p { margin: 0; flex: 1; border: 1px solid var(--border); background: var(--panel-2); border-radius: 10px; padding: 6px 10px; font-size: 13px; color: var(--text-2); }
+  @media (max-width: 700px) {
+    .states { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .state { border-bottom: 1px solid var(--border); }
+    .state:nth-child(2n) { border-right: 0; }
+    .state:last-child { grid-column: 1 / -1; }
+    .tile.big { width: 100px; height: 100px; }
+    .tile.big svg { width: 72px; height: 72px; }
+  }
+
+  /* ---------- The mascots: the eyes do the talking (CSS only) ---------- */
+  .m .lid, .m .pupil, .m .eye, .m .happy, .m .bob { transform-box: fill-box; }
+  .m .lid { transform-origin: top; transform: scaleY(0); }
+  .m .pupil { transform-origin: center; }
+  .m .happy { opacity: 0; }
+  .m .bob { transform-origin: bottom; }
+  /* 1. Idle: the eyelids close for a moment now and then. */
+  .m[data-state="idle"] .lid { animation: blink 5.2s infinite; }
+  @keyframes blink { 0%, 94%, 100% { transform: scaleY(0); } 96.5% { transform: scaleY(1); } }
+  /* 2. The chat opens: the eyes widen and look up toward it. */
+  .m[data-state="open"] .pupil { animation: glance .5s ease-out forwards; }
+  @keyframes glance { to { transform: translate(var(--gx), var(--gy)) scale(1.12); } }
+  /* 3. Thinking: the lids drop halfway (concentrating) and the pupils read
+     left and right; the part that shows work moves. */
+  .m[data-state="thinking"] .lid { transform: scaleY(.45); transition: transform .25s ease-out; }
+  .m[data-state="thinking"] .pupil { animation: read 1.1s ease-in-out infinite; }
+  @keyframes read { 0%, 100% { transform: translate(calc(var(--rx) * -1), var(--ry)); } 50% { transform: translate(var(--rx), var(--ry)); } }
+  /* 4. The answer arrives: smiling eyes and one small hop. */
+  .m[data-state="happy"] .eye, .m[data-state="happy"] .lid { opacity: 0; }
+  .m[data-state="happy"] .happy { opacity: 1; }
+  .m[data-state="happy"] .bob { animation: hop .55s ease-out 1; }
+  @keyframes hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-3px); } }
+  /* Visitors who turned off motion: nothing moves; each state is a still pose. */
+  @media (prefers-reduced-motion: reduce) {
+    .m, .m * { animation: none !important; transition: none !important; }
+    .m[data-state="open"] .pupil { transform: translate(var(--gx), var(--gy)) scale(1.12); }
+    .m[data-state="thinking"] .pupil { transform: translate(var(--rx), var(--ry)); }
+  }
+
+  /* A: the plate. Its antenna's nut blinks while it thinks. */
+  .mA { --gx: -3.4px; --gy: -3px; --rx: 3.2px; --ry: 1.2px; }
+  .mA[data-state="thinking"] .nut { animation: nut 1.1s steps(1, end) infinite; }
+  @keyframes nut { 0% { fill: #1F6FEB; } 50% { fill: #6EA2F9; } }
+  /* B: the servo. Its horn turns while it thinks. */
+  .mB { --gx: -2.4px; --gy: -3.2px; --rx: 2.4px; --ry: 1.4px; }
+  .mB .horn { transform-box: view-box; transform-origin: 32px 11px; }
+  .mB[data-state="thinking"] .horn { animation: turn 2.2s linear infinite; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  /* C: the bracket. Its LED eyes take turns glowing while it thinks. */
+  .mC { --gx: -2.8px; --gy: -2.8px; --rx: 2.6px; --ry: 1px; }
+  .mC[data-state="thinking"] .led-l { animation: led 1.1s steps(1, end) infinite; }
+  .mC[data-state="thinking"] .led-r { animation: led 1.1s steps(1, end) infinite .55s; }
+  @keyframes led { 0% { opacity: 1; } 50% { opacity: .35; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>The assistant's mascot: three proposals</h1>
+  <p class="lede">Each is a small robot built from kit parts, in the site's ink, paper and blue. The eyes carry
+    the personality: they blink now and then, look up toward the chat when it opens, narrow and read while it
+    thinks, and smile when it answers. SVG and CSS only, under 2 KB each, no image file and no animation library;
+    for visitors who turned off motion nothing moves (each state is a still pose). Nothing on the site has changed.</p>
+
+  <template id="tplA">
+    <svg class="m mA" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <g class="bob">
+        <rect x="30.4" y="6" width="3.2" height="9" fill="#A3A39D"/>
+        <path class="nut" d="M32 1.6l3.6 2.1v4.2L32 10l-3.6-2.1V3.7z" fill="#1F6FEB"/>
+        <rect x="5" y="14" width="54" height="37" rx="5" fill="#F3F2EE"/>
+        <g fill="#8F8C84"><circle cx="10" cy="19" r="1.8"/><circle cx="54" cy="19" r="1.8"/><circle cx="10" cy="46" r="1.8"/><circle cx="54" cy="46" r="1.8"/></g>
+        <g class="eye">
+          <circle cx="21.5" cy="31" r="9.6" fill="#0B0B0C"/>
+          <g class="pupil"><circle cx="21.5" cy="31" r="4.6" fill="#6EA2F9"/><circle cx="23.3" cy="29.2" r="1.5" fill="#F3F2EE"/></g>
+          <circle cx="42.5" cy="31" r="9.6" fill="#0B0B0C"/>
+          <g class="pupil"><circle cx="42.5" cy="31" r="4.6" fill="#6EA2F9"/><circle cx="44.3" cy="29.2" r="1.5" fill="#F3F2EE"/></g>
+        </g>
+        <rect class="lid" x="11.5" y="21" width="20.5" height="20.5" fill="#F3F2EE"/>
+        <rect class="lid" x="32" y="21" width="20.5" height="20.5" fill="#F3F2EE"/>
+        <g class="happy" stroke="#0B0B0C" stroke-width="3.4" stroke-linecap="round"><path d="M14.5 34q7-9 14 0M35.5 34q7-9 14 0"/></g>
+        <g fill="#0B0B0C"><circle cx="27" cy="45.2" r="1.2"/><circle cx="32" cy="45.2" r="1.2"/><circle cx="37" cy="45.2" r="1.2"/></g>
+        <rect x="23" y="51" width="18" height="4" fill="#1F6FEB"/>
+        <rect x="18" y="55" width="28" height="5" rx="1.5" fill="#1F6FEB"/>
+      </g>
+    </svg>
+  </template>
+
+  <template id="tplB">
+    <svg class="m mB" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <g class="bob">
+        <rect x="29.5" y="11" width="5" height="6" fill="#A3A39D"/>
+        <g class="horn"><rect x="21" y="9.2" width="22" height="3.6" rx="1.8" fill="#F3F2EE"/><rect x="30.2" y="1" width="3.6" height="20" rx="1.8" fill="#F3F2EE"/><circle cx="32" cy="11" r="1.5" fill="#0B0B0C"/></g>
+        <rect x="2" y="27" width="9" height="12" rx="1.5" fill="#1F6FEB"/><rect x="53" y="27" width="9" height="12" rx="1.5" fill="#1F6FEB"/>
+        <circle cx="6.3" cy="33" r="1.7" fill="#0B0B0C"/><circle cx="57.7" cy="33" r="1.7" fill="#0B0B0C"/>
+        <rect x="9" y="16" width="46" height="34" rx="3.5" fill="#1F6FEB"/>
+        <rect x="12.5" y="20" width="39" height="24" rx="2.5" fill="#F3F2EE"/>
+        <g class="eye">
+          <rect x="16.5" y="22.5" width="13" height="19" rx="6.5" fill="#0B0B0C"/>
+          <g class="pupil"><circle cx="24.6" cy="28.6" r="2.8" fill="#F3F2EE"/></g>
+          <rect x="34.5" y="22.5" width="13" height="19" rx="6.5" fill="#0B0B0C"/>
+          <g class="pupil"><circle cx="42.6" cy="28.6" r="2.8" fill="#F3F2EE"/></g>
+        </g>
+        <rect class="lid" x="15.5" y="21.5" width="15" height="21" fill="#F3F2EE"/>
+        <rect class="lid" x="33.5" y="21.5" width="15" height="21" fill="#F3F2EE"/>
+        <g class="happy" stroke="#0B0B0C" stroke-width="3.2" stroke-linecap="round"><path d="M17 34q6-8.5 12 0M35 34q6-8.5 12 0"/></g>
+        <path d="M28 50v6M32 50v6M36 50v6" stroke-width="2.2" stroke-linecap="round" stroke="#F3F2EE"/>
+        <rect x="25.5" y="55" width="13" height="5" rx="1" fill="#A3A39D"/>
+      </g>
+    </svg>
+  </template>
+
+  <template id="tplC">
+    <svg class="m mC" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <g class="bob">
+        <path d="M5 9h8v22h38V9h8v35a6 6 0 0 1-6 6H11a6 6 0 0 1-6-6z" fill="#F3F2EE"/>
+        <circle cx="9" cy="13.5" r="1.9" fill="#0B0B0C"/><circle cx="55" cy="13.5" r="1.9" fill="#0B0B0C"/>
+        <rect x="12" y="19" width="40" height="28" rx="3" fill="#0B0B0C"/>
+        <g class="eye">
+          <circle cx="23.5" cy="32" r="8.6" fill="#1F6FEB"/><circle cx="23.5" cy="32" r="6" fill="#0B0B0C"/>
+          <g class="pupil"><circle class="led-l" cx="23.5" cy="32" r="3.7" fill="#6EA2F9"/></g>
+          <circle cx="40.5" cy="32" r="8.6" fill="#1F6FEB"/><circle cx="40.5" cy="32" r="6" fill="#0B0B0C"/>
+          <g class="pupil"><circle class="led-r" cx="40.5" cy="32" r="3.7" fill="#6EA2F9"/></g>
+        </g>
+        <rect class="lid" x="14" y="22.6" width="19" height="19" fill="#0B0B0C"/>
+        <rect class="lid" x="31" y="22.6" width="19" height="19" fill="#0B0B0C"/>
+        <g class="happy" stroke="#6EA2F9" stroke-width="3.2" stroke-linecap="round"><path d="M17 35q6.5-8.5 13 0M34 35q6.5-8.5 13 0"/></g>
+        <rect x="28" y="42.4" width="8" height="2.4" rx=".6" fill="#A3A39D"/>
+        <rect x="21" y="50" width="22" height="4.5" fill="#1F6FEB"/>
+        <rect x="16" y="54.5" width="32" height="5" rx="1.5" fill="#1F6FEB"/>
+      </g>
+    </svg>
+  </template>
+
+  <div id="options"></div>
+</main>
+
+<script>
+  // Prototype only: draws each option in its four states and as on the
+  // site; ?demo=1 runs the states in turn (on the site, the chat's own
+  // state would set them: open, waiting for the answer, answered).
+  const OPTIONS = [
+    { id: "A", tpl: "tplA", name: "The plate", idea: "A laser-cut plate with four screws and a standoff for an antenna; the eyes are two drilled holes with blue pupils behind, the eyelids are the plate itself. While it thinks, the antenna's nut blinks." },
+    { id: "B", tpl: "tplB", name: "The servo", idea: "The head is a hobby servo: its mounting tabs are the ears, its sticker holds two tall eyes, its cross horn sits on top like a hat. While it thinks, the horn turns." },
+    { id: "C", tpl: "tplC", name: "The bracket", idea: "A U bracket from a servo kit, its arms as ears, holding a dark face plate with two LEDs in their holders as eyes. While it thinks, the LEDs glow in turn." },
+  ];
+  const STATES = [
+    ["idle", "Idle: blinks now and then"],
+    ["open", "The chat opens: looks up at it"],
+    ["thinking", "Thinking: eyes narrow and read"],
+    ["happy", "The answer: smiling eyes, one hop"],
+  ];
+  const params = new URLSearchParams(location.search);
+  if (params.get("theme")) document.documentElement.dataset.theme = params.get("theme");
+  const only = params.get("only");
+  const svg = (tpl, state) => {
+    const node = document.getElementById(tpl).content.firstElementChild.cloneNode(true);
+    node.dataset.state = state;
+    return node;
+  };
+  const tile = (size, tpl, state) => {
+    const t = document.createElement("div");
+    t.className = `tile ${size}`;
+    t.append(svg(tpl, state));
+    return t;
+  };
+  const root = document.getElementById("options");
+  const demo = params.get("demo");
+  if (demo) {
+    // The animated preview: one mascot large and at real size, the state's
+    // name beside it.
+    document.querySelector(".lede").remove();
+    for (const o of OPTIONS.filter((x) => !only || x.id === only)) {
+      const s = document.createElement("section");
+      s.className = "option";
+      s.innerHTML = `<h2><span class="letter">${o.id}</span> ${o.name}</h2>`;
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;gap:28px;align-items:center;flex-wrap:wrap;margin-top:14px";
+      const big = tile("big", o.tpl, "idle");
+      big.style.cssText = "width:168px;height:168px";
+      big.firstElementChild.style.cssText = "width:120px;height:120px";
+      const cap = document.createElement("p");
+      cap.className = "demo-cap";
+      cap.style.cssText = "margin:0;font-size:17px;font-weight:700;min-width:220px";
+      const corner = document.createElement("div");
+      corner.className = "corner";
+      corner.innerHTML = `<p class="bubble">Ask me which robot to build</p>`;
+      corner.append(tile("real", o.tpl, "idle"));
+      row.append(big, cap, corner);
+      s.append(row);
+      root.append(s);
+    }
+  }
+  for (const o of OPTIONS.filter((x) => !demo && (!only || x.id === only))) {
+    const s = document.createElement("section");
+    s.className = "option";
+    s.innerHTML = `<h2><span class="letter">${o.id}</span> ${o.name}</h2><p class="idea">${o.idea}</p>`;
+    const grid = document.createElement("div");
+    grid.className = "states";
+    STATES.forEach(([state, cap], i) => {
+      const cell = document.createElement("div");
+      cell.className = "state";
+      cell.innerHTML = `<span class="num">${i + 1}</span>`;
+      cell.append(tile("big", o.tpl, state));
+      cell.insertAdjacentHTML("beforeend", `<span class="cap">${cap}</span>`);
+      grid.append(cell);
+    });
+    const site = document.createElement("div");
+    site.className = "state";
+    site.innerHTML = `<span class="num">5</span>`;
+    const box = document.createElement("div");
+    box.className = "site";
+    const corner = document.createElement("div");
+    corner.className = "corner";
+    corner.innerHTML = `<p class="bubble">Ask me which robot to build</p>`;
+    corner.append(tile("real", o.tpl, "idle"));
+    const answer = document.createElement("div");
+    answer.className = "answer";
+    answer.append(tile("chat", o.tpl, "happy"));
+    answer.insertAdjacentHTML("beforeend", `<p>An answer in the chat, at its real size.</p>`);
+    box.append(corner, answer);
+    site.append(box);
+    site.insertAdjacentHTML("beforeend", `<span class="cap">At real size: the button (64 px) and beside an answer (32 px)</span>`);
+    grid.append(site);
+    s.append(grid);
+    root.append(s);
+  }
+  if (params.get("demo")) {
+    const seq = ["idle", "open", "thinking", "happy", "idle"];
+    const times = [2400, 1600, 2800, 1600, 2400];
+    let i = 0;
+    const names = { idle: "1. Idle: blinks now and then", open: "2. The chat opens: looks up at it", thinking: "3. Thinking: eyes narrow and read", happy: "4. The answer: smiling eyes, one hop" };
+    const step = () => {
+      for (const c of document.querySelectorAll(".demo-cap")) c.textContent = names[seq[i]];
+      for (const m of document.querySelectorAll(".m")) {
+        const fresh = m.cloneNode(true);
+        fresh.dataset.state = seq[i];
+        m.replaceWith(fresh);
+      }
+      setTimeout(() => { i = (i + 1) % seq.length; step(); }, times[i]);
+    };
+    step();
+  }
+</script>
+</body>
+</html>
