@@ -201,4 +201,32 @@ to all four questions. Built in spec/, step by step:
   separate choice (GitHub redirects the old name). The guide's example
   keeps `path: robotheca.yaml`, which works with v1 today and with 1.1.
 - spec 1.0 is complete on this branch (steps A to D).
-- Next: item 3, the generator and the cost in the checker.
+
+**Item 3, the generator: its core is done** (src/lib/robot-yaml/propose.ts,
+tests/unit/robot-yaml/propose.test.ts). From the import's analysis of a
+repository it proposes a 1.0 file: the name from the repository's name,
+GitHub's description as the summary when it fits, the licences from the
+licence files only, the repository, and the files Robotheca found. What
+the repository does not say (type, level, a summary GitHub lacks, a
+licence without a licence file) is left empty with a comment saying what
+to write, so the checker points at exactly those lines. No AI, nothing
+guessed. A repository with its own valid file gets it back. Tested on
+the real analysis of the fixture repositories.
+
+**Question for the owner: how visitors reach the generator.** The
+analysis runs only in the worker's sandbox (docs/SECURITY.md §1.3), and
+the job queue keeps no result, so the page needs one of:
+- (a) *Recommended:* a "Make my robotheca.yaml" box on /robotheca-yaml.
+  A signed-in visitor pastes a repository; the worker reads it as the
+  import does (no AI, nothing published) and the page shows the file to
+  copy, with each line to fill in. Needs one small table of track A's
+  (one migration, which the lead checks: this session cannot run the
+  database tests). Sign-in, because each reading uses Robotheca's GitHub
+  allowance, shared with imports. About 1.5 days.
+- (b) The same box without sign-in, limited per address and per day.
+  Easier for creators, but anyone could use up the GitHub allowance.
+- (c) No new page: the import's card offers "Download robotheca.yaml"
+  before publishing. Smallest, but its card is filled in by the AI
+  when that is allowed, so the file would hold AI guesses.
+
+- Next, while waiting: the cost in the checker (item 3's other half).
