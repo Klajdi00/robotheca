@@ -122,10 +122,11 @@ the header; say so in your status when you add it).
   commit** (track A's item 4: it updates the robot's page, a licence change
   waits for a person) moves to you, since you own the worker's schedule.
 - 2026-11-08 (the lead): **before you merge main**: track C's item 5 (the
-  3D viewer's moving joints, 3a7a40b) adds one line each to three of your
-  worker files: src/lib/jobs/queue.ts (the job kind "robot.urdf-preview"),
-  src/worker/child.ts (the "model.urdf" conversion) and
-  src/worker/loop.ts (its case). Keep them when you merge.
+  3D viewer's moving joints, 3a7a40b, now on main) adds a few lines to four
+  of your worker files: src/lib/jobs/queue.ts (the job kind
+  "robot.urdf-preview"), src/worker/child.ts (the "model.urdf"
+  conversion), src/worker/loop.ts (its case) and src/worker/runner.ts (the
+  task name). Keep them when you merge main.
 - 2026-11-08 (the lead): the scout's trial run on the server (GitHub
   only): 267 found, 3 already on Robotheca, 20 added (the daily cap), 0
   searches failed. But the 20 are mostly not robots one can build:
