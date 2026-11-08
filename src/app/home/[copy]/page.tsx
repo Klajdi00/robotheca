@@ -8,6 +8,7 @@ import {
 import { CollectionTiles } from "@/components/home/collection-tiles";
 import { MoonshotCards } from "@/components/home/moonshot-cards";
 import { NumbersLine } from "@/components/home/numbers-line";
+import { CreatorsBand, YamlNewsLine } from "@/components/home/robotheca-yaml";
 import { HeroPhotos } from "@/components/home/featured-robot";
 import { asideLink, SectionHead } from "@/components/home/section-head";
 import { Container } from "@/components/layout/section";
@@ -29,6 +30,7 @@ import {
 } from "@/lib/moonshots";
 import { catalogueHref } from "@/lib/robots/collections";
 import { libraryNumbers } from "@/lib/robots/numbers";
+import { yamlNewsShown } from "@/lib/home-news";
 import {
   exploreRobots,
   NO_FILTERS,
@@ -189,6 +191,8 @@ export default async function HomePage({ params }: PageProps<"/home/[copy]">) {
             className="grid items-start gap-y-5 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] min-[900px]:grid-rows-[auto_1fr] min-[900px]:gap-x-[clamp(32px,4vw,64px)]"
           >
             <div className="min-w-0 min-[900px]:col-start-1 min-[900px]:row-start-1">
+              {/* robotheca.yaml 1.0 (the owner, 2026-11-08), until 23 Nov. */}
+              {yamlNewsShown(now) && <YamlNewsLine />}
               <h1
                 id="home-title"
                 className="max-w-[620px] text-[clamp(32px,3.7vw,52px)] leading-[1.05] font-extrabold tracking-[-0.03em] text-balance"
@@ -479,6 +483,9 @@ export default async function HomePage({ params }: PageProps<"/home/[copy]">) {
               />
             </section>
           )}
+
+          {/* For creators: robotheca.yaml (the owner, 2026-11-08). */}
+          <CreatorsBand />
         </Container>
 
         <section
