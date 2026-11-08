@@ -3,7 +3,11 @@ import { combinedUse } from "@/lib/licenses/custom";
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { GitHubReader } from "@/lib/github";
 import { type SaveMeta, saveRobot } from "@/lib/ingest/save";
-import { generateRobotYaml, RobotYamlInvalidError } from "@/lib/robot-yaml";
+import {
+  generateRobotYaml,
+  labelsFromFile,
+  RobotYamlInvalidError,
+} from "@/lib/robot-yaml";
 import { movedSlug } from "@/lib/robots/slug-moves";
 import type { CheckOutput } from "@/worker/child";
 import { sourceHandler } from "@/worker/handlers";
@@ -148,8 +152,26 @@ export async function publishDraft(options: {
           },
         }
       : {};
+  // robotheca.yaml 1.0 `status: end_of_life`: the "End of life" label,
+  // added to the robot's labels (those of this publish, else the stored
+  // ones).
+  const fileLabels =
+    check.robot.status === "end_of_life"
+      ? labelsFromFile(
+          check.robot,
+          options.meta.labels ??
+            (
+              await prisma.robot.findUnique({
+                where: { slug: check.record.robot.slug },
+                select: { labels: true },
+              })
+            )?.labels ??
+            [],
+        )
+      : null;
   const saved = await saveRobot(prisma, check, model ?? null, {
     ...options.meta,
+    ...(fileLabels && { labels: fileLabels }),
     ...customMeta,
     // "Order this board" (2026-10-14): only what the repository links to at
     // this commit; an older analysis without them leaves the stored ones.

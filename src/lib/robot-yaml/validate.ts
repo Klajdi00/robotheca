@@ -291,3 +291,20 @@ export function validateRobot(data: unknown): RobotYamlResult {
   }
   return { ok: true, robot: data as RobotYaml };
 }
+
+/**
+ * The oldest version a robot's fields fit: Robotheca writes "0.1" unless
+ * the robot uses something that came in 1.0 (a creator's 1.0 file read by
+ * the import keeps its new fields). Data valid in no version gets the
+ * newest, so its errors name the fields as they are now.
+ */
+export function oldestVersionFor(
+  data: Omit<RobotYaml, "format_version">,
+): FormatVersion {
+  for (const version of FORMAT_VERSIONS) {
+    if (validateLocated({ ...data, format_version: version }).length === 0) {
+      return version;
+    }
+  }
+  return FORMAT_VERSIONS[FORMAT_VERSIONS.length - 1];
+}

@@ -12,6 +12,7 @@ export {
 } from "./check";
 export { formatPath } from "./errors";
 export { generateRobotYaml, RobotYamlInvalidError } from "./generate";
+export { END_OF_LIFE_LABEL, labelsFromFile } from "./labels";
 export { MAX_ALIAS_COUNT, MAX_BYTES, MAX_DEPTH, MAX_ERRORS } from "./limits";
 export {
   CHECK_PATH,
@@ -42,6 +43,7 @@ export {
 } from "./types";
 export {
   isSafeRepoPath,
+  oldestVersionFor,
   robotSchema,
   robotSchema1,
   validateRobot,
