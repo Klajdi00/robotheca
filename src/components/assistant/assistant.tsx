@@ -140,7 +140,18 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
               aria-expanded={isOpen}
               className="grid size-16 flex-none place-items-center rounded-full bg-[#0B0B0C] shadow-lg ring-2 ring-[#1F6FEB]/60 hover:ring-[#58A6FF] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#58A6FF]"
             >
-              <Mascot className="size-11" />
+              <Mascot
+                className="size-11"
+                // Design B's states (mockups/mascot-b/): looks up when the
+                // chat opens, thinks while an answer is being written.
+                state={
+                  !isOpen
+                    ? "idle"
+                    : (threads[pathname] ?? []).some((t) => t.response === null)
+                      ? "thinking"
+                      : "open"
+                }
+              />
             </button>
           </div>
           {isOpen && (

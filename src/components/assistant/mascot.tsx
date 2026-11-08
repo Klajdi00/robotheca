@@ -1,6 +1,22 @@
-// The assistant's mascot (the owner's drawing, 2026-10-24, in the R logo's
-// style), drawn inline: no request, no image file.
-export function Mascot({ className }: { className?: string }) {
+import { cx } from "@/lib/cx";
+import styles from "./mascot.module.css";
+
+// The assistant's mascot, design B "the servo" (the owner's choice of
+// 2026-11-04, mockups/mascot-b/): a hobby servo as a head, its mounting
+// tabs as ears, its sticker holding two tall eyes, its cross horn on top.
+// Drawn inline (no request, no image file); its four states are CSS only
+// (mascot.module.css), still poses for visitors who turned off motion.
+// Shown on its black tile, in the same colours in both themes.
+
+export type MascotState = "idle" | "open" | "thinking" | "happy";
+
+export function Mascot({
+  state = "idle",
+  className,
+}: {
+  state?: MascotState;
+  className?: string;
+}) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -8,38 +24,92 @@ export function Mascot({ className }: { className?: string }) {
       fill="none"
       aria-hidden="true"
       focusable="false"
-      className={className}
+      data-state={state}
+      className={cx(styles.m, className)}
     >
-      <path
-        d="M32 15V9"
-        stroke="#F5F5F6"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-      <circle
-        cx="32"
-        cy="6.5"
-        r="3.6"
-        fill="#0B0B0C"
-        stroke="#1F6FEB"
-        strokeWidth="2.6"
-      />
-      <rect x="4.5" y="27" width="6" height="11" rx="3" fill="#1F6FEB" />
-      <rect x="53.5" y="27" width="6" height="11" rx="3" fill="#1F6FEB" />
-      <rect x="9" y="15" width="46" height="36" rx="14" fill="#F5F5F6" />
-      <rect x="15" y="22" width="34" height="21" rx="9.5" fill="#0B0B0C" />
-      <circle cx="24.5" cy="31.5" r="4.2" fill="#58A6FF" />
-      <circle cx="39.5" cy="31.5" r="4.2" fill="#58A6FF" />
-      <circle cx="26" cy="30" r="1.3" fill="#F5F5F6" />
-      <circle cx="41" cy="30" r="1.3" fill="#F5F5F6" />
-      <path
-        d="M28.5 38.2 Q32 40.6 35.5 38.2"
-        stroke="#58A6FF"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-      <rect x="21" y="53" width="22" height="6" rx="3" fill="#1F6FEB" />
-      <path d="M32 51V53" stroke="#F5F5F6" strokeWidth="4" />
+      <g className={styles.bob}>
+        <rect x="29.5" y="11" width="5" height="6" fill="#A3A39D" />
+        <g className={styles.horn}>
+          <rect
+            x="21"
+            y="9.2"
+            width="22"
+            height="3.6"
+            rx="1.8"
+            fill="#F3F2EE"
+          />
+          <rect
+            x="30.2"
+            y="1"
+            width="3.6"
+            height="20"
+            rx="1.8"
+            fill="#F3F2EE"
+          />
+          <circle cx="32" cy="11" r="1.5" fill="#0B0B0C" />
+        </g>
+        <rect x="2" y="27" width="9" height="12" rx="1.5" fill="#1F6FEB" />
+        <rect x="53" y="27" width="9" height="12" rx="1.5" fill="#1F6FEB" />
+        <circle cx="6.3" cy="33" r="1.7" fill="#0B0B0C" />
+        <circle cx="57.7" cy="33" r="1.7" fill="#0B0B0C" />
+        <rect x="9" y="16" width="46" height="34" rx="3.5" fill="#1F6FEB" />
+        <rect x="12.5" y="20" width="39" height="24" rx="2.5" fill="#F3F2EE" />
+        <g className={styles.eye}>
+          <rect
+            x="16.5"
+            y="22.5"
+            width="13"
+            height="19"
+            rx="6.5"
+            fill="#0B0B0C"
+          />
+          <g className={styles.pupil}>
+            <circle cx="24.6" cy="28.6" r="2.8" fill="#F3F2EE" />
+          </g>
+          <rect
+            x="34.5"
+            y="22.5"
+            width="13"
+            height="19"
+            rx="6.5"
+            fill="#0B0B0C"
+          />
+          <g className={styles.pupil}>
+            <circle cx="42.6" cy="28.6" r="2.8" fill="#F3F2EE" />
+          </g>
+        </g>
+        <rect
+          className={styles.lid}
+          x="15.5"
+          y="21.5"
+          width="15"
+          height="21"
+          fill="#F3F2EE"
+        />
+        <rect
+          className={styles.lid}
+          x="33.5"
+          y="21.5"
+          width="15"
+          height="21"
+          fill="#F3F2EE"
+        />
+        <g
+          className={styles.happy}
+          stroke="#0B0B0C"
+          strokeWidth="3.2"
+          strokeLinecap="round"
+        >
+          <path d="M17 34q6-8.5 12 0M35 34q6-8.5 12 0" />
+        </g>
+        <path
+          d="M28 50v6M32 50v6M36 50v6"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          stroke="#F3F2EE"
+        />
+        <rect x="25.5" y="55" width="13" height="5" rx="1" fill="#A3A39D" />
+      </g>
     </svg>
   );
 }
