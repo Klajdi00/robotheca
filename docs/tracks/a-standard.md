@@ -1,0 +1,183 @@
+# Track A: the standard (robotheca.yaml)
+
+Branch: `track/a-standard`. Read docs/tracks/README.md first (the rules),
+then docs/ROBOTHECA_YAML_PLAN.md (the plan and the owner's decisions),
+spec/robot-yaml-v0.1.md, src/lib/robot-yaml/, src/app/robot-yaml/.
+
+## Goal
+
+robotheca.yaml becomes Robotheca's own open standard: defined, checked,
+generated and used here. The name is the owner's decision: `robotheca.yaml`;
+`robot.yaml` stays accepted forever.
+
+## Items, in this order
+
+1. **The validator, with part a** (live before 1 December, the owner's
+   NLnet application; target **13 November**).
+   - /robotheca-yaml/check: paste or upload a file; each error in plain
+     words with its line; checked in the browser with src/lib/robot-yaml
+     (nothing sent, nothing stored); both file names accepted.
+   - The guide moves from /robot-yaml to /robotheca-yaml, with a permanent
+     redirect (next.config.ts) and the sitemap updated; every text on the
+     site says robotheca.yaml.
+   - The import reads `robotheca.yaml` first, then `robot.yaml`
+     (src/lib/import/classify.ts and analyse.ts, those lines only); a
+     Robocorp robot.yaml still fails the schema and is left out.
+   - Each robot's own file at /robots/<slug>/robotheca.yaml, the old
+     address redirecting.
+   - Tests: unit tests of the errors' wording, a browser test of the page
+     (a good file, a broken file, a robot.yaml), the redirects.
+   - Not now: renaming spec/ files (part b, the owner's approval).
+2. **Spec 1.0, as a proposal** (part b): write docs/robotheca-yaml-1.0-draft.md
+   (each field kept, changed or added, and why; the changelog; the CC BY
+   4.0 notice) for the owner. Build the schema, the parser for both
+   versions and the /robotheca-yaml/spec page only after the owner
+   approves the draft (the lead tells you).
+3. **The generator and the cost** (part d): paste a repository on
+   /robotheca-yaml, Robotheca proposes its file from the import's
+   analysis, read through the fixtures in tests; the checker shows the
+   total its parts list gives, as robot pages do. The Sim-ready line in
+   the checker waits for track B's Sim-ready (say so in your status).
+4. **What creators get** (part c, without the file search, which is
+   track B's): the weekly look at a repository's newest commit that
+   updates the page (a licence change waits for a person), the "Listed on
+   Robotheca" badge offered (it exists: /robots/<slug>/badge.svg), the
+   visits per week on the robot's manage page (from VisitDay, real
+   figures only).
+5. **Adoption, drafts only** (part e): the list of 20 projects and, for
+   each, a robotheca.yaml made with the generator from the fixtures or the
+   repository's facts already in the database seed, and a short plain
+   message, in docs/adoption/. Nothing is opened on GitHub: the owner
+   approves each one, the lead sends them (at most 5 a day).
+
+Target end: **28 November**.
+
+## Your files
+
+src/lib/robot-yaml/, src/app/robot-yaml/ (becoming src/app/robotheca-yaml/),
+src/app/robots/[slug]/robot.yaml/ (and its robotheca.yaml twin),
+tools/validate-robot-yaml/ (the public Action's files: changes are
+proposed, never published by you), spec/ (only after the owner's
+approval), docs/adoption/, docs/robotheca-yaml-1.0-draft.md, the
+robot.yaml lines of src/lib/import/classify.ts and analyse.ts,
+next.config.ts (the redirects).
+
+Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
+(track B); the home page, catalogue, prices, header, 3D viewer (track C).
+
+## Status
+
+### 2026-11-08 (Sunday)
+
+**Done today: item 1, the checker and the new name.**
+
+- /robotheca-yaml/check: paste a file or choose it on your computer, press
+  "Check the file". Each problem is shown in plain words with its line.
+  Checked in the browser: nothing is sent or kept. A file named
+  robot.yaml is checked the same way, with a note that the name is now
+  robotheca.yaml. A Robocorp robot.yaml (software robots, same name) is
+  recognised and explained. "Try the example" loads the guide's example.
+- YAML mistakes in plain words: a tab, lines not lined up, a missing
+  quote, a missing ":", a ": " inside a value, an unclosed list…
+  (src/lib/robot-yaml/errors.ts), each with a unit test.
+- The guide moved to /robotheca-yaml; /robot-yaml redirects there for
+  good (308). Each robot's file is at /robots/<slug>/robotheca.yaml; the
+  old address redirects. Sitemap updated, with the checker added.
+- The import reads robotheca.yaml first, then robot.yaml
+  (classify.ts). "Files we found" shows the file's real name.
+- Texts on the site now say robotheca.yaml: the guide, the import pages,
+  the download (now named robotheca.yaml), the robot page's file link.
+- Tests: tests/unit/robot-yaml/check.test.ts (wording, names, Robocorp,
+  redirects, import order); tests/e2e/robotheca-yaml.spec.ts (a good
+  file, a broken file, a tab, a robot.yaml chosen, Robocorp's file, the
+  redirects, the guide's link). Existing browser tests updated for the
+  new words (import, listing, phone layout).
+
+**Checks run here:** lint (0 errors), type check (passed), unit tests
+(1,753 of 1,754 passed; the one failure is not mine, see "Blocked by").
+I drove the checker in Chromium on a dev server, at 390 px and desktop:
+everything worked, nothing scrolls sideways, and the redirects answered
+308 with the right address.
+
+**For the lead (shared files touched, a few lines each):**
+- src/app/robots/[slug]/page.tsx: only text, 4 lines (the file link's
+  address and label, "Links come from its robotheca.yaml", "Listed in
+  robotheca.yaml"). No new section.
+- src/components/import/files-found.tsx, card-form.tsx,
+  src/app/import/* (texts and the download's file name),
+  src/components/robots/order-board.tsx (also matches robotheca.yaml),
+  works-with-ai.tsx, admin-edit-form.tsx, admin/suggestions: text only.
+- The guide's GitHub Action example now has `with: path: robotheca.yaml`.
+  The Action's README documents the `path` input, but I cannot read the
+  published repository: **please confirm robotheca/validate-robot-yaml@v1
+  has the `path` input** before the deploy.
+
+**/privacy:** it said "robot.yaml" once (line 322). The owner said yes
+on 2026-11-08 to changing the name only: done, nothing else changed on
+the page.
+
+**Blocked by (environment, not code):**
+- The database tests and the browser tests cannot run in this session:
+  the cloud setup installs pgvector 0.6.0 (Ubuntu's package), and the
+  migration 20261023174621_assistant_pieces needs `halfvec` (pgvector 0.7
+  or later). Only the PostgreSQL project's own apt source has a newer
+  one, and track rules forbid reading other sites, so I left it. Fix: the
+  environment's setup script installs postgresql-16-pgvector from
+  apt.postgresql.org. My change touches no database code; the import
+  database test that uses robot.yaml should be unaffected.
+- tests/unit/robots/visibility.test.ts fails here only because the
+  environment sets ROBOTHECA_TEST_MODE=1 for the whole session (it passes
+  without it, and fails the same way on main).
+
+**Ready for the check: 0b5ea40** (branch track/a-standard). What to look at: /robotheca-yaml/check (paste a
+broken file, choose a robot.yaml), /robotheca-yaml, /robot-yaml and
+/robots/so-101/robot.yaml (both redirect). The browser spec to watch:
+tests/e2e/robotheca-yaml.spec.ts.
+
+**Questions for the owner:** none today.
+
+**Item 2, later the same day:** the spec 1.0 draft is written:
+docs/robotheca-yaml-1.0-draft.md. Every 0.1 field kept, every 0.1 file
+valid forever; a few optional fields added (most approved on
+2026-10-07, never built); the changelog and the CC BY 4.0 notice. Its
+end holds **four questions for the owner**, each with my
+recommendation. Nothing in spec/ or the schema changes until the lead
+says the owner approved it.
+
+**GitHub access:** lost for about an hour in the afternoon ("repository
+not found"); the owner fixed it, and every commit is pushed.
+
+**Owner's answers on the draft (2026-11-08, through the session):** yes
+to all four questions. Built in spec/, step by step:
+- Step A (done): spec/robotheca-yaml-v1.0.md, spec/robotheca.schema.json
+  and spec/examples/desk-arm-01.robotheca.yaml; 0.1's files kept where
+  they are (one line at the top of robot-yaml-v0.1.md points to 1.0).
+  The parser checks each file against the version it says; a 0.1 file
+  using a 1.0 field is told to write format_version "1.0"; a cost range
+  whose high end is below its low end is refused. Robotheca still writes
+  its own files as 0.1. Tests: tests/unit/robot-yaml/version-1-0.test.ts.
+- Step B (done, 97955f0): the import keeps a creator's 1.0 fields.
+  Robotheca writes a robot's file as "0.1" unless it uses a 1.0 field,
+  then as "1.0" (without this, a creator's 1.0 file would have failed at
+  publish). The card keeps the file's cost range and note while the cost
+  is left as it was. `status: end_of_life` adds the robot's "End of
+  life" label (src/lib/import/publish.ts, src/lib/robot-yaml/labels.ts).
+  **Proposals for the lead, in other tracks' files** (the data is
+  already stored with each robot: Robot.files, Robot.aiModels and
+  Robot.closedParts JSON, and the whole file in Robot.robotYaml):
+  - Track B: `files.mujoco` names the creator's MuJoCo scene; the scene
+    finder (src/lib/simulate/plan.ts, mjcfScene) could take it first.
+  - Track C: the cost box (src/lib/robots/cost.ts) could show the file's
+    range ("$50–60") and its note, as it already does for ranges read in
+    READMEs.
+  - The robot page: "(software)" after a closed part of kind software
+    (it reaches the page through the score's facts, names only), and the
+    weights licence beside an AI model.
+- **A mistake, fixed:** commit 97955f0 emptied this status file (a
+  Python edit failed after opening the file for writing, and I did not
+  read `git diff --stat` before committing). Restored in the next
+  commit. Lesson for the lead's lessons.md: never edit a file with a
+  script that opens it for writing before the new text is ready; edit
+  text with the Edit tool, and read `git diff --stat` before each commit.
+- Next: step C (/robotheca-yaml/spec, the guide and the checker on 1.0),
+  step D (the Action's files, proposed only). Then item 3.
