@@ -61,5 +61,85 @@ the header; say so in your status when you add it).
 
 ## Status
 
-(Write here: done today, tomorrow, blocked by, questions for the owner,
-"Ready for the check: <commit>".)
+### 2026-11-08
+
+**Done today** (item 1, Sim-ready):
+- The physics check, in the worker's sandboxed child, right after the
+  model loads in MuJoCo (src/lib/simulate/physics.ts): the robot runs
+  3 seconds with gravity, held where it starts by the same controls as
+  "Try it in the browser" (now shared in control.ts). It records whether
+  numbers stay valid, whether MuJoCo had to reset it, how far any part
+  moved, how fast parts still move at the end, the masses and inertias,
+  joint limits, and motors or effort limits. Kept with the load check
+  (RobotModel.simulation.physics, no new column).
+- The rule, written once (src/lib/simulate/sim-ready.ts, unit tests):
+  Sim-ready = loaded at the pinned commit, as the creator wrote it (a
+  simplified detailed mesh is allowed, other physics changes are not),
+  not held back after a check by eye, and the physics check passed.
+- The label on the robot page's Simulation section (now its own
+  component, src/components/simulate/simulation-section.tsx) and on the
+  Try page, with the commit and the day of the check, and a new page,
+  /sim-ready, that says what it means (added at the end of the sitemap).
+- The commands: a table of my own, SimCommand (migration
+  20261108124013_b_sim_commands, checked with `prisma migrate diff`: no
+  difference). A command is saved only when its code is word for word in
+  the project's documentation at a pinned commit (the same guard as "Use
+  it"), saved "pending", shown only once a person approved it.
+  `npm run sim:commands -- <batch.json>`: a dry run by default; `--apply`
+  saves; `--approved-by "<name>"` records who read each one. The
+  Simulation section shows the approved ones of a Sim-ready robot
+  (LeRobot's and Hugging Face Jobs' only for robots linked to LeRobot),
+  each with a link to its lines and, when the command holds an example
+  path, which of the robot's files to put there.
+- Checks run here: lint, type check, unit tests (1,757 passed), database
+  tests (186 passed; the 17 of tests/db/assistant.test.ts cannot run in
+  this session, see "Blocked by").
+
+**Commits**: f854684 (physics check, rule, label), cc98c1c (commands).
+
+**For the lead**:
+- Shared files touched, small: src/lib/data/robots.ts (three fields:
+  simReady, simulationFiles, and simReady in getSimulation), the robot
+  page (one import, my section's lines), package.json (one script at the
+  end), the sitemap (one line at the end), prisma/schema.prisma (one
+  model at the end, CRLF kept). The header is not touched.
+- After the deploy, the simulate job checks again every robot that loaded
+  before (their stored check has no physics yet), so each gets a
+  Sim-ready answer; it downloads their files again. Then the thresholds
+  (PHYSICS_LIMITS in physics.ts) should be read against the live results,
+  each failure looked at, before the label is trusted.
+- No real command is saved yet: I may not read outside sites. The
+  sources to read are in docs/SIM_REPLAY_PLAN.md (LeRobot v0.7.0's docs,
+  the `lerobot-train --job.target=<flavor>` line), plus MuJoCo's and Isaac
+  Lab's own pages on viewing and converting a model. A batch is a JSON
+  list of { tool, label, code, sourceUrl, placeholder? }.
+- Not done, on purpose: Sim-ready as a catalogue filter (the catalogue is
+  track C's).
+
+**Tomorrow**: look at the Simulation section and /sim-ready at 390 px and
+on desktop with sample data, then write "Ready for the check"; then start
+item 2 (the scout): the GitHub search through GitHubReader, with fixtures.
+
+**Blocked by** (this session's environment, not the code):
+- pgvector here is 0.6.0; the assistant's migration needs `halfvec`
+  (0.7 or newer), and apt.postgresql.org is refused by the network. I
+  applied that one migration to my own test database with `vector` in its
+  place (nothing committed), so the other database tests run; the 17
+  assistant tests fail here for that reason only. Fix: install pgvector
+  0.7+ in the environment's setup script.
+- The environment sets ROBOTHECA_TEST_MODE=1, which makes one unit test
+  fail (tests/unit/robots/visibility.test.ts, on main too); it passes
+  without it. I run the tests with `env -u ROBOTHECA_TEST_MODE`.
+
+**Questions for the owner**:
+1. A robot that loads in MuJoCo only after Robotheca changed its masses
+   or inertias ("Physics adjusted to run in the browser"): Sim-ready or
+   not? Options: (a) not Sim-ready, the creator's own physics fails;
+   (b) Sim-ready with a note. **I recommend (a)**: it is built that way;
+   one line in sim-ready.ts changes it.
+2. Some documentation commands hold an example path ("/path/to/model.xml").
+   Options: (a) show the command word for word with one line under it,
+   "Replace /path/to/model.xml with where this file is on your computer:
+   <the robot's file>"; (b) show only a link to the documentation.
+   **I recommend (a)**: it is built that way, and the command stays
+   exactly the creator's.
