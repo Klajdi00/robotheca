@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   budgetEur,
@@ -17,13 +19,21 @@ afterEach(() => {
 });
 
 describe("My workshop", () => {
-  it("stays hidden until the owner approves its /privacy line", () => {
-    expect(WORKSHOP_LIVE).toBe(false);
+  it("is on only with its /privacy line (approved by the owner, 2026-11-08)", () => {
     vi.stubEnv("ROBOTHECA_TEST_MODE", "");
     vi.stubEnv("WORKSHOP_PREVIEW", "");
-    expect(workshopShown()).toBe(false);
-    vi.stubEnv("WORKSHOP_PREVIEW", "1");
-    expect(workshopShown()).toBe(true);
+    expect(workshopShown()).toBe(WORKSHOP_LIVE);
+    if (WORKSHOP_LIVE) {
+      const privacy = readFileSync(
+        path.join(process.cwd(), "src/app/privacy/page.tsx"),
+        "utf8",
+      );
+      expect(privacy).toContain("Your workshop:</strong>");
+      expect(privacy).toContain(
+        "your favourites, your workshop, your questions",
+      );
+      expect(privacy).toContain("favourites, your workshop, questions to");
+    }
   });
 
   it("reads a budget: a whole amount in one of the ten currencies", () => {

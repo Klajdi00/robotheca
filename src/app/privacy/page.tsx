@@ -141,10 +141,14 @@ export default function PrivacyPage() {
           and the file it proposed. Only you can see them.
         </li>
         <li>
-          <strong className={strong}>Your parts:</strong> if you use &ldquo;What
-          can I build with my parts?&rdquo; while signed in, the parts (model
-          numbers and quantities) and tools you list. Signed out, that list
-          stays in your browser and is never sent to us. Clearing the list
+          <strong className={strong}>Your workshop:</strong> if you use My
+          workshop or &ldquo;What can I build with my parts?&rdquo; while signed
+          in, the parts you own (model numbers and quantities), the tools you
+          have and, if you set one, your budget (an amount and its currency).
+          &ldquo;What can I build?&rdquo; uses them to show first the robots you
+          can build with your tools and within your budget. Only you see them.
+          Signed out, your parts and tools stay in your browser and are never
+          sent to us, and no budget is kept. Clearing your list or your budget
           deletes it.
         </li>
         <li>
@@ -371,17 +375,17 @@ export default function PrivacyPage() {
         <li>
           <strong className={strong}>Download my data:</strong> a JSON file with
           everything above (profile, sign-ins, sessions, imports, the robots you
-          manage or suggested, your favourites, your questions to the build
-          assistant, your reports of outdated information). Sign-in tokens are
-          left out.
+          manage or suggested, your favourites, your workshop, your questions to
+          the build assistant, your reports of outdated information). Sign-in
+          tokens are left out.
         </li>
         <li>
           <strong className={strong}>Delete my account:</strong> your profile,
-          sign-ins, sessions, imports, favourites, questions to the build
-          assistant and reports of outdated information are deleted. Robots you
-          published stay on Robotheca, credited to the creator of their
-          repository, and robots you suggested no longer show your name. For
-          your safety, this needs a sign-in within the last day.
+          sign-ins, sessions, imports, favourites, your workshop, questions to
+          the build assistant and reports of outdated information are deleted.
+          Robots you published stay on Robotheca, credited to the creator of
+          their repository, and robots you suggested no longer show your name.
+          For your safety, this needs a sign-in within the last day.
         </li>
       </ul>
       <p>
