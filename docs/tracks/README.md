@@ -47,10 +47,17 @@ CLAUDE.md and .claude/rules/lessons.md first: they apply to you in full.
 ## How you work
 
 - Run, before each push: `npm run lint`, `npm run typecheck`, `npm test`
-  (unit), and the database tests if PostgreSQL runs in your session
-  (`npm run test:db`, a database whose name contains "test"). Browser
-  tests and the full suite run in GitHub's full check, which the lead
-  starts when you say a feature is ready.
+  (unit), and the database tests (`npm run test:db`). PostgreSQL 16 is
+  installed in your session (pgvector by the environment's setup script);
+  start it each session: `service postgresql start`, then once
+  `sudo -u postgres psql -c "CREATE ROLE robotheca LOGIN SUPERUSER PASSWORD 'robotheca'"`
+  and `sudo -u postgres createdb -O robotheca robotheca_test`
+  (TEST_DATABASE_URL is set by the environment). Browser tests and the
+  full suite run in GitHub's full check, which the lead starts when you
+  say a feature is ready.
+- The owner's answers reach you through main: the lead writes them in an
+  "Owner's decisions" section of your brief; read it after each morning's
+  merge of main.
 - Small commits with clear messages, each ending with the attribution
   lines your session gives you.
 - Your status file is docs/tracks/<your track>.md, section "Status",
