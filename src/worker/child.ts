@@ -21,6 +21,11 @@ import {
 } from "@/lib/model";
 import { parseStep, StepError } from "@/lib/model/step";
 import {
+  convertUrdfPreview,
+  type UrdfPreviewInput,
+  type UrdfPreviewOutput,
+} from "@/lib/model/urdf-convert";
+import {
   decodeRepoText,
   guideLanguage,
   MAX_GUIDE_DOCS,
@@ -212,6 +217,12 @@ export const tasks = {
       });
     }
     return texts;
+  },
+
+  // A URDF preview converted again with its joints (track C, the 3D
+  // viewer's step 2): src/lib/model/urdf-convert.ts.
+  async "model.urdf"(input: UrdfPreviewInput): Promise<UrdfPreviewOutput> {
+    return convertUrdfPreview(parentSource(), input);
   },
 
   async "model.step"(input: StepInput): Promise<StepOutput> {

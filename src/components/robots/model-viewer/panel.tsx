@@ -11,9 +11,14 @@ import {
   type ViewerModel,
   viewLabel,
 } from "@/lib/model/viewer";
+import {
+  type GuideStepText,
+  partPhrase,
+  stepsNaming,
+} from "@/lib/guides/part-steps";
 import { fileUrl, treeUrl } from "@/lib/robots/links";
 import type { ViewerErrorCode } from "./download";
-import type { Tool, Viewer, ViewerPart } from "./engine";
+import type { Tool, Viewer, ViewerJoint, ViewerPart } from "./engine";
 
 // The photo, and the 3D model on demand: no 3D code or file is downloaded
 // until the visitor clicks "View in 3D" (docs/ARCHITECTURE.md §4).
@@ -133,12 +138,15 @@ export function ModelPanel({
   model,
   robotName,
   hasPhoto,
+  guideSteps,
   actions,
   children,
 }: {
   model: ViewerModel;
   robotName: string;
   hasPhoto: boolean;
+  /** The published step-by-step guide, searched for each part's name. */
+  guideSteps?: GuideStepText[];
   /** More ways to see the robot, beside "View in 3D" (Try it, AR). */
   actions?: React.ReactNode;
   /** The photo (or the no-photo state), shown until the 3D view opens. */
@@ -146,6 +154,8 @@ export function ModelPanel({
 }) {
   const [state, setState] = useState<State>({ status: "idle" });
   const [parts, setParts] = useState<ViewerPart[]>([]);
+  const [joints, setJoints] = useState<ViewerJoint[]>([]);
+  const [angles, setAngles] = useState<Record<string, number>>({});
   const [failed, setFailed] = useState<string[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
@@ -187,6 +197,8 @@ export function ModelPanel({
 
   const resetUi = () => {
     setParts([]);
+    setJoints([]);
+    setAngles({});
     setFailed([]);
     setSelected(null);
     setHidden(new Set());
@@ -248,6 +260,7 @@ export function ModelPanel({
       }
       viewerRef.current = result.viewer;
       setParts(result.parts);
+      setJoints(result.joints);
       setFailed(result.failed);
       setState({ status: "ready" });
       setAnnouncement(
@@ -292,8 +305,14 @@ export function ModelPanel({
     setExplode(amount);
   };
 
+  const moveJoint = (name: string, value: number) => {
+    viewerRef.current?.setJoint(name, value);
+    setAngles((a) => ({ ...a, [name]: value }));
+  };
+
   const reset = () => {
     viewerRef.current?.reset();
+    setAngles({});
     setSelected(null);
     setHidden(new Set());
     setTool("rotate");
@@ -307,6 +326,9 @@ export function ModelPanel({
 
   const part = selected ? parts.find((p) => p.key === selected) : undefined;
   const linkLine = part ? linkBom(model, part.key) : null;
+  const phrase = part && guideSteps?.length ? partPhrase(part.label) : null;
+  const named = phrase && guideSteps ? stepsNaming(guideSteps, phrase) : [];
+  const joint = part ? joints.find((j) => j.link === part.key) : undefined;
   const active = state.status !== "idle";
   const ready = state.status === "ready";
 
@@ -484,7 +506,7 @@ export function ModelPanel({
           {ready && part && (
             <section
               aria-labelledby={partTitleId}
-              className="m-3 flex flex-col gap-2 rounded-card border border-border-strong bg-panel/95 p-4 text-[14px] sm:absolute sm:top-16 sm:right-3 sm:m-0 sm:w-[260px]"
+              className="m-3 flex flex-col gap-2 rounded-card border border-border-strong bg-panel/95 p-4 text-[14px] sm:absolute sm:top-16 sm:right-3 sm:m-0 sm:max-h-[calc(100%-4.75rem)] sm:w-[260px] sm:overflow-y-auto"
             >
               <div className="flex items-start justify-between gap-2">
                 <h3
@@ -536,6 +558,42 @@ export function ModelPanel({
                     This part is not linked to the parts list.
                   </p>
                 )}
+              {joint && (
+                <JointSlider
+                  joint={joint}
+                  value={angles[joint.name] ?? 0}
+                  onChange={(v) => moveJoint(joint.name, v)}
+                />
+              )}
+              {phrase && (
+                <div className="text-[13px]">
+                  <p className="text-muted">
+                    {named.length > 0
+                      ? `The step-by-step guide names "${phrase}" in:`
+                      : `The step-by-step guide never names "${phrase}".`}
+                  </p>
+                  {named.length > 0 && (
+                    <ul className="flex flex-col">
+                      {named.slice(0, 4).map((s) => (
+                        <li key={s.number}>
+                          <a
+                            href={`#guide-step-${s.number}`}
+                            className={`inline-flex min-h-11 items-center ${inlineLink}`}
+                          >
+                            Step {s.number}: {s.title}
+                          </a>
+                        </li>
+                      ))}
+                      {named.length > 4 && (
+                        <li className="text-muted">
+                          and{" "}
+                          {plural(named.length - 4, "more step", "more steps")}
+                        </li>
+                      )}
+                    </ul>
+                  )}
+                </div>
+              )}
               <button
                 type="button"
                 onClick={() => toggleHidden(part.key)}
@@ -621,6 +679,42 @@ export function ModelPanel({
               className="mb-3 inline-flex min-h-11 items-center rounded-button border border-border-strong px-4 text-[14px] font-semibold hover:bg-selected"
             >
               Show all parts
+            </button>
+          )}
+        </details>
+      )}
+
+      {ready && joints.length > 0 && (
+        <details className="border-t border-border px-4 py-1">
+          <summary className="flex min-h-11 cursor-pointer items-center text-[14px] font-semibold">
+            Move the joints ({joints.length})
+          </summary>
+          <p className="mb-2 text-[13px] text-muted">
+            Each joint moves only within the limits written in the robot&apos;s
+            URDF{model.urdfPath ? ` (${model.urdfPath.split("/").pop()})` : ""}.
+            This shows the model&apos;s range, not how the real robot is driven.
+          </p>
+          <ul className="mb-3 grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-x-4 gap-y-1">
+            {joints.map((j) => (
+              <li key={j.name}>
+                <JointSlider
+                  joint={j}
+                  value={angles[j.name] ?? 0}
+                  onChange={(v) => moveJoint(j.name, v)}
+                />
+              </li>
+            ))}
+          </ul>
+          {Object.values(angles).some((v) => v !== 0) && (
+            <button
+              type="button"
+              onClick={() => {
+                for (const j of joints) viewerRef.current?.setJoint(j.name, 0);
+                setAngles({});
+              }}
+              className="mb-3 inline-flex min-h-11 items-center rounded-button border border-border-strong px-4 text-[14px] font-semibold hover:bg-selected"
+            >
+              Back to the URDF&apos;s rest position
             </button>
           )}
         </details>
@@ -817,5 +911,51 @@ function Rail({
         Reset
       </button>
     </>
+  );
+}
+
+/**
+ * One joint: degrees for turning joints, millimetres for sliding ones, over
+ * the range the URDF gives (a continuous joint: a full turn).
+ */
+function JointSlider({
+  joint,
+  value,
+  onChange,
+}: {
+  joint: ViewerJoint;
+  value: number;
+  onChange(value: number): void;
+}) {
+  const sliding = joint.type === "prismatic";
+  const scale = sliding ? 1000 : 180 / Math.PI;
+  const unit = sliding ? " mm" : "°";
+  const show = (v: number) => `${Math.round(v * scale)}${unit}`;
+  // Whole degrees (or millimetres), rounded inwards: the slider stays
+  // within the limits and its steps fall on 0, the rest position.
+  const min = Math.ceil(joint.lower * scale - 1e-6);
+  const max = Math.floor(joint.upper * scale + 1e-6);
+  return (
+    <label className="flex min-h-11 flex-col justify-center gap-1 py-1 text-[14px]">
+      <span className="flex justify-between gap-2">
+        <span className="min-w-0 truncate font-semibold">{joint.name}</span>
+        <span className="text-text-2 tabular-nums">{show(value)}</span>
+      </span>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={1}
+        value={Math.round(value * scale)}
+        onChange={(e) => onChange(Number(e.target.value) / scale)}
+        aria-valuetext={show(value)}
+        className="h-6 w-full accent-accent"
+      />
+      <span className="text-[12px] text-muted">
+        {joint.type === "continuous"
+          ? "Turns freely (no limit in the URDF)"
+          : `From ${min}${unit} to ${max}${unit}, within the URDF's limits`}
+      </span>
+    </label>
   );
 }

@@ -10,7 +10,8 @@ export type TaskName =
   | "robot.check"
   | "robot.texts"
   | "model.step"
-  | "model.simulate";
+  | "model.simulate"
+  | "model.urdf";
 
 /** Runs a task somewhere safe; tests swap it for a failing one. */
 export type Runner = <T>(

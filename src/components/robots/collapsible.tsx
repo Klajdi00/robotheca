@@ -31,6 +31,20 @@ export function Collapsible({
     return () => observer.disconnect();
   }, []);
 
+  // A link to a place inside (the 3D viewer's "step 17") opens it first.
+  useEffect(() => {
+    const onHash = () => {
+      const id = decodeURIComponent(window.location.hash.slice(1));
+      const target = id ? document.getElementById(id) : null;
+      if (!target || !inner.current?.contains(target)) return;
+      setOpen(true);
+      requestAnimationFrame(() => target.scrollIntoView());
+    };
+    onHash();
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
   const collapsed = long && !open;
   return (
     <div className="flex flex-col items-start gap-3">

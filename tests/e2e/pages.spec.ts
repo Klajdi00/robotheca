@@ -152,28 +152,26 @@ test.describe("home", () => {
     ).toBeVisible();
   });
 
-  test("on phones, the three catalogues with their counts under the search (the owner, 2026-10-28)", async ({
+  test("the numbers band under the search replaces the phones' catalogue line (the owner, 2026-11-08)", async ({
     page,
-  }, testInfo) => {
+  }) => {
     await page.goto("/");
-    const line = page.getByRole("navigation", { name: "Catalogues" });
-    if (testInfo.project.name !== "phone") {
-      // Wider screens have them in the header.
-      await expect(line).toBeHidden();
-      return;
-    }
-    for (const [name, href] of [
-      [/^Robots \d+$/, "/explore"],
-      [/^Software \d+$/, "/software"],
-      [/^AI models \d+$/, "/ai-models"],
-    ] as const) {
-      const link = line.getByRole("link", { name });
-      await expect(link).toHaveAttribute("href", href);
-      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-    }
-    // The search box comes right before it.
+    // The "Robots · Software · AI models" line of 2026-10-28 is gone.
+    await expect(
+      page.getByRole("navigation", { name: "Catalogues" }),
+    ).toHaveCount(0);
+    // The band: counted as /numbers counts them (this database publishes
+    // no software, so its figures of 0 are left out).
+    const band = page.getByRole("region", { name: "In the library today" });
+    const robots = band.getByRole("link", { name: /^\d+ robots$/ });
+    await expect(robots).toHaveAttribute("href", "/explore");
+    expect((await robots.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await expect(
+      band.getByRole("link", { name: "How we count" }),
+    ).toHaveAttribute("href", "/numbers");
+    // It comes after the search box.
     const search = (await page.locator("#search-home").boundingBox())!;
-    expect((await line.boundingBox())!.y).toBeGreaterThan(search.y);
+    expect((await band.boundingBox())!.y).toBeGreaterThan(search.y);
     // New here: the footer still leads to "Start here" (2026-10-17).
     await expect(
       page.getByRole("contentinfo").getByRole("link", { name: "Start here" }),
