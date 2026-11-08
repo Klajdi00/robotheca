@@ -100,6 +100,14 @@ keep it when you merge main.
   filled with real photos of robots scored 50 or more (never last
   week's, never a render); (2) the week turns on Monday at 00:00 UTC, as
   the featured robot's does.
+- 2026-11-08 night (the lead): the owner moved Monday's deploy forward:
+  **cf09df0 is live** (22:05 UTC; your home page part, My workshop on,
+  the mascot, item 5). The night load test ran right after it, on that
+  version: no errors in 12,485 pages, about 80 pages a second for one
+  process (28 October: 32), the slowest 5% under 1 s at 24 at once
+  (docs/load-tests/2026-11-08-night.md). The weekly home photos are
+  merged on lead/after-monday (c399864) with the lead's quick checks
+  passed; their full check runs with the next deploy.
 
 ## Status
 
