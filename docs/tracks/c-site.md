@@ -58,7 +58,62 @@ keep it when you merge main.
 
 ## Status
 
-### 2026-11-08
+### 2026-11-08 (afternoon): item 2, the proposals
+
+Item 1 is approved for the check (the lead runs it, merges, re-scores).
+
+**Done**: three options for each part of item 22.10, as mockups with
+screenshots at 1440 px and 390 px: mockups/proposals-22-10/ (its README
+lists them and says what is an example: the images and most counts).
+
+**Questions for the owner** (one choice per part; my pick first):
+
+1. **The numbers band on the home page.** The design rules say no rows of
+   big counters, so all three stay small and ruled.
+   - **1A, one line on a light band under the headline** (recommended):
+     "In the library today: 479 robots · 36 ready to build · 808 software
+     projects · 79 AI models · How we count". Lightest; each figure is a
+     link.
+   - 1B, ruled rows like the robot page's spec sheet, after the three
+     steps, with a thin blue bar for the share "Ready to build". Says the
+     most, but adds a whole section (long on phones).
+   - 1C, a ruled table of four figures above the steps. Closest to the
+     "big counters" the rules avoid.
+   - Any option can also show "N ready to build under €200", as /numbers
+     does.
+2. **Photos on the collection cards (/collections).**
+   - **2A, one photo on top** (recommended): matches the home page's
+     collection tiles; 4 per row on desktop, 2 on phones.
+   - 2B, a small photo at the side: denser, keeps the description and the
+     "See the robots" link.
+   - 2C, three photos per card: shows the variety, but needs three
+     different robots scored 80 or more per card, never repeated across
+     cards; small collections may not have them.
+3. **A search box on Collections.**
+   - **3C, one box for both** (recommended): the cards narrow as you type;
+     "Search robots" opens Explore with the words.
+   - 3A, narrows the cards only (a link at the bottom searches robots).
+   - 3B, searches all robots only; works without JavaScript.
+4. **The currency picker.** Prices stay as each creator states them; only
+   the "≈" figure changes, with the ECB rate and its date, kept in the
+   visitor's browser.
+   - **4B, a button in the header** (recommended), inside the Menu on
+     phones: easy to find from every page.
+   - 4A, in the rate note at the bottom of priced pages: discreet, but
+     easy to miss.
+   - 4C, in the catalogue toolbar beside Sort, plus "Change currency" on
+     robot pages: where people compare prices, but only there.
+   - Currencies offered: EUR, USD, GBP, CHF, CNY, JPY, KRW, INR, CAD, AUD
+     (all have an ECB rate). Add or remove any?
+
+**Next while waiting**: item 3 (ready for a traffic spike, target 19
+November), starting with which public pages are still made at each visit.
+
+**Blocked by**: nothing. `git fetch` of main fails from this session
+("repository not found") although pushing my branch works; I could not
+take in main today.
+
+### 2026-11-08 (morning): item 1
 
 **Done today**
 - Branch `track/c-site` made from main (b68a36f).
