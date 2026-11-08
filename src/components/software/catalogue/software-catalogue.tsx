@@ -12,6 +12,7 @@ import {
   activeSoftwareFilters,
   filterSoftware,
   getPublishedSoftware,
+  getPublishedSoftwareForCopy,
   isSoftwareFiltered,
   KIND_IN_SENTENCE,
   KIND_PATHS,
@@ -67,9 +68,13 @@ const textLink =
 export async function softwareCatalogueMetadata(
   kind: SoftwareKind,
   params: Params,
+  /** For a page kept as a ready copy (src/lib/ready-copies.ts). */
+  copy = false,
 ): Promise<Metadata> {
   const query = parseSoftwareQuery(params);
-  const entries = await getPublishedSoftware();
+  const entries = await (copy
+    ? getPublishedSoftwareForCopy()
+    : getPublishedSoftware());
   return softwareListMetadata(
     kind,
     query,
@@ -80,9 +85,12 @@ export async function softwareCatalogueMetadata(
 export async function SoftwareCatalogue({
   kind,
   params,
+  copy = false,
 }: {
   kind: SoftwareKind;
   params: Params;
+  /** For a page kept as a ready copy: never connection() (lessons.md). */
+  copy?: boolean;
 }) {
   const query = parseSoftwareQuery(params);
   // The form's address, tidied: no empty fields, the usual order.
@@ -90,8 +98,8 @@ export async function SoftwareCatalogue({
   if (here !== requestHref(KIND_PATHS[kind], params)) redirect(here);
 
   const [all, counts] = await Promise.all([
-    getPublishedSoftware(),
-    getExploreCounts(),
+    copy ? getPublishedSoftwareForCopy() : getPublishedSoftware(),
+    getExploreCounts(copy),
   ]);
   const entries = all.filter((e) => e.kind === kind);
   const results = filterSoftware(all, kind, query);
