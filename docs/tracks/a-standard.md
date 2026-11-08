@@ -350,7 +350,37 @@ opening, B13, B15.
   database (suggestions.spec.ts 6 of 6; privacy.spec.ts passes except the
   account deletion's last step, which looks up two seed robots that
   database does not have): GitHub's full check runs them on the real seed.
-- Next: B10's 80% alert and the opening settings.
+- **B10 done: the 80% alert, and the opening ready** (nothing opened).
+  deploy/watch.sh, the server's 5-minute email check, now also counts
+  this month's assistant spending the way the site does before every call
+  (LlmSpend, scope "assistant", euros, since the 1st, UTC) against
+  ASSISTANT_BUDGET_EUR: "The build assistant has used 80% of this month's
+  €7 budget…" at 80%, "…has used all of this month's €7 budget and rests
+  until the 1st of next month" at the cap; each sent once (the wording
+  names the cap, not the amount), "all clear" on the new month. Tried in
+  dry runs against a preview test database with stand-ins for docker and
+  curl: nothing at €5.50 of €7, the 80% line at €5.60, the cap line at
+  €7, nothing at €7 of €10; last month's, dollar and batch spending
+  ignored; an unreadable or missing cap counts as €7. The code's defaults
+  are now the owner's limits: ASSISTANT_BUDGET_EUR 7 (was 20) and
+  ASSISTANT_DAILY_LIMIT 10 (was 20), so they hold even if .env says
+  nothing; this also applies to the admins' test from the next deploy.
+  .env.example, deploy/README.md and docs/AI_ASSISTANT.md say so.
+- **For the lead: opening the assistant to signed-in users**, only after
+  you have read the real cost per question (docs/proposals/B10-assistant-
+  plan.md, last part; a read of the live database, with the owner's go)
+  and, by the plan, the owner's own test:
+  1. Deploy this branch's watch.sh with the next deploy (`scp
+     deploy/watch.sh robotheca:/srv/robotheca/`), then on the server
+     `sh watch.sh --dry-run`: the assistant's line should be absent
+     (this month's spending is far under €7).
+  2. In the server's .env: `ASSISTANT_ENABLED="1"`,
+     `ASSISTANT_BUDGET_EUR=7`, `ASSISTANT_DAILY_LIMIT=10`; the model
+     stays as it is (qwen3.6, Mistral Small 3.2 as the fallback). Restart
+     web and web2.
+  3. Check as a signed-in non-admin account that the assistant opens, and
+     /admin/stats shows the €7 budget.
+- Next: B13 (with the classroom licence question for the owner).
 
 **This brief's five items are done as asked:** B12's vision (built) and
 proposal, B14's rule and media kit, B13's and B15's proposals, the B10

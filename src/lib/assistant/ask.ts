@@ -63,10 +63,13 @@ export function perMinute(): number {
   return Number.isInteger(n) && n > 0 ? n : PER_MINUTE;
 }
 
-/** Questions a person may ask per UTC day (ASSISTANT_DAILY_LIMIT, 20). */
+/**
+ * Questions a person may ask per UTC day (ASSISTANT_DAILY_LIMIT): 10
+ * unless set, the owner's limit for signed-in users (B10, 2026-11-08).
+ */
 export function dailyLimit(): number {
   const n = Number(process.env.ASSISTANT_DAILY_LIMIT);
-  return Number.isInteger(n) && n > 0 ? n : 20;
+  return Number.isInteger(n) && n > 0 ? n : 10;
 }
 
 const dayStart = (now: Date) =>

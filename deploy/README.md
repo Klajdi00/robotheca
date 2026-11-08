@@ -329,7 +329,11 @@ containers, both web processes (ports 3000 and 3001) and the last line of
 OK and under 30 hours old) and the Anthropic credit: less than $5 left by
 the site's own record of Claude calls since the top-up written in
 `anthropic-credit.conf` (`CREDIT_USD=` the Console's balance in dollars,
-`CREDIT_SINCE=` when; set by hand after each top-up). When the list
+`CREDIT_SINCE=` when; set by hand after each top-up). Since B10 (track
+A, the owner's yes of 2026-11-08), the build assistant's monthly budget:
+one alert at 80% of `ASSISTANT_BUDGET_EUR` (7 when unset), another once
+it is reached, by the same count as the site's own check (LlmSpend,
+scope "assistant", euros, since the 1st, UTC). When the list
 of problems changes, it emails contact@robotheca.org through Brevo (the
 site's sender): the problems, then "all clear" once fixed; at most 12 a
 day. `--dry-run` prints what it would send; `--test` sends a test email.
