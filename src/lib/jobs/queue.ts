@@ -16,7 +16,9 @@ export type JobKind =
   | "software.stats"
   | "software.describe"
   | "assistant.index"
-  | "photo.video";
+  | "photo.video"
+  /** Track B: the owner's pasted links, read like scout finds. */
+  | "scout.read";
 
 export interface ClaimedJob {
   id: string;

@@ -2,6 +2,7 @@ import { XMLParser } from "fast-xml-parser";
 import { BOT_USER_AGENT } from "@/lib/bot";
 import { GitHubError, type GitHubReader } from "@/lib/github/types";
 import { assertNoDtd } from "@/lib/xml/no-dtd";
+import { GITHUB_PAGES } from "./github-pages";
 import { type Find, type FileKind, PUSHED_WITHIN_DAYS } from "./github";
 
 // The scout's arXiv source (docs/SCOUT_PLAN.md; on /bot since 2026-11-08):
@@ -52,17 +53,6 @@ const parser = new XMLParser({
   isArray: (name) => ["entry", "link"].includes(name),
 });
 
-/** Not repositories: GitHub's own pages. */
-const NOT_OWNERS = new Set([
-  "orgs",
-  "topics",
-  "features",
-  "sponsors",
-  "marketplace",
-  "about",
-  "settings",
-  "login",
-]);
 const GITHUB_LINK =
   /https?:\/\/(?:www\.)?github\.com\/([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))\/([A-Za-z0-9._-]{1,100})/g;
 
@@ -72,7 +62,7 @@ export function githubRepos(text: string): string[] {
   for (const m of text.replaceAll("&amp;", "&").matchAll(GITHUB_LINK)) {
     const owner = m[1];
     const name = m[2].replace(/\.git$/i, "").replace(/[.]+$/, "");
-    if (!name || NOT_OWNERS.has(owner.toLowerCase())) continue;
+    if (!name || GITHUB_PAGES.has(owner.toLowerCase())) continue;
     const full = `${owner}/${name}`;
     out.set(full.toLowerCase(), out.get(full.toLowerCase()) ?? full);
   }
