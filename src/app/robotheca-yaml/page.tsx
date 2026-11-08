@@ -7,6 +7,7 @@ import { RobotSection, subHeading } from "@/components/robots/robot-section";
 import {
   CHECK_PATH,
   GUIDE_PATH,
+  SPEC_PATH,
   MAX_ALIAS_COUNT,
   MAX_BYTES,
   MAX_DEPTH,
@@ -18,12 +19,13 @@ import {
   VALIDATOR_WORKFLOW_YAML,
 } from "./example";
 import { Code, FieldList, OPTIONAL_FIELDS, REQUIRED_FIELDS } from "./fields";
+import { MakeForm } from "./make/make-form";
 
 // /robotheca-yaml (at /robot-yaml until 2026-11-08, which redirects here:
 // src/lib/robot-yaml/moves.ts), the robotheca.yaml guide (queue item 22.14,
 // 2026-11-04): every
-// field of spec/robot-yaml-v0.1.md, one full example (valid against
-// spec/robot.schema.json), how the importer uses the file (src/lib/import:
+// field of spec/robotheca-yaml-v1.0.md, one full example (valid against
+// spec/robotheca.schema.json), how the importer uses the file (src/lib/import:
 // analyse.ts, classify.ts, draft.ts, card.ts, publish.ts) and the public
 // validator (tools/validate-robot-yaml, published as
 // robotheca/validate-robot-yaml). Change this page with them.
@@ -101,9 +103,31 @@ export default function RobotYamlGuidePage() {
             its files are.
           </p>
           <p className="text-[14px] text-muted">
-            robotheca.yaml version 0.1. Last updated: 4 November 2026.
+            robotheca.yaml version 1.0. Last updated: 8 November 2026. The full
+            text of the standard:{" "}
+            <Link href={SPEC_PATH} className={inlineLink}>
+              the robotheca.yaml specification
+            </Link>
+            .
           </p>
         </header>
+
+        {/* The generator (the owner's go of 2026-11-08, option a). */}
+        <section
+          id="make"
+          aria-labelledby="make-title"
+          className="mt-8 flex max-w-[860px] scroll-mt-4 flex-col gap-3 rounded-card border border-border bg-panel p-5"
+        >
+          <h2 id="make-title" className="text-[21px] font-extrabold">
+            Make my robotheca.yaml
+          </h2>
+          <p className="text-[15px] leading-relaxed text-text-2">
+            Paste your repository: Robotheca reads it as its import does and
+            proposes your file, ready to check and copy. What your files do not
+            say is left for you to fill in.
+          </p>
+          <MakeForm />
+        </section>
 
         <nav
           aria-label="On this page"
@@ -156,8 +180,9 @@ export default function RobotYamlGuidePage() {
               </p>
               <p>
                 The format is versioned: <Code>format_version</Code> is
-                required, and new fields come in later versions without breaking
-                files written for 0.1.
+                required. The current version is 1.0. Files written for 0.1 stay
+                valid, forever; the fields marked &ldquo;New in 1.0&rdquo; need{" "}
+                <Code>format_version: &quot;1.0&quot;</Code>.
               </p>
               <p>
                 You don&apos;t need a robotheca.yaml to import a robot: without
@@ -264,7 +289,7 @@ export default function RobotYamlGuidePage() {
             <p className="max-w-[72ch] text-[16px] leading-relaxed text-text-2">
               An example only: Example Hexapod H6 is a fictional robot, and its
               repository and links do not exist. The file uses every field of
-              version 0.1 and is valid. Copy it, then keep only what applies to
+              version 1.0 and is valid. Copy it, then keep only what applies to
               your robot.
             </p>
             <CodeFile name="robotheca.yaml">{EXAMPLE_ROBOT_YAML}</CodeFile>

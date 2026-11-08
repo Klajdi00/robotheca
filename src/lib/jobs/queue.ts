@@ -16,7 +16,9 @@ export type JobKind =
   | "software.stats"
   | "software.describe"
   | "assistant.index"
-  | "photo.video";
+  | "photo.video"
+  // The robotheca.yaml generator (track A, src/lib/robot-yaml/proposals.ts).
+  | "robotheca.propose";
 
 export interface ClaimedJob {
   id: string;

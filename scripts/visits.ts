@@ -88,6 +88,23 @@ async function main() {
       create: { day, ...data },
       update: data,
     });
+    // Each robot page's views, and the day's mark (track A, item 4: the
+    // manage page's views per week). Counts only; a count run again for a
+    // day replaces its figures.
+    const { robotViewRows } = await import("../src/lib/creators/visits");
+    const rows = robotViewRows(day, totals.robotPages);
+    await prisma.$transaction(
+      rows.map((row) =>
+        prisma.robotViewDay.upsert({
+          where: { day_slug: { day: row.day, slug: row.slug } },
+          create: row,
+          update: { views: row.views },
+        }),
+      ),
+    );
+    console.log(
+      `${label}: ${rows.length - 1} robot pages viewed (views per robot kept).`,
+    );
     return 0;
   } finally {
     await prisma.$disconnect();

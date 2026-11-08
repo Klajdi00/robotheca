@@ -1357,6 +1357,55 @@ model Mention {
   createdAt      DateTime @default(now())
 }
 
+/// robotheca.yaml proposals (track A, the generator on /robotheca-yaml):
+/// a signed-in visitor's public repository, read by the worker as the
+/// import reads it (no AI, nothing published). Kept 7 days, and removed
+/// with the person's account (src/lib/auth.ts beforeDelete). No relation
+/// to User (track A adds its own models only): userId is the User's id.
+model RobothecaYamlProposal {
+  id        String   @id @default(cuid())
+  userId    String
+  /// https://github.com/<owner>/<repo>, as entered (owner and name cased by GitHub once read).
+  repoUrl   String
+  repoOwner String
+  repoName  String
+  /// A /tree/<ref> link's branch or tag; null: the default branch.
+  ref       String?
+  /// PENDING (the worker reads it), DONE or FAILED.
+  status    String   @default("PENDING")
+  /// The commit read.
+  commitSha String?
+  /// The proposed file (src/lib/robot-yaml/propose.ts).
+  text      String?
+  /// Required fields left for the person to fill in.
+  toFill    String[] @default([])
+  /// The repository already has a valid robotheca.yaml (or robot.yaml).
+  fromCreator Boolean @default(false)
+  /// Why reading failed (an import error code, src/components/import/messages.ts).
+  error     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+}
+
+/// A robot page's views on one UTC day (track A, item 4): counted from the
+/// access log with the day's totals (scripts/visits.ts,
+/// src/lib/admin/visits.ts), numbers only. The robot's manage page shows
+/// its creator the views per week. The row with slug "" marks a counted
+/// day (its views: all robot pages), so a missing row on a counted day is
+/// a real 0 and a day never counted is never shown as 0.
+model RobotViewDay {
+  day   DateTime @db.Date
+  /// The robot's slug as in its address (/robots/<slug>); "" marks the day.
+  slug  String
+  views Int
+
+  @@id([day, slug])
+  @@index([slug, day])
+}
+
 /// Track B: the copy-paste simulation commands (BUILD_PLAN 2b), each copied
 /// word for word from a project's own documentation at a pinned commit,
 /// with its lines (src/lib/simulate/commands.ts; saved only through the

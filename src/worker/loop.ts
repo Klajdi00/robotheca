@@ -25,6 +25,11 @@ import {
   type WorkerDeps,
 } from "@/lib/import/jobs";
 import {
+  abandonProposal,
+  type ProposeJobInput,
+  runProposeJob,
+} from "@/lib/robot-yaml/proposal-job";
+import {
   type ClaimedJob,
   claimNext,
   enqueue,
@@ -137,6 +142,12 @@ export async function runJob(deps: WorkerDeps, job: ClaimedJob) {
         console.log(`Photo ${input.src}: ${outcome}`);
         break;
       }
+      case "robotheca.propose": {
+        const input = job.input as ProposeJobInput;
+        const outcome = await runProposeJob(deps, input);
+        console.log(`robotheca.yaml proposal ${input.proposalId}: ${outcome}`);
+        break;
+      }
       default:
         throw new Error(`Unknown job kind ${job.kind}`);
     }
@@ -145,6 +156,7 @@ export async function runJob(deps: WorkerDeps, job: ClaimedJob) {
     console.error(`Job ${job.id} (${job.kind}) failed:`, e);
     await failJob(deps.db, job.id, (e as Error).message ?? String(e));
     await abandonImportJob(deps, job.kind, job.input);
+    await abandonProposal(deps.db, job.kind, job.input);
   }
 }
 
@@ -152,6 +164,7 @@ export async function runJob(deps: WorkerDeps, job: ClaimedJob) {
 export async function recover(deps: WorkerDeps) {
   for (const job of await recoverStale(deps.db)) {
     await abandonImportJob(deps, job.kind, job.input);
+    await abandonProposal(deps.db, job.kind, job.input);
   }
 }
 

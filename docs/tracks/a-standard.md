@@ -153,5 +153,275 @@ tests/e2e/robotheca-yaml.spec.ts.
 
 **Questions for the owner:** none today.
 
-**Tomorrow:** item 2, the spec 1.0 draft
-(docs/robotheca-yaml-1.0-draft.md), for the owner.
+**Item 2, later the same day:** the spec 1.0 draft is written:
+docs/robotheca-yaml-1.0-draft.md. Every 0.1 field kept, every 0.1 file
+valid forever; a few optional fields added (most approved on
+2026-10-07, never built); the changelog and the CC BY 4.0 notice. Its
+end holds **four questions for the owner**, each with my
+recommendation. Nothing in spec/ or the schema changes until the lead
+says the owner approved it.
+
+**GitHub access:** lost for about an hour in the afternoon ("repository
+not found"); the owner fixed it, and every commit is pushed.
+
+**Owner's answers on the draft (2026-11-08, through the session):** yes
+to all four questions. Built in spec/, step by step:
+- Step A (done): spec/robotheca-yaml-v1.0.md, spec/robotheca.schema.json
+  and spec/examples/desk-arm-01.robotheca.yaml; 0.1's files kept where
+  they are (one line at the top of robot-yaml-v0.1.md points to 1.0).
+  The parser checks each file against the version it says; a 0.1 file
+  using a 1.0 field is told to write format_version "1.0"; a cost range
+  whose high end is below its low end is refused. Robotheca still writes
+  its own files as 0.1. Tests: tests/unit/robot-yaml/version-1-0.test.ts.
+- Step B (done, 97955f0): the import keeps a creator's 1.0 fields.
+  Robotheca writes a robot's file as "0.1" unless it uses a 1.0 field,
+  then as "1.0" (without this, a creator's 1.0 file would have failed at
+  publish). The card keeps the file's cost range and note while the cost
+  is left as it was. `status: end_of_life` adds the robot's "End of
+  life" label (src/lib/import/publish.ts, src/lib/robot-yaml/labels.ts).
+  **Proposals for the lead, in other tracks' files** (the data is
+  already stored with each robot: Robot.files, Robot.aiModels and
+  Robot.closedParts JSON, and the whole file in Robot.robotYaml):
+  - Track B: `files.mujoco` names the creator's MuJoCo scene; the scene
+    finder (src/lib/simulate/plan.ts, mjcfScene) could take it first.
+  - Track C: the cost box (src/lib/robots/cost.ts) could show the file's
+    range ("$50–60") and its note, as it already does for ranges read in
+    READMEs.
+  - The robot page: "(software)" after a closed part of kind software
+    (it reaches the page through the score's facts, names only), and the
+    weights licence beside an AI model.
+- **A mistake, fixed:** commit 97955f0 emptied this status file (a
+  Python edit failed after opening the file for writing, and I did not
+  read `git diff --stat` before committing). Restored in the next
+  commit. Lesson for the lead's lessons.md: never edit a file with a
+  script that opens it for writing before the new text is ready; edit
+  text with the Edit tool, and read `git diff --stat` before each commit.
+- Step C (done): /robotheca-yaml/spec shows spec/robotheca-yaml-v1.0.md
+  itself (the page and the standard cannot differ), with links to the
+  guide, the checker and both schemas, now served as files at
+  /robotheca-yaml/robotheca.schema.json and /robotheca-yaml/robot.schema.json
+  (the 1.0 schema's $id names that address). The guide is on 1.0: every
+  new field marked "New in 1.0", its example uses every 1.0 field, a link
+  to the spec. The checker says which version a valid file follows.
+  Sitemap: the spec page added. Checked by eye at 390 px and desktop:
+  nothing scrolls sideways, no accessibility errors (axe).
+- Step D (done, **proposed only, nothing published**): the GitHub
+  Action's files in tools/validate-robot-yaml/ check both versions (the
+  1.0 schema copied next to 0.1's, a test keeps both copies exact), and
+  without a `path` look for robotheca.yaml, then robot.yaml. Files that
+  passed v1 still pass. Tried as GitHub runs it: a robotheca.yaml, a
+  robot.yaml, and no file (a clear error).
+  **For the owner, when you are ready (a public step):** publish these
+  files to robotheca/validate-robot-yaml as version 1.1 and move its
+  `v1` tag (creators who use `@v1` get it, and nothing that passed
+  breaks); renaming that repository to validate-robotheca-yaml is a
+  separate choice (GitHub redirects the old name). The guide's example
+  keeps `path: robotheca.yaml`, which works with v1 today and with 1.1.
+- spec 1.0 is complete on this branch (steps A to D).
+
+**Item 3, the generator: its core is done** (src/lib/robot-yaml/propose.ts,
+tests/unit/robot-yaml/propose.test.ts). From the import's analysis of a
+repository it proposes a 1.0 file: the name from the repository's name,
+GitHub's description as the summary when it fits, the licences from the
+licence files only, the repository, and the files Robotheca found. What
+the repository does not say (type, level, a summary GitHub lacks, a
+licence without a licence file) is left empty with a comment saying what
+to write, so the checker points at exactly those lines. No AI, nothing
+guessed. A repository with its own valid file gets it back. Tested on
+the real analysis of the fixture repositories.
+
+**Question for the owner: how visitors reach the generator.** The
+analysis runs only in the worker's sandbox (docs/SECURITY.md §1.3), and
+the job queue keeps no result, so the page needs one of:
+- (a) *Recommended:* a "Make my robotheca.yaml" box on /robotheca-yaml.
+  A signed-in visitor pastes a repository; the worker reads it as the
+  import does (no AI, nothing published) and the page shows the file to
+  copy, with each line to fill in. Needs one small table of track A's
+  (one migration, which the lead checks: this session cannot run the
+  database tests). Sign-in, because each reading uses Robotheca's GitHub
+  allowance, shared with imports. About 1.5 days.
+- (b) The same box without sign-in, limited per address and per day.
+  Easier for creators, but anyone could use up the GitHub allowance.
+- (c) No new page: the import's card offers "Download robotheca.yaml"
+  before publishing. Smallest, but its card is filled in by the AI
+  when that is allowed, so the file would hold AI guesses.
+
+**Item 3, the cost in the checker: the half that needs no repository is
+done.** A valid file's own cost shows as robot pages write it ("€320–€380"),
+with its note, never converted (statedCostOf, src/lib/robot-yaml/check.ts).
+The parts list's total needs the parts file from the repository, which
+the browser does not have: it comes with the generator's reading (the
+owner's answer above), as the same worker job. The Sim-ready line waits
+for track B's Sim-ready.
+
+**Ready for the check: spec 1.0, the generator's core and the checker's
+cost (this branch's latest commit).** What to look at: /robotheca-yaml/spec,
+/robotheca-yaml (the guide on 1.0), /robotheca-yaml/check ("Try the
+example": valid 1.0, with its cost; a 0.1 file with `files.mujoco`: told
+to write "1.0"), the two schema files under /robotheca-yaml/. Browser
+specs: tests/e2e/robotheca-yaml.spec.ts, phone-layout.spec.ts.
+
+### Owner's answers (2026-11-08, through the session)
+
+- The generator: (a), a box on /robotheca-yaml for signed-in visitors;
+  the lead checks the new table.
+- The GitHub Action: published with the 1.0 deploy, after the lead's
+  full check (steps below).
+- Item 4: start. Visits per week: counts only, no personal data, no new
+  cookies; a /privacy change is proposed here, never made.
+
+### The generator, built (option a)
+
+- The box "Make my robotheca.yaml" on /robotheca-yaml (src/app/robotheca-yaml/make/).
+  A signed-in person pastes a public repository; the worker reads it in
+  its sandbox exactly as the import does (no AI, nothing published); the
+  page /robotheca-yaml/make/<id> waits, then shows the file, the lines to
+  fill in, "Copy the file", and the checker. Only its author sees it
+  (404 for anyone else). Limit: 10 per person per hour
+  (ROBOTHECA_YAML_PROPOSALS_PER_HOUR).
+- **For the lead, the new table** RobothecaYamlProposal (end of
+  prisma/schema.prisma, CRLF kept; migration
+  20261108140050_a_robotheca_yaml_proposals, written by `prisma migrate
+  diff` from the schema before and after). `prisma validate` passes. I
+  could not run `migrate diff --from-config-datasource` on a test
+  database (this session's pgvector stops the migrations); please run
+  it in the full check. It has no relation to User (track A adds its
+  own models only), so:
+  - **rows are removed by code** (please look): a request older than 7
+    days is deleted by the worker before each new request
+    (removeOldProposals), and all of a person's requests are deleted with
+    their account (one line in src/lib/auth.ts beforeDelete). They are in
+    "Download my data" while kept (src/lib/account/data.ts).
+- The worker: job kind "robotheca.propose" (src/lib/jobs/queue.ts, a case
+  in src/worker/loop.ts, a lost or failed job marks its request failed).
+  The web side never loads worker code (proposals.ts for the web,
+  proposal-job.ts for the worker).
+- Tests: tests/db/robotheca-yaml-proposals.test.ts (8 tests; I ran them
+  here against a scratch test database holding only the two tables they
+  use: all pass, with the real sandboxed child reading the fixtures), and
+  two browser tests in tests/e2e/robotheca-yaml.spec.ts (signed out:
+  asked to sign in; signed in: the file proposed, and 404 for another
+  person). Screens checked at 390 px and desktop: nothing scrolls
+  sideways, no accessibility errors.
+
+**Proposed /privacy text (for the owner's OK; the page is not changed).**
+The generator keeps who asked for which public repository, 7 days. In
+"What we collect", after "Your imports":
+
+> **Your robotheca.yaml requests:** the public repositories you ask
+> Robotheca to make a robotheca.yaml for, and the file it proposed. Only
+> you can see them.
+
+In "How long we keep it", a new line:
+
+> Your robotheca.yaml requests: 7 days, or until you delete your
+> account.
+
+And "Why we may use it" already covers it if "robotheca.yaml requests"
+is added to the first line (to provide the service you ask for).
+
+### The GitHub Action: steps for the lead, with the 1.0 deploy
+
+After the full check has passed and the 1.0 deploy is live (the page
+/robotheca-yaml/spec answers):
+1. In the public repository robotheca/validate-robot-yaml, replace its
+   files with this branch's tools/validate-robot-yaml/ (action.yml,
+   validate.mjs, README.md, LICENSE, robot.schema.json, and the new
+   robotheca.schema.json). Check the two schemas hold the same JSON as
+   spec/'s, as tests/unit/robot-yaml/action.test.ts does (the tools/
+   copies are formatted by Prettier and spec/ is not, so their bytes
+   differ).
+2. Commit with the message "Version 1.1: robotheca.yaml 1.0 and both file
+   names", tag it `v1.1.0`, and move the `v1` tag to that commit (`git
+   tag -f v1 && git push -f origin v1`, the usual way for Actions'
+   major tags): creators who use `@v1` get it, and every file that
+   passed v1 still passes.
+3. Make a GitHub release for v1.1.0 with the README's "Status" lines.
+4. Try it once in a scratch public repository with a robotheca.yaml, a
+   robot.yaml and a broken file (three runs), before telling anyone.
+5. Renaming the repository to validate-robotheca-yaml is a separate
+   choice of the owner's (GitHub redirects the old name); not part of
+   this deploy.
+
+### Item 4, what creators get: badge and visits built
+
+- **The badge offered** (it already showed on the robot page): on the
+  manage page ("Add the badge to your README", with "Copy the
+  Markdown"), and on the generator's result when the repository is
+  already a listed robot. Text only, no logo (/robots/<slug>/badge.svg).
+- **Visits per week on the manage page**, for the robot's creator only:
+  the last 8 weeks, from the nightly count. VisitDay keeps only the 30
+  most viewed pages a day, so most robots would have shown nothing (or a
+  false 0). The nightly count (scripts/visits.ts, src/lib/admin/visits.ts)
+  now also keeps each robot page's views per day in a new table,
+  RobotViewDay (in track A's one migration, with the generator's table).
+  Numbers only: no address, no visitor, no cookie, no script; bots and
+  "do not track" visitors left out, as before. A row marks each counted
+  day, so a day never counted is never shown as 0, and a week partly
+  counted says so ("3 of 7 days counted"). Before the first count: "No
+  figures yet".
+- Tests: tests/unit/creators/visits.test.ts, tests/db/creator-visits.test.ts
+  (run here on the scratch test database: pass), the visits unit test's
+  expected totals gain `robotPages`. The two manage-page sections were
+  rendered and read; the full page (a signed-in GitHub creator) waits
+  for GitHub's full check.
+- **For the lead:** the server's nightly visits service runs
+  scripts/visits.ts from the app: the new rows need the migration
+  deployed first (in the same deploy, nothing else to change on the
+  server; deploy/compose.yaml unchanged).
+
+**/privacy and the visits: a proposal for the owner (the page is not
+changed).** The page already says the nightly count records "which
+pages" were viewed and keeps "only the day's totals"; per-robot daily
+views are such totals, so no rule changes. Showing a robot's own
+counts to its creator is a new use, so I propose one sentence at the end
+of the "Once a day, our server counts…" paragraph:
+
+> A robot's creator sees how many times its page was viewed each week,
+> on the robot's manage page: numbers only.
+
+**Item 4, the weekly look at a repository's newest commit:** not built.
+It is a job on the worker's schedule, which is track B's (the brief:
+"Not yours: the worker's schedule"). Proposal for the lead: a weekly job
+per GitHub robot that reads the newest commit; when the files changed,
+it queues the import's re-read as "Edit" does today (the creator's card
+kept), and a licence change waits for a person (as for software). I can
+write the job's code in src/lib/robot-yaml/ if the lead adds the
+schedule line, or track B adds both.
+
+### 2026-11-08, evening: the lead's check, /privacy, the forum link
+
+- main merged in (8d73b3c): track B's SimCommand and track A's two
+  models both kept at the end of the schema; track A's migration still
+  matches the difference from main's schema exactly.
+- The owner's decision on /robot-yaml: deeper addresses redirect too
+  (/robot-yaml/<anything> → /robotheca-yaml/<anything>, 308), with unit
+  and browser tests (3e2a1a3).
+- /privacy: the owner approved both additions as proposed; added word
+  for word: "Your robotheca.yaml requests" (what we collect, why, kept 7
+  days or until the account is deleted) and the creator's weekly views
+  (numbers only), at the end of the visits paragraph. The page's lists
+  under "Download my data" and "Delete my account" do not name the
+  requests (they are in both, in code); adding them there would be a
+  further change for the owner to approve, if wanted.
+- The lead's full check: `npm run format:check` failed on
+  tools/validate-robot-yaml/robotheca.schema.json (copied from spec/,
+  which Prettier skips). Formatted with Prettier; the JSON is unchanged
+  (the Action's test compares the JSON); `npm run format:check` now
+  passes here. Lesson for the lead's lessons.md: run `npm run
+  format:check` before saying "Ready for the check", not only lint and
+  the type check.
+
+**Ready for the check: spec 1.0 and the generator, with item 4's badge
+and visits and the /privacy additions (this branch's latest commit).**
+What to look at: /robotheca-yaml (the "Make my robotheca.yaml" box,
+signed out and signed in), /robotheca-yaml/make/<id>, /robotheca-yaml/spec,
+/robotheca-yaml/check, /robot-yaml and /robot-yaml/check (both
+redirect), a robot's manage page as its creator (visits and badge),
+/privacy. Database: the migration 20261108140050_a_robotheca_yaml_proposals
+(please run `prisma migrate diff --from-config-datasource --to-schema
+prisma/schema.prisma` on a test database: this session cannot), and
+tests/db/robotheca-yaml-proposals.test.ts, tests/db/creator-visits.test.ts.
+Browser specs: tests/e2e/robotheca-yaml.spec.ts, phone-layout.spec.ts.
+
+- Next: item 5 (adoption drafts, docs/adoption/).

@@ -13,7 +13,12 @@ import {
   EditForm,
   RemoveForm,
 } from "@/components/import/manage-forms";
+import {
+  BadgeSection,
+  VisitsSection,
+} from "@/components/creators/creator-sections";
 import { Container } from "@/components/layout/section";
+import { robotWeeklyViews } from "@/lib/creators/visits-data";
 import { db } from "@/lib/db";
 import { publicRobots } from "@/lib/robots/visibility";
 import { actorOf, importDeps } from "@/lib/import/deps";
@@ -150,6 +155,8 @@ export default async function ManagePage({
     );
   }
   if (!owner && !creator) redirect(`/robots/${slug}`);
+  // Track A, item 4: the page's views per week, for its creator.
+  const weeks = await robotWeeklyViews(db, robot.slug);
 
   return (
     <div className="flex-1 bg-bg text-text">
@@ -177,6 +184,8 @@ export default async function ManagePage({
           </p>
           <EditForm slug={slug} />
         </section>
+        <VisitsSection weeks={weeks} />
+        <BadgeSection slug={robot.slug} />
         <section className="flex flex-col gap-2 rounded-card border border-border bg-panel p-5">
           <h2 className="text-[19px] font-extrabold">Remove it</h2>
           <RemoveForm slug={slug} name={robot.name} />

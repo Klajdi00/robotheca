@@ -353,7 +353,15 @@ export function applyCard(options: {
     errors.cost_amount = "Give the amount, or clear the currency.";
   else if (!/^[A-Z]{3}$/.test(currency))
     errors.cost_currency = "A three-letter currency code, like EUR or USD.";
-  else draft.estimated_cost = { amount, currency };
+  else {
+    // robotheca.yaml 1.0's amount_max and note have no box on the card:
+    // kept while the cost is the file's, dropped once the creator changes it.
+    const file = before.estimated_cost;
+    draft.estimated_cost =
+      file?.amount === amount && file.currency === currency
+        ? file
+        : { amount, currency };
+  }
 
   const choices = fileChoices(analysis);
   const files = { ...(draft.files ?? {}) };

@@ -72,7 +72,8 @@ export interface PublishJobInput {
 
 const HOUR = 60 * 60 * 1000;
 
-function analyseError(e: unknown): AnalyseError {
+/** Why reading a repository failed (also the robotheca.yaml generator). */
+export function analyseError(e: unknown): AnalyseError {
   if (e instanceof SandboxError) {
     if (e.code === "timeout") return "worker_timeout";
     if (e.code === "memory") return "worker_memory";

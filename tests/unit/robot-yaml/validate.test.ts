@@ -157,7 +157,7 @@ describe("schema errors have a code, a path, a line and a readable message", () 
       "format_version",
     );
     expect(e.message).toBe(
-      'format_version must be "0.1" (in quotes). This file says the number 0.1.',
+      'format_version must be "0.1" or "1.0" (in quotes). This file says the number 0.1.',
     );
   });
 

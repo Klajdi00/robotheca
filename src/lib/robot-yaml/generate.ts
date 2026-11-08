@@ -1,6 +1,6 @@
 import { Document } from "yaml";
 import type { RobotYaml, RobotYamlError } from "./types";
-import { robotSchema, validateRobot } from "./validate";
+import { robotSchema1, validateRobot } from "./validate";
 
 export class RobotYamlInvalidError extends Error {
   constructor(public readonly errors: RobotYamlError[]) {
@@ -52,8 +52,6 @@ function ordered(value: unknown, node: SchemaNode | undefined): unknown {
   return out;
 }
 
-const HEADER = " Robot description in the robot.yaml format, version 0.1.";
-
 /**
  * Write a robot as robot.yaml text. Throws RobotYamlInvalidError when the
  * robot does not pass validation, so we never hand out a broken file.
@@ -64,10 +62,12 @@ export function generateRobotYaml(robot: RobotYaml): string {
   const result = validateRobot(robot);
   if (!result.ok) throw new RobotYamlInvalidError(result.errors);
 
-  const doc = new Document(ordered(robot, robotSchema as SchemaNode), {
+  // 1.0's schema orders both versions: it holds every 0.1 field, in the
+  // same order.
+  const doc = new Document(ordered(robot, robotSchema1 as SchemaNode), {
     version: "1.2",
     compat: "yaml-1.1",
   });
-  doc.commentBefore = HEADER;
+  doc.commentBefore = ` Robot description in the robotheca.yaml format, version ${robot.format_version}.`;
   return doc.toString({ lineWidth: 0 });
 }

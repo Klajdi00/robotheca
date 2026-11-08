@@ -1,0 +1,61 @@
+# Example only: a fictional robot used to test the format (version 1.0).
+format_version: "1.0"
+name: Desk Arm 01
+summary: A 6-axis desk arm you print and assemble yourself, to teach a robot new tasks by demonstration.
+category: arm
+difficulty: beginner
+status: tested
+license:
+  hardware: CERN-OHL-P-2.0
+  software: Apache-2.0
+  documentation: CC-BY-SA-4.0
+source:
+  repository: https://github.com/example/desk-arm-01
+  ref: v1.0
+estimated_cost:
+  amount: 150
+  amount_max: 190
+  currency: EUR
+  note: The higher figure is with the stronger wrist servo.
+build_time_hours: 8
+print_time_hours: 10
+tools: ["3D printer", "Soldering iron"]
+files:
+  urdf: description/arm.urdf
+  mujoco: description/mjcf/scene.xml
+  parts_3d: stl/
+  cad: cad/
+  bom: bom.csv
+  docs: docs/
+  images: ["docs/img/arm.jpg"]
+software:
+  framework: lerobot
+ai_models:
+  - name: Desk Arm 01 pick-and-place policy
+    url: https://huggingface.co/example/desk-arm-01-pick-place
+    license: Apache-2.0
+specs:
+  dof: 6
+  reach_mm: 400
+  weight_kg: 1.2
+build_steps:
+  - { title: Print the parts, hours: 10, doc: docs/01-print.md }
+  - { title: Assemble the arm, hours: 4, doc: docs/02-assemble.md }
+  - { title: Wire the servos, hours: 1.5, doc: docs/03-wire.md }
+  - { title: Install the software, hours: 1, doc: docs/04-software.md }
+  - { title: Calibrate and test, hours: 1.5, doc: docs/05-calibrate.md }
+part_links:
+  shoulder_link: 1
+  elbow_link: 1
+tested:
+  on_hardware: true
+  date: "2026-09-01"
+maintainers:
+  - { name: Example Maker, github: example }
+external_links:
+  - { type: code, url: https://github.com/example/desk-arm-01-firmware, label: Servo firmware }
+  - { type: dataset, url: https://huggingface.co/datasets/example/desk-arm-01-demos, label: Recorded demonstrations }
+closed_parts:
+  - name: Servo bus adapter driver
+    note: The adapter's driver is published as a binary only.
+    kind: software
