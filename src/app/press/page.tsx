@@ -174,6 +174,22 @@ export default async function PressPage() {
             licenses named on each robot&apos;s page.
           </p>
 
+          {/* The owner, 2026-11-08: a link only (no file was in the
+              project), with its credit line. */}
+          <h3 className="mt-6 text-[18px] font-bold">Video</h3>
+          <p className="mt-1">
+            <External
+              href="https://www.instagram.com/reel/DfXp5PZMIjA/"
+              className={`inline-flex min-h-11 items-center ${link}`}
+            >
+              MABEL, the reel on Robotheca&apos;s Instagram
+            </External>
+          </p>
+          <p className="text-[14px] text-muted">
+            Robot by the MABEL Authors, NYU &amp; University of Toronto; the
+            voice is AI-generated.
+          </p>
+
           <h3 className="mt-6 text-[18px] font-bold">Contact</h3>
           <p className="mt-1">
             <a href={`mailto:${contactEmail}`} className={link}>

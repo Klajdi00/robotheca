@@ -41,6 +41,11 @@ test("/press lists the mentions and the press kit", async ({ page }) => {
   await expect(
     kit.getByRole("link", { name: "contact@robotheca.org" }),
   ).toBeVisible();
+  // The MABEL reel, with its credit line (2026-11-08).
+  await expect(
+    kit.getByRole("link", { name: /MABEL, the reel/ }),
+  ).toHaveAttribute("href", "https://www.instagram.com/reel/DfXp5PZMIjA/");
+  await expect(kit.getByText(/the voice is AI-generated/)).toBeVisible();
   for (const file of [
     "/press/robotheca-logo.svg",
     "/press/robotheca-logo-512.png",

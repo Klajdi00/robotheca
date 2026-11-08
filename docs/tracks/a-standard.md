@@ -65,6 +65,13 @@ next.config.ts (the redirects).
 Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
 (track B); the home page, catalogue, prices, header, 3D viewer (track C).
 
+## Owner's decisions
+
+- 2026-11-08: https://robotheca.org/robot-yaml must keep working after the
+  move: a permanent redirect to the new guide (/robotheca-yaml), because the
+  owner links to it on the Open Robotics forum. Keep any deeper /robot-yaml
+  addresses redirecting the same way, and cover it with a browser test.
+
 ## Status
 
 (Write here: done today, tomorrow, blocked by, questions for the owner,
