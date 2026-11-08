@@ -71,6 +71,8 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
   move: a permanent redirect to the new guide (/robotheca-yaml), because the
   owner links to it on the Open Robotics forum. Keep any deeper /robot-yaml
   addresses redirecting the same way, and cover it with a browser test.
+- 2026-11-08: /privacy: "robot.yaml" becomes "robotheca.yaml", the name
+  only (done in f73299b, merged into main).
 
 ## Status
 
