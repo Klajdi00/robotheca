@@ -84,11 +84,19 @@ the header; say so in your status when you add it).
   after moving 0.83 m (did it fall over, under the 1 m floor?); Asimov 1
   fails only on its 10 gripper joints that follow driven ones (mimic or
   coupled joints counted as "no motor").
+- 2026-11-08 (the owner): the label stays off. Every result is in
+  docs/sim-ready/dry-run-2026-11-08.md. Look at the two doubts above,
+  and say whether "still moving after 3 seconds" is too strict: 7 robots
+  fail on that alone (3 near the 0.5 m/s limit, 4 clearly unstable; the
+  table is in that file). Propose any change before the label goes on.
 - 2026-11-08 (the lead): export.arxiv.org's robots.txt is
-  "User-agent: * / Disallow: /". By the rules the arXiv source cannot run
-  until the owner decides. The scout needs a GitHub-only mode first (arXiv
-  behind its own switch, off), and /bot must then name only what runs.
-  Then the lead tries it on the server and copies deploy/watch.sh.
+  "User-agent: * / Disallow: /".
+- 2026-11-08 (the owner): **no arXiv**. The scout searches GitHub only (a
+  paper counts only when it links a GitHub project with hardware files,
+  and the GitHub search should find those anyway). Put arXiv behind its
+  own switch, off, and keep /bot naming only what runs (GitHub's search).
+  Then the lead tries the scout on the server, copies deploy/watch.sh and
+  shows the owner the first finds before SCOUT=on.
 
 ## Status
 
