@@ -30,7 +30,7 @@ const measures: PhysicsMeasures = {
   tiltDegrees: null,
   endDrift: 0,
   fastestPart: null,
-  unheldJoints: 0,
+  heldJoints: 0,
   motors: 0,
 };
 const loaded: SimulationCheck = {
