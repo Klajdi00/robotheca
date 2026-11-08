@@ -102,6 +102,29 @@ in" and "Your rights".
    questions to the build assistant…" (the rows are already deleted with
    the account; the line says so).
 
+**Built meanwhile, hidden** (9d086ec, 3ab3597): the Workshop table (its
+migration 20261108161725_c_workshop matches the schema; one
+back-reference line added on User, which Prisma needs for "deleted with
+the account"); /account/workshop (budget, tools, parts with a link to
+edit them; a Save button that stays at the bottom on phones); a card on
+/account; on "What can I build?", "Using your workshop: a budget of £150"
+with the robots within it first and the others marked "Over your budget";
+the budget in "Download my data", deleted with the account.
+**Nothing shows** while `WORKSHOP_LIVE` is false (src/lib/workshop.ts):
+the page answers 404, the card and the line don't show, the action
+refuses. Test mode and `WORKSHOP_PREVIEW=1` show it. Once the owner
+approves the /privacy text, going live is: the three /privacy changes and
+`WORKSHOP_LIVE = true`, in one commit.
+
+**Checked here**: lint, type check, 1,890 unit tests, 220 database tests
+(the saves, the export, the deletion); a build with no database; signed
+in on local data at 1440 and 390 px: saved, kept after reload, a wrong
+amount explained, and with a £150 budget the three robots within it
+(€79, €112, €149) first, the three over it marked. **Not run here**: the
+browser tests (none added for the workshop yet: it is hidden).
+
+**Ready for the check: 3ab3597** (safe to merge hidden).
+
 **Question for the owner**
 1. **The three /privacy changes above**: approve as written (recommended),
    or say what to change.
