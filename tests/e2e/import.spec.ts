@@ -71,7 +71,7 @@ test("the creator imports a repository with a robot.yaml and publishes it", asyn
   await expect(files).toContainText("bom.csv (2 lines)");
   await expect(files).toContainText("Hardware: MIT (LICENSE)");
   await expect(
-    page.getByText("Filled in from the repository's robot.yaml"),
+    page.getByText("Filled in from the repository's robotheca.yaml"),
   ).toBeVisible();
   await expect(page.getByLabel("Name")).toHaveValue("Fixture Arm");
   await expect(page.getByText("Please check")).toHaveCount(0);
@@ -79,7 +79,9 @@ test("the creator imports a repository with a robot.yaml and publishes it", asyn
   await page.getByRole("button", { name: "Continue to review" }).click();
   await expect(page).toHaveURL(/\/review$/, NAVIGATION);
   await expect(
-    page.getByRole("region", { name: "The robot.yaml that will be published" }),
+    page.getByRole("region", {
+      name: "The robotheca.yaml that will be published",
+    }),
   ).toContainText("name: Fixture Arm");
   // The score it will get, before publishing (Phase 9).
   const score = page.getByRole("region", { name: /^Why it scores/ });
@@ -104,7 +106,7 @@ test("the creator imports a repository with a robot.yaml and publishes it", asyn
 
   // The robot.yaml for the creator's repository: no pinned commit.
   const href = await page
-    .getByRole("link", { name: "Download robot.yaml" })
+    .getByRole("link", { name: "Download robotheca.yaml" })
     .getAttribute("href");
   const yaml = await (await page.request.get(href!)).text();
   expect(yaml).toContain("name: Fixture Arm");

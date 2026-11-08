@@ -25,7 +25,7 @@ const mail = (
 // for the public beta (2026-10-11). Change the date with every change.
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy" updated="6 November 2026">
+    <LegalPage title="Privacy" updated="8 November 2026">
       <p>
         Robotheca keeps as little about you as it can. You can browse every
         robot without an account. There are no ads, no tracking cookies and no
@@ -221,6 +221,20 @@ export default function PrivacyPage() {
         at most three years after the last message.
       </p>
 
+      {/* The owner's words of 2026-11-08, for the lawyer's later review. */}
+      <h2 id="press" className={h2}>
+        Mentions on the Press page
+      </h2>
+      <p>
+        Robotheca&apos;s{" "}
+        <Link href="/press" className={link}>
+          /press
+        </Link>{" "}
+        page lists public mentions of Robotheca: the outlet&apos;s or
+        person&apos;s public name and a link, and a person&apos;s quote only
+        with their consent. To have a mention removed, write to {contactEmail}.
+      </p>
+
       <h2 className={h2}>Why we may use it</h2>
       <ul className={list}>
         <li>
@@ -319,7 +333,7 @@ export default function PrivacyPage() {
         <li>
           <strong className={strong}>Anthropic</strong> (USA): Robotheca uses
           Claude, Anthropic&apos;s AI model, to fill in the robot card from a
-          repository&apos;s README when it has no robot.yaml, to write
+          repository&apos;s README when it has no robotheca.yaml, to write
           Robotheca&apos;s notes and to translate build guides into English.
           Claude receives the repository&apos;s public text, not information
           about you.

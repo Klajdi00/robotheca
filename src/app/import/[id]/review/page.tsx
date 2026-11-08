@@ -64,7 +64,7 @@ export default async function ReviewPage({
   } catch (e) {
     if (!(e instanceof RobotYamlInvalidError)) throw e;
     invalid = e.errors.map(
-      (err) => `${err.path || "robot.yaml"}: ${err.message}`,
+      (err) => `${err.path || "robotheca.yaml"}: ${err.message}`,
     );
   }
   const license = job.draft.license;
@@ -225,7 +225,7 @@ export default async function ReviewPage({
               className="flex min-w-0 flex-[1_1_420px] flex-col gap-3"
             >
               <h2 id="yaml-title" className="text-[19px] font-extrabold">
-                The robot.yaml that will be published
+                The robotheca.yaml that will be published
               </h2>
               <p className="text-[14px] text-muted">
                 Everything on the robot page comes from this file and from the

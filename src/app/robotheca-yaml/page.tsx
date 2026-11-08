@@ -4,7 +4,13 @@ import type { ReactNode } from "react";
 import { Container } from "@/components/layout/section";
 import { External, inlineLink } from "@/components/robots/page-ui";
 import { RobotSection, subHeading } from "@/components/robots/robot-section";
-import { MAX_ALIAS_COUNT, MAX_BYTES, MAX_DEPTH } from "@/lib/robot-yaml";
+import {
+  CHECK_PATH,
+  GUIDE_PATH,
+  MAX_ALIAS_COUNT,
+  MAX_BYTES,
+  MAX_DEPTH,
+} from "@/lib/robot-yaml";
 import { BUILD_STEPS } from "@/lib/score/buildability";
 import {
   EXAMPLE_ROBOT_YAML,
@@ -13,7 +19,9 @@ import {
 } from "./example";
 import { Code, FieldList, OPTIONAL_FIELDS, REQUIRED_FIELDS } from "./fields";
 
-// /robot-yaml, the robot.yaml guide (queue item 22.14, 2026-11-04): every
+// /robotheca-yaml (at /robot-yaml until 2026-11-08, which redirects here:
+// src/lib/robot-yaml/moves.ts), the robotheca.yaml guide (queue item 22.14,
+// 2026-11-04): every
 // field of spec/robot-yaml-v0.1.md, one full example (valid against
 // spec/robot.schema.json), how the importer uses the file (src/lib/import:
 // analyse.ts, classify.ts, draft.ts, card.ts, publish.ts) and the public
@@ -21,10 +29,10 @@ import { Code, FieldList, OPTIONAL_FIELDS, REQUIRED_FIELDS } from "./fields";
 // robotheca/validate-robot-yaml). Change this page with them.
 
 export const metadata: Metadata = {
-  title: "The robot.yaml guide",
+  title: "The robotheca.yaml guide",
   description:
-    "robot.yaml describes an open-source robot in one file at the root of its repository: every field, a full example, and how Robotheca's importer reads it.",
-  alternates: { canonical: "/robot-yaml" },
+    "robotheca.yaml describes an open-source robot in one file at the root of its repository: every field, a full example, and how Robotheca's importer reads it.",
+  alternates: { canonical: GUIDE_PATH },
 };
 
 const VALIDATOR_URL = "https://github.com/robotheca/validate-robot-yaml";
@@ -83,17 +91,17 @@ export default function RobotYamlGuidePage() {
       <Container className="py-10 sm:py-14">
         <header className="flex max-w-[760px] flex-col gap-3">
           <h1 className="text-[clamp(32px,4vw,48px)] leading-[1.05] font-extrabold tracking-[-0.03em]">
-            The robot.yaml guide
+            The robotheca.yaml guide
           </h1>
           <p className="text-[19px] leading-relaxed text-text-2">
-            robot.yaml is a small file at the root of a robot&apos;s repository.
-            It describes the robot in a standard way, so that any website or
-            tool, starting with Robotheca, can understand it: what it is, what
-            it costs, how hard it is, under which licenses, and where its files
-            are.
+            robotheca.yaml is a small file at the root of a robot&apos;s
+            repository. It describes the robot in a standard way, so that any
+            website or tool, starting with Robotheca, can understand it: what it
+            is, what it costs, how hard it is, under which licenses, and where
+            its files are.
           </p>
           <p className="text-[14px] text-muted">
-            robot.yaml version 0.1. Last updated: 4 November 2026.
+            robotheca.yaml version 0.1. Last updated: 4 November 2026.
           </p>
         </header>
 
@@ -123,14 +131,22 @@ export default function RobotYamlGuidePage() {
             <div className={`${prose} text-text-2`}>
               <p>
                 Put it at the root of the repository, named{" "}
-                <Code>robot.yaml</Code> in lower case. Robotheca does not look
-                for it in a folder, or under another name such as{" "}
-                <Code>robot.yml</Code>.
+                <Code>robotheca.yaml</Code> in lower case. Robotheca does not
+                look for it in a folder, or under another name such as{" "}
+                <Code>robotheca.yml</Code>.
+              </p>
+              <p>
+                Its first name was <Code>robot.yaml</Code>. A file with that
+                name is still read, the same way, and always will be. When a
+                repository has both, Robotheca reads <Code>robotheca.yaml</Code>
+                . Another tool, Robocorp, also uses the name{" "}
+                <Code>robot.yaml</Code> for software robots: such a file does
+                not describe a robot, and Robotheca leaves it out.
               </p>
               <p>
                 It is a YAML file of at most {MAX_BYTES / 1024} KB. Your files
-                stay in the repository: robot.yaml only says where they are, by
-                their paths.
+                stay in the repository: robotheca.yaml only says where they are,
+                by their paths.
               </p>
               <p>
                 <Code>category</Code> and <Code>difficulty</Code> take fixed
@@ -144,21 +160,21 @@ export default function RobotYamlGuidePage() {
                 files written for 0.1.
               </p>
               <p>
-                You don&apos;t need a robot.yaml to import a robot: without one,
-                Robotheca reads the files and the README (
+                You don&apos;t need a robotheca.yaml to import a robot: without
+                one, Robotheca reads the files and the README (
                 <a href="#importer" className={inlineLink}>
                   section F
                 </a>
                 ). And you don&apos;t have to write it by hand: once you have
                 published your own robot, the import&apos;s last step offers its
-                robot.yaml to download and add to your repository.
+                robotheca.yaml to download and add to your repository.
               </p>
             </div>
           </Section>
 
           <Section id="required">
             <p className="text-[16px] leading-relaxed text-text-2">
-              Every robot.yaml has these {REQUIRED_FIELDS.length} fields.
+              Every robotheca.yaml has these {REQUIRED_FIELDS.length} fields.
             </p>
             <FieldList fields={REQUIRED_FIELDS} />
             <h3 className={subHeading}>Licenses</h3>
@@ -251,22 +267,22 @@ export default function RobotYamlGuidePage() {
               version 0.1 and is valid. Copy it, then keep only what applies to
               your robot.
             </p>
-            <CodeFile name="robot.yaml">{EXAMPLE_ROBOT_YAML}</CodeFile>
+            <CodeFile name="robotheca.yaml">{EXAMPLE_ROBOT_YAML}</CodeFile>
           </Section>
 
           <Section id="importer">
-            <h3 className="text-[17px] font-bold">With a robot.yaml</h3>
+            <h3 className="text-[17px] font-bold">With a robotheca.yaml</h3>
             <div className={`${prose} text-text-2`}>
               <p>
                 When you import a public GitHub repository, Robotheca reads it
                 at its latest commit (or at the branch of a <Code>/tree/…</Code>{" "}
-                link) and looks for robot.yaml at the root. It reads every file
-                as data, and never runs anything from the repository.
+                link) and looks for robotheca.yaml at the root. It reads every
+                file as data, and never runs anything from the repository.
               </p>
               <ul className={list}>
                 <li>
-                  A valid robot.yaml fills in the robot card as you wrote it,
-                  with no automatic fill-in.
+                  A valid robotheca.yaml fills in the robot card as you wrote
+                  it, with no automatic fill-in.
                 </li>
                 <li>
                   Its <Code>files.bom</Code> is the first parts list Robotheca
@@ -279,14 +295,14 @@ export default function RobotYamlGuidePage() {
                 </li>
                 <li>
                   When someone else suggests your robot, its licenses come only
-                  from the repository&apos;s license files. If robot.yaml gives
-                  other licenses than those files, the suggestion cannot be
-                  sent: only you can publish it.
+                  from the repository&apos;s license files. If robotheca.yaml
+                  gives other licenses than those files, the suggestion cannot
+                  be sent: only you can publish it.
                 </li>
                 <li>
-                  A robot.yaml that is not valid is shown under &ldquo;Files we
-                  found&rdquo; with its first problems, and the card is filled
-                  in as if there were none.
+                  A robotheca.yaml that is not valid is shown under &ldquo;Files
+                  we found&rdquo; with its first problems, and the card is
+                  filled in as if there were none.
                 </li>
               </ul>
             </div>
@@ -294,8 +310,8 @@ export default function RobotYamlGuidePage() {
             <h3 className={subHeading}>What Robotheca finds by itself</h3>
             <div className={`${prose} text-text-2`}>
               <p>
-                With or without robot.yaml, Robotheca looks through the whole
-                repository, by the names of files and folders:
+                With or without robotheca.yaml, Robotheca looks through the
+                whole repository, by the names of files and folders:
               </p>
               <ul className={list}>
                 <li>
@@ -356,10 +372,10 @@ export default function RobotYamlGuidePage() {
                 </li>
               </ul>
               <p>
-                Without robot.yaml, the rest of the card (name, summary, type,
-                level…) is filled in from the README when automatic fill-in is
-                available, and every field filled in that way is marked
-                &ldquo;Please check&rdquo;.
+                Without robotheca.yaml, the rest of the card (name, summary,
+                type, level…) is filled in from the README when automatic
+                fill-in is available, and every field filled in that way is
+                marked &ldquo;Please check&rdquo;.
               </p>
             </div>
 
@@ -372,7 +388,7 @@ export default function RobotYamlGuidePage() {
               </p>
             </div>
             <div className="max-w-[72ch]">
-              <CodeFile name="robot.yaml (part of it)">
+              <CodeFile name="robotheca.yaml (part of it)">
                 {OTHER_FOLDERS_YAML}
               </CodeFile>
             </div>
@@ -380,10 +396,10 @@ export default function RobotYamlGuidePage() {
               <p>
                 On the robot card you check before publishing, the URDF, the
                 folder of parts to print, the parts list and the photo are
-                chosen from what Robotheca found; your robot.yaml&apos;s choice
-                is selected when it is one of them. A URDF is offered when
-                Robotheca can read it and at least one of its meshes is an STL
-                file in the repository. The other paths (<Code>cad</Code>,{" "}
+                chosen from what Robotheca found; your robotheca.yaml&apos;s
+                choice is selected when it is one of them. A URDF is offered
+                when Robotheca can read it and at least one of its meshes is an
+                STL file in the repository. The other paths (<Code>cad</Code>,{" "}
                 <Code>electronics</Code>, <Code>docs</Code>,{" "}
                 <Code>simulation</Code>) are kept as you wrote them.
               </p>
@@ -392,13 +408,13 @@ export default function RobotYamlGuidePage() {
             <h3 className={subHeading}>When you publish</h3>
             <div className={`${prose} text-text-2`}>
               <p>
-                The card becomes the robot.yaml that will be published, shown at
-                the review step. It goes through the same checks as every robot
-                on Robotheca: each path must be in the repository at the pinned
-                commit, the parts list is read, the 3D view is prepared, and
-                each <Code>part_links</Code> entry must point to a line of the
-                parts list and to a link or mesh of the 3D model. If a check
-                fails, its problems are listed and nothing is published.
+                The card becomes the robotheca.yaml that will be published,
+                shown at the review step. It goes through the same checks as
+                every robot on Robotheca: each path must be in the repository at
+                the pinned commit, the parts list is read, the 3D view is
+                prepared, and each <Code>part_links</Code> entry must point to a
+                line of the parts list and to a link or mesh of the 3D model. If
+                a check fails, its problems are listed and nothing is published.
               </p>
               <p>
                 Some fields count in the buildability score:{" "}
@@ -427,31 +443,43 @@ export default function RobotYamlGuidePage() {
           <Section id="check">
             <div className={`${prose} text-text-2`}>
               <p>
+                <Link href={CHECK_PATH} className={inlineLink}>
+                  Check your file on Robotheca
+                </Link>
+                : paste it or choose it on your computer, and each problem is
+                shown in plain words, with its line. It is checked in your
+                browser: nothing is sent or kept.
+              </p>
+              <p>
+                To check it on every change, add a GitHub Action to your
+                repository.{" "}
                 <External href={VALIDATOR_URL} className={inlineLink}>
                   robotheca/validate-robot-yaml
                 </External>{" "}
-                is a GitHub Action that checks robot.yaml against the same
+                is a GitHub Action that checks robotheca.yaml against the same
                 schema robotheca.org uses. Each problem appears as an annotation
                 on its line, and it runs free in public repositories. Add this
                 file to your robot&apos;s repository:
               </p>
             </div>
             <div className="max-w-[72ch]">
-              <CodeFile name=".github/workflows/robot-yaml.yml">
+              <CodeFile name=".github/workflows/robotheca-yaml.yml">
                 {VALIDATOR_WORKFLOW_YAML}
               </CodeFile>
             </div>
             <div className={`${prose} text-text-2`}>
               <p>
-                It checks the required fields, their types and allowed values,
-                and that there are no unknown fields. It does not check that
-                your paths exist, nor the limits of section D: Robotheca checks
-                those when you import and publish.
+                For a file still named <Code>robot.yaml</Code>, leave out the
+                two lines <Code>with:</Code> and <Code>path:</Code>. It checks
+                the required fields, their types and allowed values, and that
+                there are no unknown fields. It does not check that your paths
+                exist, nor the limits of section D: Robotheca checks those when
+                you import and publish.
               </p>
               <p>
                 The schema itself, <Code>robot.schema.json</Code> (JSON Schema
                 2020-12), is published in the same repository under the
-                Apache-2.0 license, for tools that read robot.yaml files.
+                Apache-2.0 license, for tools that read robotheca.yaml files.
               </p>
             </div>
           </Section>

@@ -37,17 +37,19 @@ export function FilesFound({ analysis }: { analysis: Analysis }) {
   const items: Item[] = [];
 
   if (analysis.robotYaml) {
+    // robotheca.yaml, or its old name robot.yaml (classify.ts).
+    const yamlName = found.robotYaml ?? "robotheca.yaml";
     items.push(
       analysis.robotYaml.ok
         ? {
-            title: "robot.yaml",
-            detail: "robot.yaml",
+            title: "robotheca.yaml",
+            detail: yamlName,
             note: "The robot card is filled in from it, as the creator wrote it.",
             status: "found",
           }
         : {
-            title: "robot.yaml",
-            detail: "robot.yaml (not valid)",
+            title: "robotheca.yaml",
+            detail: `${yamlName} (not valid)`,
             note: analysis.robotYaml.errors.slice(0, 3).join(" · "),
             status: "missing",
           },

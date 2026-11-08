@@ -70,18 +70,18 @@ export default async function DonePage({
               {job.kind === "OWNER" && (
                 <a
                   href={`/import/${job.id}/robot.yaml`}
-                  download="robot.yaml"
+                  download="robotheca.yaml"
                   className={`${button} border border-border-strong font-semibold hover:bg-panel`}
                 >
-                  Download robot.yaml
+                  Download robotheca.yaml
                 </a>
               )}
             </div>
             {job.kind === "OWNER" && (
               <p className="text-[15px] leading-relaxed text-muted">
-                Add robot.yaml to the root of your repository: the next import
-                (or anyone building your robot) reads it directly, and nothing
-                needs to be guessed.
+                Add robotheca.yaml to the root of your repository: the next
+                import (or anyone building your robot) reads it directly, and
+                nothing needs to be guessed.
               </p>
             )}
           </section>

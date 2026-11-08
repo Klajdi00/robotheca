@@ -169,7 +169,7 @@ export default async function ImportJobPage({
                 <li key={b.code + ("role" in b ? b.role : "")}>
                   {b.code === "license_unclear"
                     ? "The license files do not say clearly how the hardware and the software are licensed."
-                    : `robot.yaml gives the ${b.role} license as ${b.yaml}, but the license files say ${b.files}.`}
+                    : `robotheca.yaml gives the ${b.role} license as ${b.yaml}, but the license files say ${b.files}.`}
                 </li>
               ))}
             </ul>
@@ -183,8 +183,8 @@ export default async function ImportJobPage({
             role="note"
             className="rounded-card bg-selected px-5 py-3 text-[15px] text-text-2"
           >
-            The repository has no robot.yaml, so the card below was filled in
-            automatically from the README. Check every field marked{" "}
+            The repository has no robotheca.yaml, so the card below was filled
+            in automatically from the README. Check every field marked{" "}
             <span className="font-semibold text-link-hover">Please check</span>.
             {notes.dropped.length > 0 &&
               ` ${notes.dropped.length} value${notes.dropped.length > 1 ? "s were" : " was"} left out because the README does not state ${notes.dropped.length > 1 ? "them" : "it"}.`}

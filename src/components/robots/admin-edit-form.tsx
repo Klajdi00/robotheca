@@ -180,7 +180,7 @@ export function AdminOrderLinksForm({
         A link to the creator&apos;s own project on PCBWay (Shared Projects) or
         Elecrow (Project Community): the maker pays its author a share of each
         order. Never add a project someone else shared: their share would go to
-        them. Links found in the README or robot.yaml come back with each
+        them. Links found in the README or robotheca.yaml come back with each
         refresh; removing one refuses it for good. The robot page shows them
         only when the licenses allow commercial use.
       </p>
