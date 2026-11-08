@@ -8,11 +8,12 @@ import { testMode } from "@/lib/test-mode";
 // budget. Pure rules here; the page and the action use them.
 
 /**
- * On since the owner approved its /privacy text (2026-11-08; the text in
- * the same commit). Off, nothing of My workshop showed; WORKSHOP_PREVIEW=1
- * and test mode showed it for previews and the browser tests.
+ * Nothing of My workshop shows until the owner approves its /privacy line
+ * (docs/tracks/c-site.md, 2026-11-08). WORKSHOP_PREVIEW=1 shows it on a
+ * local preview, and the browser tests see it (test mode); the server sets
+ * neither.
  */
-export const WORKSHOP_LIVE = true;
+export const WORKSHOP_LIVE = false;
 
 export function workshopShown(): boolean {
   return WORKSHOP_LIVE || process.env.WORKSHOP_PREVIEW === "1" || testMode();
