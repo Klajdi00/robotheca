@@ -17,7 +17,9 @@ import {
 /** Bumped when the check or its thresholds change: older results re-run. */
 // 2 (2026-11-08): joints that follow a driven one count as driven; the
 // tilt of a free-standing robot is recorded (the lead's dry run).
-export const PHYSICS_VERSION = 2;
+// 3 (2026-11-08): endDrift, fastestPart and unheldJoints recorded, to
+// read the dry run's "still moving" failures.
+export const PHYSICS_VERSION = 3;
 
 /** Simulated time: long enough for a held robot to settle. */
 export const SETTLE_SECONDS = 3;
@@ -78,6 +80,19 @@ export interface PhysicsMeasures {
    * reason to fail (falling over is the owner's question, 2026-11-08).
    */
   tiltDegrees: number | null;
+  /**
+   * How far any part moved during the last half second (m): a swing or a
+   * drift moves far, a jitter of touching parts barely at all. Recorded to
+   * read "still moving" (the lead's dry run, 2026-11-08).
+   */
+  endDrift: number;
+  /** The part moving fastest at the end, by the model's name for it. */
+  fastestPart: string | null;
+  /**
+   * Joints driven only by torque or speed motors: nothing holds them in
+   * the check, so the robot hangs limp and may swing.
+   */
+  unheldJoints: number;
   /** The model's motors (actuators). */
   motors: number;
 }
@@ -128,6 +143,7 @@ export function measurePhysics(
     const d = data as unknown as ControlData & {
       xpos: ArrayLike<number>;
       xmat: ArrayLike<number>;
+      xipos: ArrayLike<number>;
       cvel: ArrayLike<number>;
       warning: { get(i: number): { number: number } | undefined };
     };
@@ -157,7 +173,13 @@ export function measurePhysics(
     let maxDisplacement = 0;
     let endSpeed = 0;
     let endSpin = 0;
+    let fastest = -1;
+    // Where each part was when the last half second began.
+    let endStart: Float64Array | null = null;
+    // Each part's centre of mass before the step (the last half second).
+    let prevCom: Float64Array | null = null;
     for (let s = 0; s < steps; s++) {
+      if (s >= endFrom) prevCom = Float64Array.from(d.xipos);
       applyControls(mode, controls, targets, d);
       mujoco.mj_step(model, data);
       if (s % 25 !== 0 && s < endFrom) continue;
@@ -165,24 +187,49 @@ export function measurePhysics(
         finite = false;
         break;
       }
+      if (s >= endFrom && !endStart) endStart = Float64Array.from(d.xpos);
       for (const b of moving) {
         const dx = d.xpos[3 * b] - start[3 * b];
         const dy = d.xpos[3 * b + 1] - start[3 * b + 1];
         const dz = d.xpos[3 * b + 2] - start[3 * b + 2];
         maxDisplacement = Math.max(maxDisplacement, Math.hypot(dx, dy, dz));
         if (s >= endFrom) {
+          // The spin is the same at every point of a part; cvel's linear
+          // part is not the part's own speed (it is taken at a point near
+          // the robot's root), so the speed comes from how far the part's
+          // centre of mass moved in this one step (version 3).
           const v = d.cvel;
           endSpin = Math.max(
             endSpin,
             Math.hypot(v[6 * b], v[6 * b + 1], v[6 * b + 2]),
           );
-          endSpeed = Math.max(
-            endSpeed,
-            Math.hypot(v[6 * b + 3], v[6 * b + 4], v[6 * b + 5]),
-          );
+          if (!prevCom) continue;
+          const speed =
+            Math.hypot(
+              d.xipos[3 * b] - prevCom[3 * b],
+              d.xipos[3 * b + 1] - prevCom[3 * b + 1],
+              d.xipos[3 * b + 2] - prevCom[3 * b + 2],
+            ) / timestep;
+          if (speed > endSpeed) {
+            endSpeed = speed;
+            fastest = b;
+          }
         }
       }
     }
+    // How far any part really moved in the last half second: a swing or a
+    // drift moves far, a jitter of touching parts barely at all.
+    let endDrift = 0;
+    if (endStart && finite)
+      for (const b of moving)
+        endDrift = Math.max(
+          endDrift,
+          Math.hypot(
+            d.xpos[3 * b] - endStart[3 * b],
+            d.xpos[3 * b + 1] - endStart[3 * b + 1],
+            d.xpos[3 * b + 2] - endStart[3 * b + 2],
+          ),
+        );
     const warned = [
       mujoco.mjtWarning.mjWARN_BADQACC,
       mujoco.mjtWarning.mjWARN_BADQPOS,
@@ -201,8 +248,24 @@ export function measurePhysics(
       tiltDegrees = Math.round((Math.acos(cos) * 180) / Math.PI);
     }
 
+    // Joints only a torque or speed motor drives: nothing holds them in the
+    // check (the position a creator's controller would ask for is unknown).
+    const servoJoints = new Set<number>();
+    const motorJoints = new Set<number>();
+    if (mode === "motors")
+      for (const c of controls) {
+        if (c.joint < 0) continue;
+        (c.unit === "ctrl" ? motorJoints : servoJoints).add(c.joint);
+      }
+    const unheldJoints = [...motorJoints].filter(
+      (j) => !servoJoints.has(j),
+    ).length;
+
     return {
       tiltDegrees,
+      endDrift: Math.round(endDrift * 1000) / 1000,
+      fastestPart: fastest >= 0 ? model.body(fastest).name || null : null,
+      unheldJoints,
       seconds: Math.round(steps * timestep * 1000) / 1000,
       finite,
       unstable: warned,
@@ -384,6 +447,9 @@ export function failedPhysics(message: string): PhysicsCheck {
     driven: 0,
     coupled: 0,
     tiltDegrees: null,
+    endDrift: 0,
+    fastestPart: null,
+    unheldJoints: 0,
     motors: 0,
     passed: false,
     problems: [`The physics check stopped: ${message.slice(0, 200)}`],

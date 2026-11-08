@@ -28,6 +28,9 @@ const measures: PhysicsMeasures = {
   driven: 6,
   coupled: 0,
   tiltDegrees: null,
+  endDrift: 0,
+  fastestPart: null,
+  unheldJoints: 0,
   motors: 0,
 };
 const loaded: SimulationCheck = {

@@ -157,6 +157,39 @@ describe("joints that follow another, and a robot that tips over", () => {
   }, 60_000);
 });
 
+describe("reading 'still moving' (the dry run, 2026-11-08)", () => {
+  // MJCF ranges are in degrees.
+  const arm = (actuators: string) => `<mujoco><worldbody>
+    <body name="upper" pos="0 0 0.5"><joint name="j1" type="hinge" axis="1 0 0" range="-170 170"/><geom type="capsule" fromto="0 0 0 0 0.3 0" size="0.02" mass="0.3"/>
+      <body name="lower" pos="0 0.3 0"><joint name="j2" type="hinge" axis="1 0 0" range="-170 170"/><geom type="capsule" fromto="0 0 0 0 0.3 0" size="0.02" mass="0.2"/></body>
+    </body></worldbody><actuator>${actuators}</actuator></mujoco>`;
+
+  it("finds a robot with torque motors hanging limp and swinging", async () => {
+    const limp = await run(
+      arm(
+        '<motor joint="j1" ctrlrange="-5 5"/><motor joint="j2" ctrlrange="-5 5"/>',
+      ),
+      "scene.xml",
+    );
+    expect(limp.unheldJoints).toBe(2);
+    expect(limp.endDrift).toBeGreaterThan(0.05);
+    expect(limp.fastestPart).toBe("lower");
+    expect(judgePhysics(limp).problems.join(" ")).toMatch(/still moving/);
+  }, 60_000);
+
+  it("holds the same arm with position servos", async () => {
+    const held = await run(
+      arm(
+        '<position joint="j1" kp="20" kv="1" ctrlrange="-3 3"/><position joint="j2" kp="20" kv="1" ctrlrange="-3 3"/>',
+      ),
+      "scene.xml",
+    );
+    expect(held.unheldJoints).toBe(0);
+    expect(held.endDrift).toBeLessThan(0.01);
+    expect(judgePhysics(held).passed).toBe(true);
+  }, 60_000);
+});
+
 const good: PhysicsMeasures = {
   seconds: 3,
   finite: true,
@@ -174,6 +207,9 @@ const good: PhysicsMeasures = {
   driven: 6,
   coupled: 0,
   tiltDegrees: null,
+  endDrift: 0,
+  fastestPart: null,
+  unheldJoints: 0,
   motors: 6,
 };
 
