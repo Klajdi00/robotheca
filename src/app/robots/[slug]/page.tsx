@@ -59,6 +59,7 @@ import { formatMoney } from "@/lib/money/format";
 import { correctionsShown } from "@/lib/corrections/correction";
 import { tagsOf } from "@/lib/robots/sensors";
 import { makerKit } from "@/lib/robots/maker-kits";
+import { partsOnRequest } from "@/lib/robots/parts-on-request";
 import { thingiverseDesign, thingUrl } from "@/lib/robots/thingiverse";
 import { classifyLicense, classifyRobotLicenses } from "@/lib/licenses";
 import { REASON_NOTE, USE_LABEL } from "@/components/robots/license-notes";
@@ -571,6 +572,8 @@ export default async function RobotPage({
   const thing = thingiverseDesign(robot.sourceRepo);
   // A kit its makers sell (maker-kits.ts): a link, no price.
   const kit = makerKit(robot.sourceRepo, robot.commercialUse);
+  // A parts list the maker sends on request (parts-on-request.ts).
+  const onRequest = partsOnRequest(robot.sourceRepo);
   const suggester = data.suggestedBy;
   const custom = (robot.customLicenses ?? {}) as unknown as CustomLicenses;
   const creator = robot.sourceOwner && (
@@ -930,6 +933,14 @@ export default async function RobotPage({
             "External list"
           ) : listDoc ? (
             `A ${listDoc.kind}`
+          ) : onRequest ? (
+            // Sent by the maker on request (parts-on-request.ts).
+            <External
+              href={onRequest.url}
+              className={`font-normal ${inlineLink}`}
+            >
+              {onRequest.text}
+            </External>
           ) : (
             <span className="font-normal text-muted">Not listed</span>
           )}
@@ -1470,6 +1481,12 @@ export default async function RobotPage({
                     </External>
                   ))}
                 </div>
+              ) : onRequest ? (
+                <p className="mt-4 text-[15px]">
+                  <External href={onRequest.url} className={inlineLink}>
+                    {onRequest.text}
+                  </External>
+                </p>
               ) : (
                 <p className="mt-4 text-[15px] text-muted">
                   This repository has no parts list Robotheca can read yet.
