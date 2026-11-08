@@ -156,3 +156,17 @@ YUBI (Toyota/yubi-hw) was published that day: docs/batches/scout-1108-report.md.
   owner's decision).
 - **ALVE** (Cults3D): not read. cults3d.com/robots.txt answered 403 on
   2026-11-08, so the page was not opened.
+- Stringman: the owner's question to the maker is open:
+  https://github.com/nhnifong/stringman-pcbs/issues/1 (2026-11-08).
+
+## The second X scout of 2026-11-08
+
+- **reBot DevArm** (Seeed-Projects/reBot-DevArm): already on Robotheca as
+  reBot DevArm B601-DM, from that repository. Both arms are in it
+  (hardware/reBot_B601_DM and hardware/reBot_B601_RS). Its only licence
+  file, LICENSE, is CERN-OHL-W 2.0; the software's Apache-2.0 on the page
+  comes from the README's licence section ("Firmware Code © 2026 Seeed
+  Studio Co., Ltd. — open sourced under Apache-2.0"), not from a file.
+- **MiNI-Q**: its design files are not released yet (the owner). No
+  repository by that name found on GitHub on 2026-11-08. Check again
+  around 29 November.
