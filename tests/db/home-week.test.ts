@@ -3,6 +3,12 @@ import { homeWeekRepos } from "@/lib/data/home-week";
 import { createPrismaClient } from "@/lib/prisma-client";
 import type { RobotSummary } from "@/lib/robots/explore";
 import { weekIndex, weekStart } from "@/lib/robots/featured";
+import {
+  allowAgain,
+  keepOff,
+  pinForWeek,
+  unpin,
+} from "@/lib/robots/home-photos-store";
 import { TEST_DATABASE_URL } from "./setup";
 
 // The home photos' weekly pick (track C, the owner, 2026-11-08): stored
@@ -86,5 +92,42 @@ describe("the home photos' week", () => {
     expect(
       (await db.homeWeek.findUniqueOrThrow({ where: { week: WEEK } })).repos,
     ).toEqual(withBlock.repos);
+  });
+});
+
+describe("the admin's pins and blocks", () => {
+  const repo = (i: number) => robots[i].sourceRepo!;
+
+  it("pins two robots at most, never one kept off, never twice", async () => {
+    expect(await pinForWeek(db, repo(1), "admin", NOW)).toEqual({ ok: true });
+    expect(await pinForWeek(db, repo(1), "admin", NOW)).toEqual({
+      ok: false,
+      reason: "pinned",
+    });
+    expect(await pinForWeek(db, repo(2), "admin", NOW)).toEqual({ ok: true });
+    expect(await pinForWeek(db, repo(3), "admin", NOW)).toEqual({
+      ok: false,
+      reason: "full",
+    });
+    await keepOff(db, repo(4), "admin", NOW);
+    await unpin(db, repo(2), NOW);
+    expect(await pinForWeek(db, repo(4), "admin", NOW)).toEqual({
+      ok: false,
+      reason: "kept_off",
+    });
+  });
+
+  it("keeping a pinned robot off unpins it; showing it again lifts the block", async () => {
+    await pinForWeek(db, repo(5), "admin", NOW);
+    await keepOff(db, repo(5), "admin", NOW);
+    expect(await db.homePin.count({ where: { week: WEEK } })).toBe(0);
+    expect((await pick()).repos).not.toContain(repo(5));
+    await allowAgain(db, repo(5));
+    expect(await db.homeBlock.count({ where: { repo: repo(5) } })).toBe(0);
+    // A pin for this week only: next week starts without it.
+    await pinForWeek(db, repo(6), "admin", NOW);
+    expect(
+      await db.homePin.count({ where: { week: WEEK + 1, repo: repo(6) } }),
+    ).toBe(0);
   });
 });
