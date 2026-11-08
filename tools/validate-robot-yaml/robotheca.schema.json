@@ -5,16 +5,36 @@
   "description": "robotheca.yaml version 1.0 (spec/robotheca-yaml-v1.0.md). Files that say format_version \"0.1\" are checked against robot.schema.json instead.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["format_version", "name", "summary", "category", "difficulty", "license", "source"],
+  "required": [
+    "format_version",
+    "name",
+    "summary",
+    "category",
+    "difficulty",
+    "license",
+    "source"
+  ],
   "properties": {
     "format_version": { "const": "1.0" },
     "name": { "type": "string", "minLength": 1, "maxLength": 80 },
     "summary": { "type": "string", "minLength": 1, "maxLength": 200 },
     "category": {
-      "enum": ["arm", "rover", "humanoid", "quadruped", "hexapod", "drone", "self_driving_scale", "home", "other"]
+      "enum": [
+        "arm",
+        "rover",
+        "humanoid",
+        "quadruped",
+        "hexapod",
+        "drone",
+        "self_driving_scale",
+        "home",
+        "other"
+      ]
     },
     "difficulty": { "enum": ["beginner", "intermediate", "advanced"] },
-    "status": { "enum": ["idea", "in_progress", "built", "tested", "end_of_life"] },
+    "status": {
+      "enum": ["idea", "in_progress", "built", "tested", "end_of_life"]
+    },
     "license": {
       "type": "object",
       "additionalProperties": false,
@@ -165,7 +185,18 @@
         "additionalProperties": false,
         "required": ["type", "url"],
         "properties": {
-          "type": { "enum": ["bom", "docs", "video", "forum", "cad", "shop", "code", "dataset"] },
+          "type": {
+            "enum": [
+              "bom",
+              "docs",
+              "video",
+              "forum",
+              "cad",
+              "shop",
+              "code",
+              "dataset"
+            ]
+          },
           "url": { "$ref": "#/$defs/webUrl" },
           "label": { "type": "string", "minLength": 1, "maxLength": 80 }
         }

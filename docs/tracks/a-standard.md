@@ -327,8 +327,10 @@ After the full check has passed and the 1.0 deploy is live (the page
 1. In the public repository robotheca/validate-robot-yaml, replace its
    files with this branch's tools/validate-robot-yaml/ (action.yml,
    validate.mjs, README.md, LICENSE, robot.schema.json, and the new
-   robotheca.schema.json). Check the two schemas are byte for byte
-   spec/'s (`cmp`), as tests/unit/robot-yaml/action.test.ts does.
+   robotheca.schema.json). Check the two schemas hold the same JSON as
+   spec/'s, as tests/unit/robot-yaml/action.test.ts does (the tools/
+   copies are formatted by Prettier and spec/ is not, so their bytes
+   differ).
 2. Commit with the message "Version 1.1: robotheca.yaml 1.0 and both file
    names", tag it `v1.1.0`, and move the `v1` tag to that commit (`git
    tag -f v1 && git push -f origin v1`, the usual way for Actions'
@@ -387,5 +389,39 @@ kept), and a licence change waits for a person (as for software). I can
 write the job's code in src/lib/robot-yaml/ if the lead adds the
 schedule line, or track B adds both.
 
-- Next: item 5 (adoption drafts, docs/adoption/), unless the lead says
-  otherwise.
+### 2026-11-08, evening: the lead's check, /privacy, the forum link
+
+- main merged in (8d73b3c): track B's SimCommand and track A's two
+  models both kept at the end of the schema; track A's migration still
+  matches the difference from main's schema exactly.
+- The owner's decision on /robot-yaml: deeper addresses redirect too
+  (/robot-yaml/<anything> → /robotheca-yaml/<anything>, 308), with unit
+  and browser tests (3e2a1a3).
+- /privacy: the owner approved both additions as proposed; added word
+  for word: "Your robotheca.yaml requests" (what we collect, why, kept 7
+  days or until the account is deleted) and the creator's weekly views
+  (numbers only), at the end of the visits paragraph. The page's lists
+  under "Download my data" and "Delete my account" do not name the
+  requests (they are in both, in code); adding them there would be a
+  further change for the owner to approve, if wanted.
+- The lead's full check: `npm run format:check` failed on
+  tools/validate-robot-yaml/robotheca.schema.json (copied from spec/,
+  which Prettier skips). Formatted with Prettier; the JSON is unchanged
+  (the Action's test compares the JSON); `npm run format:check` now
+  passes here. Lesson for the lead's lessons.md: run `npm run
+  format:check` before saying "Ready for the check", not only lint and
+  the type check.
+
+**Ready for the check: spec 1.0 and the generator, with item 4's badge
+and visits and the /privacy additions (this branch's latest commit).**
+What to look at: /robotheca-yaml (the "Make my robotheca.yaml" box,
+signed out and signed in), /robotheca-yaml/make/<id>, /robotheca-yaml/spec,
+/robotheca-yaml/check, /robot-yaml and /robot-yaml/check (both
+redirect), a robot's manage page as its creator (visits and badge),
+/privacy. Database: the migration 20261108140050_a_robotheca_yaml_proposals
+(please run `prisma migrate diff --from-config-datasource --to-schema
+prisma/schema.prisma` on a test database: this session cannot), and
+tests/db/robotheca-yaml-proposals.test.ts, tests/db/creator-visits.test.ts.
+Browser specs: tests/e2e/robotheca-yaml.spec.ts, phone-layout.spec.ts.
+
+- Next: item 5 (adoption drafts, docs/adoption/).
