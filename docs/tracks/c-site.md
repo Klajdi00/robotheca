@@ -81,6 +81,16 @@ keep it when you merge main.
   joints, 3a7a40b) goes to the check now; after its deploy the lead runs
   your one-off rebuild of the 51 stored URDF previews. Track B is told
   about your three lines in its worker files.
+- 2026-11-08 (the owner): **Monday 9 November, 15:00 Paris**: the owner
+  announces robotheca.yaml. One deploy ready by Monday morning with
+  everything that passed its check: item 5 (on main), My workshop
+  (3ab3597, switched on by the lead: your /privacy text and
+  `WORKSHOP_LIVE = true`, 88528e3 on lead/monday), the mascot (3179c3a)
+  and **your home page part with robotheca.yaml** (the "New" line above
+  the headline and the band for creators). Write "Ready for the check:
+  <commit>" for it as early as you can on Monday morning; the lead
+  checks, merges and asks the owner for the deploy. After it: the rebuild
+  of the 51 previews, then the second Sim-ready dry run.
 
 ## Status
 

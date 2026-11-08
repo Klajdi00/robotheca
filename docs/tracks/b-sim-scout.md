@@ -136,8 +136,54 @@ the header; say so in your status when you add it).
   by hardware evidence (print, CAD, board or parts list files) and stars,
   and leave out finds with a URDF or MJCF alone. deploy/watch.sh now
   checks the scout only while SCOUT=on in .env (2b6b0e1, on the server).
+- 2026-11-08 (the owner): the scout stays off. Of the trial's 20 finds,
+  19 were turned down on /admin/survey; codejeroo/ESP32-Robot (6 STL
+  files) waits for the owner. The second trial runs after your ranking
+  fix (above). HomeBot and CocoNuts are held too (held.ts): no 3D viewer,
+  no Sim-ready answer.
+- 2026-11-08 (the lead): fixes A and C (fd65eaf) are merged into
+  lead/monday with track C's items, for the deploy before the owner's
+  announcement on Monday 9 November (15:00 Paris). After it: the 51
+  previews rebuilt (track C), then the second dry run.
 
 ## Status
+
+### 2026-11-08 (A and C built)
+
+**Ready for the check: Sim-ready fixes A and C** (up to 9e26a1f; the
+owner's yes of 2026-11-08). The label stays off.
+- **A** (9404d63): during the check, joints that only torque or speed
+  motors drive are held by Robotheca's own joint targets, as the browser
+  holds a model without motors; position servos keep their own targets.
+  The torque-motor arm that swung at 1 m/s now settles and passes.
+  `heldJoints` records how many were held.
+- **C** (9e26a1f): a free-standing robot that tips over (more than 45°)
+  still passes. The rule's answer carries `fallsOver`, and the label then
+  says "It falls over in the simulation: standing needs its creator's own
+  controller, which the simulation does not run." The 1 m minimum stays.
+  /sim-ready says both. Screenshot with the label switched on locally:
+  docs/tracks/b-screens/sim-ready-falls-over-phone.png.
+- PHYSICS_VERSION 4: once deployed, the simulate job checks every robot
+  again, so the second dry run uses A, C, the mimic-joint rule and the
+  corrected speed.
+
+**For the second dry run** (from docs/sim-ready/dry-run-2026-11-08.md):
+- The "still moving" robots: armsync, openzero, micro-dog, open-mabel,
+  poppy-humanoid, nanoloong-bipedal and tinkerv2 should show `heldJoints`
+  above 0 if they load a MuJoCo scene with torque motors (then A should
+  pass them, or show they fall over: `tiltDegrees`).
+- The small hands (aero-hand-open, bidexhand, aharobot, botzo) and
+  LeKiwi moved only 2 to 17 cm but read a high end speed and spin: if
+  their `endDrift` is under about 1 cm, they shake in place, and that is
+  where proposal B (judge on `endDrift`) applies, if the owner agrees.
+- nanoloong-bipedal and tinkerv2 gave identical numbers: their stored
+  checks list the files each loaded (`files`, `source`); if both load the
+  same scene, the import may have picked the same model for two robots.
+- Checks: lint, type check, unit tests (1,972), the simulate database
+  tests.
+
+**Next**: the weekly update from a repository's newest commit, once the
+lead sends its brief (I own the worker's schedule).
 
 ### 2026-11-08 (latest): the dry run's three doubts, and proposed fixes
 

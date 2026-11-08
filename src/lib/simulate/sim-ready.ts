@@ -1,6 +1,6 @@
 import type { Adjustment } from "@/lib/simulate/adjust";
 import { heldSimulation } from "@/lib/simulate/held";
-import { physicsCheck } from "@/lib/simulate/physics";
+import { fellOver, physicsCheck } from "@/lib/simulate/physics";
 import {
   type SimulatedRobot,
   simulationCheck,
@@ -37,7 +37,17 @@ export interface SimReadyRobot {
 }
 
 export type SimReady =
-  | { ready: true; commit: string; checkedAt: string }
+  | {
+      ready: true;
+      commit: string;
+      checkedAt: string;
+      /**
+       * It tipped over in the check (a free-standing robot without its own
+       * controller): still Sim-ready, and its page says it needs its
+       * creator's controller to stand (the owner, 2026-11-08).
+       */
+      fallsOver: boolean;
+    }
   | {
       ready: false;
       /** In plain words, for the admin pages and the page's note. */
@@ -98,5 +108,10 @@ export function simReady(robot: SimReadyRobot): SimReady {
     );
   else reasons.push(...physics.problems);
   if (reasons.length > 0) return { ready: false, reasons };
-  return { ready: true, commit: check.commit, checkedAt: check.checkedAt };
+  return {
+    ready: true,
+    commit: check.commit,
+    checkedAt: check.checkedAt,
+    fallsOver: physics !== null && fellOver(physics.tiltDegrees),
+  };
 }
