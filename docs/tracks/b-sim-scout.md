@@ -99,12 +99,36 @@ simulator.tsx (the robot's type, for the walking note); my change there
 is the start box's classes and one `[overflow-wrap:anywhere]`, near but
 not on the same lines.
 
-**Blocked by**: since the afternoon, this session gets "repository not
-found" from GitHub (git fetch and push, and the GitHub API), although
-the first push worked. Commits wait locally until access is back; I
-could not merge main this time.
+GitHub refused this session for part of the afternoon ("repository not
+found"); access came back, everything is pushed, and main is merged
+(b4f1f5e).
 
-**Next**: item 2, the scout.
+**Item 2, the scout: first step done** (478f0bf). Searches GitHub
+(robot topics pushed in the last three days; robotheca.yaml, URDF and
+MuJoCo files), merges the finds by repository, leaves out forks and
+archives, ranks them (robotheca.yaml first, then robot files, then topics
+alone), matches each by repository against the catalogue, the survey
+queue and the imports turned down, and puts at most 20 new ones a day in
+/admin/survey (survey "scout-YYYY-MM-DD") with where and when it found
+them. It never publishes and never starts an import. Search has its own
+small interface (src/lib/scout/search.ts), so the import's GitHubReader
+(src/lib/github, shared) is unchanged. Fixtures only.
+
+**Proposal for the owner (/bot, a public page): needed before the
+scout's first real run.** /bot says RobothecaBot reads "only the projects
+someone suggests or imports, or that Robotheca adds to its library". The
+daily search reads more than that (search results: names, descriptions,
+file paths), and arXiv isn't on /bot at all. A suggested line under
+"What it reads": "Once a day, GitHub's search (through its API) for new
+public robot projects, and arXiv's official API for new robotics papers
+that link to hardware; what it finds waits for a person, who decides
+whether it is added." I recommend adding it with the deploy that carries
+the scout; I won't change /bot without your OK.
+
+**Next**: what the scout found for each candidate (the import's dry-run
+reader: files, licence from the licence files, photo, parts list; the
+non-commercial label), then arXiv, then the daily job and its alert, the
+paste box on /admin/scout, and "Suggest a robot".
 
 ### 2026-11-08
 
