@@ -208,8 +208,24 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
   "Suggest a correction" fits beside "Report outdated info"; the /privacy
   lines it needs (a proposal); effort 3–4 days. **Five questions for the
   owner** at its end, each with my recommendation.
-- Next, while the owner reads it: B14 (docs/SPONSORS.md, then the media
-  kit).
+- **B14 done, for the owner:** docs/SPONSORS.md (the rule: sponsors
+  never change robots, order, labels, scores or any text; "Sponsored by …"
+  and "Kit provided by …" in text; kits only under licences that allow
+  selling; the halal filter; four steps before any yes) and
+  docs/MEDIA_KIT.md (a draft: one paragraph matching /how-robotheca-earns,
+  the /numbers figures as placeholders filled on the day with their date,
+  the two mentions, the parts companies from the 2026-10-31 shops study
+  with its date, the three offers without prices, the contact).
+  `npm run media:numbers` (read only; src/lib/media/brands.ts, unit
+  tested) counts each brand once per robot in the parts lists and prints
+  matched lines to read: **for the lead, with the owner's go** (it reads
+  the live database), before the kit goes out.
+  **Proposals in the kit's last part:** a short "Sponsoring Robotheca"
+  section on /press (public: the owner's OK), and GitHub Sponsors or Open
+  Collective for small donations (money: the owner decides; the lead
+  reads their current terms and fees first).
+- Next: B13's proposal ("Would you build this?", Rankings, Related
+  robots, the fuller spec sheet).
 
 ### 2026-11-08 (Sunday)
 
