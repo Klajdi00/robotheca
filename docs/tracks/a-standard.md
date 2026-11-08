@@ -188,4 +188,17 @@ to all four questions. Built in spec/, step by step:
   to the spec. The checker says which version a valid file follows.
   Sitemap: the spec page added. Checked by eye at 390 px and desktop:
   nothing scrolls sideways, no accessibility errors (axe).
-- Next: step D (the Action's files, proposed only). Then item 3.
+- Step D (done, **proposed only, nothing published**): the GitHub
+  Action's files in tools/validate-robot-yaml/ check both versions (the
+  1.0 schema copied next to 0.1's, a test keeps both copies exact), and
+  without a `path` look for robotheca.yaml, then robot.yaml. Files that
+  passed v1 still pass. Tried as GitHub runs it: a robotheca.yaml, a
+  robot.yaml, and no file (a clear error).
+  **For the owner, when you are ready (a public step):** publish these
+  files to robotheca/validate-robot-yaml as version 1.1 and move its
+  `v1` tag (creators who use `@v1` get it, and nothing that passed
+  breaks); renaming that repository to validate-robotheca-yaml is a
+  separate choice (GitHub redirects the old name). The guide's example
+  keeps `path: robotheca.yaml`, which works with v1 today and with 1.1.
+- spec 1.0 is complete on this branch (steps A to D).
+- Next: item 3, the generator and the cost in the checker.
