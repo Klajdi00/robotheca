@@ -59,6 +59,10 @@ day a mistake happens or the owner corrects something.
   streams them. A retention promise is checked against every place the
   data lands.
 
+- After a scripted loop of merges or commits, read `git log` before
+  going on: a wrong flag fails silently behind `| tail` (a merge loop left
+  every merge uncommitted, 2026-11-08).
+
 ## Browser tests and checks
 
 - Before local browser tests: ports 3100, 3199, 3110 and 3120 free (end
@@ -112,6 +116,10 @@ day a mistake happens or the owner corrects something.
   robot; a robot without a licence is never "Ready to build".
 - Origin is the platform's or the organisation's region, never guessed.
 - Match a robot by its repository (sourceRepo), never by a slug.
+- Before a render, a 3D viewer or Sim-ready is trusted, check the model's
+  folder is the robot itself, not a bundled other robot, an older
+  generation or a test bench (Bambot, AlohaMini2, MiniLoong and CocoNuts,
+  2026-11-08).
 - Photos chosen by content and looked at by eye; respect the photo
   report's "chosen by hand" flags; a section picking photos by itself uses
   robots scored 80 or more, never one twice, checked by eye on live data; a

@@ -65,6 +65,22 @@ keep it when you merge main.
   adds /ready/latest/), the test counted three (10cc2b2). After the
   deploy the lead runs `npm run load-test -- --base https://robotheca.org`
   at night and puts the output here.
+- 2026-11-08 (the lead): item 3 is live (5f5ed45); item 2 (22cb025: 1A,
+  2A, 3C, 4C) passed its full check and is merged into main, live with
+  the next deploy (the owner's go). The mascot's design B is on main:
+  mockups/mascot-b/ (the proposal as sent, B's two animated previews and
+  a README); build only B. The night load test runs at 23:13 on
+  2026-11-08; its results go to docs/load-tests/2026-11-08-night.md.
+- 2026-11-08 (the owner): **My workshop**: the /privacy text approved
+  exactly as you proposed it, plus "your workshop" in the lines about
+  "Download my data" and "Delete my account". Switch it on in the deploy
+  after the one of bc36602 (write "Ready for the check" with both). The
+  workshop inside the build assistant waits until the assistant opens to
+  everyone.
+- 2026-11-08 (the lead): item 2 is live (bc36602). Item 5 (3D viewer
+  joints, 3a7a40b) goes to the check now; after its deploy the lead runs
+  your one-off rebuild of the 51 stored URDF previews. Track B is told
+  about your three lines in its worker files.
 
 ## Status
 
