@@ -37,6 +37,10 @@ export interface UrdfJoint {
   parent: string;
   child: string;
   origin: UrdfOrigin;
+  /** In the joint's frame; the URDF default is (1, 0, 0). */
+  axis: Vec3;
+  /** Radians (metres for prismatic joints), as the URDF gives them. */
+  limit?: { lower: number; upper: number };
 }
 
 export interface Urdf {
@@ -82,6 +86,24 @@ function origin(node: unknown): UrdfOrigin {
     xyz: numbers(o.xyz, 3, 0) as Vec3,
     rpy: numbers(o.rpy, 3, 0) as Vec3,
   };
+}
+
+/** A joint's axis, normalised; (1, 0, 0) when absent or zero (URDF spec). */
+function axisOf(node: unknown): Vec3 {
+  const [x, y, z] = numbers((node as Xml | undefined)?.xyz, 3, 0);
+  const length = Math.hypot(x, y, z);
+  return length > 0 ? [x / length, y / length, z / length] : [1, 0, 0];
+}
+
+/** A joint's range (an end left out is 0, URDF spec), when it is valid. */
+function limitOf(node: unknown): UrdfJoint["limit"] {
+  const l = (Array.isArray(node) ? node[0] : node) as Xml | undefined;
+  if (!l) return undefined;
+  const lower = Number(l.lower ?? 0);
+  const upper = Number(l.upper ?? 0);
+  return Number.isFinite(lower) && Number.isFinite(upper) && lower <= upper
+    ? { lower, upper }
+    : undefined;
 }
 
 function colorOf(material: unknown, named: Map<string, UrdfVisual["color"]>) {
@@ -148,6 +170,8 @@ export function parseUrdf(xml: string): Urdf {
       parent: String((j.parent as Xml | undefined)?.link ?? ""),
       child: String((j.child as Xml | undefined)?.link ?? ""),
       origin: origin(j.origin),
+      axis: axisOf(j.axis),
+      limit: limitOf(j.limit),
     }),
   );
 

@@ -77,7 +77,8 @@
     "guide:permission": "tsx scripts/guide-permission.ts",
     "guide:opt-out": "tsx scripts/guide-opt-out.ts",
     "sim:commands": "tsx scripts/sim-commands.ts",
-    "load-test": "tsx scripts/load-test.ts"
+    "load-test": "tsx scripts/load-test.ts",
+    "models:rebuild": "tsx scripts/model-rebuild.ts"
   },
   "dependencies": {
     "@gltf-transform/core": "4.5.1",

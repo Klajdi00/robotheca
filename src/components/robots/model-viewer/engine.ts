@@ -11,6 +11,7 @@ import {
   MOUSE,
   type Object3D,
   PerspectiveCamera,
+  Quaternion,
   Raycaster,
   Scene,
   Sphere,
@@ -39,10 +40,23 @@ export interface ViewerPart {
   meshes: string[];
 }
 
+/** A URDF joint the visitor can move, within the limits the URDF gives. */
+export interface ViewerJoint {
+  name: string;
+  type: "revolute" | "continuous" | "prismatic";
+  /** Radians (metres for prismatic joints); continuous joints: ±π. */
+  lower: number;
+  upper: number;
+  /** The link it moves (a part key). */
+  link: string;
+}
+
 export interface Viewer {
   setTool(tool: Tool): void;
   /** 0 = assembled, 1 = fully exploded. */
   setExplode(amount: number): void;
+  /** Radians, or metres for a prismatic joint; kept within its limits. */
+  setJoint(name: string, value: number): void;
   setHidden(key: string, hidden: boolean): void;
   select(key: string | null): void;
   reset(): void;
@@ -90,7 +104,12 @@ export async function createViewer(
   model: ViewerModel,
   callbacks: ViewerCallbacks,
   signal: AbortSignal,
-): Promise<{ viewer: Viewer; parts: ViewerPart[]; failed: string[] }> {
+): Promise<{
+  viewer: Viewer;
+  parts: ViewerPart[];
+  joints: ViewerJoint[];
+  failed: string[];
+}> {
   let renderer: WebGLRenderer;
   try {
     renderer = new WebGLRenderer({ antialias: true, alpha: true });
@@ -267,9 +286,11 @@ async function build(
 
   // 5. Exploded view: each link moves away from the model's centre, along
   // the line from the centre to its own meshes; children follow their parent.
+  // A prismatic joint's shift is added to the position the explode sets.
+  const shifts = new Map<Object3D, Vector3>();
   const explodeLinks =
     model.kind === "URDF"
-      ? explodePlan([...parts.values()], sphere.center)
+      ? explodePlan([...parts.values()], sphere.center, shifts)
       : [];
   let explode = 0;
   let animation = 0;
@@ -278,6 +299,13 @@ async function build(
     for (const link of explodeLinks) link.apply(amount);
     requestRender();
   };
+
+  // 5b. Joints, from the URDF's own types, axes and limits (nothing made
+  // up: a joint without them is not offered).
+  const joints =
+    model.kind === "URDF"
+      ? movableJoints(root, shifts, () => applyExplode(explode))
+      : [];
 
   // 6. Selection, hiding.
   let selected: string | null = null;
@@ -368,6 +396,10 @@ async function build(
       };
       animation = requestAnimationFrame(tick);
     },
+    setJoint(name, value) {
+      joints.find((j) => j.joint.name === name)?.set(value);
+      requestRender();
+    },
     setHidden(key, hidden) {
       for (const mesh of parts.get(key)?.own ?? []) mesh.visible = !hidden;
       if (hidden && selected === key) select(null);
@@ -378,6 +410,7 @@ async function build(
     },
     reset() {
       cancelAnimationFrame(animation);
+      for (const j of joints) j.set(0);
       applyExplode(0);
       for (const part of parts.values())
         for (const mesh of part.own) mesh.visible = true;
@@ -413,8 +446,119 @@ async function build(
       label,
       meshes,
     })),
+    joints: joints.map((j) => j.joint),
     failed,
   };
+}
+
+const MOVABLE = new Set(["revolute", "continuous", "prismatic"]);
+
+/**
+ * The model's movable joints, each with a setter. A stored preview keeps
+ * each joint on its child link's node (extras: joint, jointType, axis,
+ * lower, upper; converter 2); the original files keep urdf-loader's joint
+ * objects. Revolute and prismatic joints need their limits; continuous
+ * joints turn a full circle.
+ */
+function movableJoints(
+  root: Object3D,
+  shifts: Map<Object3D, Vector3>,
+  reapplyExplode: () => void,
+): Array<{ joint: ViewerJoint; set(value: number): void }> {
+  const found: Array<{ joint: ViewerJoint; set(value: number): void }> = [];
+  const range = (type: string, lower: unknown, upper: unknown) =>
+    type === "continuous"
+      ? { lower: -Math.PI, upper: Math.PI }
+      : typeof lower === "number" &&
+          typeof upper === "number" &&
+          Number.isFinite(lower) &&
+          Number.isFinite(upper) &&
+          lower < upper
+        ? { lower, upper }
+        : null;
+  const clamp = (v: number, r: { lower: number; upper: number }) =>
+    Math.min(r.upper, Math.max(r.lower, v));
+
+  root.traverse((o) => {
+    // Original files: urdf-loader's joint, parent of the link it moves.
+    const urdfJoint = o as Object3D & {
+      isURDFJoint?: boolean;
+      jointType?: string;
+      limit?: { lower: number; upper: number };
+      setJointValue?: (value: number) => boolean;
+    };
+    if (urdfJoint.isURDFJoint && urdfJoint.setJointValue) {
+      const type = urdfJoint.jointType ?? "fixed";
+      const r = MOVABLE.has(type)
+        ? range(type, urdfJoint.limit?.lower, urdfJoint.limit?.upper)
+        : null;
+      const link = urdfJoint.children.find(
+        (c) => typeof c.userData.link === "string",
+      );
+      if (!r || !link) return;
+      found.push({
+        joint: {
+          name: o.name,
+          type: type as ViewerJoint["type"],
+          ...r,
+          link: link.userData.link as string,
+        },
+        set: (v) => void urdfJoint.setJointValue!(clamp(v, r)),
+      });
+      return;
+    }
+
+    // Stored preview: the joint on its child link's node.
+    const { joint, jointType, axis, lower, upper, link } = o.userData as {
+      joint?: unknown;
+      jointType?: unknown;
+      axis?: unknown;
+      lower?: unknown;
+      upper?: unknown;
+      link?: unknown;
+    };
+    if (
+      typeof joint !== "string" ||
+      typeof link !== "string" ||
+      typeof jointType !== "string" ||
+      !MOVABLE.has(jointType) ||
+      !Array.isArray(axis) ||
+      axis.length !== 3 ||
+      !axis.every((n) => typeof n === "number" && Number.isFinite(n))
+    )
+      return;
+    const r = range(jointType, lower, upper);
+    if (!r) return;
+    const along = new Vector3(...(axis as [number, number, number]));
+    const restQuaternion = o.quaternion.clone();
+    const restPosition = o.position.clone();
+    const turn = new Quaternion();
+    found.push({
+      joint: {
+        name: joint,
+        type: jointType as ViewerJoint["type"],
+        ...r,
+        link,
+      },
+      set(v) {
+        const value = clamp(v, r);
+        if (jointType === "prismatic") {
+          const shift = along
+            .clone()
+            .applyQuaternion(restQuaternion)
+            .multiplyScalar(value);
+          shifts.set(o, shift);
+          o.position.copy(restPosition).add(shift);
+          reapplyExplode();
+        } else {
+          o.quaternion
+            .copy(restQuaternion)
+            .multiply(turn.setFromAxisAngle(along, value));
+        }
+      },
+    });
+  });
+  return found;
 }
 
 /** Place printable parts side by side on the ground, in rows, in file order. */
@@ -452,7 +596,11 @@ function layOut(parts: Part[]) {
 }
 
 /** For each link: how to move it for an explode amount (0 to 1). */
-function explodePlan(parts: Part[], centre: Vector3) {
+function explodePlan(
+  parts: Part[],
+  centre: Vector3,
+  shifts: ReadonlyMap<Object3D, Vector3>,
+) {
   const byNode = new Map(parts.map((p) => [p.node, p]));
   const direction = new Map<Object3D, Vector3>();
   const plan: Array<{ apply(distance: number): void }> = [];
@@ -492,6 +640,8 @@ function explodePlan(parts: Part[], centre: Vector3) {
         node.position
           .copy(rest)
           .add(relative.clone().multiplyScalar(amount).applyMatrix3(toLocal));
+        const shift = shifts.get(node);
+        if (shift) node.position.add(shift);
       },
     });
   }
