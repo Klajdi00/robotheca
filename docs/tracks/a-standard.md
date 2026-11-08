@@ -224,8 +224,17 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
   section on /press (public: the owner's OK), and GitHub Sponsors or Open
   Collective for small donations (money: the owner decides; the lead
   reads their current terms and fees first).
-- Next: B13's proposal ("Would you build this?", Rankings, Related
-  robots, the fuller spec sheet).
+- **B13's proposal is ready for the owner:**
+  docs/proposals/B13-build-interest-rankings-specs.md: "I'd build this"
+  (separate from the heart, which /privacy says only its owner sees;
+  anonymous counts), /rankings (Most wanted with an honest empty state,
+  New this month linking to /whats-new, Most built after item 17),
+  Related robots by shared framework and parts with the reason shown,
+  the spec sheet in a fixed order (only what the creator states), the
+  /privacy lines (a proposal), effort 3–4.5 days, and the "For the
+  classroom" rules **for track C**. Six questions at its end.
+- Next: B15 (RoboColosseum: what exists, the effort; the sites to read
+  are listed for the lead).
 
 ### 2026-11-08 (Sunday)
 
