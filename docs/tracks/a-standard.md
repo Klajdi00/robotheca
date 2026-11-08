@@ -4,6 +4,87 @@ Branch: `track/a-standard`. Read docs/tracks/README.md first (the rules),
 then docs/ROBOTHECA_YAML_PLAN.md (the plan and the owner's decisions),
 spec/robot-yaml-v0.1.md, src/lib/robot-yaml/, src/app/robot-yaml/.
 
+## The next brief (the owner's OK of 2026-11-08): start here
+
+The first brief below is finished and live (spec 1.0, the checker, the
+generator, what creators get, the adoption drafts). This one comes from
+docs/BUILD_PLAN.md, Part B (the items' full text: docs/OWNER_QUEUE.md
+item 22.26, Part B, 10 to 15). Merge main first. Items in this order;
+proposals first where the item says so; nothing live without the owner's
+go; one item "Ready for the check" at a time.
+
+1. **B12: what Robotheca is for, and "Before you build"** (½ day for the
+   proposal, then 3–4).
+   - docs/VISION.md, linked from CLAUDE.md's "Where things are" and
+     docs/HANDOFF.md, in the owner's words: "Robotheca is the place
+     between finding an open-source robot and knowing you can build it:
+     every page checked recently, corrected by the community, and enough
+     facts to judge a build before starting." Three numbers each month,
+     real figures only: robot pages checked in the last 30 days, community
+     corrections accepted, "I built this" photos received (0 until that
+     feature exists, item 17).
+   - A proposal with effort and a mock-up (390 px and desktop) for the
+     owner, then the build after the yes: a **"Before you build" card** at
+     the top of each robot page (total cost, parts still sold with "Price
+     last seen on …", tools, difficulty, time, licence; "Unknown" when not
+     known, never a guess), as a component of your own; and **"Suggest a
+     correction"** on any detail, for signed-in users, which an admin
+     approves in one click on /admin, crediting the person. It stores what
+     people write: put the /privacy lines it needs in your status as a
+     proposal (the owner decides). It sits beside the existing "Report
+     outdated info": say how the two fit together.
+2. **B14: sponsors and the media kit** (1 day; the owner needs the media
+   kit before contacting the press, so this comes second).
+   - The rule first (docs/SPONSORS.md): sponsors never change which robots
+     appear, their order, labels or any page text; everything given is
+     marked "Sponsored" or "Kit provided by …"; no weapons or defence,
+     gambling, alcohol or interest-based finance (CLAUDE.md's halal
+     filter).
+   - Then a one-page media kit (docs/MEDIA_KIT.md, and a proposal for
+     where it sits on /press): real numbers with their date only (the
+     site's own counts, as /numbers computes them), three offers without
+     prices (a kit sponsor, a "Build of the month" sponsor, founding
+     sponsors on the About page), and the companies whose parts our robots
+     use most, with how many robots use each (from the parts lists).
+     GitHub Sponsors or Open Collective for small donations: a proposal
+     only (money: the owner decides). No outlet's logo, no quote without
+     consent (CLAUDE.md, /press).
+3. **B13, without the catalogue parts** (1 day for the proposal, then
+   about 4). Ideas from robotsguide.com, ideas only: never its text,
+   photos or data, and nothing read from it.
+   - "Would you build this?" on robot pages (signed-in; it stores a
+     choice per person: /privacy lines as a proposal); a Rankings page
+     ("Most wanted to build", "New this month"; "Most built" waits for "I
+     built this", item 17); "Related robots" at the bottom of each robot
+     page; a fuller spec sheet from robotheca.yaml 1.0's fields (degrees
+     of freedom, size, weight, payload, speed, sensors, actuators,
+     compute, power, software), each only when the creator states it.
+   - Not yours: the degrees-of-freedom filter and a "For the classroom"
+     collection (the catalogue and collections are track C's): propose
+     the classroom list in your status; track C builds them.
+4. **B15: RoboColosseum** (½–1 day; research and a proposal first). What
+   exists today and the effort: (a) a software catalogue entry as an
+   evaluation tool, its licence read from its own files; (b) a "Tested in
+   the real world" line on the robot pages (SO-101 and the others tested)
+   and the AI model pages it evaluated, linking to their results, only
+   when results exist: links only, no data or numbers copied until the
+   licence of their results is known. Outside sites only as the rules
+   say (robots.txt first, on its own; this session may not read them: the
+   lead reads what you list).
+5. **B10: the assistant for signed-in users, the plan only** (½ day).
+   Who can use it today, which model, the average cost per question from
+   the logs (the lead reads the live figures for you), what is missing
+   before signed-in users, and a safe plan around $7 a month: signed-in
+   users only, a daily limit per person, a monthly cap that pauses it ("The
+   assistant is resting until …"), the cheapest model that still answers
+   well; how many questions $10 and $20 a month pay for. The limits are the
+   owner's spending decision: nothing is built.
+
+Not this brief: "I built this" (item 17) and publishing without GitHub
+(item 18) wait for the lawyer; the assistive-tech collection (B11) is
+for later; the weekly update from a repository's newest commit moved to
+track B (its worker's schedule).
+
 ## Goal
 
 robotheca.yaml becomes Robotheca's own open standard: defined, checked,
