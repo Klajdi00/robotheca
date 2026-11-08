@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { FavouriteButton } from "@/components/favourites/favourites";
 import { cx } from "@/lib/cx";
-import { formatApproxEur, formatCostAmount } from "@/lib/money/format";
+import { formatCostAmount } from "@/lib/money/format";
+import { Approx } from "./currency";
 import type { RobotSummary } from "@/lib/robots/explore";
 import { isNew } from "@/lib/whats-new";
 import {
@@ -68,13 +69,27 @@ export function licenseLine(robot: RobotSummary): string {
   return "Free files, check the license";
 }
 
-/** "≈ €X" (or "≈ up to €X"), with the rate's date in its title. */
-export function approxEur(robot: RobotSummary, rateDate: string | null) {
+/**
+ * "≈ €X" (or "≈ up to €X") in the visitor's currency (currency.tsx, the
+ * owner's choice 4C of 2026-11-08): nothing when that is the price's own.
+ */
+export function approxEur(
+  robot: RobotSummary,
+  rateDate: string | null,
+  variant: "short" | "paren" = "short",
+) {
   const cost = robot.cost;
-  if (!cost || cost.currency === "EUR" || robot.costEur === null || !rateDate)
-    return null;
+  if (!cost || robot.costEur === null || !rateDate) return null;
   const upTo = cost.under || (cost.min !== undefined && cost.min < cost.amount);
-  return `≈ ${upTo ? "up to " : ""}${formatApproxEur(robot.costEur)}`;
+  return (
+    <Approx
+      eur={robot.costEur}
+      from={cost.currency}
+      rateDate={rateDate}
+      upTo={upTo}
+      variant={variant}
+    />
+  );
 }
 
 /** The score as a thin bar (cards and tables); its number is beside it. */

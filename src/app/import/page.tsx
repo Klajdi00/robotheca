@@ -6,6 +6,7 @@ import { ImportSteps } from "@/components/import/steps";
 import { StartForm } from "@/components/import/start-form";
 import { Container } from "@/components/layout/section";
 import { db } from "@/lib/db";
+import { SuggestOnImport } from "@/components/scout/suggest-robot";
 import { getUser, googleEnabled } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -112,6 +113,7 @@ export default async function ImportPage({
               Read the robotheca.yaml guide
             </Link>
           </p>
+          <SuggestOnImport signedIn={user !== null} />
 
           <section
             aria-labelledby="rules-title"

@@ -279,7 +279,7 @@ export interface Photo {
     author?: { name: string; url: string };
   };
   /** A render Robotheca made from the CAD files (robotheca-renders.ts). */
-  byRobotheca?: { caption: string; sourceUrl: string };
+  byRobotheca?: { caption: string; linkText: string; sourceUrl: string };
 }
 
 function creditOf(
@@ -550,6 +550,10 @@ function renderByRobotheca(robot: {
       license: robot.hardwareLicense,
       fileUrl: made.sourceUrl,
     },
-    byRobotheca: { caption: made.caption, sourceUrl: made.sourceUrl },
+    byRobotheca: {
+      caption: made.caption,
+      linkText: made.linkText,
+      sourceUrl: made.sourceUrl,
+    },
   };
 }

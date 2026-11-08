@@ -1,0 +1,68 @@
+{
+  "repositories": {
+    "topic:robot pushed:>=2026-11-05 fork:false archived:false": [
+      {
+        "fullName": "scout-org/new-arm",
+        "description": "Fixture: a new robot arm with a URDF",
+        "topics": ["robot", "robot-arm"],
+        "stars": 40,
+        "fork": false,
+        "archived": false,
+        "createdAt": "2026-11-01T10:00:00Z",
+        "pushedAt": "2026-11-07T10:00:00Z"
+      },
+      {
+        "fullName": "scout-org/topic-only",
+        "description": "Fixture: robot topic, no robot files found",
+        "topics": ["robot"],
+        "stars": 500,
+        "fork": false,
+        "archived": false,
+        "createdAt": "2026-10-01T10:00:00Z",
+        "pushedAt": "2026-11-06T10:00:00Z"
+      },
+      {
+        "fullName": "scout-org/a-fork",
+        "description": "Fixture: a fork, left out",
+        "topics": ["robot"],
+        "stars": 3,
+        "fork": true,
+        "archived": false,
+        "createdAt": "2026-11-01T10:00:00Z",
+        "pushedAt": "2026-11-07T10:00:00Z"
+      },
+      {
+        "fullName": "scout-org/known-robot",
+        "description": "Fixture: already on Robotheca",
+        "topics": ["robot"],
+        "stars": 12,
+        "fork": false,
+        "archived": false,
+        "createdAt": "2026-01-01T10:00:00Z",
+        "pushedAt": "2026-11-07T10:00:00Z"
+      }
+    ],
+    "topic:robot-arm pushed:>=2026-11-05 fork:false archived:false": [
+      {
+        "fullName": "Scout-Org/New-Arm",
+        "description": "Fixture: a new robot arm with a URDF",
+        "topics": ["robot", "robot-arm"],
+        "stars": 40,
+        "fork": false,
+        "archived": false,
+        "createdAt": "2026-11-01T10:00:00Z",
+        "pushedAt": "2026-11-07T10:00:00Z"
+      }
+    ]
+  },
+  "code": {
+    "filename:robotheca.yaml": [
+      { "fullName": "scout-org/with-yaml", "path": "robotheca.yaml" }
+    ],
+    "robot extension:urdf": [
+      { "fullName": "scout-org/new-arm", "path": "urdf/new_arm.urdf" },
+      { "fullName": "scout-org/turned-down", "path": "robot.urdf" },
+      { "fullName": "scout-org/in-queue", "path": "model/robot.urdf" }
+    ]
+  }
+}

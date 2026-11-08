@@ -40,7 +40,8 @@ export default async function SimReadyPage() {
         </li>
         <li>
           Every moving part has a real mass and inertia, every sliding joint has
-          limits, and every joint has a motor or an effort limit.
+          limits, and every joint has a motor or an effort limit, or follows a
+          joint that has one (like a gripper&apos;s second finger).
         </li>
         <li>
           It holds together: the robot runs for {SETTLE_SECONDS} seconds with

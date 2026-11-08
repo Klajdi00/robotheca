@@ -12,6 +12,7 @@ import type { AnalyseError } from "@/lib/import/jobs";
 import { CHECK_PATH, GUIDE_PATH } from "@/lib/robot-yaml";
 import { loadProposal, PROPOSAL_DAYS } from "@/lib/robot-yaml/proposals";
 import { publicRobots } from "@/lib/robots/visibility";
+import { simReady, simReadyShown } from "@/lib/simulate/sim-ready";
 import { getUser } from "@/lib/session";
 
 // The robotheca.yaml Robotheca proposes for a repository (the guide's
@@ -100,8 +101,20 @@ export default async function ProposalPage({
       sourcePlatform: "GITHUB",
       sourceRepo: { equals: proposal.repoUrl, mode: "insensitive" },
     }),
-    select: { slug: true, name: true },
+    select: {
+      slug: true,
+      name: true,
+      sourceRepo: true,
+      sourceRef: true,
+      model: { select: { simulation: true } },
+    },
   });
+  // Its Sim-ready result, as its page reads it; only while the label shows
+  // (the owner's rule of 2026-11-08).
+  const sim =
+    listed && simReadyShown()
+      ? simReady({ ...listed, simulation: listed.model?.simulation })
+      : null;
 
   return (
     <Shell title="Your robotheca.yaml">
@@ -184,6 +197,13 @@ export default async function ProposalPage({
             </Link>
             .
           </p>
+          {sim && (
+            <p className="text-[16px] text-text-2">
+              {sim.ready
+                ? "Sim-ready on Robotheca: its model loads in MuJoCo at the commit its page is pinned to, and holds together with gravity."
+                : `Not Sim-ready yet on Robotheca: ${sim.reasons[0] ?? "not checked yet."}`}
+            </p>
+          )}
           <BadgeSection slug={listed.slug} />
         </>
       )}

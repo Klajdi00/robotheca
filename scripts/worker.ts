@@ -27,6 +27,9 @@ import { dueSoftwareIds } from "../src/lib/software/check";
 import { readHubFigures } from "../src/lib/software/hub-job";
 import { undescribedSoftwareIds } from "../src/lib/software/describe";
 import { dueSoftwareStatsIds } from "../src/lib/software/stats";
+import { arxivFetch } from "../src/lib/scout/arxiv";
+import { runDailyScout, scoutArxivOn } from "../src/lib/scout/job";
+import { octokitSearch } from "../src/lib/scout/search";
 import { recover, runJob } from "../src/worker/loop";
 import { childRunner } from "../src/worker/runner";
 
@@ -65,6 +68,15 @@ const LINK_CHECK_FIRST_MS = 10 * 60_000;
  */
 const HUB_FIGURES_EVERY_MS = 60 * 60_000;
 const HUB_FIGURES_FIRST_MS = 15 * 60_000;
+/**
+ * The scout (track B, BUILD_PLAN 2c, src/lib/scout/job.ts): a tick every
+ * hour, the first 20 minutes after the worker starts; it runs once a day
+ * (GitHub's search and arXiv, at most 20 candidates into /admin/survey).
+ * Only with SCOUT=on (the owner's go after the deploy; /bot announces it
+ * since 2026-11-08), never in test mode.
+ */
+const SCOUT_EVERY_MS = 60 * 60_000;
+const SCOUT_FIRST_MS = 20 * 60_000;
 
 const positive = (value: string | undefined, fallback: number) => {
   const n = Number(value);
@@ -147,6 +159,36 @@ async function main() {
       hubFigures();
       setInterval(hubFigures, HUB_FIGURES_EVERY_MS).unref();
     }, HUB_FIGURES_FIRST_MS).unref();
+  }
+
+  if (!testMode() && process.env.SCOUT === "on") {
+    let scouting = false;
+    const scout = () => {
+      if (scouting || stopping) return;
+      scouting = true;
+      runDailyScout({
+        ...deps,
+        search: octokitSearch(),
+        // GitHub only unless SCOUT_ARXIV=on (arXiv's robots.txt, 2026-11-08).
+        fetchArxiv: scoutArxivOn() ? arxivFetch : null,
+      })
+        .then((r) => {
+          if (r.status === "done")
+            console.log(
+              `Scout: ${r.report.found} found, ${r.report.added.length} added to ${r.report.survey}, ${r.report.overCap} over the cap, ${r.report.failed.length} search(es) failed`,
+            );
+          else if (r.status === "failed")
+            console.error(`Scout failed: ${r.error}`);
+        })
+        .catch((e) => console.error("Scout failed:", e))
+        .finally(() => {
+          scouting = false;
+        });
+    };
+    setTimeout(() => {
+      scout();
+      setInterval(scout, SCOUT_EVERY_MS).unref();
+    }, SCOUT_FIRST_MS).unref();
   }
 
   console.log(

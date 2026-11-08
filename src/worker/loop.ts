@@ -11,6 +11,7 @@ import {
 import { runPhotoVideoJob } from "@/lib/media/photo-video";
 import { recordRepoStats } from "@/lib/robots/repo-stats";
 import { runScoreJob, type ScoreJobInput } from "@/lib/score/job";
+import { readCandidates } from "@/lib/scout/read";
 import { runSimulateJob, type SimulateJobInput } from "@/lib/simulate/job";
 import { checkSoftware } from "@/lib/software/check";
 import { describeSoftware } from "@/lib/software/describe";
@@ -84,6 +85,17 @@ export async function runJob(deps: WorkerDeps, job: ClaimedJob) {
         const input = job.input as SimulateJobInput;
         const outcome = await runSimulateJob(deps, input);
         console.log(`Robot ${input.robotId} in MuJoCo: ${outcome}`);
+        break;
+      }
+      case "scout.read": {
+        const urls = (job.input as { urls?: unknown }).urls;
+        const list = Array.isArray(urls)
+          ? urls.filter((u): u is string => typeof u === "string").slice(0, 50)
+          : [];
+        const outcomes = await readCandidates(deps, list);
+        console.log(
+          `Scout: ${outcomes.filter((o) => o.ok).length} of ${list.length} pasted repositories read`,
+        );
         break;
       }
       case "robot.score": {
