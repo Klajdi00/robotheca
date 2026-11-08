@@ -68,6 +68,35 @@ keep it when you merge main.
 
 ## Status
 
+### 2026-11-08 (night): the mascot built; My workshop's text approved
+
+**The owner's answers (2026-11-08), for the lead's "Owner's decisions"**:
+the /privacy text for My workshop **approved exactly as proposed** below
+(the "Your workshop" item replacing "Your parts", and "your workshop" in
+the "Download my data" and "Delete my account" lines); the lead switches
+it on in a coming deploy (those three /privacy changes and
+`WORKSHOP_LIVE = true` in src/lib/workshop.ts, one commit). The workshop
+in the build assistant waits until the assistant opens to everyone.
+
+**Done: item 4, the mascot, design B "the servo"** (3179c3a), from
+mockups/mascot-b/ (main merged in first: a91285b, one conflict at the end
+of schema.prisma, both new models kept, CRLF kept, migrations still match
+the schema). The round button blinks now and then, looks up when the chat
+opens, and thinks (eyes narrow and read, the horn turns) while an answer
+is written; beside each answer, thinking then smiling eyes with one hop.
+CSS only, in its own module; nothing moves with "reduce motion" (unit
+test). **Checked here**: lint, format, 1,982 unit tests; in a browser
+(test mode, answers from fixtures) each state at 1440 px light and 390 px
+dark, and with reduced motion (no animation at all); no page error.
+**Not run here**: the browser tests (they find the button by its name,
+unchanged).
+
+**Ready for the check: 3179c3a.**
+
+**Next**: nothing left in my brief's list but the load-test report (when
+the lead sends the night run's output). Proposals welcome; meanwhile I
+sweep my pages at 390 px for sideways scroll and contrast.
+
 ### 2026-11-08 (evening): item 6, "My workshop": the /privacy proposal
 
 **What My workshop stores (new)**: only a **budget**, an amount and its
