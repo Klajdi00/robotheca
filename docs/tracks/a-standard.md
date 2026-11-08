@@ -417,7 +417,7 @@ schedule line, or track B adds both.
   the type check.
 
 **Ready for the check: spec 1.0 and the generator, with item 4's badge
-and visits and the /privacy additions (this branch's latest commit).**
+and visits and the /privacy additions: 8b10006.**
 What to look at: /robotheca-yaml (the "Make my robotheca.yaml" box,
 signed out and signed in), /robotheca-yaml/make/<id>, /robotheca-yaml/spec,
 /robotheca-yaml/check, /robot-yaml and /robot-yaml/check (both
@@ -428,4 +428,58 @@ prisma/schema.prisma` on a test database: this session cannot), and
 tests/db/robotheca-yaml-proposals.test.ts, tests/db/creator-visits.test.ts.
 Browser specs: tests/e2e/robotheca-yaml.spec.ts, phone-layout.spec.ts.
 
-- Next: item 5 (adoption drafts, docs/adoption/).
+### Item 5, adoption drafts: done (nothing sent)
+
+docs/adoption/: README.md (the 20, why each, how they were made, the
+message, what was left out and why) and one draft per project: the
+proposed robotheca.yaml 1.0, the pull request's title and message, its
+sources, notes, and the lead's checks before sending. Facts from the
+repository only (seed files, docs/batches/ reports and batch files),
+matched by repository. 18 files are valid as they stand; MABEL
+(robotmabel/open_mabel) and YUBI lack the level, which our records do
+not hold (take it from the live page). Three messages carry one
+question only the creators can answer (Asimov 1's software licence file,
+Project Quiver's single licence, YUBI's software in another
+repository); no message holds a number or says what the law says.
+tests/unit/robot-yaml/adoption.test.ts keeps the files valid as the
+spec changes. **For the owner:** read the drafts and say yes or no to
+each (file and message); the lead sends the approved ones, at most 5 a
+day, once 1.0 and the generator are live, after the checks in each
+draft.
+
+**The owner's word on the drafts (2026-11-08):** approved in principle,
+with sending rules now in docs/adoption/README.md: nothing before 1.0
+and the generator are live; at most 5 a day; each checked against the
+live page; companies and institutions (YUBI, the JPL rover, JetRacer,
+reBot DevArm, Asimov 1) get an issue first, and a pull request only
+after their yes (each of their drafts holds the issue's text); the 15
+others get the pull request as drafted; Seeed and Menlo Research wait
+until they have answered what is already open with them; the SO-101
+draft is shown to the owner before the first send. A unit test keeps
+each draft in line with these rules.
+
+**Item 3's last part, the Sim-ready line: done**, shown only while the
+Sim-ready label shows (simReadyShown, SIM_READY_LABEL: off on every live
+page until the owner's go, 2026-11-08).
+- The checker reads only the file in the browser and sends nothing, so
+  it cannot run MuJoCo: for a valid file it says which model Sim-ready
+  will check once the robot is on Robotheca (files.mujoco first, else
+  files.urdf), or that it needs one named (src/lib/robot-yaml/sim-ready-line.ts).
+  The page is made again every 5 minutes on the server, so the switch
+  takes effect without a new build.
+- The generator's result, for a robot already listed: its actual
+  Sim-ready result, read as its page reads it (track B's simReady(),
+  used, not changed).
+- Checked in the browser: no line with the switch off; the line with it
+  on (SIM_READY_LABEL=on); nothing scrolls sideways at 390 px. The
+  generator's sentence needs a signed-in visitor and a listed robot:
+  GitHub's full check.
+
+**My brief's items are all done, except two that wait on others:**
+the item 4 weekly update (the worker's schedule: track B or the lead;
+proposal above) and sending the adoption drafts (the lead, after the
+deploy, on the owner's rules).
+
+- Next: the lead's word (the full check of this branch's newest
+  commits: the adoption rules, the Sim-ready line), and whatever the
+  owner or the lead gives track A next.
