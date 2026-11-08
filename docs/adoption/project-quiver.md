@@ -4,6 +4,8 @@
 pull request; the lead sends it (at most 5 a day), after the checks
 below.
 
+**First step: the pull request as drafted** (an independent maker or a community project).
+
 - Repository: https://github.com/Arrow-air/project-quiver
 - Robotheca page: https://robotheca.org/robots/project-quiver
 - Why: The best-documented drone in the reports (score 79 at publishing), from an organisation (Arrow Air).
@@ -68,6 +70,8 @@ source:
 
 ## Before sending (the lead)
 
+0. 1.0 and the generator are live on robotheca.org, and today's sends
+   stay at 5 at most (issues and pull requests together).
 1. Open https://robotheca.org/robots/project-quiver and the repository: compare every
    line of the file with the live page (type, level, licences) and fix
    any difference in this file first.
@@ -75,5 +79,5 @@ source:
    add the `files` paths it finds at the newest commit (our records
    rarely hold them), then check the whole file in the checker.
 3. Check the repository has no robotheca.yaml or robot.yaml already,
-   and no open pull request from Robotheca.
+   and no open pull request or issue from Robotheca about it.
 4. The owner's yes on this exact file and message, then send.

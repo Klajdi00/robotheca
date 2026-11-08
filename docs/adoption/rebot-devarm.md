@@ -4,6 +4,10 @@
 pull request; the lead sends it (at most 5 a day), after the checks
 below.
 
+**First step: an issue, not a pull request** (a company or an institution: the owner's rule of 2026-11-08). The issue below asks whether they would welcome the pull request; the pull request is opened only after they say yes.
+
+**Wait:** Seeed has Robotheca's licence issue open: nothing about robotheca.yaml goes to Seeed until they have answered it (the owner, 2026-11-08).
+
 - Repository: https://github.com/Seeed-Projects/reBot-DevArm
 - Robotheca page: https://robotheca.org/robots/rebot-devarm-b601-dm
 - Why: A seed robot from Seeed Studio, a company that sells parts: a file it maintains keeps the page exact as the design changes.
@@ -69,7 +73,28 @@ tested:
   > guide linked from the README (step 1 assembly, step 2 motor IDs, step 3
   > calibration and first run). Times are not stated.
 
-## The pull request
+## The issue (first)
+
+**Title:** Would you welcome a pull request adding robotheca.yaml?
+
+**Message:**
+
+> Hi! I run Robotheca (robotheca.org), a library of open-source robots
+> people can rebuild. reBot DevArm B601-DM is listed there: https://robotheca.org/robots/rebot-devarm-b601-dm
+>
+> Would you welcome a pull request adding one small file at the root of
+> this repository, robotheca.yaml? It describes the robot in a standard
+> way: its name, type, level, licences and where its files are, so that
+> Robotheca and other tools read it as you mean it. It would change
+> nothing else. I would open it only if you say yes, and a no is
+> completely fine.
+>
+> The format is open (CC BY 4.0): https://robotheca.org/robotheca-yaml/spec
+>
+> Thank you for publishing reBot DevArm B601-DM openly.
+> Klajdi, Robotheca
+
+## The pull request (only after they say yes in the issue)
 
 **Title:** Add robotheca.yaml, a one-file description of reBot DevArm B601-DM
 
@@ -98,6 +123,9 @@ tested:
 
 ## Before sending (the lead)
 
+0. 1.0 and the generator are live on robotheca.org, and today's sends
+   stay at 5 at most (issues and pull requests together).
+   Seeed has Robotheca's licence issue open: nothing about robotheca.yaml goes to Seeed until they have answered it (the owner, 2026-11-08).
 1. Open https://robotheca.org/robots/rebot-devarm-b601-dm and the repository: compare every
    line of the file with the live page (type, level, licences) and fix
    any difference in this file first.
@@ -105,5 +133,5 @@ tested:
    add the `files` paths it finds at the newest commit (our records
    rarely hold them), then check the whole file in the checker.
 3. Check the repository has no robotheca.yaml or robot.yaml already,
-   and no open pull request from Robotheca.
-4. The owner's yes on this exact file and message, then send.
+   and no open pull request or issue from Robotheca about it.
+4. The owner's yes on this exact issue, file and message; open the issue; open the pull request only after their yes in it.

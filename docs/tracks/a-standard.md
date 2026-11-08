@@ -447,5 +447,17 @@ each (file and message); the lead sends the approved ones, at most 5 a
 day, once 1.0 and the generator are live, after the checks in each
 draft.
 
-- Next: the lead's or the owner's word on the drafts and on the check;
-  the item 4 weekly update waits for the schedule (track B or the lead).
+**The owner's word on the drafts (2026-11-08):** approved in principle,
+with sending rules now in docs/adoption/README.md: nothing before 1.0
+and the generator are live; at most 5 a day; each checked against the
+live page; companies and institutions (YUBI, the JPL rover, JetRacer,
+reBot DevArm, Asimov 1) get an issue first, and a pull request only
+after their yes (each of their drafts holds the issue's text); the 15
+others get the pull request as drafted; Seeed and Menlo Research wait
+until they have answered what is already open with them; the SO-101
+draft is shown to the owner before the first send. A unit test keeps
+each draft in line with these rules.
+
+- Next: item 3's last part, the Sim-ready line in the checker (track B's
+  Sim-ready is now in main); the item 4 weekly update waits for the
+  schedule (track B or the lead).

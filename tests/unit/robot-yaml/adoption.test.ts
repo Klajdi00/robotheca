@@ -48,6 +48,44 @@ describe("the adoption drafts", () => {
     expect(result.robot.source.ref).toBeUndefined();
   });
 
+  // The owner's sending rules (2026-11-08, docs/adoption/README.md).
+  const ISSUE_FIRST = [
+    "asimov-1.md",
+    "jetracer.md",
+    "jpl-open-source-rover.md",
+    "rebot-devarm.md",
+    "yubi.md",
+  ];
+  const WAITING = ["asimov-1.md", "rebot-devarm.md"];
+
+  it.each(drafts)(
+    "%s: companies get an issue first, others the pull request",
+    (f) => {
+      const markdown = readFileSync(path.join(dir, f), "utf8");
+      if (ISSUE_FIRST.includes(f)) {
+        expect(markdown).toContain(
+          "**First step: an issue, not a pull request**",
+        );
+        expect(markdown).toContain("## The issue (first)");
+        expect(markdown).toContain(
+          "## The pull request (only after they say yes in the issue)",
+        );
+      } else {
+        expect(markdown).toContain(
+          "**First step: the pull request as drafted**",
+        );
+        expect(markdown).not.toContain("## The issue (first)");
+      }
+      expect(markdown.includes("**Wait:**")).toBe(WAITING.includes(f));
+    },
+  );
+
+  it("SO-101 is shown to the owner before the first send", () => {
+    expect(readFileSync(path.join(dir, "so-101.md"), "utf8")).toContain(
+      "**Shown to the owner before the first send of all**",
+    );
+  });
+
   it.each(drafts)("%s: nothing is sent: the draft says so", (f) => {
     expect(readFileSync(path.join(dir, f), "utf8")).toContain(
       "**Status: draft. Nothing is opened or sent.**",

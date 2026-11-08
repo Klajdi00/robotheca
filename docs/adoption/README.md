@@ -1,11 +1,34 @@
 # robotheca.yaml adoption: 20 drafts (track A, item 5)
 
 **Drafts only. Nothing is opened on GitHub and nothing is sent.** The
-owner approves each pull request (its file and its message); the lead
-sends the approved ones, at most 5 a day (docs/ROBOTHECA_YAML_PLAN.md,
-part e). Written on 2026-11-08, after spec 1.0 was approved; send only
-once 1.0, the generator and the checker are live, since each message
-links to them.
+owner approved the 20 drafts in principle on 2026-11-08, with the
+sending rules below; the lead sends.
+
+## Sending rules (the owner, 2026-11-08)
+
+1. **Nothing is sent before 1.0 and the generator are live** on
+   robotheca.org (each message links to the spec and the checker).
+2. **At most 5 a day**, issues and pull requests together.
+3. **Each one checked against the live robot page first** (the checks at
+   the end of each draft: the live page, the generator for the `files`
+   paths, the checker, nothing already there).
+4. **Companies and institutions: an issue first**, asking whether they
+   would welcome a pull request adding robotheca.yaml; **no pull request
+   until they say yes.** These five, whose drafts hold the issue's text:
+   Toyota's YUBI, the NASA JPL Open Source Rover, NVIDIA JetRacer,
+   Seeed's reBot DevArm, Menlo Research's Asimov 1.
+5. **Independent makers and community projects: the pull request as
+   drafted** (the other 15).
+6. **Nobody we are already waiting on**: Seeed has Robotheca's licence
+   issue open, and Menlo Research has the owner's email; both wait until
+   they have answered (their drafts say so).
+7. **The SO-101 draft (file and message) is shown to the owner before the
+   first send of all**, to check the tone.
+
+So the first sends are the SO-101 pull request (after the owner's look),
+then the other independent makers and community projects, and the three
+issues to Toyota, NASA JPL and NVIDIA; Seeed and Menlo come once they
+have answered.
 
 ## The 20 projects
 

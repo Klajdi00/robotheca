@@ -4,6 +4,8 @@
 pull request; the lead sends it (at most 5 a day), after the checks
 below.
 
+**First step: an issue, not a pull request** (a company or an institution: the owner's rule of 2026-11-08). The issue below asks whether they would welcome the pull request; the pull request is opened only after they say yes.
+
 - Repository: https://github.com/Toyota/yubi-hw
 - Robotheca page: https://robotheca.org/robots/yubi
 - Why: Published from the scout's first list (2026-11-08), from Toyota's research centre; its software is in another repository, which external_links of type code can say.
@@ -40,7 +42,28 @@ external_links:
 - scout-1108.json: this repository holds no software; the ROS 2 software is airoa-org/yubi-sw, Apache-2.0. The draft gives that licence for software, and the code link; main's commit 5a73dc2 links it on the page the same way. Check both on the live page.
 - scout-1108.json: COMMERCIAL.md allows making and selling with the licence notice, attribution and the source location.
 
-## The pull request
+## The issue (first)
+
+**Title:** Would you welcome a pull request adding robotheca.yaml?
+
+**Message:**
+
+> Hi! I run Robotheca (robotheca.org), a library of open-source robots
+> people can rebuild. YUBI is listed there: https://robotheca.org/robots/yubi
+>
+> Would you welcome a pull request adding one small file at the root of
+> this repository, robotheca.yaml? It describes the robot in a standard
+> way: its name, type, level, licences and where its files are, so that
+> Robotheca and other tools read it as you mean it. It would change
+> nothing else. I would open it only if you say yes, and a no is
+> completely fine.
+>
+> The format is open (CC BY 4.0): https://robotheca.org/robotheca-yaml/spec
+>
+> Thank you for publishing YUBI openly.
+> Klajdi, Robotheca
+
+## The pull request (only after they say yes in the issue)
 
 **Title:** Add robotheca.yaml, a one-file description of YUBI
 
@@ -73,6 +96,8 @@ external_links:
 
 ## Before sending (the lead)
 
+0. 1.0 and the generator are live on robotheca.org, and today's sends
+   stay at 5 at most (issues and pull requests together).
 1. Open https://robotheca.org/robots/yubi and the repository: compare every
    line of the file with the live page (type, level, licences) and fix
    any difference in this file first.
@@ -80,5 +105,5 @@ external_links:
    add the `files` paths it finds at the newest commit (our records
    rarely hold them), then check the whole file in the checker.
 3. Check the repository has no robotheca.yaml or robot.yaml already,
-   and no open pull request from Robotheca.
-4. The owner's yes on this exact file and message, then send.
+   and no open pull request or issue from Robotheca about it.
+4. The owner's yes on this exact issue, file and message; open the issue; open the pull request only after their yes in it.
