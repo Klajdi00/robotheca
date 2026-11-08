@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { MentionedBy as Names } from "@/app/api/mentions/route";
 
-// "Mentioned by RoboActu, Weekly Robotics, …" at the bottom of every page
+// "Mentioned by ROS News, Weekly Robotics, …" at the bottom of every page
 // (the owner, 2026-11-06, item 4b), linking to /press. The names come from
 // /api/mentions once the page is shown; nothing shows until then, or when
 // there is none.

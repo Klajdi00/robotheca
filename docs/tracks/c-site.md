@@ -58,5 +58,50 @@ keep it when you merge main.
 
 ## Status
 
-(Write here: done today, tomorrow, blocked by, questions for the owner,
-"Ready for the check: <commit>".)
+### 2026-11-08
+
+**Done today**
+- Branch `track/c-site` made from main (b68a36f).
+- Item 1, small fixes:
+  - The score's Software line now says "Built on Arduino" (and "ROS 2",
+    "LeRobot"), the name the site uses elsewhere, not robot.yaml's key
+    "arduino". Unit test added.
+  - Try it's "Walking and balancing need the creators' own controllers…"
+    now shows only for robots on legs (humanoids, quadrupeds, hexapods),
+    not for wheeled robots, arms or drones (src/lib/robots/legged.ts,
+    unit test).
+
+**For the lead**
+- Scores are stored, so live robot pages keep "built on arduino" until
+  they are scored again: after the deploy, `npm run robots:score -- --all
+  --dry` first, then `--all`. Only the Software line's text should change,
+  not any number.
+- To pass the robot's category to the simulator I touched three lines
+  outside my files: `src/app/robots/[slug]/try/page.tsx` (track B's: one
+  import and one prop), `src/components/simulate/simulator.tsx` (an
+  optional `legged` prop) and `src/lib/data/robots.ts` (`category` added to
+  getSimulation's select). Track B may want to know before they merge.
+- Cloud setup, two things that made tests fail here, not code problems:
+  1. The environment sets `ROBOTHECA_TEST_MODE`, so one unit test
+     (visibility) and one database test (import, local-only robots) fail.
+     I run `env -u ROBOTHECA_TEST_MODE npm test` and `… npm run test:db`.
+     Removing it from the environment's variables would fix it for every
+     track.
+  2. Ubuntu's pgvector is 0.6.0; the migrations need `halfvec` (0.7 or
+     later). I built pgvector 0.8.0 from its source for this session. The
+     setup script should install a newer pgvector (the PostgreSQL apt
+     repository's `postgresql-16-pgvector`, or a build of v0.8.0).
+
+**Checks**: lint, type check, 1,732 unit tests, 196 database tests pass.
+
+**Ready for the check: be743bd** (item 1). To look at:
+a robot page's score (Software line) for an Arduino robot; Try it on a
+wheeled robot (no walking line) and on a humanoid (the line shows).
+
+**Tomorrow**: item 2, proposals for the home page's numbers band,
+collection card photos, the Collections search box and the currency
+picker, with screenshots at 390 px and desktop.
+
+**Blocked by**: nothing.
+
+**Questions for the owner**: none yet.

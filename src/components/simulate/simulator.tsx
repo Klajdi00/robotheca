@@ -48,7 +48,14 @@ const ERRORS: Record<ViewerErrorCode, string> = {
 const button =
   "inline-flex min-h-11 items-center rounded-button border border-border-strong px-4 text-[14px] font-semibold hover:bg-selected";
 
-export function Simulator({ plan }: { plan: SimulationPlan }) {
+export function Simulator({
+  plan,
+  legged = false,
+}: {
+  plan: SimulationPlan;
+  /** A humanoid, quadruped or hexapod: say walking isn't simulated. */
+  legged?: boolean;
+}) {
   const [state, setState] = useState<State>({ status: "idle" });
   const [values, setValues] = useState<number[]>([]);
   const [gravity, setGravity] = useState(true);
@@ -205,11 +212,17 @@ export function Simulator({ plan }: { plan: SimulationPlan }) {
       >
         <div className="sticky top-0 z-10 overflow-hidden rounded-panel border border-border stage lg:top-4">
           <div
-            className={`relative h-[clamp(300px,56vw,560px)] max-h-[45dvh] ${
-              ready
-                ? "lg:h-[min(640px,calc(100dvh-6rem))] lg:max-h-none"
-                : "lg:max-h-none"
-            }`}
+            // Before it starts, the box grows with its text (a phone's
+            // 300 px cut it, 2026-11-08); running, the stage keeps its size.
+            className={
+              !active
+                ? "relative flex min-h-[clamp(300px,56vw,560px)] items-center justify-center"
+                : `relative h-[clamp(300px,56vw,560px)] max-h-[45dvh] ${
+                    ready
+                      ? "lg:h-[min(640px,calc(100dvh-6rem))] lg:max-h-none"
+                      : "lg:max-h-none"
+                  }`
+            }
           >
             <div
               ref={hostRef}
@@ -233,7 +246,7 @@ export function Simulator({ plan }: { plan: SimulationPlan }) {
               </p>
             )}
             {!active && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center">
+              <div className="relative flex w-full flex-col items-center justify-center gap-4 p-6 text-center">
                 <p className="max-w-[46ch] text-[16px] text-text-2">
                   Watch the robot move, then move each joint yourself within its
                   real limits: the part it moves lights up. MuJoCo runs in your
@@ -441,13 +454,18 @@ export function Simulator({ plan }: { plan: SimulationPlan }) {
             ).
           </p>
         ) : (
-          <p>
+          <p className="[overflow-wrap:anywhere]">
             Files come from GitHub at commit {sha}
             {plan.mjcf
               ? `: the creator's MuJoCo scene (${plan.mjcf.path}) when it loads, else the URDF.`
-              : `: the URDF (${plan.urdf.path}) and its meshes.`}{" "}
-            Walking and balancing need the creators&apos; own controllers and
-            are not simulated here.
+              : `: the URDF (${plan.urdf.path}) and its meshes.`}
+            {legged && (
+              <>
+                {" "}
+                Walking and balancing need the creators&apos; own controllers
+                and are not simulated here.
+              </>
+            )}
           </p>
         )}
         {ready?.source.fallback && (

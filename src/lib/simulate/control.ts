@@ -142,6 +142,56 @@ export function jointForce(
   return control.kp! * (target - q) - control.kd! * qd;
 }
 
+/** What the controls read and write in MuJoCo's MjData. */
+export interface ControlData {
+  ctrl: { [i: number]: number };
+  qfrc_applied: { [i: number]: number };
+  qpos: ArrayLike<number>;
+  qvel: ArrayLike<number>;
+}
+
+/**
+ * Where each control starts: a motor at the model's first keyframe when it
+ * has one, a joint target where the joint is (after the keyframe), else
+ * the control's own value. The browser and the worker's physics check
+ * start the same way.
+ */
+export function startTargets(
+  mode: "motors" | "joints",
+  controls: Control[],
+  data: Pick<ControlData, "qpos">,
+  keyCtrl: ArrayLike<number> | null,
+): number[] {
+  return controls.map((c) =>
+    mode === "motors" && keyCtrl
+      ? clamp(keyCtrl[c.index] ?? c.value, c.min, c.max)
+      : mode === "joints"
+        ? clamp(data.qpos[c.qposadr!], c.min, c.max)
+        : c.value,
+  );
+}
+
+/** One step's commands: the motors' controls, or each joint target's force. */
+export function applyControls(
+  mode: "motors" | "joints",
+  controls: Control[],
+  targets: number[],
+  data: ControlData,
+): void {
+  if (mode === "motors") {
+    for (const [i, c] of controls.entries()) data.ctrl[c.index] = targets[i];
+    return;
+  }
+  for (const [i, c] of controls.entries()) {
+    data.qfrc_applied[c.dofadr!] = jointForce(
+      c,
+      targets[i],
+      data.qpos[c.qposadr!],
+      data.qvel[c.dofadr!],
+    );
+  }
+}
+
 /**
  * A joint's name as people read it (2026-10-11): "left_shoulder_joint" →
  * "Left shoulder", "shoulderPan" → "Shoulder pan", "joint3" → "Joint 3".

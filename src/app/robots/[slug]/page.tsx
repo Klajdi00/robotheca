@@ -59,6 +59,13 @@ import { formatMoney } from "@/lib/money/format";
 import { correctionsShown } from "@/lib/corrections/correction";
 import { tagsOf } from "@/lib/robots/sensors";
 import { makerKit } from "@/lib/robots/maker-kits";
+import { partsOnRequest } from "@/lib/robots/parts-on-request";
+import {
+  licenseFileUrl,
+  repoName,
+  type SoftwareElsewhere,
+  softwareElsewhere,
+} from "@/lib/robots/software-elsewhere";
 import { thingiverseDesign, thingUrl } from "@/lib/robots/thingiverse";
 import { classifyLicense, classifyRobotLicenses } from "@/lib/licenses";
 import { REASON_NOTE, USE_LABEL } from "@/components/robots/license-notes";
@@ -99,6 +106,7 @@ import { formatSpecs } from "@/lib/robots/specs";
 import { frameworkName } from "@/lib/robots/frameworks";
 import { categoryScope } from "@/lib/robots/collections";
 import { OrderBoard } from "@/components/robots/order-board";
+import { SimulationSection } from "@/components/simulate/simulation-section";
 import { entryHref } from "@/lib/software/public";
 
 // The robot page (the redesign's step 4, docs/design/Robotheca
@@ -228,6 +236,19 @@ function licenseValue(expression: string, custom: CustomLicenses) {
     </External>
   ) : (
     <span>{expression}</span>
+  );
+}
+
+/** ", from airoa-org/yubi-sw": software under another repository's licence file. */
+function SoftwareFrom({ elsewhere }: { elsewhere: SoftwareElsewhere | null }) {
+  if (!elsewhere) return null;
+  return (
+    <span className="font-normal">
+      , from{" "}
+      <External href={licenseFileUrl(elsewhere)} className={inlineLink}>
+        {repoName(elsewhere)}
+      </External>
+    </span>
   );
 }
 
@@ -574,6 +595,10 @@ export default async function RobotPage({
   const thing = thingiverseDesign(robot.sourceRepo);
   // A kit its makers sell (maker-kits.ts): a link, no price.
   const kit = makerKit(robot.sourceRepo, robot.commercialUse);
+  // A parts list the maker sends on request (parts-on-request.ts).
+  const onRequest = partsOnRequest(robot.sourceRepo);
+  // Software in another repository, under its own licence file.
+  const elsewhere = softwareElsewhere(robot.sourceRepo);
   const suggester = data.suggestedBy;
   const custom = (robot.customLicenses ?? {}) as unknown as CustomLicenses;
   const creator = robot.sourceOwner && (
@@ -933,6 +958,14 @@ export default async function RobotPage({
             "External list"
           ) : listDoc ? (
             `A ${listDoc.kind}`
+          ) : onRequest ? (
+            // Sent by the maker on request (parts-on-request.ts).
+            <External
+              href={onRequest.url}
+              className={`font-normal ${inlineLink}`}
+            >
+              {onRequest.text}
+            </External>
           ) : (
             <span className="font-normal text-muted">Not listed</span>
           )}
@@ -955,9 +988,10 @@ export default async function RobotPage({
             </Spec>
             <Spec
               term="Software license"
-              stacked={robot.softwareLicense.length > LONG_VALUE}
+              stacked={robot.softwareLicense.length > LONG_VALUE || !!elsewhere}
             >
               {licenseValue(robot.softwareLicense, custom)}
+              <SoftwareFrom elsewhere={elsewhere} />
             </Spec>
           </>
         )}
@@ -1473,6 +1507,12 @@ export default async function RobotPage({
                     </External>
                   ))}
                 </div>
+              ) : onRequest ? (
+                <p className="mt-4 text-[15px]">
+                  <External href={onRequest.url} className={inlineLink}>
+                    {onRequest.text}
+                  </External>
+                </p>
               ) : (
                 <p className="mt-4 text-[15px] text-muted">
                   This repository has no parts list Robotheca can read yet.
@@ -1815,6 +1855,7 @@ export default async function RobotPage({
                     </Spec>
                     <Spec term="Software license">
                       {licenseValue(robot.softwareLicense, custom)}
+                      <SoftwareFrom elsewhere={elsewhere} />
                     </Spec>
                   </>
                 )}
@@ -1867,19 +1908,13 @@ export default async function RobotPage({
             </RobotSection>
 
             {data.canSimulate && !thing && (
-              <RobotSection id="simulation" title="Simulation">
-                <p className="mt-3 max-w-[68ch] text-[15px] text-text-2">
-                  {robot.name} runs in MuJoCo in your browser, from the
-                  creator&apos;s own files at the pinned commit: move each joint
-                  within its real limits.
-                </p>
-                <Link
-                  href={`/robots/${robot.slug}/try`}
-                  className="mt-3 inline-flex min-h-11 items-center rounded-button border-2 border-text px-4 text-[15px] font-bold hover:bg-panel-2"
-                >
-                  Try it in the browser
-                </Link>
-              </RobotSection>
+              <SimulationSection
+                slug={robot.slug}
+                name={robot.name}
+                simReady={data.simReady}
+                lerobot={data.softwareLinks.some((l) => l.slug === "lerobot")}
+                files={data.simulationFiles}
+              />
             )}
           </div>
 

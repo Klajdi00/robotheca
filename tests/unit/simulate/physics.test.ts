@@ -1,0 +1,186 @@
+import loadMujoco from "@mujoco/mujoco";
+import { describe, expect, it } from "vitest";
+import {
+  judgePhysics,
+  measurePhysics,
+  PHYSICS_VERSION,
+  type PhysicsMeasures,
+  physicsCheck,
+} from "@/lib/simulate/physics";
+
+// The worker's physics check (BUILD_PLAN 2b): a loaded model runs 3 s with
+// gravity, held by the browser's own controls, and judgePhysics says
+// whether it held together.
+
+const inertial = (mass: number, at = "0 0 0.1") =>
+  `<inertial><origin xyz="${at}"/><mass value="${mass}"/><inertia ixx="0.001" iyy="0.001" izz="0.001" ixy="0" ixz="0" iyz="0"/></inertial>`;
+const box = `<collision><geometry><box size="0.02 0.02 0.2"/></geometry></collision>`;
+
+/** A two-link arm on a fixed base, its joints as given. */
+const arm = (joint1: string, joint2: string) => `<robot name="arm">
+  <link name="base">${inertial(1, "0 0 0")}</link>
+  <link name="upper">${inertial(0.2)}${box}</link>
+  <link name="lower">${inertial(0.1)}${box}</link>
+  <joint name="shoulder" ${joint1}><parent link="base"/><child link="upper"/><origin xyz="0 0 0.1"/><axis xyz="1 0 0"/></joint>
+  <joint name="elbow" ${joint2}><parent link="upper"/><child link="lower"/><origin xyz="0 0 0.2"/><axis xyz="1 0 0"/></joint>
+</robot>`;
+const revolute = `type="revolute"><limit lower="-1.5" upper="1.5" effort="3" velocity="1"/></joint`;
+
+async function run(xml: string, name = "robot.urdf") {
+  const mujoco = await loadMujoco();
+  const vfs = new mujoco.MjVFS();
+  vfs.addBuffer(name, new TextEncoder().encode(xml));
+  const model = mujoco.MjModel.from_xml_path(name, vfs);
+  try {
+    return measurePhysics(mujoco, model);
+  } finally {
+    model.delete();
+    vfs.delete();
+  }
+}
+
+// `type="revolute"><limit …/></joint` closes the joint tag the template opens.
+const joint = (j: string) => j.replace(/<\/joint$/, "");
+
+describe("the settle test in MuJoCo", () => {
+  it("passes an arm with limits and effort limits, held where it starts", async () => {
+    const measures = await run(arm(joint(revolute), joint(revolute)));
+    expect(measures).toMatchObject({
+      seconds: 3,
+      finite: true,
+      unstable: false,
+      movingBodies: 2,
+      invalidMasses: 0,
+      joints: 2,
+      limited: 2,
+      unlimitedHinges: 0,
+      driven: 2,
+      motors: 0,
+    });
+    expect(measures.endSpeed).toBeLessThan(0.5);
+    const check = judgePhysics(measures);
+    expect(check.problems).toEqual([]);
+    expect(check.passed).toBe(true);
+  }, 60_000);
+
+  it("counts a wheel (continuous joint) as a hinge without limits", async () => {
+    const measures = await run(
+      arm(
+        joint(revolute),
+        `type="continuous"><limit effort="1" velocity="5"/>`,
+      ),
+    );
+    expect(measures).toMatchObject({
+      joints: 2,
+      limited: 1,
+      unlimitedHinges: 1,
+    });
+    expect(judgePhysics(measures).passed).toBe(true);
+  }, 60_000);
+
+  it("finds joints with no motor and no effort limit", async () => {
+    const measures = await run(
+      arm(
+        `type="revolute"><limit lower="-1" upper="1" velocity="1"/>`,
+        `type="revolute"><limit lower="-1" upper="1" velocity="1"/>`,
+      ),
+    );
+    expect(measures.driven).toBe(0);
+    expect(judgePhysics(measures).problems).toContain(
+      "2 joints have no motor and no effort limit.",
+    );
+  }, 60_000);
+
+  it("finds a free robot that falls away (no floor)", async () => {
+    const measures = await run(
+      `<mujoco><worldbody><body name="b" pos="0 0 1"><freejoint/><geom type="box" size="0.1 0.1 0.1" mass="1"/>
+        <body name="c" pos="0 0 0.2"><joint name="h" type="hinge" range="-1 1" actuatorfrcrange="-2 2"/><geom type="box" size="0.05 0.05 0.05" mass="0.2"/></body>
+      </body></worldbody></mujoco>`,
+      "scene.xml",
+    );
+    expect(measures.maxDisplacement).toBeGreaterThan(30);
+    const check = judgePhysics(measures);
+    expect(check.passed).toBe(false);
+    expect(check.problems.join(" ")).toMatch(/flew off or fell away/);
+  }, 60_000);
+
+  it("passes the same robot standing on a floor", async () => {
+    const measures = await run(
+      `<mujoco><worldbody><geom type="plane" size="5 5 0.1"/><body name="b" pos="0 0 0.1"><freejoint/><geom type="box" size="0.1 0.1 0.1" mass="1"/>
+        <body name="c" pos="0 0 0.2"><joint name="h" type="hinge" range="-1 1" actuatorfrcrange="-2 2"/><geom type="box" size="0.05 0.05 0.05" mass="0.2"/></body>
+      </body></worldbody></mujoco>`,
+      "scene.xml",
+    );
+    expect(judgePhysics(measures).problems).toEqual([]);
+  }, 60_000);
+});
+
+const good: PhysicsMeasures = {
+  seconds: 3,
+  finite: true,
+  unstable: false,
+  extent: 0.4,
+  maxDisplacement: 0.05,
+  endSpeed: 0.001,
+  endSpin: 0.01,
+  movingBodies: 6,
+  invalidMasses: 0,
+  totalMass: 1.2,
+  joints: 6,
+  limited: 6,
+  unlimitedHinges: 0,
+  driven: 6,
+  motors: 6,
+};
+
+describe("judgePhysics", () => {
+  it("names each problem in plain words", () => {
+    const check = judgePhysics({
+      ...good,
+      finite: false,
+      unstable: true,
+      invalidMasses: 1,
+      limited: 4,
+      driven: 5,
+    });
+    expect(check.passed).toBe(false);
+    expect(check.problems).toEqual([
+      "Its numbers became invalid while it ran (NaN).",
+      "MuJoCo found it unstable and had to reset it.",
+      "1 moving part has no valid mass or inertia.",
+      "2 sliding joints have no limits.",
+      "1 joint has no motor and no effort limit.",
+    ]);
+  });
+
+  it("allows a small robot to sag up to a metre, a large one three sizes", () => {
+    const small = { ...good, extent: 0.2 };
+    expect(judgePhysics({ ...small, maxDisplacement: 0.9 }).passed).toBe(true);
+    expect(judgePhysics({ ...small, maxDisplacement: 1.1 }).passed).toBe(false);
+    expect(
+      judgePhysics({ ...good, extent: 2, maxDisplacement: 5.9 }).passed,
+    ).toBe(true);
+  });
+
+  it("fails a robot still moving at the end", () => {
+    expect(judgePhysics({ ...good, endSpeed: 0.8 }).problems).toEqual([
+      "It was still moving after 3 seconds (0.80 m/s).",
+    ]);
+    expect(judgePhysics({ ...good, endSpin: 20 }).passed).toBe(false);
+  });
+
+  it("fails a model with nothing that moves", () => {
+    expect(
+      judgePhysics({ ...good, joints: 0, limited: 0, driven: 0 }).problems,
+    ).toEqual(["It has no joints that move."]);
+  });
+
+  it("reads back only a stored check of the current version", () => {
+    const stored = JSON.parse(JSON.stringify(judgePhysics(good)));
+    expect(physicsCheck(stored)?.passed).toBe(true);
+    expect(physicsCheck({ ...stored, version: PHYSICS_VERSION - 1 })).toBe(
+      null,
+    );
+    expect(physicsCheck(null)).toBe(null);
+  });
+});

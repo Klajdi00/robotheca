@@ -344,7 +344,8 @@ function software(f: ScoreFacts): ScoreComponent {
       : f.linkedCode &&
         "code linked in another repository (not checked by Robotheca)",
     f.howToRun && "instructions to install or run it",
-    f.framework && `built on ${f.framework}`,
+    // The framework's own name ("Arduino", "ROS 2"), not robot.yaml's key.
+    f.framework && `built on ${frameworkName(f.framework)}`,
   ].filter(Boolean);
   return {
     key: "software",

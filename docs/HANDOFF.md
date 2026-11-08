@@ -146,10 +146,13 @@ Older steps that are the owner's: OWNER_QUEUE.md "Now".
 
 ## Now (8 November)
 
-**a8d79a4 is live** (2026-11-08, backup pre-1108-20261108-1045) and
-Asimov 1 was re-read on the server (43aa368). Branch **next-1108**
-(4c54629): the /privacy line on the Press page's mentions and the MABEL
-reel on /press, waiting for GitHub's check and the owner's go. The
+**4c54629 is live** (2026-11-08 ~12:56 UTC, backup
+pre-1108b-20261108-1254: the /privacy line and the MABEL reel; a8d79a4
+earlier that day) and Asimov 1 was re-read on the server (43aa368).
+CLAUDE.md and lessons.md were slimmed on the owner's yes (old lessons in
+docs/LESSONS_HISTORY.md, local setup in docs/LOCAL_ENV.md). The daily
+report runs from a session-only schedule on this computer (~18:47 Paris;
+renew it before 15 November). The
 **parallel tracks** are approved (docs/PARALLEL_TRACKS.md, briefs in
 docs/tracks/): three cloud sessions on track/a-standard,
 track/b-sim-scout, track/c-site; this computer reviews, runs GitHub's

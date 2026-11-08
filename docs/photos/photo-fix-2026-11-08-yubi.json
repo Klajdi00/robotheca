@@ -1,0 +1,11 @@
+{
+  "decided": "YUBI, from the owner's X scout of 2026-11-08, published by the review rules.",
+  "rule": "A real photo of the assembled robot, otherwise a clean render of the whole robot, otherwise none.",
+  "changes": [
+    {
+      "slug": "yubi",
+      "photo": null,
+      "why": "no picture qualifies (all five in media/ looked at by eye 2026-11-08 at dd8bd13): teaser_v3.png, the importer's pick, is an annotated figure (a wireframe with labels and inset photos); YUBI_part_names.png an exploded diagram with labels; Portable.png and Stationary.png show people wearing or using the rigs, with labels; frc-logo-yoko.png a logo"
+    }
+  ]
+}

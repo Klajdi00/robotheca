@@ -65,6 +65,23 @@ next.config.ts (the redirects).
 Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
 (track B); the home page, catalogue, prices, header, 3D viewer (track C).
 
+## Owner's decisions
+
+- 2026-11-08: https://robotheca.org/robot-yaml must keep working after the
+  move: a permanent redirect to the new guide (/robotheca-yaml), because the
+  owner links to it on the Open Robotics forum. Keep any deeper /robot-yaml
+  addresses redirecting the same way, and cover it with a browser test.
+- 2026-11-08: /privacy: "robot.yaml" becomes "robotheca.yaml", the name
+  only (done in f73299b, merged into main).
+- 2026-11-08: spec 1.0 approved, yes to the draft's four questions. It
+  goes live together with the generator (item 3), and the GitHub Action's
+  public release goes out the same day, on the owner's go. The lead merges
+  spec 1.0 and the generator into main together, after their full check:
+  write "Ready for the check" when the generator is done.
+- 2026-11-08 (the lead): the full check of 8131633 failed only on
+  `npm run format:check`: tools/validate-robot-yaml/robotheca.schema.json
+  (run Prettier on it). Everything else passed.
+
 ## Status
 
 ### 2026-11-08 (Sunday)

@@ -198,6 +198,12 @@ describe("buildabilityScore", () => {
     expect(arduino.components[3].hint).toContain(
       "Arduino counts as its framework",
     );
+    // The reason names the framework as the site writes it, never
+    // robot.yaml's key ("built on arduino", BUILD_PLAN 4).
+    expect(arduino.components[3].reason).toBe("Built on Arduino.");
+    expect(ros.components[3].reason).toBe("Built on ROS 2.");
+    const unknown = buildabilityScore({ ...empty, framework: "micro-ros" });
+    expect(unknown.components[3].reason).toBe("Built on micro-ros.");
   });
 
   it("labels the score", () => {
