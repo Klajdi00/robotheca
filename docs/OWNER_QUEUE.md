@@ -1795,6 +1795,23 @@ Hackaday.io, Printables and Instructables (follow-up around 2026-11-13).
            changes): docs/batches/LATER.md.
         6. Not urgent: a slimmer version of the instructions loaded at
            each session, before and after with sizes, before any change.
+22.50. **The owner's answers of 2026-11-08 (afternoon)**:
+        1. Deploy go: **4c54629 live** (backup pre-1108b-20261108-1254):
+           the /privacy line and the MABEL reel, both checked on the live
+           site.
+        2. Slimmer instructions applied after the check of the owner's 14
+           rules (each now in CLAUDE.md, the cloud ones also in
+           docs/tracks/README.md): CLAUDE.md 7.0 → 5.1 KB, lessons.md
+           38.5 → 9.1 KB (the full history in docs/LESSONS_HISTORY.md), the
+           local setup in docs/LOCAL_ENV.md, the memory index 7.8 → 3.3 KB.
+        3. scripts/_check-auth.ts out of the repository: in .gitignore;
+           `git rm --cached` was refused by this computer's permissions,
+           so the owner runs it (or allows it). MicroDuck stays on the
+           later list.
+        4. Daily report: scheduled on this computer (~18:47 Paris, the
+           first tonight), renewed on 14 November before it expires on the
+           15th; a track that pushed nothing is named in the report. No
+           cloud scheduled task.
 
 ## Earlier decisions still open
 

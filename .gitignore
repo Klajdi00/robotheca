@@ -64,3 +64,6 @@ next-env.d.ts
 # The assistant test's export of the live data (creators' guide text):
 # made again with npm run assistant:test-export, never committed
 /docs/assistant/model-test/pieces-*.json
+
+# A local check of the sign-in settings, never committed (CLAUDE.md; to leave the repository on the owner's OK of 2026-11-08).
+scripts/_check-auth.ts

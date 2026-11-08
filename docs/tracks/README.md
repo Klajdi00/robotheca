@@ -10,6 +10,8 @@ CLAUDE.md and .claude/rules/lessons.md first: they apply to you in full.
 
 - Deploy, reach the server, or change live data. You have no server
   access and no server secret; never ask for one.
+- Use `/web-setup`, touch the robotheca-site repository, or use Cursor
+  on this repository.
 - Push to `main`, rewrite another branch's history, or force-push. You
   work only on your branch (named in your brief); you take main in with a
   merge each morning (`git fetch origin && git merge origin/main`).
