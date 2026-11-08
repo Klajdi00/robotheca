@@ -1,4 +1,12 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { fixtureReader } from "@/lib/github/fixtures";
 import { cardInputOf, fileChoices } from "@/lib/import/card";
 import { importKindFor } from "@/lib/import/rights";
@@ -455,14 +463,26 @@ describe("a suggestion from someone else", () => {
 });
 
 describe("local tests with a stand-in owner (IMPORT_ANY_OWNER)", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it("publish local-only robots, hidden in production, and they stay local-only", async () => {
+    // Outside test mode for the whole test, whatever the environment says:
+    // local-only robots are a development feature that test mode hides
+    // (the cloud sessions keep ROBOTHECA_TEST_MODE on, 2026-11-08).
+    const outsideTestMode = () => {
+      vi.unstubAllEnvs();
+      vi.stubEnv("ROBOTHECA_TEST_MODE", "");
+    };
+    outsideTestMode();
     // Bob does not own robot-org/rover: with IMPORT_ANY_OWNER he "does".
     vi.stubEnv("IMPORT_ANY_OWNER", "1");
     let job;
     try {
       job = await imported("bob", "robot-org/rover");
     } finally {
-      vi.unstubAllEnvs();
+      outsideTestMode();
     }
     expect(job).toMatchObject({ kind: "OWNER", localOnly: true });
     await saveCard(db, actor("bob"), job.id, {
@@ -488,7 +508,7 @@ describe("local tests with a stand-in owner (IMPORT_ANY_OWNER)", () => {
         }),
       ).toBeNull();
     } finally {
-      vi.unstubAllEnvs();
+      outsideTestMode();
     }
     // A later publish by the real creator does not clear it.
     const edit = await startEdit(deps, actor("carol"), "org-rover");

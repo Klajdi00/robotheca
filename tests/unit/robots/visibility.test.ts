@@ -13,6 +13,9 @@ afterEach(() => {
 describe("publicRobots", () => {
   it("shows published robots, local-only ones in development only", () => {
     vi.stubEnv("NODE_ENV", "development");
+    // Outside test mode, whatever the environment says (the cloud sessions
+    // keep ROBOTHECA_TEST_MODE on, 2026-11-08).
+    vi.stubEnv("ROBOTHECA_TEST_MODE", "");
     expect(publicRobots({ slug: "x" })).toEqual({
       slug: "x",
       status: "PUBLISHED",
