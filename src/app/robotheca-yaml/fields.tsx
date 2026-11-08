@@ -3,8 +3,9 @@ import {
   CATEGORIES,
   DIFFICULTIES,
   EXTERNAL_LINK_TYPES,
-  PROJECT_STATUSES,
-  robotSchema,
+  EXTERNAL_LINK_TYPES_1_0,
+  PROJECT_STATUSES_1_0,
+  robotSchema1,
 } from "@/lib/robot-yaml";
 import { CATEGORY_LABELS } from "@/lib/robots/explore";
 
@@ -14,7 +15,14 @@ import { CATEGORY_LABELS } from "@/lib/robots/explore";
 // src/lib/robot-yaml, kept in step with it by its tests). Change this file
 // with the spec.
 
-const p = robotSchema.properties;
+// The 1.0 schema: it holds every 0.1 field, with the same limits.
+const p = robotSchema1.properties;
+const COST_NOTE_MAX = p.estimated_cost.properties.note.maxLength;
+
+/** "New in 1.0", after a field or a value that came in 1.0. */
+function New() {
+  return <span className="font-semibold text-text"> New in 1.0.</span>;
+}
 const NAME_MAX = p.name.maxLength;
 const SUMMARY_MAX = p.summary.maxLength;
 const LABEL_MAX = p.external_links.items.properties.label.maxLength;
@@ -58,13 +66,16 @@ export const REQUIRED_FIELDS: FieldInfo[] = [
     name: "format_version",
     type: (
       <>
-        Text: <Code>{'"0.1"'}</Code>
+        Text: <Code>{'"1.0"'}</Code> or <Code>{'"0.1"'}</Code>
       </>
     ),
     about: (
       <>
         The version of the format. Write it in quotes: without them, YAML reads
-        the number 0.1, and the file is refused.
+        a number, and the file is refused. Use <Code>{'"1.0"'}</Code> for a new
+        file. A file that says <Code>{'"0.1"'}</Code> stays valid, but the
+        fields marked &ldquo;New in 1.0&rdquo; are allowed only in a file that
+        says <Code>{'"1.0"'}</Code>.
       </>
     ),
   },
@@ -144,11 +155,12 @@ export const REQUIRED_FIELDS: FieldInfo[] = [
   },
 ];
 
-const STATUS_MEANINGS: Record<(typeof PROJECT_STATUSES)[number], string> = {
+const STATUS_MEANINGS: Record<(typeof PROJECT_STATUSES_1_0)[number], string> = {
   idea: "designed, not built",
   in_progress: "being built",
   built: "it works",
   tested: "tested on real hardware, with tested.date",
+  end_of_life: "you stopped the project; new in 1.0",
 };
 
 export const OPTIONAL_FIELDS: FieldInfo[] = [
@@ -158,11 +170,15 @@ export const OPTIONAL_FIELDS: FieldInfo[] = [
     about: (
       <>
         Where the project stands. An idea or a project in progress is never
-        labelled &ldquo;Ready to build&rdquo;.
+        labelled &ldquo;Ready to build&rdquo;. A project at its end of life
+        shows &ldquo;End of life&rdquo;: it can still be built from its files,
+        but nobody updates it.
       </>
     ),
     values: (
-      <Values values={PROJECT_STATUSES.map((s) => [s, STATUS_MEANINGS[s]])} />
+      <Values
+        values={PROJECT_STATUSES_1_0.map((s) => [s, STATUS_MEANINGS[s]])}
+      />
     ),
   },
   {
@@ -191,16 +207,23 @@ export const OPTIONAL_FIELDS: FieldInfo[] = [
     name: "estimated_cost",
     type: (
       <>
-        <Code>amount</Code> and <Code>currency</Code>
+        <Code>amount</Code> and <Code>currency</Code>, then{" "}
+        <Code>amount_max</Code> and <Code>note</Code>
       </>
     ),
     about: (
       <>
-        The total cost of the parts as you state it, shipping excluded.{" "}
-        <Code>amount</Code> is a number, 0 or more; <Code>currency</Code> is a
-        three-letter ISO 4217 code in capitals, such as <Code>EUR</Code>,{" "}
-        <Code>USD</Code> or <Code>CNY</Code>. Both are needed. The cost is kept
-        in its own currency, as you wrote it.
+        The price of the parts to build the whole robot once: the parts it
+        needs, with the cheapest option where there is a choice; without tools,
+        optional parts or shipping. <Code>amount</Code> is a number, 0 or more;{" "}
+        <Code>currency</Code> is a three-letter ISO 4217 code in capitals, such
+        as <Code>EUR</Code>, <Code>USD</Code> or <Code>CNY</Code>. Both are
+        needed. The cost is kept in its own currency, as you wrote it. For a
+        range, <Code>amount</Code> is the low end and <Code>amount_max</Code>{" "}
+        the high end, at least <Code>amount</Code>. <Code>note</Code> says what
+        the figure covers, at most {COST_NOTE_MAX} characters, for example
+        &ldquo;without the camera&rdquo;. <Code>amount_max</Code> and{" "}
+        <Code>note</Code>: <New />
       </>
     ),
   },
@@ -219,8 +242,11 @@ export const OPTIONAL_FIELDS: FieldInfo[] = [
     type: "List of text",
     about: (
       <>
-        The tools needed to build it, for example <Code>3D printer</Code> or{" "}
-        <Code>soldering iron</Code>.
+        The tools needed to build it. Robotheca recognises these words:{" "}
+        <Code>3D printer</Code>, <Code>Soldering iron</Code>,{" "}
+        <Code>Multimeter</Code>, <Code>Oscilloscope</Code>,{" "}
+        <Code>CNC machine</Code>, <Code>Laser cutter</Code> and{" "}
+        <Code>Microcontroller programmer</Code>. Any other word is allowed.
       </>
     ),
   },
@@ -282,6 +308,17 @@ export const OPTIONAL_FIELDS: FieldInfo[] = [
     about: "Simulation files, for MuJoCo, Gazebo, Webots or Isaac.",
   },
   {
+    name: "files.mujoco",
+    type: "Path",
+    about: (
+      <>
+        The robot&apos;s main MuJoCo file, an <Code>.xml</Code> file (MJCF), for
+        example <Code>mjcf/scene.xml</Code>. Robotheca then uses your choice
+        instead of guessing it from the file names. <New />
+      </>
+    ),
+  },
+  {
     name: "files.images",
     type: "List of paths",
     about: (
@@ -310,13 +347,16 @@ export const OPTIONAL_FIELDS: FieldInfo[] = [
     name: "ai_models",
     type: (
       <>
-        List of <Code>name</Code> and <Code>url</Code>
+        List of <Code>name</Code>, <Code>url</Code> and <Code>license</Code>
       </>
     ),
     about: (
       <>
         AI models made for the robot, for example on Hugging Face. Each has a{" "}
-        <Code>name</Code> and a <Code>url</Code>; both are needed.
+        <Code>name</Code> and a <Code>url</Code>; both are needed.{" "}
+        <Code>license</Code> is the licence of the model&apos;s weights, an SPDX
+        expression, when it differs from the code&apos;s. <Code>license</Code>
+        : <New />
       </>
     ),
   },
@@ -394,23 +434,38 @@ export const OPTIONAL_FIELDS: FieldInfo[] = [
         Resources kept outside the repository, for example a parts spreadsheet
         or a build video. <Code>type</Code> (one of the values below) and{" "}
         <Code>url</Code> are needed; <Code>label</Code> is optional, at most{" "}
-        {LABEL_MAX} characters.
+        {LABEL_MAX} characters. <Code>code</Code> is code kept in another
+        repository, such as firmware; <Code>dataset</Code> is recorded data,
+        such as demonstrations. <Code>code</Code> and <Code>dataset</Code>:{" "}
+        <New />
       </>
     ),
-    values: <Values values={EXTERNAL_LINK_TYPES.map((t) => [t])} />,
+    values: (
+      <Values
+        values={EXTERNAL_LINK_TYPES_1_0.map((t) => [
+          t,
+          (EXTERNAL_LINK_TYPES as readonly string[]).includes(t)
+            ? undefined
+            : "1.0",
+        ])}
+      />
+    ),
   },
   {
     name: "closed_parts",
     type: (
       <>
-        List of <Code>name</Code> and <Code>note</Code>
+        List of <Code>name</Code>, <Code>note</Code> and <Code>kind</Code>
       </>
     ),
     about: (
       <>
-        Parts the robot needs whose design is not open, for example a control
+        What the robot needs whose design is not open, for example a control
         board that is only sold. Both are needed: <Code>name</Code> at most{" "}
-        {PART_NAME_MAX} characters, <Code>note</Code> at most {PART_NOTE_MAX}.
+        {PART_NAME_MAX} characters, <Code>note</Code> at most {PART_NOTE_MAX}.{" "}
+        <Code>kind</Code> is <Code>part</Code> (the default) or{" "}
+        <Code>software</Code>, for closed software such as a driver published as
+        a program only. <Code>kind</Code>: <New />
       </>
     ),
   },

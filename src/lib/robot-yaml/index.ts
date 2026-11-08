@@ -19,6 +19,8 @@ export {
   FILE_NAMES,
   GUIDE_PATH,
   robothecaYamlRedirects,
+  SCHEMA_PATHS,
+  SPEC_PATH,
 } from "./moves";
 export { parseRobotYaml } from "./parse";
 export {

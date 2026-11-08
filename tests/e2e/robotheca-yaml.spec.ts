@@ -139,3 +139,46 @@ test("the guide links to the checker", async ({ page }) => {
     page.getByRole("heading", { level: 1, name: "Check your robotheca.yaml" }),
   ).toBeVisible();
 });
+
+// robotheca.yaml 1.0 (the owner's approval of 2026-11-08).
+
+test("the specification page shows 1.0, with its licence", async ({ page }) => {
+  await page.goto("/robotheca-yaml/spec");
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "The robotheca.yaml specification",
+    }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Changelog" })).toBeVisible();
+  await expect(page.getByText("CC BY 4.0").first()).toBeVisible();
+  await expectNoA11yViolations(page);
+});
+
+test("both schemas are served as files", async ({ request }) => {
+  const v1 = await request.get("/robotheca-yaml/robotheca.schema.json");
+  expect(v1.status()).toBe(200);
+  expect(v1.headers()["content-type"]).toContain("application/schema+json");
+  expect((await v1.json()).title).toBe("robotheca.yaml 1.0");
+  const v01 = await request.get("/robotheca-yaml/robot.schema.json");
+  expect((await v01.json()).title).toBe("robot.yaml v0.1");
+});
+
+test("a 0.1 file with a 1.0 field is told how to fix it", async ({ page }) => {
+  await page.goto("/robotheca-yaml/check");
+  await page
+    .getByLabel("Paste your file")
+    .fill(GOOD + "files:\n  mujoco: mjcf/scene.xml\n");
+  await page.getByRole("button", { name: "Check the file" }).click();
+  await expect(result(page)).toContainText(
+    'files.mujoco came in version 1.0. To use it, write format_version: "1.0" at the top of the file.',
+  );
+});
+
+test("the example is a valid 1.0 file", async ({ page }) => {
+  await page.goto("/robotheca-yaml/check");
+  await page.getByRole("button", { name: "Try the example" }).click();
+  await expect(result(page)).toContainText(
+    "This file is valid: it follows robotheca.yaml version 1.0.",
+  );
+});

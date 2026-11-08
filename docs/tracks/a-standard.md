@@ -179,5 +179,13 @@ to all four questions. Built in spec/, step by step:
   commit. Lesson for the lead's lessons.md: never edit a file with a
   script that opens it for writing before the new text is ready; edit
   text with the Edit tool, and read `git diff --stat` before each commit.
-- Next: step C (/robotheca-yaml/spec, the guide and the checker on 1.0),
-  step D (the Action's files, proposed only). Then item 3.
+- Step C (done): /robotheca-yaml/spec shows spec/robotheca-yaml-v1.0.md
+  itself (the page and the standard cannot differ), with links to the
+  guide, the checker and both schemas, now served as files at
+  /robotheca-yaml/robotheca.schema.json and /robotheca-yaml/robot.schema.json
+  (the 1.0 schema's $id names that address). The guide is on 1.0: every
+  new field marked "New in 1.0", its example uses every 1.0 field, a link
+  to the spec. The checker says which version a valid file follows.
+  Sitemap: the spec page added. Checked by eye at 390 px and desktop:
+  nothing scrolls sideways, no accessibility errors (axe).
+- Next: step D (the Action's files, proposed only). Then item 3.

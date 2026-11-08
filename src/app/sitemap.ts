@@ -33,6 +33,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.4,
     },
+    // The 1.0 specification (the owner's approval of 2026-11-08).
+    {
+      url: `${siteUrl}/robotheca-yaml/spec`,
+      changeFrequency: "monthly",
+      priority: 0.4,
+    },
     { url: `${siteUrl}/numbers`, changeFrequency: "weekly", priority: 0.4 },
     // Every addition by week, with its RSS feed (item 4a, 2026-11-06).
     { url: `${siteUrl}/whats-new`, changeFrequency: "daily", priority: 0.5 },

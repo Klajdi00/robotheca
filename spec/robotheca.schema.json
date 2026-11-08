@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://robotheca.org/schema/robotheca-1.0.json",
+  "$id": "https://robotheca.org/robotheca-yaml/robotheca.schema.json",
   "title": "robotheca.yaml 1.0",
   "description": "robotheca.yaml version 1.0 (spec/robotheca-yaml-v1.0.md). Files that say format_version \"0.1\" are checked against robot.schema.json instead.",
   "type": "object",
