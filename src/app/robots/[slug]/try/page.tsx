@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Container } from "@/components/layout/section";
+import { SimReadyBadge } from "@/components/simulate/sim-ready-badge";
 import { Simulator } from "@/components/simulate/simulator";
 import { getSimulation } from "@/lib/data/robots";
 import { thingiverseDesign, thingUrl } from "@/lib/robots/thingiverse";
@@ -30,7 +31,7 @@ export default async function TryPage({ params }: Props) {
   const { slug } = await params;
   const found = await getSimulation(slug);
   if (!found?.plan) notFound();
-  const { robot, plan } = found;
+  const { robot, plan, simReady } = found;
   // No Try it on Robotheca for a Thingiverse design (the owner, 2026-11-05).
   const thing = thingiverseDesign(robot.sourceRepo);
   if (thing) redirect(thingUrl(thing));
@@ -49,6 +50,7 @@ export default async function TryPage({ params }: Props) {
             Try {robot.name} in the browser
           </h1>
         </div>
+        <SimReadyBadge simReady={simReady} />
         {plan.adjustments && plan.adjustments.length > 0 && (
           <p className="max-w-[68ch] border-l-2 border-text pl-3 text-[15px] text-text-2">
             <strong className="text-text">

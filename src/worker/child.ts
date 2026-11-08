@@ -37,6 +37,12 @@ import {
 } from "@/components/robots/model-viewer/download";
 import { compileModel } from "@/lib/simulate/compile";
 import type { SimulateInput, SimulateOutput } from "@/lib/simulate/job";
+import {
+  failedPhysics,
+  judgePhysics,
+  measurePhysics,
+  type PhysicsCheck,
+} from "@/lib/simulate/physics";
 import { request, serve } from "./child-runtime";
 import { codeOf } from "./protocol";
 import type { PreviewPolicy, TreeEntries } from "./handlers";
@@ -287,12 +293,21 @@ export const tasks = {
         new AbortController().signal,
         fetcher,
       );
-      model.delete();
+      // The settle test with gravity (Sim-ready, BUILD_PLAN 2b).
+      let physics: PhysicsCheck;
+      try {
+        physics = judgePhysics(measurePhysics(mujoco, model));
+      } catch (e) {
+        physics = failedPhysics(e instanceof Error ? e.message : String(e));
+      } finally {
+        model.delete();
+      }
       return {
         ok: true,
         source: loaded.kind,
         error: null,
         ...(loaded.adjustments && { adjustments: loaded.adjustments }),
+        physics,
       };
     } catch (e) {
       if (e instanceof ViewerError) {

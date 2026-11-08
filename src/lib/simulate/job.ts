@@ -15,6 +15,7 @@ import {
 } from "./plan";
 import type { Adjustment } from "./adjust";
 import { heldSimulation } from "./held";
+import { type PhysicsCheck, physicsCheck } from "./physics";
 import { urdfMeshRefs } from "./urdf-meshes";
 
 // The worker's "robot.simulate" job (item 22.2, the owner, 2026-11-04): a
@@ -59,6 +60,8 @@ export interface SimulateOutput {
   error: string | null;
   /** The physics changes it needed to load (adjust.ts); absent when none. */
   adjustments?: Adjustment[];
+  /** The settle test with gravity (physics.ts), when it loaded. */
+  physics?: PhysicsCheck;
 }
 
 export type SimulateOutcome = "loaded" | "refused" | "no_urdf" | "up_to_date";
@@ -128,7 +131,12 @@ export async function runSimulateJob(
     return "no_urdf";
   }
   const stored = simulationCheck(robot.model.simulation);
-  if (!input.force && stored?.commit === robot.sourceRef) return "up_to_date";
+  // A model that loaded before the physics check (or an older version of
+  // it) is checked again, so every loaded robot gets a Sim-ready answer.
+  const current =
+    stored?.commit === robot.sourceRef &&
+    (!stored.ok || physicsCheck(stored.physics) !== null);
+  if (!input.force && current) return "up_to_date";
 
   const save = async (
     check: Omit<SimulationCheck, "commit" | "checkedAt">,

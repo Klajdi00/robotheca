@@ -1,0 +1,122 @@
+import { describe, expect, it } from "vitest";
+import { judgePhysics, type PhysicsMeasures } from "@/lib/simulate/physics";
+import type { SimulationCheck } from "@/lib/simulate/plan";
+import { simReady } from "@/lib/simulate/sim-ready";
+
+// "Sim-ready" (BUILD_PLAN 2b): the model loads in MuJoCo as the creator
+// wrote it, at the pinned commit, and passes the physics check.
+
+const COMMIT = "a".repeat(40);
+const measures: PhysicsMeasures = {
+  seconds: 3,
+  finite: true,
+  unstable: false,
+  extent: 0.4,
+  maxDisplacement: 0.02,
+  endSpeed: 0,
+  endSpin: 0,
+  movingBodies: 6,
+  invalidMasses: 0,
+  totalMass: 1,
+  joints: 6,
+  limited: 6,
+  unlimitedHinges: 0,
+  driven: 6,
+  motors: 0,
+};
+const loaded: SimulationCheck = {
+  commit: COMMIT,
+  files: [{ path: "urdf/arm.urdf", size: 100 }],
+  missing: [],
+  ok: true,
+  source: "urdf",
+  error: null,
+  physics: judgePhysics(measures),
+  checkedAt: "2026-11-08T10:00:00.000Z",
+};
+const robot = (
+  simulation: unknown,
+  sourceRepo = "https://github.com/a/arm",
+) => ({
+  sourceRepo,
+  sourceRef: COMMIT,
+  // Stored as JSON, read back as JSON.
+  simulation: JSON.parse(JSON.stringify(simulation ?? null)),
+});
+
+describe("simReady", () => {
+  it("is ready when it loaded and passed the physics check at the pinned commit", () => {
+    expect(simReady(robot(loaded))).toEqual({
+      ready: true,
+      commit: COMMIT,
+      checkedAt: "2026-11-08T10:00:00.000Z",
+    });
+  });
+
+  it("is not ready without a check, or with one of another commit", () => {
+    expect(simReady(robot(null))).toEqual({
+      ready: false,
+      reasons: ["Not checked yet."],
+    });
+    expect(simReady(robot({ ...loaded, commit: "b".repeat(40) }))).toEqual({
+      ready: false,
+      reasons: ["Checked at another commit: waiting for a new check."],
+    });
+  });
+
+  it("is not ready when it did not load", () => {
+    expect(
+      simReady(
+        robot({ ...loaded, ok: false, error: "MuJoCo refused it: bad mesh" }),
+      ),
+    ).toEqual({ ready: false, reasons: ["MuJoCo refused it: bad mesh"] });
+  });
+
+  it("is not ready before the physics check ran, or with an older one", () => {
+    const { physics: _, ...before } = loaded;
+    expect(simReady(robot(before))).toEqual({
+      ready: false,
+      reasons: ["Physics not checked yet."],
+    });
+    expect(
+      simReady(
+        robot({ ...loaded, physics: { ...loaded.physics, version: 0 } }),
+      ),
+    ).toEqual({
+      ready: false,
+      reasons: ["Checked with an older physics check."],
+    });
+  });
+
+  it("gives the physics check's own reasons", () => {
+    expect(
+      simReady(
+        robot({ ...loaded, physics: judgePhysics({ ...measures, driven: 5 }) }),
+      ),
+    ).toEqual({
+      ready: false,
+      reasons: ["1 joint has no motor and no effort limit."],
+    });
+  });
+
+  it("is not ready when MuJoCo needed the creator's physics changed", () => {
+    for (const a of ["minimum_mass", "inertia", "mesh_shell"]) {
+      const result = simReady(robot({ ...loaded, adjustments: [a] }));
+      expect(result.ready).toBe(false);
+    }
+  });
+
+  it("stays ready when only a detailed mesh was simplified", () => {
+    expect(
+      simReady(robot({ ...loaded, adjustments: ["mesh_simplified"] })).ready,
+    ).toBe(true);
+  });
+
+  it("is not ready when held back after a check by eye, matched by repository", () => {
+    const result = simReady(
+      robot(loaded, "https://github.com/open-thought/cambot/"),
+    );
+    expect(result.ready).toBe(false);
+    expect(result.ready === false && result.reasons[0]).toMatch(/come apart/);
+  });
+});

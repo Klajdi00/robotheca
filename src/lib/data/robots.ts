@@ -50,6 +50,7 @@ import { type ModelFile, previewAllowed } from "@/lib/model/plan";
 import { stlPartsCount } from "@/lib/score/facts";
 import { stepViewNote, viewerModel } from "@/lib/model/viewer";
 import { simulationPlan } from "@/lib/simulate/plan";
+import { simReady } from "@/lib/simulate/sim-ready";
 import { hasPrintableParts, labelFacts } from "@/lib/score/buildability";
 import type { StoredBuildability } from "@/lib/score/store";
 import { codesForRobot, loadShopCodes } from "@/lib/links/affiliate-codes";
@@ -398,6 +399,8 @@ export const getRobotPage = cache(async (slug: string) => {
     /** The physics changes it needs to run there ("physics adjusted"). */
     simulationAdjustments:
       simulationPlan({ ...robot, repoTree })?.adjustments ?? [],
+    /** "Sim-ready" (BUILD_PLAN 2b, track B): the rule in sim-ready.ts. */
+    simReady: simReady({ ...robot, simulation: robot.model?.simulation }),
     /**
      * Who suggested it (addedVia SUGGESTION): their GitHub login, or only
      * their name when they signed in with Google and have no GitHub linked.
@@ -532,7 +535,11 @@ export const getSimulation = cache(async (slug: string) => {
     },
   });
   if (!robot) return null;
-  return { robot, plan: simulationPlan(robot) };
+  return {
+    robot,
+    plan: simulationPlan(robot),
+    simReady: simReady({ ...robot, simulation: robot.model?.simulation }),
+  };
 });
 
 /** A guide file in English (Phase 7), unless the creator opted out. */
