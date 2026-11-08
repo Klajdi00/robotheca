@@ -233,8 +233,17 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
   the spec sheet in a fixed order (only what the creator states), the
   /privacy lines (a proposal), effort 3–4.5 days, and the "For the
   classroom" rules **for track C**. Six questions at its end.
-- Next: B15 (RoboColosseum: what exists, the effort; the sites to read
-  are listed for the lead).
+- **B15's research and proposal are ready:** docs/proposals/B15-robocolosseum.md:
+  what the repository records (the owner's message only: nothing read
+  from the sources yet), what Robotheca already has for it (a catalogue
+  type for tools, the Hugging Face reader, admin-checked links), (a) a
+  catalogue entry (¼ day) and (b) "Tested in the real world" links on
+  robot and AI model pages, links only, each added by a person (1 day).
+  **For the lead:** the five pages to read first (robots.txt first, each
+  on its own; arXiv by a person in a browser), and what to note. Three
+  questions for the owner.
+- Next: the B10 plan (the assistant for signed-in users; the live
+  figures from the lead).
 
 ### 2026-11-08 (Sunday)
 
