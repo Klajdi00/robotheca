@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { h2, LegalPage, list } from "@/components/legal/legal-page";
 import { PHYSICS_LIMITS, SETTLE_SECONDS } from "@/lib/simulate/physics";
+import { simReadyShown } from "@/lib/simulate/sim-ready";
 
 // /sim-ready (BUILD_PLAN 2b): what the "Sim-ready" label means, in plain
 // words. The rule is src/lib/simulate/sim-ready.ts and its checks
@@ -13,7 +16,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "/sim-ready" },
 };
 
-export default function SimReadyPage() {
+export default async function SimReadyPage() {
+  // Read on each visit: the switch is the server's, not the build's.
+  await connection();
+  if (!simReadyShown()) notFound();
   return (
     <LegalPage title="What Sim-ready means" updated="8 November 2026">
       <p>

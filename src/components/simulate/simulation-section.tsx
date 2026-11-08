@@ -9,7 +9,7 @@ import {
   type SimCommand,
 } from "@/lib/simulate/commands";
 import { getApprovedSimCommands } from "@/lib/simulate/commands-data";
-import type { SimReady } from "@/lib/simulate/sim-ready";
+import { type SimReady, simReadyShown } from "@/lib/simulate/sim-ready";
 import { SimReadyBadge } from "./sim-ready-badge";
 
 // The robot page's Simulation section (track B's own component): "Try it
@@ -113,7 +113,7 @@ export async function SimulationSection({
   files: SimulationFiles | null;
 }) {
   const groups =
-    simReady.ready && files
+    simReady.ready && files && simReadyShown()
       ? shownCommands(
           { simReady: true, lerobot },
           await getApprovedSimCommands(),

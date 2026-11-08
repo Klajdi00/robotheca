@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { SimReady } from "@/lib/simulate/sim-ready";
+import { type SimReady, simReadyShown } from "@/lib/simulate/sim-ready";
 
 // "Sim-ready" (BUILD_PLAN 2b), on the robot page's Simulation section and
 // the Try page (not on cards: those are track C's). It says what was
@@ -21,7 +21,8 @@ export function SimReadyBadge({
   simReady: SimReady;
   className?: string;
 }) {
-  if (!simReady.ready) return null;
+  // Off until the owner has seen the dry run (simReadyShown).
+  if (!simReady.ready || !simReadyShown()) return null;
   return (
     <div
       className={`flex max-w-[68ch] flex-col gap-1 border-l-2 border-text pl-3 ${className}`}
