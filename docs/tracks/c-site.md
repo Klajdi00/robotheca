@@ -68,6 +68,51 @@ keep it when you merge main.
 
 ## Status
 
+### 2026-11-08 (evening): item 6, "My workshop": the /privacy proposal
+
+**What My workshop stores (new)**: only a **budget**, an amount and its
+currency (one of the ten). The plan's other pieces exist already or would
+be unused: the tools and parts are today's "What can I build?" list (the
+3D printer is one of its tools), and a printer's bed size is used by
+nothing on the site yet, so it is not asked for ("minimal data",
+docs/ACCOUNTS_PLAN.md). Where it is used: "What can I build?" puts the
+robots within your budget first in each group and marks the ones over it.
+Not used by the build assistant in this version.
+
+**Proposal for /privacy (the owner decides; nothing of My workshop goes
+live before)**: three changes on src/app/privacy/page.tsx, "When you sign
+in" and "Your rights".
+
+1. Replace the "Your parts" item with:
+
+   > **Your workshop:** if you use My workshop or "What can I build with
+   > my parts?" while signed in, the parts you own (model numbers and
+   > quantities), the tools you have and, if you set one, your budget (an
+   > amount and its currency). "What can I build?" uses them to show first
+   > the robots you can build with your tools and within your budget. Only
+   > you see them. Signed out, your parts and tools stay in your browser
+   > and are never sent to us, and no budget is kept. Clearing your list or
+   > your budget deletes it.
+
+2. "Download my data": "…your favourites, **your workshop**, your
+   questions to the build assistant…" (today's line leaves out the saved
+   parts, though the file already holds them).
+
+3. "Delete my account": "…imports, favourites, **your workshop**,
+   questions to the build assistant…" (the rows are already deleted with
+   the account; the line says so).
+
+**Question for the owner**
+1. **The three /privacy changes above**: approve as written (recommended),
+   or say what to change.
+2. **The build assistant and your workshop** (later, the assistant is for
+   admins only): using it there means sending your tools, parts and budget
+   to the AI provider with each question, which needs one more /privacy
+   line then.
+   - **Not now** (recommended): decide when the assistant opens to
+     everyone.
+   - Yes, with a switch "Use my workshop" in the assistant, off by default.
+
 ### 2026-11-08 (late): the phone line removed; item 5 (3D viewer) ready
 
 Main merged in (5f5ed45, clean).
