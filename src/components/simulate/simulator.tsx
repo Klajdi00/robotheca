@@ -212,11 +212,17 @@ export function Simulator({
       >
         <div className="sticky top-0 z-10 overflow-hidden rounded-panel border border-border stage lg:top-4">
           <div
-            className={`relative h-[clamp(300px,56vw,560px)] max-h-[45dvh] ${
-              ready
-                ? "lg:h-[min(640px,calc(100dvh-6rem))] lg:max-h-none"
-                : "lg:max-h-none"
-            }`}
+            // Before it starts, the box grows with its text (a phone's
+            // 300 px cut it, 2026-11-08); running, the stage keeps its size.
+            className={
+              !active
+                ? "relative flex min-h-[clamp(300px,56vw,560px)] items-center justify-center"
+                : `relative h-[clamp(300px,56vw,560px)] max-h-[45dvh] ${
+                    ready
+                      ? "lg:h-[min(640px,calc(100dvh-6rem))] lg:max-h-none"
+                      : "lg:max-h-none"
+                  }`
+            }
           >
             <div
               ref={hostRef}
@@ -240,7 +246,7 @@ export function Simulator({
               </p>
             )}
             {!active && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center">
+              <div className="relative flex w-full flex-col items-center justify-center gap-4 p-6 text-center">
                 <p className="max-w-[46ch] text-[16px] text-text-2">
                   Watch the robot move, then move each joint yourself within its
                   real limits: the part it moves lights up. MuJoCo runs in your
@@ -448,7 +454,7 @@ export function Simulator({
             ).
           </p>
         ) : (
-          <p>
+          <p className="[overflow-wrap:anywhere]">
             Files come from GitHub at commit {sha}
             {plan.mjcf
               ? `: the creator's MuJoCo scene (${plan.mjcf.path}) when it loads, else the URDF.`
