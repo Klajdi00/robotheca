@@ -58,6 +58,73 @@ keep it when you merge main.
 
 ## Status
 
+### 2026-11-08 (night): item 2 built as chosen; the mascot waits for its files
+
+Main merged in again (57513cf; one conflict in package.json's last lines,
+both scripts kept).
+
+**Done: item 2, as the owner chose (1A, 2A, 3C, 4C).**
+- **1A, the numbers band** (27a32f8): one line on the light band under the
+  headline: robots, ready to build, software projects, AI models, counted
+  as /numbers counts them, each linked; "How we count" to /numbers. A
+  figure of 0 is left out.
+- **2A, photos on the Collections cards** (23fe818): every card
+  (collections and robot types) shows one robot's photo by the home tiles'
+  rule (scored 80 or more, a still photo, never one robot, photo or name
+  twice on the page); the robot pictured is named on the card.
+- **3C, one search box** (99f9777): the cards narrow as you type (with the
+  site's synonyms), a count and Show all, a link to the matching robots in
+  Explore; "Search robots" sends the words to Explore and works without
+  JavaScript. The page stays a ready copy.
+- **4C, the currency picker** (22cb025): "≈ prices in" beside Sort in the
+  robot lists, "Change currency" after the cost on robot pages, the ten
+  currencies. The default comes from the browser's languages, read in the
+  browser only; a choice is kept in this browser. Pages are still sent
+  with "≈ €" (ready copies unchanged); each figure switches in the
+  browser, with rates from /api/rates, asked only when the currency is not
+  the euro. A price in the visitor's own currency gets no "≈".
+
+**Checked here**: lint, type check, 1,807 unit tests (the currency default,
+the photo picker), a build with no database (/api/rates made per request,
+no copy at build time); screenshots at 390 px and 1440 px on a local
+database of 16 fake robots ("Test arm 1"…, photos replaced by the mockups'
+placeholders, nothing fetched from GitHub); in a browser set to en-US:
+"≈ $613" beside €545.80, no "≈" beside a dollar price, the menu to £ gives
+£736 for $972 (right at the 2 Oct rates), kept on the next page; on a robot
+page "Change currency" to ¥ gives approx. ¥96,601. **Not run here**: the
+browser tests, including the new tests/e2e/currency.spec.ts (its steps
+passed on the local data). The browser tests now run in an euro-area
+browser (playwright.config.ts: en-IE), so the existing "≈ €" checks keep
+their meaning.
+
+**Ready for the check: 22cb025** (with 27a32f8, 23fe818, 99f9777). To look
+at: the home page's band under the headline; /collections (photos, then
+type "arm"); /explore in a browser set to another country (the "≈ prices
+in" menu beside Sort); a robot page's cost line ("Change currency").
+
+**Blocked: the mascot (item 4).** Design B, "the servo", was drawn in an
+earlier session's scratchpad (OWNER_QUEUE item 24: "files in the
+session's scratchpad mascot/") and is in no branch, no commit and no doc.
+I won't redraw a design the owner already chose from its name alone.
+**For the lead**: commit the design B files (the SVG and its CSS, the
+stills) to docs/design/mascot/ on main, and I build it the next morning.
+Meanwhile I start item 5 (3D viewer steps 2–3, branch viewer-joints).
+
+**Question for the owner**
+1. **On phones, the home page now shows the counts twice**: the
+   "Robots · Software · AI models" line under the search (your decision 3
+   of 2026-10-28) and, a little lower, the new numbers band.
+   - **Hide the old line on phones** (recommended): the band has the same
+     links and counts, plus "ready to build".
+   - Keep both.
+   - Keep the old line and show the band on wider screens only.
+
+**For the lead**: twice today Turbopack served an old copy of a file I
+had just changed (a new function "is not a function", a new browser
+component not running) until the dev server was restarted. Worth a line
+in lessons.md: after adding a new module, restart the dev server before
+judging a page.
+
 ### 2026-11-08 (evening): item 3 ready for the check; the owner's choices
 
 **The owner's choices for item 2** (given to me in this session, for the
