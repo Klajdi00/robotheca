@@ -56,6 +56,16 @@ src/lib/simulate/, src/app/robots/[slug]/try/, src/lib/scout/, the
 worker (track B). Track B adds one "Suggest a robot" line in the header:
 keep it when you merge main.
 
+## Owner's decisions
+
+- 2026-11-08: "Suggest a robot" goes on the Import page and on Explore
+  (track B's), not in the header.
+- 2026-11-08: item 3 (f0b0174) checked and merged. The lead updated
+  tests/e2e/pages.spec.ts: robots.txt now has four Disallow lines (yours
+  adds /ready/latest/), the test counted three (10cc2b2). After the
+  deploy the lead runs `npm run load-test -- --base https://robotheca.org`
+  at night and puts the output here.
+
 ## Status
 
 ### 2026-11-08
