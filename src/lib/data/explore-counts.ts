@@ -1,9 +1,10 @@
 import "server-only";
 import type { ExploreTab } from "@/components/catalogue/explore-tabs";
-import { getRobotSummaries } from "@/lib/data/robots";
+import { getRobotSummaries, getRobotSummariesForCopy } from "@/lib/data/robots";
 import type { RobotSummary } from "@/lib/robots/explore";
 import {
   getPublishedSoftware,
+  getPublishedSoftwareForCopy,
   type SoftwareSummary,
 } from "@/lib/software/public";
 
@@ -11,10 +12,13 @@ import {
 // tabs and the home page (the owner, 2026-10-16). Both lists are read once
 // per request.
 
-export async function getExploreCounts(): Promise<Record<ExploreTab, number>> {
+export async function getExploreCounts(
+  /** For a page kept as a ready copy (src/lib/ready-copies.ts). */
+  copy = false,
+): Promise<Record<ExploreTab, number>> {
   const [{ robots }, software] = await Promise.all([
-    getRobotSummaries(),
-    getPublishedSoftware(),
+    copy ? getRobotSummariesForCopy() : getRobotSummaries(),
+    copy ? getPublishedSoftwareForCopy() : getPublishedSoftware(),
   ]);
   return exploreCounts(robots, software);
 }

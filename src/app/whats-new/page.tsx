@@ -1,129 +1,16 @@
-import type { Metadata } from "next";
-import Link from "next/link";
 import { connection } from "next/server";
-import { Container } from "@/components/layout/section";
-import { getRobotSummaries } from "@/lib/data/robots";
-import { CATEGORY_NAMES } from "@/lib/software/names";
-import { getPublishedSoftware } from "@/lib/software/public";
-import { ADDITION_NAMES, additions, byWeek, isNew } from "@/lib/whats-new";
+import {
+  WhatsNewPage as Content,
+  WHATS_NEW_METADATA,
+} from "@/components/pages/whats-new";
 
-// "What's new" (the owner, 2026-11-06, item 4a): every robot, software
-// entry and AI model added to Robotheca, by week, newest first, with an
-// RSS feed (/whats-new/feed.xml). Read from the database at each visit, as
-// /numbers is: the days of addition are the real ones.
+// Served from its ready copy (src/app/ready/[copy]/whats-new,
+// src/lib/ready-copies.ts); this address answers only if the copy's
+// rewrite is ever removed, and is then made at each visit.
 
-export const metadata: Metadata = {
-  title: "What's new",
-  description:
-    "Every robot, software project and AI model added to Robotheca, week by week, with an RSS feed.",
-  alternates: {
-    canonical: "/whats-new",
-    types: { "application/rss+xml": "/whats-new/feed.xml" },
-  },
-};
-
-const WEEK = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
-const DAY = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  timeZone: "Europe/Paris",
-});
+export const metadata = WHATS_NEW_METADATA;
 
 export default async function WhatsNewPage() {
   await connection();
-  const [{ robots }, software] = await Promise.all([
-    getRobotSummaries(),
-    getPublishedSoftware(),
-  ]);
-  const now = new Date();
-  const weeks = byWeek(
-    additions(robots, software, (s) => CATEGORY_NAMES[s.category]),
-  );
-
-  return (
-    <div className="flex-1 bg-bg text-text">
-      <Container className="flex flex-col gap-8 py-10 sm:py-14">
-        <header className="max-w-[70ch]">
-          <h1 className="text-[clamp(30px,3.4vw,42px)] leading-tight font-extrabold">
-            What&apos;s new
-          </h1>
-          <p className="mt-2 text-[17px] leading-relaxed text-text-2">
-            Every robot, software project and AI model added to Robotheca, week
-            by week, newest first. Also as an{" "}
-            <a
-              href="/whats-new/feed.xml"
-              className="text-link underline underline-offset-4 hover:text-link-hover"
-            >
-              RSS feed
-            </a>
-            .
-          </p>
-        </header>
-
-        {weeks.map(({ week, items }) => (
-          <section
-            key={week}
-            aria-labelledby={`week-${week}`}
-            className="flex flex-col"
-          >
-            <h2
-              id={`week-${week}`}
-              className="border-b-2 border-text pb-2 text-[20px] font-extrabold"
-            >
-              Week of {WEEK.format(new Date(`${week}T00:00:00Z`))}
-              <span className="ml-2 text-[15px] font-semibold text-muted">
-                {items.length} {items.length === 1 ? "addition" : "additions"}
-              </span>
-            </h2>
-            <ul className="flex flex-col">
-              {items.map((item) => (
-                <li
-                  key={`${item.kind}:${item.slug}`}
-                  className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 border-b border-border py-2.5"
-                >
-                  <div className="min-w-0">
-                    <p className="text-[13px] font-semibold text-muted">
-                      {isNew(item.addedAt, now) && (
-                        <>
-                          <span className="font-bold text-link">New</span>{" "}
-                          ·{" "}
-                        </>
-                      )}
-                      {ADDITION_NAMES[item.kind]}
-                      {item.detail && ` · ${item.detail}`}
-                    </p>
-                    <p className="text-[16px] font-bold [overflow-wrap:anywhere]">
-                      <Link
-                        href={item.href}
-                        prefetch={false}
-                        className="inline-flex min-h-11 items-center hover:text-link-hover"
-                      >
-                        {item.name}
-                      </Link>
-                    </p>
-                    {item.summary && (
-                      <p className="max-w-[80ch] text-[14px] leading-snug text-text-2">
-                        {item.summary}
-                      </p>
-                    )}
-                  </div>
-                  <time
-                    dateTime={item.addedAt.toISOString()}
-                    className="text-[13px] whitespace-nowrap text-muted"
-                  >
-                    {DAY.format(item.addedAt)}
-                  </time>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </Container>
-    </div>
-  );
+  return <Content />;
 }
