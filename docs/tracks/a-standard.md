@@ -198,8 +198,18 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
   **For the lead:** one line for docs/HANDOFF.md, which only the lead
   edits: "What Robotheca is for, and its three numbers each month:
   docs/VISION.md".
-- Next: B12's proposal (the "Before you build" card and "Suggest a
-  correction", with effort and mock-ups at 390 px and desktop).
+- **B12, part 2: the proposal is ready for the owner:**
+  docs/proposals/B12-before-you-build.md, with four mock-ups (signed
+  out and signed in, 390 px and desktop: the real component,
+  src/components/before-you-build/card.tsx, on no page, filled with
+  SO-101's facts from its seed file, in the site's own stylesheet). Each
+  row's source and when it says "Unknown"; "parts still sold" as shop
+  links that answered the weekly link check, never "in stock"; how
+  "Suggest a correction" fits beside "Report outdated info"; the /privacy
+  lines it needs (a proposal); effort 3–4 days. **Five questions for the
+  owner** at its end, each with my recommendation.
+- Next, while the owner reads it: B14 (docs/SPONSORS.md, then the media
+  kit).
 
 ### 2026-11-08 (Sunday)
 
