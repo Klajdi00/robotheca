@@ -2,15 +2,15 @@ import { connection } from "next/server";
 import { db } from "@/lib/db";
 import { publicRobots } from "@/lib/robots/visibility";
 
-// The robot.yaml Robotheca holds for this robot (the source of truth of the
+// The robotheca.yaml Robotheca holds for this robot (the source of truth of the
 // page), shown as plain text.
 export async function GET(
   _request: Request,
-  ctx: RouteContext<"/robots/[slug]/robot.yaml">,
+  ctx: RouteContext<"/robots/[slug]/robotheca.yaml">,
 ) {
   await connection();
   const { slug } = await ctx.params;
-  // A listing's robot.yaml is Robotheca's, not the creator's: not served.
+  // A listing's robotheca.yaml is Robotheca's, not the creator's: not served.
   const robot = await db.robot.findFirst({
     where: publicRobots({ slug, sourcePlatform: "GITHUB" }),
     select: { robotYaml: true },

@@ -21,8 +21,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/start`, changeFrequency: "monthly", priority: 0.6 },
     // "How we score" (2026-10-21).
     { url: `${siteUrl}/score`, changeFrequency: "monthly", priority: 0.5 },
-    // The robot.yaml guide (queue item 22.14, 2026-11-04).
-    { url: `${siteUrl}/robot-yaml`, changeFrequency: "monthly", priority: 0.5 },
+    // The robotheca.yaml guide (queue item 22.14, 2026-11-04; at
+    // /robot-yaml until 2026-11-08) and its checker (BUILD_PLAN item 2).
+    {
+      url: `${siteUrl}/robotheca-yaml`,
+      changeFrequency: "monthly",
+      priority: 0.5,
+    },
+    {
+      url: `${siteUrl}/robotheca-yaml/check`,
+      changeFrequency: "monthly",
+      priority: 0.4,
+    },
     { url: `${siteUrl}/numbers`, changeFrequency: "weekly", priority: 0.4 },
     // Every addition by week, with its RSS feed (item 4a, 2026-11-06).
     { url: `${siteUrl}/whats-new`, changeFrequency: "daily", priority: 0.5 },

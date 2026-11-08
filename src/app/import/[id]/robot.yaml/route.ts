@@ -32,7 +32,7 @@ export async function GET(
   return new Response(text, {
     headers: {
       "Content-Type": "text/yaml; charset=utf-8",
-      "Content-Disposition": 'attachment; filename="robot.yaml"',
+      "Content-Disposition": 'attachment; filename="robotheca.yaml"',
       "Cache-Control": "private, no-store",
     },
   });

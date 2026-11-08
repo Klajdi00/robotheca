@@ -267,7 +267,7 @@ export async function analyseRepo(
     }
   }
 
-  // The parts list: robot.yaml's file first, then one named for this
+  // The parts list: robotheca.yaml's file first, then one named for this
   // repository (bom-files.ts), then likely files, the README last.
   const named = bomFileFor(owner, name);
   // An accessory's list (bom-files.ts) is never the robot's.

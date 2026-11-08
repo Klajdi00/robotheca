@@ -1,0 +1,141 @@
+import { readFileSync } from "node:fs";
+import { expect, type Page, test } from "@playwright/test";
+
+// The robotheca.yaml checker (/robotheca-yaml/check) and the old addresses'
+// redirects (src/lib/robot-yaml/moves.ts). docs/tracks/a-standard.md item 1.
+
+const AXE = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
+
+/** No WCAG A/AA errors found by axe on the page as it is. */
+async function expectNoA11yViolations(page: Page) {
+  await page.addScriptTag({ content: AXE });
+  const violations = await page.evaluate(async () => {
+    const axe = (window as unknown as { axe: typeof import("axe-core") }).axe;
+    const result = await axe.run(document, {
+      runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] },
+    });
+    return result.violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`);
+  });
+  expect(violations).toEqual([]);
+}
+
+const GOOD = `format_version: "0.1"
+name: Test Bot
+summary: A small robot used in tests.
+category: rover
+difficulty: beginner
+license:
+  hardware: CERN-OHL-S-2.0
+  software: MIT
+source:
+  repository: https://github.com/example/test-bot
+`;
+
+const result = (page: Page) => page.getByRole("region", { name: "Result" });
+
+test("a good file is valid", async ({ page }) => {
+  await page.goto("/robotheca-yaml/check");
+  await page.getByLabel("Paste your file").fill(GOOD);
+  await page.getByRole("button", { name: "Check the file" }).click();
+  await expect(result(page)).toContainText(
+    "This file is valid: it follows robotheca.yaml version 0.1.",
+  );
+  await expectNoA11yViolations(page);
+});
+
+test("the example is valid", async ({ page }) => {
+  await page.goto("/robotheca-yaml/check");
+  await page.getByRole("button", { name: "Try the example" }).click();
+  await expect(result(page)).toContainText("This file is valid");
+});
+
+test("a broken file lists each problem with its line", async ({ page }) => {
+  await page.goto("/robotheca-yaml/check");
+  const broken = GOOD.replace("category: rover", "category: spaceship")
+    .replace("difficulty: beginner\n", "")
+    .concat("colour: red\n");
+  await page.getByLabel("Paste your file").fill(broken);
+  await page.getByRole("button", { name: "Check the file" }).click();
+  const box = result(page);
+  await expect(box).toContainText("This file has 3 problems.");
+  await expect(box.getByRole("listitem")).toHaveCount(3);
+  await expect(box.getByRole("listitem").first()).toContainText(
+    "difficulty is required.",
+  );
+  await expect(
+    box.getByRole("listitem").filter({ hasText: "category must be one of" }),
+  ).toContainText("Line 4");
+  await expect(
+    box.getByRole("listitem").filter({ hasText: "colour" }),
+  ).toContainText(/Line 10\s*colour is not a field of robotheca\.yaml 0\.1\./);
+  await expectNoA11yViolations(page);
+});
+
+test("a YAML mistake is said in plain words", async ({ page }) => {
+  await page.goto("/robotheca-yaml/check");
+  await page
+    .getByLabel("Paste your file")
+    .fill(GOOD.replace("  software: MIT", "\tsoftware: MIT"));
+  await page.getByRole("button", { name: "Check the file" }).click();
+  await expect(result(page)).toContainText(
+    "a line is indented with a tab. Indent with spaces only.",
+  );
+});
+
+test("a file chosen as robot.yaml is checked, with a note on its name", async ({
+  page,
+}) => {
+  await page.goto("/robotheca-yaml/check");
+  await page.getByLabel("Or choose it on your computer").setInputFiles({
+    name: "robot.yaml",
+    mimeType: "text/yaml",
+    buffer: Buffer.from(GOOD),
+  });
+  const box = result(page);
+  await expect(box).toContainText("This file is valid");
+  await expect(box).toContainText("the old name. Robotheca still reads it");
+  await expect(page.getByLabel("Paste your file")).toHaveValue(GOOD);
+});
+
+test("Robocorp's robot.yaml is recognised and left out", async ({ page }) => {
+  await page.goto("/robotheca-yaml/check");
+  await page.getByLabel("Or choose it on your computer").setInputFiles({
+    name: "robot.yaml",
+    mimeType: "text/yaml",
+    buffer: Buffer.from(
+      "tasks:\n  Run:\n    shell: python -m robot tasks.robot\ncondaConfigFile: conda.yaml\nartifactsDir: output\n",
+    ),
+  });
+  await expect(result(page)).toContainText(
+    "This looks like the robot.yaml of Robocorp",
+  );
+});
+
+test("the old addresses redirect for good", async ({ request }) => {
+  const guide = await request.get("/robot-yaml", { maxRedirects: 0 });
+  expect(guide.status()).toBe(308);
+  expect(guide.headers().location).toBe("/robotheca-yaml");
+
+  const file = await request.get("/robots/so-101/robot.yaml", {
+    maxRedirects: 0,
+  });
+  expect(file.status()).toBe(308);
+  expect(file.headers().location).toBe("/robots/so-101/robotheca.yaml");
+
+  const followed = await request.get("/robots/so-101/robot.yaml");
+  expect(followed.status()).toBe(200);
+  expect(await followed.text()).toContain('format_version: "0.1"');
+});
+
+test("the guide links to the checker", async ({ page }) => {
+  await page.goto("/robotheca-yaml");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "The robotheca.yaml guide" }),
+  ).toBeVisible();
+  await page
+    .getByRole("link", { name: "Check your file on Robotheca" })
+    .click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Check your robotheca.yaml" }),
+  ).toBeVisible();
+});

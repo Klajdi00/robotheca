@@ -1596,9 +1596,9 @@ export default async function RobotPage({
                   ) : (
                     <p className="mt-1 text-[14px] leading-snug text-muted">
                       No software from Robotheca&apos;s catalogue found in this
-                      robot&apos;s files yet. Links come from its robot.yaml,
-                      its dependency files read as text, or Robotheca&apos;s
-                      editors.
+                      robot&apos;s files yet. Links come from its
+                      robotheca.yaml, its dependency files read as text, or
+                      Robotheca&apos;s editors.
                     </p>
                   )}
                   {data.codeFolders.length > 0 && (
@@ -1676,14 +1676,14 @@ export default async function RobotPage({
                   ))}
                   <li className="border-b border-border">
                     <a
-                      href={`/robots/${robot.slug}/robot.yaml`}
+                      href={`/robots/${robot.slug}/robotheca.yaml`}
                       className="flex min-h-11 flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2.5 hover:text-link-hover"
                     >
                       <span className="text-[15px] font-semibold">
                         Robotheca metadata
                       </span>
                       <span className="font-mono text-[12px] text-muted">
-                        robot.yaml
+                        robotheca.yaml
                       </span>
                     </a>
                   </li>
@@ -1698,7 +1698,7 @@ export default async function RobotPage({
                   <>
                     <h3 className={subHeading}>Elsewhere</h3>
                     <p className="mt-0.5 text-[13px] text-muted">
-                      Listed in robot.yaml, outside the repository.
+                      Listed in robotheca.yaml, outside the repository.
                     </p>
                     <ul className="mt-1 flex flex-col border-t border-border">
                       {externalLinks.map((link) => (

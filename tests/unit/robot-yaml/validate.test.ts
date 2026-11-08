@@ -139,7 +139,7 @@ describe("schema errors have a code, a path, a line and a readable message", () 
   it("unknown top-level field points at its key", () => {
     const e = expectError(minimal + "colour: red\n", "unknown_field", "colour");
     expect(e.line).toBe(11);
-    expect(e.message).toBe("colour is not a field of robot.yaml 0.1.");
+    expect(e.message).toBe("colour is not a field of robotheca.yaml 0.1.");
   });
 
   it("unknown nested field", () => {
