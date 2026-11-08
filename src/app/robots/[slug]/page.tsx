@@ -106,6 +106,7 @@ import { formatSpecs } from "@/lib/robots/specs";
 import { frameworkName } from "@/lib/robots/frameworks";
 import { categoryScope } from "@/lib/robots/collections";
 import { OrderBoard } from "@/components/robots/order-board";
+import { SimulationSection } from "@/components/simulate/simulation-section";
 import { entryHref } from "@/lib/software/public";
 
 // The robot page (the redesign's step 4, docs/design/Robotheca
@@ -1904,19 +1905,13 @@ export default async function RobotPage({
             </RobotSection>
 
             {data.canSimulate && !thing && (
-              <RobotSection id="simulation" title="Simulation">
-                <p className="mt-3 max-w-[68ch] text-[15px] text-text-2">
-                  {robot.name} runs in MuJoCo in your browser, from the
-                  creator&apos;s own files at the pinned commit: move each joint
-                  within its real limits.
-                </p>
-                <Link
-                  href={`/robots/${robot.slug}/try`}
-                  className="mt-3 inline-flex min-h-11 items-center rounded-button border-2 border-text px-4 text-[15px] font-bold hover:bg-panel-2"
-                >
-                  Try it in the browser
-                </Link>
-              </RobotSection>
+              <SimulationSection
+                slug={robot.slug}
+                name={robot.name}
+                simReady={data.simReady}
+                lerobot={data.softwareLinks.some((l) => l.slug === "lerobot")}
+                files={data.simulationFiles}
+              />
             )}
           </div>
 
