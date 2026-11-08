@@ -81,6 +81,10 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
 - 2026-11-08 (the lead): the full check of 8131633 failed only on
   `npm run format:check`: tools/validate-robot-yaml/robotheca.schema.json
   (run Prettier on it). Everything else passed.
+- 2026-11-08: both /privacy sentences approved. 8b10006 (spec 1.0, the
+  generator, item 4) passed its full check and is merged into main; it
+  goes live with the next deploy. The GitHub Action goes out as v1.1
+  after that deploy, on the owner's go (the lead publishes it).
 
 ## Status
 

@@ -5,15 +5,20 @@ so CLAUDE.md keeps only the rules. The phases themselves, with their
 acceptance criteria, are in docs/PLAN.md. Update this file when a phase or
 a beta step is done.
 
-## Now (2026-11-04)
+## Now (2026-11-08)
 
-- **Live**: 6e2c87a (2026-11-04 19:39 UTC): physics adjusted in Try it
-  in the browser, simplified meshes, the licence label rule, the check
-  that keeps reviewed licences, the code tip; before it 1d4e7a8 (the
-  software batches as 25 drafts, LeKiwi's fixes, the filament note).
-  **Local only**: branch viewer-joints, the 3D viewer prototype. Where
-  everything stands and what is next: docs/HANDOFF.md and
-  docs/OWNER_QUEUE.md ("Now", item 22).
+- **Live**: 5a8571c (2026-11-08 ~14:15 UTC): track A's robotheca.yaml
+  checker and the guide's move (/robot-yaml redirects), /privacy's file
+  name, track C's "Built on Arduino" and walking note, Asimov's parts line,
+  /robots → /explore. Re-scored after it: 483 robots, every score the same.
+  Same day on live: YUBI published (no photo), OpenKidCar Ganbei No.1
+  hidden (its repository is gone), YUBI's origin JP.
+- **On main, not deployed**: 57513cf: track B's Sim-ready (off until
+  SIM_READY_LABEL=on, after the owner has seen the dry run), the footer's
+  "Mentioned by" in the owner's order, YUBI's software licence from
+  airoa-org/yubi-sw. **Held**: track A's spec 1.0, until the generator is
+  ready (they go live together). Where everything stands and what is
+  next: docs/HANDOFF.md and docs/OWNER_QUEUE.md ("Now", item 22).
 
 ## Phases
 

@@ -74,6 +74,21 @@ the header; say so in your status when you add it).
 - 2026-11-08: a command with an example path is shown exactly as
   written, with one line saying which of the robot's files goes there
   (as built).
+- 2026-11-08: "Suggest a robot" goes on the Import page and on Explore,
+  not in the header.
+- 2026-11-08 (the lead): item 1 is live (57513cf), the label off. The dry
+  run on the 64 live robots with a URDF: 26 pass, 38 fail, 0 waiting.
+  First reasons: still moving after 3 s (13), joints with no motor and
+  no effort limit (9), adjusted physics (3), URDF not read (6), the rest
+  one each. To look at before the label is trusted: OpenFigure passes
+  after moving 0.83 m (did it fall over, under the 1 m floor?); Asimov 1
+  fails only on its 10 gripper joints that follow driven ones (mimic or
+  coupled joints counted as "no motor").
+- 2026-11-08 (the lead): export.arxiv.org's robots.txt is
+  "User-agent: * / Disallow: /". By the rules the arXiv source cannot run
+  until the owner decides. The scout needs a GitHub-only mode first (arXiv
+  behind its own switch, off), and /bot must then name only what runs.
+  Then the lead tries it on the server and copies deploy/watch.sh.
 
 ## Status
 

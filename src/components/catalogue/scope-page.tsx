@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { permanentRedirect, redirect } from "next/navigation";
-import { getRobotSummaries } from "@/lib/data/robots";
+import { getRobotSummaries, getRobotSummariesForCopy } from "@/lib/data/robots";
 import {
   catalogueHref,
   catalogueMetadata,
@@ -37,12 +37,18 @@ function intro(scope: Scope, count: number) {
     : `${scope.description} ${plural(count)} on Robotheca, each with its licenses and its source on GitHub.`;
 }
 
+/** The robot list; a ready copy never calls connection() (lessons.md). */
+const summaries = (copy: boolean) =>
+  copy ? getRobotSummariesForCopy() : getRobotSummaries();
+
 export async function scopeMetadata(
   scope: Scope,
   params: Params,
+  /** For a page kept as a ready copy (src/lib/ready-copies.ts). */
+  copy = false,
 ): Promise<Metadata> {
   const query = scopedQuery(scope, params);
-  const { robots } = await getRobotSummaries();
+  const { robots } = await summaries(copy);
   const total = exploreRobots(robots, query).length;
   return catalogueMetadata({
     query,
@@ -57,10 +63,13 @@ export async function ScopePage({
   scope,
   params,
   crumbs,
+  copy = false,
 }: {
   scope: Scope;
   params: Params;
   crumbs: Crumb[];
+  /** For a page kept as a ready copy (src/lib/ready-copies.ts). */
+  copy?: boolean;
 }) {
   const query = scopedQuery(scope, params);
   if (filterKey(query) !== filterKey(scopeQuery(scope))) {
@@ -69,7 +78,7 @@ export async function ScopePage({
   // Only sort, view and page, defaults left out.
   const href = catalogueHref(query);
   if (href !== requestHref(scope.path, params)) redirect(href);
-  const { robots, rates } = await getRobotSummaries();
+  const { robots, rates } = await summaries(copy);
   const total = exploreRobots(robots, query).length;
   const more = [...typeLinks(robots), ...collectionLinks(robots)].filter(
     (l) => l.href !== scope.path,
