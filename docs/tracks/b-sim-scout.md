@@ -92,6 +92,51 @@ the header; say so in your status when you add it).
 
 ## Status
 
+### 2026-11-08 (latest): the dry run's three doubts, and proposed fixes
+
+arXiv was already behind its own switch, off by default (`SCOUT_ARXIV`,
+f408ee0, below): the scout searches GitHub only.
+
+**What I changed in the check** (b58c865, 194fe67; PHYSICS_VERSION 3, so
+the simulate job checks every robot again; the label stays off):
+1. **Asimov 1**: a joint that follows a driven one (a URDF mimic joint)
+   now counts as driven. Its 10 gripper joints should pass.
+2. **"Still moving" was partly measured wrong.** The speed came from
+   MuJoCo's `cvel`, whose linear part is taken at a point near the
+   robot's root, not at each part, so a part far from the root read too
+   fast or too slow. The speed is now each part's own centre of mass over
+   one step. Some of the 13 may pass on that alone.
+3. **Recorded for the next dry run, never a reason to fail:**
+   `tiltDegrees` (how far a free-standing robot tipped), `unheldJoints`
+   (joints only torque or speed motors drive, which nothing holds in the
+   check), `endDrift` (how far any part really moved in the last half
+   second) and `fastestPart`.
+
+**What I found on small test models:** an arm with torque motors hangs
+limp in the check and swings (1 m/s after 3 s, so "still moving"); the
+same arm with position servos settles at once. A robot with torque
+motors needs its creator's controller to hold still, which the check
+does not run. That is the likely cause of many of the 13.
+
+**Proposed fixes, for the lead's approval** (after the next dry run,
+which shows each robot's `unheldJoints`, `endDrift` and `tiltDegrees`):
+- **A. Torque-driven joints:** during the check only, hold the joints
+  that only torque or speed motors drive with Robotheca's own joint
+  targets, as the browser already holds a URDF robot's joints. The check
+  is about the model holding together, not about the creator's
+  controller. **Recommended**, if the dry run shows `unheldJoints` on the
+  robots still failing.
+- **B. Jitter:** if some robots still fail with a high end speed but an
+  `endDrift` under 1 cm (parts touching and shaking in place), judge
+  "still moving" on `endDrift` over the last half second (for example
+  under 5 cm) instead of the fastest instant. Only if the dry run shows
+  such robots.
+- **C. OpenFigure (0.83 m):** the next dry run gives its `tiltDegrees`.
+  Over about 45°, it fell over. Whether that fails is the owner's
+  question 2 below (I recommend it does not: the check is about holding
+  together). The 1 m minimum stays: it only matters for robots smaller
+  than about 33 cm.
+
 ### 2026-11-08 (late night): waiting for the lead's runs
 
 **Done** (all pushed; main merged at 5f5ed45):
