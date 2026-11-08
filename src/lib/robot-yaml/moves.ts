@@ -21,6 +21,13 @@ export const FILE_NAMES = ["robotheca.yaml", "robot.yaml"] as const;
 export function robothecaYamlRedirects() {
   return [
     { source: "/robot-yaml", destination: GUIDE_PATH, permanent: true },
+    // Deeper addresses too (the owner, 2026-11-08: /robot-yaml is linked
+    // from the Open Robotics forum, anchors and all).
+    {
+      source: "/robot-yaml/:path*",
+      destination: `${GUIDE_PATH}/:path*`,
+      permanent: true,
+    },
     {
       source: "/robots/:slug/robot.yaml",
       destination: "/robots/:slug/robotheca.yaml",

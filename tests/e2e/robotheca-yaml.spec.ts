@@ -117,6 +117,13 @@ test("the old addresses redirect for good", async ({ request }) => {
   expect(guide.status()).toBe(308);
   expect(guide.headers().location).toBe("/robotheca-yaml");
 
+  // Deeper old addresses keep working (the owner, 2026-11-08: the forum
+  // links to /robot-yaml).
+  const deeper = await request.get("/robot-yaml/check", { maxRedirects: 0 });
+  expect(deeper.status()).toBe(308);
+  expect(deeper.headers().location).toBe("/robotheca-yaml/check");
+  expect((await request.get("/robot-yaml/check")).status()).toBe(200);
+
   const file = await request.get("/robots/so-101/robot.yaml", {
     maxRedirects: 0,
   });

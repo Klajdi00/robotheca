@@ -155,6 +155,11 @@ describe("the name robotheca.yaml", () => {
         permanent: true,
       },
       {
+        source: "/robot-yaml/:path*",
+        destination: "/robotheca-yaml/:path*",
+        permanent: true,
+      },
+      {
         source: "/robots/:slug/robot.yaml",
         destination: "/robots/:slug/robotheca.yaml",
         permanent: true,
