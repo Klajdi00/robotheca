@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { readyCopyRewrites } from "./src/lib/ready-copies";
 import { robothecaYamlRedirects } from "./src/lib/robot-yaml/moves";
 import { slugRedirects } from "./src/lib/robots/slug-moves";
 
@@ -14,7 +15,14 @@ const nextConfig: NextConfig = {
   // there). The destination is HOME_COPY_PATH in src/lib/site.ts (a test
   // checks they match).
   async rewrites() {
-    return { beforeFiles: [{ source: "/", destination: "/home/latest" }] };
+    // The catalogue pages' plain addresses are ready copies too, for a
+    // traffic spike (track C item 3, src/lib/ready-copies.ts).
+    return {
+      beforeFiles: [
+        { source: "/", destination: "/home/latest" },
+        ...readyCopyRewrites(),
+      ],
+    };
   },
   // Crawlers ask for /favicon.ico (Googlebot twice a day, 404 until
   // 2026-10-30): the site's icon is src/app/icon.svg.
@@ -80,6 +88,22 @@ const nextConfig: NextConfig = {
     dangerouslyAllowSVG: false,
     contentDispositionType: "attachment",
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
+  },
+  // Files in public/ and the site's icon (track C item 3, a traffic
+  // spike): browsers keep them a day, then may use them a week more while
+  // they check for a new one. Their names never change when they do, so
+  // never "immutable" (Next's own /_next/static files already are).
+  async headers() {
+    const day = "public, max-age=86400, stale-while-revalidate=604800";
+    return [
+      "/icon.svg",
+      "/press/:file+",
+      "/vendor/:path+",
+      "/licenses/:path+",
+    ].map((source) => ({
+      source,
+      headers: [{ key: "Cache-Control", value: day }],
+    }));
   },
 };
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import nextConfig from "../../next.config";
+import { readyCopyRewrites } from "@/lib/ready-copies";
 import { HOME_COPY_PATH } from "@/lib/site";
 
 // The home page's ready copy (the redesign's step 3): "/" is rewritten to
@@ -11,7 +12,11 @@ describe("the home page's ready copy", () => {
     const rewrites = await nextConfig.rewrites!();
     expect(Array.isArray(rewrites)).toBe(false);
     const { beforeFiles } = rewrites as { beforeFiles: unknown[] };
-    expect(beforeFiles).toEqual([{ source: "/", destination: HOME_COPY_PATH }]);
+    // Then the catalogue pages' ready copies (track C item 3).
+    expect(beforeFiles).toEqual([
+      { source: "/", destination: HOME_COPY_PATH },
+      ...readyCopyRewrites(),
+    ]);
   });
 
   it("lives under a part of the address that changes (no copy at build time)", () => {
