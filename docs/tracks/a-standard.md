@@ -144,11 +144,18 @@ end holds **four questions for the owner**, each with my
 recommendation. Nothing in spec/ or the schema changes until the lead
 says the owner approved it.
 
-**Blocked by (since about 13:00 UTC):** this session's GitHub access
-stopped: every push and even reading the repository answers "repository
-not found" (the first push of the day worked). Commits wait here and go
-out at the next push that works.
+**GitHub access:** lost for about an hour in the afternoon ("repository
+not found"); the owner fixed it, and every commit is pushed.
 
-**Next, while waiting for the owner's answers on the draft:** item 3's
-parts that do not depend on the spec: the generator from the import's
-analysis, read through the test fixtures, and the cost in the checker.
+**Owner's answers on the draft (2026-11-08, through the session):** yes
+to all four questions. Built in spec/, step by step:
+- Step A (done): spec/robotheca-yaml-v1.0.md, spec/robotheca.schema.json
+  and spec/examples/desk-arm-01.robotheca.yaml; 0.1's files kept where
+  they are (one line at the top of robot-yaml-v0.1.md points to 1.0).
+  The parser checks each file against the version it says; a 0.1 file
+  using a 1.0 field is told to write format_version "1.0"; a cost range
+  whose high end is below its low end is refused. Robotheca still writes
+  its own files as 0.1. Tests: tests/unit/robot-yaml/version-1-0.test.ts.
+- Next: step B (the import and the robot page read the new fields),
+  step C (/robotheca-yaml/spec, the guide and the checker on 1.0), step D
+  (the Action's files, proposed only). Then item 3.

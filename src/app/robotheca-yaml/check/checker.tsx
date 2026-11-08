@@ -57,7 +57,8 @@ function Result({ check }: { check: CheckResult }) {
     return (
       <div className="flex flex-col gap-3">
         <p className="rounded-card bg-success-bg px-4 py-3 text-[16px] font-semibold text-success">
-          This file is valid: it follows robotheca.yaml version 0.1.
+          This file is valid: it follows robotheca.yaml version{" "}
+          {result.robot.format_version}.
         </p>
         <NameNote check={check} />
         <p className="text-[15px] leading-relaxed text-text-2">

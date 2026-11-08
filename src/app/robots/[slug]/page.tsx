@@ -171,6 +171,9 @@ const LINK_TYPES: Record<ExternalLinkType, string> = {
   forum: "Forum",
   cad: "CAD",
   shop: "Shop",
+  // robotheca.yaml 1.0 (track A).
+  code: "Code",
+  dataset: "Dataset",
 };
 
 /** "6 Nov 2026": the day a maker's kit page was read. */

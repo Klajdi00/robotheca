@@ -4,11 +4,21 @@ import Ajv2020, {
 } from "ajv/dist/2020";
 import addFormats from "ajv-formats";
 import schema from "../../../spec/robot.schema.json";
+import schema1 from "../../../spec/robotheca.schema.json";
 import { makeError, pointerToSegments, type PathSegment } from "./errors";
 import { MAX_ERRORS } from "./limits";
-import type { RobotYaml, RobotYamlError, RobotYamlResult } from "./types";
+import {
+  FORMAT_VERSIONS,
+  type FormatVersion,
+  type RobotYaml,
+  type RobotYamlError,
+  type RobotYamlResult,
+} from "./types";
 
+/** robot.yaml 0.1 (spec/robot.schema.json). */
 export { schema as robotSchema };
+/** robotheca.yaml 1.0 (spec/robotheca.schema.json). */
+export { schema1 as robotSchema1 };
 
 /** An error plus the raw path, so parse.ts can find its line. */
 export interface LocatedError {
@@ -18,19 +28,34 @@ export interface LocatedError {
   at: "value" | "key" | "parent";
 }
 
-let compiled: ValidateFunction | undefined;
+const compiled = new Map<FormatVersion, ValidateFunction>();
 
-function validator() {
-  if (!compiled) {
+function validator(version: FormatVersion) {
+  let validate = compiled.get(version);
+  if (!validate) {
     const ajv = new Ajv2020({
       allErrors: true,
       strict: true,
       allowUnionTypes: true,
     });
     addFormats(ajv, ["uri", "date"]);
-    compiled = ajv.compile(schema);
+    validate = ajv.compile(version === "1.0" ? schema1 : schema);
+    compiled.set(version, validate);
   }
-  return compiled;
+  return validate;
+}
+
+/**
+ * The schema a file is checked against: the version it says. A file that
+ * says another version (or none) is checked against the newest, so its
+ * fields are known and only format_version is wrong.
+ */
+export function versionOf(data: unknown): FormatVersion {
+  const value =
+    data !== null && typeof data === "object"
+      ? (data as Record<string, unknown>).format_version
+      : undefined;
+  return value === "0.1" ? "0.1" : "1.0";
 }
 
 const TYPE_NAMES: Record<string, string> = {
@@ -98,7 +123,10 @@ function fromAjv(e: ErrorObject, data: unknown): LocatedError | null {
             ? `the number ${value}`
             : (JSON.stringify(value) ?? "nothing");
         return located(
-          makeError("unsupported_version", at, { expected, actual }),
+          makeError("unsupported_version", at, {
+            expected: [...FORMAT_VERSIONS],
+            actual,
+          }),
         );
       }
       return located(makeError("invalid_value", at, { allowed: [expected] }));
@@ -159,14 +187,81 @@ export function isSafeRepoPath(value: string) {
   return repoPathPattern.test(value);
 }
 
+/** Errors of `data` against one version's schema. */
+function schemaErrors(data: unknown, version: FormatVersion): LocatedError[] {
+  const validate = validator(version);
+  if (validate(data)) return [];
+  return (validate.errors ?? [])
+    .map((e) => fromAjv(e, data))
+    .filter((e) => e !== null)
+    .map((e) =>
+      // "… is not a field of robotheca.yaml 1.0": the file's own version.
+      e.error.code === "unknown_field"
+        ? {
+            ...e,
+            error: makeError("unknown_field", e.segments, {
+              ...e.error.params,
+              version,
+            }),
+          }
+        : e,
+    );
+}
+
+/** A rule a schema cannot say: a range's high end is not below its low end. */
+function rangeErrors(data: unknown): LocatedError[] {
+  const cost = valueAt(data, ["estimated_cost"]) as
+    { amount?: unknown; amount_max?: unknown } | undefined;
+  if (
+    typeof cost?.amount !== "number" ||
+    typeof cost.amount_max !== "number" ||
+    cost.amount_max >= cost.amount
+  ) {
+    return [];
+  }
+  const segments = ["estimated_cost", "amount_max"];
+  return [
+    {
+      error: makeError("range_order", segments, { low: "amount" }),
+      segments,
+      at: "value",
+    },
+  ];
+}
+
+/**
+ * A 0.1 file using something that came in 1.0 (files.mujoco, status
+ * end_of_life…): its error says so, so the creator knows the fix.
+ */
+function markNewer(errors: LocatedError[], data: unknown): LocatedError[] {
+  const newer = errors.filter(
+    (e) => e.error.code === "unknown_field" || e.error.code === "invalid_value",
+  );
+  if (newer.length === 0) return errors;
+  const asNew = { ...(data as Record<string, unknown>), format_version: "1.0" };
+  const stillWrong = new Set(
+    schemaErrors(asNew, "1.0").map((e) => e.error.path),
+  );
+  return errors.map((e) =>
+    newer.includes(e) && !stillWrong.has(e.error.path)
+      ? {
+          ...e,
+          error: makeError(e.error.code, e.segments, {
+            ...e.error.params,
+            since: "1.0",
+          }),
+        }
+      : e,
+  );
+}
+
 /** Validate already-parsed data, with the raw paths of each error. */
 export function validateLocated(data: unknown): LocatedError[] {
-  const validate = validator();
-  if (validate(data)) return [];
-
-  const errors = (validate.errors ?? [])
-    .map((e) => fromAjv(e, data))
-    .filter((e) => e !== null);
+  const version = versionOf(data);
+  let errors = schemaErrors(data, version);
+  if (version === "0.1") errors = markNewer(errors, data);
+  else errors = [...errors, ...rangeErrors(data)];
+  if (errors.length === 0) return [];
 
   // One error per value. "github.com/x" fails both the "uri" format and the
   // http(s) rule: "must be a full web address" is the useful message, so the
@@ -184,7 +279,7 @@ export function validateLocated(data: unknown): LocatedError[] {
 
 /**
  * Validate data that is already parsed (from YAML, JSON or a form) against
- * robot.yaml v0.1, including its safety rules.
+ * the version it says (0.1 or 1.0), including the safety rules.
  */
 export function validateRobot(data: unknown): RobotYamlResult {
   const errors = validateLocated(data);

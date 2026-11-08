@@ -81,7 +81,8 @@ async function main() {
       if (
         (d.add_links ?? []).some(
           (l) =>
-            !EXTERNAL_LINK_TYPES.includes(l.type) ||
+            // Robotheca's files are 0.1: no 1.0 link types (code, dataset).
+            !(EXTERNAL_LINK_TYPES as readonly string[]).includes(l.type) ||
             !/^https?:\/\//.test(l.url),
         )
       ) {

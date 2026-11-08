@@ -1,5 +1,11 @@
 # robotheca.yaml 1.0: the draft, for the owner
 
+> **Approved by the owner on 2026-11-08, all of it:** (1) every change,
+> the three new proposals included; (2) the new fields only in files that
+> say "1.0"; (3) the spec's files renamed, 0.1's kept where they are;
+> (4) the licence notice names "Robotheca". Built in spec/
+> (robotheca-yaml-v1.0.md, robotheca.schema.json) on track A's branch.
+
 A proposal, written on 2026-11-08 (track A, item 2). **Nothing here is
 built or published.** The standard is public, so each change waits for
 your yes. After your answers, the lead tells me, and I build the schema,
