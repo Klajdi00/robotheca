@@ -324,9 +324,7 @@ export default async function HomePage({ params }: PageProps<"/home/[copy]">) {
                           cheapest.cost.amount,
                           cheapest.cost.currency,
                         )}
-                        {approxEur(cheapest, rateDate) &&
-                          ` (${approxEur(cheapest, rateDate)})`}{" "}
-                        for{" "}
+                        {approxEur(cheapest, rateDate, "paren")} for{" "}
                         <Link
                           href={`/robots/${cheapest.slug}`}
                           prefetch={false}

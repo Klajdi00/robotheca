@@ -56,6 +56,10 @@ export default defineConfig({
   use: {
     baseURL: E2E_BASE_URL,
     trace: "on-first-retry",
+    // A browser in the euro area: "≈" prices follow the browser's languages
+    // (src/lib/money/currencies.ts), and the tests read "≈ €". The other
+    // currencies have their own spec (currency.spec.ts).
+    locale: "en-IE",
     // WebGL for the 3D viewer in headless Chromium (software rendering).
     launchOptions: { args: ["--enable-unsafe-swiftshader"] },
   },
