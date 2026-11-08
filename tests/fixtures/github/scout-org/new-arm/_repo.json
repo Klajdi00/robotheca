@@ -1,0 +1,14 @@
+{
+  "owner": {
+    "login": "scout-org",
+    "id": 3401,
+    "type": "Organization"
+  },
+  "defaultBranch": "main",
+  "sha": "6666666666666666666666666666666666666666",
+  "description": "Fixture: a new robot arm the scout finds (track B, BUILD_PLAN 2c)",
+  "licenseSpdx": "MIT",
+  "createdAt": "2026-11-01T10:00:00Z",
+  "pushedAt": "2026-11-07T10:00:00Z",
+  "stars": 40
+}

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:arxiv="http://arxiv.org/schemas/atom">
+  <title type="html">Test fixture: an arXiv API answer for cat:cs.RO (not real papers)</title>
+  <entry>
+    <id>http://arxiv.org/abs/2611.00001v1</id>
+    <published>2026-11-07T17:00:00Z</published>
+    <title>A Low-Cost Robot Arm
+      (test fixture)</title>
+    <summary>We present an arm. Files at https://github.com/scout-org/new-arm.git and our
+      site; see also https://github.com/topics/robot-arm.</summary>
+    <arxiv:comment>Code: https://github.com/Scout-Org/New-Arm.</arxiv:comment>
+    <link href="http://arxiv.org/abs/2611.00001v1" rel="alternate" type="text/html"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2611.00002v1</id>
+    <published>2026-11-06T09:00:00Z</published>
+    <title>A Planner, Code Only (test fixture)</title>
+    <summary>Code: https://github.com/docs-org/robot-lib &amp; a dead link https://github.com/scout-org/not-there</summary>
+    <link href="http://arxiv.org/abs/2611.00002v1" rel="alternate" type="text/html"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2601.00003v2</id>
+    <published>2026-01-10T09:00:00Z</published>
+    <title>An Older Paper (test fixture)</title>
+    <summary>https://github.com/robot-org/urdf-package</summary>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2611.00004v1</id>
+    <published>2026-11-07T08:00:00Z</published>
+    <title>No Link (test fixture)</title>
+    <summary>Nothing to build here.</summary>
+  </entry>
+</feed>

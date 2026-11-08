@@ -1454,3 +1454,20 @@ model Workshop {
   budgetCurrency String
   updatedAt      DateTime @updatedAt
 }
+
+/// Track B: one daily run of the scout (BUILD_PLAN 2c, src/lib/scout/job.ts),
+/// read by the server check (deploy/watch.sh) to alert when one fails.
+model ScoutRun {
+  id         String    @id @default(cuid())
+  /// The day it ran for, "YYYY-MM-DD" (UTC).
+  day        String
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+  /// null while it runs; false when it failed (see error).
+  ok         Boolean?
+  error      String?
+  /// What it found and added (src/lib/scout/job.ts ScoutRunReport).
+  report     Json?
+
+  @@index([day])
+}

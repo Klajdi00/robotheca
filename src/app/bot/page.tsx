@@ -19,14 +19,16 @@ const mail = (
 
 // The page RobothecaBot's user agent points to (site/bot/ until the move,
 // 2026-10-15). It says what the bot does today, in English and Simplified
-// Chinese: projects from GitHub only, through its API and file servers
+// Chinese: projects from GitHub only, through its API and file servers;
+// once a day, GitHub's search through its API (the scout, the owner's yes
+// of 2026-11-08; arXiv left out while its robots.txt disallows robots)
 // (docs/SECURITY.md, CLAUDE.md "Sources"), and the weekly link check (the
 // owner's yes of 2026-11-05, docs/BOT_LINK_CHECK_DRAFT.md), published before
 // its first run. The English version prevails. Change it when a platform is
 // added.
 export default function BotPage() {
   return (
-    <LegalPage title="RobothecaBot" updated="5 November 2026">
+    <LegalPage title="RobothecaBot" updated="8 November 2026">
       <p>
         RobothecaBot is the program that lists open-source robot projects on
         Robotheca, an open-source library of physical robots. It identifies
@@ -36,16 +38,21 @@ export default function BotPage() {
       <h2 className={h2}>What it reads</h2>
       <ul className={list}>
         <li>
-          GitHub only: public repositories, through GitHub&apos;s official API
-          and within its limits, and the few files it needs at a fixed version
-          (license, parts list, robot description, 3D model, photos) from
-          GitHub&apos;s file servers.
+          Projects from GitHub only: public repositories, through GitHub&apos;s
+          official API and within its limits, and the few files it needs at a
+          fixed version (license, parts list, robot description, 3D model,
+          photos) from GitHub&apos;s file servers.
         </li>
         <li>
-          Only the projects someone suggests or imports, or that Robotheca adds
-          to its library. Besides the link check below, it does not visit
-          websites, never signs in to anyone else&apos;s account and never reads
-          private projects.
+          Once a day, GitHub&apos;s search (through its API) for new public
+          robot projects, within its published limits; what it finds waits for a
+          person, who decides whether it is added.
+        </li>
+        <li>
+          Beyond that daily search, only the projects someone suggests or
+          imports, or that Robotheca adds to its library. Besides the link check
+          below, it does not visit websites, never signs in to anyone
+          else&apos;s account and never reads private projects.
         </li>
         <li>
           It reads no other platform&apos;s projects. Before reading one, we ask
@@ -90,13 +97,17 @@ export default function BotPage() {
         </p>
         <ul className={list}>
           <li>
-            目前只读取 GitHub：通过 GitHub 官方
+            项目目前只来自 GitHub：通过 GitHub 官方
             API（在其限额之内）读取公开仓库，并从 GitHub
             的文件服务器读取固定版本下的少量必要文件（许可协议、零件清单、机器人描述文件、3D
             模型、照片）。
           </li>
           <li>
-            只读取有人推荐或导入、或由 Robotheca
+            每天一次：通过 GitHub 的 API
+            搜索新的公开机器人项目，在其公布的限额之内；找到的内容由人工审核，再决定是否收录。
+          </li>
+          <li>
+            除上述每日搜索外，只读取有人推荐或导入、或由 Robotheca
             收录的项目。除下文所述的链接检查外，它不访问其他网站，从不登录他人账号，也从不读取私有项目。
           </li>
           <li>

@@ -100,6 +100,23 @@ case "$changed" in
   *) add "Licence changed: check again. $changed software entries have a licence file that changed after your review; the pages keep the licence you reviewed. See /admin/software." ;;
 esac
 
+# The scout's daily run (track B, src/lib/scout/job.ts), once it has run
+# once: its last run failed, or none has finished well for over a day.
+# The run's own error stays in the worker's log (its text could break the
+# email), so the alert only points there.
+scout=$(docker compose exec -T db psql -U robotheca -d robotheca -tA -F ' ' -c \
+  "SELECT coalesce((SELECT CASE WHEN ok THEN 't' WHEN ok IS NULL THEN 'r' ELSE 'f' END FROM \"ScoutRun\" ORDER BY \"startedAt\" DESC LIMIT 1), 'none'), coalesce((SELECT floor(extract(epoch FROM now() - max(\"finishedAt\")) / 3600)::int FROM \"ScoutRun\" WHERE ok), -1)" 2>/dev/null)
+scout_last=${scout%% *}
+scout_hours=${scout##* }
+case "$scout_last" in
+  f) add "The scout's last daily run failed: see the worker's log (docker compose logs worker)." ;;
+esac
+case "$scout_last:$scout_hours" in
+  none:*|r:-1|*:) ;;
+  *:-1) add "The scout has not finished a daily run yet: see the worker's log." ;;
+  *) [ "$scout_hours" -ge "$BACKUP_HOURS" ] 2>/dev/null && add "The scout has not finished a daily run for ${scout_hours} hours." ;;
+esac
+
 # The email, through Brevo's API (the same account as the sign-in emails).
 send() {
   key=$(sed -n 's/^BREVO_API_KEY=//p' .env | head -n 1 | tr -d '"')

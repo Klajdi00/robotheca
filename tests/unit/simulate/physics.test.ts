@@ -115,6 +115,81 @@ describe("the settle test in MuJoCo", () => {
   }, 60_000);
 });
 
+describe("joints that follow another, and a robot that tips over", () => {
+  // Asimov 1 (the lead's dry run, 2026-11-08): its gripper fingers follow
+  // a driven joint (URDF <mimic>) and have no effort limit of their own.
+  const gripper = (mimic: boolean) => `<robot name="gripper">
+  <link name="base">${inertial(1, "0 0 0")}</link>
+  <link name="left">${inertial(0.05)}${box}</link>
+  <link name="right">${inertial(0.05)}${box}</link>
+  <joint name="lead" type="prismatic"><parent link="base"/><child link="left"/><axis xyz="1 0 0"/><limit lower="0" upper="0.02" effort="5" velocity="1"/></joint>
+  <joint name="follow" type="prismatic"><parent link="base"/><child link="right"/><axis xyz="-1 0 0"/><limit lower="0" upper="0.02" velocity="1"/>${mimic ? '<mimic joint="lead" multiplier="1" offset="0"/>' : ""}</joint>
+</robot>`;
+
+  it("counts a mimic joint as driven by the joint it follows", async () => {
+    const measures = await run(gripper(true));
+    expect(measures).toMatchObject({ joints: 2, driven: 2, coupled: 1 });
+    expect(judgePhysics(measures).problems).toEqual([]);
+  }, 60_000);
+
+  it("still finds a joint that follows nothing and has no effort limit", async () => {
+    const measures = await run(gripper(false));
+    expect(measures).toMatchObject({ driven: 1, coupled: 0 });
+    expect(judgePhysics(measures).problems).toContain(
+      "1 joint has no motor and no effort limit.",
+    );
+  }, 60_000);
+
+  it("records how far a free-standing robot tipped, and none for a fixed one", async () => {
+    const tall = await run(
+      `<mujoco><worldbody><geom type="plane" size="5 5 0.1"/>
+        <body name="b" pos="0 0 0.52" euler="0 20 0"><freejoint/><geom type="box" size="0.03 0.03 0.5" mass="1"/>
+        <body name="c" pos="0 0 0.5"><joint name="h" type="hinge" range="-1 1" actuatorfrcrange="-2 2"/><geom type="box" size="0.02 0.02 0.02" mass="0.1"/></body>
+      </body></worldbody></mujoco>`,
+      "scene.xml",
+    );
+    expect(tall.tiltDegrees).toBeGreaterThan(45);
+    // Recorded only: falling over is the owner's question.
+    expect(judgePhysics(tall).problems.join(" ")).not.toMatch(/tip|fell over/);
+    expect((await run(arm(joint(revolute), joint(revolute)))).tiltDegrees).toBe(
+      null,
+    );
+  }, 60_000);
+});
+
+describe("reading 'still moving' (the dry run, 2026-11-08)", () => {
+  // MJCF ranges are in degrees.
+  const arm = (actuators: string) => `<mujoco><worldbody>
+    <body name="upper" pos="0 0 0.5"><joint name="j1" type="hinge" axis="1 0 0" range="-170 170"/><geom type="capsule" fromto="0 0 0 0 0.3 0" size="0.02" mass="0.3"/>
+      <body name="lower" pos="0 0.3 0"><joint name="j2" type="hinge" axis="1 0 0" range="-170 170"/><geom type="capsule" fromto="0 0 0 0 0.3 0" size="0.02" mass="0.2"/></body>
+    </body></worldbody><actuator>${actuators}</actuator></mujoco>`;
+
+  it("finds a robot with torque motors hanging limp and swinging", async () => {
+    const limp = await run(
+      arm(
+        '<motor joint="j1" ctrlrange="-5 5"/><motor joint="j2" ctrlrange="-5 5"/>',
+      ),
+      "scene.xml",
+    );
+    expect(limp.unheldJoints).toBe(2);
+    expect(limp.endDrift).toBeGreaterThan(0.05);
+    expect(limp.fastestPart).toBe("lower");
+    expect(judgePhysics(limp).problems.join(" ")).toMatch(/still moving/);
+  }, 60_000);
+
+  it("holds the same arm with position servos", async () => {
+    const held = await run(
+      arm(
+        '<position joint="j1" kp="20" kv="1" ctrlrange="-3 3"/><position joint="j2" kp="20" kv="1" ctrlrange="-3 3"/>',
+      ),
+      "scene.xml",
+    );
+    expect(held.unheldJoints).toBe(0);
+    expect(held.endDrift).toBeLessThan(0.01);
+    expect(judgePhysics(held).passed).toBe(true);
+  }, 60_000);
+});
+
 const good: PhysicsMeasures = {
   seconds: 3,
   finite: true,
@@ -130,6 +205,11 @@ const good: PhysicsMeasures = {
   limited: 6,
   unlimitedHinges: 0,
   driven: 6,
+  coupled: 0,
+  tiltDegrees: null,
+  endDrift: 0,
+  fastestPart: null,
+  unheldJoints: 0,
   motors: 6,
 };
 

@@ -170,6 +170,11 @@ export function AccountMenu({
             Link check
           </Link>
         )}
+        {admin && (
+          <Link href="/admin/scout" className={item}>
+            Scout
+          </Link>
+        )}
         <form action={signOut}>
           <button type="submit" className={item}>
             Sign out

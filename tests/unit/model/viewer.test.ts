@@ -109,6 +109,13 @@ describe("viewer model", () => {
     expect(viewerModel(urdfOnly)).toBeNull();
   });
 
+  // The owner, 2026-11-08: Bambot's model is a Unitree G1 (held.ts).
+  it("shows no model held back after a check by eye", () => {
+    expect(
+      viewerModel(robot({ sourceRepo: "https://github.com/timqian/bambot" })),
+    ).toBeNull();
+  });
+
   it("maps part_links to parts list lines, by link or mesh name", () => {
     const model = viewerModel(robot())!;
     expect(model.hasPartLinks).toBe(true);

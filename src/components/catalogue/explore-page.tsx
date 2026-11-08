@@ -15,6 +15,7 @@ import {
   requestHref,
 } from "@/lib/robots/explore";
 import { Catalogue } from "./catalogue";
+import { SuggestOnExplore } from "@/components/scout/suggest-robot";
 import { ExploreTabs } from "./explore-tabs";
 
 // Explore (/explore): made at each visit when its address holds filters,
@@ -64,14 +65,18 @@ export async function ExplorePage({
   ]);
 
   return (
-    <Catalogue
-      tabs={<ExploreTabs current="ROBOTS" counts={counts} />}
-      robots={robots}
-      rates={rates}
-      query={query}
-      title="Explore robots"
-      intro="Open-source robots with their licenses, parts and source files. Every page is pinned to a commit on GitHub."
-      more={[...typeLinks(robots), ...collectionLinks(robots)]}
-    />
+    <>
+      <Catalogue
+        tabs={<ExploreTabs current="ROBOTS" counts={counts} />}
+        robots={robots}
+        rates={rates}
+        query={query}
+        title="Explore robots"
+        intro="Open-source robots with their licenses, parts and source files. Every page is pinned to a commit on GitHub."
+        more={[...typeLinks(robots), ...collectionLinks(robots)]}
+      />
+      {/* Track B: "Suggest a robot" (the owner, 2026-11-08). */}
+      <SuggestOnExplore />
+    </>
   );
 }

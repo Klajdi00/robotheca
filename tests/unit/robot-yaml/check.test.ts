@@ -8,6 +8,7 @@ import {
   statedCostOf,
   tooLargeResult,
 } from "@/lib/robot-yaml";
+import { simReadyHint } from "@/lib/robot-yaml/sim-ready-line";
 import { errorsOf, minimal } from "./helpers";
 
 // The checker's words (/robotheca-yaml/check) and the new file name
@@ -188,5 +189,22 @@ describe("the cost a file states", () => {
       statedCostOf({ estimated_cost: { amount: 2400, currency: "CNY" } })
         ?.amount,
     ).toBe("¥2,400");
+  });
+});
+
+describe("the checker's Sim-ready line", () => {
+  it("names the MuJoCo file first, else the URDF, else nothing", () => {
+    expect(
+      simReadyHint({ files: { urdf: "a.urdf", mujoco: "mjcf/scene.xml" } }),
+    ).toEqual({ model: "mjcf/scene.xml", kind: "mujoco" });
+    expect(simReadyHint({ files: { urdf: "urdf/arm.urdf" } })).toEqual({
+      model: "urdf/arm.urdf",
+      kind: "urdf",
+    });
+    expect(simReadyHint({ files: { cad: "cad/" } })).toEqual({
+      model: null,
+      kind: null,
+    });
+    expect(simReadyHint({})).toEqual({ model: null, kind: null });
   });
 });

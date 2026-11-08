@@ -18,6 +18,8 @@ export type JobKind =
   | "software.describe"
   | "assistant.index"
   | "photo.video"
+  /** Track B: the owner's pasted links, read like scout finds. */
+  | "scout.read"
   // The robotheca.yaml generator (track A, src/lib/robot-yaml/proposals.ts).
   | "robotheca.propose";
 

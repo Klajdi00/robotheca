@@ -6,6 +6,7 @@ import {
 import { shopLink, shopName } from "@/lib/bom/shop";
 import { shownLink } from "@/lib/links/affiliate";
 import { filesOn } from "@/lib/robots/links";
+import { heldModel } from "./held";
 import { isAssemblyPath, isStepPath, type ModelFile } from "./plan";
 
 // What the robot page hands to the 3D viewer. Pure data, safe in the browser:
@@ -123,7 +124,7 @@ export function viewerModel(robot: {
   model: StoredModel | null;
 }): ViewerModel | null {
   const { model } = robot;
-  if (!model) return null;
+  if (!model || heldModel(robot.sourceRepo)) return null;
   const files = (Array.isArray(model.files) ? model.files : []) as ModelFile[];
   const meshes = files.filter((f) => f.path !== model.urdfPath);
   if (meshes.length === 0) return null;
