@@ -97,6 +97,15 @@ the header; say so in your status when you add it).
   own switch, off, and keep /bot naming only what runs (GitHub's search).
   Then the lead tries the scout on the server, copies deploy/watch.sh and
   shows the owner the first finds before SCOUT=on.
+- 2026-11-08 (the lead): item 2 and the check's fixes (up to 22a14e2)
+  passed the full check and are merged into main, with the two browser
+  tests you listed (tests/e2e/scout.spec.ts); live with the next deploy
+  (the owner's go). Then the scout's server run and the next dry run.
+- 2026-11-08 (the lead): some models are not the robot. MiniLoong passed
+  Sim-ready, but its URDF is "tinymal", a quadruped from its training
+  code, while the repository is the RL Boy humanoid; AlohaMini2's URDF is
+  AlohaMini1's; Bambot's is a Unitree G1 (held, src/lib/model/held.ts).
+  A held model should not get a Sim-ready answer either.
 
 ## Status
 

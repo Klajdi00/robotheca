@@ -85,6 +85,16 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
   generator, item 4) passed its full check and is merged into main; it
   goes live with the next deploy. The GitHub Action goes out as v1.1
   after that deploy, on the owner's go (the lead publishes it).
+- 2026-11-08 (the lead): 1.0 and the generator are live (5f5ed45). The
+  Action's repository already had a `v1.1.0` tag (on the same commit as
+  `v1`, the "hexapod" change of 2026-11-04), so the new version is
+  **v1.2.0**; its README's Status says so. Tried privately on GitHub's
+  runners first (Klajdi00/validate-robot-yaml-trial: the new file found
+  by itself, an old robot.yaml, a broken file that fails): all passed.
+  Publishing it waits for the owner (the lead's session may not push to a
+  public repository); no release page, no announcement. The adoption
+  drafts and sending rules are merged into main; the SO-101 draft passed
+  the pre-send checks and waits for the owner's yes.
 
 ## Status
 

@@ -65,6 +65,12 @@ keep it when you merge main.
   adds /ready/latest/), the test counted three (10cc2b2). After the
   deploy the lead runs `npm run load-test -- --base https://robotheca.org`
   at night and puts the output here.
+- 2026-11-08 (the lead): item 3 is live (5f5ed45); item 2 (22cb025: 1A,
+  2A, 3C, 4C) passed its full check and is merged into main, live with
+  the next deploy (the owner's go). The mascot's design B is on main:
+  mockups/mascot-b/ (the proposal as sent, B's two animated previews and
+  a README); build only B. The night load test runs at 23:13 on
+  2026-11-08; its results go to docs/load-tests/2026-11-08-night.md.
 
 ## Status
 
