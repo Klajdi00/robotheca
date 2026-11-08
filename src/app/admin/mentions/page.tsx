@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { MentionForm } from "@/components/admin/mention-form";
 import { Container } from "@/components/layout/section";
 import { getMentions } from "@/lib/data/mentions";
+import { FOOTER_NAMES } from "@/lib/mentions";
 import { getUser, isAdmin } from "@/lib/session";
 import {
   allowQuoteAction,
@@ -44,9 +45,10 @@ export default async function MentionsAdminPage() {
             <Link href="/press" className="text-link underline">
               /press
             </Link>{" "}
-            and in the &ldquo;Mentioned by&rdquo; line at the bottom of every
-            page, within 5 minutes. Names in plain text, never a logo; a quote
-            only with the day of the yes.
+            within 5 minutes. The &ldquo;Mentioned by&rdquo; line at the bottom
+            of every page names only the owner&apos;s choice, in this order:{" "}
+            {FOOTER_NAMES.join(", ")}. Names in plain text, never a logo; a
+            quote only with the day of the yes.
           </p>
         </header>
 

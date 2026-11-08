@@ -81,24 +81,30 @@ describe("shownQuote", () => {
 });
 
 describe("mentionedBy", () => {
-  it("names each one once, newest first, then …", () => {
-    const at = (d: string) => new Date(`${d}T00:00:00Z`);
+  it("names the footer's outlets once, in the owner's order (2026-11-08)", () => {
+    expect(
+      mentionedBy([
+        { name: "RoboActu" },
+        { name: "Weekly Robotics" },
+        { name: "Robonews" },
+        { name: "ROS News" },
+        { name: "RoboActu" },
+      ]),
+    ).toEqual({
+      names: ["ROS News", "Weekly Robotics", "RoboActu"],
+      more: false,
+    });
+  });
+
+  it("leaves out a footer name with no mention yet, then …", () => {
+    expect(mentionedBy([{ name: "RoboActu" }])).toEqual({
+      names: ["RoboActu"],
+      more: false,
+    });
     expect(
       mentionedBy(
-        [
-          { name: "RoboActu", date: at("2026-10-26") },
-          { name: "Weekly Robotics", date: at("2026-11-02") },
-          { name: "RoboActu", date: at("2026-11-01") },
-        ],
-        4,
-      ),
-    ).toEqual({ names: ["Weekly Robotics", "RoboActu"], more: false });
-    expect(
-      mentionedBy(
-        ["A", "B", "C"].map((name, i) => ({
-          name,
-          date: at(`2026-11-0${i + 1}`),
-        })),
+        [{ name: "A" }, { name: "B" }, { name: "C" }],
+        ["C", "B", "A"],
         2,
       ),
     ).toEqual({ names: ["C", "B"], more: true });
