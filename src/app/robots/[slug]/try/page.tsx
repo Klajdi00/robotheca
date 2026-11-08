@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { Container } from "@/components/layout/section";
 import { Simulator } from "@/components/simulate/simulator";
 import { getSimulation } from "@/lib/data/robots";
+import { walksOnLegs } from "@/lib/robots/legged";
 import { thingiverseDesign, thingUrl } from "@/lib/robots/thingiverse";
 import { ADJUSTMENT_TEXT } from "@/lib/simulate/adjust";
 
@@ -61,7 +62,7 @@ export default async function TryPage({ params }: Props) {
             {plan.adjustments.map((a) => ADJUSTMENT_TEXT[a]).join("; ")}.
           </p>
         )}
-        <Simulator plan={plan} />
+        <Simulator plan={plan} legged={walksOnLegs(robot.category)} />
         <p className="border-t border-border pt-4 text-[13px] text-muted">
           Model by {robot.sourceOwner ? `@${robot.sourceOwner}` : "the creator"}
           , from {robot.sourceRepo.replace("https://github.com/", "")} at commit{" "}
