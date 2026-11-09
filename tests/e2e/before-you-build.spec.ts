@@ -42,17 +42,20 @@ test("LeKiwi's card: cost, tools, level, time and licences", async ({
   await expectNoA11yViolations(page);
 });
 
-test("a fact the creator does not state reads Unknown, with why", async ({
+test("the facts the creator does not state share one line", async ({
   page,
 }) => {
   // SO-101's seed states no hands-on or print time.
   await page.goto("/robots/so-101");
   const card = page.getByRole("region", { name: "Before you build" });
-  const time = card.locator("div", {
-    has: page.getByText("Time", { exact: true }),
+  await expect(card.getByText("Time", { exact: true })).toHaveCount(0);
+  await expect(card.getByText("Unknown", { exact: true })).toHaveCount(0);
+  const missing = card.locator("div", {
+    has: page.getByText("Not known", { exact: true }),
   });
-  await expect(time.last()).toContainText("Unknown");
-  await expect(time.last()).toContainText("The creator does not state it.");
+  await expect(missing.last()).toContainText(
+    /time: not found in the creator's files\./i,
+  );
 });
 
 test("the facts box no longer repeats the card's facts", async ({ page }) => {

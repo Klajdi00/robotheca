@@ -199,6 +199,41 @@ keep it when you merge main.
 
 ## Status
 
+### 2026-11-10: the robot page, option 1, with the Search Console fixes
+
+Main merged in (c1d7d93: the brief, track A's card, the Search Console
+review). **The robot page: ready for the check.**
+
+- **Option 1 with the owner's change**: beside the photo, the name, the
+  description, the three buttons and "Before you build"; under the photo
+  ("View the robot in 3D"), Buildability, Parts and the other facts, so
+  both columns end at about the same height; below the section bar, the
+  full width (no side column; related robots stay in "Similar robots"
+  at the end). Phones: photo, name, buttons, card, other facts, source
+  line. The buttons no longer follow the reader. The guide's text keeps
+  a readable line (75 characters) on the full width; tables, code and
+  pictures use it.
+- **Each fact once in the page** (the review, b): "Project
+  information", the buttons, the licence notes and "Ask about this
+  robot" are in the HTML once (one grid places them, nothing printed
+  twice for phones and desktop). Counted in the rendered page: once each.
+- **"Why it scores"**: the parts that cost this robot points stay open,
+  with what would raise them ("Most points to gain"); the parts at full
+  points and those not counted fold into one line that names them
+  ("Full points: 3D and CAD files, Robot description, …"), their details
+  one click away.
+- **The card's "Unknown" rows fold into one line** ("Not known: Shop
+  links, tools and time: not found in the creator's files."), with
+  "Suggest a missing fact" (to that fact's form when only one, else the
+  list). **This touches track A's card** (src/components/before-you-build/
+  card.tsx: unknownFacts and the rows; its shape and its facts are
+  unchanged): the owner asked for it on 2026-11-09. The page now passes a
+  missing cost as unknown (a kit alone keeps the row).
+- Checked locally at 390 and 1440 px, light and dark, a full robot and a
+  thin one: no sideways scroll, axe WCAG A/AA clean. Unit tests (2,051,
+  with the folded line's); two browser tests updated (the card's line,
+  the facts once and the buttons that stay put), not run here.
+
 ### 2026-11-09 (night): search inside parts lists
 
 The owner's order for the next brief (2026-11-09): 1. error pages (done,

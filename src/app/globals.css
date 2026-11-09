@@ -183,6 +183,11 @@
   .markdown > * + * {
     margin-top: 1em;
   }
+  /* Text keeps a readable line on a full-width page (the robot page's
+     option 1, 2026-11-09); tables, code and pictures use the width. */
+  .markdown > :is(p, ul, ol, blockquote, .md-h1, .md-h2, .md-h3, .md-h4) {
+    max-width: 75ch;
+  }
   /* By the document's own level: the tags shift under the page's headings. */
   .markdown :is(.md-h1, .md-h2, .md-h3, .md-h4, .md-h5, .md-h6) {
     color: var(--color-text);

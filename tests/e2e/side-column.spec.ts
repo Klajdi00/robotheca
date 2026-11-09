@@ -1,10 +1,10 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-// The robot pages' side column (the owner, 2026-11-07): no scrollbar inside
-// it (on desktop only the three buttons stay in view), no text cut off,
-// the buildability bar inside the column, the price large with "How we got
-// this number" closed until clicked. On phones the same facts sit under
-// the header. The software pages' side facts never scroll inside either.
+// The robot page's facts (the owner, 2026-11-07; option 1 of 2026-11-09):
+// no scrollbar inside them, no text cut off, the price large with "How we
+// got this number" closed until clicked; the facts in the page once, and
+// the three buttons under the description, no longer following the
+// reader. The software pages' side facts never scroll inside either.
 
 /** Elements inside `root` that scroll inside, or reach past its edges. */
 async function problems(root: Locator) {
@@ -49,9 +49,8 @@ test("the robot page's facts never scroll inside, nor cut off", async ({
 }, testInfo) => {
   await page.goto("/robots/lekiwi");
   const desktop = testInfo.project.name === "desktop";
-  const facts = desktop
-    ? page.getByRole("complementary", { name: "Key facts" })
-    : page.locator('section[aria-labelledby="info-title-header"]');
+  const facts = page.getByRole("region", { name: "Project information" });
+  await expect(facts).toHaveCount(1);
   await expect(facts).toBeVisible();
   expect(await problems(facts)).toEqual({ scrolling: 0, cut: [] });
   // The price large, with "How we got this number": in "Before you build"
@@ -62,14 +61,15 @@ test("the robot page's facts never scroll inside, nor cut off", async ({
   await expect(card.getByText(/^€\d/).first()).toBeVisible();
   await costNote(page, card);
 
+  // The buttons are in the page once, and stay where they are.
+  const download = page.getByRole("link", { name: /Download the files/ });
+  await expect(download).toHaveCount(1);
+  await expect(
+    page.getByRole("complementary", { name: "Key facts" }),
+  ).toHaveCount(0);
   if (desktop) {
-    // Further down the page, the three buttons are still in view.
     await page.evaluate(() => window.scrollTo(0, 2400));
-    const download = facts.getByRole("link", { name: /Download the files/ });
-    await expect(download).toBeInViewport();
-    await expect(
-      facts.getByRole("button", { name: /Favourite/ }),
-    ).toBeInViewport();
+    await expect(download).not.toBeInViewport();
   }
 });
 

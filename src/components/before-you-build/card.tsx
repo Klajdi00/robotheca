@@ -39,13 +39,34 @@ export const cardDay = (d: Date) => day.format(d);
 const linkClass =
   "text-link underline underline-offset-4 hover:text-link-hover";
 
-function Unknown({ why }: { why: string }) {
-  return (
-    <>
-      <span className="font-semibold text-text">Unknown</span>
-      <span className="block text-[13px] font-normal text-muted">{why}</span>
-    </>
-  );
+/**
+ * The facts not known, folded into one line (track C, the owner's choice
+ * of 2026-11-09, from the Search Console review: thin robots showed a
+ * column of "Unknown" rows). Null when every fact is known. A correction
+ * goes to that fact's form when only one can take one, else to the list.
+ */
+export function unknownFacts(f: BeforeYouBuildFacts): {
+  text: string;
+  field?: SuggestionField;
+  suggestable: boolean;
+} | null {
+  const missing: Array<{ term: string; field: SuggestionField | null }> = [];
+  if (!f.cost.known) missing.push({ term: "total cost", field: "cost" });
+  if (!f.shopLinks.known) missing.push({ term: "shop links", field: null });
+  if (!f.tools.known) missing.push({ term: "tools", field: "tools" });
+  if (!f.time.known) missing.push({ term: "time", field: "time" });
+  if (missing.length === 0) return null;
+  const terms = missing.map((m) => m.term);
+  const list =
+    terms.length === 1
+      ? terms[0]
+      : `${terms.slice(0, -1).join(", ")} and ${terms[terms.length - 1]}`;
+  const fields = missing.flatMap((m) => (m.field ? [m.field] : []));
+  return {
+    text: `${list[0].toUpperCase()}${list.slice(1)}: not found in the creator's files.`,
+    field: fields.length === 1 ? fields[0] : undefined,
+    suggestable: fields.length > 0,
+  };
 }
 
 function Row({
@@ -55,7 +76,13 @@ function Row({
 }: {
   term: string;
   children: ReactNode;
-  suggest?: { slug: string; field: SuggestionField; open: boolean };
+  suggest?: {
+    slug: string;
+    /** None: the list of what can be corrected. */
+    field?: SuggestionField;
+    open: boolean;
+    label?: string;
+  };
 }) {
   return (
     <div className="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-x-4 border-b border-border py-2.5 last:border-b-0 sm:grid-cols-[minmax(0,9rem)_minmax(0,1fr)]">
@@ -66,7 +93,9 @@ function Row({
           <SuggestLink
             href={suggestPath(suggest.slug, suggest.field)}
             open={suggest.open}
-            label={`Suggest a correction: ${term.toLowerCase()}`}
+            label={
+              suggest.label ?? `Suggest a correction: ${term.toLowerCase()}`
+            }
             className={`mt-0.5 flex min-h-11 items-center text-[13px] sm:min-h-0 ${linkClass}`}
           >
             Suggest a correction
@@ -100,6 +129,7 @@ export function BeforeYouBuildCard({ facts }: { facts: BeforeYouBuildFacts }) {
     open: f.suggestionsOpen,
   });
   const shop = f.shopLinks.known ? shopLinksText(f.shopLinks.value) : null;
+  const unknown = unknownFacts(f);
   return (
     <section
       aria-labelledby="before-you-build-title"
@@ -112,29 +142,48 @@ export function BeforeYouBuildCard({ facts }: { facts: BeforeYouBuildFacts }) {
         Before you build
       </h2>
       <dl className="mt-2">
-        <Row term="Total cost" suggest={suggest("cost")}>
-          {f.cost.known ? f.cost.value : <Unknown why={f.cost.why} />}
-        </Row>
-        <Row term="Parts still sold">
-          {shop ? (
-            <>
-              <span className="font-semibold">{shop.main}</span>
-              <span className="block text-[13px] text-muted">{shop.note}</span>
-            </>
-          ) : (
-            <Unknown why={(f.shopLinks as { why: string }).why} />
-          )}
-        </Row>
-        <Row term="Tools" suggest={suggest("tools")}>
-          {f.tools.known ? f.tools.value : <Unknown why={f.tools.why} />}
-        </Row>
+        {f.cost.known && (
+          <Row term="Total cost" suggest={suggest("cost")}>
+            {f.cost.value}
+          </Row>
+        )}
+        {shop && (
+          <Row term="Parts still sold">
+            <span className="font-semibold">{shop.main}</span>
+            <span className="block text-[13px] text-muted">{shop.note}</span>
+          </Row>
+        )}
+        {f.tools.known && (
+          <Row term="Tools" suggest={suggest("tools")}>
+            {f.tools.value}
+          </Row>
+        )}
         <Row term="Level" suggest={suggest("level")}>
           {f.level}
         </Row>
-        <Row term="Time" suggest={suggest("time")}>
-          {f.time.known ? f.time.value : <Unknown why={f.time.why} />}
-        </Row>
+        {f.time.known && (
+          <Row term="Time" suggest={suggest("time")}>
+            {f.time.value}
+          </Row>
+        )}
         <Row term="Licence">{f.licence}</Row>
+        {unknown && (
+          <Row
+            term="Not known"
+            suggest={
+              unknown.suggestable
+                ? {
+                    slug: f.slug,
+                    field: unknown.field,
+                    open: f.suggestionsOpen,
+                    label: "Suggest a missing fact",
+                  }
+                : undefined
+            }
+          >
+            <span className="text-[14px] text-text-2">{unknown.text}</span>
+          </Row>
+        )}
       </dl>
       <p className="mt-3 text-[13px] text-muted">
         Read from the repository at {f.readFrom}.{" "}
