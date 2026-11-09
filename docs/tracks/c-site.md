@@ -319,6 +319,32 @@ keep it when you merge main.
 
 ## Status
 
+### 2026-11-09 (late night): brief 3, item 1, the About page
+
+Main merged in (1f68834). **Ready for the check: 089c950.**
+
+- /about holds the owner's text word for word, with their three changes
+  of 2026-11-09; headings as written; the five checks as a list; a
+  readable column (68 characters), no photo. Links only on the approved
+  words: "robotheca.yaml" (its heading) to /robotheca-yaml, "ROS 2" and
+  "LeRobot" to /software/ros-2 and /software/lerobot, "clearly marked
+  affiliate links" to /how-robotheca-earns, each outlet's name to /press.
+  The footer's "About" stays. /press links to it in its press kit: "About
+  Robotheca, in its founder's words" (my words, the link the brief asks
+  for; to change if the owner prefers others).
+- contact@robotheca.org is plain text, not a link: a mailto link was not
+  in the approved list. The owner may want it linked (no word changes).
+- The old page's "Who runs it" (the publisher, HAKA Klajdi, with a link
+  to /legal) is gone with the new text; /legal still names the publisher.
+- Checked locally: the text matches word for word and the links match the
+  list (the new browser test's checks, run against the local site); 390
+  px and desktop, light and dark; axe WCAG A/AA clean on /about and
+  /press; no sideways scroll. tests/e2e/about.spec.ts is the browser test
+  (the whole suite cannot run here).
+
+Next: item 2 waits for the lead's Lighthouse scores from the live site
+after the deploy of 10 November; item 3 (the Moonshots row) next.
+
 ### 2026-11-09 (night): the speed and accessibility pass (brief item 5)
 
 **Ready for the check**: docs/reports/speed-accessibility-2026-11-09.md.
