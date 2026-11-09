@@ -127,6 +127,16 @@ keep it when you merge main.
 
 ## Status
 
+### 2026-11-09 (evening): the owner's choice for the robot page
+
+**Option 1, full width, with one change** (the owner, 2026-11-09): the
+Buildability and Parts lines go under the photo, below "View the robot in
+3D", so on desktop both columns end at about the same height and no empty
+space is left under the photo. The phone view stays as shown (buttons,
+card, other facts under the description). **Built once track A's card is
+on main** (it goes out in tonight's deploy): I merge main first.
+Meanwhile: the proper error pages (the first item of the next brief).
+
 ### 2026-11-09 (afternoon): the owner's three robot-page points
 
 From the owner's look at LeKiwi's live page, signed in.
