@@ -126,6 +126,16 @@ describe("simReady", () => {
     });
   });
 
+  it("judges stored measures with today's limits, without a new check (proposal B)", () => {
+    // Stored by version 4 with the old verdict: popi shook in place.
+    const stored = {
+      ...judgePhysics({ ...measures, endSpeed: 0.52, endDrift: 0.001 }),
+      passed: false,
+      problems: ["It was still moving after 3 seconds (0.52 m/s)."],
+    };
+    expect(simReady(robot({ ...loaded, physics: stored })).ready).toBe(true);
+  });
+
   it("is not ready when MuJoCo needed the creator's physics changed", () => {
     for (const a of ["minimum_mass", "inertia", "mesh_shell"]) {
       const result = simReady(robot({ ...loaded, adjustments: [a] }));
