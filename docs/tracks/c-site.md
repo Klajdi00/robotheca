@@ -319,6 +319,38 @@ keep it when you merge main.
 
 ## Status
 
+### 2026-11-09 (late night): brief 3, item 3, the Moonshots row: a proposal
+
+**For the owner: how the 5 entries without a description get written.**
+Which five: the lead's count on the live database (the batch files hold
+no descriptions; the live database is not mine to read). What is built:
+the row and /collections/moonshots show a pick only once it is published
+**and** has a real description (src/lib/moonshots.ts), so a missing one
+never shows "coming soon".
+
+1. **The existing describer, then your review (recommended).** `npm run
+   software:describe -- <the five slugs>` on the server: Claude reads each
+   project's README at its checked commit (at most 30,000 characters, the
+   README is untrusted text) and writes the one-line summary and the
+   "What it does" points in Robotheca's words, the same way as the other
+   900 entries. Every call goes in the batch ledger and stops at the
+   batch budget; nothing is published: the drafts wait for your review in
+   /admin. **Cost**: about 7,500 words in and 1,000 out per entry (an
+   estimate from the reading limit): with the server's default model
+   (Mistral Small) under $0.01 for all five; with the largest model in
+   src/lib/llm/prices.ts, about $0.25. Needs your go (an AI call and a
+   write to the live database); the lead runs it.
+2. Written by hand in a Claude session from each project's README (read
+   through GitHub's API), shown to you in a file, then stored by the
+   lead: no AI cost on the site's account, about an hour, the same review.
+3. Neither now: **the row goes live with the entries that have a
+   description**, and the five join by themselves once described. No
+   extra work; the row is shorter until then.
+
+My recommendation: **1, then publish the row** (MOONSHOTS_PUBLISHED =
+true: one line, the row and /collections/moonshots go public in the next
+deploy) **on your go**. If you would rather not wait for the five, 3.
+
 ### 2026-11-09 (late night): brief 3, item 1, the About page
 
 Main merged in (1f68834). **Ready for the check: 089c950.**
