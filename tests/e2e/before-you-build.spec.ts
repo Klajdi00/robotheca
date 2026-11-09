@@ -28,7 +28,8 @@ test("LeKiwi's card: cost, tools, level, time and licences", async ({
   // The page's own cost, with how it was reached.
   await expect(card).toContainText("€545.80");
   await expect(card.getByText("How we got this number")).toBeVisible();
-  await expect(card).toContainText("Beginner");
+  // seed/lekiwi.robot.yaml: difficulty intermediate.
+  await expect(card).toContainText("Intermediate");
   await expect(card).toContainText("2 hours hands-on, 34 hours printing");
   await expect(card).toContainText("Apache-2.0");
   await expect(card).toContainText("Commercial use:");

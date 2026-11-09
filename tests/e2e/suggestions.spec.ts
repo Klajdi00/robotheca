@@ -50,8 +50,8 @@ test("a member suggests a level; an admin reads and declines it", async ({
     "Suggest a correction",
     SLOW,
   );
-  // The page's level is chosen to start with.
-  await expect(page.getByRole("radio", { name: "Beginner" })).toBeChecked();
+  // The page's level is chosen to start with (the seed's intermediate).
+  await expect(page.getByRole("radio", { name: "Intermediate" })).toBeChecked();
   await expect(
     page.getByRole("checkbox", { name: /Credit me by my name/ }),
   ).not.toBeChecked();
@@ -91,7 +91,7 @@ test("a member suggests a level; an admin reads and declines it", async ({
   await page.goto("/robots/lekiwi");
   await expect(
     page.getByRole("region", { name: "Before you build" }),
-  ).toContainText("Beginner");
+  ).toContainText("Intermediate");
 });
 
 test("only admins see the suggestions", async ({ page }) => {
