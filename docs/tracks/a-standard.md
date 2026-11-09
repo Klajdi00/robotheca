@@ -238,6 +238,13 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
   **"Your repository has a newer commit: update the page"** on the
   creator's manage page (/robots/[slug]/manage), linking to the update
   the page already offers ("Edit it"). After B13, or before it if small.
+- 2026-11-09 (the owner, through the lead): **track C changes your
+  "Before you build" card** (efd737b on track/c-site, the robot page's
+  option 1 for Google Search Console): its "Unknown" rows become one
+  "Not known" line. It goes into main tomorrow (10 November) with one full
+  check, for tomorrow night's deploy. **Before you touch the card again,
+  merge main after that** (or tell the lead what you plan, so the two
+  changes don't collide).
 
 ## Status
 

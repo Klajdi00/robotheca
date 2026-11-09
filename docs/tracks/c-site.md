@@ -222,6 +222,14 @@ keep it when you merge main.
   robots.txt keeps its four blocks. When these are live, the lead tells
   the owner, who presses "Validate fix" in Search Console. (ROS 2's
   description, "Licensed per package.", the lead did: 130f87a.)
+- 2026-11-09 (the owner): your three items (498b6f8 parts-list search,
+  efd737b the robot page with each fact once, bc1bf0e the software pages
+  with the noindex) are **not in tonight's deploy**. The lead merges them
+  into main tomorrow (10 November), runs one full check, and deploys them
+  tomorrow night if it passes. A test merge with main (fd3c58b) has no
+  conflict; the lead checks that /software/ros-2 still says "Licensed per
+  package." (130f87a touched the same page file). Track A is told about
+  the card's one "Not known" line.
 
 ## Status
 
