@@ -95,6 +95,19 @@ describe("software and AI-model pages", () => {
     expect(meta.description).toContain("No license found in its files.");
   });
 
+  // The owner, 2026-11-09: ROS 2's description said "No license found in
+  // its files" while its page says "Licensed per package".
+  it("says a meta-repository is licensed per package, as its page does", () => {
+    const meta = softwareMeta({
+      ...toppra,
+      licenseChecked: null,
+      codeLicense: "NONE",
+      perPackage: true,
+    });
+    expect(meta.description).toContain("Licensed per package.");
+    expect(meta.description).not.toContain("No license found");
+  });
+
   it("names an AI model's code and weights licenses, and custom terms plainly", () => {
     const same = softwareMeta({
       ...toppra,
