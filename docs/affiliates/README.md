@@ -138,3 +138,36 @@ owner can check them by hand in a browser.
 ## Next step
 
 Nothing is applied for. Before any affiliate link goes live: the owner's decision, a clear 'affiliate link' notice on pages, /privacy and /terms changes, and a check of non-commercial licences.
+
+## Codes received, all off (the owner, 2026-11-09)
+
+The owner's rules of 8 November apply to every code: no code where a
+creator has their own, nothing on robots whose licence does not allow
+commercial use, the disclosure on every page with an affiliate link, and
+**nothing switched on before the owner's go**, after the owner has seen
+how many links each code changes, on which robots.
+
+| Shop | Code | Link format | State |
+|---|---|---|---|
+| Seeed Studio (seeedstudio.com) | rzulUGW | **not confirmed**: its public pages send members to the dashboard; its robots.txt has a rule for `?a_aid=`, a hint only. The owner copies one tracking link from the dashboard. | off, not entered |
+| DFRobot (dfrobot.com) | Vitp27 | **not confirmed**: dfrobot.com/affiliates (read 2026-11-09, robots.txt first) gives no format. The owner copies one tracking link from the dashboard. | off, not entered |
+| Prusa (prusa3d.com) | ID Robotheca, 3% per sale | `#a_aid=Robotheca&a_bid=11110002` after the address (Prusa's own text link). Robotheca's code adds a query parameter or wraps a link, not a `#` part: a small code change first. | off, not entered |
+
+Waiting for approval: Waveshare, AliExpress Portals, and Awin (publisher
+ID 3149737; AliExpress FR, Alibaba EU, Conrad Electronic DE, Conrad FR,
+reichelt, Bambu Lab, eSUN).
+
+**Why "not entered"**: on /admin/affiliates a code is on as soon as its
+value is filled in (src/lib/links/affiliate.ts, isSet); there is no
+separate off switch. Each code is entered on the owner's go for that
+shop.
+
+**What each code would change** (read-only, the site's own rules run on
+every published robot's parts-list links, 2026-11-09):
+
+- Seeed: **1 link on 1 robot** (hack-fly-32); 3 left as they are on
+  rebot-devarm-b601-dm (its licence does not allow commercial use).
+- DFRobot: **2 links on 2 robots** (playbot, project-quiver).
+- Prusa: **1 link on 1 robot** (upkie).
+- No link to these shops holds a creator's code, a short link or a `#`
+  today.
