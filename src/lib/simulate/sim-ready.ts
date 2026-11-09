@@ -1,6 +1,7 @@
 import type { Adjustment } from "@/lib/simulate/adjust";
+import { heldModel } from "@/lib/model/held";
 import { heldSimulation } from "@/lib/simulate/held";
-import { fellOver, physicsCheck } from "@/lib/simulate/physics";
+import { fellOver, judgePhysics, physicsCheck } from "@/lib/simulate/physics";
 import {
   type SimulatedRobot,
   simulationCheck,
@@ -94,6 +95,10 @@ export function simReady(robot: SimReadyRobot): SimReady {
     };
   const held = heldSimulation(robot.sourceRepo);
   if (held) return { ready: false, reasons: [held] };
+  // A model held back after a check by eye is not the robot (or only part
+  // of it): a pass on it does not count (the owner, 2026-11-09).
+  const wrongModel = heldModel(robot.sourceRepo);
+  if (wrongModel) return { ready: false, reasons: [wrongModel] };
   const reasons: string[] = [];
   const changed = (check.adjustments ?? []).filter((a) => !NEUTRAL.has(a));
   if (changed.length > 0)
@@ -106,7 +111,9 @@ export function simReady(robot: SimReadyRobot): SimReady {
     reasons.push(
       raw ? "Checked with an older physics check." : "Physics not checked yet.",
     );
-  else reasons.push(...physics.problems);
+  // Judged again from the stored measures with today's limits (proposal B,
+  // 2026-11-09, changed the judgement only), so no new check is needed.
+  else reasons.push(...judgePhysics(physics).problems);
   if (reasons.length > 0) return { ready: false, reasons };
   return {
     ready: true,

@@ -32,7 +32,14 @@ export const PUSHED_WITHIN_DAYS = 3;
 
 /** Files that make a find a robot: by code search, or in a paper's repository. */
 export type FileKind =
-  "robotheca_yaml" | "urdf" | "mjcf" | "cad" | "board" | "print";
+  | "robotheca_yaml"
+  | "urdf"
+  | "mjcf"
+  | "cad"
+  | "board"
+  | "print"
+  /** A parts list (BOM) file. */
+  | "parts";
 
 /** Code searches and the kind of file each finds. */
 export const CODE_QUERIES: ReadonlyArray<{ q: string; kind: FileKind }> = [

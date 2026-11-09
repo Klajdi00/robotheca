@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { PASTE_SURVEY_PREFIX } from "@/lib/scout/paste-links";
 import { SCOUT_SURVEY_PREFIX } from "@/lib/scout/run";
 import { getUser, isAdmin } from "@/lib/session";
+import { repositoryProblems } from "@/lib/updates/weekly";
 
 // The scout (track B, BUILD_PLAN 2c, docs/SCOUT_PLAN.md): the owner's paste
 // box, the last daily runs and what the scout and the paste box found in
@@ -56,7 +57,10 @@ async function recentScout() {
 export default async function ScoutAdminPage() {
   const user = await getUser();
   if (!user || !isAdmin(user)) notFound();
-  const { runs, candidates } = await recentScout();
+  const [{ runs, candidates }, problems] = await Promise.all([
+    recentScout(),
+    repositoryProblems(db),
+  ]);
 
   return (
     <div className="flex-1 bg-bg text-text">
@@ -82,6 +86,51 @@ export default async function ScoutAdminPage() {
           <ScoutPasteForm />
         </section>
 
+        {/* The weekly look (src/lib/updates/weekly.ts): a robot whose
+            repository is gone or moved waits for a person; its page is
+            unchanged (the lead, 2026-11-09). */}
+        <section aria-labelledby="repos-title" className="flex flex-col gap-3">
+          <h2 id="repos-title" className="text-[22px] font-extrabold">
+            Repositories gone or moved ({problems.length})
+          </h2>
+          {problems.length === 0 ? (
+            <p className="text-[15px] text-text-2">
+              None: every robot&apos;s repository answered at its last weekly
+              look.
+            </p>
+          ) : (
+            <ul className="flex max-w-[820px] flex-col">
+              {problems.map((p) => (
+                <li
+                  key={p.slug}
+                  className="flex min-w-0 flex-col gap-1 border-b border-border py-3"
+                >
+                  <span className="flex flex-wrap items-baseline gap-x-3">
+                    <Link
+                      href={`/robots/${p.slug}`}
+                      className="font-semibold text-link underline underline-offset-4 hover:text-link-hover"
+                    >
+                      {p.name}
+                    </Link>
+                    <span className="text-[13px] text-muted">
+                      {p.outcome === "gone" ? "gone" : "moved"} ·{" "}
+                      {WHEN.format(p.lookedAt)} UTC
+                    </span>
+                  </span>
+                  <span className="font-mono text-[13px] [overflow-wrap:anywhere]">
+                    {p.sourceRepo.replace("https://github.com/", "")}
+                  </span>
+                  {p.reason && (
+                    <span className="text-[14px] [overflow-wrap:anywhere] text-text-2">
+                      {p.reason}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
         <section aria-labelledby="runs-title" className="flex flex-col gap-3">
           <h2 id="runs-title" className="text-[22px] font-extrabold">
             Daily runs
@@ -97,6 +146,7 @@ export default async function ScoutAdminPage() {
                   found?: number;
                   added?: string[];
                   overCap?: number;
+                  leftOut?: { noHardware: number; unread: number };
                 } | null;
                 return (
                   <li
@@ -108,7 +158,7 @@ export default async function ScoutAdminPage() {
                       {r.ok === null
                         ? `running since ${WHEN.format(r.startedAt)} UTC`
                         : r.ok
-                          ? `${report?.found ?? 0} found, ${report?.added?.length ?? 0} added${report?.overCap ? `, ${report.overCap} left for another day` : ""}`
+                          ? `${report?.found ?? 0} found, ${report?.added?.length ?? 0} added${report?.leftOut?.noHardware ? `, ${report.leftOut.noHardware} left out (no hardware files)` : ""}${report?.overCap ? `, ${report.overCap} left for another day` : ""}`
                           : `failed: ${r.error ?? "no reason recorded"}`}
                     </span>
                   </li>

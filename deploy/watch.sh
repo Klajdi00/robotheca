@@ -142,6 +142,23 @@ if [ "$scout_on" = on ]; then
   esac
 fi
 
+# The weekly look at each robot's repository (track B,
+# src/lib/updates/weekly.ts): robots whose repository answered 404 or
+# under another address at their last look. Their pages are unchanged; a
+# person decides (the lead, 2026-11-09: Thing Tendon Hand's was gone for
+# weeks, unnoticed). Only while WEEKLY_UPDATES=on in .env.
+weekly_on=$(sed -n 's/^WEEKLY_UPDATES=//p' .env | head -n 1 | tr -d '"')
+if [ "$weekly_on" = on ]; then
+  repos=$(docker compose exec -T db psql -U robotheca -d robotheca -tAc \
+    "SELECT count(*) FROM (SELECT DISTINCT ON (\"robotId\") outcome FROM \"RobotUpdate\" ORDER BY \"robotId\", \"createdAt\" DESC) last WHERE outcome IN ('gone', 'moved')" 2>/dev/null | tr -d '[:space:]')
+  case "$repos" in
+    ''|0) ;;
+    *[!0-9]*) ;;
+    1) add "1 robot's repository is gone or has moved: its page is unchanged until you decide. See /admin/scout." ;;
+    *) add "$repos robots' repositories are gone or have moved: their pages are unchanged until you decide. See /admin/scout." ;;
+  esac
+fi
+
 # The email, through Brevo's API (the same account as the sign-in emails).
 send() {
   key=$(sed -n 's/^BREVO_API_KEY=//p' .env | head -n 1 | tr -d '"')

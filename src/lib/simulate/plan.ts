@@ -1,4 +1,5 @@
 import type { Adjustment } from "@/lib/simulate/adjust";
+import { heldModel } from "@/lib/model/held";
 import type { ModelFile } from "@/lib/model/plan";
 import type { PhysicsCheck } from "@/lib/simulate/physics";
 import { ORIGINALS_VIEWER_LIMIT } from "@/lib/model/viewer";
@@ -137,6 +138,9 @@ export function simulationCheck(value: unknown): SimulationCheck | null {
  * robots that load.
  */
 export function simulationPlan(robot: SimulatedRobot): SimulationPlan | null {
+  // A held model is not the robot: no 3D viewer, so no simulation either
+  // (src/lib/model/held.ts, the owner, 2026-11-09).
+  if (heldModel(robot.sourceRepo)) return null;
   const check = simulationCheck(robot.model?.simulation);
   if (!check?.ok || check.commit !== robot.sourceRef) return null;
   const plan = planWithFiles(robot, check.files);
