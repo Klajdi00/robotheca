@@ -101,6 +101,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         : entry.checkedByHandAt
           ? "hand"
           : null,
+    perPackage: data.perPackage,
     commercialUse: data.commercialUse,
     robots: robots.size,
     firstRobot: robots.size === 1 ? [...robots.values()][0] : null,

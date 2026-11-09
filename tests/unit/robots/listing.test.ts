@@ -9,7 +9,9 @@ import {
   listingRecord,
   listingReport,
   listingSlug,
+  listingSiteName,
   listingUse,
+  pagePlatform,
   pageUrlProblem,
   readListing,
   reviewShare,
@@ -47,6 +49,20 @@ describe("pageUrlProblem", () => {
     expect(
       pageUrlProblem("oshwhub", "https://oshwhub.com/qinzr/robot"),
     ).toBeNull();
+  });
+  // The owner, 2026-11-09: EDA-Robot Dog's page on OSHWLab, OSHWHub's
+  // international site, as the OSHWHub team gave it.
+  it("takes the same project on OSHWLab, named as OSHWLab", () => {
+    const url = "https://oshwlab.com/oshwhub.com/eda-robot-robot-dog";
+    expect(pageUrlProblem("oshwhub", url)).toBeNull();
+    expect(pagePlatform(url)).toBe("oshwhub");
+    expect(listingSiteName("OSHWHUB", url)).toBe("OSHWLab");
+    expect(
+      listingSiteName("OSHWHUB", "https://oshwhub.com/course-examples/bot-dog"),
+    ).toBe("OSHWHub");
+    expect(pageUrlProblem("oshwhub", "https://oshwlab.com/a")).toMatch(
+      /not a project page/,
+    );
   });
   it("takes MakerWorld model pages, worldwide or Chinese", () => {
     for (const url of [

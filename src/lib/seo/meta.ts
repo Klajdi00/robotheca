@@ -78,6 +78,11 @@ export interface SoftwareMetaInput {
   weightsLicense: string | null;
   /** How Robotheca checked the license, or null when it did not. */
   licenseChecked: "files" | "hand" | null;
+  /**
+   * A meta-repository with no root license whose packages each carry one
+   * (ROS 2), as a person checked it: the page says "Licensed per package".
+   */
+  perPackage?: boolean;
   commercialUse: "YES" | "NO" | "UNKNOWN" | null;
   /** Published robots linked to it, and the first one's name. */
   robots: number;
@@ -113,6 +118,9 @@ function softwareLicenseSentence(e: SoftwareMetaInput): string[] {
     what = `Weights ${weights}`;
   } else if (code) {
     what = code === "custom terms" ? "Custom terms" : `${code} license`;
+  } else if (e.perPackage) {
+    // As the page says it (the owner's wording, 2026-11-09).
+    return ["Licensed per package."];
   } else {
     return ["No license found in its files."];
   }

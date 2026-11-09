@@ -151,3 +151,22 @@ page links.
 
 After the fixes are live: resubmit the sitemap, then "Validate fix" in
 Search Console.
+
+## The owner's answers (2026-11-09)
+
+- (a2) **Yes**: noindex and out of the sitemap for software and AI model
+  pages no robot on Robotheca uses, reachable on the site, back in by
+  themselves once a robot links to them. The live count (read-only, the
+  owner's go): **848 of 913** published pages (761 software, 87 AI
+  models); 65 are used by a robot (64 software, 1 AI model); 4 of the 913
+  are moved entries. Track C builds it, with (a1).
+- (a1) **Yes**: our "at a glance" first, then "Works with" and "Use it",
+  the README last, folded. Track C, right after the robot page.
+- (a3) **Yes**: "Licensed per package." (the lead, 130f87a; live with the
+  deploy that carries it).
+- (b) **Yes**: each fact once, "Why it scores" only what is specific to
+  the robot, the "Unknown" rows in one line: part of track C's robot page
+  (option 1).
+- robots.txt: **keep all four blocks**.
+- When the fixes are live, the lead tells the owner, who presses
+  "Validate fix".

@@ -101,6 +101,68 @@ test("a listing shows its facts and sends every file to its page", async ({
   await expectNoA11yViolations(page);
 });
 
+// The owner, 2026-11-09 (EDA-Robot Dog, the sample page for OSHWHub): the
+// main page on OSHWLab, OSHWHub's international site, the OSHWHub page as a
+// second link, and the makers' build videos as links. Test data, as above.
+const LAB_SLUG = "e2e-listing-oshwlab";
+const LAB_PAGE = "https://oshwlab.com/oshwhub.com/e2e-lab-robot";
+const HUB_PAGE = "https://oshwhub.com/e2e-creator/e2e-lab-robot";
+const VIDEOS = "https://www.youtube.com/playlist?list=PLe2eTestPlaylist";
+
+test("an OSHWLab listing names OSHWLab, links OSHWHub and its build videos", async ({
+  page,
+}) => {
+  await pool.query(
+    `INSERT INTO "Robot" (id, slug, status, "robotYaml", name, summary, category, difficulty,
+       "hardwareLicense", "softwareLicense", "commercialUse", "sourceRepo", "sourceRef",
+       "sourcePlatform", listing, "relatedRepos", "externalLinks", "estimatedCost",
+       "estimatedCostCurrency", "updatedAt")
+     VALUES ($1, $1, 'PUBLISHED', 'test', 'Test OSHWLab robot',
+       'A test robot listed from its OSHWLab page.', 'other', 'intermediate',
+       'GPL-3.0', 'GPL-3.0', 'UNKNOWN', $2, '', 'OSHWHUB', $3, $4, $5, 9900, 'CNY', now())
+     ON CONFLICT (slug) DO UPDATE SET listing = EXCLUDED.listing,
+       "relatedRepos" = EXCLUDED."relatedRepos", "externalLinks" = EXCLUDED."externalLinks"`,
+    [
+      LAB_SLUG,
+      LAB_PAGE,
+      JSON.stringify({
+        creator: { name: "e2e-lab-team", profileUrl: null },
+        licenseAsStated: "GPL 3.0",
+        offers: ["printable_parts", "pcb", "bom", "guide"],
+        readAt: "2026-10-24",
+        readFrom: "docs/batches/test.md#B4",
+        checked: { by: "owner", at: "2026-10-24" },
+      }),
+      JSON.stringify([{ url: HUB_PAGE, note: "" }]),
+      JSON.stringify([
+        { type: "video", url: VIDEOS, label: "Test training: the robot" },
+      ]),
+    ],
+  );
+  await page.goto(`/robots/${LAB_SLUG}`);
+  const header = page.locator("#overview");
+  await expect(header.getByRole("list", { name: "Tags" })).toContainText(
+    "Files on OSHWLab",
+  );
+  await expect(
+    page.getByRole("link", { name: /^Open on OSHWLab/ }),
+  ).toHaveAttribute("href", LAB_PAGE);
+  const others = header.getByRole("list", {
+    name: "Other pages of this project",
+  });
+  await expect(others).toContainText("Also on OSHWHub:");
+  await expect(others.getByRole("link")).toHaveAttribute("href", HUB_PAGE);
+  const files = page.locator("#files");
+  await expect(
+    files.getByRole("heading", { name: "Build videos" }),
+  ).toBeVisible();
+  await expect(
+    files.getByRole("link", { name: /Test training: the robot/ }),
+  ).toHaveAttribute("href", VIDEOS);
+  await expect(files).toContainText("youtube.com");
+  await expectNoA11yViolations(page);
+});
+
 test("a listing has no files browser, simulator, robot.yaml or claim", async ({
   request,
 }) => {
