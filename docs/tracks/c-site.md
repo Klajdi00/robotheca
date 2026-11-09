@@ -6,7 +6,83 @@ then docs/DESIGN.md, docs/REDESIGN_PLAN.md, the owner's design taste
 chip clouds or stat boxes), docs/load-tests/2026-10-28.md and
 docs/ACCOUNTS_PLAN.md (b).
 
-## The next brief (the owner's OK of 2026-11-09): start here
+## Brief 3 (the owner, 2026-11-09, evening): start here
+
+Your second brief (below) is done; it goes into one check on 10 November.
+Merge main first. The whole list is approved (the owner, 2026-11-09), in
+this order; one item at a time, each with "Ready for the check: <commit>".
+
+1. **A new About page at /about**, replacing today's
+   (src/app/about/page.tsx), with the owner's text below **word for word**
+   (headings as written: "What Robotheca checks", "Software and AI
+   models", "What Robotheca isn't", "From everywhere", "robotheca.yaml";
+   the five checks as a list). Plain and readable like /press, no photo.
+   Linked in the footer (it is already: keep it) and **from /press** (a
+   short link to it, on /press). No word added or changed. **Links on
+   the owner's own words, approved** (no word changed): "robotheca.yaml"
+   to /robotheca-yaml; "ROS 2" and "LeRobot" to their software pages;
+   "clearly marked affiliate links" to /how-robotheca-earns; the outlets'
+   names to /press. The text below already holds the owner's three
+   changes of 2026-11-09 (the cost line, "will rely", Robonews).
+   Screenshots at 390 px and desktop, light and dark; the browser test of
+   /about updated.
+
+   > About Robotheca
+   >
+   > Hi, I'm Klajdi, and I built Robotheca.
+   >
+   > AI and robotics have moved faster in the last few years than in the decades before. Robot arms that used to cost tens of thousands of euros now have open-source versions you can print at home for a few hundred, and AI models can teach them new tasks from a few dozen demonstrations. Building your own robot has never been more possible.
+   >
+   > But finding one you could actually build was still hard. The files were in one place, the parts list in another, the licence somewhere else, and the cost nowhere.
+   >
+   > So I built the place I was looking for: one page per robot, with everything you need to decide whether you can build it, and then to build it.
+   >
+   > What Robotheca checks
+   > - The licence, read from the creator's own files, never guessed.
+   > - The cost, from the parts list or the creator's own total, in your currency.
+   > - A buildability score that says what's missing.
+   > - The creator's credit on every page, with links to the original files.
+   > - Corrections from builders, checked by a person before they go live.
+   >
+   > Software and AI models
+   > A robot is only as good as the software that moves it and the AI that teaches it. So Robotheca also lists the open-source software and AI models robots run on, such as ROS 2 and LeRobot. Each page says what it does, which robots on Robotheca use it, its licence and whether commercial use is allowed, and how to start using it. From a robot's page, you see the software it needs; from a software page, the robots that use it.
+   >
+   > What Robotheca isn't
+   > Robotheca doesn't sell robots, files or access, and it's free for everyone. It's an independent project. To pay for its servers, it will rely on clearly marked affiliate links to parts shops and on sponsors. It never charges builders.
+   >
+   > From everywhere
+   > Robots and software from Asia, the Americas and Europe sit side by side, judged by the same rules.
+   >
+   > robotheca.yaml
+   > An open standard (CC BY 4.0), so any creator can describe their robot in one file, and any site can read it.
+   >
+   > Robotheca has been mentioned in ROS News, Weekly Robotics, RoboActu and Robonews.
+   >
+   > Creators: if you want anything changed on your robot's page, or want it removed, write to me at contact@robotheca.org. I read every message.
+
+2. **Fixes from the Lighthouse scores**: the lead runs Lighthouse on its
+   own computer against the live site after the deploy of 10 November
+   (your report's 24 pages) and passes you the scores; fix what scores
+   low, if anything. Half a day at most.
+3. **The Moonshots row live** (built, hidden: MOONSHOTS_PUBLISHED; docs/
+   BUILD_PLAN.md item 3): first propose to the owner, through your status,
+   how the 5 entries without a description get written (from each
+   project's own files, with what it costs, if anything); then the row
+   and /collections/moonshots go public only on the owner's go.
+4. **The "For the classroom" collection and the degrees-of-freedom
+   filter** (track A's B13 hands both to you): **waits for the owner's
+   answer to track A's classroom licence question**; the filter needs
+   track A's spec sheet fields on main. 1 to 1½ days.
+5. **After the press week (about 19 November): part pages**, one page
+   per component (STS3215, ESP32…) listing every robot that uses it, built
+   on your parts-list search (docs/PLAN.md, "Part pages"); parts merged
+   only when the match is certain; buy links the creators' own (no
+   affiliate code). 4 to 6 days; a short proposal first.
+
+Not in this brief: the script start time (after the press week, the
+owner's decision), the Assistive tech collection, "I'm building this".
+
+## The second brief (the owner's OK of 2026-11-09): done
 
 Your first list (below) is finished. The owner contacts the press around
 **19 November**: items 1 to 4 before then, item 5 as the last check
@@ -222,6 +298,24 @@ keep it when you merge main.
   robots.txt keeps its four blocks. When these are live, the lead tells
   the owner, who presses "Validate fix" in Search Console. (ROS 2's
   description, "Licensed per package.", the lead did: 130f87a.)
+- 2026-11-09 (the owner): your three items (498b6f8 parts-list search,
+  efd737b the robot page with each fact once, bc1bf0e the software pages
+  with the noindex) are **not in tonight's deploy**. The lead merges them
+  into main tomorrow (10 November), runs one full check, and deploys them
+  tomorrow night if it passes. A test merge with main (fd3c58b) has no
+  conflict; the lead checks that /software/ros-2 still says "Licensed per
+  package." (130f87a touched the same page file). Track A is told about
+  the card's one "Not known" line.
+- 2026-11-09 (the owner): **your whole brief goes into tomorrow's one
+  check**, for tomorrow night's deploy: the three above plus ef46855 (the
+  "Not stated" line), e81606f (breadcrumbs and /guides) and 217fbe0 (the
+  speed and accessibility pass; docs/reports/speed-accessibility-2026-11-09.md).
+  After that deploy the lead runs Lighthouse on its own computer against
+  the live site, on your report's 24 pages (live robots and software in
+  place of the test ones), and sends the owner the scores; no GitHub
+  check for it. **The script start time (236 to 308 ms on a slowed phone)
+  waits until after the press week**, as you suggested. Your next brief:
+  the lead proposes it to the owner first.
 
 ## Status
 
