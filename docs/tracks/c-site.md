@@ -127,6 +127,29 @@ keep it when you merge main.
 
 ## Status
 
+### 2026-11-09 (morning): the load-test report
+
+Main merged in (3df618b, clean). **Written**:
+docs/load-tests/2026-11-09-report.md, from the lead's run of 8 November
+(docs/load-tests/2026-11-08-night.md) compared with 28 October: no error
+in 12,485 pages; one process about 80 pages a second (2.4 times October's
+33); the home page, Explore and Software about 0.23 s typical at 24 at
+once, against about 1 s in October. **My recommendation: ready for the
+press.**
+
+**For the lead (proposals, your deploy steps)**
+1. After each deploy, warm the ready copies with one short run:
+   `npm run load-test -- --base https://robotheca.org --stages 1 --seconds 10 --pause 0`
+   (the test's slowest page, 6.37 s, was its first request right after
+   the deploy).
+2. Keep the night test after each deploy that touches pages (about 5
+   minutes).
+3. Optional: measure both processes once, from a second address at the
+   same time.
+
+**Next**: nothing in my list; waiting for the check of 7936134 and
+271bae0, and for new items.
+
 ### 2026-11-08 (late night): the phone-width sweep of track C's pages
 
 Main merged in (bd202cd, clean). On a local production build (local
