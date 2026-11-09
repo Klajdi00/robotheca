@@ -56,14 +56,10 @@ export function unknownFacts(f: BeforeYouBuildFacts): {
   if (!f.tools.known) missing.push({ term: "tools", field: "tools" });
   if (!f.time.known) missing.push({ term: "time", field: "time" });
   if (missing.length === 0) return null;
-  const terms = missing.map((m) => m.term);
-  const list =
-    terms.length === 1
-      ? terms[0]
-      : `${terms.slice(0, -1).join(", ")} and ${terms[terms.length - 1]}`;
   const fields = missing.flatMap((m) => (m.field ? [m.field] : []));
+  // The owner's wording (2026-11-09): one colon, the list in lower case.
   return {
-    text: `${list[0].toUpperCase()}${list.slice(1)}: not found in the creator's files.`,
+    text: `Not stated in the creator's files: ${missing.map((m) => m.term).join(", ")}.`,
     field: fields.length === 1 ? fields[0] : undefined,
     suggestable: fields.length > 0,
   };
@@ -167,24 +163,21 @@ export function BeforeYouBuildCard({ facts }: { facts: BeforeYouBuildFacts }) {
           </Row>
         )}
         <Row term="Licence">{f.licence}</Row>
-        {unknown && (
-          <Row
-            term="Not known"
-            suggest={
-              unknown.suggestable
-                ? {
-                    slug: f.slug,
-                    field: unknown.field,
-                    open: f.suggestionsOpen,
-                    label: "Suggest a missing fact",
-                  }
-                : undefined
-            }
-          >
-            <span className="text-[14px] text-text-2">{unknown.text}</span>
-          </Row>
-        )}
       </dl>
+      {unknown && (
+        <p className="border-t border-border pt-2.5 text-[14px] text-text-2">
+          {unknown.text}{" "}
+          {unknown.suggestable && (
+            <SuggestLink
+              href={suggestPath(f.slug, unknown.field)}
+              open={f.suggestionsOpen}
+              className={`inline-flex min-h-11 items-center text-[13px] sm:min-h-0 ${linkClass}`}
+            >
+              Suggest a missing fact
+            </SuggestLink>
+          )}
+        </p>
+      )}
       <p className="mt-3 text-[13px] text-muted">
         Read from the repository at {f.readFrom}.{" "}
         <a

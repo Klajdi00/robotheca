@@ -36,7 +36,7 @@ describe("unknownFacts", () => {
 
   it("names one fact, and its own correction form", () => {
     expect(unknownFacts(facts({ time: unknown }))).toEqual({
-      text: "Time: not found in the creator's files.",
+      text: "Not stated in the creator's files: time.",
       field: "time",
       suggestable: true,
     });
@@ -46,7 +46,7 @@ describe("unknownFacts", () => {
     expect(
       unknownFacts(facts({ cost: unknown, shopLinks: unknown, time: unknown })),
     ).toEqual({
-      text: "Total cost, shop links and time: not found in the creator's files.",
+      text: "Not stated in the creator's files: total cost, shop links, time.",
       field: undefined,
       suggestable: true,
     });
@@ -54,7 +54,7 @@ describe("unknownFacts", () => {
 
   it("offers no correction for shop links alone", () => {
     expect(unknownFacts(facts({ shopLinks: unknown }))).toEqual({
-      text: "Shop links: not found in the creator's files.",
+      text: "Not stated in the creator's files: shop links.",
       field: undefined,
       suggestable: false,
     });

@@ -50,11 +50,8 @@ test("the facts the creator does not state share one line", async ({
   const card = page.getByRole("region", { name: "Before you build" });
   await expect(card.getByText("Time", { exact: true })).toHaveCount(0);
   await expect(card.getByText("Unknown", { exact: true })).toHaveCount(0);
-  const missing = card.locator("div", {
-    has: page.getByText("Not known", { exact: true }),
-  });
-  await expect(missing.last()).toContainText(
-    /time: not found in the creator's files\./i,
+  await expect(card).toContainText(
+    /Not stated in the creator's files: [a-z ,]*time\./,
   );
 });
 

@@ -225,6 +225,17 @@ keep it when you merge main.
 
 ## Status
 
+### 2026-11-10 (later): the owner's answers on the robot and software pages
+
+Main merged in (6c36095), the lead's "Licensed per package." (130f87a)
+kept as it is. **The card's line in the owner's words** (ready for the
+check): "Not stated in the creator's files: shop links, tools, time."
+(one colon, the list in lower case), then "Suggest a missing fact" for a
+signed-in visitor; under the card's rows. **The count** (the owner,
+2026-11-09): 848 of 913 software and AI model pages have no robot using
+them (761 software, 87 AI models): they get noindex with bc1bf0e. Next:
+breadcrumbs and /guides, then the speed and accessibility pass.
+
 ### 2026-11-10: the software pages (the Search Console review, a1 and a2)
 
 The owner's order now: parts-list search (498b6f8), the robot page
