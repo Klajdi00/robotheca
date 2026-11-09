@@ -139,6 +139,20 @@ describe("simReady", () => {
     ).toBe(true);
   });
 
+  it("is not ready when its 3D model is held: not the robot (the owner, 2026-11-09)", () => {
+    for (const repo of [
+      "https://github.com/loongOpen/MiniLoong",
+      "https://github.com/MarcDcls/coconuts/",
+      "https://github.com/choco-robot/HomeBot",
+    ]) {
+      const result = simReady(robot(loaded, repo));
+      expect(result.ready).toBe(false);
+      expect(result.ready === false && result.reasons[0]).toMatch(
+        /is .*not|earlier generation/,
+      );
+    }
+  });
+
   it("is not ready when held back after a check by eye, matched by repository", () => {
     const result = simReady(
       robot(loaded, "https://github.com/open-thought/cambot/"),
@@ -184,6 +198,14 @@ describe("simulationFiles", () => {
     expect(
       simulationFiles(simulated("mjcf", "https://github.com/a/arm/"))?.scene,
     ).toBe("urdf/scene.xml");
+  });
+
+  it("is null for a held model: no 3D viewer, no simulation", () => {
+    expect(
+      simulationFiles(
+        simulated("urdf", "https://github.com/choco-robot/HomeBot"),
+      ),
+    ).toBe(null);
   });
 
   it("is null off GitHub", () => {
