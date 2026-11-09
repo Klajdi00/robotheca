@@ -1471,3 +1471,26 @@ model ScoutRun {
 
   @@index([day])
 }
+
+/// Track B: the weekly look at a robot's repository (src/lib/updates/
+/// weekly.ts; ROBOTHECA_YAML_PLAN.md c): the newest commit read once a week;
+/// changed files start the import's re-read, a licence change waits for a
+/// person. One row per look, for the admin page and the next look's date.
+model RobotUpdate {
+  id          String   @id @default(cuid())
+  robotId     String
+  /// The commit the robot was pinned to, and the newest one read.
+  fromCommit  String
+  toCommit    String?
+  /// "unchanged" | "creator" | "reading" | "publishing" | "published" |
+  /// "waiting" (for a person) | "failed" (src/lib/updates/weekly.ts).
+  outcome     String
+  /// Why it waits or failed, in plain words.
+  reason      String?
+  importJobId String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([robotId, createdAt])
+  @@index([outcome])
+}
