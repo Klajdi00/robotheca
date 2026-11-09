@@ -196,6 +196,32 @@ keep it when you merge main.
   22aee6c, with it, passed). **For the robot page, option 1**
   (445e6fc's proposal), built once track A's card is on main (after
   tonight's deploy the lead merges lead/next-1109 into main).
+- 2026-11-09 (the lead): track A's card, track B's items and your error
+  pages (8a2ce8f) are **on main now** (1574805 and after), checked
+  together; they go live tonight. Your brief is on main too: merge main.
+- 2026-11-09 (the owner), **Google Search Console**
+  (docs/reports/search-console-2026-11-09.md), for you, in this order
+  after the robot page (option 1):
+  1. **The robot page (option 1) also takes the proposal's (b)**: each
+     fact once in the HTML (one "Project information", placed by the
+     layout, not printed twice for phone and desktop); "Why it scores"
+     only what is specific to that robot, the rest folded; the "Before
+     you build" card's "Unknown" rows folded into one line ("Not stated
+     by the creator: cost, parts, time"). Track A owns the card's
+     component: agree the "Unknown" line with it through the lead.
+  2. **Software and AI model pages, right after the robot page**:
+     (a) Robotheca's own "at a glance" first (what it is, which robots on
+     Robotheca use it, named and linked, licence and commercial use, the
+     install command, how maintained it is), then "Works with" and "Use
+     it", the README last, folded; (b) **`noindex` (links still
+     followed) and out of the sitemap for every software or AI model
+     page no published robot links to**, lifted by itself as soon as one
+     does; the pages stay reachable on the site. The live count of
+     2026-11-09: **848 of 913** (761 software, 87 AI models; 65 used by
+     a robot). A unit test for the rule, a check of the sitemap.
+  robots.txt keeps its four blocks. When these are live, the lead tells
+  the owner, who presses "Validate fix" in Search Console. (ROS 2's
+  description, "Licensed per package.", the lead did: 130f87a.)
 
 ## Status
 

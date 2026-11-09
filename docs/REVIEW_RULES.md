@@ -67,4 +67,5 @@ docs/reviews/<date>.md.
     and JLCPCB must get each creator's authorization first). The nine
     OSHWHub listings were hidden that day (status DRAFT, nothing
     deleted); each comes back only with its creator's agreement, by one
-    switch, on the owner's go.
+    switch, on the owner's go. EDA-Robot Dog came back the same day: it is
+    OSHWHub's own official project (the OSHWHub team).

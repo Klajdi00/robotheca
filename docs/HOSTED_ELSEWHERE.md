@@ -7,6 +7,20 @@ are shared. Nothing from OSHWHub goes on Robotheca until its creator
 agrees through the OSHWHub team (docs/REVIEW_RULES.md, rule 10). The
 MakerWorld listing (Dolphin Arm) is not concerned.
 
+**Later the same day (the owner):** EDA-Robot Dog is OSHWHub's own
+official project (the OSHWHub team), so it comes back as **the sample
+page for OSHWHub**: its main link the OSHWLab page the team gave
+(https://oshwlab.com/oshwhub.com/eda-robot-robot-dog; OSHWLab is
+OSHWHub's international site, named "OSHWLab" on the page), the
+oshwhub.com page as a second link (relatedRepos), and their video course
+"EasyEDA Training: Smart Robot-dog" as its build videos (externalLinks,
+type video, a YouTube playlist link). The credit stays as it is until the
+team says how it should read; the owner checks the licence on OSHWLab
+themselves (no script reads either site). An "Order this PCB at JLCPCB"
+button is not built: proposed to the owner first, no affiliate code.
+The other eight stay hidden. Otto's "Also on OSHWHub" link and ESP-FLY's
+mention of OSHWHub stay (the owner): their files are on GitHub.
+
 The owner's request (2026-10-24): list the Chinese robots of
 `docs/batches/asia-robots-2026-10-24.md`, section B, whose files are on
 OSHWHub or MakerWorld, without ever reading those sites automatically.
