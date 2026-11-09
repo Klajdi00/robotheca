@@ -69,6 +69,13 @@ Not planned (the owner, 2026-11-09): a cart across shops, live stock or
 shipping (the no-scraping rule), and a public errata tab (builders' notes
 go into "I built this").
 
+**The affiliate launch** (the owner, 2026-11-09): one launch, when
+AliExpress or the first Awin brands are approved: Prusa's "#" codes, a
+preview of what a code changes on /admin/affiliates, the notice checked
+on every page, /privacy and /terms read again for the owner's OK, then
+each shop's code entered on the owner's go, shop by shop
+(docs/affiliates/README.md, "The affiliate launch"). About a day.
+
 **After 1.0** (every item above done; the owner, 2026-11-06): replay a real LeRobot recording beside Try it in the browser, with where simulation and reality differ, SO-101 first (docs/SIM_REPLAY_PLAN.md a; 9–11 days). No training on Robotheca's own GPUs.
 
 About 70–90 days in all if every item is built as proposed (items 1–8:

@@ -171,3 +171,36 @@ every published robot's parts-list links, 2026-11-09):
 - Prusa: **1 link on 1 robot** (upkie).
 - No link to these shops holds a creator's code, a short link or a `#`
   today.
+
+**The owner's answers (2026-11-09):** each shop's code is entered only on
+the owner's go for that shop, with no database change today; the owner
+pastes one tracking link from the Seeed and the DFRobot dashboards so the
+formats match exactly; Prusa's "#" support is not worth an hour for one
+link today.
+
+## The affiliate launch (planned; the owner, 2026-11-09)
+
+One launch, **when AliExpress or the first Awin brands are approved**
+(most of the parts lists' links are there), in this order:
+
+1. **Prusa's "#" codes**: a third way to add a code, after the address
+   as `#a_aid=…`; a link that already holds its own "#" keeps it and
+   gets no code.
+2. **No per-shop on/off switch in the database** (the lead's
+   recommendation now): entering a code on the owner's go already does
+   it. Instead, on /admin/affiliates, a **preview** of what a code would
+   change before it is saved (how many links, on which robots: the
+   read-only count of 9 November, scratchpad affiliate-dry.ts, made into
+   the page), with no change to the data's shape.
+3. **The notice on the pages**: built already ("Some links earn
+   Robotheca a small commission, at no extra cost to you.",
+   src/components/links/commission-note.tsx): checked on every page that
+   shows a code (robot pages, /parts, the 3D viewer's part panel, which
+   shows links without codes today).
+4. **/privacy and /terms**: their affiliate lines exist (/privacy#affiliate,
+   /terms#affiliate); read again against the approved programmes' own
+   rules (each programme's disclosure wording, the click counter), and
+   any change shown to the owner for their OK.
+5. **The codes switched on with the owner's go, shop by shop**, each
+   after the owner has seen its preview; /how-robotheca-earns then lists
+   the shop by itself.
