@@ -340,8 +340,9 @@ published picks with a real description (moonshots(), src/lib/
 moonshots.ts), so nothing appears that is not already public. Checked
 locally: /collections/moonshots answers 200; the home row is empty on the
 screenshot database (none of the 33 picks are in it), as it should be;
-unit tests pass. Not done, to offer: /collections/moonshots is not in the
-sitemap (one entry, if the owner wants it found by search engines).
+unit tests pass. **/collections/moonshots in the sitemap** (the owner's
+yes, 2026-11-09; listed while the collection is shown): checked in the
+local sitemap. Next: wait for the lead's Lighthouse scores (item 2).
 
 ### 2026-11-09 (late night): the owner's answers on About and Moonshots
 

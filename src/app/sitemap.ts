@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getRobotSlugs, getRobotSummaries } from "@/lib/data/robots";
 import { PUBLISHED_GUIDES } from "@/lib/guides/published";
+import { moonshotsShown } from "@/lib/moonshots";
 import { collectionLinks, typeLinks } from "@/lib/robots/collections";
 import { getSoftwareSlugs } from "@/lib/software/public";
 import { simReadyShown } from "@/lib/simulate/sim-ready";
@@ -68,6 +69,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     })),
     { url: `${siteUrl}/collections`, changeFrequency: "weekly", priority: 0.6 },
+    // Moonshots (the owner, 2026-11-09), while the collection is shown.
+    ...(moonshotsShown()
+      ? [
+          {
+            url: `${siteUrl}/collections/moonshots`,
+            changeFrequency: "weekly" as const,
+            priority: 0.6,
+          },
+        ]
+      : []),
     { url: `${siteUrl}/parts`, changeFrequency: "weekly", priority: 0.6 },
     // The software catalogue (Phase 10). Its entries below: only those a
     // robot on Robotheca links to (getSoftwareSlugs, 2026-11-09).
