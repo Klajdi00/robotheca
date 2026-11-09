@@ -112,6 +112,9 @@ export function AccountMenu({
         <Link href="/account/favourites" className={item}>
           Your favourites
         </Link>
+        <Link href="/account/workshop" className={item}>
+          My workshop
+        </Link>
         <Link href="/account" className={item}>
           Your account
         </Link>
