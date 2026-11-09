@@ -344,7 +344,7 @@ function Planner({
           <button
             type="button"
             onClick={() => update(EMPTY_OWNED)}
-            className="self-start text-[14px] font-semibold text-link underline-offset-2 hover:underline"
+            className="inline-flex min-h-11 items-center self-start text-[14px] font-semibold text-link underline-offset-2 hover:underline"
           >
             Clear my parts and tools
           </button>

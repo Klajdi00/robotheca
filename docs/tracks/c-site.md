@@ -140,6 +140,52 @@ keep it when you merge main.
 
 ## Status
 
+### 2026-11-09 (morning): the load-test report
+
+Main merged in (3df618b, clean). **Written**:
+docs/load-tests/2026-11-09-report.md, from the lead's run of 8 November
+(docs/load-tests/2026-11-08-night.md) compared with 28 October: no error
+in 12,485 pages; one process about 80 pages a second (2.4 times October's
+33); the home page, Explore and Software about 0.23 s typical at 24 at
+once, against about 1 s in October. **My recommendation: ready for the
+press.**
+
+**For the lead (proposals, your deploy steps)**
+1. After each deploy, warm the ready copies with one short run:
+   `npm run load-test -- --base https://robotheca.org --stages 1 --seconds 10 --pause 0`
+   (the test's slowest page, 6.37 s, was its first request right after
+   the deploy).
+2. Keep the night test after each deploy that touches pages (about 5
+   minutes).
+3. Optional: measure both processes once, from a second address at the
+   same time.
+
+**Next**: nothing in my list; waiting for the check of 7936134 and
+271bae0, and for new items.
+
+### 2026-11-08 (late night): the phone-width sweep of track C's pages
+
+Main merged in (bd202cd, clean). On a local production build (local
+data, signed in as an admin), 17 pages at 390 px light, 390 px dark and
+1440 px: /, /explore (plain and searched), a type page, /collections and
+a collection, /software, /ai-models, /whats-new, /press, /numbers,
+/parts, /account, /account/workshop, /admin/home-photos, a robot page,
+/privacy. Checked: sideways scroll, axe WCAG A and AA (the browser tests'
+tool), and controls under 44 px tall.
+
+- **Found and fixed**: on /parts, "Clear my parts and tools" was 21 px
+  tall (older than my changes); it is 44 px now.
+- **Everything else passed**: no sideways scroll, no axe violation, in
+  either theme. Swept again after the fix: 0 pages with a problem.
+- Not covered: the 3D viewer open (checked on 8 November with its
+  sliders), the currency menu open, text from real repositories (this
+  database holds fake robots).
+
+**Ready for the check: 271bae0** (the fix), with 7936134.
+
+**Next**: the load-test report when the lead puts the night run's output
+in docs/load-tests/2026-11-08-night.md.
+
 ### 2026-11-08 (night): robotheca.yaml on the home page; My workshop on
 
 **For Monday's deploy (the robotheca.yaml announcement, 9 November,
@@ -190,17 +236,13 @@ database (the home page still made on its first visit); signed in as an
 admin on local data at 1440 and 390 px: a pin goes first, a robot kept
 off is replaced, four of the six stay. Screenshots shown to the owner.
 
-**Ready for the check: 7936134** (after 21363fa; can go in a later
-deploy than Monday's).
+**Ready for the check: 7936134** (after 21363fa). **The owner, 2026-11-08:
+it goes in the deploy after Monday's.**
 
-**Questions for the owner**
-1. **Too few robots at 80** (does not happen on the live site today: it
-   matters for a young catalogue and the browser tests' database): the
-   rest is filled with real photos of robots scored 50 or more, still
-   never last week's, never a render. Keep that (recommended), or show
-   fewer than six photos?
-2. **The week turns at 00:00 UTC on Monday** (01:00 in Paris), like the
-   featured robot. Keep (recommended), or midnight in Paris for both?
+**The owner's answers (2026-11-08)**: both as recommended. With fewer
+than six robots at 80, real photos of robots scored 50 or more fill the
+places (never last week's, never a render); the week turns on Monday at
+00:00 UTC, like the featured robot. Both are what 7936134 does.
 
 ### 2026-11-08 (night): the mascot built; My workshop's text approved
 
