@@ -62,3 +62,9 @@ docs/reviews/<date>.md.
    Open's sales permission). Prosthetics and anything that carries a
    person's weight are never "Ready to build" without the owner's decision
    (OWNER_QUEUE 22.26, item 11). If in doubt, leave it.
+10. **OSHWHub** (the owner, 2026-11-09): nothing from OSHWHub goes on
+    Robotheca until its creator agrees through the OSHWHub team (OSHWHub
+    and JLCPCB must get each creator's authorization first). The nine
+    OSHWHub listings were hidden that day (status DRAFT, nothing
+    deleted); each comes back only with its creator's agreement, by one
+    switch, on the owner's go.
