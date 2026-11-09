@@ -319,6 +319,24 @@ keep it when you merge main.
 
 ## Status
 
+### 2026-11-09 (late night): the owner's answers on About and Moonshots
+
+- **About: ready for the check: 8bb9dd3** (with 089c950):
+  contact@robotheca.org is now an email link (the owner's yes); the /press
+  link's words stay; "Who runs it" stays out (/legal names the publisher,
+  the footer links to it).
+- **The footer's "Mentioned by"**: unchanged on this branch (no
+  difference from main in mentioned-by.tsx, lib/mentions.ts or
+  /api/mentions). It names, in the owner's order, only the outlets with a
+  mention in the database; the screenshot database held two (Weekly
+  Robotics, RoboActu). With a test ROS News mention added there, it reads
+  "ROS News, Weekly Robotics, RoboActu".
+- **Moonshots: option 1 (the owner's choice).** For the lead: run `npm
+  run software:describe -- <the five slugs>` on the server (the owner's
+  yes to the AI call and the live write); the owner reviews the five in
+  the admin pages; then, on the owner's go, I set MOONSHOTS_PUBLISHED =
+  true (the row and /collections/moonshots) for the next deploy.
+
 ### 2026-11-09 (late night): brief 3, item 3, the Moonshots row: a proposal
 
 **For the owner: how the 5 entries without a description get written.**
