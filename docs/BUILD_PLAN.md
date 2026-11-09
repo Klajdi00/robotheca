@@ -48,6 +48,22 @@ for the owner's go, as always. Robots that wait: docs/batches/LATER.md.
 | 18 | Publishing without GitHub (docs/UPLOADS_PLAN.md): direct upload, a malware scan of every file (GitHub imports' files too, before the worker reads them), a separate domain for user files (files.robotheca.org or a domain of its own: a few euros a year, your OK) | 16–23 | Plan written; nothing built before the lawyer's answer (your decision of 2026-11-04) |
 | 19 | The in-site workspace: open a robot's parts, work on them (notes, status, the 3D view of each part), its wiring | a plan first (1), then about 12–16 | Not planned yet. "My workshop" (item 8) is a smaller first step: what a person owns (tools, budget, parts), not a workspace; the workspace builds on "I'm building this" (docs/ACCOUNTS_PLAN.md c, 3–4 of its days) |
 
+**After the press week** (the owner, 2026-11-09: not before; each with a
+short proposal for the owner's OK when its turn comes), in this order:
+
+1. **"I built this"** (item 17): builders' photos, a difficulty rating
+   and their notes, moderated by a person, kept separate from the score.
+2. **Alternative parts**: a member suggests a replacement part with a
+   source; a person checks it, as with "Suggest a correction" (B12).
+3. **Variants and remixes**: a `based_on` field in robotheca.yaml (1.1)
+   and a "Variants" section on robot pages (SO-100, SO-101, LeKiwi…).
+4. **A 3D-print cost estimate** from the STL files and the visitor's own
+   filament price, always labelled as an estimate.
+
+Not planned (the owner, 2026-11-09): a cart across shops, live stock or
+shipping (the no-scraping rule), and a public errata tab (builders' notes
+go into "I built this").
+
 **After 1.0** (every item above done; the owner, 2026-11-06): replay a real LeRobot recording beside Try it in the browser, with where simulation and reality differ, SO-101 first (docs/SIM_REPLAY_PLAN.md a; 9–11 days). No training on Robotheca's own GPUs.
 
 About 70–90 days in all if every item is built as proposed (items 1–8:

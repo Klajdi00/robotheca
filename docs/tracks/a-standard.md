@@ -216,7 +216,9 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
   failed only on these). A test you cannot run here: check each expected
   value against the seed file first.
 - 2026-11-09 (the owner's yes; the lead sent them): **the first five
-  adoption pull requests are open** (docs/adoption/SENT.md): SO-101,
+  adoption pull requests are open** (docs/outreach/adoption-sent.md; it
+  sits outside docs/adoption/ because tests/unit/robot-yaml/adoption.test.ts
+  counts every file there as a draft): SO-101,
   LeKiwi, Koch v1.1, Open Duck Mini v2, Koriobots. **PAROL6 was held
   back**: on 4 and 5 November its creator moved the 3D models to
   Source-Robotics/robot_descriptions (parol6_description/README.md now
@@ -225,6 +227,17 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
   exists. Please rework docs/adoption/parol6.md (the models' repository
   as an external link, after reading its licence files; the bom path),
   and note whether Robotheca's own PAROL6 page needs anything.
+- 2026-11-09 (the owner): **PAROL6**: rework it with the lead; the lead
+  sends it once its paths are right (write "Ready to send: parol6"). The
+  five sent drafts still say "Nothing is opened or sent": please let
+  adoption.test.ts accept a sent draft ("Sent on <day>: <link>", from
+  docs/outreach/adoption-sent.md) and mark the five.
+- 2026-11-09 (the owner): **a creator's own robot**: Robotheca only notes
+  its newer commit (track B's weekly look records it as a RobotUpdate row
+  with outcome "creator", the newest commit in `toCommit`). Add the line
+  **"Your repository has a newer commit: update the page"** on the
+  creator's manage page (/robots/[slug]/manage), linking to the update
+  the page already offers ("Edit it"). After B13, or before it if small.
 
 ## Status
 

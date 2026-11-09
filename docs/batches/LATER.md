@@ -209,6 +209,6 @@ YUBI (Toyota/yubi-hw) was published that day: docs/batches/scout-1108-report.md.
   phone and an FT232H board, or an ESP32-S3 board; its brain runs on
   your computer but needs API keys for speech-to-text, a chat model and
   text-to-speech (any OpenAI-compatible provider). It includes "a tarot
-  reader". Not a robot for the catalogue; a software catalogue candidate
-  (seed/software.json, as a draft) only if the owner accepts software
-  tied to a commercial toy and the tarot feature (the owner's call).
+  reader". Not a robot for the catalogue. **Left out of the software
+  catalogue too** (the owner, 2026-11-09): its tarot mode falls under the
+  halal filter.
