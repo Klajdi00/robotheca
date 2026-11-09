@@ -48,7 +48,7 @@ this order; one item at a time, each with "Ready for the check: <commit>".
    > A robot is only as good as the software that moves it and the AI that teaches it. So Robotheca also lists the open-source software and AI models robots run on, such as ROS 2 and LeRobot. Each page says what it does, which robots on Robotheca use it, its licence and whether commercial use is allowed, and how to start using it. From a robot's page, you see the software it needs; from a software page, the robots that use it.
    >
    > What Robotheca isn't
-   > Robotheca doesn't sell robots, files or access, and it's free for everyone. It's an independent project. To pay for its servers, it will rely on clearly marked affiliate links to parts shops and on sponsors. The library is free for everyone, and always will be.
+   > Robotheca doesn't sell robots, files or access. It's an independent project. To pay for its servers, it will rely on clearly marked affiliate links to parts shops and on sponsors. The library is free for everyone, and always will be.
    >
    > From everywhere
    > Robots and software from Asia, the Americas and Europe sit side by side, judged by the same rules.
@@ -347,6 +347,13 @@ keep it when you merge main.
   in Brief 3, item 1, holds it now). Commit it with "Ready for the
   check" tonight, so it is in tomorrow's one check with the rest; the
   lead checks /about word for word against the brief.
+- 2026-11-09 (the owner), the same paragraph, to avoid saying "free for
+  everyone" twice: its first sentence ends at "files or access." The
+  whole paragraph under "What Robotheca isn't" now reads: "Robotheca
+  doesn't sell robots, files or access. It's an independent project. To
+  pay for its servers, it will rely on clearly marked affiliate links to
+  parts shops and on sponsors. The library is free for everyone, and
+  always will be." (Brief 3, item 1, holds it.) Same commit, same check.
 
 ## Status
 
