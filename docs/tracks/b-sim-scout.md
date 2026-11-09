@@ -145,6 +145,34 @@ the header; say so in your status when you add it).
   lead/monday with track C's items, for the deploy before the owner's
   announcement on Monday 9 November (15:00 Paris). After it: the 51
   previews rebuilt (track C), then the second dry run.
+- 2026-11-09 (the lead): cf09df0 went live on the night of 8 November
+  (the owner moved it forward); the **second dry run** is in
+  docs/sim-ready/dry-run-2026-11-09.md: 24 pass, 40 fail (20 on the
+  robot's own model, plus open-quadruped). Asimov 1 passes now (fix A);
+  giraffe, openfigure and popi fail on "still moving". Four robots shake
+  in place (under 1 cm in the last half second): the owner decides on
+  proposal B. **Correction of the lead's note above**: src/lib/model/
+  held.ts hides only the 3D viewer; sim-ready.ts still passes miniloong,
+  coconuts and homebot. Before the label goes on, simReady must answer
+  "no" for a robot whose model is held (the doc's "For track B", item 1).
+- 2026-11-09 (the owner): **proposal B: yes, with a 1 cm limit, not
+  5 cm**: "still moving" judged on `endDrift` over the last half second
+  (under 1 cm passes), instead of the fastest instant. **And the held
+  models give no Sim-ready result**: a robot whose 3D model is held in
+  src/lib/model/held.ts (MiniLoong, CocoNuts and HomeBot; Bambot and
+  AlohaMini2 too) gets neither a pass nor a failure reason; the dry run
+  prints it apart. **The label stays off** until the owner has seen a
+  **third dry run** with both. Write "Ready for the check: <commit>" for
+  both (with a unit test each); the lead checks, bundles them in a deploy
+  on the owner's go, then runs the third dry run. Also answer items 2 and
+  3 of docs/sim-ready/dry-run-2026-11-09.md, "For track B" (why giraffe
+  changed; whether nanoloong-bipedal and tinkerv2 are the same model).
+  Then, as before: the scout's ranking fix, then the weekly update from a
+  repository's newest commit. (The lead, for that update: Thing Tendon
+  Hand's repository, SeMinKong/THING, now answers 404 with no redirect,
+  and nothing noticed for weeks; the weekly look should tell a person
+  when a robot's repository is gone or moved, never change the page by
+  itself: docs/reports/lead-readings-2026-11-09.md, part 5.)
 
 ## Status
 

@@ -182,6 +182,28 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
   rules, the Sim-ready line) passed its check and is live (bc36602). The
   weekly look at a repository's newest commit moves to track B (it owns
   the worker's schedule). Your next brief comes after the owner's OK.
+- 2026-11-09 (the owner): **B12 (up to 2d1c724) and B10's 80% alert
+  (f62f5ab) go to the check**, the extra sentence on the "Delete my
+  account" line approved (accepted corrections keep their credit as "a
+  Robotheca member"). The lead bundles them for the next deploy (tonight
+  after 22:00 or tomorrow, on the owner's go; nothing changes before the
+  owner's 15:00 announcement). The line pointing to docs/VISION.md goes
+  into docs/HANDOFF.md with the merge.
+- 2026-11-09 (the lead): **the readings you asked for** are in
+  docs/reports/lead-readings-2026-11-09.md:
+  1. B10: the real cost is **about €0.0010 per answered question (€1.01
+     per 1,000)**, from only 6 answers by admins in October (the plan's
+     estimate: €2.51). The owner sees the figure before the assistant
+     opens to signed-in users; the opening (steps 1 to 3 of your status)
+     waits for their go.
+  2. B14: media:numbers on 110 published robots: Espressif 25, Raspberry
+     Pi 22, Feetech 10, Waveshare 9, Adafruit 7 (3 use its boards, 4 buy
+     from its shop only), Arduino 5, ROBOTIS 5, NVIDIA 4, Seeed 4, the
+     rest below. Every matched line is in the report.
+  3. B15: **both parts blocked for now**: none of RoboColosseum's 7
+     GitHub repositories has a licence file, the site has no terms, and
+     there are no results pages or datasets per robot (the Hugging Face
+     datasets are training demonstrations). Waits for the owner.
 
 ## Status
 

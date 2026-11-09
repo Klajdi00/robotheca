@@ -120,6 +120,9 @@ day a mistake happens or the owner corrects something.
   folder is the robot itself, not a bundled other robot, an older
   generation or a test bench (Bambot, AlohaMini2, MiniLoong and CocoNuts,
   2026-11-08).
+- A hold has two lists: src/lib/model/held.ts hides the 3D viewer only;
+  Sim-ready reads src/lib/simulate/held.ts. Check each rule a "held" note
+  promises before writing it (2026-11-09).
 - Photos chosen by content and looked at by eye; respect the photo
   report's "chosen by hand" flags; a section picking photos by itself uses
   robots scored 80 or more, never one twice, checked by eye on live data; a
@@ -137,6 +140,9 @@ day a mistake happens or the owner corrects something.
   blocks publishing is tried on two or three real runs; a re-read takes its
   files from the new reading (reread.ts), and an accessory's file is never
   the robot's (bom-files.ts).
+- Matching two tables by time: check which row is written first (a
+  question is saved before its LlmSpend rows) and that each match is one
+  to one, before trusting a count (2026-11-09).
 - A text built from a value is read for every value it takes; a yes/no
   fact read from two places takes the explicit one first.
 - Before promising a result: a dry run, the script's flags read, the page
