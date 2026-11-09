@@ -48,7 +48,7 @@ this order; one item at a time, each with "Ready for the check: <commit>".
    > A robot is only as good as the software that moves it and the AI that teaches it. So Robotheca also lists the open-source software and AI models robots run on, such as ROS 2 and LeRobot. Each page says what it does, which robots on Robotheca use it, its licence and whether commercial use is allowed, and how to start using it. From a robot's page, you see the software it needs; from a software page, the robots that use it.
    >
    > What Robotheca isn't
-   > Robotheca doesn't sell robots, files or access, and it's free for everyone. It's an independent project. To pay for its servers, it will rely on clearly marked affiliate links to parts shops and on sponsors. It never charges builders.
+   > Robotheca doesn't sell robots, files or access. It's an independent project. To pay for its servers, it will rely on clearly marked affiliate links to parts shops and on sponsors. The library is free for everyone, and always will be.
    >
    > From everywhere
    > Robots and software from Asia, the Americas and Europe sit side by side, judged by the same rules.
@@ -327,6 +327,33 @@ keep it when you merge main.
   8 robots and F´ (9 of the row's 10 places). The owner reviews and
   publishes drafts on /admin/software; MOONSHOTS_PUBLISHED = true (your
   one line) only on the owner's go, in a deploy.
+- 2026-11-09 (the owner): **the Moonshots row goes on in tomorrow's
+  deploy** (option 1): MOONSHOTS_PUBLISHED = true, with what is
+  published (the 8 robots and F´ today; the software drafts join as they
+  are published: the lead reviews them on the owner's instruction).
+  **Commit it tonight with "Ready for the check"** so it is in
+  tomorrow's one check (10 November, about 9:15). Check the home row and
+  /collections/moonshots at 390 px and desktop with the published picks
+  only.
+- 2026-11-09 (the owner): **your Moonshots line (203e391) goes into
+  tomorrow's check**, and **/collections/moonshots goes into the sitemap**:
+  add it (with a test), and mark both "Ready for the check" tonight. The
+  lead's review published 13 of the 24 Moonshots software drafts, so the
+  row has the 8 robots, F´ and those 13 to show (docs/reviews/
+  2026-11-09-software.md).
+- 2026-11-09 (the owner): **one change on the About page before it goes
+  live**, in "What Robotheca isn't": "It never charges builders." becomes
+  **"The library is free for everyone, and always will be."** (the text
+  in Brief 3, item 1, holds it now). Commit it with "Ready for the
+  check" tonight, so it is in tomorrow's one check with the rest; the
+  lead checks /about word for word against the brief.
+- 2026-11-09 (the owner), the same paragraph, to avoid saying "free for
+  everyone" twice: its first sentence ends at "files or access." The
+  whole paragraph under "What Robotheca isn't" now reads: "Robotheca
+  doesn't sell robots, files or access. It's an independent project. To
+  pay for its servers, it will rely on clearly marked affiliate links to
+  parts shops and on sponsors. The library is free for everyone, and
+  always will be." (Brief 3, item 1, holds it.) Same commit, same check.
 
 ## Status
 
