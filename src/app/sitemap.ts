@@ -65,21 +65,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     { url: `${siteUrl}/collections`, changeFrequency: "weekly", priority: 0.6 },
     { url: `${siteUrl}/parts`, changeFrequency: "weekly", priority: 0.6 },
-    // The software catalogue (Phase 10), once it has published entries.
-    ...(software.length > 0
-      ? [
-          {
-            url: `${siteUrl}/software`,
-            changeFrequency: "daily" as const,
-            priority: 0.8,
-          },
-          {
-            url: `${siteUrl}/ai-models`,
-            changeFrequency: "daily" as const,
-            priority: 0.7,
-          },
-        ]
-      : []),
+    // The software catalogue (Phase 10). Its entries below: only those a
+    // robot on Robotheca links to (getSoftwareSlugs, 2026-11-09).
+    {
+      url: `${siteUrl}/software`,
+      changeFrequency: "daily" as const,
+      priority: 0.8,
+    },
+    {
+      url: `${siteUrl}/ai-models`,
+      changeFrequency: "daily" as const,
+      priority: 0.7,
+    },
     ...software.map((s) => ({
       url: `${siteUrl}/software/${s.slug}`,
       lastModified: s.updatedAt,

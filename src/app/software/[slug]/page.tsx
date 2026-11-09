@@ -7,12 +7,13 @@ import { External, inlineLink } from "@/components/robots/page-ui";
 import {
   noticeClass as notice,
   RobotSection,
-  subHeading,
 } from "@/components/robots/robot-section";
 import {
   RobotLinks,
   shownCount,
 } from "@/components/software/catalogue/robot-links";
+import { AtAGlance } from "@/components/software/at-a-glance";
+import { softwareIndexed } from "@/lib/software/indexed";
 import { CopyButton } from "@/components/software/copy-button";
 import { CreatorReadme } from "@/components/software/creator-readme";
 import { SoftwareFacts } from "@/components/software/page-facts";
@@ -106,9 +107,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     difficulty: entry.difficulty,
     lastCommitAt: entry.lastCommitAt,
   });
+  // Indexed once a listed robot on Robotheca links to it (the owner's OK
+  // of 2026-11-09): the others stay on the site, out of search engines and
+  // the sitemap (getSoftwareSlugs), and come back by themselves.
+  const indexed = softwareIndexed(robots.size);
   return {
     title: { absolute: title },
     description,
+    ...(!indexed && { robots: { index: false, follow: true } }),
     alternates: { canonical: entryHref(entry.slug) },
     openGraph: {
       title,
@@ -149,11 +155,14 @@ const linkRow =
 const rowName = "text-[15px] font-semibold";
 const rowNote = "text-[13px] text-muted [overflow-wrap:anywhere]";
 
+// The order (the owner, 2026-11-09): Robotheca's own words first, the
+// creator's README last.
 const SECTIONS = [
-  { id: "overview", title: "Overview" },
-  { id: "files", title: "Files and versions" },
+  { id: "overview", title: "At a glance" },
   { id: "works-with", title: "Works with" },
   { id: "use", title: "Use it" },
+  { id: "files", title: "Files and versions" },
+  { id: "readme", title: "README" },
 ] as const;
 type SectionId = (typeof SECTIONS)[number]["id"];
 
@@ -253,6 +262,9 @@ export default async function SoftwareEntryPage({ params }: Props) {
       : null,
     entry.assetsLicense ? licenseTag(entry.assetsLicense, "assets") : null,
   ].filter((t): t is string => Boolean(t));
+  // The licence tags, at the end of that line ("At a glance" repeats them).
+  const licenceTags =
+    1 + (ai || entry.weightsLicense ? 1 : 0) + (entry.assetsLicense ? 1 : 0);
 
   const openLabel =
     entry.platform === "OTHER"
@@ -439,7 +451,9 @@ export default async function SoftwareEntryPage({ params }: Props) {
             </div>
           </header>
 
-          <div className="flex min-w-0 flex-col gap-8 min-[900px]:col-start-2 min-[900px]:row-start-1 min-[900px]:row-end-4">
+          {/* Phones: after the sections, so "At a glance" comes first
+              (the owner, 2026-11-09); desktops: beside them. */}
+          <div className="order-last flex min-w-0 flex-col gap-8 min-[900px]:order-none min-[900px]:col-start-2 min-[900px]:row-start-1 min-[900px]:row-end-4">
             <SoftwareFacts data={data} />
             <SoftwareLicenses data={data} />
           </div>
@@ -466,210 +480,15 @@ export default async function SoftwareEntryPage({ params }: Props) {
           </nav>
 
           <div className="flex min-w-0 flex-col gap-[clamp(40px,4.4vw,64px)] min-[900px]:col-start-1 min-[900px]:row-start-3">
-            <RobotSection
-              id="overview"
+            <AtAGlance
+              data={data}
               letter={LETTERS.overview}
-              title="Overview"
-            >
-              {about && about.points.length > 0 ? (
-                <>
-                  <h3 className="mt-4 text-[17px] font-bold">
-                    What it does: Robotheca&apos;s summary
-                  </h3>
-                  <ul className="mt-1.5 flex flex-col border-t border-border">
-                    {about.points.map((point, i) => (
-                      <li
-                        key={i}
-                        className="border-b border-border py-2.5 text-[15px] leading-normal text-text-2"
-                      >
-                        {point}
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="mt-2 text-[13px] text-muted">
-                    Written by Robotheca from the project&apos;s{" "}
-                    {readme ? (
-                      <>
-                        {readme.href ? (
-                          <External href={readme.href} className={inlineLink}>
-                            README
-                          </External>
-                        ) : (
-                          "README"
-                        )}{" "}
-                        at commit{" "}
-                        <span className="font-mono">
-                          {readme.commit.slice(0, 7)}
-                        </span>
-                      </>
-                    ) : (
-                      "documents"
-                    )}
-                    , not by its creator.
-                  </p>
-                </>
-              ) : (
-                <p className="mt-4 text-[15px] text-text-2">
-                  What it does, in its creator&apos;s words:{" "}
-                  <External href={entry.sourceUrl} className={inlineLink}>
-                    {repoLabel}
-                  </External>
-                  .
-                </p>
+              robots={[...data.uses, ...data.canRun].filter((l) =>
+                bySlug.has(l.slug),
               )}
-
-              {/* The creator's README, when its licence allows copying
-                  (step 5); otherwise the link below, as before. */}
-              {data.creatorReadme && githubRepo && (
-                <>
-                  <h3 className={subHeading}>The README</h3>
-                  <CreatorReadme
-                    readme={data.creatorReadme}
-                    repo={githubRepo}
-                    creator={
-                      entry.organisation ?? `@${githubRepo.split("/")[0]}`
-                    }
-                    licence={entry.codeLicense ?? ""}
-                    licenceHref={data.codeSource.files[0]?.href ?? null}
-                  />
-                </>
-              )}
-              {(ai || !data.creatorReadme || !githubRepo) && (
-                <>
-                  {/* The creator's own page: a link, never a box saying
-                      what is not stored yet (the owner, 2026-11-06). */}
-                  <h3 className={subHeading}>
-                    {ai ? "The model card" : "The README"}
-                  </h3>
-                  <p className="mt-1 text-[15px]">
-                    {ai && hfPage ? (
-                      <External
-                        href={hfPage}
-                        className={`inline-flex min-h-11 items-center ${inlineLink}`}
-                      >
-                        Read the model card on Hugging Face
-                      </External>
-                    ) : (
-                      readmeLink
-                    )}
-                  </p>
-                </>
-              )}
-            </RobotSection>
-
-            <RobotSection
-              id="files"
-              letter={LETTERS.files}
-              title="Files and versions"
-              aside={
-                factsCommit ? (
-                  <>
-                    Facts read at commit{" "}
-                    <span className="font-mono text-[12px] text-text">
-                      {factsCommit.slice(0, 7)}
-                    </span>
-                  </>
-                ) : undefined
-              }
-            >
-              <ul className="flex flex-col">
-                <li className="border-b border-border">
-                  <External href={entry.sourceUrl} className={linkRow}>
-                    <span className={rowName}>
-                      {entry.platform === "OTHER"
-                        ? "The project's page"
-                        : `Repository on ${platform}`}
-                    </span>
-                    <span className={rowNote}>{repoLabel}</span>
-                  </External>
-                </li>
-                {factsCommit && (
-                  <li className="flex flex-wrap items-center justify-between gap-x-4 border-b border-border py-1">
-                    <External
-                      href={commitHref(entry, factsCommit)!}
-                      className="inline-flex min-h-11 flex-wrap items-baseline gap-x-2 hover:text-link-hover"
-                    >
-                      <span className={rowName}>
-                        The version Robotheca read
-                      </span>
-                      <span className="font-mono text-[12px] text-muted">
-                        {factsCommit.slice(0, 7)}
-                      </span>
-                    </External>
-                    <CopyButton
-                      text={factsCommit}
-                      label="Copy"
-                      hiddenLabel="the full commit id"
-                    />
-                  </li>
-                )}
-                {(release || entry.checkedAt) && (
-                  <li className="flex min-h-11 flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-b border-border py-2.5">
-                    <span className={rowName}>Latest release</span>
-                    {release ? (
-                      <span className="text-[13px] text-muted">
-                        <span className="font-mono text-text">
-                          {release.name}
-                        </span>
-                        {release.date && <> ({formatDate(release.date)})</>}
-                      </span>
-                    ) : (
-                      <span className="text-[13px] text-muted">
-                        None published on {platform}
-                      </span>
-                    )}
-                  </li>
-                )}
-                {data.relatedRepos.map((repo) => (
-                  <li key={repo.url} className="border-b border-border">
-                    <External href={repo.url} className={linkRow}>
-                      <span className={rowName}>
-                        {repo.note ?? "Another repository"}
-                      </span>
-                      <span className={rowNote}>{shortUrl(repo.url)}</span>
-                    </External>
-                  </li>
-                ))}
-                {data.weightsSource && entry.weightsLicense && (
-                  <li className="border-b border-border">
-                    <External href={data.weightsSource} className={linkRow}>
-                      <span className={rowName}>
-                        {hfPage
-                          ? "Model card on Hugging Face"
-                          : "Where the weights' license was read"}
-                      </span>
-                      <span className={rowNote}>
-                        {shortUrl(data.weightsSource)}
-                      </span>
-                    </External>
-                  </li>
-                )}
-              </ul>
-              {versions && (
-                <p className="mt-2 text-[13px] text-muted">
-                  Robotheca read the repository at{" "}
-                  {["", "", "two", "three", "four"][versions.length] ||
-                    versions.length}{" "}
-                  versions:{" "}
-                  {versions.map((v, i) => (
-                    <span key={v.commit}>
-                      {i > 0 && (i === versions.length - 1 ? " and " : ", ")}
-                      {v.what} at{" "}
-                      <span className="font-mono text-text">
-                        {v.commit.slice(0, 7)}
-                      </span>
-                      {v.at && <> (read on {formatDate(v.at)})</>}
-                    </span>
-                  ))}
-                  .
-                </p>
-              )}
-              <p className="mt-2 text-[13px] text-muted">
-                {ai
-                  ? "Robotheca never hosts the code or the weights: each link goes to the creator's own page."
-                  : "Robotheca never hosts the code: each link goes to the creator's own page."}
-              </p>
-            </RobotSection>
+              licences={tags.slice(tags.length - licenceTags)}
+              readmeLink={readmeLink}
+            />
 
             {/* One list (the owner, 2026-10-16): the robots that use it,
                 then those Robotheca linked with a reason; each says how.
@@ -796,6 +615,168 @@ export default async function SoftwareEntryPage({ params }: Props) {
               <p role="note" className={`mt-3 ${notice("plain")}`}>
                 Robotheca doesn&apos;t review code. Read it before running it.
               </p>
+            </RobotSection>
+
+            <RobotSection
+              id="files"
+              letter={LETTERS.files}
+              title="Files and versions"
+              aside={
+                factsCommit ? (
+                  <>
+                    Facts read at commit{" "}
+                    <span className="font-mono text-[12px] text-text">
+                      {factsCommit.slice(0, 7)}
+                    </span>
+                  </>
+                ) : undefined
+              }
+            >
+              <ul className="flex flex-col">
+                <li className="border-b border-border">
+                  <External href={entry.sourceUrl} className={linkRow}>
+                    <span className={rowName}>
+                      {entry.platform === "OTHER"
+                        ? "The project's page"
+                        : `Repository on ${platform}`}
+                    </span>
+                    <span className={rowNote}>{repoLabel}</span>
+                  </External>
+                </li>
+                {factsCommit && (
+                  <li className="flex flex-wrap items-center justify-between gap-x-4 border-b border-border py-1">
+                    <External
+                      href={commitHref(entry, factsCommit)!}
+                      className="inline-flex min-h-11 flex-wrap items-baseline gap-x-2 hover:text-link-hover"
+                    >
+                      <span className={rowName}>
+                        The version Robotheca read
+                      </span>
+                      <span className="font-mono text-[12px] text-muted">
+                        {factsCommit.slice(0, 7)}
+                      </span>
+                    </External>
+                    <CopyButton
+                      text={factsCommit}
+                      label="Copy"
+                      hiddenLabel="the full commit id"
+                    />
+                  </li>
+                )}
+                {(release || entry.checkedAt) && (
+                  <li className="flex min-h-11 flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-b border-border py-2.5">
+                    <span className={rowName}>Latest release</span>
+                    {release ? (
+                      <span className="text-[13px] text-muted">
+                        <span className="font-mono text-text">
+                          {release.name}
+                        </span>
+                        {release.date && <> ({formatDate(release.date)})</>}
+                      </span>
+                    ) : (
+                      <span className="text-[13px] text-muted">
+                        None published on {platform}
+                      </span>
+                    )}
+                  </li>
+                )}
+                {data.relatedRepos.map((repo) => (
+                  <li key={repo.url} className="border-b border-border">
+                    <External href={repo.url} className={linkRow}>
+                      <span className={rowName}>
+                        {repo.note ?? "Another repository"}
+                      </span>
+                      <span className={rowNote}>{shortUrl(repo.url)}</span>
+                    </External>
+                  </li>
+                ))}
+                {data.weightsSource && entry.weightsLicense && (
+                  <li className="border-b border-border">
+                    <External href={data.weightsSource} className={linkRow}>
+                      <span className={rowName}>
+                        {hfPage
+                          ? "Model card on Hugging Face"
+                          : "Where the weights' license was read"}
+                      </span>
+                      <span className={rowNote}>
+                        {shortUrl(data.weightsSource)}
+                      </span>
+                    </External>
+                  </li>
+                )}
+              </ul>
+              {versions && (
+                <p className="mt-2 text-[13px] text-muted">
+                  Robotheca read the repository at{" "}
+                  {["", "", "two", "three", "four"][versions.length] ||
+                    versions.length}{" "}
+                  versions:{" "}
+                  {versions.map((v, i) => (
+                    <span key={v.commit}>
+                      {i > 0 && (i === versions.length - 1 ? " and " : ", ")}
+                      {v.what} at{" "}
+                      <span className="font-mono text-text">
+                        {v.commit.slice(0, 7)}
+                      </span>
+                      {v.at && <> (read on {formatDate(v.at)})</>}
+                    </span>
+                  ))}
+                  .
+                </p>
+              )}
+              <p className="mt-2 text-[13px] text-muted">
+                {ai
+                  ? "Robotheca never hosts the code or the weights: each link goes to the creator's own page."
+                  : "Robotheca never hosts the code: each link goes to the creator's own page."}
+              </p>
+            </RobotSection>
+
+            {/* The creator's README or model card, last and folded
+                (the owner, 2026-11-09): Robotheca's own words come first. */}
+            <RobotSection
+              id="readme"
+              letter={LETTERS.readme}
+              title={
+                !ai
+                  ? "The README"
+                  : data.creatorReadme && githubRepo
+                    ? "The README and the model card"
+                    : "The model card"
+              }
+            >
+              {/* The creator's README, when its licence allows copying
+                  (step 5); otherwise the link below, as before. */}
+              {data.creatorReadme && githubRepo && (
+                <>
+                  <CreatorReadme
+                    readme={data.creatorReadme}
+                    repo={githubRepo}
+                    creator={
+                      entry.organisation ?? `@${githubRepo.split("/")[0]}`
+                    }
+                    licence={entry.codeLicense ?? ""}
+                    licenceHref={data.codeSource.files[0]?.href ?? null}
+                  />
+                </>
+              )}
+              {(ai || !data.creatorReadme || !githubRepo) && (
+                <>
+                  {/* The creator's own page: a link, never a box saying
+                      what is not stored yet (the owner, 2026-11-06). */}
+                  <p className="mt-1 text-[15px]">
+                    {ai && hfPage ? (
+                      <External
+                        href={hfPage}
+                        className={`inline-flex min-h-11 items-center ${inlineLink}`}
+                      >
+                        Read the model card on Hugging Face
+                      </External>
+                    ) : (
+                      readmeLink
+                    )}
+                  </p>
+                </>
+              )}
             </RobotSection>
           </div>
         </div>

@@ -199,6 +199,41 @@ keep it when you merge main.
 
 ## Status
 
+### 2026-11-10: the software pages (the Search Console review, a1 and a2)
+
+The owner's order now: parts-list search (498b6f8), the robot page
+(efd737b), **the software pages (this)**, breadcrumbs and /guides, the
+speed and accessibility pass before the press week (about 19 November).
+
+**Ready for the check.**
+
+- **a2, noindex**: a software or AI model page that no listed robot on
+  Robotheca links to (uses it or can run it) carries `noindex, follow`
+  and is out of the sitemap (getSoftwareSlugs); it stays on the site,
+  in the catalogue and in search. It comes back by itself: the page's
+  ready copy is made again within 5 minutes of a robot linking to it, and
+  the sitemap reads the links at each request. The /software and
+  /ai-models hubs stay in the sitemap whatever the count. The rule:
+  src/lib/software/indexed.ts. By the review's sample, roughly 700 to
+  900 of the 913 pages get noindex (the exact count needs a read of the
+  live database: the owner's go, not done).
+- **a1, the order**: A "At a glance" in Robotheca's own words (what it
+  is: our summary points; the robots on Robotheca that use it, named and
+  linked, "and N more"; licence and commercial use; the install command
+  with Copy, when the owner approved one, else the creator's link;
+  maintenance and the last commit), B Works with, C Use it, D Files and
+  versions, E the README (or model card) last, folded as today. On
+  phones the side Facts and Licenses now follow the sections, so "At a
+  glance" comes first; on desktop they stay beside them.
+- **Not done (the owner's to approve)**: the review's a3, the wording
+  "Licensed per package." in the description of per-package software
+  (ros-2): a licence wording.
+- Checked locally on a used and an unused test entry, 390 and 1440 px,
+  light and dark: noindex on the unused one only, the sitemap lists the
+  used one only, no sideways scroll, axe WCAG A/AA clean. Unit tests
+  (2,053); the browser tests updated (the order, At a glance, noindex
+  and the sitemap), not run here.
+
 ### 2026-11-10: the robot page, option 1, with the Search Console fixes
 
 Main merged in (c1d7d93: the brief, track A's card, the Search Console
