@@ -21,7 +21,7 @@ export function LegalPage({
   /** "11 October 2026": changes with every change to the page. */
   updated: string;
   children: ReactNode;
-  /** Above the title: a guide's breadcrumb (2026-11-10). */
+  /** Above the title: a guide's breadcrumb (2026-11-09). */
   above?: ReactNode;
 }) {
   return (

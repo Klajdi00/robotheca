@@ -48,7 +48,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/press`, changeFrequency: "weekly", priority: 0.4 },
     // About, with "Mentioned in" (queue item 22.26.7, 2026-11-04).
     { url: `${siteUrl}/about`, changeFrequency: "monthly", priority: 0.4 },
-    // The guides and their index (2026-10-21; /guides, 2026-11-10).
+    // The guides and their index (2026-10-21; /guides, 2026-11-09).
     { url: `${siteUrl}/guides`, changeFrequency: "monthly", priority: 0.5 },
     ...PUBLISHED_GUIDES.map((guide) => ({
       url: `${siteUrl}${guide.href}`,

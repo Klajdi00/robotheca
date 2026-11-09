@@ -152,7 +152,10 @@ export function AtAGlance({
                     hiddenLabel="the command"
                   />
                 </span>
-                <a href="#use" className={`mt-1 inline-block ${inlineLink}`}>
+                <a
+                  href="#use"
+                  className={`inline-flex min-h-11 items-center ${inlineLink}`}
+                >
                   {install.code.trim() === firstLine.trim()
                     ? "Where it comes from"
                     : "Every step"}

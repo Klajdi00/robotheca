@@ -225,7 +225,32 @@ keep it when you merge main.
 
 ## Status
 
-### 2026-11-10: breadcrumbs and /guides (brief item 4)
+### 2026-11-09 (night): the speed and accessibility pass (brief item 5)
+
+**Ready for the check**: docs/reports/speed-accessibility-2026-11-09.md.
+On a local production build, 29 public pages: axe WCAG 2.0 to 2.2 A/AA
+at 390 px light and dark and 1440 px, **0 violations in 87 page views**,
+no sideways scroll, focus visible; under Lighthouse's phone conditions,
+every largest paint under 1.1 s and every layout shift at most 0.002.
+**Two fixes**: the currency picker keeps its place from the first paint
+(Explore's results moved down on phones: a shift of 0.106, now none), and
+"At a glance"'s "Where it comes from" is 44 px tall. **To watch**: the
+blocking time on phones (236 to 308 ms on the home page, Explore and
+robot pages), a change for after the press week.
+
+**Not Lighthouse itself**: it is not in the repository, and running it
+through npx was refused by this session's safety rules; the same figures
+were measured in Chromium (Playwright) under its conditions. For the
+scores: the lead or the owner runs Lighthouse on these pages locally, or
+one GitHub check with `lighthouse: true` and the pages added to
+lighthouserc.cjs (the report says how).
+
+**For the lead (lessons.md)**: I dated four status entries and three code
+comments "2026-11-10" on 9 November without reading the clock first
+(corrected before this commit). A line, if useful: "Read `date` before
+each dated entry, not once per session".
+
+### 2026-11-09 (night): breadcrumbs and /guides (brief item 4)
 
 **Ready for the check.**
 
@@ -246,7 +271,7 @@ keep it when you merge main.
   Unit tests (the trail, each listed guide has its page); a browser test
   that compares the data with the visible trail (not run here).
 
-### 2026-11-10 (later): the owner's answers on the robot and software pages
+### 2026-11-09 (night, later): the owner's answers on the robot and software pages
 
 Main merged in (6c36095), the lead's "Licensed per package." (130f87a)
 kept as it is. **The card's line in the owner's words** (ready for the
@@ -257,7 +282,7 @@ signed-in visitor; under the card's rows. **The count** (the owner,
 them (761 software, 87 AI models): they get noindex with bc1bf0e. Next:
 breadcrumbs and /guides, then the speed and accessibility pass.
 
-### 2026-11-10: the software pages (the Search Console review, a1 and a2)
+### 2026-11-09 (night): the software pages (the Search Console review, a1 and a2)
 
 The owner's order now: parts-list search (498b6f8), the robot page
 (efd737b), **the software pages (this)**, breadcrumbs and /guides, the
@@ -292,7 +317,7 @@ speed and accessibility pass before the press week (about 19 November).
   (2,053); the browser tests updated (the order, At a glance, noindex
   and the sitemap), not run here.
 
-### 2026-11-10: the robot page, option 1, with the Search Console fixes
+### 2026-11-09 (night): the robot page, option 1, with the Search Console fixes
 
 Main merged in (c1d7d93: the brief, track A's card, the Search Console
 review). **The robot page: ready for the check.**
