@@ -140,6 +140,9 @@ day a mistake happens or the owner corrects something.
   blocks publishing is tried on two or three real runs; a re-read takes its
   files from the new reading (reread.ts), and an accessory's file is never
   the robot's (bom-files.ts).
+- Matching two tables by time: check which row is written first (a
+  question is saved before its LlmSpend rows) and that each match is one
+  to one, before trusting a count (2026-11-09).
 - A text built from a value is read for every value it takes; a yes/no
   fact read from two places takes the explicit one first.
 - Before promising a result: a dry run, the script's flags read, the page

@@ -124,6 +124,19 @@ keep it when you merge main.
   originals from GitHub. The lead raises it with the owner. SO-101 checked
   live at 390 and 1440 px: "Move the joints (6)", a slider moved to 30°
   within its limits, no page error.
+- 2026-11-09 (the owner): **the phone-width fix (271bae0) goes with the
+  weekly home photos (7936134)** in the next deploy (tonight after 22:00
+  or tomorrow, on the owner's go). Your list is finished. The night load
+  test's report is written in full (docs/load-tests/2026-11-08-night.md,
+  the lead, 992829e): nothing left for you to write there. Your next
+  brief comes from docs/PLAN.md after the owner's OK.
+- 2026-11-09 (the owner, the lead builds it): **a robot whose licence
+  does not allow commercial use shows its original files from GitHub,
+  never a converted preview**: viewerModel (src/lib/model/viewer.ts) and
+  /robots/[slug]/preview.glb ask previewAllowed, as the job does. Live,
+  only toddlerbot was in that case (docs/reports/
+  lead-readings-2026-11-09.md, part 2). Thing Tendon Hand's repository
+  is gone from GitHub (same part, 5): the owner decides the fix.
 
 ## Status
 
