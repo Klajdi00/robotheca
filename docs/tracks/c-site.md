@@ -327,6 +327,14 @@ keep it when you merge main.
   8 robots and F´ (9 of the row's 10 places). The owner reviews and
   publishes drafts on /admin/software; MOONSHOTS_PUBLISHED = true (your
   one line) only on the owner's go, in a deploy.
+- 2026-11-09 (the owner): **the Moonshots row goes on in tomorrow's
+  deploy** (option 1): MOONSHOTS_PUBLISHED = true, with what is
+  published (the 8 robots and F´ today; the software drafts join as they
+  are published: the lead reviews them on the owner's instruction).
+  **Commit it tonight with "Ready for the check"** so it is in
+  tomorrow's one check (10 November, about 9:15). Check the home row and
+  /collections/moonshots at 390 px and desktop with the published picks
+  only.
 
 ## Status
 
