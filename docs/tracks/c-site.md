@@ -9,8 +9,8 @@ docs/ACCOUNTS_PLAN.md (b).
 ## Brief 3 (the owner, 2026-11-09, evening): start here
 
 Your second brief (below) is done; it goes into one check on 10 November.
-Merge main first. Item 1 now; the items after it are the lead's proposal
-to the owner and wait for their OK.
+Merge main first. The whole list is approved (the owner, 2026-11-09), in
+this order; one item at a time, each with "Ready for the check: <commit>".
 
 1. **A new About page at /about**, replacing today's
    (src/app/about/page.tsx), with the owner's text below **word for word**
@@ -18,15 +18,14 @@ to the owner and wait for their OK.
    models", "What Robotheca isn't", "From everywhere", "robotheca.yaml";
    the five checks as a list). Plain and readable like /press, no photo.
    Linked in the footer (it is already: keep it) and **from /press** (a
-   short link to it, on /press). No word added or changed; links on the
-   owner's own words only if the owner says yes (the lead asks). **The
-   affiliate line may change**: Robotheca's affiliate links are not
-   switched on yet (/how-robotheca-earns: "Today no link carries
-   Robotheca's code") and there is no sponsor yet, so the owner adjusts
-   "To pay for its servers, it relies on clearly marked affiliate links
-   to parts shops and on sponsors." before the page goes live: build it
-   as written, and the lead brings their new line. Screenshots at 390 px
-   and desktop, light and dark; the browser test of /about updated.
+   short link to it, on /press). No word added or changed. **Links on
+   the owner's own words, approved** (no word changed): "robotheca.yaml"
+   to /robotheca-yaml; "ROS 2" and "LeRobot" to their software pages;
+   "clearly marked affiliate links" to /how-robotheca-earns; the outlets'
+   names to /press. The text below already holds the owner's three
+   changes of 2026-11-09 (the cost line, "will rely", Robonews).
+   Screenshots at 390 px and desktop, light and dark; the browser test of
+   /about updated.
 
    > About Robotheca
    >
@@ -40,7 +39,7 @@ to the owner and wait for their OK.
    >
    > What Robotheca checks
    > - The licence, read from the creator's own files, never guessed.
-   > - The cost, from the parts list, in your currency.
+   > - The cost, from the parts list or the creator's own total, in your currency.
    > - A buildability score that says what's missing.
    > - The creator's credit on every page, with links to the original files.
    > - Corrections from builders, checked by a person before they go live.
@@ -49,7 +48,7 @@ to the owner and wait for their OK.
    > A robot is only as good as the software that moves it and the AI that teaches it. So Robotheca also lists the open-source software and AI models robots run on, such as ROS 2 and LeRobot. Each page says what it does, which robots on Robotheca use it, its licence and whether commercial use is allowed, and how to start using it. From a robot's page, you see the software it needs; from a software page, the robots that use it.
    >
    > What Robotheca isn't
-   > Robotheca doesn't sell robots, files or access, and it's free for everyone. It's an independent project. To pay for its servers, it relies on clearly marked affiliate links to parts shops and on sponsors. It never charges builders.
+   > Robotheca doesn't sell robots, files or access, and it's free for everyone. It's an independent project. To pay for its servers, it will rely on clearly marked affiliate links to parts shops and on sponsors. It never charges builders.
    >
    > From everywhere
    > Robots and software from Asia, the Americas and Europe sit side by side, judged by the same rules.
@@ -57,9 +56,31 @@ to the owner and wait for their OK.
    > robotheca.yaml
    > An open standard (CC BY 4.0), so any creator can describe their robot in one file, and any site can read it.
    >
-   > Robotheca has been mentioned in ROS News, Weekly Robotics and RoboActu.
+   > Robotheca has been mentioned in ROS News, Weekly Robotics, RoboActu and Robonews.
    >
    > Creators: if you want anything changed on your robot's page, or want it removed, write to me at contact@robotheca.org. I read every message.
+
+2. **Fixes from the Lighthouse scores**: the lead runs Lighthouse on its
+   own computer against the live site after the deploy of 10 November
+   (your report's 24 pages) and passes you the scores; fix what scores
+   low, if anything. Half a day at most.
+3. **The Moonshots row live** (built, hidden: MOONSHOTS_PUBLISHED; docs/
+   BUILD_PLAN.md item 3): first propose to the owner, through your status,
+   how the 5 entries without a description get written (from each
+   project's own files, with what it costs, if anything); then the row
+   and /collections/moonshots go public only on the owner's go.
+4. **The "For the classroom" collection and the degrees-of-freedom
+   filter** (track A's B13 hands both to you): **waits for the owner's
+   answer to track A's classroom licence question**; the filter needs
+   track A's spec sheet fields on main. 1 to 1½ days.
+5. **After the press week (about 19 November): part pages**, one page
+   per component (STS3215, ESP32…) listing every robot that uses it, built
+   on your parts-list search (docs/PLAN.md, "Part pages"); parts merged
+   only when the match is certain; buy links the creators' own (no
+   affiliate code). 4 to 6 days; a short proposal first.
+
+Not in this brief: the script start time (after the press week, the
+owner's decision), the Assistive tech collection, "I'm building this".
 
 ## The second brief (the owner's OK of 2026-11-09): done
 
