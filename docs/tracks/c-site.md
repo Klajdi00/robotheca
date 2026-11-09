@@ -330,6 +330,19 @@ keep it when you merge main.
 
 ## Status
 
+### 2026-11-09 (late night): the Moonshots row on (brief 3, item 3)
+
+The lead found all 33 picks already described on the live database (the
+owner, 2026-11-09): nothing to write. **Ready for the check: see the
+commit "Moonshots: the row and /collections/moonshots on"**:
+MOONSHOTS_PUBLISHED = true, the one line. The row and the page show only
+published picks with a real description (moonshots(), src/lib/
+moonshots.ts), so nothing appears that is not already public. Checked
+locally: /collections/moonshots answers 200; the home row is empty on the
+screenshot database (none of the 33 picks are in it), as it should be;
+unit tests pass. Not done, to offer: /collections/moonshots is not in the
+sitemap (one entry, if the owner wants it found by search engines).
+
 ### 2026-11-09 (late night): the owner's answers on About and Moonshots
 
 - **About: ready for the check: 8bb9dd3** (with 089c950):
