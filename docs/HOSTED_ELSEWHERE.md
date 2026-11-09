@@ -14,9 +14,11 @@ page for OSHWHub**: its main link the OSHWLab page the team gave
 OSHWHub's international site, named "OSHWLab" on the page), the
 oshwhub.com page as a second link (relatedRepos), and their video course
 "EasyEDA Training: Smart Robot-dog" as its build videos (externalLinks,
-type video, a YouTube playlist link). The credit stays as it is until the
-team says how it should read; the owner checks the licence on OSHWLab
-themselves (no script reads either site). An "Order this PCB at JLCPCB"
+type video, a YouTube playlist link). The credit, as the OSHWHub team
+wrote it (Bob, 2026-11-09): **"EasyEDA / OSHWLab / JLCPCB"** (the
+listing's creator name and robot.yaml's maintainers; its profile link
+unchanged), set with the same change. The owner checks the licence on
+OSHWLab themselves (no script reads either site). An "Order this PCB at JLCPCB"
 button is not built: proposed to the owner first, no affiliate code.
 
 **The JLCPCB button (the owner, 2026-11-09): the look approved, built
@@ -32,6 +34,17 @@ referral or tracking code: Robotheca's usual affiliate disclosure
 rules (nothing on non-commercial robots; EDA-Robot Dog's commercial use
 reads "Unknown", so how the rule reads for it is the owner's call), and
 the owner's go before it goes live. Waiting for Bob.
+
+**Two buttons (the owner, 2026-11-09, after Bob's answer):** the OSHWHub
+team sends separate ordering links for JLCPCB (the board) and JLC3DP
+(JLCPCB's 3D-printing service, the printed parts). The block holds both,
+with the same look and rules: "Order this PCB at JLCPCB" (with "JLCPCB
+makes this board from the project's own design files.") and "Order the
+3D-printed parts at JLC3DP" (proposed line: "JLC3DP prints these parts
+from the project's own design files."); no code unless the owner says
+so; Robotheca's affiliate disclosure, the affiliate rules and the owner's
+go if a link carries a referral code. Built once the owner passes on
+Bob's two links.
 The other eight stay hidden. Otto's "Also on OSHWHub" link and ESP-FLY's
 mention of OSHWHub stay (the owner): their files are on GitHub.
 
