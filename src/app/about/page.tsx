@@ -105,13 +105,13 @@ export default function AboutPage() {
               What Robotheca isn&apos;t
             </h2>
             <p className="mt-3">
-              Robotheca doesn&apos;t sell robots, files or access, and it&apos;s
-              free for everyone. It&apos;s an independent project. To pay for
-              its servers, it will rely on{" "}
+              Robotheca doesn&apos;t sell robots, files or access. It&apos;s an
+              independent project. To pay for its servers, it will rely on{" "}
               <Link href="/how-robotheca-earns" className={link}>
                 clearly marked affiliate links
               </Link>{" "}
-              to parts shops and on sponsors. It never charges builders.
+              to parts shops and on sponsors. The library is free for everyone,
+              and always will be.
             </p>
           </section>
 

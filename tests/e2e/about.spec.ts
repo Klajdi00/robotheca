@@ -19,7 +19,7 @@ const TEXT = [
   "Software and AI models",
   "A robot is only as good as the software that moves it and the AI that teaches it. So Robotheca also lists the open-source software and AI models robots run on, such as ROS 2 and LeRobot. Each page says what it does, which robots on Robotheca use it, its licence and whether commercial use is allowed, and how to start using it. From a robot's page, you see the software it needs; from a software page, the robots that use it.",
   "What Robotheca isn't",
-  "Robotheca doesn't sell robots, files or access, and it's free for everyone. It's an independent project. To pay for its servers, it will rely on clearly marked affiliate links to parts shops and on sponsors. It never charges builders.",
+  "Robotheca doesn't sell robots, files or access. It's an independent project. To pay for its servers, it will rely on clearly marked affiliate links to parts shops and on sponsors. The library is free for everyone, and always will be.",
   "From everywhere",
   "Robots and software from Asia, the Americas and Europe sit side by side, judged by the same rules.",
   "robotheca.yaml",
