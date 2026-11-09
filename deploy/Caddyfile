@@ -35,8 +35,42 @@
 	}
 }
 
+# When no web process answers (a deploy, a crash): a small page of Caddy's
+# own, with 503 and Retry-After, so search engines come back later instead
+# of counting an error (the owner, 2026-11-09, track C's proposal). Only
+# Caddy's own proxy errors (502, 503, 504) land here; the app's own pages,
+# its 404 and its error pages, are untouched. No braces in the page:
+# Caddy would read them as placeholders.
+(being_updated) {
+	handle_errors 502 503 504 {
+		header Retry-After "60"
+		header Cache-Control "no-store"
+		header Content-Type "text/html; charset=utf-8"
+		respond `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="30">
+<title>Robotheca is being updated</title>
+</head>
+<body style="font-family: system-ui, sans-serif; line-height: 1.5; max-width: 36rem; margin: 4rem auto; padding: 0 1.25rem;">
+<main>
+<h1 style="font-size: 1.5rem;">Robotheca is being updated</h1>
+<p>Back in a minute. This page tries again by itself every 30 seconds.</p>
+<p><a href="/" style="display: inline-block; min-height: 44px; line-height: 44px;">Try the home page</a></p>
+</main>
+</body>
+</html>
+` 503
+	}
+}
+
 robotheca.org {
 	import access_log
+	import being_updated
 	encode zstd gzip
 	# Caddy replaces any X-Forwarded-For a visitor sends: the app reads the
 	# visitor's real address from it (reports, sign-in limits).
