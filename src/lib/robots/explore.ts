@@ -17,6 +17,10 @@ import { SENSOR_TAGS, type SensorTag, sensorLabel } from "./sensors";
 
 export interface RobotSummary {
   slug: string;
+  /** Its repository: a robot's lasting key (its slug may move). */
+  sourceRepo?: string;
+  /** Who made it, lower case: the repository's owner (home photos: one each). */
+  creator?: string;
   name: string;
   summary: string;
   category: RobotCategory;

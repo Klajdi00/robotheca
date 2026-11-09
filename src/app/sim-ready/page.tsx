@@ -21,7 +21,7 @@ export default async function SimReadyPage() {
   await connection();
   if (!simReadyShown()) notFound();
   return (
-    <LegalPage title="What Sim-ready means" updated="8 November 2026">
+    <LegalPage title="What Sim-ready means" updated="9 November 2026">
       <p>
         A robot is <strong className="text-text">Sim-ready</strong> when its
         creator&apos;s own model file (URDF, or a MuJoCo scene beside it) works
@@ -50,8 +50,9 @@ export default async function SimReadyPage() {
           browser&rdquo;). No number becomes invalid, MuJoCo never has to reset
           it, no part moves more than {PHYSICS_LIMITS.extents} times the
           robot&apos;s size (at least {PHYSICS_LIMITS.minDisplacement} m) from
-          where it started, and at the end no part moves faster than{" "}
-          {PHYSICS_LIMITS.endSpeed} m/s.
+          where it started, and in its last half second no part moves more than{" "}
+          {PHYSICS_LIMITS.endDrift * 100} cm (a part that only shakes in place
+          counts as still).
         </li>
       </ul>
 

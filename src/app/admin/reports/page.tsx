@@ -8,6 +8,14 @@ import { db } from "@/lib/db";
 import { ROBOTHECA_USER } from "@/lib/import/robotheca-user";
 import { reasonLabel } from "@/lib/reports/reasons";
 import { getUser, isAdmin } from "@/lib/session";
+import { SuggestionDecideButtons } from "@/components/suggestions/decide-buttons";
+import { fieldLabel } from "@/lib/suggestions/fields";
+import {
+  cannotApply,
+  robotsOfSuggestions,
+  storedValue,
+} from "@/lib/suggestions/store";
+import { currentValue, describeValue } from "@/lib/suggestions/suggestion";
 import { correctionDoneAction } from "./actions";
 
 export const metadata: Metadata = {
@@ -63,6 +71,21 @@ export default async function ReportsPage() {
     },
   });
   const newCorrections = corrections.filter((c) => c.status === "NEW").length;
+  // "Suggest a correction" (track A, B12): new ones first, oldest first.
+  const suggestions = await db.correctionSuggestion.findMany({
+    orderBy: [{ status: "desc" }, { createdAt: "asc" }],
+    take: 200,
+  });
+  const suggestionRobots = await robotsOfSuggestions(db, suggestions);
+  const suggesters = new Map(
+    (
+      await db.user.findMany({
+        where: { id: { in: [...new Set(suggestions.map((s) => s.userId))] } },
+        select: { id: true, login: true, name: true },
+      })
+    ).map((u) => [u.id, u]),
+  );
+  const newSuggestions = suggestions.filter((s) => s.status === "NEW").length;
 
   return (
     <div className="flex-1 bg-bg text-text">
@@ -246,6 +269,109 @@ export default async function ReportsPage() {
               )}
             </li>
           ))}
+        </ul>
+
+        <h2
+          id="suggestions"
+          className="mt-6 text-[clamp(24px,2.6vw,30px)] leading-tight font-extrabold"
+        >
+          Suggested corrections
+        </h2>
+        <p className="text-[15px] text-text-2">
+          {newSuggestions === 0 ? "Nothing new." : `${newSuggestions} new.`}{" "}
+          Check the source first. Accept changes the robot&apos;s robotheca.yaml
+          and its page at once (cost, tools, level or time only); Decline leaves
+          the page as it is. Kept a year after it was sent.
+        </p>
+        <ul className="flex flex-col gap-4">
+          {suggestions.map((s) => {
+            const robot = suggestionRobots.get(s.robotId);
+            const who = suggesters.get(s.userId);
+            const value = storedValue(s);
+            return (
+              <li
+                key={s.id}
+                className="flex flex-col gap-2 rounded-card border border-border bg-panel p-5 text-[15px]"
+              >
+                <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[13px] font-bold ${
+                      s.status === "NEW"
+                        ? "bg-warning-bg text-warning"
+                        : s.status === "ACCEPTED"
+                          ? "bg-success-bg text-success"
+                          : "bg-panel-2 text-text-2"
+                    }`}
+                  >
+                    {s.status === "NEW"
+                      ? "New"
+                      : s.status === "ACCEPTED"
+                        ? "Accepted"
+                        : "Declined"}
+                  </span>
+                  <strong className="text-text">{fieldLabel(s.field)}</strong>
+                  <span className="text-muted">
+                    {dateTime.format(s.createdAt)}
+                  </span>
+                </p>
+                <p>
+                  Robot:{" "}
+                  {robot ? (
+                    <Link href={`/robots/${robot.slug}`} className={link}>
+                      {robot.name}
+                    </Link>
+                  ) : (
+                    <span>{s.robotSlug} (no longer on Robotheca)</span>
+                  )}
+                </p>
+                <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+                  {robot && s.status === "NEW" && (
+                    <>
+                      <dt className="text-muted">Now</dt>
+                      <dd>{currentValue(robot, s.field)}</dd>
+                    </>
+                  )}
+                  <dt className="text-muted">Suggested</dt>
+                  <dd className="font-semibold text-text">
+                    {value ? describeValue(value) : "(unreadable)"}
+                  </dd>
+                  <dt className="text-muted">Source</dt>
+                  <dd className="break-words whitespace-pre-wrap">
+                    {/^https?:\/\/\S+$/.test(s.source) ? (
+                      <a
+                        href={s.source}
+                        rel="noopener noreferrer nofollow"
+                        target="_blank"
+                        className={`break-all ${link}`}
+                      >
+                        {s.source}
+                      </a>
+                    ) : (
+                      s.source || "(removed after a year)"
+                    )}
+                  </dd>
+                </dl>
+                <p className="text-[14px] text-muted">
+                  From:{" "}
+                  {who
+                    ? who.login
+                      ? `@${who.login}`
+                      : who.name
+                    : "a deleted account"}
+                  {s.credit
+                    ? " · credit by name: yes"
+                    : " · credit by name: no"}
+                  {s.decidedAt && ` · decided ${dateTime.format(s.decidedAt)}`}
+                </p>
+                {s.status === "NEW" && (
+                  <SuggestionDecideButtons
+                    id={s.id}
+                    cannot={robot ? cannotApply(robot, s.field) : null}
+                  />
+                )}
+              </li>
+            );
+          })}
         </ul>
       </Container>
     </div>

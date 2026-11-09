@@ -44,6 +44,13 @@ test("the privacy page is linked from every page and explains download and delet
   await expect(
     page.getByText(/A Robotheca administrator may read them/),
   ).toBeVisible();
+  // "Suggest a correction" (track A, B12; the owner's yes, 2026-11-08).
+  await expect(
+    page.getByRole("heading", { name: "When you suggest a correction" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/A credit on a page stays until you delete your\s+account/),
+  ).toBeVisible();
 });
 
 // The public beta's legal pages (2026-10-11): terms (DSA Art. 14) and the

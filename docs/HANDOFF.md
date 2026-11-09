@@ -316,6 +316,8 @@ Then OWNER_QUEUE 22.26.8, then Part B.
 
 ## Where things are in docs/
 
+- What Robotheca is for, and its three numbers each month:
+  docs/VISION.md.
 - Queue and decisions: OWNER_QUEUE.md; history: STATUS.md; scope:
   BRIEF.md, PLAN.md, ARCHITECTURE.md, DESIGN.md.
 - Plans: VIEWER_PLAN.md, UPLOADS_PLAN.md (facts: uploads/),

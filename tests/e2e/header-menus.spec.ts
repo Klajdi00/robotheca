@@ -36,6 +36,24 @@ test("the account menu closes after a link, a tap outside and Escape", async ({
   await expect(accountButton(page)).toBeFocused();
 });
 
+test("the account menu offers My workshop after Your favourites", async ({
+  page,
+}) => {
+  await page.goto("/start");
+  await accountButton(page).click();
+  const links = accountMenu(page).locator("> div a");
+  const names = await links.allTextContents();
+  const favourites = names.indexOf("Your favourites");
+  expect(favourites).toBeGreaterThan(-1);
+  expect(names.slice(favourites, favourites + 3)).toEqual([
+    "Your favourites",
+    "My workshop",
+    "Your account",
+  ]);
+  await accountMenu(page).getByRole("link", { name: "My workshop" }).click();
+  await expect(page).toHaveURL(/\/account\/workshop$/);
+});
+
 test("on a phone, one menu at a time and the account at the far right", async ({
   page,
 }, testInfo) => {

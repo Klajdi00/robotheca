@@ -37,6 +37,7 @@ const robot = (overrides: Partial<RobotInput> = {}): RobotInput => ({
   sourceRepo: "https://github.com/test/arm",
   sourceRef: SHA,
   hardwareLicense: "CERN-OHL-P-2.0",
+  commercialUse: "YES",
   previewOptOut: false,
   partLinks: { shoulder: 2, "gripper.stl": 1 },
   robothecaPartLinks: null,
@@ -91,6 +92,19 @@ describe("viewer model", () => {
       previewUrl: null,
       previewBytes: null,
     });
+  });
+
+  // The owner, 2026-11-09 (toddlerbot): a preview stored while the licence
+  // read YES is never shown once commercial use reads NO or UNKNOWN.
+  it("shows the original files, never a stored preview, without commercial use", () => {
+    for (const commercialUse of ["NO", "UNKNOWN"] as const) {
+      expect(viewerModel(robot({ commercialUse }))).toMatchObject({
+        mode: "originals",
+        previewUrl: null,
+        previewBytes: null,
+        note: null,
+      });
+    }
   });
 
   it("does not load original files above the browser limit", () => {

@@ -241,6 +241,209 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
 
 ## Status
 
+### The next brief (B12, B14, B13, B15, the B10 plan): 2026-11-08, evening
+
+- main merged (240ca28 and after). This session now has pgvector 0.8.7
+  (docs/tracks/cloud-setup.sh, run once): the database tests run here,
+  all 230 pass.
+- **B12, part 1 done:** docs/VISION.md (the owner's sentence, its three
+  parts, the three numbers each month with what each counts and why one
+  is "not counted yet"), linked from CLAUDE.md's "Where things are".
+  The numbers: src/lib/vision/numbers.ts and `npm run vision:numbers --
+  YYYY-MM` (read only), with tests/db/vision-numbers.test.ts.
+  **For the lead:** one line for docs/HANDOFF.md, which only the lead
+  edits: "What Robotheca is for, and its three numbers each month:
+  docs/VISION.md".
+- **B12, part 2: the proposal is ready for the owner:**
+  docs/proposals/B12-before-you-build.md, with four mock-ups (signed
+  out and signed in, 390 px and desktop: the real component,
+  src/components/before-you-build/card.tsx, on no page, filled with
+  SO-101's facts from its seed file, in the site's own stylesheet). Each
+  row's source and when it says "Unknown"; "parts still sold" as shop
+  links that answered the weekly link check, never "in stock"; how
+  "Suggest a correction" fits beside "Report outdated info"; the /privacy
+  lines it needs (a proposal); effort 3–4 days. **Five questions for the
+  owner** at its end, each with my recommendation.
+- **B14 done, for the owner:** docs/SPONSORS.md (the rule: sponsors
+  never change robots, order, labels, scores or any text; "Sponsored by …"
+  and "Kit provided by …" in text; kits only under licences that allow
+  selling; the halal filter; four steps before any yes) and
+  docs/MEDIA_KIT.md (a draft: one paragraph matching /how-robotheca-earns,
+  the /numbers figures as placeholders filled on the day with their date,
+  the two mentions, the parts companies from the 2026-10-31 shops study
+  with its date, the three offers without prices, the contact).
+  `npm run media:numbers` (read only; src/lib/media/brands.ts, unit
+  tested) counts each brand once per robot in the parts lists and prints
+  matched lines to read: **for the lead, with the owner's go** (it reads
+  the live database), before the kit goes out.
+  **Proposals in the kit's last part:** a short "Sponsoring Robotheca"
+  section on /press (public: the owner's OK), and GitHub Sponsors or Open
+  Collective for small donations (money: the owner decides; the lead
+  reads their current terms and fees first).
+- **B13's proposal is ready for the owner:**
+  docs/proposals/B13-build-interest-rankings-specs.md: "I'd build this"
+  (separate from the heart, which /privacy says only its owner sees;
+  anonymous counts), /rankings (Most wanted with an honest empty state,
+  New this month linking to /whats-new, Most built after item 17),
+  Related robots by shared framework and parts with the reason shown,
+  the spec sheet in a fixed order (only what the creator states), the
+  /privacy lines (a proposal), effort 3–4.5 days, and the "For the
+  classroom" rules **for track C**. Six questions at its end.
+- **B15's research and proposal are ready:** docs/proposals/B15-robocolosseum.md:
+  what the repository records (the owner's message only: nothing read
+  from the sources yet), what Robotheca already has for it (a catalogue
+  type for tools, the Hugging Face reader, admin-checked links), (a) a
+  catalogue entry (¼ day) and (b) "Tested in the real world" links on
+  robot and AI model pages, links only, each added by a person (1 day).
+  **For the lead:** the five pages to read first (robots.txt first, each
+  on its own; arXiv by a person in a browser), and what to note. Three
+  questions for the owner.
+- **The B10 plan is ready:** docs/proposals/B10-assistant-plan.md: who
+  uses it today (admins; "1" already means signed-in people only), the
+  model and prices, what already protects the money (daily and
+  per-minute limits, the monthly euro cap with "resting until", the
+  ledger), the research's cost estimate with its caveats, questions per
+  €7 / €10 / €20, a plan around $7 (a €6–7 cap, 10 a day, keep qwen3.6,
+  an 80% alert to build, ½ day), what is missing. **For the lead:** the
+  live ledger figures to read (with the owner's go). Five questions for
+  the owner; nothing built.
+
+### The owner's answers (2026-11-08, night) and B12's build
+
+The owner: B12 yes (recommended answers, the /privacy lines sent before
+they go live); B14 approved (the lead fills the brand counts; the /press
+section once the kit has its real figures; donations later); B13 yes
+except the classroom licence question (to send with a recommendation);
+B15 yes once the lead has read the five pages; B10 yes (signed-in, €7,
+10 a day, the current model, an 80% alert; it opens only once the lead
+has checked the real cost per question). Order: B12, B10's alert and
+opening, B13, B15.
+
+- **B12 step 1 done: the "Before you build" card on every robot page**
+  (src/components/before-you-build/), under the name and summary; the
+  facts box keeps what the card does not show (the score, the parts
+  count, the documentation licence, works with, sensors, specs). The
+  cost row is the page's own (price, "approx.", "How we got this number",
+  "Also sold as"); "Parts still sold" from the shop links (both columns)
+  and the weekly link check; "Unknown" with why for each missing fact;
+  the last line "Read from the repository at commit …, read on …" from a
+  new table, RobotReading, written by every save (src/lib/ingest/save.ts).
+  Migration 20261108221921_a_before_you_build (RobotReading and
+  CorrectionSuggestion for step 2), checked with `prisma migrate diff
+  --from-config-datasource` on the test database: empty.
+  Looked at on two robots saved through the real save path into a
+  preview test database (390 px and desktop: no sideways scroll, no
+  accessibility error). Tests: unit (shop links and their words), db
+  (the reading at each save), browser (tests/e2e/before-you-build.spec.ts,
+  and four existing specs that read the cost or licences moved to the
+  card). The browser tests cannot run in this session (their database's
+  seed reads GitHub): GitHub's full check runs them.
+- **B12 step 2 done: "Suggest a correction", built and switched off**
+  (`SUGGESTIONS_OPEN = false` in src/lib/suggestions/fields.ts) until the
+  owner approves the /privacy lines below. Signed-in visitors get a
+  "Suggest a correction" link on the card's cost, tools, level and time
+  rows; /robots/[slug]/suggest asks which detail, then the new value,
+  "Where did you read it?" (required, 5 to 300 characters) and "Credit me
+  by my name" (unticked). Ten a day per person. Admins see them on
+  /admin/reports, "Suggested corrections" (the page's value, the
+  suggested one, the source, who, credit yes/no): **Accept and change the
+  page** rewrites the robot's robotheca.yaml and columns in one step and
+  refreshes the page; **Decline** leaves it. Accept is offered only for
+  robots Robotheca published (a creator's robot is theirs: the admin is
+  told to tell them), and never for a cost set by hand in
+  cost-corrections.ts. One click never touches licences, files, photo or
+  guide. An accepted cost reads "As corrected on … from a source a reader
+  gave, checked by Robotheca" (not "As stated by the creator"); every
+  accepted correction adds a line to "Licence and credits": "Corrections:
+  Total cost, by alice (8 Nov 2026)", or "by a Robotheca member". A later
+  re-read keeps it (reread.ts takes the words from the robot's page).
+  Download my data includes them; a deleted account deletes the waiting
+  and declined ones and keeps the accepted ones as "a Robotheca member"
+  (src/lib/auth.ts); after a year the worker deletes the waiting and
+  declined ones and strips the accepted ones to their credit
+  (scripts/worker.ts, forgetOldSuggestions). Accepted ones count in
+  docs/VISION.md's "community corrections accepted" (vision:numbers).
+  Checks: lint, type check, format, unit (2013 pass), db (240 pass,
+  6 new), and the new browser test tests/e2e/suggestions.spec.ts run
+  here against a stand-in LeKiwi in a preview test database (6 of 6, phone
+  and desktop); playwright.config.ts sets SUGGESTIONS_PREVIEW=1 so GitHub's
+  full check runs it on the real seed. Looked at at 390 px: the form, its
+  errors, the admin card, Accept, the card and the credit afterwards (no
+  sideways scroll, no accessibility error).
+- **For the owner: the exact /privacy lines** (from the B12 proposal,
+  unchanged). /privacy is not touched; on the owner's yes they go in and
+  `SUGGESTIONS_OPEN` becomes true, in one commit:
+  > **When you suggest a correction.** Signed in, you can suggest a new
+  > value for a detail of a robot page (its cost, tools, level or time).
+  > We store the detail, the value you suggest, the source you give, the
+  > robot and your account. A person reads each one and accepts or
+  > declines it. If it is accepted and you ticked "Credit me by my name",
+  > the page shows your name on Robotheca beside the correction;
+  > otherwise it says "a Robotheca member". Only the people who run
+  > Robotheca see the suggestions themselves.
+  >
+  > How long: Suggested corrections: one year after you sent them, or
+  > until you delete your account. A credit on a page stays until you
+  > delete your account; it then reads "a Robotheca member".
+  >
+  > "Why we may use it" gains "suggested corrections" beside reports of
+  > outdated information (legitimate interest in keeping robot pages
+  > accurate). "Download my data" and "Delete my account" include them.
+- For the lead: no new table or migration in step 2 (CorrectionSuggestion
+  came with step 1). An earlier note of mine said deleteOldCorrections
+  was never called: wrong, scripts/worker.ts calls it hourly; nothing to
+  do. RobotReading rows stay when a robot is removed (no personal data).
+- **The owner's yes to the /privacy lines (2026-11-08, night), exactly as
+  written: in, and "Suggest a correction" switched on** in one commit
+  (`SUGGESTIONS_OPEN = true`; /privacy#suggestions; the "How long" and
+  "Why we may use it" lines; Download my data and Delete my account name
+  them, the latter saying accepted ones keep their credit as "a Robotheca
+  member", as the approved "How long" line does). /privacy keeps its date,
+  9 November 2026. The browser tests no longer need SUGGESTIONS_PREVIEW;
+  privacy.spec.ts checks the new section.
+- **B12 is ready for the check** (d8ba7b8, a37587c and the /privacy
+  commit). The browser tests were run here only against a preview test
+  database (suggestions.spec.ts 6 of 6; privacy.spec.ts passes except the
+  account deletion's last step, which looks up two seed robots that
+  database does not have): GitHub's full check runs them on the real seed.
+- **B10 done: the 80% alert, and the opening ready** (nothing opened).
+  deploy/watch.sh, the server's 5-minute email check, now also counts
+  this month's assistant spending the way the site does before every call
+  (LlmSpend, scope "assistant", euros, since the 1st, UTC) against
+  ASSISTANT_BUDGET_EUR: "The build assistant has used 80% of this month's
+  €7 budget…" at 80%, "…has used all of this month's €7 budget and rests
+  until the 1st of next month" at the cap; each sent once (the wording
+  names the cap, not the amount), "all clear" on the new month. Tried in
+  dry runs against a preview test database with stand-ins for docker and
+  curl: nothing at €5.50 of €7, the 80% line at €5.60, the cap line at
+  €7, nothing at €7 of €10; last month's, dollar and batch spending
+  ignored; an unreadable or missing cap counts as €7. The code's defaults
+  are now the owner's limits: ASSISTANT_BUDGET_EUR 7 (was 20) and
+  ASSISTANT_DAILY_LIMIT 10 (was 20), so they hold even if .env says
+  nothing; this also applies to the admins' test from the next deploy.
+  .env.example, deploy/README.md and docs/AI_ASSISTANT.md say so.
+- **For the lead: opening the assistant to signed-in users**, only after
+  you have read the real cost per question (docs/proposals/B10-assistant-
+  plan.md, last part; a read of the live database, with the owner's go)
+  and, by the plan, the owner's own test:
+  1. Deploy this branch's watch.sh with the next deploy (`scp
+     deploy/watch.sh robotheca:/srv/robotheca/`), then on the server
+     `sh watch.sh --dry-run`: the assistant's line should be absent
+     (this month's spending is far under €7).
+  2. In the server's .env: `ASSISTANT_ENABLED="1"`,
+     `ASSISTANT_BUDGET_EUR=7`, `ASSISTANT_DAILY_LIMIT=10`; the model
+     stays as it is (qwen3.6, Mistral Small 3.2 as the fallback). Restart
+     web and web2.
+  3. Check as a signed-in non-admin account that the assistant opens, and
+     /admin/stats shows the €7 budget.
+- Next: B13 (with the classroom licence question for the owner).
+
+**This brief's five items are done as asked:** B12's vision (built) and
+proposal, B14's rule and media kit, B13's and B15's proposals, the B10
+plan. Waiting on the owner's answers (B12: 5, B13: 6, B15: 3, B10: 5;
+B14's /press and donations proposals) and the lead's readings (B14's
+media:numbers, B15's five pages, B10's ledger).
+
 ### 2026-11-08 (Sunday)
 
 **Done today: item 1, the checker and the new name.**

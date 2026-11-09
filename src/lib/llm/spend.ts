@@ -74,8 +74,12 @@ export async function batchSpentUsd(db: PrismaClient): Promise<number> {
   return _sum.amount ?? 0;
 }
 
-/** What the assistant may spend in a calendar month, in euros (ASSISTANT_BUDGET_EUR). */
-export const assistantBudgetEur = () => positive("ASSISTANT_BUDGET_EUR", 20);
+/**
+ * What the assistant may spend in a calendar month, in euros
+ * (ASSISTANT_BUDGET_EUR): €7 unless set, the owner's cap for opening it to
+ * signed-in users (B10, 2026-11-08). deploy/watch.sh alerts at 80% of it.
+ */
+export const assistantBudgetEur = () => positive("ASSISTANT_BUDGET_EUR", 7);
 
 /** The first instant of `now`'s month, in UTC. */
 export function monthStart(now = new Date()): Date {

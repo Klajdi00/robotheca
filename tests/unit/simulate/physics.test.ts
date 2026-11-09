@@ -245,11 +245,28 @@ describe("judgePhysics", () => {
     ).toBe(true);
   });
 
-  it("fails a robot still moving at the end", () => {
-    expect(judgePhysics({ ...good, endSpeed: 0.8 }).problems).toEqual([
-      "It was still moving after 3 seconds (0.80 m/s).",
+  it("judges 'still moving' on the last half second's drift, 1 cm (proposal B, the owner, 2026-11-09)", () => {
+    // The second dry run's numbers: shaking in place passes, however fast.
+    const popi = { ...good, endSpeed: 0.52, endSpin: 3, endDrift: 0.001 };
+    const armsync = { ...good, endSpeed: 2.35, endSpin: 4.7, endDrift: 0.002 };
+    const openMabel = {
+      ...good,
+      endSpeed: 0.35,
+      endSpin: 10.3,
+      endDrift: 0.005,
+    };
+    const openzero = { ...good, endSpeed: 2.26, endSpin: 10.4, endDrift: 0.01 };
+    for (const robot of [popi, armsync, openMabel, openzero])
+      expect(judgePhysics(robot).passed).toBe(true);
+    const nanoloong = {
+      ...good,
+      endSpeed: 15.3,
+      endSpin: 149.2,
+      endDrift: 0.028,
+    };
+    expect(judgePhysics(nanoloong).problems).toEqual([
+      "It was still moving after 3 seconds (a part moved 2.8 cm in the last half second).",
     ]);
-    expect(judgePhysics({ ...good, endSpin: 20 }).passed).toBe(false);
   });
 
   it("fails a model with nothing that moves", () => {

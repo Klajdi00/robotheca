@@ -329,6 +329,15 @@ function correctionOf(repo: string | null | undefined) {
   return COST_CORRECTIONS.find((c) => c.repo.toLowerCase() === key);
 }
 
+/**
+ * Whether a hand correction above sets the robot's figure: an accepted
+ * "Suggest a correction" (track A, B12) then cannot change it in one click.
+ */
+export function costSetByHand(repo: string | null | undefined): boolean {
+  const fix = correctionOf(repo);
+  return !!fix && (fix.readme !== undefined || fix.stated !== undefined);
+}
+
 /** The cost a robot's pages show, with the corrections above. */
 type CostRobot = {
   sourceRepo?: string | null;

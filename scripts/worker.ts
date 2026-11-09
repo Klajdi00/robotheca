@@ -22,6 +22,7 @@ import {
   photoVideoCandidates,
 } from "../src/lib/media/photo-video";
 import { deleteOldModeration } from "../src/lib/reports/decide";
+import { forgetOldSuggestions } from "../src/lib/suggestions/store";
 import { dueRepoStatsIds } from "../src/lib/robots/repo-stats";
 import { dueSoftwareIds } from "../src/lib/software/check";
 import { readHubFigures } from "../src/lib/software/hub-job";
@@ -30,6 +31,7 @@ import { dueSoftwareStatsIds } from "../src/lib/software/stats";
 import { arxivFetch } from "../src/lib/scout/arxiv";
 import { runDailyScout, scoutArxivOn } from "../src/lib/scout/job";
 import { octokitSearch } from "../src/lib/scout/search";
+import { runWeeklyTick } from "../src/lib/updates/weekly";
 import { recover, runJob } from "../src/worker/loop";
 import { childRunner } from "../src/worker/runner";
 
@@ -77,6 +79,15 @@ const HUB_FIGURES_FIRST_MS = 15 * 60_000;
  */
 const SCOUT_EVERY_MS = 60 * 60_000;
 const SCOUT_FIRST_MS = 20 * 60_000;
+/**
+ * The weekly look at each robot's repository (track B,
+ * src/lib/updates/weekly.ts): a tick every hour, the first 25 minutes after
+ * the worker starts; each robot is looked at once a week, at most 40 per
+ * tick. Only with WEEKLY_UPDATES=on (after the lead's try on the server),
+ * never in test mode.
+ */
+const WEEKLY_EVERY_MS = 60 * 60_000;
+const WEEKLY_FIRST_MS = 25 * 60_000;
 
 const positive = (value: string | undefined, fallback: number) => {
   const n = Number(value);
@@ -191,6 +202,29 @@ async function main() {
     }, SCOUT_FIRST_MS).unref();
   }
 
+  if (!testMode() && process.env.WEEKLY_UPDATES === "on") {
+    let looking = false;
+    const weekly = () => {
+      if (looking || stopping) return;
+      looking = true;
+      runWeeklyTick({ db: prisma, reader: deps.reader })
+        .then((r) => {
+          if (r.looked > 0 || r.finished > 0)
+            console.log(
+              `Weekly look: ${r.looked} robot(s) (${JSON.stringify(r.outcomes)}), ${r.finished} update(s) moved on${r.stopped ? ", stopped at GitHub's limit" : ""}`,
+            );
+        })
+        .catch((e) => console.error("Weekly look failed:", e))
+        .finally(() => {
+          looking = false;
+        });
+    };
+    setTimeout(() => {
+      weekly();
+      setInterval(weekly, WEEKLY_EVERY_MS).unref();
+    }, WEEKLY_FIRST_MS).unref();
+  }
+
   console.log(
     `Worker ready: ${concurrency} job(s) at a time, health on http://127.0.0.1:${port}/health` +
       (testMode() ? " (test mode: GitHub and the LLM are fixtures)" : ""),
@@ -213,6 +247,9 @@ async function main() {
         await deleteOldQuestions(prisma);
         // Reports of outdated info, a year after they were sent.
         await deleteOldCorrections(prisma);
+        // Suggested corrections, a year after they were sent (track A,
+        // B12): an accepted one keeps only its credit.
+        await forgetOldSuggestions(prisma);
         for (const softwareId of await dueSoftwareIds(
           prisma,
           new Date(),

@@ -3,7 +3,9 @@ import { db } from "@/lib/db";
 import { publicRobots } from "@/lib/robots/visibility";
 
 // The stored 3D preview (converted, compressed glTF). Never the creator's
-// source files: those are always downloaded from GitHub.
+// source files: those are always downloaded from GitHub. Served only while
+// the preview is allowed (previewAllowed: commercial use YES, no opt-out),
+// as the viewer asks.
 export async function GET(
   request: Request,
   ctx: RouteContext<"/robots/[slug]/preview.glb">,
@@ -11,7 +13,7 @@ export async function GET(
   await connection();
   const { slug } = await ctx.params;
   const robot = await db.robot.findFirst({
-    where: publicRobots({ slug, previewOptOut: false }),
+    where: publicRobots({ slug, commercialUse: "YES", previewOptOut: false }),
     select: {
       sourceRef: true,
       model: { select: { previewGlb: true, converterVersion: true } },

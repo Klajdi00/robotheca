@@ -1471,3 +1471,97 @@ model ScoutRun {
 
   @@index([day])
 }
+
+/// The six photos beside the home headline (track C, the owner,
+/// 2026-11-08): one pick per week, stored when the week's home page is
+/// first made, so every visitor sees the same six and next week can leave
+/// them out (src/lib/robots/home-week.ts). Robots by repository.
+model HomeWeek {
+  /// The week's number (src/lib/robots/featured.ts weekIndex).
+  week      Int      @id
+  repos     String[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/// A robot an admin pins beside the home headline for one week (2 at most).
+model HomePin {
+  week      Int
+  repo      String
+  createdBy String
+  createdAt DateTime @default(now())
+
+  @@id([week, repo])
+}
+
+/// A robot an admin keeps off the home page's photos (by repository).
+model HomeBlock {
+  repo      String   @id
+  createdBy String
+  createdAt DateTime @default(now())
+}
+
+/// When Robotheca last read a robot's facts from its repository, and at
+/// which commit (track A, B12: the "Before you build" card's "Read from the
+/// repository at commit …, read on …"). Written by every save
+/// (src/lib/ingest/save.ts: the seed, a publish, a re-read). No relation to
+/// Robot (track A adds its own models only): robotId is the Robot's id.
+model RobotReading {
+  robotId String   @id
+  commit  String
+  readAt  DateTime @default(now())
+}
+
+/// "Suggest a correction" (track A, B12, the owner's yes of 2026-11-08): a
+/// signed-in person suggests a new value for one detail of a robot page
+/// (cost, tools, level or time), with its source. An admin accepts it (the
+/// change applied in one click, src/lib/suggestions/) or declines it.
+/// Kept one year, removed with the person's account (src/lib/auth.ts). No
+/// relation to User or Robot: their ids, and the slug kept.
+model CorrectionSuggestion {
+  id          String    @id @default(cuid())
+  createdAt   DateTime  @default(now())
+  robotId     String
+  robotSlug   String
+  /// cost | tools | level | time (src/lib/suggestions/fields.ts).
+  field       String
+  /// The suggested value, by field: { amount, currency }, { tools },
+  /// { level }, { handsOnHours, printHours }.
+  value       Json
+  /// Where the person read it: a link or a few words.
+  source      String
+  userId      String
+  /// The person asked to be credited by name on the page.
+  credit      Boolean   @default(false)
+  /// NEW, ACCEPTED or DECLINED.
+  status      String    @default("NEW")
+  decidedAt   DateTime?
+  decidedById String?
+
+  @@index([status, createdAt])
+  @@index([robotId, status])
+  @@index([userId])
+}
+
+/// Track B: the weekly look at a robot's repository (src/lib/updates/
+/// weekly.ts; ROBOTHECA_YAML_PLAN.md c): the newest commit read once a week;
+/// changed files start the import's re-read, a licence change waits for a
+/// person. One row per look, for the admin page and the next look's date.
+model RobotUpdate {
+  id          String   @id @default(cuid())
+  robotId     String
+  /// The commit the robot was pinned to, and the newest one read.
+  fromCommit  String
+  toCommit    String?
+  /// "unchanged" | "creator" | "reading" | "publishing" | "published" |
+  /// "waiting" (for a person) | "failed" (src/lib/updates/weekly.ts).
+  outcome     String
+  /// Why it waits or failed, in plain words.
+  reason      String?
+  importJobId String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([robotId, createdAt])
+  @@index([outcome])
+}

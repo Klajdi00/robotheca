@@ -9,7 +9,8 @@ import {
   searchGitHub,
 } from "./github";
 import { readCandidates } from "./read";
-import { runScout, type ScoutReport } from "./run";
+import { readEvidence } from "./evidence";
+import { runScout, SCOUT_DAILY_CAP, type ScoutReport } from "./run";
 import type { GitHubSearch } from "./search";
 
 /** arXiv's switch: off unless SCOUT_ARXIV=on (the owner's decision). */
@@ -88,6 +89,8 @@ export async function runDailyScout(
       db,
       { finds: combineFinds(github.finds, arxiv?.finds ?? []), failed },
       now,
+      SCOUT_DAILY_CAP,
+      (fullName) => readEvidence(deps.reader, fullName),
     );
     const outcomes = await readCandidates(deps, report.added);
     const full: ScoutRunReport = {

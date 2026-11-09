@@ -19,6 +19,8 @@ import { SiteSearchForm } from "@/components/search/site-search-form";
 import { EmptyState } from "@/components/ui/empty-state";
 import { exploreCounts } from "@/lib/data/explore-counts";
 import { getFeaturedCard } from "@/lib/data/featured";
+import { homeWeekRepos } from "@/lib/data/home-week";
+import { db } from "@/lib/db";
 import { getRobotSummariesForCopy } from "@/lib/data/robots";
 import { formatCostAmount } from "@/lib/money/format";
 import {
@@ -39,7 +41,7 @@ import {
 import {
   cheapestRobot,
   collectionTiles,
-  heroRobots,
+  HOME_PHOTOS,
   homeLists,
   READY_SHOWN,
   readyRobots,
@@ -155,7 +157,26 @@ export default async function HomePage({ params }: PageProps<"/home/[copy]">) {
   const counts = exploreCounts(robots, software);
   // The numbers band (1A, 2026-11-08), counted as /numbers counts them.
   const library = libraryNumbers(robots);
-  const photos = heroRobots(robots, featured?.slug ?? null);
+  // The six photos (the owner, 2026-11-08): the featured robot first, then
+  // the week's pick, the same all week, changed every Monday
+  // (src/lib/data/home-week.ts).
+  const featuredRobot = featured
+    ? robots.find((r) => r.slug === featured.slug)
+    : undefined;
+  const week = await homeWeekRepos(db, {
+    robots,
+    now,
+    count: HOME_PHOTOS - (featuredRobot ? 1 : 0),
+    featuredRepo: featuredRobot?.sourceRepo ?? null,
+  });
+  const byRepo = new Map(robots.map((r) => [r.sourceRepo, r]));
+  const photos = [
+    ...(featuredRobot ? [featuredRobot] : []),
+    ...week.repos.flatMap((repo) => {
+      const r = byRepo.get(repo);
+      return r ? [r] : [];
+    }),
+  ];
   const ready = readyRobots(robots);
   const types = typeTiles(robots);
   const lists = homeLists(robots, now);
