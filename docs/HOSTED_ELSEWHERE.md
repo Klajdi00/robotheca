@@ -18,6 +18,20 @@ type video, a YouTube playlist link). The credit stays as it is until the
 team says how it should read; the owner checks the licence on OSHWLab
 themselves (no script reads either site). An "Order this PCB at JLCPCB"
 button is not built: proposed to the owner first, no affiliate code.
+
+**The JLCPCB button (the owner, 2026-11-09): the look approved, built
+only once Bob gives the order address.** The look of "Order this board"
+(src/components/robots/order-board.tsx), under "Build files": an outlined
+button "Order this PCB at JLCPCB ↗", the line "JLCPCB makes this board
+from the project's own design files.", then "No referral or affiliate
+code: Robotheca earns nothing from this link." Shown only where a person
+added the link. If Bob says ordering happens on OSHWLab itself: no
+button ("Open on OSHWLab" goes there). If the address he gives carries a
+referral or tracking code: Robotheca's usual affiliate disclosure
+(src/lib/links/affiliate.ts) instead of "earns nothing", the affiliate
+rules (nothing on non-commercial robots; EDA-Robot Dog's commercial use
+reads "Unknown", so how the rule reads for it is the owner's call), and
+the owner's go before it goes live. Waiting for Bob.
 The other eight stay hidden. Otto's "Also on OSHWHub" link and ESP-FLY's
 mention of OSHWHub stay (the owner): their files are on GitHub.
 
