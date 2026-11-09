@@ -11,6 +11,11 @@ robotheca.yaml on a branch `add-robotheca-yaml` of a fork in Klajdi00's
 account, maintainers allowed to edit it. No follow-up unless the creator
 answers.
 
+**The forks** (the owner, 2026-11-09): kept in Klajdi00's account until
+their pull request is merged or closed; then the lead tells the owner
+which forks can be deleted (the owner deletes them, or says so). The
+daily report lists the state of each pull request.
+
 ## 2026-11-09 (the owner's yes of the same day): 5 of 5
 
 | Robot | Pull request | At the creator's newest commit |

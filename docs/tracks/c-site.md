@@ -191,6 +191,11 @@ keep it when you merge main.
   It is at the top of this file. (The lead: the robot page now credits a
   team by name, src/lib/robots/team-credits.ts, for Thing Tendon Hand's
   "C103 Team"; keep the `creator` line when you change the page.)
+- 2026-11-09 (the owner): "My workshop" in the account menu (0e21a30)
+  goes in tonight's deploy (it is on lead/next-1109; the full check of
+  22aee6c, with it, passed). **For the robot page, option 1**
+  (445e6fc's proposal), built once track A's card is on main (after
+  tonight's deploy the lead merges lead/next-1109 into main).
 
 ## Status
 
