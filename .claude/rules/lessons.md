@@ -120,6 +120,9 @@ day a mistake happens or the owner corrects something.
   folder is the robot itself, not a bundled other robot, an older
   generation or a test bench (Bambot, AlohaMini2, MiniLoong and CocoNuts,
   2026-11-08).
+- A hold has two lists: src/lib/model/held.ts hides the 3D viewer only;
+  Sim-ready reads src/lib/simulate/held.ts. Check each rule a "held" note
+  promises before writing it (2026-11-09).
 - Photos chosen by content and looked at by eye; respect the photo
   report's "chosen by hand" flags; a section picking photos by itself uses
   robots scored 80 or more, never one twice, checked by eye on live data; a

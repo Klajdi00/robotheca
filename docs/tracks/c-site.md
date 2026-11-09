@@ -91,6 +91,39 @@ keep it when you merge main.
   <commit>" for it as early as you can on Monday morning; the lead
   checks, merges and asks the owner for the deploy. After it: the rebuild
   of the 51 previews, then the second Sim-ready dry run.
+- 2026-11-08 (the owner): Monday's deploy is main cf09df0 (your home page
+  part, My workshop on, the mascot, item 5), its full check passed; the
+  go is given for Monday morning after the night load test and the
+  lead's 7:47 check. **The weekly home photos (7936134)**: the lead checks
+  them for the deploy after Monday's. Both of your questions answered as
+  you recommended: (1) when fewer than six robots score 80, the rest is
+  filled with real photos of robots scored 50 or more (never last
+  week's, never a render); (2) the week turns on Monday at 00:00 UTC, as
+  the featured robot's does.
+- 2026-11-08 night (the lead): the owner moved Monday's deploy forward:
+  **cf09df0 is live** (22:05 UTC; your home page part, My workshop on,
+  the mascot, item 5). The night load test ran right after it, on that
+  version: no errors in 12,485 pages, about 80 pages a second for one
+  process (28 October: 32), the slowest 5% under 1 s at 24 at once
+  (docs/load-tests/2026-11-08-night.md). The weekly home photos are
+  merged on lead/after-monday (c399864) with the lead's quick checks
+  passed; their full check runs with the next deploy.
+- 2026-11-08 night (the lead): **the previews' rebuild** (item 5): the
+  dry list showed 54 URDF previews on converter 1, not 51. The five held
+  models (src/lib/model/held.ts) were left out, so their stored file lists
+  stay as the hide left them; the other 49 were queued and all 49 jobs
+  ended DONE. 47 are on converter 2. Two kept their old preview:
+  thing-tendon-hand (its URDF, thing_ws/src/thing_description/urdf/
+  thing_hand.urdf, is not found at the pinned commit) and toddlerbot (its
+  commercial use is NO, so the job refuses it, as written). **But its old
+  preview is still served** (CC-BY-NC-SA-4.0; /robots/toddlerbot/
+  preview.glb, the viewer in "preview" mode): viewerModel and the
+  preview.glb route check previewOptOut only, not previewAllowed
+  (src/lib/model/plan.ts). A preview made while a robot was YES keeps
+  showing after its licence reads NO; the viewer should fall back to the
+  originals from GitHub. The lead raises it with the owner. SO-101 checked
+  live at 390 and 1440 px: "Move the joints (6)", a slider moved to 30°
+  within its limits, no page error.
 
 ## Status
 

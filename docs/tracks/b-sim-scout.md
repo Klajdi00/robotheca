@@ -145,6 +145,16 @@ the header; say so in your status when you add it).
   lead/monday with track C's items, for the deploy before the owner's
   announcement on Monday 9 November (15:00 Paris). After it: the 51
   previews rebuilt (track C), then the second dry run.
+- 2026-11-09 (the lead): cf09df0 went live on the night of 8 November
+  (the owner moved it forward); the **second dry run** is in
+  docs/sim-ready/dry-run-2026-11-09.md: 24 pass, 40 fail (20 on the
+  robot's own model, plus open-quadruped). Asimov 1 passes now (fix A);
+  giraffe, openfigure and popi fail on "still moving". Four robots shake
+  in place (under 1 cm in the last half second): the owner decides on
+  proposal B. **Correction of the lead's note above**: src/lib/model/
+  held.ts hides only the 3D viewer; sim-ready.ts still passes miniloong,
+  coconuts and homebot. Before the label goes on, simReady must answer
+  "no" for a robot whose model is held (the doc's "For track B", item 1).
 
 ## Status
 
