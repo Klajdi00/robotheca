@@ -1,7 +1,11 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { fixtureReader } from "@/lib/github/fixtures";
 import { createPrismaClient } from "@/lib/prisma-client";
-import { runWeeklyTick } from "@/lib/updates/weekly";
+import {
+  GONE_REASON,
+  repositoryProblems,
+  runWeeklyTick,
+} from "@/lib/updates/weekly";
 import { runJob } from "@/worker/loop";
 import { childRunner } from "@/worker/runner";
 import { TEST_DATABASE_URL } from "./setup";
@@ -158,6 +162,64 @@ describe("the weekly look", () => {
     expect(after.outcome).toBe("waiting");
     expect(after.reason).toMatch(/A person checks the licence/);
   }, 120_000);
+
+  it("tells a person when a repository is gone or moved, and never changes the page (the lead, 2026-11-09)", async () => {
+    const gone = await db.robot.create({
+      data: {
+        slug: `${PREFIX}gone`,
+        robotYaml: "test",
+        name: "Weekly gone",
+        summary: "Test",
+        category: "humanoid",
+        difficulty: "advanced",
+        hardwareLicense: "MIT",
+        softwareLicense: "MIT",
+        commercialUse: "YES",
+        sourceRepo: "https://github.com/scout-org/not-there",
+        sourceRef: OLDER,
+        status: "PUBLISHED",
+      },
+    });
+    const moved = await robot("moved-repo", {});
+    // GitHub follows a rename: the answer names the new place.
+    const renamed: typeof reader = {
+      ...reader,
+      async repo(owner, name) {
+        const info = await reader.repo(owner, name);
+        return owner === "robot-org"
+          ? { ...info, url: "https://github.com/new-owner/urdf-package" }
+          : info;
+      },
+    };
+    await runWeeklyTick({ db, reader: renamed }, NOW);
+    const [g] = await updatesOf(gone.id);
+    expect(g).toMatchObject({ outcome: "gone", reason: GONE_REASON });
+    const [m] = await updatesOf(moved.id);
+    expect(m.outcome).toBe("moved");
+    expect(m.reason).toMatch(
+      /now answers as https:\/\/github\.com\/new-owner\/urdf-package/,
+    );
+    // Nothing read again, nothing changed on the pages.
+    expect(
+      await db.importJob.count({
+        where: { robotId: { in: [gone.id, moved.id] } },
+      }),
+    ).toBe(0);
+    expect(
+      (await db.robot.findUniqueOrThrow({ where: { id: moved.id } }))
+        .sourceRepo,
+    ).toBe(REPO);
+    const problems = await repositoryProblems(db);
+    expect(
+      problems
+        .filter((p) => p.slug.startsWith(PREFIX))
+        .map((p) => [p.slug, p.outcome])
+        .sort(),
+    ).toEqual([
+      [`${PREFIX}gone`, "gone"],
+      [`${PREFIX}moved-repo`, "moved"],
+    ]);
+  });
 
   it("only notes a newer commit for a creator's own robot", async () => {
     await db.user.upsert({

@@ -36,7 +36,25 @@ export type UpdateOutcome =
   | "publishing"
   | "published"
   | "waiting"
-  | "failed";
+  | "failed"
+  /** The repository answers 404 (deleted or made private): a person decides. */
+  | "gone"
+  /** The repository answers under another address: a person decides. */
+  | "moved";
+
+/**
+ * What a person reads when a robot's repository is gone (the lead,
+ * 2026-11-09: Thing Tendon Hand's answered 404 for weeks, unnoticed). The
+ * page is never changed by the weekly look in that case.
+ */
+export const GONE_REASON =
+  "The repository answers 404 (deleted or made private; GitHub cannot say which). The page is unchanged: a person decides whether to point it at another copy, hide it or keep it.";
+
+/** Robots whose last look found their repository gone or moved. */
+export const NEEDS_A_PERSON: ReadonlySet<UpdateOutcome> = new Set([
+  "gone",
+  "moved",
+]);
 
 /** Marks a look whose licence files changed: it waits for a person. */
 export const LICENCE_PREFIX = "Licence files changed:";
@@ -175,7 +193,31 @@ async function lookAt(
     );
     return "failed";
   }
-  const repo = await deps.reader.repo(ref.owner, ref.repo);
+  let repo;
+  try {
+    repo = await deps.reader.repo(ref.owner, ref.repo);
+  } catch (e) {
+    if (
+      e instanceof GitHubError &&
+      (e.code === "not_found" || e.code === "private")
+    ) {
+      await record(deps.db, robot, null, "gone", GONE_REASON);
+      return "gone";
+    }
+    throw e;
+  }
+  // GitHub follows a rename or a transfer: the answer names the new place.
+  const at = (url: string) => url.replace(/\/+$/, "").toLowerCase();
+  if (at(repo.url) !== at(robot.sourceRepo)) {
+    await record(
+      deps.db,
+      robot,
+      null,
+      "moved",
+      `The repository now answers as ${repo.url}. The page is unchanged: a person decides whether to point it there.`,
+    );
+    return "moved";
+  }
   const newest = await deps.reader.commit(
     repo.owner.login,
     repo.name,
@@ -314,4 +356,52 @@ export async function finishPending(deps: WeeklyDeps): Promise<number> {
     await set("publishing");
   }
   return moved;
+}
+
+export interface RepositoryProblem {
+  slug: string;
+  name: string;
+  sourceRepo: string;
+  outcome: "gone" | "moved";
+  reason: string | null;
+  lookedAt: Date;
+}
+
+/**
+ * Robots whose latest look found their repository gone or moved, for a
+ * person (/admin/scout, and the server check's alert).
+ */
+export async function repositoryProblems(
+  db: PrismaClient,
+): Promise<RepositoryProblem[]> {
+  const updates = await db.robotUpdate.findMany({
+    orderBy: { createdAt: "desc" },
+    take: 2000,
+  });
+  const latest = new Map<string, (typeof updates)[number]>();
+  for (const u of updates) if (!latest.has(u.robotId)) latest.set(u.robotId, u);
+  const flagged = [...latest.values()].filter((u) =>
+    NEEDS_A_PERSON.has(u.outcome as UpdateOutcome),
+  );
+  if (flagged.length === 0) return [];
+  const robots = await db.robot.findMany({
+    where: { id: { in: flagged.map((u) => u.robotId) } },
+    select: { id: true, slug: true, name: true, sourceRepo: true },
+  });
+  const byId = new Map(robots.map((r) => [r.id, r]));
+  return flagged.flatMap((u) => {
+    const r = byId.get(u.robotId);
+    return r
+      ? [
+          {
+            slug: r.slug,
+            name: r.name,
+            sourceRepo: r.sourceRepo,
+            outcome: u.outcome as "gone" | "moved",
+            reason: u.reason,
+            lookedAt: u.createdAt,
+          },
+        ]
+      : [];
+  });
 }
