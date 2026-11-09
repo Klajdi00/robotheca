@@ -54,9 +54,13 @@ test("the robot page's facts never scroll inside, nor cut off", async ({
     : page.locator('section[aria-labelledby="info-title-header"]');
   await expect(facts).toBeVisible();
   expect(await problems(facts)).toEqual({ scrolling: 0, cut: [] });
-  // The price large, under its name.
-  await expect(facts.getByText(/^€\d/).first()).toBeVisible();
-  await costNote(page, facts);
+  // The price large, with "How we got this number": in "Before you build"
+  // at the top of the page since track A's B12; it never scrolls inside
+  // or cuts off either.
+  const card = page.getByRole("region", { name: "Before you build" });
+  expect(await problems(card)).toEqual({ scrolling: 0, cut: [] });
+  await expect(card.getByText(/^€\d/).first()).toBeVisible();
+  await costNote(page, card);
 
   if (desktop) {
     // Further down the page, the three buttons are still in view.

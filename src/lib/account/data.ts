@@ -121,6 +121,21 @@ export async function accountData(db: PrismaClient, userId: string) {
     },
     orderBy: { createdAt: "asc" },
   });
+  // "Suggest a correction" (track A, B12), kept a year.
+  const suggestions = await db.correctionSuggestion.findMany({
+    where: { userId },
+    select: {
+      robotSlug: true,
+      field: true,
+      value: true,
+      source: true,
+      credit: true,
+      status: true,
+      createdAt: true,
+      decidedAt: true,
+    },
+    orderBy: { createdAt: "asc" },
+  });
 
   return {
     about:
@@ -172,5 +187,6 @@ export async function accountData(db: PrismaClient, userId: string) {
       robot: robot?.slug ?? null,
     })),
     robothecaYamlRequests: proposals,
+    correctionsYouSuggested: suggestions,
   };
 }

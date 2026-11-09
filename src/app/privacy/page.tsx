@@ -225,6 +225,22 @@ export default function PrivacyPage() {
         memory to limit abuse, never stored.
       </p>
 
+      {/* "Suggest a correction" (track A, B12): the owner's yes to these
+          words, 2026-11-08. */}
+      <h2 id="suggestions" className={h2}>
+        When you suggest a correction
+      </h2>
+      <p>
+        Signed in, you can suggest a new value for a detail of a robot page (its
+        cost, tools, level or time). We store the detail, the value you suggest,
+        the source you give, the robot and your account. A person reads each one
+        and accepts or declines it. If it is accepted and you ticked
+        &ldquo;Credit me by my name&rdquo;, the page shows your name on
+        Robotheca beside the correction; otherwise it says &ldquo;a Robotheca
+        member&rdquo;. Only the people who run Robotheca see the suggestions
+        themselves.
+      </p>
+
       <h2 className={h2}>When you write to us</h2>
       <p>
         If you write to {contactEmail}, we keep your message and your address to
@@ -267,9 +283,9 @@ export default function PrivacyPage() {
           6(1)(f)).
         </li>
         <li>
-          Reports of outdated information: our legitimate interest in keeping
-          robot pages accurate, and in answering you when you leave an address
-          (Art. 6(1)(f)).
+          Reports of outdated information and suggested corrections: our
+          legitimate interest in keeping robot pages accurate, and in answering
+          you when you leave an address (Art. 6(1)(f)).
         </li>
         <li>
           Your questions to the build assistant and its answers: to answer you
@@ -302,6 +318,11 @@ export default function PrivacyPage() {
         <li>
           Reports of outdated information: one year after they are sent, deleted
           automatically.
+        </li>
+        <li>
+          Suggested corrections: one year after you sent them, or until you
+          delete your account. A credit on a page stays until you delete your
+          account; it then reads &ldquo;a Robotheca member&rdquo;.
         </li>
         <li>
           Encrypted database backups are kept for 30 days, so deleted
@@ -376,16 +397,18 @@ export default function PrivacyPage() {
           <strong className={strong}>Download my data:</strong> a JSON file with
           everything above (profile, sign-ins, sessions, imports, the robots you
           manage or suggested, your favourites, your workshop, your questions to
-          the build assistant, your reports of outdated information). Sign-in
-          tokens are left out.
+          the build assistant, your reports of outdated information, your
+          suggested corrections). Sign-in tokens are left out.
         </li>
         <li>
           <strong className={strong}>Delete my account:</strong> your profile,
           sign-ins, sessions, imports, favourites, your workshop, questions to
-          the build assistant and reports of outdated information are deleted.
-          Robots you published stay on Robotheca, credited to the creator of
-          their repository, and robots you suggested no longer show your name.
-          For your safety, this needs a sign-in within the last day.
+          the build assistant and reports of outdated information are deleted,
+          and so are your suggested corrections, except accepted ones, whose
+          credit then reads &ldquo;a Robotheca member&rdquo;. Robots you
+          published stay on Robotheca, credited to the creator of their
+          repository, and robots you suggested no longer show your name. For
+          your safety, this needs a sign-in within the last day.
         </li>
       </ul>
       <p>

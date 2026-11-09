@@ -22,6 +22,7 @@ import {
   photoVideoCandidates,
 } from "../src/lib/media/photo-video";
 import { deleteOldModeration } from "../src/lib/reports/decide";
+import { forgetOldSuggestions } from "../src/lib/suggestions/store";
 import { dueRepoStatsIds } from "../src/lib/robots/repo-stats";
 import { dueSoftwareIds } from "../src/lib/software/check";
 import { readHubFigures } from "../src/lib/software/hub-job";
@@ -213,6 +214,9 @@ async function main() {
         await deleteOldQuestions(prisma);
         // Reports of outdated info, a year after they were sent.
         await deleteOldCorrections(prisma);
+        // Suggested corrections, a year after they were sent (track A,
+        // B12): an accepted one keeps only its credit.
+        await forgetOldSuggestions(prisma);
         for (const softwareId of await dueSoftwareIds(
           prisma,
           new Date(),

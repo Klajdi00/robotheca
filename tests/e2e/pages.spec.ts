@@ -531,7 +531,8 @@ test.describe("robot page", () => {
     page,
   }) => {
     await page.goto("/robots/lekiwi");
-    const info = page.getByRole("region", { name: "Project information" });
+    // The cost sits in "Before you build" (track A, B12).
+    const info = page.getByRole("region", { name: "Before you build" });
     await expect(info).toContainText("€545.80");
     await expect(info).toContainText("excluding 3D-printing filament");
     await expect(info).toContainText(
@@ -547,7 +548,8 @@ test.describe("robot page", () => {
   }) => {
     await page.goto("/robots/rebot-devarm-b601-dm");
     const header = page.locator("header#overview");
-    await expect(header).toContainText("Hardware license");
+    // The licences sit in "Before you build", in the header (B12).
+    await expect(header).toContainText("Hardware:");
     await expect(header).toContainText("CERN-OHL-W-2.0");
     await expect(header).toContainText("Unknown");
     await expect(header).toContainText(
@@ -657,7 +659,7 @@ test.describe("robot page", () => {
   // adds them up (cost-corrections.ts, the owner's go, 2026-10-25).
   test("a README cost shows as the creator's", async ({ page }) => {
     await page.goto("/robots/koch-v1-1");
-    const info = page.getByRole("region", { name: "Project information" });
+    const info = page.getByRole("region", { name: "Before you build" });
     await expect(info).toContainText("€673");
     await expect(info).toContainText(
       "The leader arm (305€) and the follower arm (368€) added up, as the creator gives them in README.md.",
@@ -710,7 +712,7 @@ test.describe("robot page", () => {
 
   test("non-euro parts show ≈ € and the rate date", async ({ page }) => {
     await page.goto("/robots/koriobots");
-    const info = page.getByRole("region", { name: "Project information" });
+    const info = page.getByRole("region", { name: "Before you build" });
     await expect(info).toContainText(RATE_DATE);
     // Wide places spell it out; cards and parts tables keep "≈ €" (the
     // owner, 2026-10-28).
