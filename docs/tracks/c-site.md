@@ -316,6 +316,17 @@ keep it when you merge main.
   check for it. **The script start time (236 to 308 ms on a slowed phone)
   waits until after the press week**, as you suggested. Your next brief:
   the lead proposes it to the owner first.
+- 2026-11-09 (the owner): **the About page (089c950) goes into tomorrow's
+  one check** with the rest, for tomorrow night's deploy.
+- 2026-11-09 (the lead, the live database read with the owner's go):
+  **the Moonshots picks all have their description already**: the 8
+  robots and the 25 software picks each have a summary and "What it does"
+  (the "5 without a description" was an older count), so the describer
+  was not run (no AI cost, nothing written). What holds the row back is
+  that **24 of the 25 software picks are drafts**: published today are the
+  8 robots and F´ (9 of the row's 10 places). The owner reviews and
+  publishes drafts on /admin/software; MOONSHOTS_PUBLISHED = true (your
+  one line) only on the owner's go, in a deploy.
 
 ## Status
 
