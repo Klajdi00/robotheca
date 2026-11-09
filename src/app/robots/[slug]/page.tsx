@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Fragment } from "react";
 import { FavouriteButton } from "@/components/favourites/favourites";
 import { type BarItem, SectionBar } from "@/components/robots/section-bar";
 import { type BomRow, BomTable } from "@/components/robots/bom-table";
@@ -66,6 +67,7 @@ import {
   type SoftwareElsewhere,
   softwareElsewhere,
 } from "@/lib/robots/software-elsewhere";
+import { teamCredit } from "@/lib/robots/team-credits";
 import { thingiverseDesign, thingUrl } from "@/lib/robots/thingiverse";
 import { classifyLicense, classifyRobotLicenses } from "@/lib/licenses";
 import { REASON_NOTE, USE_LABEL } from "@/components/robots/license-notes";
@@ -608,13 +610,31 @@ export default async function RobotPage({
   const elsewhere = softwareElsewhere(robot.sourceRepo);
   const suggester = data.suggestedBy;
   const custom = (robot.customLicenses ?? {}) as unknown as CustomLicenses;
-  const creator = robot.sourceOwner && (
+  const profile = (login: string) => (
     <External
-      href={`https://github.com/${robot.sourceOwner}`}
+      key={login}
+      href={`https://github.com/${login}`}
       className={`font-semibold ${inlineLink}`}
     >
-      @{robot.sourceOwner}
+      @{login}
     </External>
+  );
+  // A team credited as its licence names it, with its members
+  // (team-credits.ts): "C103 Team (@s0415j and @SeMinKong)".
+  const team = teamCredit(robot.sourceRepo);
+  const creator = team ? (
+    <>
+      {team.team} (
+      {team.members.map((login, i) => (
+        <Fragment key={login}>
+          {i === 0 ? null : i === team.members.length - 1 ? " and " : ", "}
+          {profile(login)}
+        </Fragment>
+      ))}
+      )
+    </>
+  ) : (
+    robot.sourceOwner && profile(robot.sourceOwner)
   );
   const specItems = formatSpecs(specs);
   const framework = frameworkName(software?.framework);
