@@ -335,6 +335,12 @@ keep it when you merge main.
   tomorrow's one check (10 November, about 9:15). Check the home row and
   /collections/moonshots at 390 px and desktop with the published picks
   only.
+- 2026-11-09 (the owner): **your Moonshots line (203e391) goes into
+  tomorrow's check**, and **/collections/moonshots goes into the sitemap**:
+  add it (with a test), and mark both "Ready for the check" tonight. The
+  lead's review published 13 of the 24 Moonshots software drafts, so the
+  row has the 8 robots, F´ and those 13 to show (docs/reviews/
+  2026-11-09-software.md).
 
 ## Status
 
