@@ -204,6 +204,27 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
      GitHub repositories has a licence file, the site has no terms, and
      there are no results pages or datasets per robot (the Hugging Face
      datasets are training demonstrations). Waits for the owner.
+- 2026-11-09 (the owner): **skip B15 for now**; the lead checks
+  RoboColosseum again on **30 November** (a licence, terms, results per
+  robot). Go on with B13 (the classroom licence question still to send
+  with a recommendation).
+- 2026-11-09 (the lead): **three tests fixed on lead/next-1109**, for
+  your next merge of main: tests/db/llm-spend.test.ts still expected the
+  €20 default (now €7, B10); tests/e2e/before-you-build.spec.ts and
+  tests/e2e/suggestions.spec.ts expected LeKiwi "Beginner", but
+  seed/lekiwi.robot.yaml says intermediate (the full check of 9ef6b50
+  failed only on these). A test you cannot run here: check each expected
+  value against the seed file first.
+- 2026-11-09 (the owner's yes; the lead sent them): **the first five
+  adoption pull requests are open** (docs/adoption/SENT.md): SO-101,
+  LeKiwi, Koch v1.1, Open Duck Mini v2, Koriobots. **PAROL6 was held
+  back**: on 4 and 5 November its creator moved the 3D models to
+  Source-Robotics/robot_descriptions (parol6_description/README.md now
+  points there, with its own ATTRIBUTION.md) and BOM/BOM.md became a
+  short pointer to BOM/README.md, so the draft's `urdf` path no longer
+  exists. Please rework docs/adoption/parol6.md (the models' repository
+  as an external link, after reading its licence files; the bom path),
+  and note whether Robotheca's own PAROL6 page needs anything.
 
 ## Status
 

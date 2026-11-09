@@ -6,6 +6,54 @@ then docs/DESIGN.md, docs/REDESIGN_PLAN.md, the owner's design taste
 chip clouds or stat boxes), docs/load-tests/2026-10-28.md and
 docs/ACCOUNTS_PLAN.md (b).
 
+## The next brief (the owner's OK of 2026-11-09): start here
+
+Your first list (below) is finished. The owner contacts the press around
+**19 November**: items 1 to 4 before then, item 5 as the last check
+before it. Merge main first; one item at a time, each with "Ready for
+the check: <commit>" in your status; screenshots at 390 px and desktop,
+light and dark, for anything visitors see.
+
+1. **Proper error pages.** Today only src/app/not-found.tsx exists: a
+   crash shows Next's bare default page. Add src/app/error.tsx and
+   src/app/global-error.tsx in the site's own design (docs/DESIGN.md):
+   plain words, a way back (the home page, search), a "try again" where
+   it helps, no technical detail shown to visitors, the error still
+   logged as today. Nothing that exists only for tests may reach the
+   live site. Half a day.
+2. **The robot page changes the owner sent you** (their message to you,
+   in their words): **My workshop in the account menu**; **filling the
+   empty space beside the photo**; **buttons that no longer follow on
+   scroll**. The robot page (src/app/robots/[slug]/page.tsx) is shared:
+   track A's "Before you build" card is on it (B12, live with the deploy
+   of lead/next-1109) and track A's B13 comes next. Keep your changes to
+   the layout and your own components, placed with as few lines as
+   possible; if a change would move track A's card, write it in your
+   status first.
+3. **Search inside parts lists** (docs/OWNER_QUEUE.md, item 22.19; the
+   forum's request): Explore's search finds part names and models
+   (STS3215, ESP32, Dynamixel…). Today searchText
+   (src/lib/robots/explore.ts) reads no parts. Words from the parts
+   lists (BomItem name, not prices or shops), kept small in the ready
+   copies (*ForCopy loaders); a unit test and a browser test. 1 to 1½
+   days.
+4. **Breadcrumbs for search engines and a /guides index** (docs/
+   OWNER_QUEUE.md, "Task 3, technical SEO", approved 2026-10-25):
+   BreadcrumbList structured data matching the visible "Robots › Robot
+   arms › SO-101" (a separate component, placed with one line on the
+   robot page), and a /guides page listing the published guides (today
+   only /guides/cheapest-humanoids exists). 1 day.
+5. **The speed and accessibility pass before the press**: Lighthouse and
+   axe on the public pages, including those lighthouserc.cjs leaves out
+   (/collections, /press, /numbers, /robotheca-yaml, the software
+   pages), **on a local production build** (no extra GitHub minutes);
+   fix what fails; the results in docs/reports/. 1 day and the fixes.
+
+Your files for this brief, besides those below: src/app/error.tsx,
+src/app/global-error.tsx, src/app/guides/ (the index),
+src/lib/robots/explore.ts (search), the breadcrumbs' component, and the
+robot page's layout as item 2 says.
+
 ## Items, in this order
 
 1. **Small fixes** (BUILD_PLAN 4): "built on arduino" shows the
@@ -137,6 +185,12 @@ keep it when you merge main.
   only toddlerbot was in that case (docs/reports/
   lead-readings-2026-11-09.md, part 2). Thing Tendon Hand's repository
   is gone from GitHub (same part, 5): the owner decides the fix.
+- 2026-11-09 (the owner): **your next brief is approved, in this order**:
+  the error pages; the robot page changes they sent you; search inside
+  parts lists; breadcrumbs and /guides; the speed and accessibility pass.
+  It is at the top of this file. (The lead: the robot page now credits a
+  team by name, src/lib/robots/team-credits.ts, for Thing Tendon Hand's
+  "C103 Team"; keep the `creator` line when you change the page.)
 
 ## Status
 
