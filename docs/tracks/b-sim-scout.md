@@ -158,6 +158,76 @@ the header; say so in your status when you add it).
 
 ## Status
 
+### 2026-11-09 (Monday morning)
+
+**Ready for the check** (up to 4839a1e; main merged at dd75df4). The
+label stays off until the owner has seen a third dry run.
+1. **Held models give no Sim-ready answer** (ecd758e): simReady answers
+   "no" for every robot in src/lib/model/held.ts, with its held reason
+   (miniloong, coconuts, homebot, bambot, alohamini2). "Try it in the
+   browser" is hidden for them too: held.ts says such a robot shows no 3D
+   viewer, and the simulator would run the wrong model under its name.
+2. **Proposal B, 1 cm** (8795a63): "still moving" means a part moved more
+   than 1 cm in the last half second; the end speed and spin are recorded,
+   not judged. On the second dry run's numbers: popi, armsync, open-mabel
+   and micro-dog pass, openzero is on the line (exactly 1 cm: passes),
+   nanoloong-bipedal, tinkerv2 and poppy-humanoid still fail. **No new
+   check is needed for the third dry run**: simReady judges the stored
+   measures again with today's limits (the measures are unchanged,
+   version 4). /sim-ready says so.
+3. **The scout's ranking** (06e87ee), from the lead's trial: each new
+   find's repository is read through the GitHub API (details and file
+   list, at most 60 finds a day, 3 calls each; no file downloaded). A
+   robotheca.yaml always counts; otherwise it needs parts to print, CAD,
+   a board or a parts list: a URDF or MuJoCo scene alone is left out, as
+   are forks, archives and unreadable repositories. Ranked: robotheca.yaml
+   first, then the number of build kinds, then stars, then the name.
+   /admin/scout shows how many were left out. Ready for the second trial.
+4. **The weekly look at a repository's newest commit** (4839a1e), moved
+   from track A: once a week per published GitHub robot (at most 40 a
+   tick). The same files: noted, the pin stays. Changed files start the
+   import's re-read at that commit (the card's words kept); once read,
+   changed licence files wait for a person, otherwise the batch's own
+   checks decide: Robotheca publishes, or it waits on /admin/suggestions
+   with the reasons. A creator's own robot: only noted (question 1). Each
+   look is a RobotUpdate row (new migration 20261109083901_b_robot_updates,
+   checked with `prisma migrate diff`: no difference). Off until
+   `WEEKLY_UPDATES=on` (deploy/env.example); the lead tries it on the
+   server first.
+- Checks: lint, type check, unit tests (1,997), database tests (218
+  passed; the 17 assistant tests still need pgvector 0.7+ here).
+
+**The dry run's two other points:**
+- **giraffe** (pass in version 1, fail in version 4): version 3 fixed
+  the speed measurement (each part's own centre of mass; version 1 read
+  it at a point near the robot's base). Its gripper's swing (16 cm in the
+  last half second) was there before and was read too slow. With B it
+  still fails, rightly: 16 cm is a real swing, not a shake. Why the
+  gripper swings needs its model, which I may not read (GitHub is read
+  only through the fixtures here): the lead can try it in "Try it in the
+  browser" and watch the gripper.
+- **nanoloong-bipedal and tinkerv2**: identical numbers twice. Their
+  stored checks list the files each loaded (`files` and `source` in
+  RobotModel.simulation): the same paths in two repositories would mean
+  one is a copy of the other.
+
+**For the lead:**
+- The weekly re-read of a Robotheca robot goes through the import, which
+  may ask the AI to fill the card (the batch's own daily limit and budget,
+  src/lib/llm/spend.ts), as `npm run robots:reread` does. Worth watching
+  on the first week.
+
+**Questions for the owner:**
+1. **A creator's own robot** (one who signed in and published it): when
+   its repository changes, should Robotheca update the page by itself?
+   Options: (a) no: the page keeps its commit and Robotheca only notes the
+   newer one; the creator updates with "Edit it" (as built); (b) yes, the
+   same as Robotheca's robots (re-read, the checks, a licence change waits
+   for a person). **I recommend (a)**, plus a line on the creator's manage
+   page, "Your repository has a newer commit: update the page" (the
+   manage page is track A's), so the creator stays in charge of their
+   page.
+
 ### 2026-11-08 (A and C built)
 
 **Ready for the check: Sim-ready fixes A and C** (up to 9e26a1f; the
