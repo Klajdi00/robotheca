@@ -230,6 +230,16 @@ keep it when you merge main.
   conflict; the lead checks that /software/ros-2 still says "Licensed per
   package." (130f87a touched the same page file). Track A is told about
   the card's one "Not known" line.
+- 2026-11-09 (the owner): **your whole brief goes into tomorrow's one
+  check**, for tomorrow night's deploy: the three above plus ef46855 (the
+  "Not stated" line), e81606f (breadcrumbs and /guides) and 217fbe0 (the
+  speed and accessibility pass; docs/reports/speed-accessibility-2026-11-09.md).
+  After that deploy the lead runs Lighthouse on its own computer against
+  the live site, on your report's 24 pages (live robots and software in
+  place of the test ones), and sends the owner the scores; no GitHub
+  check for it. **The script start time (236 to 308 ms on a slowed phone)
+  waits until after the press week**, as you suggested. Your next brief:
+  the lead proposes it to the owner first.
 
 ## Status
 

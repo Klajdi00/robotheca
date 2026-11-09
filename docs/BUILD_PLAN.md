@@ -60,6 +60,11 @@ short proposal for the owner's OK when its turn comes), in this order:
 4. **A 3D-print cost estimate** from the STL files and the visitor's own
    filament price, always labelled as an estimate.
 
+Also after the press week (the owner, 2026-11-09): the time a page's
+script takes to start on a slowed phone (236 to 308 ms on the home page,
+Explore and robot pages; Google's "good" is under 200 ms), as track C's
+speed pass suggested (docs/reports/speed-accessibility-2026-11-09.md).
+
 Not planned (the owner, 2026-11-09): a cart across shops, live stock or
 shipping (the no-scraping rule), and a public errata tab (builders' notes
 go into "I built this").
