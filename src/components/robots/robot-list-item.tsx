@@ -83,10 +83,13 @@ export function RobotListItem({
   robot,
   rateDate,
   eager = false,
+  partLine,
 }: {
   robot: RobotSummary;
   rateDate: string | null;
   eager?: boolean;
+  /** A parts search's matching line (partHitText). */
+  partLine?: string;
 }) {
   const kind = `${CATEGORY_LABELS[robot.category]} · ${LEVEL_LABELS[robot.difficulty]}`;
   return (
@@ -135,6 +138,12 @@ export function RobotListItem({
           <span className="md:hidden">{kind}</span>
           <span className="hidden md:inline">{licenseLine(robot)}</span>
         </p>
+        {partLine && (
+          <p className="text-[12px] leading-snug [overflow-wrap:anywhere]">
+            <span className="text-muted-dark">Parts list: </span>
+            {partLine}
+          </p>
+        )}
         <div className="mt-1 flex items-center gap-2 md:hidden">
           <Score score={robot.buildability} />
           <span className="ml-auto text-right">

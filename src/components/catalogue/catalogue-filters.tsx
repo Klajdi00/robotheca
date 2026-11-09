@@ -169,6 +169,29 @@ export function CatalogueFilters({
         </div>
 
         <div className="flex flex-col px-5 pt-1 pb-0 lg:px-0 lg:pt-0 [&>*]:border-t [&>*]:border-border-light [&>*]:pt-3 [&>*]:pb-2 max-lg:[&>*:first-child]:border-t-0">
+          {/* Search inside parts lists (item 22.19): robots that use a
+              part, by its name or model. */}
+          <div>
+            <label htmlFor="catalogue-part" className={legend}>
+              In the parts list
+            </label>
+            <input
+              id="catalogue-part"
+              name="part"
+              type="search"
+              defaultValue={query.part}
+              placeholder="STS3215, ESP32, Dynamixel…"
+              aria-describedby="catalogue-part-hint"
+              className="mt-1 h-11 w-full min-w-0 rounded-input border border-border-light bg-card-light px-3 text-[15px] text-text-dark placeholder:text-muted-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            />
+            <p
+              id="catalogue-part-hint"
+              className="mt-1 text-[12px] text-muted-dark"
+            >
+              A part&apos;s name or model, in the creators&apos; own lists.
+            </p>
+          </div>
+
           {categories.length > 0 && (
             <fieldset>
               <legend className={legend}>Type</legend>

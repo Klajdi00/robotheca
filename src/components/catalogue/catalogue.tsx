@@ -5,6 +5,7 @@ import { RobotCard } from "@/components/robots/robot-card";
 import { RobotListItem, TableHead } from "@/components/robots/robot-list-item";
 import { Icon } from "@/components/ui/icon";
 import type { EurRates } from "@/lib/money/ecb";
+import { type PartHit, partHitText } from "@/lib/parts/line-search";
 import { catalogueHref, type ScopeLink } from "@/lib/robots/collections";
 import {
   activeFilters,
@@ -49,7 +50,14 @@ export function Catalogue({
   more = [],
   emptyMessage,
   tabs,
+  partHits,
+  alsoInParts,
 }: {
+  /** A parts search's hits (findPartHits), by slug: the filter and the
+   * line each card shows. */
+  partHits?: ReadonlyMap<string, PartHit>;
+  /** Under a search: how many robots name it in their parts list. */
+  alsoInParts?: { count: number; href: string } | null;
   /** Explore's Robots | Software | AI models tabs, on /explore. */
   tabs?: React.ReactNode;
   /** Every public robot (for the counts). */
@@ -68,7 +76,11 @@ export function Catalogue({
    * matches these filters"). */
   emptyMessage?: string;
 }) {
-  const results = exploreRobots(robots, query);
+  const results = exploreRobots(robots, query, partHits);
+  const partLine = (slug: string) => {
+    const hit = query.part ? partHits?.get(slug) : undefined;
+    return hit ? partHitText(hit) : undefined;
+  };
   const page = paginate(results, query.page);
   const filtered = isFiltered(query);
   const active = activeFilters(query, catalogueHref);
@@ -148,6 +160,24 @@ export function Catalogue({
               </ul>
             )}
 
+            {alsoInParts && alsoInParts.count > 0 && (
+              <p className="mt-3 flex flex-wrap items-center gap-x-2 border-l-2 border-link-light pl-3 text-[15px]">
+                <span>
+                  “{query.q}” is in the parts lists of{" "}
+                  {alsoInParts.count === 1
+                    ? "1 robot"
+                    : `${alsoInParts.count} robots`}
+                  .
+                </span>
+                <Link
+                  href={alsoInParts.href}
+                  className="inline-flex min-h-11 items-center font-bold text-link-light underline underline-offset-4"
+                >
+                  Show {alsoInParts.count === 1 ? "it" : "them"}
+                </Link>
+              </p>
+            )}
+
             {page.items.length > 0 ? (
               query.view === "list" ? (
                 <div className="mt-1">
@@ -159,6 +189,7 @@ export function Catalogue({
                           robot={robot}
                           rateDate={rateDate}
                           eager={i < EAGER}
+                          partLine={partLine(robot.slug)}
                         />
                       </li>
                     ))}
@@ -173,6 +204,7 @@ export function Catalogue({
                         robot={robot}
                         rateDate={rateDate}
                         eager={i < EAGER}
+                        partLine={partLine(robot.slug)}
                       />
                     </li>
                   ))}

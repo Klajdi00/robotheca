@@ -11,7 +11,9 @@ import { RobotCard } from "@/components/robots/robot-card";
 import { SiteSearchForm } from "@/components/search/site-search-form";
 import { SoftwareCard } from "@/components/software/catalogue/software-card";
 import { Icon } from "@/components/ui/icon";
+import { findPartHits } from "@/lib/data/part-search";
 import { getRobotSummaries } from "@/lib/data/robots";
+import { partHitText } from "@/lib/parts/line-search";
 import { clientIp } from "@/lib/rate-limit";
 import { searchLimits } from "@/lib/search/limits";
 import { testMode } from "@/lib/test-mode";
@@ -134,6 +136,11 @@ export default async function SearchPage({ searchParams }: Props) {
   const robotQuery = { ...NO_FILTERS, q };
   const softwareQuery = { ...NO_SOFTWARE_FILTERS, q };
   const robotResults = q ? exploreRobots(robots, robotQuery) : [];
+  // Search inside parts lists (item 22.19): the robots that use the part,
+  // whether or not their name or summary says it.
+  const partQuery = { ...NO_FILTERS, part: q };
+  const partHits = q ? await findPartHits(q) : new Map();
+  const partResults = q ? exploreRobots(robots, partQuery, partHits) : [];
   const softwareResults = q
     ? filterSoftware(software, "SOFTWARE", softwareQuery)
     : [];
@@ -149,7 +156,11 @@ export default async function SearchPage({ searchParams }: Props) {
         title={q ? `Results for “${q}”` : "Search"}
         intro={
           q
-            ? `${total} ${total === 1 ? "result" : "results"} across robots, software and AI models.`
+            ? `${total} ${total === 1 ? "result" : "results"} across robots, software and AI models${
+                partResults.length > 0
+                  ? `; ${partResults.length} ${partResults.length === 1 ? "robot names" : "robots name"} it in ${partResults.length === 1 ? "its parts list" : "their parts lists"}`
+                  : ""
+              }.`
             : "Search every open-source robot, software project and AI model on Robotheca at once."
         }
       >
@@ -173,6 +184,47 @@ export default async function SearchPage({ searchParams }: Props) {
               ))}
             </ul>
           </ResultSection>
+          {partResults.length > 0 && (
+            <section
+              aria-labelledby="results-parts"
+              className="flex flex-col gap-3"
+            >
+              <div className="flex items-end justify-between gap-4">
+                <h2
+                  id="results-parts"
+                  className="text-[21px] font-extrabold sm:text-[23px]"
+                >
+                  In parts lists{" "}
+                  <span className="font-mono text-[15px] font-normal text-muted-dark">
+                    {partResults.length}
+                  </span>
+                </h2>
+                {partResults.length > SHOWN && (
+                  <Link
+                    href={exploreHref(partQuery)}
+                    className="inline-flex min-h-11 flex-none items-center gap-1.5 text-[15px] font-semibold text-link-light underline-offset-4 hover:underline"
+                  >
+                    See all {partResults.length} robots
+                    <Icon name="arrowRight" className="size-4" />
+                  </Link>
+                )}
+              </div>
+              <p className="-mt-1 text-[15px] text-muted-dark">
+                Robots whose parts list names “{q}”.
+              </p>
+              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(210px,1fr))] sm:gap-4">
+                {partResults.slice(0, SHOWN).map((robot) => (
+                  <li key={robot.slug} className="flex">
+                    <RobotCard
+                      robot={robot}
+                      rateDate={rateDate}
+                      partLine={partHitText(partHits.get(robot.slug)!)}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <ResultSection
             tab="SOFTWARE"
             total={softwareResults.length}

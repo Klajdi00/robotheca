@@ -127,6 +127,43 @@ keep it when you merge main.
 
 ## Status
 
+### 2026-11-09 (night): search inside parts lists
+
+The owner's order for the next brief (2026-11-09): 1. error pages (done,
+8a2ce8f); 2. the robot page, option 1 with the owner's change, once track
+A's card is on main; **3. search inside parts lists (this)**; 4. the
+breadcrumbs and /guides; 5. the speed and accessibility pass before the
+press week (about 19 November). The load-test report is already written
+(docs/load-tests/2026-11-09-report.md, eda4f59).
+
+**Search inside parts lists: ready for the check** (item 22.19 of the
+owner's list of 4 November: "part names and models: STS3215, ESP32,
+Dynamixel…").
+
+- **Explore**: a field "In the parts list" at the top of the filters
+  (`?part=`), its chip ("Parts list: “STS3215”"), and on each card the
+  matching line ("STS3215 servo, 12 V ×9, and 1 more line"). Under a name
+  search, a line: "“STS3215” is in the parts lists of 7 robots. Show
+  them".
+- **/search**: a section "In parts lists" after Robots, with the same
+  line on each card; the count joins the page's summary line.
+- **The rules** (src/lib/parts/line-search.ts): every word in one line;
+  a model matches with or without dashes and spaces and inside a longer
+  model (ESP32 finds ESP32-S3, STS-3215 = STS3215); a word matches the
+  start of a word ("arm" never finds "harmonic"); case and accents
+  ignored; nothing for a search under 2 characters. Published robots only.
+- **Cost**: one small database query, only when someone searches; the
+  robot list every page loads is unchanged and no ready copy reads it.
+  `part` joins Explore's address keys, so a parts search is never served
+  from the ready copy (next.config's rewrites: applied by the deploy's
+  restart).
+- Checked locally at 390 px and 1440 px (screenshots shown to the
+  owner): no sideways scroll, axe WCAG A/AA clean on the three pages,
+  light and dark. Unit tests (the rules), a database test (the query on
+  a real database: models however written, drafts never found, `%` and
+  `_` as text), a browser test (LeKiwi and SO-101's STS3215; not run
+  here: the seed reads GitHub).
+
 ### 2026-11-09 (evening): the owner's choice for the robot page
 
 **Option 1, full width, with one change** (the owner, 2026-11-09): the

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { permanentRedirect, redirect } from "next/navigation";
 import { getExploreCounts } from "@/lib/data/explore-counts";
+import { findPartHits } from "@/lib/data/part-search";
 import { getRobotSummaries, getRobotSummariesForCopy } from "@/lib/data/robots";
 import {
   catalogueHref,
@@ -10,9 +11,11 @@ import {
   typeLinks,
 } from "@/lib/robots/collections";
 import {
+  type ExploreQuery,
   exploreRobots,
   parseExploreQuery,
   requestHref,
+  type RobotSummary,
 } from "@/lib/robots/explore";
 import { Catalogue } from "./catalogue";
 import { SuggestOnExplore } from "@/components/scout/suggest-robot";
@@ -30,18 +33,40 @@ const DESCRIPTION =
 const summaries = (copy: boolean) =>
   copy ? getRobotSummariesForCopy() : getRobotSummaries();
 
+/**
+ * Search inside parts lists (item 22.19): the "part" filter's hits, and
+ * under a search, how many robots name it in their parts list. Read only
+ * when the address asks (a ready copy has no query).
+ */
+async function partSearch(query: ExploreQuery, robots: RobotSummary[]) {
+  const hits = query.part ? await findPartHits(query.part) : undefined;
+  let alsoInParts: { count: number; href: string } | null = null;
+  if (query.q && !query.part) {
+    const qHits = await findPartHits(query.q);
+    if (qHits.size > 0) {
+      const inParts = { ...query, q: "", part: query.q, page: 1 };
+      alsoInParts = {
+        count: exploreRobots(robots, inParts, qHits).length,
+        href: catalogueHref(inParts),
+      };
+    }
+  }
+  return { hits, alsoInParts };
+}
+
 export async function exploreMetadata(
   params: Params,
   copy = false,
 ): Promise<Metadata> {
   const query = parseExploreQuery(params);
   const { robots } = await summaries(copy);
+  const hits = query.part ? await findPartHits(query.part) : undefined;
   return catalogueMetadata({
     query,
     scope: null,
     title: "Explore robots",
     description: DESCRIPTION,
-    total: exploreRobots(robots, query).length,
+    total: exploreRobots(robots, query, hits).length,
   });
 }
 
@@ -63,6 +88,7 @@ export async function ExplorePage({
     summaries(copy),
     getExploreCounts(copy),
   ]);
+  const { hits, alsoInParts } = await partSearch(query, robots);
 
   return (
     <>
@@ -74,6 +100,8 @@ export async function ExplorePage({
         title="Explore robots"
         intro="Open-source robots with their licenses, parts and source files. Every page is pinned to a commit on GitHub."
         more={[...typeLinks(robots), ...collectionLinks(robots)]}
+        partHits={hits}
+        alsoInParts={alsoInParts}
       />
       {/* Track B: "Suggest a robot" (the owner, 2026-11-08). */}
       <SuggestOnExplore />
