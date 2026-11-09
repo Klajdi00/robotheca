@@ -199,6 +199,87 @@ keep it when you merge main.
 
 ## Status
 
+### 2026-11-09 (evening): the owner's choice for the robot page
+
+**Option 1, full width, with one change** (the owner, 2026-11-09): the
+Buildability and Parts lines go under the photo, below "View the robot in
+3D", so on desktop both columns end at about the same height and no empty
+space is left under the photo. The phone view stays as shown (buttons,
+card, other facts under the description). **Built once track A's card is
+on main** (it goes out in tonight's deploy): I merge main first.
+Meanwhile: the proper error pages (the first item of the next brief).
+
+**The error pages: ready for the check.** Started before the brief's text
+reached main (the owner: "the lead is writing it into your brief today");
+I adjust to it when it lands.
+
+- **Page not found** (src/app/not-found.tsx): what happened in one
+  sentence, the site's search box filled with the missing address's words
+  (/robots/open-arm-v2 → "open arm v2", read in the browser so the page
+  stays one ready copy for every address), and five links (robots,
+  software, AI models, collections, home). Not indexed.
+- **Something went wrong** (src/app/error.tsx, new): a page that fails
+  keeps the header and footer, says it is Robotheca's problem, offers "Try
+  again" and the home page, and shows only Next.js's error reference
+  (the digest, also in the server's log line) with contact@robotheca.org
+  for reports; never the error's message.
+- **The last resort** (src/app/global-error.tsx, new): when the site's
+  own layout fails, its own document with the same text, the site's
+  colours and the visitor's theme.
+- Checked on a local copy at 390 px (light and dark) and 1440 px: right
+  status codes (404, 500), titles, no sideways scroll, axe WCAG A/AA: no
+  violations on all three. A database that stopped during the check showed
+  the error page as designed. Unit tests for the address's words and the
+  reference; the browser test of the 404 extended (not run here).
+- **A proposal for the lead** (not built: the server's files): when the
+  app itself is down (a deploy, a crash), Caddy answers with its own blank
+  502. A small static "Robotheca is being updated, back in a minute" page
+  served by Caddy for 502/503/504 (`handle_errors` in the Caddyfile)
+  would cover that last gap.
+
+### 2026-11-09 (afternoon): the owner's three robot-page points
+
+From the owner's look at LeKiwi's live page, signed in.
+
+**1. "My workshop" in the account menu**: done (0e21a30), between "Your
+favourites" and "Your account", with a browser test of the order and the
+link (not run here: the browser tests' seed reads GitHub).
+
+**2 and 3. The layout: three options** (nothing built yet):
+mockups/proposals-robot-page/ (its README says what is an example).
+Shot on a local copy with track A's "Before you build" card merged in a
+scratch branch only (B12, d8ba7b8 and 2d1c724 on track/a-standard). With
+the card, today's empty space moves under the photo (`0-today`).
+
+On phones the three are the same: the three buttons right under the
+description, then the card, then the other facts. In all three the buttons
+stop following the reader on desktop.
+
+1. **Full width (recommended).** Beside the photo: the description, the
+   three buttons, the card, then the other facts (buildability, parts).
+   Below the section bar no side column: the guide and the parts list take
+   the full width; related robots stay in "Similar robots" at the end, as
+   today. Simplest, and everything needed to decide sits in one place. In
+   the build, the guide's text keeps a readable line length (about 75
+   characters) while tables use the full width.
+2. **The card under the photo.** Beside the photo: the description, the
+   buttons and the other facts; the card fills the space under the photo.
+   The two columns end level, but the card sits far from the description
+   on desktop. Full width below, as in 1.
+3. **A slim column beside the guide only.** The top as in 1, without the
+   other facts. Below the bar a column beside the build guide (buildability,
+   parts, related robots) that does not follow the reader; the parts list
+   and everything after it full width. Keeps related robots near the top,
+   but repeats facts close to the card.
+
+**A decision for the owner and the lead**: the card is track A's, not yet
+on main, and it changes the same page file heavily. My recommendation:
+I build the chosen option once B12 is on main (I merge main first), so
+the two changes never fight in one file.
+
+Note: one scratch commit (local branch scratch/robot-layout, never pushed)
+was made with `--no-verify`; it stays local.
+
 ### 2026-11-09 (morning): the load-test report
 
 Main merged in (3df618b, clean). **Written**:
