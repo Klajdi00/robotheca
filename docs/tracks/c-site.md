@@ -137,6 +137,34 @@ card, other facts under the description). **Built once track A's card is
 on main** (it goes out in tonight's deploy): I merge main first.
 Meanwhile: the proper error pages (the first item of the next brief).
 
+**The error pages: ready for the check.** Started before the brief's text
+reached main (the owner: "the lead is writing it into your brief today");
+I adjust to it when it lands.
+
+- **Page not found** (src/app/not-found.tsx): what happened in one
+  sentence, the site's search box filled with the missing address's words
+  (/robots/open-arm-v2 → "open arm v2", read in the browser so the page
+  stays one ready copy for every address), and five links (robots,
+  software, AI models, collections, home). Not indexed.
+- **Something went wrong** (src/app/error.tsx, new): a page that fails
+  keeps the header and footer, says it is Robotheca's problem, offers "Try
+  again" and the home page, and shows only Next.js's error reference
+  (the digest, also in the server's log line) with contact@robotheca.org
+  for reports; never the error's message.
+- **The last resort** (src/app/global-error.tsx, new): when the site's
+  own layout fails, its own document with the same text, the site's
+  colours and the visitor's theme.
+- Checked on a local copy at 390 px (light and dark) and 1440 px: right
+  status codes (404, 500), titles, no sideways scroll, axe WCAG A/AA: no
+  violations on all three. A database that stopped during the check showed
+  the error page as designed. Unit tests for the address's words and the
+  reference; the browser test of the 404 extended (not run here).
+- **A proposal for the lead** (not built: the server's files): when the
+  app itself is down (a deploy, a crash), Caddy answers with its own blank
+  502. A small static "Robotheca is being updated, back in a minute" page
+  served by Caddy for 502/503/504 (`handle_errors` in the Caddyfile)
+  would cover that last gap.
+
 ### 2026-11-09 (afternoon): the owner's three robot-page points
 
 From the owner's look at LeKiwi's live page, signed in.

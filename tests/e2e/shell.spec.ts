@@ -293,6 +293,30 @@ test("unknown pages get the styled 404", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "Page not found" }),
   ).toBeVisible();
+  await expect(page).toHaveTitle("Page not found · Robotheca");
+  // The search starts with the address's words, and searches the site.
+  const box = page.getByRole("searchbox", {
+    name: "Search robots, software and AI models",
+  });
+  await expect(box).toHaveValue("this page does not exist");
+  await box.fill("arm");
+  await box.press("Enter");
+  await expect(page).toHaveURL(/\/search\?q=arm$/);
+});
+
+test("a robot that is not on Robotheca gets the 404 with its words", async ({
+  page,
+}) => {
+  const response = await page.goto("/robots/no-such-robot-arm");
+  expect(response?.status()).toBe(404);
+  await expect(
+    page.getByRole("searchbox", {
+      name: "Search robots, software and AI models",
+    }),
+  ).toHaveValue("no such robot arm");
+  await expect(
+    page.getByRole("navigation", { name: "Main pages" }).getByRole("link"),
+  ).toHaveCount(5);
 });
 
 // A click answers at once (2026-10-11): a bar runs along the top while the
