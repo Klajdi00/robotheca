@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/layout/section";
+import { contactEmail } from "@/lib/site";
 
 // About Robotheca (brief 3, item 1): the owner's text, word for word (with
 // their three changes of 2026-11-09), no word added or changed. Links only
 // on the owner's own words, as approved: "robotheca.yaml", "ROS 2",
-// "LeRobot", "clearly marked affiliate links" and the outlets' names.
+// "LeRobot", "clearly marked affiliate links", the outlets' names, and
+// the email address (the owner, 2026-11-09).
 // Plain and readable like /press, no photo; linked from the footer and
 // from /press. The browser test (tests/e2e/about.spec.ts) checks the words.
 
@@ -157,8 +159,12 @@ export default function AboutPage() {
             </p>
             <p className="mt-3">
               Creators: if you want anything changed on your robot&apos;s page,
-              or want it removed, write to me at contact@robotheca.org. I read
-              every message.
+              or want it removed, write to me at{" "}
+              {/* A link the owner asked for on 2026-11-09. */}
+              <a href={`mailto:${contactEmail}`} className={link}>
+                {contactEmail}
+              </a>
+              . I read every message.
             </p>
           </div>
         </div>

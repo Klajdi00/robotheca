@@ -37,6 +37,7 @@ const LINKS: Array<[string, string]> = [
   ["Weekly Robotics", "/press"],
   ["RoboActu", "/press"],
   ["Robonews", "/press"],
+  ["contact@robotheca.org", "mailto:contact@robotheca.org"],
 ];
 
 const squash = (s: string) => s.replace(/\s+/g, " ").trim();
