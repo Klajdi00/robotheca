@@ -71,14 +71,14 @@ describe("the spending record", () => {
     await db.llmSpend.createMany({
       data: [
         row(4, "2026-10-31T23:59:59Z"),
-        row(6, "2026-11-01T00:00:00Z"),
-        row(7, "2026-11-14T08:00:00Z"),
+        row(2, "2026-11-01T00:00:00Z"),
+        row(3, "2026-11-14T08:00:00Z"),
       ],
     });
-    expect(await assistantSpentEur(db, now)).toBe(13);
+    expect(await assistantSpentEur(db, now)).toBe(5);
     expect(await assistantWithinBudget(db, now)).toBe(true);
-    await db.llmSpend.create({ data: row(7, "2026-11-15T09:00:00Z") });
-    // €20 reached: the assistant rests until December.
+    await db.llmSpend.create({ data: row(2, "2026-11-15T09:00:00Z") });
+    // €7 reached (the default cap, B10): the assistant rests until December.
     expect(await assistantWithinBudget(db, now)).toBe(false);
   });
 });
