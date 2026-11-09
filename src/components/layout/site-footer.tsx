@@ -15,6 +15,7 @@ const links = [
   { href: "/score", label: "How we score" },
   { href: "/numbers", label: "In numbers" },
   { href: "/whats-new", label: "What's new" },
+  { href: "/guides", label: "Guides" },
   { href: "/press", label: "Press" },
   { href: "/about", label: "About" },
   { href: "/terms", label: "Terms of use" },

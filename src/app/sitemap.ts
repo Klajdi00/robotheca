@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getRobotSlugs, getRobotSummaries } from "@/lib/data/robots";
+import { PUBLISHED_GUIDES } from "@/lib/guides/published";
 import { collectionLinks, typeLinks } from "@/lib/robots/collections";
 import { getSoftwareSlugs } from "@/lib/software/public";
 import { simReadyShown } from "@/lib/simulate/sim-ready";
@@ -47,12 +48,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/press`, changeFrequency: "weekly", priority: 0.4 },
     // About, with "Mentioned in" (queue item 22.26.7, 2026-11-04).
     { url: `${siteUrl}/about`, changeFrequency: "monthly", priority: 0.4 },
-    // A guide and a news page (the owner, 2026-10-21).
-    {
-      url: `${siteUrl}/guides/cheapest-humanoids`,
-      changeFrequency: "monthly",
+    // The guides and their index (2026-10-21; /guides, 2026-11-10).
+    { url: `${siteUrl}/guides`, changeFrequency: "monthly", priority: 0.5 },
+    ...PUBLISHED_GUIDES.map((guide) => ({
+      url: `${siteUrl}${guide.href}`,
+      lastModified: new Date(`${guide.updated}T00:00:00Z`),
+      changeFrequency: "monthly" as const,
       priority: 0.6,
-    },
+    })),
+    // A news page (the owner, 2026-10-21).
     {
       url: `${siteUrl}/news/phonebot`,
       changeFrequency: "monthly",

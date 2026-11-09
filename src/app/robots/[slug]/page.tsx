@@ -48,6 +48,7 @@ import {
 } from "@/components/robots/robot-section";
 import { RateNote } from "@/components/robots/rate-note";
 import { licenseLine, RobotCard } from "@/components/robots/robot-card";
+import { BreadcrumbData } from "@/components/layout/breadcrumb-data";
 import { Container } from "@/components/layout/section";
 import {
   getRobotPage,
@@ -1183,6 +1184,16 @@ export default async function RobotPage({
     <div className="flex-1 bg-bg text-text">
       <AssistantRobot robot={{ slug: robot.slug, name: robot.name }} />
       <Container className="pt-[clamp(16px,2vw,24px)]">
+        <BreadcrumbData
+          trail={[
+            { name: "Robots", href: "/explore" },
+            {
+              name: CATEGORY_PLURALS[robot.category],
+              href: categoryScope(robot.category).path,
+            },
+            { name: robot.name, href: `/robots/${robot.slug}` },
+          ]}
+        />
         <nav aria-label="Breadcrumb" className="text-[14px] font-medium">
           <ol className="flex flex-wrap items-center gap-x-2">
             <li>

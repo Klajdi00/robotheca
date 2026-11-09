@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
+import { BreadcrumbData } from "@/components/layout/breadcrumb-data";
 import { LegalPage, link, strong } from "@/components/legal/legal-page";
 import { getRobotSummaries } from "@/lib/data/robots";
 import {
@@ -66,6 +67,37 @@ export default async function CheapestHumanoidsPage() {
     <LegalPage
       title="The cheapest open-source humanoids to build"
       updated={day(GUIDE_UPDATED)}
+      above={
+        <>
+          <BreadcrumbData
+            trail={[
+              { name: "Guides", href: "/guides" },
+              {
+                name: "The cheapest open-source humanoids to build",
+                href: "/guides/cheapest-humanoids",
+              },
+            ]}
+          />
+          <nav aria-label="Breadcrumb" className="mb-6 text-[14px] font-medium">
+            <ol className="flex flex-wrap items-center gap-x-2">
+              <li>
+                <Link
+                  href="/guides"
+                  className="inline-flex min-h-11 items-center text-muted hover:text-text"
+                >
+                  Guides
+                </Link>
+              </li>
+              <li aria-hidden="true" className="text-muted">
+                /
+              </li>
+              <li aria-current="page">
+                The cheapest open-source humanoids to build
+              </li>
+            </ol>
+          </nav>
+        </>
+      }
     >
       <p>
         Two-legged robots you can build yourself, cheapest first, with the cost{" "}

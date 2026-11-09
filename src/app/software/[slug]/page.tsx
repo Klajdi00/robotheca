@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FavouriteButton } from "@/components/favourites/favourites";
+import { BreadcrumbData } from "@/components/layout/breadcrumb-data";
 import { Container } from "@/components/layout/section";
 import { External, inlineLink } from "@/components/robots/page-ui";
 import {
@@ -285,6 +286,13 @@ export default async function SoftwareEntryPage({ params }: Props) {
   return (
     <div className="flex-1 bg-bg text-text">
       <Container className="pt-[clamp(16px,2vw,24px)] pb-14">
+        <BreadcrumbData
+          trail={[
+            { name: KIND_TITLES[entry.kind], href: tabPath },
+            { name: CATEGORY_NAMES[entry.category], href: categoryHref },
+            { name: entry.name, href: entryHref(entry.slug) },
+          ]}
+        />
         <nav aria-label="Breadcrumb" className="text-[14px] font-medium">
           <ol className="flex flex-wrap items-center gap-x-2">
             <li>

@@ -225,6 +225,27 @@ keep it when you merge main.
 
 ## Status
 
+### 2026-11-10: breadcrumbs and /guides (brief item 4)
+
+**Ready for the check.**
+
+- **Breadcrumbs for search engines** (BreadcrumbList,
+  src/components/layout/breadcrumb-data.tsx): the same trail as the
+  visible one, placed with one block beside it on the robot pages
+  ("Robots › Robot arms › SO-101"), the software and AI model pages
+  ("Software › Navigation and mapping › …") and the guide. The software
+  trail's middle step is the catalogue filtered by category
+  (/software?category=…), as the visible link is.
+- **/guides**: the published guides, each with its sentence and "Last
+  updated" (src/lib/guides/published.ts: a new guide adds one entry; the
+  sitemap reads the same list). The guide shows a visible "Guides / …"
+  trail (LegalPage takes an optional `above`; the legal texts are
+  unchanged). "Guides" joins the footer's links, after "What's new".
+- Checked locally: the data matches the visible trail on the three kinds
+  of page, 390 and 1440 px, no sideways scroll, axe WCAG A/AA clean.
+  Unit tests (the trail, each listed guide has its page); a browser test
+  that compares the data with the visible trail (not run here).
+
 ### 2026-11-10 (later): the owner's answers on the robot and software pages
 
 Main merged in (6c36095), the lead's "Licensed per package." (130f87a)
