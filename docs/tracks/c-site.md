@@ -108,6 +108,22 @@ keep it when you merge main.
   (docs/load-tests/2026-11-08-night.md). The weekly home photos are
   merged on lead/after-monday (c399864) with the lead's quick checks
   passed; their full check runs with the next deploy.
+- 2026-11-08 night (the lead): **the previews' rebuild** (item 5): the
+  dry list showed 54 URDF previews on converter 1, not 51. The five held
+  models (src/lib/model/held.ts) were left out, so their stored file lists
+  stay as the hide left them; the other 49 were queued and all 49 jobs
+  ended DONE. 47 are on converter 2. Two kept their old preview:
+  thing-tendon-hand (its URDF, thing_ws/src/thing_description/urdf/
+  thing_hand.urdf, is not found at the pinned commit) and toddlerbot (its
+  commercial use is NO, so the job refuses it, as written). **But its old
+  preview is still served** (CC-BY-NC-SA-4.0; /robots/toddlerbot/
+  preview.glb, the viewer in "preview" mode): viewerModel and the
+  preview.glb route check previewOptOut only, not previewAllowed
+  (src/lib/model/plan.ts). A preview made while a robot was YES keeps
+  showing after its licence reads NO; the viewer should fall back to the
+  originals from GitHub. The lead raises it with the owner. SO-101 checked
+  live at 390 and 1440 px: "Move the joints (6)", a slider moved to 30°
+  within its limits, no page error.
 
 ## Status
 
