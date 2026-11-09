@@ -109,8 +109,10 @@ export interface StoredListing {
 }
 
 const PAGE_PATTERNS: Record<ListingPlatform, RegExp> = {
-  // https://oshwhub.com/<user>/<project>
-  oshwhub: /^https:\/\/oshwhub\.com\/[\w.-]+\/[\w.-]+$/,
+  // https://oshwhub.com/<user>/<project>, or the same project on OSHWLab,
+  // OSHWHub's international site (https://oshwlab.com/<user>/<project>; the
+  // owner, 2026-11-09: EDA-Robot Dog's page, given by the OSHWHub team).
+  oshwhub: /^https:\/\/(?:oshwhub|oshwlab)\.com\/[\w.-]+\/[\w.-]+$/,
   // https://makerworld.com/en/models/123456 (or makerworld.com.cn)
   makerworld:
     /^https:\/\/makerworld\.com(?:\.cn)?\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?models\/\d+$/,
@@ -157,6 +159,20 @@ function gnuForms(
  */
 export function pagePlatform(url: string): ListingPlatform | null {
   return LISTING_PLATFORMS.find((p) => PAGE_PATTERNS[p].test(url)) ?? null;
+}
+
+/**
+ * The site a listing's page is on, as the site writes its name: "OSHWLab"
+ * for an oshwlab.com page (OSHWHub's international site), otherwise the
+ * platform's name.
+ */
+export function listingSiteName(
+  sourcePlatform: keyof typeof PLATFORM_NAMES,
+  url: string,
+): string {
+  return /^https:\/\/oshwlab\.com\//.test(url)
+    ? "OSHWLab"
+    : PLATFORM_NAMES[sourcePlatform];
 }
 
 const CC_PARTS = ["BY", "BY-SA", "BY-NC", "BY-NC-SA", "BY-ND", "BY-NC-ND"];

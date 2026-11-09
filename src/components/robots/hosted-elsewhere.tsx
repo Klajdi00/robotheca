@@ -19,7 +19,15 @@ import {
 } from "@/lib/robots/explore";
 import { categoryScope } from "@/lib/robots/collections";
 import { spdxUrl } from "@/lib/robots/links";
-import { OFFERS, PLATFORM_NAMES, readListing } from "@/lib/robots/listing";
+import type { RelatedRepo } from "@/lib/robots/admin-edit";
+import {
+  listingSiteName,
+  OFFERS,
+  PLATFORM_COLUMN,
+  PLATFORM_NAMES,
+  pagePlatform,
+  readListing,
+} from "@/lib/robots/listing";
 
 // The page of a robot hosted outside GitHub (docs/HOSTED_ELSEWHERE.md, the
 // owner, 2026-10-24): Robotheca's facts, typed by hand on the day they were
@@ -41,11 +49,27 @@ function readableDay(day: string): string {
       });
 }
 
+/** "youtube.com" for a link's address; the address itself if unreadable. */
+function siteOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
 export function HostedElsewhere({ data }: { data: RobotPageData }) {
   const { robot, cost, costEur, rates } = data;
   const listing = readListing(robot.listing);
-  const platform =
-    PLATFORM_NAMES[robot.sourcePlatform as keyof typeof PLATFORM_NAMES];
+  const platform = listingSiteName(
+    robot.sourcePlatform as keyof typeof PLATFORM_NAMES,
+    robot.sourceRepo,
+  );
+  // The same project on another page (EDA-Robot Dog: OSHWLab first, then
+  // OSHWHub; the owner, 2026-11-09), and the build videos the project's
+  // makers publish: links only, typed by hand, never read by a script.
+  const related = (robot.relatedRepos as RelatedRepo[] | null) ?? [];
+  const videos = data.externalLinks.filter((l) => l.type === "video");
   const license = classifyLicense(robot.hardwareLicense);
   const use = robot.commercialUse;
   const note =
@@ -261,6 +285,32 @@ export function HostedElsewhere({ data }: { data: RobotPageData }) {
                   (the owner, 2026-10-24). */}
               {readOn && <> Facts read on {readOn}.</>}
             </p>
+            {related.length > 0 && (
+              <ul
+                aria-label="Other pages of this project"
+                className="mt-1 flex flex-col gap-1 text-[13px] leading-[1.6] text-muted"
+              >
+                {related.map((page) => {
+                  const elsewhere = pagePlatform(page.url);
+                  return (
+                    <li key={page.url}>
+                      Also on{" "}
+                      {elsewhere
+                        ? listingSiteName(PLATFORM_COLUMN[elsewhere], page.url)
+                        : "GitHub"}
+                      :{" "}
+                      <External
+                        href={page.url}
+                        className={`text-text ${inlineLink}`}
+                      >
+                        {page.url.replace(/^https:\/\/(github\.com\/)?/, "")}
+                      </External>
+                      {page.note && <> ({page.note})</>}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </div>
         </header>
 
@@ -318,6 +368,29 @@ export function HostedElsewhere({ data }: { data: RobotPageData }) {
             </External>
             .
           </p>
+          {videos.length > 0 && (
+            <div className="mt-5">
+              <h3 className="text-[15px] font-bold">Build videos</h3>
+              <ul className="mt-1 flex flex-col">
+                {videos.map((video) => (
+                  <li key={video.url} className="border-b border-border">
+                    <External
+                      href={video.url}
+                      className="flex min-h-11 items-center justify-between gap-4 py-1 text-[15px] font-semibold hover:text-link-hover"
+                    >
+                      <span className="[overflow-wrap:anywhere]">
+                        {video.label ?? "Video"}
+                        <span className="block text-[13px] font-normal text-muted">
+                          {siteOf(video.url)}
+                        </span>
+                      </span>
+                      <span aria-hidden="true">↗</span>
+                    </External>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </RobotSection>
 
         <RobotSection id="community" letter="B" title="Community">
