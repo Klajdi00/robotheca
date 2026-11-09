@@ -173,6 +173,23 @@ the header; say so in your status when you add it).
   and nothing noticed for weeks; the weekly look should tell a person
   when a robot's repository is gone or moved, never change the page by
   itself: docs/reports/lead-readings-2026-11-09.md, part 5.)
+- 2026-11-09 (the lead): **your four items are live** (8a64b80, deployed
+  at 21:13 UTC). The three runs, in docs/sim-ready/dry-run-2026-11-09-third.md:
+  (1) the third dry run: 24 pass, 40 fail; five new passes by the 1 cm
+  rule (armsync, micro-dog, open-mabel, openzero, popi), the three held
+  models fail with their reason, and **two arms that passed now fail**
+  (panther-robot-arm 2.4 cm, so-arm-102 1.9 cm: a slow, steady drift the
+  old speed limit let through): the owner decides; (2) the scout's second
+  trial: 20 added, 3 possibly buildable robots, 11 simulation models, 6
+  software: a robot's meshes inside a model folder still count as
+  hardware; the lead recommends counting only a parts list, CAD source or
+  print files outside description/, meshes/, assets/ and MJCF scenes,
+  leaving out simulators and model collections, and showing each find's
+  licence; (3) the weekly look's tick: 40 looked, 38 unchanged, 2
+  re-reading and waiting (licence files changed: 400mm-quadcopter-model,
+  agipix-quadrotor), no AI spent; every repository: none gone, 2 renamed
+  (mini-pupper, so-arm-102). Wait for the owner's answers before the next
+  step.
 
 ## Status
 

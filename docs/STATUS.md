@@ -5,7 +5,31 @@ so CLAUDE.md keeps only the rules. The phases themselves, with their
 acceptance criteria, are in docs/PLAN.md. Update this file when a phase or
 a beta step is done.
 
-## Now (2026-11-08)
+## Now (2026-11-09)
+
+- **Live: 8a64b80** (deployed 2026-11-09 at 21:13 UTC; backup
+  pre-deploy-20261109-2107; GitHub's full check passed, run 42603863399):
+  track A's "Before you build" card and "Suggest a correction" (with the
+  /privacy lines) and the assistant's 80% alert (€7 and 10 a day as the
+  defaults); track B's held models with no Sim-ready result, the 1 cm
+  rule, the scout's ranking and the weekly look (SIM_READY_LABEL, SCOUT and
+  WEEKLY_UPDATES off); track C's error pages and "My workshop" in the
+  account menu; no converted 3D preview without commercial use
+  (Toddlerbot); a team credit (Thing Tendon Hand); OSHWLab listings with
+  other pages and build videos; ROS 2's "Licensed per package.". The
+  server's watch.sh (backup watch.sh.bak-20261109-2115) and **Caddy's
+  "being updated" page** (503, Retry-After; backup
+  Caddyfile.bak-20261109-2114) are in.
+- **Live data, 2026-11-09, with the owner's go**: the nine OSHWHub
+  listings hidden (backup pre-oshwhub-hide-20261109-0955); EDA-Robot Dog
+  back as OSHWHub's sample page (OSHWLab link, credit "EasyEDA / OSHWLab /
+  JLCPCB"), the other eight hidden; Thing Tendon Hand moved to
+  s0415j/THING with the C103 Team credit; the software review: 103
+  entries published, 77 kept (docs/reviews/2026-11-09-software.md;
+  backups pre-software-review-20261109-1257 and -1305). Track B's three
+  runs: docs/sim-ready/dry-run-2026-11-09-third.md.
+
+## Earlier (2026-11-08)
 
 - **Live**: 5a8571c (2026-11-08 ~14:15 UTC): track A's robotheca.yaml
   checker and the guide's move (/robot-yaml redirects), /privacy's file
