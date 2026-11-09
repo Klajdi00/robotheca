@@ -179,3 +179,36 @@ YUBI (Toyota/yubi-hw) was published that day: docs/batches/scout-1108-report.md.
   (GitHub's API, 2026-11-08: license null, 0 stars, last push
   2026-10-15), so it can't go on Robotheca (the owner, 2026-11-08). It
   stays new in /admin/survey. Check again when a licence appears.
+
+## The X scout of 2026-11-09 (Grok; the owner's checks, the licences read from the files)
+
+- **Specialist** (handheld and actuated grippers, Hybrid Robotics, UC
+  Berkeley): its docs site (specialist-ai.github.io/specialist-docs/, no
+  robots.txt) states no licence; it links PDF manuals, a STEP zip, an
+  Onshape document and print plates, and a parts list (/bom/, no
+  prices). The GitHub organisation specialist-ai has six repositories,
+  MIT where a licence file exists (specialist at da29719c,
+  specialist_description at 56985a8b with 96 STL meshes: "MIT License /
+  Copyright (c) 2026 Hybrid Robotics"), but no licence is stated for the
+  hardware (the STEP files, the Onshape document). Later list (the
+  owner): check again when the hardware has a stated licence (its paper
+  is "coming soon").
+- **Project Caribou** (Arrow-air/project-caribou at 0559836, 2026-10-22):
+  a LICENSE file is there after all, at the root: "CERN Open Hardware
+  Licence Version 2 - Strongly Reciprocal", and the README says the same
+  (CERN-OHL-S-2.0). But the airframe CAD is not in the repository
+  (engineering/cad/build123d/ holds only .gitkeep files; the Fusion 360
+  workspace is kept outside) and the only parts lists are per circuit
+  board, none for the drone. Later list (the owner): check again when
+  the airframe files and a whole parts list are there. A civilian cargo
+  and agriculture drone, not a weapon (the owner, 2026-11-09).
+- **bot-reborn** (beasaltfish/bot-reborn at fb4858a, 2026-11-09; "MIT
+  License / Copyright (c) 2026 beasaltfish"): software only (no CAD, STL
+  or boards), a workbench that turns "a $4 toy robot" (a Silverlit Maze
+  Breaker, a commercial toy) into a talking AI robot with an old Android
+  phone and an FT232H board, or an ESP32-S3 board; its brain runs on
+  your computer but needs API keys for speech-to-text, a chat model and
+  text-to-speech (any OpenAI-compatible provider). It includes "a tarot
+  reader". Not a robot for the catalogue. **Left out of the software
+  catalogue too** (the owner, 2026-11-09): its tarot mode falls under the
+  halal filter.

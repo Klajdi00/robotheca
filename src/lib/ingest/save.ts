@@ -153,6 +153,13 @@ export async function saveRobot(
       create: data,
       update: data,
     });
+    // When its facts were read, and at which commit: the "Before you
+    // build" card's last line (track A, B12).
+    await tx.robotReading.upsert({
+      where: { robotId: saved.id },
+      create: { robotId: saved.id, commit: robot.sourceRef },
+      update: { commit: robot.sourceRef, readAt: new Date() },
+    });
     await tx.bomItem.deleteMany({ where: { robotId: saved.id } });
     await tx.buildStep.deleteMany({ where: { robotId: saved.id } });
     if (lines.length > 0) {

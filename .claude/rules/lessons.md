@@ -28,6 +28,8 @@ day a mistake happens or the owner corrects something.
 - Never `npx` a name missing from node_modules/.bin; format with `npx
   prettier --write <named files>`; `npm audit fix` never with
   `--omit=dev`, then `npm install`.
+- Command output goes to the scratchpad too, by its absolute path, never
+  `> ../x.log` (a lint log landed in projets/, 2026-11-09).
 - Before writing a file, check its name is free; a wrong file not used yet
   is rewritten, never deleted (deleting is refused even in the scratchpad).
 - Read the clock (`date`) before writing a date.
@@ -81,6 +83,9 @@ day a mistake happens or the owner corrects something.
   tests' database after a reader changes.
 - Scope locators to their section (strict mode); the route announcer is a
   role="alert"; a menu handles Escape on its own element.
+- A browser test written where it cannot run: each expected value checked
+  against the seed file before GitHub's full check (LeKiwi "Beginner",
+  2026-11-09).
 - A test doing real work gets its own timeout; a test failing only in full
   runs on `next dev` is checked on a build.
 - After a merge moves a route folder, the type check fails on stale route
@@ -140,6 +145,9 @@ day a mistake happens or the owner corrects something.
   blocks publishing is tried on two or three real runs; a re-read takes its
   files from the new reading (reread.ts), and an accessory's file is never
   the robot's (bom-files.ts).
+- Matching two tables by time: check which row is written first (a
+  question is saved before its LlmSpend rows) and that each match is one
+  to one, before trusting a count (2026-11-09).
 - A text built from a value is read for every value it takes; a yes/no
   fact read from two places takes the explicit one first.
 - Before promising a result: a dry run, the script's flags read, the page

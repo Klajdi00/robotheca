@@ -13,7 +13,9 @@ is my own estimate, it says so. "Not verified" means exactly that.
   license labels: yes. 13 the "Custom weights terms" label and the pi0 /
   pi0.5 correction: yes.
 - 4 limits: **20 questions per person per day** and a **€20 monthly AI
-  budget** to start.
+  budget** to start. For signed-in users (B10, the owner's yes of
+  2026-11-08): **10 a day** and **€7 a month**, now the code's defaults,
+  with an email at 80% of the cap (deploy/watch.sh).
 - 6 chat records kept 30 days, photos never kept: yes in principle; the
   exact privacy wording is shown to the owner before it goes live.
 - 7 the move to pgvector: yes, only after the first restore test of the

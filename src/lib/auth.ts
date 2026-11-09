@@ -17,6 +17,7 @@ import {
   signInEmail,
 } from "./mail/sign-in-link";
 import { prisma } from "./prisma-client";
+import { forgetSuggestionsOf } from "./suggestions/store";
 import { testMode } from "./test-mode";
 import { clientIp, signInLimits } from "./mail/sign-in-limits";
 
@@ -143,6 +144,9 @@ export const auth = betterAuth({
         await prisma.robothecaYamlProposal.deleteMany({
           where: { userId: user.id },
         });
+        // Suggested corrections (track A, B12): the accepted ones stay on
+        // their page, credited to "a Robotheca member".
+        await forgetSuggestionsOf(prisma, user.id);
         await prisma.importJob.updateMany({
           where: { reviewedById: user.id },
           data: { reviewedById: null },

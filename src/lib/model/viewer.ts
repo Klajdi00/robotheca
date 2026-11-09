@@ -7,7 +7,12 @@ import { shopLink, shopName } from "@/lib/bom/shop";
 import { shownLink } from "@/lib/links/affiliate";
 import { filesOn } from "@/lib/robots/links";
 import { heldModel } from "./held";
-import { isAssemblyPath, isStepPath, type ModelFile } from "./plan";
+import {
+  isAssemblyPath,
+  isStepPath,
+  type ModelFile,
+  previewAllowed,
+} from "./plan";
 
 // What the robot page hands to the 3D viewer. Pure data, safe in the browser:
 // every file the viewer may download is listed here, decided at seed/import
@@ -117,6 +122,7 @@ export function viewerModel(robot: {
   sourceRepo: string;
   sourceRef: string;
   hardwareLicense: string;
+  commercialUse: "YES" | "NO" | "UNKNOWN";
   previewOptOut: boolean;
   partLinks: unknown;
   robothecaPartLinks: unknown;
@@ -129,8 +135,10 @@ export function viewerModel(robot: {
   const meshes = files.filter((f) => f.path !== model.urdfPath);
   if (meshes.length === 0) return null;
 
+  // A preview made while the licence read YES is never shown once it reads
+  // otherwise (the owner, 2026-11-09): the original files from GitHub.
   const hasPreview =
-    !robot.previewOptOut &&
+    previewAllowed(robot) &&
     model.previewBytes !== null &&
     model.converterVersion !== null;
   // The browser reads STL only: STEP files need the converted preview.

@@ -1,5 +1,12 @@
 # Robots hosted outside GitHub: plan (2026-10-24)
 
+**2026-11-09 (the owner): the nine OSHWHub listings are hidden** (status
+DRAFT, nothing deleted; backup pre-oshwhub-hide-20261109-0955): OSHWHub
+and JLCPCB must get each creator's authorization before their projects
+are shared. Nothing from OSHWHub goes on Robotheca until its creator
+agrees through the OSHWHub team (docs/REVIEW_RULES.md, rule 10). The
+MakerWorld listing (Dolphin Arm) is not concerned.
+
 The owner's request (2026-10-24): list the Chinese robots of
 `docs/batches/asia-robots-2026-10-24.md`, section B, whose files are on
 OSHWHub or MakerWorld, without ever reading those sites automatically.

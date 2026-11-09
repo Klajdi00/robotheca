@@ -33,7 +33,8 @@ test.describe("prices in the visitor's currency", () => {
     page,
   }) => {
     await page.goto("/robots/koriobots");
-    const info = page.getByRole("region", { name: "Project information" });
+    // The cost sits in "Before you build" (track A, B12).
+    const info = page.getByRole("region", { name: "Before you build" });
     await expect(info).toContainText(/approx\. £\d[\d,]*/);
     await info.getByRole("button", { name: "Change currency" }).click();
     await info

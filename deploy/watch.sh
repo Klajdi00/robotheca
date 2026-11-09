@@ -2,7 +2,8 @@
 # Server alerts by email (the owner's capacity fix 6, 2026-10-28): every 5
 # minutes (robotheca-watch.timer) this looks at the disk, the memory, the
 # five containers, both web processes, last night's backup and last night's
-# visit count (since 2026-11-04). When the list
+# visit count (since 2026-11-04), and the build assistant's monthly budget
+# (80% and the cap, since B10). When the list
 # of problems changes, it sends one email to contact@robotheca.org through
 # Brevo (the site's own sender): the problems, or "all clear" once they are
 # gone. Nothing is sent while nothing changes, and at most 12 emails a day.
@@ -89,6 +90,26 @@ if [ -f "$conf" ]; then
   fi
 fi
 
+# The build assistant's monthly budget (track A, B10, the owner's yes of
+# 2026-11-08): one alert at 80% of the cap, another once it is reached
+# (the assistant then rests until the 1st). The same count as the site's
+# own check before every call (src/lib/llm/spend.ts assistantSpentEur):
+# LlmSpend, scope "assistant", in euros, since the 1st of the month (UTC);
+# the cap is ASSISTANT_BUDGET_EUR in .env, 7 when unset (assistantBudgetEur).
+# The wording names the cap, never the amount spent, so each alert is sent
+# once; the new month's first check finds nothing and sends "all clear".
+ASSISTANT_ALERT_PERCENT=80
+budget=$(sed -n 's/^ASSISTANT_BUDGET_EUR=//p' .env | head -n 1 | tr -d '"[:space:]')
+awk -v b="${budget:-x}" 'BEGIN { exit !(b ~ /^[0-9]+(\.[0-9]+)?$/ && b > 0) }' || budget=7
+spent=$(docker compose exec -T db psql -U robotheca -d robotheca -tAc \
+  "SELECT coalesce(sum(amount), 0) FROM \"LlmSpend\" WHERE scope = 'assistant' AND currency = 'EUR' AND \"createdAt\" >= date_trunc('month', now() AT TIME ZONE 'UTC')" 2>/dev/null | tr -d '[:space:]')
+level=$(awk -v s="${spent:-x}" -v b="$budget" -v p="$ASSISTANT_ALERT_PERCENT" \
+  'BEGIN { if (s !~ /^[0-9]+(\.[0-9]+)?$/) print "unknown"; else if (s >= b) print "cap"; else if (s >= b * p / 100) print "near"; else print "ok" }')
+case "$level" in
+  cap) add "The build assistant has used all of this month's €$budget budget and rests until the 1st of next month (ASSISTANT_BUDGET_EUR in .env)." ;;
+  near) add "The build assistant has used ${ASSISTANT_ALERT_PERCENT}% of this month's €$budget budget. At €$budget it rests until the 1st of next month (ASSISTANT_BUDGET_EUR in .env)." ;;
+esac
+
 # Software licence files that changed after a person's review (the owner,
 # 2026-11-04): the page keeps the reviewed licence until it is reviewed
 # again (src/lib/software/check.ts).
@@ -118,6 +139,23 @@ if [ "$scout_on" = on ]; then
     none:*|r:-1|*:) ;;
     *:-1) add "The scout has not finished a daily run yet: see the worker's log." ;;
     *) [ "$scout_hours" -ge "$BACKUP_HOURS" ] 2>/dev/null && add "The scout has not finished a daily run for ${scout_hours} hours." ;;
+  esac
+fi
+
+# The weekly look at each robot's repository (track B,
+# src/lib/updates/weekly.ts): robots whose repository answered 404 or
+# under another address at their last look. Their pages are unchanged; a
+# person decides (the lead, 2026-11-09: Thing Tendon Hand's was gone for
+# weeks, unnoticed). Only while WEEKLY_UPDATES=on in .env.
+weekly_on=$(sed -n 's/^WEEKLY_UPDATES=//p' .env | head -n 1 | tr -d '"')
+if [ "$weekly_on" = on ]; then
+  repos=$(docker compose exec -T db psql -U robotheca -d robotheca -tAc \
+    "SELECT count(*) FROM (SELECT DISTINCT ON (\"robotId\") outcome FROM \"RobotUpdate\" ORDER BY \"robotId\", \"createdAt\" DESC) last WHERE outcome IN ('gone', 'moved')" 2>/dev/null | tr -d '[:space:]')
+  case "$repos" in
+    ''|0) ;;
+    *[!0-9]*) ;;
+    1) add "1 robot's repository is gone or has moved: its page is unchanged until you decide. See /admin/scout." ;;
+    *) add "$repos robots' repositories are gone or have moved: their pages are unchanged until you decide. See /admin/scout." ;;
   esac
 fi
 

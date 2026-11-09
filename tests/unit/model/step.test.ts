@@ -126,11 +126,15 @@ describe("which STEP files make the 3D view", () => {
 });
 
 describe("the viewer and STEP files", () => {
-  const robot = (previewBytes: number | null) => ({
+  const robot = (
+    previewBytes: number | null,
+    commercialUse: "YES" | "NO" = "YES",
+  ) => ({
     slug: "s",
     sourceRepo: "https://github.com/a/b",
     sourceRef: "c".repeat(40),
     hardwareLicense: "MIT",
+    commercialUse,
     previewOptOut: false,
     partLinks: null,
     robothecaPartLinks: null,
@@ -150,6 +154,8 @@ describe("the viewer and STEP files", () => {
   it("shows only the converted preview: browsers cannot read STEP", () => {
     expect(viewerModel(robot(null))).toBeNull();
     expect(viewerModel(robot(5000))?.mode).toBe("preview");
+    // Without commercial use, no converted preview: no 3D view of STEP.
+    expect(viewerModel(robot(5000, "NO"))).toBeNull();
   });
 });
 

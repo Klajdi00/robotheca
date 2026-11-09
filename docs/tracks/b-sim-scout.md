@@ -155,8 +155,122 @@ the header; say so in your status when you add it).
   held.ts hides only the 3D viewer; sim-ready.ts still passes miniloong,
   coconuts and homebot. Before the label goes on, simReady must answer
   "no" for a robot whose model is held (the doc's "For track B", item 1).
+- 2026-11-09 (the owner): **proposal B: yes, with a 1 cm limit, not
+  5 cm**: "still moving" judged on `endDrift` over the last half second
+  (under 1 cm passes), instead of the fastest instant. **And the held
+  models give no Sim-ready result**: a robot whose 3D model is held in
+  src/lib/model/held.ts (MiniLoong, CocoNuts and HomeBot; Bambot and
+  AlohaMini2 too) gets neither a pass nor a failure reason; the dry run
+  prints it apart. **The label stays off** until the owner has seen a
+  **third dry run** with both. Write "Ready for the check: <commit>" for
+  both (with a unit test each); the lead checks, bundles them in a deploy
+  on the owner's go, then runs the third dry run. Also answer items 2 and
+  3 of docs/sim-ready/dry-run-2026-11-09.md, "For track B" (why giraffe
+  changed; whether nanoloong-bipedal and tinkerv2 are the same model).
+  Then, as before: the scout's ranking fix, then the weekly update from a
+  repository's newest commit. (The lead, for that update: Thing Tendon
+  Hand's repository, SeMinKong/THING, now answers 404 with no redirect,
+  and nothing noticed for weeks; the weekly look should tell a person
+  when a robot's repository is gone or moved, never change the page by
+  itself: docs/reports/lead-readings-2026-11-09.md, part 5.)
 
 ## Status
+
+### 2026-11-09 (later): waiting for the check, the third dry run and the scout's second trial
+
+**The owner's answers, as built:** "Try it in the browser" stays hidden
+for held robots; a creator's own robot is only noted by the weekly look
+(the creator updates with "Edit it"). **For track A, through the lead:**
+the line "Your repository has a newer commit: update the page" on the
+creator's manage page; the weekly look records such robots as
+RobotUpdate rows with outcome "creator" (the newest commit in
+`toCommit`).
+
+**Ready for the check: d688e81** (with everything since 7137dea; main
+merged at d7a8d27): the weekly look tells a person when a robot's
+repository is **gone** (GitHub answers 404 or private: deleted or made
+private, it cannot say which, as for Thing Tendon Hand) or **moved** (it
+answers under another address: GitHub follows a rename or a transfer).
+Neither re-reads or changes the page. /admin/scout lists them under
+"Repositories gone or moved" (screenshot at 390 px with a long name: no
+sideways scroll), and deploy/watch.sh emails when any robot's latest look
+found one (only while WEEKLY_UPDATES=on; its query tried on a test
+database: a robot that recovered is not counted). deploy/watch.sh is to
+be copied to the server with the deploy.
+
+**Waiting for:** the lead's check of this branch, the third Sim-ready
+dry run, and the scout's second trial on the server. Nothing else in my
+brief moves before them.
+
+### 2026-11-09 (Monday morning)
+
+**Ready for the check** (up to 4839a1e; main merged at dd75df4). The
+label stays off until the owner has seen a third dry run.
+1. **Held models give no Sim-ready answer** (ecd758e): simReady answers
+   "no" for every robot in src/lib/model/held.ts, with its held reason
+   (miniloong, coconuts, homebot, bambot, alohamini2). "Try it in the
+   browser" is hidden for them too: held.ts says such a robot shows no 3D
+   viewer, and the simulator would run the wrong model under its name.
+2. **Proposal B, 1 cm** (8795a63): "still moving" means a part moved more
+   than 1 cm in the last half second; the end speed and spin are recorded,
+   not judged. On the second dry run's numbers: popi, armsync, open-mabel
+   and micro-dog pass, openzero is on the line (exactly 1 cm: passes),
+   nanoloong-bipedal, tinkerv2 and poppy-humanoid still fail. **No new
+   check is needed for the third dry run**: simReady judges the stored
+   measures again with today's limits (the measures are unchanged,
+   version 4). /sim-ready says so.
+3. **The scout's ranking** (06e87ee), from the lead's trial: each new
+   find's repository is read through the GitHub API (details and file
+   list, at most 60 finds a day, 3 calls each; no file downloaded). A
+   robotheca.yaml always counts; otherwise it needs parts to print, CAD,
+   a board or a parts list: a URDF or MuJoCo scene alone is left out, as
+   are forks, archives and unreadable repositories. Ranked: robotheca.yaml
+   first, then the number of build kinds, then stars, then the name.
+   /admin/scout shows how many were left out. Ready for the second trial.
+4. **The weekly look at a repository's newest commit** (4839a1e), moved
+   from track A: once a week per published GitHub robot (at most 40 a
+   tick). The same files: noted, the pin stays. Changed files start the
+   import's re-read at that commit (the card's words kept); once read,
+   changed licence files wait for a person, otherwise the batch's own
+   checks decide: Robotheca publishes, or it waits on /admin/suggestions
+   with the reasons. A creator's own robot: only noted (question 1). Each
+   look is a RobotUpdate row (new migration 20261109083901_b_robot_updates,
+   checked with `prisma migrate diff`: no difference). Off until
+   `WEEKLY_UPDATES=on` (deploy/env.example); the lead tries it on the
+   server first.
+- Checks: lint, type check, unit tests (1,997), database tests (218
+  passed; the 17 assistant tests still need pgvector 0.7+ here).
+
+**The dry run's two other points:**
+- **giraffe** (pass in version 1, fail in version 4): version 3 fixed
+  the speed measurement (each part's own centre of mass; version 1 read
+  it at a point near the robot's base). Its gripper's swing (16 cm in the
+  last half second) was there before and was read too slow. With B it
+  still fails, rightly: 16 cm is a real swing, not a shake. Why the
+  gripper swings needs its model, which I may not read (GitHub is read
+  only through the fixtures here): the lead can try it in "Try it in the
+  browser" and watch the gripper.
+- **nanoloong-bipedal and tinkerv2**: identical numbers twice. Their
+  stored checks list the files each loaded (`files` and `source` in
+  RobotModel.simulation): the same paths in two repositories would mean
+  one is a copy of the other.
+
+**For the lead:**
+- The weekly re-read of a Robotheca robot goes through the import, which
+  may ask the AI to fill the card (the batch's own daily limit and budget,
+  src/lib/llm/spend.ts), as `npm run robots:reread` does. Worth watching
+  on the first week.
+
+**Questions for the owner:**
+1. **A creator's own robot** (one who signed in and published it): when
+   its repository changes, should Robotheca update the page by itself?
+   Options: (a) no: the page keeps its commit and Robotheca only notes the
+   newer one; the creator updates with "Edit it" (as built); (b) yes, the
+   same as Robotheca's robots (re-read, the checks, a licence change waits
+   for a person). **I recommend (a)**, plus a line on the creator's manage
+   page, "Your repository has a newer commit: update the page" (the
+   manage page is track A's), so the creator stays in charge of their
+   page.
 
 ### 2026-11-08 (A and C built)
 

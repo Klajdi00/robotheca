@@ -68,10 +68,13 @@ describe("searchArxiv", () => {
       description: "Paper: A Low-Cost Robot Arm (test fixture)",
       via: ["arxiv:2611.00001v1"],
       papers: ["https://arxiv.org/abs/2611.00001v1"],
-      files: [{ path: "urdf/new_arm.urdf", kind: "urdf" }],
+      files: [
+        { path: "urdf/new_arm.urdf", kind: "urdf" },
+        { path: "bom.csv", kind: "parts" },
+      ],
     });
     expect(scoutNotes(arm, "2026-11-08")).toBe(
-      "Found by the scout on 2026-11-08 (arxiv:2611.00001v1). Files: urdf/new_arm.urdf. Paper: https://arxiv.org/abs/2611.00001v1.",
+      "Found by the scout on 2026-11-08 (arxiv:2611.00001v1). Files: urdf/new_arm.urdf, bom.csv. Paper: https://arxiv.org/abs/2611.00001v1.",
     );
   });
 

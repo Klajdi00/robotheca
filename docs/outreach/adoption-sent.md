@@ -1,0 +1,38 @@
+# robotheca.yaml adoption: what was sent
+
+Sent from the owner's GitHub account (Klajdi00), at most 5 a day, issues
+and pull requests together (docs/adoption/README.md, the sending rules).
+Each file and message exactly as in its draft; each checked the same day
+against the live robot page (type, level, licences, cost), with every
+`files` path found at the repository's newest commit, the whole file
+valid in Robotheca's checker, and no robotheca.yaml, robot.yaml or
+earlier Robotheca issue or pull request in the repository. Each one adds
+robotheca.yaml on a branch `add-robotheca-yaml` of a fork in Klajdi00's
+account, maintainers allowed to edit it. No follow-up unless the creator
+answers.
+
+**The forks** (the owner, 2026-11-09): kept in Klajdi00's account until
+their pull request is merged or closed; then the lead tells the owner
+which forks can be deleted (the owner deletes them, or says so). The
+daily report lists the state of each pull request.
+
+## 2026-11-09 (the owner's yes of the same day): 5 of 5
+
+| Robot | Pull request | At the creator's newest commit |
+|---|---|---|
+| SO-101 | https://github.com/TheRobotStudio/SO-ARM100/pull/194 | a758567 |
+| LeKiwi | https://github.com/SIGRobotics-UIUC/LeKiwi/pull/35 | efa608d |
+| Koch v1.1 | https://github.com/jess-moss/koch-v1-1/pull/29 | 1a553e1 |
+| Open Duck Mini v2 | https://github.com/apirrone/Open_Duck_Mini/pull/60 (branch v2) | b23317a |
+| Koriobots | https://github.com/madelinegannon/koriobots/pull/2 | 3cb1d7e |
+
+Held back the same day: **PAROL6**. Its creator moved the 3D models to
+Source-Robotics/robot_descriptions on 4 and 5 November, so the draft's
+`urdf` path no longer exists; track A reworks the draft first.
+
+## Next, in the README's order
+
+MABEL and YUBI need their level from the live page first. The issues
+(not pull requests) go to Toyota (YUBI), NASA JPL and NVIDIA; Seeed and
+Menlo Research wait until they have answered Robotheca's earlier
+messages.

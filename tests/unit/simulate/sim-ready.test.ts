@@ -126,6 +126,16 @@ describe("simReady", () => {
     });
   });
 
+  it("judges stored measures with today's limits, without a new check (proposal B)", () => {
+    // Stored by version 4 with the old verdict: popi shook in place.
+    const stored = {
+      ...judgePhysics({ ...measures, endSpeed: 0.52, endDrift: 0.001 }),
+      passed: false,
+      problems: ["It was still moving after 3 seconds (0.52 m/s)."],
+    };
+    expect(simReady(robot({ ...loaded, physics: stored })).ready).toBe(true);
+  });
+
   it("is not ready when MuJoCo needed the creator's physics changed", () => {
     for (const a of ["minimum_mass", "inertia", "mesh_shell"]) {
       const result = simReady(robot({ ...loaded, adjustments: [a] }));
@@ -137,6 +147,20 @@ describe("simReady", () => {
     expect(
       simReady(robot({ ...loaded, adjustments: ["mesh_simplified"] })).ready,
     ).toBe(true);
+  });
+
+  it("is not ready when its 3D model is held: not the robot (the owner, 2026-11-09)", () => {
+    for (const repo of [
+      "https://github.com/loongOpen/MiniLoong",
+      "https://github.com/MarcDcls/coconuts/",
+      "https://github.com/choco-robot/HomeBot",
+    ]) {
+      const result = simReady(robot(loaded, repo));
+      expect(result.ready).toBe(false);
+      expect(result.ready === false && result.reasons[0]).toMatch(
+        /is .*not|earlier generation/,
+      );
+    }
   });
 
   it("is not ready when held back after a check by eye, matched by repository", () => {
@@ -184,6 +208,14 @@ describe("simulationFiles", () => {
     expect(
       simulationFiles(simulated("mjcf", "https://github.com/a/arm/"))?.scene,
     ).toBe("urdf/scene.xml");
+  });
+
+  it("is null for a held model: no 3D viewer, no simulation", () => {
+    expect(
+      simulationFiles(
+        simulated("urdf", "https://github.com/choco-robot/HomeBot"),
+      ),
+    ).toBe(null);
   });
 
   it("is null off GitHub", () => {

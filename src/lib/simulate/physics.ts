@@ -41,10 +41,12 @@ export const fellOver = (tiltDegrees: number | null | undefined): boolean =>
 
 /** Thresholds (calibrated on the live models after a deploy). */
 export const PHYSICS_LIMITS = {
-  /** Fastest part at the end (m/s). */
-  endSpeed: 0.5,
-  /** Fastest spin at the end (rad/s). */
-  endSpin: 10,
+  /**
+   * How far any part may still move in the last half second (m): the
+   * owner's 1 cm of 2026-11-09 (proposal B). A part shaking in place
+   * reads fast but stays put; the speed and spin are recorded, not judged.
+   */
+  endDrift: 0.01,
   /** A part farther than this many model sizes from its start flew off. */
   extents: 3,
   /** ...and never less than this (m): a small robot may still sag. */
@@ -412,12 +414,9 @@ export function judgePhysics(measures: PhysicsMeasures): PhysicsCheck {
     problems.push(
       `A part moved ${m.maxDisplacement.toFixed(1)} m from where it started: it flew off or fell away.`,
     );
-  if (
-    m.finite &&
-    (m.endSpeed > PHYSICS_LIMITS.endSpeed || m.endSpin > PHYSICS_LIMITS.endSpin)
-  )
+  if (m.finite && m.endDrift > PHYSICS_LIMITS.endDrift)
     problems.push(
-      `It was still moving after ${m.seconds} seconds (${m.endSpeed.toFixed(2)} m/s).`,
+      `It was still moving after ${m.seconds} seconds (a part moved ${(m.endDrift * 100).toFixed(1)} cm in the last half second).`,
     );
   if (m.invalidMasses > 0)
     problems.push(

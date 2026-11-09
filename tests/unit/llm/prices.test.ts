@@ -57,8 +57,8 @@ describe("what a model call costs", () => {
 });
 
 describe("the assistant's monthly budget", () => {
-  it("is €20 unless ASSISTANT_BUDGET_EUR says otherwise", () => {
-    expect(assistantBudgetEur()).toBe(20);
+  it("is €7 unless ASSISTANT_BUDGET_EUR says otherwise", () => {
+    expect(assistantBudgetEur()).toBe(7);
     vi.stubEnv("ASSISTANT_BUDGET_EUR", "5");
     expect(assistantBudgetEur()).toBe(5);
   });

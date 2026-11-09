@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Fragment } from "react";
 import { FavouriteButton } from "@/components/favourites/favourites";
 import { type BarItem, SectionBar } from "@/components/robots/section-bar";
 import { type BomRow, BomTable } from "@/components/robots/bom-table";
@@ -66,9 +67,16 @@ import {
   type SoftwareElsewhere,
   softwareElsewhere,
 } from "@/lib/robots/software-elsewhere";
+import { teamCredit } from "@/lib/robots/team-credits";
 import { thingiverseDesign, thingUrl } from "@/lib/robots/thingiverse";
 import { classifyLicense, classifyRobotLicenses } from "@/lib/licenses";
 import { REASON_NOTE, USE_LABEL } from "@/components/robots/license-notes";
+import {
+  BeforeYouBuildCard,
+  cardDay,
+} from "@/components/before-you-build/card";
+import { beforeYouBuildData } from "@/lib/before-you-build/data";
+import { fieldLabel, suggestionsShown } from "@/lib/suggestions/fields";
 import { HostedElsewhere } from "@/components/robots/hosted-elsewhere";
 import {
   PLATFORM_COLUMN,
@@ -602,13 +610,31 @@ export default async function RobotPage({
   const elsewhere = softwareElsewhere(robot.sourceRepo);
   const suggester = data.suggestedBy;
   const custom = (robot.customLicenses ?? {}) as unknown as CustomLicenses;
-  const creator = robot.sourceOwner && (
+  const profile = (login: string) => (
     <External
-      href={`https://github.com/${robot.sourceOwner}`}
+      key={login}
+      href={`https://github.com/${login}`}
       className={`font-semibold ${inlineLink}`}
     >
-      @{robot.sourceOwner}
+      @{login}
     </External>
+  );
+  // A team credited as its licence names it, with its members
+  // (team-credits.ts): "C103 Team (@s0415j and @SeMinKong)".
+  const team = teamCredit(robot.sourceRepo);
+  const creator = team ? (
+    <>
+      {team.team} (
+      {team.members.map((login, i) => (
+        <Fragment key={login}>
+          {i === 0 ? null : i === team.members.length - 1 ? " and " : ", "}
+          {profile(login)}
+        </Fragment>
+      ))}
+      )
+    </>
+  ) : (
+    robot.sourceOwner && profile(robot.sourceOwner)
   );
   const specItems = formatSpecs(specs);
   const framework = frameworkName(software?.framework);
@@ -848,6 +874,181 @@ export default async function RobotPage({
   // The facts and main buttons, written once (item 21, the owner,
   // 2026-11-04: key facts in the side column only): under the header on
   // phones, in the side column from 1024 px.
+  // "Before you build" (track A, B12, the owner's yes of 2026-11-08): the
+  // cost, tools, level, time and licences at the top of the page, in one
+  // card; the facts box keeps what the card does not show.
+  // Both shop columns a parts list can have (its own, and an EU shop).
+  const byb = await beforeYouBuildData(
+    robot.id,
+    robot.bomItems.flatMap((i) => [i.supplierUrl, i.euSupplierUrl]),
+  );
+  // A cost a reader corrected ("Suggest a correction", B12) says so, not
+  // "As stated by the creator".
+  const costCredit = [...byb.credits]
+    .reverse()
+    .find(
+      (c) =>
+        c.value?.field === "cost" &&
+        cost?.source === "readme" &&
+        c.value.amount === robot.estimatedCost &&
+        c.value.currency === robot.estimatedCostCurrency,
+    );
+  const costContent = (
+    <>
+      {cost ? (
+        <>
+          <span className="block text-[24px] leading-tight font-extrabold">
+            {cost.partial && <span>From </span>}
+            <Price
+              amount={cost.amount}
+              min={cost.min}
+              under={cost.under}
+              currency={cost.currency}
+              eur={costEur}
+              rateDate={rateDate}
+              changeable
+            />
+          </span>
+          {cost.leavesOut && (
+            <span className="mt-0.5 block text-[14px] font-normal text-text-2">
+              {cost.leavesOut}
+            </span>
+          )}
+          {leavesOutFilament(
+            robot.printHours,
+            robot.bomItems,
+            hasPrintedParts(
+              hasPrintableParts(data.buildability, robot.tools),
+              robot.tools,
+            ),
+          ) && (
+            <span className="mt-0.5 block text-[14px] font-normal text-text-2">
+              excluding 3D-printing filament
+            </span>
+          )}
+          <details className="mt-1 text-[13px] font-normal text-muted">
+            <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-link hover:text-link-hover">
+              How we got this number
+            </summary>
+            {/* Paths in these notes may not fit the column on a
+                    phone (MABEL's bom_summary.json, 2026-11-04). */}
+            {cost.note && (
+              <span className="block break-words">{cost.note}.</span>
+            )}
+            <span className="mt-1 block break-words">
+              {cost.label
+                ? cost.label
+                : costCredit
+                  ? `As corrected on ${cardDay(costCredit.decidedAt)} from a source a reader gave, checked by Robotheca.`
+                  : cost.source === "stated"
+                    ? `As stated by the creator in ${cost.path}.`
+                    : cost.source === "readme"
+                      ? "As stated by the creator."
+                      : cost.partial
+                        ? "Total of the priced parts."
+                        : "Total of the parts list."}
+              {cost.sourceLink && (
+                <>
+                  {" "}
+                  <External href={cost.sourceLink.url} className={inlineLink}>
+                    {cost.sourceLink.text}
+                  </External>
+                  .
+                </>
+              )}
+            </span>
+          </details>
+        </>
+      ) : (
+        <>
+          <span className="font-semibold text-text">Unknown</span>
+          <span className="block text-[13px] font-normal text-muted">
+            Not stated by the creator, and the parts list has no complete total.
+          </span>
+        </>
+      )}
+      {kit && (
+        <span className="block text-[13px] font-normal text-text-2">
+          Also sold as{" "}
+          {/* The link names what it opens: the maker's order page. */}
+          <External href={kit.url} className={inlineLink}>
+            {kit.what} by {kit.seller}
+          </External>
+          , read on {kitDay.format(new Date(`${kit.readOn}T00:00:00Z`))}
+        </span>
+      )}
+    </>
+  );
+  const licenceContent = (
+    <>
+      {robot.hardwareLicense === robot.softwareLicense ? (
+        <span className="block">
+          <span className="font-semibold">
+            {licenseValue(robot.hardwareLicense, custom)}
+          </span>
+          , hardware and software
+        </span>
+      ) : (
+        <>
+          <span className="block">
+            Hardware:{" "}
+            <span className="font-semibold">
+              {licenseValue(robot.hardwareLicense, custom)}
+            </span>
+          </span>
+          <span className="block">
+            Software:{" "}
+            <span className="font-semibold">
+              {licenseValue(robot.softwareLicense, custom)}
+            </span>
+            <SoftwareFrom elsewhere={elsewhere} />
+          </span>
+        </>
+      )}
+      <span
+        className={`block text-[13px] ${
+          robot.commercialUse === "YES" ? "text-success" : "text-warning"
+        }`}
+      >
+        Commercial use: {USE_LABEL[robot.commercialUse]}
+      </span>
+    </>
+  );
+  const timeParts = [
+    robot.handsOnHours !== null && `${hours(robot.handsOnHours)} hands-on`,
+    robot.printHours !== null && `${hours(robot.printHours)} printing`,
+  ].filter(Boolean);
+  const beforeYouBuild = (
+    <BeforeYouBuildCard
+      facts={{
+        slug: robot.slug,
+        cost: { known: true, value: costContent },
+        shopLinks: byb.shopLinks
+          ? { known: true, value: byb.shopLinks }
+          : {
+              known: false,
+              why:
+                rows.length > 0
+                  ? "The parts list has no shop links."
+                  : "No parts list Robotheca can read.",
+            },
+        tools:
+          robot.tools.length > 0
+            ? { known: true, value: robot.tools.join(", ") }
+            : { known: false, why: "The creator does not list them." },
+        level: LEVEL_LABELS[robot.difficulty],
+        time:
+          timeParts.length > 0
+            ? { known: true, value: timeParts.join(", ") }
+            : { known: false, why: "The creator does not state it." },
+        licence: licenceContent,
+        readFrom: byb.reading
+          ? `commit ${byb.reading.commit.slice(0, 7)}, read on ${cardDay(byb.reading.readAt)}`
+          : `commit ${robot.sourceRef.slice(0, 7)}`,
+        suggestionsOpen: suggestionsShown(),
+      }}
+    />
+  );
   const projectInfo = (where: "header" | "side") => (
     <section aria-labelledby={`info-title-${where}`}>
       <h2 id={`info-title-${where}`} className="sr-only">
@@ -878,95 +1079,6 @@ export default async function RobotPage({
             </dd>
           </div>
         )}
-        {/* The price large, then what it leaves out; how the number was
-            reached behind a click (the owner, 2026-11-07). */}
-        <Spec term="Estimated cost" stacked={cost !== null}>
-          {cost ? (
-            <>
-              <span className="block text-[24px] leading-tight font-extrabold">
-                {cost.partial && <span>From </span>}
-                <Price
-                  amount={cost.amount}
-                  min={cost.min}
-                  under={cost.under}
-                  currency={cost.currency}
-                  eur={costEur}
-                  rateDate={rateDate}
-                  changeable
-                />
-              </span>
-              {cost.leavesOut && (
-                <span className="mt-0.5 block text-[14px] font-normal text-text-2">
-                  {cost.leavesOut}
-                </span>
-              )}
-              {leavesOutFilament(
-                robot.printHours,
-                robot.bomItems,
-                hasPrintedParts(
-                  hasPrintableParts(data.buildability, robot.tools),
-                  robot.tools,
-                ),
-              ) && (
-                <span className="mt-0.5 block text-[14px] font-normal text-text-2">
-                  excluding 3D-printing filament
-                </span>
-              )}
-              <details className="mt-1 text-[13px] font-normal text-muted">
-                <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-link hover:text-link-hover">
-                  How we got this number
-                </summary>
-                {/* Paths in these notes may not fit the column on a
-                    phone (MABEL's bom_summary.json, 2026-11-04). */}
-                {cost.note && (
-                  <span className="block break-words">{cost.note}.</span>
-                )}
-                <span className="mt-1 block break-words">
-                  {cost.label
-                    ? cost.label
-                    : cost.source === "stated"
-                      ? `As stated by the creator in ${cost.path}.`
-                      : cost.source === "readme"
-                        ? "As stated by the creator."
-                        : cost.partial
-                          ? "Total of the priced parts."
-                          : "Total of the parts list."}
-                  {cost.sourceLink && (
-                    <>
-                      {" "}
-                      <External
-                        href={cost.sourceLink.url}
-                        className={inlineLink}
-                      >
-                        {cost.sourceLink.text}
-                      </External>
-                      .
-                    </>
-                  )}
-                </span>
-              </details>
-            </>
-          ) : (
-            <span className="font-normal text-muted">Not stated</span>
-          )}
-          {kit && (
-            <span className="block text-[13px] font-normal text-text-2">
-              Also sold as{" "}
-              {/* The link names what it opens: the maker's order page. */}
-              <External href={kit.url} className={inlineLink}>
-                {kit.what} by {kit.seller}
-              </External>
-              , read on {kitDay.format(new Date(`${kit.readOn}T00:00:00Z`))}
-            </span>
-          )}
-        </Spec>
-        <Spec term="Level">{LEVEL_LABELS[robot.difficulty]}</Spec>
-        {robot.handsOnHours !== null && (
-          <Spec term="Hands-on time">{hours(robot.handsOnHours)}</Spec>
-        )}
-        {robot.printHours !== null && (
-          <Spec term="Print time">{hours(robot.printHours)}</Spec>
-        )}
         <Spec term="Parts">
           {rows.length > 0 ? (
             `${rows.length} ${rows.length === 1 ? "line" : "lines"}`
@@ -986,31 +1098,6 @@ export default async function RobotPage({
             <span className="font-normal text-muted">Not listed</span>
           )}
         </Spec>
-        {robot.tools.length > 0 && (
-          <Spec term="Tools">{robot.tools.join(", ")}</Spec>
-        )}
-        {robot.hardwareLicense === robot.softwareLicense ? (
-          <Spec term="Licenses" stacked>
-            {licenseValue(robot.hardwareLicense, custom)}
-            <span className="font-normal">, hardware and software</span>
-          </Spec>
-        ) : (
-          <>
-            <Spec
-              term="Hardware license"
-              stacked={robot.hardwareLicense.length > LONG_VALUE}
-            >
-              {licenseValue(robot.hardwareLicense, custom)}
-            </Spec>
-            <Spec
-              term="Software license"
-              stacked={robot.softwareLicense.length > LONG_VALUE || !!elsewhere}
-            >
-              {licenseValue(robot.softwareLicense, custom)}
-              <SoftwareFrom elsewhere={elsewhere} />
-            </Spec>
-          </>
-        )}
         {robot.documentationLicense && (
           <Spec
             term="Documentation license"
@@ -1019,15 +1106,6 @@ export default async function RobotPage({
             {licenseValue(robot.documentationLicense, custom)}
           </Spec>
         )}
-        <Spec term="Commercial use">
-          <span
-            className={
-              robot.commercialUse === "YES" ? "text-success" : "text-warning"
-            }
-          >
-            {USE_LABEL[robot.commercialUse]}
-          </span>
-        </Spec>
         {worksWith.length > 0 && (
           <Spec term="Works with">{worksWith.join(", ")}</Spec>
         )}
@@ -1240,6 +1318,8 @@ export default async function RobotPage({
                 {robot.summary}
               </p>
             )}
+
+            <div className="mt-[18px]">{beforeYouBuild}</div>
 
             <div className="lg:hidden">
               <div className="mt-[18px]">{projectInfo("header")}</div>
@@ -1888,6 +1968,21 @@ export default async function RobotPage({
                 <Spec term="Commercial use">
                   {USE_LABEL[robot.commercialUse]}
                 </Spec>
+                {byb.credits.length > 0 && (
+                  <Spec term="Corrections">
+                    <ul>
+                      {byb.credits.map((c, i) => (
+                        <li key={i} className="font-normal">
+                          <span className="font-semibold">
+                            {fieldLabel(c.field)}
+                          </span>
+                          , by {c.name ?? "a Robotheca member"} (
+                          {cardDay(c.decidedAt)})
+                        </li>
+                      ))}
+                    </ul>
+                  </Spec>
+                )}
                 <Spec term="Made by">
                   {/* A sentence: its links follow the text (WCAG 2.5.8's
                       inline exception), as in the header's credit line. */}
