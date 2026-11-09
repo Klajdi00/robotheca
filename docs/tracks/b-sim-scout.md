@@ -176,6 +176,32 @@ the header; say so in your status when you add it).
 
 ## Status
 
+### 2026-11-09 (later): waiting for the check, the third dry run and the scout's second trial
+
+**The owner's answers, as built:** "Try it in the browser" stays hidden
+for held robots; a creator's own robot is only noted by the weekly look
+(the creator updates with "Edit it"). **For track A, through the lead:**
+the line "Your repository has a newer commit: update the page" on the
+creator's manage page; the weekly look records such robots as
+RobotUpdate rows with outcome "creator" (the newest commit in
+`toCommit`).
+
+**Ready for the check: d688e81** (with everything since 7137dea; main
+merged at d7a8d27): the weekly look tells a person when a robot's
+repository is **gone** (GitHub answers 404 or private: deleted or made
+private, it cannot say which, as for Thing Tendon Hand) or **moved** (it
+answers under another address: GitHub follows a rename or a transfer).
+Neither re-reads or changes the page. /admin/scout lists them under
+"Repositories gone or moved" (screenshot at 390 px with a long name: no
+sideways scroll), and deploy/watch.sh emails when any robot's latest look
+found one (only while WEEKLY_UPDATES=on; its query tried on a test
+database: a robot that recovered is not counted). deploy/watch.sh is to
+be copied to the server with the deploy.
+
+**Waiting for:** the lead's check of this branch, the third Sim-ready
+dry run, and the scout's second trial on the server. Nothing else in my
+brief moves before them.
+
 ### 2026-11-09 (Monday morning)
 
 **Ready for the check** (up to 4839a1e; main merged at dd75df4). The
