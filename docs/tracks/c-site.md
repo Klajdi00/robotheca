@@ -357,6 +357,26 @@ keep it when you merge main.
 
 ## Status
 
+### 2026-11-09 (night, last): for tomorrow's one check
+
+Main merged in (d765d86). **Ready for the check**, all on track/c-site:
+
+- **About, "What Robotheca isn't" in the owner's new words: a1a55c2**
+  (with 089c950 and 8bb9dd3). The page and its browser test match the
+  brief's text line for line (21 of 21, compared by a script against the
+  quoted text in Brief 3, item 1); checked on the local site: word for
+  word, the links as approved.
+- **The Moonshots row and /collections/moonshots on: 203e391**; **in the
+  sitemap: 265c285**, its unit test in a1a55c2 (listed only while the
+  collection is shown). Seen at 390 px and 1440 px with eight test
+  copies under the picks' addresses (the screenshot database holds none
+  of the real ones): the row, its line and the "Experimental" note, the
+  page with its trail; no sideways scroll. On the live site the row shows
+  what is published: the 8 robots, F´ and the 13 software entries the
+  lead's review published.
+
+Next: wait for the lead's Lighthouse scores (item 2).
+
 ### 2026-11-09 (late night): the Moonshots row on (brief 3, item 3)
 
 The lead found all 33 picks already described on the live database (the
