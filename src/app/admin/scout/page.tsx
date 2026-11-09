@@ -97,6 +97,7 @@ export default async function ScoutAdminPage() {
                   found?: number;
                   added?: string[];
                   overCap?: number;
+                  leftOut?: { noHardware: number; unread: number };
                 } | null;
                 return (
                   <li
@@ -108,7 +109,7 @@ export default async function ScoutAdminPage() {
                       {r.ok === null
                         ? `running since ${WHEN.format(r.startedAt)} UTC`
                         : r.ok
-                          ? `${report?.found ?? 0} found, ${report?.added?.length ?? 0} added${report?.overCap ? `, ${report.overCap} left for another day` : ""}`
+                          ? `${report?.found ?? 0} found, ${report?.added?.length ?? 0} added${report?.leftOut?.noHardware ? `, ${report.leftOut.noHardware} left out (no hardware files)` : ""}${report?.overCap ? `, ${report.overCap} left for another day` : ""}`
                           : `failed: ${r.error ?? "no reason recorded"}`}
                     </span>
                   </li>

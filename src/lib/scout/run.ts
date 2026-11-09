@@ -1,5 +1,7 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import { loadSurvey, type SurveyEntry } from "@/lib/import/survey";
+import { GitHubError } from "@/lib/github/types";
+import type { Evidence } from "./evidence";
 import type { Find, SearchReport } from "./github";
 
 // The scout's daily run (BUILD_PLAN 2c, docs/SCOUT_PLAN.md): what the
@@ -79,6 +81,12 @@ export interface ScoutReport {
   added: string[];
   /** New ones left for another day by the daily cap. */
   overCap: number;
+  /**
+   * New ones left out after their files were read: no hardware (a URDF or
+   * MuJoCo scene alone, code only), or a repository that could not be read.
+   * Absent when the files were not read.
+   */
+  leftOut?: { noHardware: number; unread: number };
   /** Searches that failed. */
   failed: string[];
 }
@@ -88,6 +96,8 @@ export async function runScout(
   report: SearchReport,
   now: Date,
   cap = SCOUT_DAILY_CAP,
+  /** Reads a new find's repository (the daily job: readEvidence). */
+  evidence?: (fullName: string) => Promise<Evidence>,
 ): Promise<ScoutReport> {
   const day = now.toISOString().slice(0, 10);
   const survey = `${SCOUT_SURVEY_PREFIX}${day}`;
@@ -110,7 +120,16 @@ export async function runScout(
   // The cap is per day: a second run the same day adds only what is left.
   const already = await db.candidate.count({ where: { survey } });
   const room = Math.max(0, cap - already);
-  const chosen = fresh.slice(0, room);
+  const failed = [...report.failed];
+  let pool = fresh;
+  let leftOut: ScoutReport["leftOut"];
+  if (evidence && room > 0) {
+    const read = await withEvidence(fresh, evidence);
+    pool = read.kept;
+    leftOut = read.leftOut;
+    if (read.stopped) failed.push(read.stopped);
+  }
+  const chosen = pool.slice(0, room);
   const entries: SurveyEntry[] = chosen.map((f) => ({
     name: nameOf(f),
     url: f.url,
@@ -127,7 +146,71 @@ export async function runScout(
     found: report.finds.length,
     known: counts,
     added: chosen.map((f) => f.url),
-    overCap: fresh.length - chosen.length,
-    failed: report.failed,
+    overCap: pool.length - chosen.length,
+    ...(leftOut && { leftOut }),
+    failed,
   };
+}
+
+/** At most this many new finds have their files read a day (3 calls each). */
+export const SCOUT_EVIDENCE_READS = 60;
+
+/**
+ * The lead's trial of 2026-11-08: keep the finds a builder can use, best
+ * first. Each new find's repository is read (in search order, at most
+ * SCOUT_EVIDENCE_READS); a robotheca.yaml always counts, otherwise it needs
+ * parts to print, CAD, a board or a parts list: a URDF or MuJoCo scene
+ * alone is left out. Ranked: robotheca.yaml first, then the number of build
+ * kinds, then stars, then the name.
+ */
+export async function withEvidence(
+  finds: Find[],
+  evidence: (fullName: string) => Promise<Evidence>,
+): Promise<{
+  kept: Find[];
+  leftOut: { noHardware: number; unread: number };
+  stopped: string | null;
+}> {
+  const leftOut = { noHardware: 0, unread: 0 };
+  const kept: Array<{ find: Find; kinds: number; yaml: boolean }> = [];
+  let stopped: string | null = null;
+  for (const f of finds.slice(0, SCOUT_EVIDENCE_READS)) {
+    let ev: Evidence;
+    try {
+      ev = await evidence(f.fullName);
+    } catch (e) {
+      if (e instanceof GitHubError && e.code === "rate_limited") {
+        stopped = "files: GitHub's limit reached";
+        break;
+      }
+      leftOut.unread++;
+      continue;
+    }
+    const yaml = f.files.some((x) => x.kind === "robotheca_yaml");
+    if (ev.fork || ev.archived || (!yaml && ev.kinds.length === 0)) {
+      leftOut.noHardware++;
+      continue;
+    }
+    const files = [...f.files];
+    for (const x of ev.files)
+      if (!files.some((y) => y.path === x.path)) files.push(x);
+    kept.push({
+      find: {
+        ...f,
+        stars: ev.stars ?? f.stars,
+        description: f.description ?? ev.description,
+        files,
+      },
+      kinds: ev.kinds.length,
+      yaml,
+    });
+  }
+  kept.sort(
+    (a, b) =>
+      Number(b.yaml) - Number(a.yaml) ||
+      b.kinds - a.kinds ||
+      (b.find.stars ?? -1) - (a.find.stars ?? -1) ||
+      a.find.fullName.localeCompare(b.find.fullName),
+  );
+  return { kept: kept.map((k) => k.find), leftOut, stopped };
 }

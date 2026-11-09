@@ -2,6 +2,7 @@ import { XMLParser } from "fast-xml-parser";
 import { BOT_USER_AGENT } from "@/lib/bot";
 import { GitHubError, type GitHubReader } from "@/lib/github/types";
 import { assertNoDtd } from "@/lib/xml/no-dtd";
+import { readEvidence } from "./evidence";
 import { GITHUB_PAGES } from "./github-pages";
 import { type Find, type FileKind, PUSHED_WITHIN_DAYS } from "./github";
 
@@ -103,42 +104,12 @@ export function parseArxivFeed(xml: string): ArxivPaper[] {
   });
 }
 
-/** Files that show a repository holds hardware, by kind. */
-const HARDWARE: Array<[RegExp, FileKind]> = [
-  [/\.urdf$/i, "urdf"],
-  [/\.(stl|3mf)$/i, "print"],
-  [/\.(step|stp|f3d|sldprt|sldasm|fcstd|iges|igs)$/i, "cad"],
-  [/\.(kicad_pcb|brd)$/i, "board"],
-];
-const MAX_FILES_KEPT = 5;
-
 /** A repository's hardware files at its default branch (none: not hardware). */
 export async function hardwareFiles(
   reader: GitHubReader,
   fullName: string,
 ): Promise<Array<{ path: string; kind: FileKind }>> {
-  const [owner, name] = fullName.split("/");
-  const repo = await reader.repo(owner, name);
-  const sha = await reader.commit(
-    repo.owner.login,
-    repo.name,
-    repo.defaultBranch,
-  );
-  const tree = await reader.tree(repo.owner.login, repo.name, sha);
-  const out: Array<{ path: string; kind: FileKind }> = [];
-  for (const path of tree.keys()) {
-    const kind = HARDWARE.find(([re]) => re.test(path))?.[1];
-    if (kind) out.push({ path, kind });
-  }
-  // A URDF first, then CAD, boards, then printable parts.
-  const order: FileKind[] = ["urdf", "cad", "board", "print"];
-  return out
-    .sort(
-      (a, b) =>
-        order.indexOf(a.kind) - order.indexOf(b.kind) ||
-        a.path.localeCompare(b.path),
-    )
-    .slice(0, MAX_FILES_KEPT);
+  return (await readEvidence(reader, fullName)).files;
 }
 
 export interface ArxivReport {

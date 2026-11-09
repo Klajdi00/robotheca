@@ -1,7 +1,9 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { createPrismaClient } from "@/lib/prisma-client";
 import { searchGitHub } from "@/lib/scout/github";
+import { readEvidence } from "@/lib/scout/evidence";
 import { runScout } from "@/lib/scout/run";
+import { fixtureReader } from "@/lib/github/fixtures";
 import { fixtureSearch } from "@/lib/scout/search";
 import { TEST_DATABASE_URL } from "./setup";
 
@@ -114,6 +116,24 @@ describe("the scout's daily run", () => {
         })
       ).survey,
     ).toBe("china-2026-10-05");
+  });
+
+  it("reads each new find's files and keeps only those with hardware (the lead's trial, 2026-11-08)", async () => {
+    const reader = fixtureReader();
+    const report = await runScout(
+      db,
+      await searchGitHub(fixtureSearch(), NOW, nothing),
+      NOW,
+      20,
+      (fullName) => readEvidence(reader, fullName),
+    );
+    // with-yaml and topic-only have no fixture repository: not readable.
+    expect(report.added).toEqual([`${PREFIX}new-arm`]);
+    expect(report.leftOut).toEqual({ noHardware: 0, unread: 2 });
+    const arm = await db.candidate.findUniqueOrThrow({
+      where: { url: `${PREFIX}new-arm` },
+    });
+    expect(arm.notes).toMatch(/Files: urdf\/new_arm\.urdf, bom\.csv\./);
   });
 
   it("keeps to the daily cap, across runs of the same day", async () => {
