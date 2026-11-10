@@ -212,3 +212,47 @@ YUBI (Toyota/yubi-hw) was published that day: docs/batches/scout-1108-report.md.
   reader". Not a robot for the catalogue. **Left out of the software
   catalogue too** (the owner, 2026-11-09): its tarot mode falls under the
   halal filter.
+
+## The X scout checks of 2026-11-10 (the owner's item 7; GitHub's API only)
+
+- **RP1** (Roboparty): **a new robot, not Roboto Origin** (the owner: if
+  new, a draft). Roboto Origin (/robots/roboto-origin, Roboparty/
+  roboto_origin at c71fd92) is "RPO", formerly Atom01 (RENAME_PLAN.md;
+  rpo_hardware's README: "the RPO / Roboto Origin humanoid"); RP1 has its
+  own hardware repository, model numbers (RP1.3.4) and parts, and its
+  README lists roboto_origin as another project. Only the deployment
+  software is shared (roboparty_deploy: "Deployment framework for RPO and
+  RP1"). **Draft, for the owner's OK before any import:**
+  - Name RP1; type humanoid ("24, 28, 30 and 42 DoF variants"); level
+    advanced (CNC-machined parts, 14 custom boards and harnesses,
+    SolidWorks CAD).
+  - Hardware: CERN-OHL-W-2.0, Roboparty/RP1_hardware at c595061
+    (2026-10-26): root LICENSE, and LICENSES.md puts the CAD, drawings,
+    PCB files, BOMs and release files under it. Documentation: CC-BY-SA-4.0
+    by LICENSES.md (no CC licence text file in the repository: a note).
+  - Software: GPL-3.0 (LICENSE in RP1 at d675307, RP1_firmware at 1cfbe77,
+    roboparty_deploy at 95be350); RP1_test Apache-2.0 (3eacb00); the
+    joint modules ROMOMO CC BY 4.0 (a9140df). **No licence file**:
+    RP1_description (the URDF/MJCF, 8c12d13: no 3D viewer or Sim-ready
+    from it) and roboparty_train (53b411a). **The hand** rp_dexhand
+    (338b53f): no LICENSE, LICENSES.md "No standalone repository license
+    has been selected", its ROS package says "Proprietary": a closed part.
+  - Build files in RP1_hardware: 185 STEP files (113 CNC, 51 printed, 8
+    rubber, 13 boards), 325 PDF drawings, Gerbers, harness drawings,
+    whole-robot BOMs in 04_BOM (5-DoF and 7-DoF arms) and per-kind BOMs;
+    release v0.1.0 with the SolidWorks sources and a Parasolid model. No
+    STL; no assembly guide yet (the README promises "assembly SOPs").
+  - Creator: the RoboParty organisation (GitHub location empty; the
+    roboto_origin README names "Shanghai RoboParty Technology Co., Ltd.",
+    as for Roboto Origin's page).
+- **Project Caribou** (Arrow-air/project-caribou): unchanged since
+  0559836 (2026-10-22), on both branches: engineering/cad/build123d/ still
+  holds only .gitkeep files ("Add setup and export commands here once the
+  first build123d model is committed"). Stays on this list; nothing ties
+  it to defence or weapons in its 37 docs (stated use: "cargo logistics
+  and precision agriculture").
+- **ART-Glove** (linchangyi1/ART-Glove): build files now (13317a0,
+  2026-11-07: a 3MF print plate, a STEP zip, DXF cutting files,
+  doc/bom.md and doc/guide.md; newest commit 7e210b8), but still no
+  licence file ("Licensing details will be announced later"). Stays on
+  this list; check again around 10 December (the owner: in a month).
