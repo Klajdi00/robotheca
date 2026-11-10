@@ -30,9 +30,30 @@ Held back the same day: **PAROL6**. Its creator moved the 3D models to
 Source-Robotics/robot_descriptions on 4 and 5 November, so the draft's
 `urdf` path no longer exists; track A reworks the draft first.
 
+## 2026-11-10 (the owner's instruction of 2026-11-09): 5 of 5
+
+| Robot | Pull request | At the creator's newest commit |
+|---|---|---|
+| MABEL | https://github.com/robotmabel/open_mabel/pull/1 | d0181f0 |
+| AlohaMini2 | https://github.com/liyiteng/AlohaMini/pull/19 | 17c6a98 |
+| PingTi-Arm | https://github.com/nomorewzx/PingTi-Arm/pull/8 | f2a81ff |
+| LibreRover | https://github.com/buchbergerd/LibreRover/pull/1 | 2534241 |
+| Project Quiver | https://github.com/Arrow-air/project-quiver/pull/284 | 5e75767 |
+
+Two values filled or fixed in the drafts first, each shown by the live
+page (and, for the name, the README too): MABEL's level, "Advanced", from
+https://robotheca.org/robots/open-mabel; AlohaMini's name, "AlohaMini2"
+(the live page's heading and the README's "# AlohaMini2"; the repository
+keeps its name). MABEL's message links /robots/mabel-2 as drafted, which
+now redirects to /robots/open-mabel. Project Quiver is Arrow Air's, an
+organisation, but not one of rule 4's five: the pull request as drafted.
+
+The five of 2026-11-09, read the same day: all open, no comments yet.
+No fork can be deleted yet.
+
 ## Next, in the README's order
 
-MABEL and YUBI need their level from the live page first. The issues
+YUBI needs its level from the live page first. The issues
 (not pull requests) go to Toyota (YUBI), NASA JPL and NVIDIA; Seeed and
 Menlo Research wait until they have answered Robotheca's earlier
 messages.

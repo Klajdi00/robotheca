@@ -15,14 +15,17 @@ below.
 
 ## The proposed file
 
-Valid robotheca.yaml 1.0 (checked with Robotheca's parser).
+Valid robotheca.yaml 1.0 (checked with Robotheca's parser). The name
+fixed on 2026-11-10 from "AlohaMini" to "AlohaMini2": the live page's
+heading and the README's ("# AlohaMini2") both say so; the repository
+keeps its name.
 
 ```yaml
 # Proposed by Robotheca for this repository. Every line is yours to
 # change: check it before merging.
 
 format_version: "1.0"
-name: AlohaMini
+name: AlohaMini2
 summary: A dual-arm mobile robot with a motorized lift, with print files, a parts list and assembly guides.
 category: home
 difficulty: advanced
@@ -35,12 +38,12 @@ source:
 
 ## The pull request
 
-**Title:** Add robotheca.yaml, a one-file description of AlohaMini
+**Title:** Add robotheca.yaml, a one-file description of AlohaMini2
 
 **Message:**
 
 > Hi! I run Robotheca (robotheca.org), a library of open-source robots
-> people can rebuild. AlohaMini is listed there: https://robotheca.org/robots/alohamini2
+> people can rebuild. AlohaMini2 is listed there: https://robotheca.org/robots/alohamini2
 >
 > This pull request adds one small file at the root of the repository,
 > robotheca.yaml. It describes the robot in a standard way: its name,
@@ -57,7 +60,7 @@ source:
 > https://robotheca.org/robotheca-yaml/spec, and there is a checker at
 > https://robotheca.org/robotheca-yaml/check.
 >
-> Thank you for publishing AlohaMini openly.
+> Thank you for publishing AlohaMini2 openly.
 > Klajdi, Robotheca
 
 ## Before sending (the lead)

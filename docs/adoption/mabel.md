@@ -15,7 +15,9 @@ below.
 
 ## The proposed file
 
-Not valid yet: our records do not hold difficulty, left empty with a comment. Fill it from the live page before sending.
+The level was not in our records: filled on 2026-11-10 from the live page
+(https://robotheca.org/robots/open-mabel, where /robots/mabel-2 now
+redirects: "Level: Advanced").
 
 ```yaml
 # Proposed by Robotheca for this repository. Every line is yours to
@@ -25,7 +27,7 @@ format_version: "1.0"
 name: MABEL
 summary: An open-source mobile robot with a swerve base, a lift and two arms with hands, for household tasks.
 category: home
-difficulty: # take the level shown on its Robotheca page
+difficulty: advanced
 license:
   hardware: CERN-OHL-S-2.0
   software: Apache-2.0
