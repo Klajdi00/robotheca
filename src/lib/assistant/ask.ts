@@ -33,6 +33,7 @@ import {
   warningsFor,
   withoutOwnLegalNotice,
 } from "./notices";
+import { currentFacts, withCurrentFacts } from "./current";
 import type { Piece, PieceKind } from "./pieces";
 import { type FoundPiece, type SearchResult, searchPieces } from "./search";
 import { smallTalk, type Welcome, welcome } from "./small-talk";
@@ -259,9 +260,14 @@ export async function askAssistant(
   // Nothing close on "What can I build?": no robot to recommend, the model
   // may still explain or ask a question back. A robot page always has its
   // facts.
-  const pieces = found.relevant
+  const chosen = found.relevant
     ? found.pieces
     : found.pieces.filter((p) => p.kind === "facts");
+  // A robot page: its cost and parts count as the page shows them now
+  // (current.ts, the owner, 2026-11-10), not as they were when its facts
+  // piece was made.
+  const current = input.robotId ? await currentFacts(db, input.robotId) : null;
+  const pieces = current ? withCurrentFacts(chosen, current) : chosen;
 
   const documents = documentsOf(
     pieces.map((p) => ({ ...asPiece(p), robot: p.robotName })),

@@ -91,6 +91,23 @@ export interface DisplayedCost extends Money {
   sourceLink?: { text: string; url: string };
 }
 
+/**
+ * Where a cost comes from, in the robot page's words ("How we got this
+ * number"): its label, else the creator's file, else the parts list. The
+ * build assistant gives the same sentence (the owner, 2026-11-10: the
+ * assistant gave LeKiwi's parts-list sum, €537.65, where the page shows
+ * the creator's €545.80). A reader's correction is said by the page only.
+ */
+export function costSource(cost: DisplayedCost): string {
+  if (cost.label) return cost.label;
+  if (cost.source === "stated")
+    return `As stated by the creator in ${cost.path}.`;
+  if (cost.source === "readme") return "As stated by the creator.";
+  return cost.partial
+    ? "Total of the priced parts."
+    : "Total of the parts list.";
+}
+
 const cents = (n: number) => Math.round(n * 100) / 100;
 
 /**

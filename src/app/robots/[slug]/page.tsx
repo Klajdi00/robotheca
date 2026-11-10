@@ -84,7 +84,11 @@ import {
   PLATFORM_NAMES,
   pagePlatform,
 } from "@/lib/robots/listing";
-import { hasPrintedParts, leavesOutFilament } from "@/lib/robots/cost";
+import {
+  costSource,
+  hasPrintedParts,
+  leavesOutFilament,
+} from "@/lib/robots/cost";
 import { filesHref } from "@/lib/robots/repo-files";
 import { chosenOnRobotheca } from "@/lib/robots/chosen-licenses";
 import { licenceNote } from "@/lib/robots/licence-notes";
@@ -937,17 +941,9 @@ export default async function RobotPage({
               <span className="block break-words">{cost.note}.</span>
             )}
             <span className="mt-1 block break-words">
-              {cost.label
-                ? cost.label
-                : costCredit
-                  ? `As corrected on ${cardDay(costCredit.decidedAt)} from a source a reader gave, checked by Robotheca.`
-                  : cost.source === "stated"
-                    ? `As stated by the creator in ${cost.path}.`
-                    : cost.source === "readme"
-                      ? "As stated by the creator."
-                      : cost.partial
-                        ? "Total of the priced parts."
-                        : "Total of the parts list."}
+              {!cost.label && costCredit
+                ? `As corrected on ${cardDay(costCredit.decidedAt)} from a source a reader gave, checked by Robotheca.`
+                : costSource(cost)}
               {cost.sourceLink && (
                 <>
                   {" "}

@@ -146,6 +146,8 @@ export interface RobotFacts {
   tools: string[];
   /** The cost line the page shows ("Parts total €226.30."), if any. */
   cost: string | null;
+  /** "Parts list: 31 lines." (partsListLine), if it has one. */
+  parts?: string | null;
   sourceRepo: string;
   sourceRef: string;
   /** Robotheca's notes (describe/about.ts), when written. */
@@ -186,6 +188,7 @@ export function factsPiece(robot: RobotFacts): Piece {
       : null,
     robot.tools.length > 0 ? `Tools: ${robot.tools.join(", ")}.` : null,
     robot.cost,
+    robot.parts ?? null,
     robot.about?.electronics.length
       ? `Electronics (Robotheca's notes):\n${list(robot.about.electronics)}`
       : null,

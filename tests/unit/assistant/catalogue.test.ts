@@ -88,7 +88,8 @@ describe("catalogueEntry and its piece", () => {
     const piece = cataloguePiece(e);
     expect(piece.kind).toBe("catalogue");
     expect(piece.text).toContain("Level: beginner.");
-    expect(piece.text).toContain("Cost: €21 (total of its parts list).");
+    expect(piece.text).toContain("Cost: €21. Total of the parts list.");
+    expect(piece.text).toContain("Parts list: 3 lines.");
     expect(piece.text).toContain("Buildability: Ready to build (86/100).");
     expect(piece.text).toContain("Robot page: /robots/test-dog");
   });
@@ -112,7 +113,70 @@ describe("catalogueEntry and its piece", () => {
     const text = cataloguePiece(e).text;
     expect(text).toContain("3D printer: needed (printed parts).");
     expect(text).toContain("Tools: 3D printer, soldering iron.");
-    expect(costLine(e)).toBe("Cost: €21 (total of its parts list).");
+    expect(costLine(e)).toBe("Cost: €21. Total of the parts list.");
+  });
+
+  // LeKiwi (the owner, 2026-11-10): the assistant gave €537.65 where the
+  // page shows "€545.80, excluding 3D-printing filament" and the sentence
+  // under it. The same figure and the same words as the page.
+  it("words the cost as the robot page does", () => {
+    const stated = catalogueEntry(
+      robot({
+        estimatedCost: 50,
+        estimatedCostCurrency: "EUR",
+        bomItems: [],
+        printHours: 34,
+        tools: ["3D printer"],
+      }),
+    );
+    expect(costLine(stated)).toBe(
+      "Cost: €50, excluding 3D-printing filament. As stated by the creator.",
+    );
+    // Without a print time or printed parts, no filament line.
+    expect(
+      costLine(
+        catalogueEntry(
+          robot({
+            estimatedCost: 50,
+            estimatedCostCurrency: "EUR",
+            bomItems: [],
+            printHours: null,
+            buildability: null,
+          }),
+        ),
+      ),
+    ).toBe("Cost: €50. As stated by the creator.");
+    // A filament line in the parts list: the total includes it.
+    const withFilament = robot({
+      printHours: 10,
+      tools: ["3D printer"],
+      bomItems: [
+        ...robot().bomItems,
+        {
+          name: "PLA filament 1 kg",
+          quantity: 1,
+          unitPrice: 20,
+          totalPrice: 20,
+          currency: "EUR",
+        },
+      ],
+    });
+    expect(costLine(catalogueEntry(withFilament))).toBe(
+      "Cost: €41. Total of the parts list.",
+    );
+  });
+
+  it("keeps the old words for a piece made before the change", () => {
+    expect(
+      costLine(
+        entry({ cost: { amount: 100, currency: "EUR", source: "parts" } }),
+      ),
+    ).toBe("Cost: €100 (total of its parts list).");
+    expect(
+      costLine(
+        entry({ cost: { amount: 60, currency: "USD", source: "readme" } }),
+      ),
+    ).toBe("Cost: $60 (as stated by its creator).");
   });
 
   it("never scores a listing outside GitHub", () => {

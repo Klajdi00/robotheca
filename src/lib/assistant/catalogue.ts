@@ -1,6 +1,11 @@
 import { type EurRates, toEur } from "@/lib/money/ecb";
 import { formatCostAmount } from "@/lib/money/format";
-import type { CostLine } from "@/lib/robots/cost";
+import {
+  type CostLine,
+  costSource,
+  hasPrintedParts,
+  leavesOutFilament,
+} from "@/lib/robots/cost";
 import { robotCost } from "@/lib/robots/cost-corrections";
 import { hasBuildPhoto } from "@/lib/robots/photos";
 import {
@@ -33,7 +38,16 @@ export interface CatalogueEntry {
     source: string;
     /** "without the Raspberry Pi…" (cost-corrections.ts). */
     leavesOut?: string;
+    /** "excluding 3D-printing filament", as the page says it. */
+    filament?: boolean;
+    /**
+     * Where the figure comes from, in the page's words (costSource);
+     * absent in pieces made before 2026-11-10.
+     */
+    says?: string;
   } | null;
+  /** How many lines its parts list has; absent in older pieces. */
+  partsLines?: number;
   /** "Ready to build" and the others (scoreLabel); null: not measured. */
   label: string | null;
   score: number | null;
@@ -59,6 +73,8 @@ export interface CatalogueRobot {
   previewOptOut?: boolean;
   /** The card's tools ("3D printer", "Soldering iron"). */
   tools?: string[];
+  /** For "excluding 3D-printing filament"; absent: not said. */
+  printHours?: number | null;
   /** A listing's facts (listing.ts): its offers say whether parts are printed. */
   listing?: unknown;
   slug: string;
@@ -136,7 +152,24 @@ export function catalogueEntry(robot: CatalogueRobot): CatalogueEntry {
       ...(cost.partial ? { partial: true } : {}),
       source: cost.source,
       ...(cost.leavesOut ? { leavesOut: cost.leavesOut } : {}),
+      // The page's two lines under the figure (src/app/robots/[slug]).
+      ...(robot.printHours !== undefined &&
+      leavesOutFilament(
+        robot.printHours,
+        robot.bomItems,
+        hasPrintedParts(
+          hasPrintableParts(
+            stored?.commitSha === robot.sourceRef ? stored : null,
+            robot.tools ?? [],
+          ),
+          robot.tools ?? [],
+        ),
+      )
+        ? { filament: true }
+        : {}),
+      says: costSource(cost),
     },
+    partsLines: robot.bomItems.length,
     label:
       score === null
         ? null
@@ -191,16 +224,37 @@ function costWords(cost: NonNullable<CatalogueEntry["cost"]>): string {
     cost.min,
     cost.under,
   );
-  const words =
-    cost.source === "parts"
-      ? `${cost.partial ? "from " : ""}${amount} (${cost.partial ? "its priced parts" : "total of its parts list"})`
-      : `${amount} (as stated by its creator)`;
-  return cost.leavesOut ? `${words}, ${cost.leavesOut}` : words;
+  if (cost.says === undefined) {
+    // A piece made before 2026-11-10: its words then.
+    const words =
+      cost.source === "parts"
+        ? `${cost.partial ? "from " : ""}${amount} (${cost.partial ? "its priced parts" : "total of its parts list"})`
+        : `${amount} (as stated by its creator)`;
+    return `${cost.leavesOut ? `${words}, ${cost.leavesOut}` : words}.`;
+  }
+  const figure = [
+    `${cost.partial ? "from " : ""}${amount}`,
+    cost.leavesOut,
+    cost.filament ? "excluding 3D-printing filament" : undefined,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  return `${figure}. ${cost.says}`;
 }
 
-/** "Cost: €21 (total of its parts list)." as the robot page gives it. */
+/**
+ * The cost as the robot page gives it, figure and sentence: "Cost:
+ * €545.80, excluding 3D-printing filament. As the creator totals it in
+ * BOM.md, for the 12V version."
+ */
 export function costLine(entry: CatalogueEntry): string {
-  return entry.cost ? `Cost: ${costWords(entry.cost)}.` : "Cost: not stated.";
+  return entry.cost ? `Cost: ${costWords(entry.cost)}` : "Cost: not stated.";
+}
+
+/** "Parts list: 31 lines.", so a shortened list can say it is one. */
+export function partsListLine(lines: number | undefined): string | null {
+  if (!lines) return null;
+  return `Parts list: ${lines} ${lines === 1 ? "line" : "lines"}.`;
 }
 
 /** The robot's catalogue piece: what "What can I build?" recommends from. */
@@ -213,6 +267,7 @@ export function cataloguePiece(entry: CatalogueEntry): Piece {
       ? `Buildability: ${entry.label} (${entry.score}/100).`
       : "Buildability: not measured.",
     entry.parts.length > 0 ? `Main parts: ${entry.parts.join("; ")}.` : null,
+    partsListLine(entry.partsLines),
     entry.printer === true
       ? "3D printer: needed (printed parts)."
       : entry.printer === false

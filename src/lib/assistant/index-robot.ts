@@ -10,6 +10,7 @@ import {
   catalogueEntry,
   cataloguePiece,
   costLine,
+  partsListLine,
 } from "./catalogue";
 import { EMBEDDING_DIMENSIONS } from "./model";
 import {
@@ -79,6 +80,7 @@ function facts(robot: RobotForPieces, entry: CatalogueEntry): Piece {
     // The page's cost, so that "how much does it cost?" gets Robotheca's
     // total and the model never adds up prices itself (2026-10-25).
     cost: costLine(entry),
+    parts: partsListLine(entry.partsLines),
     sourceRepo: robot.sourceRepo,
     sourceRef: robot.sourceRef,
     about: about
