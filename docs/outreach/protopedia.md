@@ -5,6 +5,8 @@ Subject: May Robotheca list robots published on ProtoPedia? / ProtoPediaで公�
 
 Drafted on 2026-10-14 from ProtoPedia's terms (8th edition, 2025-07-05), for
 the owner to send. Nothing has been read from ProtoPedia's projects.
+**Replaced (the owner, 2026-11-10): not sent**; the owner writes their own
+message to MA (docs/outreach/asia-2026-10-16.md).
 
 ---
 

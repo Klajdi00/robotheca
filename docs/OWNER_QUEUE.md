@@ -35,13 +35,40 @@ docs/STATUS.md):**
   countries" beside the cost, the button "Order the kit from Menlo
   Research" (https://menlo.ai/order, no code, clicks counted), the parts
   list from Menlo's sheet (194 lines; no prices, so no parts cost)
-  credited and linked; shown to the owner before it goes live. Open:
-  whether Menlo agreed in writing to showing their list (the 8 November
-  rule in src/lib/robots/parts-on-request.ts).
+  credited and linked; shown to the owner before it goes live. **Menlo
+  agreed in writing** (Emre sent the sheet himself on 10 November for this
+  page). The cost line: "Not stated: Menlo Research's parts list gives no
+  prices", beside the kit line. Live with tomorrow's deploy, after the
+  owner's OK of the preview (they look at it on 10 November).
 - **Affiliates**: AliExpress Portals approved; the export done (59
-  product pages, 18 search pages, all OOMWOO's); the launch proposal
-  waits for the owner's OK (per-shop switch, a table of the owner's
-  short links, the notice and the /privacy and /terms lines).
+  product pages, 18 search pages, all OOMWOO's). **The owner's yes:**
+  build the launch switched off, with the new table for the short links
+  and a monthly check that each still works; on the pages only the
+  creator's own part name with Robotheca's link, never AliExpress
+  photos, descriptions or prices. The owner pastes the 59 pages into the
+  batch tool and reads, signed in, the four things a helper could not
+  (Advertising Rules, cookie window, the batch limit, search pages).
+- **Track B** (the owner's yes): the two drifting arms keep failing; no
+  Sim-ready label yet (the lead says what it still needs and when);
+  SCOUT off until track B tightens its rule; WEEKLY_UPDATES on; the lead
+  reads the two licence changes (400mm-quadcopter-model,
+  agipix-quadrotor).
+- **The Robot ID card** (yes, with the split): before the press week only
+  the card's front (the share image and on the robot page), in
+  Robotheca's own look, a finished SO-101 card shown first; the RBT
+  number (RBT-000001, by first publication, never reused, published
+  robots only); no "MuJoCo ✓" before the Sim-ready decision; the page's
+  rules on the card. After the press week: robotheca.yaml 1.1 (with B13's
+  spec sheet folded in, the editor line a comment, SchemaStore once 1.1
+  is released), the back and the flip, the README image, the badge, the
+  passport as the robot page's print version.
+- **Japan and Korea**: Sense-chan, the RTOS-book quadruped and ROBO-ONE
+  Beginners auto through the batch checks as drafts for the owner's OK;
+  OmniMouse later; RoboSweep no. A person's stated location counts when
+  it clearly names one country (never from a name or a language;
+  creators can correct it). OROCA never linked. ProtoPedia: the owner
+  writes to MA through its contact form; the 16 October letter replaced.
+- **RP1**: import through the usual checks as a draft for the owner's OK.
 
 **Live**: 772f5c5, deployed 2026-11-04 11:39 UTC on your go (backup
 pre-deploy-20261104-1134): the phone and menu fixes (22.9), Filters kept

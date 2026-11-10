@@ -3,7 +3,9 @@
 // email). A robot page says so, with a link to the maker's own page, where
 // it would say "Not listed". Robotheca never signs up to get such a list,
 // and shows nothing from it until the maker agrees in writing. Matched by
-// repository, never by slug (lessons.md).
+// repository, never by slug (lessons.md). Shown only while the robot has
+// no parts list: Menlo agreed in writing on 2026-11-10 (Emre sent the
+// sheet for Asimov 1's page), and its list is credited by bom-sources.ts.
 
 export interface PartsOnRequest {
   repo: string;

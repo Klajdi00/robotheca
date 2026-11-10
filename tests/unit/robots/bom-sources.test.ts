@@ -19,6 +19,13 @@ describe("bomSource", () => {
     ).toBe("docs.google.com");
   });
 
+  // The owner, 2026-11-10: the sheet has no prices; the card says so.
+  it("says why there is no cost, in the owner's words", () => {
+    expect(bomSource("https://github.com/menloresearch/asimov-1")?.noCost).toBe(
+      "Not stated: Menlo Research's parts list gives no prices",
+    );
+  });
+
   it("has none for a robot whose list is its repository's", () => {
     expect(bomSource("https://github.com/TheRobotStudio/SO-ARM100")).toBeNull();
   });

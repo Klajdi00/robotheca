@@ -224,3 +224,10 @@ B12 and B14.
 - CLAUDE.md: downloads point to GitHub at a commit, or a listing's
   original page with the day its facts were read; OSHWHub is never
   accessed by a script.
+
+## Never linked
+
+- **oroca.org** (the owner, 2026-11-10): now a gambling site ("Live
+  Casino Guides & Betting Tips"), under the halal filter. Never linked
+  from any page, even where OROCA's own GitHub profile still links it
+  (docs/reports/japan-korea-2026-11-10.md).

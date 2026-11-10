@@ -964,7 +964,10 @@ export default async function RobotPage({
         <>
           <span className="font-semibold text-text">Unknown</span>
           <span className="block text-[13px] font-normal text-muted">
-            Not stated by the creator, and the parts list has no complete total.
+            {/* A maker's own list with no prices says so (bom-sources.ts). */}
+            {bomFrom?.noCost && rows.length > 0
+              ? `${bomFrom.noCost}.`
+              : "Not stated by the creator, and the parts list has no complete total."}
           </span>
         </>
       )}

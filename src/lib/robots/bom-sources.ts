@@ -1,9 +1,11 @@
 // Parts lists Robotheca took from a maker's own document outside the
-// repository (the owner, 2026-11-10: Asimov 1, from Menlo Research's bill
-// of materials on Google Sheets, which the owner downloaded; nothing read
-// by a script). The "What to buy" section credits it and links it, as it
-// names a repository's BOM file otherwise. Matched by repository, never by
-// slug (lessons.md).
+// repository, with the maker's written agreement (the owner, 2026-11-10:
+// Asimov 1, from Menlo Research's bill of materials on Google Sheets; Emre
+// Can Kartal of Menlo sent the sheet himself for this page on 10 November,
+// and the owner's reply tells him exactly what the page shows; nothing
+// read by a script). The "What to buy" section credits it and links it, as
+// it names a repository's BOM file otherwise. Matched by repository, never
+// by slug (lessons.md).
 
 export interface BomSource {
   repo: string;
@@ -12,6 +14,11 @@ export interface BomSource {
   url: string;
   /** YYYY-MM-DD, the day the owner took the list. */
   readOn: string;
+  /**
+   * The cost line when the list has no prices, in the owner's words,
+   * shown in place of the usual "Not stated by the creator…".
+   */
+  noCost?: string;
 }
 
 export const BOM_SOURCES: BomSource[] = [
@@ -20,6 +27,7 @@ export const BOM_SOURCES: BomSource[] = [
     text: "Menlo Research's bill of materials",
     url: "https://docs.google.com/spreadsheets/d/1jjg_APakSDXTwAB9CK5qweG_mqn4gfzw/edit?gid=111726467#gid=111726467",
     readOn: "2026-11-10",
+    noCost: "Not stated: Menlo Research's parts list gives no prices",
   },
 ];
 
