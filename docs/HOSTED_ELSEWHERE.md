@@ -44,7 +44,8 @@ makes this board from the project's own design files.") and "Order the
 from the project's own design files."); no code unless the owner says
 so; Robotheca's affiliate disclosure, the affiliate rules and the owner's
 go if a link carries a referral code. Built once the owner passes on
-Bob's two links.
+Bob's two links. The owner, 2026-11-10: JLCPCB pays no commission, so
+the line "Robotheca earns nothing from this link." stays under both.
 The other eight stay hidden. Otto's "Also on OSHWHub" link and ESP-FLY's
 mention of OSHWHub stay (the owner): their files are on GitHub.
 
