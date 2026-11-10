@@ -85,7 +85,9 @@ day a mistake happens or the owner corrects something.
   role="alert"; a menu handles Escape on its own element.
 - A browser test written where it cannot run: each expected value checked
   against the seed file before GitHub's full check (LeKiwi "Beginner",
-  2026-11-09).
+  2026-11-09); a value the seed reads from a repository (a parts list) is
+  checked in a failed run's error-context page snapshot, not guessed
+  (LeKiwi has no STS3215 line in the test database, 2026-11-10).
 - A test doing real work gets its own timeout; a test failing only in full
   runs on `next dev` is checked on a build.
 - After a merge moves a route folder, the type check fails on stale route
