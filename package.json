@@ -62,6 +62,7 @@
     "assistant:test": "tsx scripts/assistant-model-test.ts",
     "assistant:conversations": "tsx scripts/assistant-conversation-test.ts",
     "assistant:index": "tsx scripts/assistant-index.ts",
+    "assistant:refresh": "tsx scripts/assistant-refresh-facts.ts",
     "robots:links": "tsx scripts/robot-links.ts",
     "robots:bom-reread": "tsx scripts/bom-reread.ts",
     "robots:name-fix": "tsx scripts/name-fix.ts",
