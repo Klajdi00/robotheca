@@ -357,6 +357,280 @@ keep it when you merge main.
 
 ## Status
 
+### 2026-11-09 (night, last): for tomorrow's one check
+
+Main merged in (d765d86). **Ready for the check**, all on track/c-site:
+
+- **About, "What Robotheca isn't" in the owner's new words: a1a55c2**
+  (with 089c950 and 8bb9dd3). The page and its browser test match the
+  brief's text line for line (21 of 21, compared by a script against the
+  quoted text in Brief 3, item 1); checked on the local site: word for
+  word, the links as approved.
+- **The Moonshots row and /collections/moonshots on: 203e391**; **in the
+  sitemap: 265c285**, its unit test in a1a55c2 (listed only while the
+  collection is shown). Seen at 390 px and 1440 px with eight test
+  copies under the picks' addresses (the screenshot database holds none
+  of the real ones): the row, its line and the "Experimental" note, the
+  page with its trail; no sideways scroll. On the live site the row shows
+  what is published: the 8 robots, F´ and the 13 software entries the
+  lead's review published.
+
+Next: wait for the lead's Lighthouse scores (item 2).
+
+### 2026-11-09 (late night): the Moonshots row on (brief 3, item 3)
+
+The lead found all 33 picks already described on the live database (the
+owner, 2026-11-09): nothing to write. **Ready for the check: see the
+commit "Moonshots: the row and /collections/moonshots on"**:
+MOONSHOTS_PUBLISHED = true, the one line. The row and the page show only
+published picks with a real description (moonshots(), src/lib/
+moonshots.ts), so nothing appears that is not already public. Checked
+locally: /collections/moonshots answers 200; the home row is empty on the
+screenshot database (none of the 33 picks are in it), as it should be;
+unit tests pass. **/collections/moonshots in the sitemap** (the owner's
+yes, 2026-11-09; listed while the collection is shown): checked in the
+local sitemap. Next: wait for the lead's Lighthouse scores (item 2).
+
+### 2026-11-09 (late night): the owner's answers on About and Moonshots
+
+- **About: ready for the check: 8bb9dd3** (with 089c950):
+  contact@robotheca.org is now an email link (the owner's yes); the /press
+  link's words stay; "Who runs it" stays out (/legal names the publisher,
+  the footer links to it).
+- **The footer's "Mentioned by"**: unchanged on this branch (no
+  difference from main in mentioned-by.tsx, lib/mentions.ts or
+  /api/mentions). It names, in the owner's order, only the outlets with a
+  mention in the database; the screenshot database held two (Weekly
+  Robotics, RoboActu). With a test ROS News mention added there, it reads
+  "ROS News, Weekly Robotics, RoboActu".
+- **Moonshots: option 1 (the owner's choice).** For the lead: run `npm
+  run software:describe -- <the five slugs>` on the server (the owner's
+  yes to the AI call and the live write); the owner reviews the five in
+  the admin pages; then, on the owner's go, I set MOONSHOTS_PUBLISHED =
+  true (the row and /collections/moonshots) for the next deploy.
+
+### 2026-11-09 (late night): brief 3, item 3, the Moonshots row: a proposal
+
+**For the owner: how the 5 entries without a description get written.**
+Which five: the lead's count on the live database (the batch files hold
+no descriptions; the live database is not mine to read). What is built:
+the row and /collections/moonshots show a pick only once it is published
+**and** has a real description (src/lib/moonshots.ts), so a missing one
+never shows "coming soon".
+
+1. **The existing describer, then your review (recommended).** `npm run
+   software:describe -- <the five slugs>` on the server: Claude reads each
+   project's README at its checked commit (at most 30,000 characters, the
+   README is untrusted text) and writes the one-line summary and the
+   "What it does" points in Robotheca's words, the same way as the other
+   900 entries. Every call goes in the batch ledger and stops at the
+   batch budget; nothing is published: the drafts wait for your review in
+   /admin. **Cost**: about 7,500 words in and 1,000 out per entry (an
+   estimate from the reading limit): with the server's default model
+   (Mistral Small) under $0.01 for all five; with the largest model in
+   src/lib/llm/prices.ts, about $0.25. Needs your go (an AI call and a
+   write to the live database); the lead runs it.
+2. Written by hand in a Claude session from each project's README (read
+   through GitHub's API), shown to you in a file, then stored by the
+   lead: no AI cost on the site's account, about an hour, the same review.
+3. Neither now: **the row goes live with the entries that have a
+   description**, and the five join by themselves once described. No
+   extra work; the row is shorter until then.
+
+My recommendation: **1, then publish the row** (MOONSHOTS_PUBLISHED =
+true: one line, the row and /collections/moonshots go public in the next
+deploy) **on your go**. If you would rather not wait for the five, 3.
+
+### 2026-11-09 (late night): brief 3, item 1, the About page
+
+Main merged in (1f68834). **Ready for the check: 089c950.**
+
+- /about holds the owner's text word for word, with their three changes
+  of 2026-11-09; headings as written; the five checks as a list; a
+  readable column (68 characters), no photo. Links only on the approved
+  words: "robotheca.yaml" (its heading) to /robotheca-yaml, "ROS 2" and
+  "LeRobot" to /software/ros-2 and /software/lerobot, "clearly marked
+  affiliate links" to /how-robotheca-earns, each outlet's name to /press.
+  The footer's "About" stays. /press links to it in its press kit: "About
+  Robotheca, in its founder's words" (my words, the link the brief asks
+  for; to change if the owner prefers others).
+- contact@robotheca.org is plain text, not a link: a mailto link was not
+  in the approved list. The owner may want it linked (no word changes).
+- The old page's "Who runs it" (the publisher, HAKA Klajdi, with a link
+  to /legal) is gone with the new text; /legal still names the publisher.
+- Checked locally: the text matches word for word and the links match the
+  list (the new browser test's checks, run against the local site); 390
+  px and desktop, light and dark; axe WCAG A/AA clean on /about and
+  /press; no sideways scroll. tests/e2e/about.spec.ts is the browser test
+  (the whole suite cannot run here).
+
+Next: item 2 waits for the lead's Lighthouse scores from the live site
+after the deploy of 10 November; item 3 (the Moonshots row) next.
+
+### 2026-11-09 (night): the speed and accessibility pass (brief item 5)
+
+**Ready for the check**: docs/reports/speed-accessibility-2026-11-09.md.
+On a local production build, 29 public pages: axe WCAG 2.0 to 2.2 A/AA
+at 390 px light and dark and 1440 px, **0 violations in 87 page views**,
+no sideways scroll, focus visible; under Lighthouse's phone conditions,
+every largest paint under 1.1 s and every layout shift at most 0.002.
+**Two fixes**: the currency picker keeps its place from the first paint
+(Explore's results moved down on phones: a shift of 0.106, now none), and
+"At a glance"'s "Where it comes from" is 44 px tall. **To watch**: the
+blocking time on phones (236 to 308 ms on the home page, Explore and
+robot pages), a change for after the press week.
+
+**Not Lighthouse itself**: it is not in the repository, and running it
+through npx was refused by this session's safety rules; the same figures
+were measured in Chromium (Playwright) under its conditions. For the
+scores: the lead or the owner runs Lighthouse on these pages locally, or
+one GitHub check with `lighthouse: true` and the pages added to
+lighthouserc.cjs (the report says how).
+
+**For the lead (lessons.md)**: I dated four status entries and three code
+comments "2026-11-10" on 9 November without reading the clock first
+(corrected before this commit). A line, if useful: "Read `date` before
+each dated entry, not once per session".
+
+### 2026-11-09 (night): breadcrumbs and /guides (brief item 4)
+
+**Ready for the check.**
+
+- **Breadcrumbs for search engines** (BreadcrumbList,
+  src/components/layout/breadcrumb-data.tsx): the same trail as the
+  visible one, placed with one block beside it on the robot pages
+  ("Robots › Robot arms › SO-101"), the software and AI model pages
+  ("Software › Navigation and mapping › …") and the guide. The software
+  trail's middle step is the catalogue filtered by category
+  (/software?category=…), as the visible link is.
+- **/guides**: the published guides, each with its sentence and "Last
+  updated" (src/lib/guides/published.ts: a new guide adds one entry; the
+  sitemap reads the same list). The guide shows a visible "Guides / …"
+  trail (LegalPage takes an optional `above`; the legal texts are
+  unchanged). "Guides" joins the footer's links, after "What's new".
+- Checked locally: the data matches the visible trail on the three kinds
+  of page, 390 and 1440 px, no sideways scroll, axe WCAG A/AA clean.
+  Unit tests (the trail, each listed guide has its page); a browser test
+  that compares the data with the visible trail (not run here).
+
+### 2026-11-09 (night, later): the owner's answers on the robot and software pages
+
+Main merged in (6c36095), the lead's "Licensed per package." (130f87a)
+kept as it is. **The card's line in the owner's words** (ready for the
+check): "Not stated in the creator's files: shop links, tools, time."
+(one colon, the list in lower case), then "Suggest a missing fact" for a
+signed-in visitor; under the card's rows. **The count** (the owner,
+2026-11-09): 848 of 913 software and AI model pages have no robot using
+them (761 software, 87 AI models): they get noindex with bc1bf0e. Next:
+breadcrumbs and /guides, then the speed and accessibility pass.
+
+### 2026-11-09 (night): the software pages (the Search Console review, a1 and a2)
+
+The owner's order now: parts-list search (498b6f8), the robot page
+(efd737b), **the software pages (this)**, breadcrumbs and /guides, the
+speed and accessibility pass before the press week (about 19 November).
+
+**Ready for the check.**
+
+- **a2, noindex**: a software or AI model page that no listed robot on
+  Robotheca links to (uses it or can run it) carries `noindex, follow`
+  and is out of the sitemap (getSoftwareSlugs); it stays on the site,
+  in the catalogue and in search. It comes back by itself: the page's
+  ready copy is made again within 5 minutes of a robot linking to it, and
+  the sitemap reads the links at each request. The /software and
+  /ai-models hubs stay in the sitemap whatever the count. The rule:
+  src/lib/software/indexed.ts. By the review's sample, roughly 700 to
+  900 of the 913 pages get noindex (the exact count needs a read of the
+  live database: the owner's go, not done).
+- **a1, the order**: A "At a glance" in Robotheca's own words (what it
+  is: our summary points; the robots on Robotheca that use it, named and
+  linked, "and N more"; licence and commercial use; the install command
+  with Copy, when the owner approved one, else the creator's link;
+  maintenance and the last commit), B Works with, C Use it, D Files and
+  versions, E the README (or model card) last, folded as today. On
+  phones the side Facts and Licenses now follow the sections, so "At a
+  glance" comes first; on desktop they stay beside them.
+- **Not done (the owner's to approve)**: the review's a3, the wording
+  "Licensed per package." in the description of per-package software
+  (ros-2): a licence wording.
+- Checked locally on a used and an unused test entry, 390 and 1440 px,
+  light and dark: noindex on the unused one only, the sitemap lists the
+  used one only, no sideways scroll, axe WCAG A/AA clean. Unit tests
+  (2,053); the browser tests updated (the order, At a glance, noindex
+  and the sitemap), not run here.
+
+### 2026-11-09 (night): the robot page, option 1, with the Search Console fixes
+
+Main merged in (c1d7d93: the brief, track A's card, the Search Console
+review). **The robot page: ready for the check.**
+
+- **Option 1 with the owner's change**: beside the photo, the name, the
+  description, the three buttons and "Before you build"; under the photo
+  ("View the robot in 3D"), Buildability, Parts and the other facts, so
+  both columns end at about the same height; below the section bar, the
+  full width (no side column; related robots stay in "Similar robots"
+  at the end). Phones: photo, name, buttons, card, other facts, source
+  line. The buttons no longer follow the reader. The guide's text keeps
+  a readable line (75 characters) on the full width; tables, code and
+  pictures use it.
+- **Each fact once in the page** (the review, b): "Project
+  information", the buttons, the licence notes and "Ask about this
+  robot" are in the HTML once (one grid places them, nothing printed
+  twice for phones and desktop). Counted in the rendered page: once each.
+- **"Why it scores"**: the parts that cost this robot points stay open,
+  with what would raise them ("Most points to gain"); the parts at full
+  points and those not counted fold into one line that names them
+  ("Full points: 3D and CAD files, Robot description, …"), their details
+  one click away.
+- **The card's "Unknown" rows fold into one line** ("Not known: Shop
+  links, tools and time: not found in the creator's files."), with
+  "Suggest a missing fact" (to that fact's form when only one, else the
+  list). **This touches track A's card** (src/components/before-you-build/
+  card.tsx: unknownFacts and the rows; its shape and its facts are
+  unchanged): the owner asked for it on 2026-11-09. The page now passes a
+  missing cost as unknown (a kit alone keeps the row).
+- Checked locally at 390 and 1440 px, light and dark, a full robot and a
+  thin one: no sideways scroll, axe WCAG A/AA clean. Unit tests (2,051,
+  with the folded line's); two browser tests updated (the card's line,
+  the facts once and the buttons that stay put), not run here.
+
+### 2026-11-09 (night): search inside parts lists
+
+The owner's order for the next brief (2026-11-09): 1. error pages (done,
+8a2ce8f); 2. the robot page, option 1 with the owner's change, once track
+A's card is on main; **3. search inside parts lists (this)**; 4. the
+breadcrumbs and /guides; 5. the speed and accessibility pass before the
+press week (about 19 November). The load-test report is already written
+(docs/load-tests/2026-11-09-report.md, eda4f59).
+
+**Search inside parts lists: ready for the check** (item 22.19 of the
+owner's list of 4 November: "part names and models: STS3215, ESP32,
+Dynamixel…").
+
+- **Explore**: a field "In the parts list" at the top of the filters
+  (`?part=`), its chip ("Parts list: “STS3215”"), and on each card the
+  matching line ("STS3215 servo, 12 V ×9, and 1 more line"). Under a name
+  search, a line: "“STS3215” is in the parts lists of 7 robots. Show
+  them".
+- **/search**: a section "In parts lists" after Robots, with the same
+  line on each card; the count joins the page's summary line.
+- **The rules** (src/lib/parts/line-search.ts): every word in one line;
+  a model matches with or without dashes and spaces and inside a longer
+  model (ESP32 finds ESP32-S3, STS-3215 = STS3215); a word matches the
+  start of a word ("arm" never finds "harmonic"); case and accents
+  ignored; nothing for a search under 2 characters. Published robots only.
+- **Cost**: one small database query, only when someone searches; the
+  robot list every page loads is unchanged and no ready copy reads it.
+  `part` joins Explore's address keys, so a parts search is never served
+  from the ready copy (next.config's rewrites: applied by the deploy's
+  restart).
+- Checked locally at 390 px and 1440 px (screenshots shown to the
+  owner): no sideways scroll, axe WCAG A/AA clean on the three pages,
+  light and dark. Unit tests (the rules), a database test (the query on
+  a real database: models however written, drafts never found, `%` and
+  `_` as text), a browser test (LeKiwi and SO-101's STS3215; not run
+  here: the seed reads GitHub).
+
 ### 2026-11-09 (evening): the owner's choice for the robot page
 
 **Option 1, full width, with one change** (the owner, 2026-11-09): the

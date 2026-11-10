@@ -19,6 +19,7 @@ export const READY_ROOT = `/ready/${READY_COPY}`;
 /** Explore's query keys (parseExploreQuery in src/lib/robots/explore.ts). */
 export const EXPLORE_QUERY_KEYS = [
   "q",
+  "part",
   "category",
   "level",
   "build",

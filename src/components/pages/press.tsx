@@ -102,6 +102,16 @@ export async function PressPage({
             Press kit
           </h2>
 
+          {/* The owner's own words about Robotheca (brief 3, item 1). */}
+          <p className="mt-3">
+            <a
+              href="/about"
+              className={`inline-flex min-h-11 items-center ${link}`}
+            >
+              About Robotheca, in its founder&apos;s words
+            </a>
+          </p>
+
           <h3 className="mt-4 text-[18px] font-bold">Key figures, today</h3>
           <ul className="mt-1.5 flex flex-col">
             {figures.map((f) => (

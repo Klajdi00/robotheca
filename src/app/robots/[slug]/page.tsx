@@ -48,6 +48,7 @@ import {
 } from "@/components/robots/robot-section";
 import { RateNote } from "@/components/robots/rate-note";
 import { licenseLine, RobotCard } from "@/components/robots/robot-card";
+import { BreadcrumbData } from "@/components/layout/breadcrumb-data";
 import { Container } from "@/components/layout/section";
 import {
   getRobotPage,
@@ -1022,7 +1023,14 @@ export default async function RobotPage({
     <BeforeYouBuildCard
       facts={{
         slug: robot.slug,
-        cost: { known: true, value: costContent },
+        // No cost and no kit: the card's "Not known" line says so.
+        cost:
+          cost || kit
+            ? { known: true, value: costContent }
+            : {
+                known: false,
+                why: "Not stated by the creator, and the parts list has no complete total.",
+              },
         shopLinks: byb.shopLinks
           ? { known: true, value: byb.shopLinks }
           : {
@@ -1049,9 +1057,9 @@ export default async function RobotPage({
       }}
     />
   );
-  const projectInfo = (where: "header" | "side") => (
-    <section aria-labelledby={`info-title-${where}`}>
-      <h2 id={`info-title-${where}`} className="sr-only">
+  const projectInfo = (
+    <section aria-labelledby="info-title">
+      <h2 id="info-title" className="sr-only">
         Project information
       </h2>
       <dl className="border-t-2 border-text">
@@ -1133,14 +1141,10 @@ export default async function RobotPage({
       </dl>
     </section>
   );
-  const mainButtons = (where: "header" | "side") => (
-    <div
-      className={
-        where === "side"
-          ? "flex flex-col gap-2.5 [&>*]:justify-center"
-          : "mt-[18px] flex flex-wrap gap-2.5"
-      }
-    >
+  // Under the description, in view without scrolling; they no longer
+  // follow the reader down the page (the owner, 2026-11-09).
+  const mainButtons = () => (
+    <div className="mt-[18px] flex flex-wrap gap-2.5">
       {thing ? (
         <>
           <External
@@ -1180,6 +1184,16 @@ export default async function RobotPage({
     <div className="flex-1 bg-bg text-text">
       <AssistantRobot robot={{ slug: robot.slug, name: robot.name }} />
       <Container className="pt-[clamp(16px,2vw,24px)]">
+        <BreadcrumbData
+          trail={[
+            { name: "Robots", href: "/explore" },
+            {
+              name: CATEGORY_PLURALS[robot.category],
+              href: categoryScope(robot.category).path,
+            },
+            { name: robot.name, href: `/robots/${robot.slug}` },
+          ]}
+        />
         <nav aria-label="Breadcrumb" className="text-[14px] font-medium">
           <ol className="flex flex-wrap items-center gap-x-2">
             <li>
@@ -1210,12 +1224,16 @@ export default async function RobotPage({
 
         <header
           id="overview"
-          className="mt-2 flex scroll-mt-4 flex-wrap items-start gap-x-[clamp(28px,3.4vw,48px)] gap-y-7"
+          // Option 1 (the owner, 2026-11-09): one column on phones (photo,
+          // name and card, the other facts, the source line); from 1024 px
+          // the photo with the other facts under it, beside the name, the
+          // buttons and the card. Each part is in the page once.
+          className="mt-2 grid scroll-mt-4 items-start gap-y-7 lg:grid-cols-[minmax(0,600px)_minmax(0,1fr)] lg:grid-rows-[auto_1fr_auto] lg:gap-x-[clamp(28px,3.4vw,48px)]"
         >
           <section
             id="photo"
             aria-labelledby="photo-title"
-            className="max-w-[600px] min-w-0 flex-[1_1_420px] scroll-mt-4"
+            className="max-w-[600px] min-w-0 scroll-mt-4 lg:col-start-1 lg:row-start-1"
           >
             <h2 id="photo-title" className="sr-only">
               {model ? "Photo and 3D model" : "Photo"}
@@ -1286,7 +1304,7 @@ export default async function RobotPage({
             )}
           </section>
 
-          <div className="min-w-0 flex-[1_1_400px]">
+          <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2">
               {summary && (
                 <span className="text-[13px] font-bold">
@@ -1319,14 +1337,19 @@ export default async function RobotPage({
               </p>
             )}
 
-            <div className="mt-[18px]">{beforeYouBuild}</div>
+            {mainButtons()}
+            <div className="mt-6">{beforeYouBuild}</div>
+          </div>
 
-            <div className="lg:hidden">
-              <div className="mt-[18px]">{projectInfo("header")}</div>
-              <LicenseNotes data={data} where="header" />
-              {mainButtons("header")}
-              <AskAssistantButton className="mt-2 inline-flex min-h-11 items-center font-semibold text-link hover:text-link-hover" />
-            </div>
+          {/* The facts the card does not show: under the photo from 1024
+              px, after the card on phones. */}
+          <div className="max-w-[600px] min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-2">
+            {projectInfo}
+            <LicenseNotes data={data} where="header" />
+            <AskAssistantButton className="mt-2 inline-flex min-h-11 items-center font-semibold text-link hover:text-link-hover" />
+          </div>
+
+          <div className="min-w-0 lg:col-start-2 lg:row-start-3">
             {thing ? (
               <p className="mt-3 text-[13px] leading-[1.6] text-muted">
                 Source:{" "}
@@ -1471,7 +1494,9 @@ export default async function RobotPage({
       <SectionBar items={bar} className="mt-[clamp(28px,3vw,40px)]" />
 
       <Container className="mt-[clamp(32px,3.6vw,52px)] flex flex-col gap-[clamp(40px,4.4vw,64px)] pb-4 [&_[id]]:scroll-mt-16">
-        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-x-[clamp(32px,3.4vw,56px)]">
+        {/* Full width below the section bar (option 1, the owner,
+            2026-11-09): no side column. */}
+        <div>
           <div className="flex min-w-0 flex-col gap-[clamp(40px,4.4vw,64px)]">
             <BuildGuide data={data} letter={letters.guide} />
             <RobotSection
@@ -2033,51 +2058,6 @@ export default async function RobotPage({
               />
             )}
           </div>
-
-          {/* On desktop, the key facts, the main buttons and related
-              robots stay in view beside the sections. */}
-          <aside aria-label="Key facts" className="hidden lg:block">
-            {/* No scrolling inside the column (the owner, 2026-11-07): the
-                facts move with the page; only the three buttons stay in
-                view, held by the column, which is as tall as the page. */}
-            <div className="sticky top-[60px] z-10 bg-bg pt-1 pb-3">
-              {mainButtons("side")}
-            </div>
-            <div className="flex flex-col gap-5 pb-4">
-              {projectInfo("side")}
-              <LicenseNotes data={data} where="side" />
-              {/* The mascot's chat, about this robot (the owner, 2026-10-24),
-                  shown only while the assistant is open to this visitor. */}
-              <AskAssistantButton className="inline-flex min-h-11 items-center font-semibold text-link hover:text-link-hover" />
-              {similar.length > 0 && (
-                <section aria-labelledby="related-title">
-                  <h2
-                    id="related-title"
-                    className="border-b-2 border-text pb-1.5 text-[15px] font-bold"
-                  >
-                    Related robots
-                  </h2>
-                  <ul>
-                    {similar.slice(0, 5).map((r) => (
-                      <li key={r.slug} className="border-b border-border">
-                        <Link
-                          href={`/robots/${r.slug}`}
-                          className="flex min-h-11 flex-col justify-center py-1.5 hover:text-link-hover"
-                        >
-                          <span className="text-[15px] font-semibold">
-                            {r.name}
-                          </span>
-                          <span className="text-[13px] text-muted">
-                            {CATEGORY_LABELS[r.category]}
-                          </span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-            </div>
-          </aside>
         </div>
 
         {similar.length > 0 && (

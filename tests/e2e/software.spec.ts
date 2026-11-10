@@ -530,7 +530,11 @@ test("a page shows only the facts Robotheca has, and conditions as conditions", 
   await expect(page.getByRole("region", { name: /Works with/ })).toHaveCount(0);
   await expect(
     page.getByRole("navigation", { name: "On this page" }).getByRole("link"),
-  ).toHaveText(["AOverview", "BFiles and versions", "CUse it"]);
+  ).toHaveText(["AAt a glance", "BUse it", "CFiles and versions", "DREADME"]);
+  // Robotheca's own words first (the owner, 2026-11-09).
+  const glance = page.getByRole("region", { name: /At a glance/ });
+  await expect(glance).toContainText("No robot on Robotheca uses");
+  await expect(glance).toContainText("Commercial use:");
   // Commercial use under the Llama 2 license: allowed, with conditions.
   const licenses = page.getByRole("region", { name: "Licenses" });
   const use = licenses.getByText("Yes, with conditions", { exact: true });
@@ -641,12 +645,16 @@ test("the owner approves a waiting block on /admin/use-it, then it shows", async
     .toBe(1);
 });
 
-test("Overview shows the creator's README under its licence, credited", async ({
-  page,
-}) => {
+test("the README comes last, under its licence, credited", async ({ page }) => {
   const { tool } = mine();
   await page.goto(`/software/${tool.slug}`);
-  const overview = page.getByRole("region", { name: /Overview/ });
+  // At a glance names the robot that uses it, linked.
+  await expect(
+    page
+      .getByRole("region", { name: /At a glance/ })
+      .getByRole("link", { name: "SO-101" }),
+  ).toHaveAttribute("href", "/robots/so-101");
+  const overview = page.getByRole("region", { name: /The README/ });
   await expect(
     overview.getByText(
       /The creator's own README, copied as written: README\.md by @example, at commit bbbbbbb, under/,
@@ -685,4 +693,19 @@ test("a draft has no page and is not in the sitemap", async ({ page }) => {
   const sitemap = await (await page.request.get("/sitemap.xml")).text();
   expect(sitemap).toContain(`/software/${tool.slug}<`);
   expect(sitemap).not.toContain(`/software/${draft.slug}<`);
+});
+
+test("a page no robot links to has noindex and is not in the sitemap", async ({
+  page,
+}) => {
+  const { tool, bare } = mine();
+  await page.goto(`/software/${bare.slug}`, FIRST_VISIT);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    /noindex/,
+  );
+  await page.goto(`/software/${tool.slug}`);
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  const sitemap = await (await page.request.get("/sitemap.xml")).text();
+  expect(sitemap).not.toContain(`/software/${bare.slug}<`);
 });

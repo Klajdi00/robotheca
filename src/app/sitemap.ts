@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getRobotSlugs, getRobotSummaries } from "@/lib/data/robots";
+import { PUBLISHED_GUIDES } from "@/lib/guides/published";
+import { moonshotsShown } from "@/lib/moonshots";
 import { collectionLinks, typeLinks } from "@/lib/robots/collections";
 import { getSoftwareSlugs } from "@/lib/software/public";
 import { simReadyShown } from "@/lib/simulate/sim-ready";
@@ -47,12 +49,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/press`, changeFrequency: "weekly", priority: 0.4 },
     // About, with "Mentioned in" (queue item 22.26.7, 2026-11-04).
     { url: `${siteUrl}/about`, changeFrequency: "monthly", priority: 0.4 },
-    // A guide and a news page (the owner, 2026-10-21).
-    {
-      url: `${siteUrl}/guides/cheapest-humanoids`,
-      changeFrequency: "monthly",
+    // The guides and their index (2026-10-21; /guides, 2026-11-09).
+    { url: `${siteUrl}/guides`, changeFrequency: "monthly", priority: 0.5 },
+    ...PUBLISHED_GUIDES.map((guide) => ({
+      url: `${siteUrl}${guide.href}`,
+      lastModified: new Date(`${guide.updated}T00:00:00Z`),
+      changeFrequency: "monthly" as const,
       priority: 0.6,
-    },
+    })),
+    // A news page (the owner, 2026-10-21).
     {
       url: `${siteUrl}/news/phonebot`,
       changeFrequency: "monthly",
@@ -64,22 +69,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     })),
     { url: `${siteUrl}/collections`, changeFrequency: "weekly", priority: 0.6 },
-    { url: `${siteUrl}/parts`, changeFrequency: "weekly", priority: 0.6 },
-    // The software catalogue (Phase 10), once it has published entries.
-    ...(software.length > 0
+    // Moonshots (the owner, 2026-11-09), while the collection is shown.
+    ...(moonshotsShown()
       ? [
           {
-            url: `${siteUrl}/software`,
-            changeFrequency: "daily" as const,
-            priority: 0.8,
-          },
-          {
-            url: `${siteUrl}/ai-models`,
-            changeFrequency: "daily" as const,
-            priority: 0.7,
+            url: `${siteUrl}/collections/moonshots`,
+            changeFrequency: "weekly" as const,
+            priority: 0.6,
           },
         ]
       : []),
+    { url: `${siteUrl}/parts`, changeFrequency: "weekly", priority: 0.6 },
+    // The software catalogue (Phase 10). Its entries below: only those a
+    // robot on Robotheca links to (getSoftwareSlugs, 2026-11-09).
+    {
+      url: `${siteUrl}/software`,
+      changeFrequency: "daily" as const,
+      priority: 0.8,
+    },
+    {
+      url: `${siteUrl}/ai-models`,
+      changeFrequency: "daily" as const,
+      priority: 0.7,
+    },
     ...software.map((s) => ({
       url: `${siteUrl}/software/${s.slug}`,
       lastModified: s.updatedAt,

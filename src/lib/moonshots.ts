@@ -21,7 +21,7 @@ export interface MoonshotPick {
  * publish (the owner, 2026-11-04). MOONSHOTS_PREVIEW=1 shows them on a
  * local preview only; the server never sets it.
  */
-export const MOONSHOTS_PUBLISHED = false;
+export const MOONSHOTS_PUBLISHED = true;
 
 export function moonshotsShown(): boolean {
   return MOONSHOTS_PUBLISHED || process.env.MOONSHOTS_PREVIEW === "1";

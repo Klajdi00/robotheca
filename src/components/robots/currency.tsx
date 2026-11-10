@@ -190,8 +190,10 @@ export function CurrencySelect({
   const id = useId();
   const chosen = useCurrency();
   const mounted = useMounted();
-  // Without a script the menu could do nothing: it shows once it can.
-  if (!mounted) return null;
+  // In its place from the first paint, so nothing moves when the page's
+  // script starts (it pushed Explore's results down on phones, a layout
+  // shift of 0.106, the speed pass of 2026-11-09); inactive until then,
+  // since without a script it could do nothing.
   return (
     <span className={className}>
       <label htmlFor={id} className="text-[14px] text-muted-dark">
@@ -199,6 +201,7 @@ export function CurrencySelect({
       </label>
       <select
         id={id}
+        disabled={!mounted}
         value={chosen}
         onChange={(e) => {
           if (isCurrency(e.target.value)) chooseCurrency(e.target.value);

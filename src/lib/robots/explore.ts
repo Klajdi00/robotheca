@@ -118,6 +118,11 @@ export type View = keyof typeof VIEWS;
 
 export interface ExploreQuery {
   q: string;
+  /**
+   * Search inside parts lists (item 22.19): robots with a parts-list line
+   * holding every word ("STS3215"), found by findPartHits.
+   */
+  part: string;
   categories: RobotCategory[];
   levels: RobotDifficulty[];
   build: BuildBand[];
@@ -173,6 +178,7 @@ export function parseExploreQuery(params: Params): ExploreQuery {
   const view = first(params.view);
   return {
     q: first(params.q).trim().slice(0, 100),
+    part: first(params.part).trim().slice(0, 100),
     categories: unique(
       list(params.category).filter(oneOf<RobotCategory>(CATEGORIES)),
     ),
@@ -221,6 +227,7 @@ export function parseExploreQuery(params: Params): ExploreQuery {
 export function filterParams(query: ExploreQuery): URLSearchParams {
   const p = new URLSearchParams();
   if (query.q) p.set("q", query.q);
+  if (query.part) p.set("part", query.part);
   for (const c of query.categories) p.append("category", c);
   for (const l of query.levels) p.append("level", l);
   for (const b of query.build) p.append("build", b);
@@ -300,6 +307,7 @@ export function activeFilters(
   const add = (label: string, without: Partial<ExploreQuery>) =>
     out.push({ label, href: href({ ...base, ...without }) });
   if (query.q) add(`“${query.q}”`, { q: "" });
+  if (query.part) add(`Parts list: “${query.part}”`, { part: "" });
   for (const c of query.categories) {
     add(CATEGORY_LABELS[c], {
       categories: query.categories.filter((x) => x !== c),
@@ -423,13 +431,21 @@ function searchText(r: RobotSummary): string {
   ].join(" \n ");
 }
 
-/** Whether a robot passes the filters of a query (sorting aside). */
-export function matches(robot: RobotSummary, query: ExploreQuery): boolean {
+/**
+ * Whether a robot passes the filters of a query (sorting aside). A parts
+ * search needs its hits (findPartHits): without them nothing passes it.
+ */
+export function matches(
+  robot: RobotSummary,
+  query: ExploreQuery,
+  partHits?: ReadonlyMap<string, unknown>,
+): boolean {
   const words = queryWords(query.q);
   const r = robot;
   const band = buildBand(r);
   return (
     (words.length === 0 || matchesWords(searchText(r), words)) &&
+    (!query.part || partHits?.has(r.slug) === true) &&
     (query.categories.length === 0 || query.categories.includes(r.category)) &&
     (query.levels.length === 0 || query.levels.includes(r.difficulty)) &&
     (query.build.length === 0 ||
@@ -470,9 +486,10 @@ function costRank(r: RobotSummary): number {
 export function exploreRobots(
   robots: RobotSummary[],
   query: ExploreQuery,
+  partHits?: ReadonlyMap<string, unknown>,
 ): RobotSummary[] {
   const sorted = robots
-    .filter((r) => matches(r, query))
+    .filter((r) => matches(r, query, partHits))
     .sort(COMPARE[query.sort]);
   if (query.maxEur !== null && query.includeUnpriced) {
     // Robots within the budget first, then those priced "from" a lower

@@ -15,15 +15,19 @@ export function LegalPage({
   title,
   updated,
   children,
+  above,
 }: {
   title: string;
   /** "11 October 2026": changes with every change to the page. */
   updated: string;
   children: ReactNode;
+  /** Above the title: a guide's breadcrumb (2026-11-09). */
+  above?: ReactNode;
 }) {
   return (
     <div className="flex-1 bg-bg text-text">
-      <Container className="py-10 sm:py-14">
+      <Container className={above ? "pt-4 pb-10 sm:pb-14" : "py-10 sm:py-14"}>
+        {above}
         <article className="flex max-w-[70ch] flex-col gap-5 text-[16px] leading-relaxed text-text-2">
           <h1 className="text-[clamp(32px,3.4vw,42px)] leading-tight font-extrabold text-text">
             {title}

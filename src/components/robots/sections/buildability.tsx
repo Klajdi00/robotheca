@@ -51,6 +51,9 @@ export function ScoreSegments({
   );
 }
 
+const rowClass =
+  "grid grid-cols-[28px_minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-0.5 border-b border-border py-[11px]";
+
 // "Why it scores N" (Phase 9, the redesign's section B): the score, one
 // line per part with why it has its points and what would raise them; the
 // part with the most points to gain says so.
@@ -72,6 +75,49 @@ export function Buildability({
   const worst = weakest(score);
   const closed = score.closedParts;
   const counted = score.components.filter((c) => c.counted !== false);
+  const short = counted.filter((c) => c.points < c.max);
+  const full = counted.filter((c) => c.points >= c.max);
+  const notCounted = score.components.filter((c) => c.counted === false);
+  const rest = [...full, ...notCounted];
+  const row = (c: (typeof score.components)[number], highlight: boolean) => {
+    const n = counted.indexOf(c) + 1;
+    return (
+      <li key={c.key} className={rowClass}>
+        <span className="text-[14px] font-extrabold text-muted">
+          {c.counted === false ? "–" : n}
+        </span>
+        <span>
+          <span className="block text-[15px] font-bold">{c.label}</span>
+          <span className="mt-px block text-[14px] leading-[1.45] text-muted">
+            {c.reason}
+          </span>
+          {c.hint && (
+            <span
+              className={cx(
+                "mt-0.5 block text-[14px] leading-[1.45]",
+                c.counted === false ? "text-muted" : "text-warning",
+              )}
+            >
+              {highlight && (
+                <strong className="font-semibold">Most points to gain: </strong>
+              )}
+              {c.hint}
+            </span>
+          )}
+        </span>
+        <span className="text-[15px] font-bold whitespace-nowrap">
+          {c.counted === false ? (
+            <span className="font-medium text-muted">Not counted</span>
+          ) : (
+            <>
+              {c.points}
+              <span className="font-medium text-muted">/{c.max}</span>
+            </>
+          )}
+        </span>
+      </li>
+    );
+  };
   return (
     <RobotSection
       id="buildability"
@@ -121,72 +167,51 @@ export function Buildability({
           </>
         )}
       </p>
-      <ol className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,520px),1fr))] gap-x-12 border-t border-border">
-        {score.components.map((c) => {
-          const n = counted.indexOf(c) + 1;
-          const highlight = worst?.key === c.key;
-          return (
-            <li
-              key={c.key}
-              className="grid grid-cols-[28px_minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-0.5 border-b border-border py-[11px]"
-            >
-              <span className="text-[14px] font-extrabold text-muted">
-                {c.counted === false ? "–" : n}
-              </span>
+      {/* What is specific to this robot first: the parts that cost it
+          points, with what would raise them; the parts at full points and
+          those not counted folded into one line that names them (the
+          owner, 2026-11-09, from the Search Console review). */}
+      {(short.length > 0 || closed.names.length > 0) && (
+        <ol className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(min(100%,520px),1fr))] gap-x-12 border-t border-border">
+          {short.map((c) => row(c, worst?.key === c.key))}
+          {closed.names.length > 0 && (
+            <li className={rowClass}>
+              <span className="text-[14px] font-extrabold text-muted">–</span>
               <span>
-                <span className="block text-[15px] font-bold">{c.label}</span>
-                <span className="mt-px block text-[14px] leading-[1.45] text-muted">
-                  {c.reason}
+                <span className="block text-[15px] font-bold">
+                  Closed parts
                 </span>
-                {c.hint && (
-                  <span
-                    className={cx(
-                      "mt-0.5 block text-[14px] leading-[1.45]",
-                      c.counted === false ? "text-muted" : "text-warning",
-                    )}
-                  >
-                    {highlight && (
-                      <strong className="font-semibold">
-                        Most points to gain:{" "}
-                      </strong>
-                    )}
-                    {c.hint}
+                <span className="mt-px block text-[14px] leading-[1.45] text-muted">
+                  Their design is not published: {closed.names.join(", ")}.
+                </span>
+                {closed.hint && (
+                  <span className="mt-0.5 block text-[14px] leading-[1.45] text-warning">
+                    {closed.hint}
                   </span>
                 )}
               </span>
               <span className="text-[15px] font-bold whitespace-nowrap">
-                {c.counted === false ? (
-                  <span className="font-medium text-muted">Not counted</span>
-                ) : (
-                  <>
-                    {c.points}
-                    <span className="font-medium text-muted">/{c.max}</span>
-                  </>
-                )}
+                {closed.points}
               </span>
             </li>
-          );
-        })}
-        {closed.names.length > 0 && (
-          <li className="grid grid-cols-[28px_minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-0.5 border-b border-border py-[11px]">
-            <span className="text-[14px] font-extrabold text-muted">–</span>
-            <span>
-              <span className="block text-[15px] font-bold">Closed parts</span>
-              <span className="mt-px block text-[14px] leading-[1.45] text-muted">
-                Their design is not published: {closed.names.join(", ")}.
-              </span>
-              {closed.hint && (
-                <span className="mt-0.5 block text-[14px] leading-[1.45] text-warning">
-                  {closed.hint}
-                </span>
-              )}
-            </span>
-            <span className="text-[15px] font-bold whitespace-nowrap">
-              {closed.points}
-            </span>
-          </li>
-        )}
-      </ol>
+          )}
+        </ol>
+      )}
+      {rest.length > 0 && (
+        <details className="mt-3 max-w-[820px] text-[14px]">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-link hover:text-link-hover">
+            {full.length > 0
+              ? `Full points: ${full.map((c) => c.label).join(", ")}`
+              : "Not counted"}
+            {full.length > 0 &&
+              notCounted.length > 0 &&
+              `; not counted: ${notCounted.map((c) => c.label).join(", ")}`}
+          </summary>
+          <ol className="border-t border-border">
+            {rest.map((c) => row(c, false))}
+          </ol>
+        </details>
+      )}
     </RobotSection>
   );
 }

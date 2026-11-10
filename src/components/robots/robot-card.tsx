@@ -118,12 +118,15 @@ export function RobotCard({
   rateDate,
   headingLevel = 3,
   eager = false,
+  partLine,
 }: {
   robot: RobotSummary;
   rateDate: string | null;
   headingLevel?: 2 | 3;
   /** The first cards on screen: their photo loads first (LCP). */
   eager?: boolean;
+  /** A parts search's matching line (partHitText): why it is listed. */
+  partLine?: string;
 }) {
   const Heading = `h${headingLevel}` as const;
   const ready = buildLabel(robot) === BUILD_BANDS.ready;
@@ -190,6 +193,14 @@ export function RobotCard({
         <p className="mt-0.5 text-[13px] leading-snug text-muted-dark">
           {CATEGORY_LABELS[robot.category]} · {LEVEL_LABELS[robot.difficulty]}
         </p>
+        {partLine && (
+          <p className="mt-1.5 border-l-2 border-link-light pl-2 text-[13px] leading-snug [overflow-wrap:anywhere]">
+            <span className="block text-[12px] text-muted-dark">
+              In its parts list
+            </span>
+            {partLine}
+          </p>
+        )}
         <dl className="mt-auto pt-2.5">
           <div className="flex items-center gap-2 border-t border-index py-[7px]">
             <dt className="flex-none text-[12px] text-muted-dark">Score</dt>

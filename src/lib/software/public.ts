@@ -1207,11 +1207,19 @@ export type SoftwarePageData = NonNullable<
   Awaited<ReturnType<typeof getSoftwarePage>>
 >;
 
-/** For the sitemap: published entries and when they last changed. */
+/**
+ * For the sitemap: published entries a listed robot on Robotheca links to
+ * (uses or can run), and when they last changed. The others carry noindex
+ * (the owner's OK of 2026-11-09, the Search Console review a2) and come
+ * back by themselves once a robot links to them.
+ */
 export async function getSoftwareSlugs() {
   await connection();
   return db.software.findMany({
-    where: publicSoftware(),
+    where: {
+      ...publicSoftware(),
+      robotLinks: { some: { robot: listedRobots() } },
+    },
     select: { slug: true, kind: true, updatedAt: true },
     orderBy: { slug: "asc" },
   });
