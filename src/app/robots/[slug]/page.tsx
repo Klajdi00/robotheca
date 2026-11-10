@@ -61,6 +61,7 @@ import { formatMoney } from "@/lib/money/format";
 import { correctionsShown } from "@/lib/corrections/correction";
 import { tagsOf } from "@/lib/robots/sensors";
 import { makerKit } from "@/lib/robots/maker-kits";
+import { bomSource } from "@/lib/robots/bom-sources";
 import { partsOnRequest } from "@/lib/robots/parts-on-request";
 import {
   licenseFileUrl,
@@ -118,6 +119,7 @@ import type { RelatedRepo } from "@/lib/robots/admin-edit";
 import { formatSpecs } from "@/lib/robots/specs";
 import { frameworkName } from "@/lib/robots/frameworks";
 import { categoryScope } from "@/lib/robots/collections";
+import { MakerKitOrder } from "@/components/robots/maker-kit-order";
 import { OrderBoard } from "@/components/robots/order-board";
 import { SimulationSection } from "@/components/simulate/simulation-section";
 import { entryHref } from "@/lib/software/public";
@@ -611,6 +613,8 @@ export default async function RobotPage({
   const kit = makerKit(robot.sourceRepo, robot.commercialUse);
   // A parts list the maker sends on request (parts-on-request.ts).
   const onRequest = partsOnRequest(robot.sourceRepo);
+  // A parts list taken from the maker's own document (bom-sources.ts).
+  const bomFrom = bomSource(robot.sourceRepo);
   // Software in another repository, under its own licence file.
   const elsewhere = softwareElsewhere(robot.sourceRepo);
   const suggester = data.suggestedBy;
@@ -966,11 +970,23 @@ export default async function RobotPage({
       )}
       {kit && (
         <span className="block text-[13px] font-normal text-text-2">
-          Also sold as{" "}
-          {/* The link names what it opens: the maker's order page. */}
-          <External href={kit.url} className={inlineLink}>
-            {kit.what} by {kit.seller}
-          </External>
+          {kit.line ? (
+            <>
+              {/* The owner's words, beside the parts cost (2026-11-10). */}
+              <External href={kit.url} className={inlineLink}>
+                {kit.line.linked}
+              </External>
+              {kit.line.rest}
+            </>
+          ) : (
+            <>
+              Also sold as{" "}
+              {/* The link names what it opens: the maker's order page. */}
+              <External href={kit.url} className={inlineLink}>
+                {kit.what} by {kit.seller}
+              </External>
+            </>
+          )}
           , read on {kitDay.format(new Date(`${kit.readOn}T00:00:00Z`))}
         </span>
       )}
@@ -1503,7 +1519,17 @@ export default async function RobotPage({
                 rows.length > 0 ? (
                   <>
                     {rows.length} {rows.length === 1 ? "line" : "lines"}
-                    {files.bom && !thing && (
+                    {bomFrom ? (
+                      <>
+                        , from{" "}
+                        <External href={bomFrom.url} className={sectionLink}>
+                          {bomFrom.text}
+                        </External>
+                        , read on{" "}
+                        {kitDay.format(new Date(`${bomFrom.readOn}T00:00:00Z`))}
+                      </>
+                    ) : null}
+                    {!bomFrom && files.bom && !thing && (
                       <>
                         , read from{" "}
                         <Link
@@ -1640,6 +1666,8 @@ export default async function RobotPage({
                   This repository has no parts list Robotheca can read yet.
                 </p>
               )}
+              {/* The makers' own kit (maker-kits.ts), when it has a button. */}
+              {kit && <MakerKitOrder kit={kit} />}
               {!thing && <OrderBoard orderLinks={robot.orderLinks} />}
             </RobotSection>
 

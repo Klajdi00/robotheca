@@ -16,6 +16,33 @@ approval.
 
 ## Now (2026-11-04)
 
+**2026-11-10, the owner's answers (newest first; the state is in
+docs/STATUS.md):**
+- **The assistant opens in this order** (the owner's try on LeKiwi: it
+  gave €537.65 where the page shows €545.80, and shortened the parts
+  list without saying so; fixed in f6186b1, the page's own wording kept):
+  1. f6186b1 in tomorrow's full check and deploy (on the owner's go);
+  2. the saved costs "What can I build?" uses refreshed: **first show the
+     owner how many robots and what it costs from the €7 budget**, then
+     run it on their yes;
+  3. the test conversations (cost, parts list, small talk, follow-ups),
+     their facts checked by a second reader;
+  4. the owner's second try on LeKiwi;
+  5. the owner's OK, then open to everyone signed in: €7 a month, 10
+     questions a day.
+- **Asimov 1** (go): the kit line "DIY kit from Menlo Research: USD
+  20,000, with shipping, tariffs and customs included for some
+  countries" beside the cost, the button "Order the kit from Menlo
+  Research" (https://menlo.ai/order, no code, clicks counted), the parts
+  list from Menlo's sheet (194 lines; no prices, so no parts cost)
+  credited and linked; shown to the owner before it goes live. Open:
+  whether Menlo agreed in writing to showing their list (the 8 November
+  rule in src/lib/robots/parts-on-request.ts).
+- **Affiliates**: AliExpress Portals approved; the export done (59
+  product pages, 18 search pages, all OOMWOO's); the launch proposal
+  waits for the owner's OK (per-shop switch, a table of the owner's
+  short links, the notice and the /privacy and /terms lines).
+
 **Live**: 772f5c5, deployed 2026-11-04 11:39 UTC on your go (backup
 pre-deploy-20261104-1134): the phone and menu fixes (22.9), Filters kept
 in view (22.13), "hexapod" as a type (22.12); then, after the backup

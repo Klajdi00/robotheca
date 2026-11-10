@@ -1,6 +1,8 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { KnownHosts } from "./clicks";
 import { clickHost } from "./clicks";
+import { BOM_SOURCES } from "@/lib/robots/bom-sources";
+import { MAKER_KITS } from "@/lib/robots/maker-kits";
 import { publicRobots } from "@/lib/robots/visibility";
 
 // The sites Robotheca's own pages link to, for the click counter
@@ -63,6 +65,11 @@ export async function readKnownHosts(db: PrismaClient): Promise<KnownHosts> {
   for (const c of codes)
     for (const h of c.hosts) shops.add(h.toLowerCase().replace(/^www\./, ""));
   for (const s of software) add(others, s.sourceUrl);
+  // The makers' own kits (maker-kits.ts): where a visitor buys, counted
+  // with the shops (the owner, 2026-11-10: Menlo Research's order page);
+  // the makers' parts-list documents (bom-sources.ts) with the others.
+  for (const k of MAKER_KITS) add(shops, k.url);
+  for (const s of BOM_SOURCES) add(others, s.url);
   for (const h of shops) others.delete(h);
   return { shops, others };
 }
