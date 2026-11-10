@@ -192,4 +192,7 @@ day a mistake happens or the owner corrects something.
 - Check what a project's licence actually is before proposing it.
 - Helpers get disjoint files; "no git commands" means none, not even to
   read; nobody starts Docker Desktop or an unrelated container.
+- A helper's brief says "never delete a file, your own temporary files
+  included" in those words ("no file edits" was read as allowing `rm -f`
+  on a helper's own scratch file, 2026-11-10).
 - Certificates: one agreed retry, then another approach.
