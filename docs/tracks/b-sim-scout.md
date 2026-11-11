@@ -246,6 +246,28 @@ the header; say so in your status when you add it).
 
 ## Status
 
+### 2026-11-11 (evening): 19 of 20; waiting for the descriptions
+
+Main merged (4a818f8). **The owner's answer (b) on modulino_smars is
+built** (6b977d8): when a repository's model files sit at its top level
+and its only "model folder" is a top-level `meshes/`, those files count
+as print files. A URDF in its own folder, a description folder beside
+`meshes/`, or meshes with no model file at all keep the rule.
+
+**On the 20 real file lists: 19 as the owner expects.** Marcos possibly
+buildable; SlabRobot and modulino_smars under "No licence found: ask the
+creator"; 16 dropped. **aviz stays open** (kept, should drop; an expected
+failure in tests/unit/scout/second-trial.test.ts).
+
+**Not ready for the check yet. Waiting for the lead**: each find's
+GitHub description and licence reading (spdx_id, NOASSERTION as it is)
+added to tests/fixtures/scout/second-trial-2026-11-09.json as
+`description` and `license`. Then: the description rule tested on the
+real text (aviz), the licence groups on GitHub's own reading, and
+"Ready for the check".
+- Checks: lint, type check, unit tests (2,099 passed, 1 expected
+  failure: aviz).
+
 ### 2026-11-11 (afternoon): the real lists (18 of 20), the exact drift
 
 Main merged (52f3433).
