@@ -16,6 +16,29 @@ approval.
 
 ## Now (2026-11-04)
 
+**2026-11-11 (night), two new AI models as drafts (the owner's request):**
+- docs/batches/ai-models-2.json, loaded as drafts 15:48 UTC (backup
+  pre-ai-models-2-20261111-1548), checked (software:check) and described
+  ($0.002); nothing blocks publishing; **waiting for the owner's OK**.
+  Each licence read from the model's own card and LICENSE files, never
+  from the posts.
+  - **Praxis-1** (Runway): weights Apache-2.0 (praxis-1-base at 2d61610,
+    praxis-1-droid at 6bb7075), code Apache-2.0 (runwayml/praxis-1-oss
+    at 94c5b3f), its frozen Qwen3.5-2B and Wan2.2 parts Apache-2.0; in
+    LeRobot's main branch since 4864a7e (11 November), not yet in a
+    release. "Can run" links to the 17 robots that run LeRobot (shown
+    once published; backup pre-ai-models-2-links-20261111-1550).
+  - **Cartwheel Control** (Cartwheel): one Hugging Face repository with
+    the three policies (asimov-1/, rp1/, g1/); weights under the
+    Cartwheel Open Model License ("Models are commercially usable", with
+    its notice; it ends for anyone who sues over the model, and Cartwheel
+    may update it): commercial use "Yes, with conditions" and the note;
+    code Apache-2.0 (Cartwhl/cartwheel-control at 735c07c). The robot
+    models packed with each policy keep their own: Asimov 1 CERN-OHL-S-2.0,
+    G1 BSD-3-Clause, **RP1 none** (all rights with RoboParty). Linked to
+    Asimov 1; **RP1's link waits for RP1's page** (its import, approved as
+    a draft on 10 November, has not run); the G1 gets none.
+
 **2026-11-11 (night), the owner's answers:**
 - **The scout**: yes to the three changes (a rename is still known; the
   name rule drops a find only with no parts list and no CAD; print files
