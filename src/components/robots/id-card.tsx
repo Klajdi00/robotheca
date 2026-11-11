@@ -108,19 +108,41 @@ export function RobotIdCard({
           </span>
         </p>
         {card.score && (
-          <p>
-            <span className="text-muted">Buildability: </span>
-            <span className="font-semibold tabular-nums">
-              {card.score.total}/100
-            </span>
-            <span className="block font-semibold">{card.score.label}</span>
-          </p>
+          <div>
+            <p>
+              <span className="text-muted">Buildability: </span>
+              <span className="font-semibold tabular-nums">
+                {card.score.total}/100
+              </span>
+              <span className="font-semibold">, {card.score.label}</span>
+            </p>
+            {/* The site's bar: one part per counted measure. */}
+            {card.score.segments.length > 0 && (
+              <span
+                aria-hidden="true"
+                className="mt-1.5 flex h-[5px] gap-[3px]"
+              >
+                {card.score.segments.map((s, i) => (
+                  <span
+                    key={i}
+                    className="relative block bg-border"
+                    style={{ flex: `${s.max} 1 0` }}
+                  >
+                    <span
+                      className="absolute inset-y-0 left-0 bg-accent"
+                      style={{ width: `${(100 * s.points) / s.max}%` }}
+                    />
+                  </span>
+                ))}
+              </span>
+            )}
+          </div>
         )}
       </div>
 
       <div className="flex items-end justify-between gap-4 border-t border-border px-4 py-3 sm:px-5">
         <div className="min-w-0 text-[13px] text-text-2">
-          {card.seal && <p className="font-semibold text-text">{card.seal}</p>}
+          <p className="font-semibold text-text">{card.seal}</p>
           <p className="mt-1">
             <a
               href={card.path}

@@ -64,7 +64,11 @@ describe("idCard", () => {
       same: true,
     });
     expect(card.commercialUse).toBe("Allowed");
-    expect(card.score).toEqual({ total: 98, label: "Ready to build" });
+    expect(card.score).toEqual({
+      total: 98,
+      label: "Ready to build",
+      segments: [],
+    });
     expect(card.seal).toBe(
       "Licences read from the files, checked by Robotheca on 4 Nov 2026",
     );
@@ -84,7 +88,8 @@ describe("idCard", () => {
     });
     expect(card.rbt).toBeNull();
     expect(card.facts.map((f) => f.term)).toEqual(["Type", "Level"]);
-    expect(card.seal).toBeNull();
+    // No date stored: the commit, never an invented date.
+    expect(card.seal).toBe("Licences read from the files at commit aaaaaaa");
     expect(card.photo).toBeNull();
   });
 
@@ -124,5 +129,47 @@ describe("hoursText and qrPath", () => {
     expect(qr.size).toBeGreaterThanOrEqual(21);
     expect((qr.size - 17) % 4).toBe(0);
     expect(qr.d).toMatch(/^(M\d+ \d+h1v1h-1z)+$/);
+  });
+});
+
+describe("SO-101's card, from its live facts (exported 2026-11-11)", () => {
+  it("says what the live page says, and nothing more", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { robot: r } = JSON.parse(
+      readFileSync(
+        "tests/fixtures/id-card/so-101-live-2026-11-11.json",
+        "utf8",
+      ),
+    );
+    const card = idCard({
+      slug: r.slug,
+      name: r.name,
+      summary: r.summary,
+      category: r.category,
+      difficulty: r.difficulty,
+      rbtNumber: null,
+      specs: r.specs,
+      sensorTags: r.sensorTags,
+      handsOnHours: r.handsOnHours,
+      printHours: r.printHours,
+      cost: r.cost,
+      hardwareLicense: r.hardwareLicense,
+      softwareLicense: r.softwareLicense,
+      commercialUse: r.commercialUse,
+      sourceRef: r.sourceRef,
+      buildability: r.buildability,
+      scoreLabel: "Ready to build",
+      readAt: r.reading ? new Date(r.reading.readAt) : null,
+      photo: r.photo,
+    });
+    expect(card.facts).toEqual([
+      { term: "Type", value: "Robot arm" },
+      { term: "Level", value: "Beginner" },
+      { term: "Cost", value: "€226.30" },
+    ]);
+    expect(card.score?.total).toBe(98);
+    expect(card.seal).toBe("Licences read from the files at commit 5f6d2b8");
+    expect(card.licence.same).toBe(true);
+    expect(card.commercialUse).toBe("Allowed");
   });
 });

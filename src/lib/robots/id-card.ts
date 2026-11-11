@@ -30,7 +30,11 @@ export interface IdCardInput {
   commercialUse: "YES" | "NO" | "UNKNOWN";
   /** The pinned commit the page reads. */
   sourceRef: string;
-  buildability: { total: number; commitSha?: string | null } | null;
+  buildability: {
+    total: number;
+    commitSha?: string | null;
+    components?: Array<{ max: number; points: number; counted?: boolean }>;
+  } | null;
   /** The score's words, as the page says them ("Ready to build"). */
   scoreLabel: string | null;
   /** When the files were read at the pinned commit (the card's seal). */
@@ -54,9 +58,17 @@ export interface IdCard {
   licence: { hardware: string; software: string; same: boolean };
   commercialUse: string;
   /** Only when measured at the pinned commit. */
-  score: { total: number; label: string } | null;
-  /** "Licences read from the files, checked by Robotheca on 4 Nov 2026". */
-  seal: string | null;
+  score: {
+    total: number;
+    label: string;
+    /** The counted parts, each as wide as its points (the site's bar). */
+    segments: Array<{ max: number; points: number }>;
+  } | null;
+  /**
+   * "Licences read from the files, checked by Robotheca on 4 Nov 2026",
+   * or, with no date stored, "… read from the files at commit 5f6d2b8".
+   */
+  seal: string;
   photo: { src: string; render: boolean } | null;
   /** The robot page's own address on robotheca.org (the QR code's). */
   path: string;
@@ -145,11 +157,19 @@ export function idCard(r: IdCardInput): IdCard {
     commercialUse: USE[r.commercialUse],
     score:
       measuredHere && r.buildability && r.scoreLabel
-        ? { total: r.buildability.total, label: r.scoreLabel }
+        ? {
+            total: r.buildability.total,
+            label: r.scoreLabel,
+            segments: (r.buildability.components ?? [])
+              .filter((c) => c.counted !== false)
+              .map((c) => ({ max: c.max, points: c.points })),
+          }
         : null,
+    // A date only when one was stored for the pinned commit; otherwise
+    // the commit itself, never an invented date (the owner, 2026-11-11).
     seal: r.readAt
       ? `Licences read from the files, checked by Robotheca on ${day.format(r.readAt)}`
-      : null,
+      : `Licences read from the files at commit ${r.sourceRef.slice(0, 7)}`,
     photo: r.photo ? { src: r.photo.src, render: !!r.photo.render } : null,
     path: `/robots/${r.slug}`,
   };
