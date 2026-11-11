@@ -16,6 +16,37 @@ approval.
 
 ## Now (2026-11-04)
 
+**2026-11-11 (afternoon), the owner's answers:**
+- **Maknae**: later list, check again in 2 to 3 weeks; no draft (LATER.md).
+- **reBot DevArm**: yes, as drafts for the owner's OK: (a) a separate
+  B601-RS page, (b) the DM page at the newest version (parts list, camera
+  mounts, MuJoCo models). The lead's dry run of (b) waits on
+  /admin/suggestions: a new folder with several licences
+  (hardware/camera-mounts/), and the repository now holds two arms.
+  (a) needs two robots from one repository, which Robotheca cannot do yet.
+- **MEVITA and MEVIUS**: one issue each, drafted
+  (docs/outreach/requests/2026-11-11-mevita-mevius.md), shown to the owner
+  before they go; counted in that day's five.
+- **Licence fixes** (yes, backup first): Microban's software GPL-3.0-only,
+  written 2026-11-11 12:36 UTC (backup pre-licence-fix-20261111-1236);
+  Thor's and ROSMO's firmware repositories with their own licences
+  (docs/cards/card-fix-2026-11-11-licences.json), written once
+  software-elsewhere.ts with their entries is live.
+- **ODRI**: split into Bolt, Solo-12 and TriFingerEdu, each from its own
+  folder, as drafts (needs two or more robots from one repository); a
+  proposal for the Solo-8 page (ODRI's original credited and linked first,
+  ToolKnox's copy after), not changed before the owner's OK.
+- **Four new robots** through the batch checks, as drafts
+  (docs/batches/awesome-1111.json): low_cost_robot linked to Koch v1.1 as
+  the design it is based on (based-on.ts).
+- **Later list**: RobotX, Duke Humanoid, Sowbot.
+- **Upkie**: sent with the summary in the owner's words and the closest
+  real category (rover, "Wheeled"): upkie/upkie#583.
+- **Deploy**: go, 22:07 tonight, backup first, live checks after; Asimov's
+  194 lines still wait for the owner's OK of the preview.
+- **Tracks**: B's file lists of the 20 finds and C's SO-101 facts on main
+  (tests/fixtures/), qrcode 1.5.4 added, pinned.
+
 **2026-11-10, the owner's answers (newest first; the state is in
 docs/STATUS.md):**
 - **The assistant opens in this order** (the owner's try on LeKiwi: it

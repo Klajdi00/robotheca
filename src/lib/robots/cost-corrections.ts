@@ -321,6 +321,20 @@ export const COST_CORRECTIONS: CostCorrection[] = [
     gap: "The parts list (hardware/bom/data/core.csv) is the fixed core every build shares; the computer, cameras and LiDAR come on top, by build",
     why: "bom_summary.json at 448a2af: builds[0] “Essential” total 8056.03 (core_usd 7650.05 + choices_usd 405.98), price_date “31 July 2026”; hardware/bom/README.md: “read data/open_items.csv before quoting a total”, which lists the ORCA hand structural kit, two Teensy 4.1 and the custom distribution PCBs as gaps",
   },
+  {
+    // The owner, 2026-11-11: the creator priced every part after
+    // Robotheca's issue #21; the re-read at 8ad9c03 goes through. The
+    // prices are written as estimates ("~891.22"), which the parts-list
+    // reader does not read, so the creator's own total is entered here.
+    repo: "https://github.com/SasaKuruppuarachchi/agipix",
+    readme: null,
+    stated: { min: 4430, max: 4430, currency: "EUR", path: "bom/BOM.md" },
+    label:
+      "About this, as the creator totals it in bom/BOM.md, battery included (prices checked on 7 November 2026).",
+    leavesOut:
+      "without the carbon-fibre cutting service, tools, chargers, spares and shipping",
+    why: "bom/BOM.md line 3 at 8ad9c03: “Estimated parts cost: ~€4,430 (prices checked 2026-11-07), including the battery […] These totals leave out the carbon-fibre cutting service, tools, chargers, spares and shipping”",
+  },
 ];
 
 function correctionOf(repo: string | null | undefined) {
