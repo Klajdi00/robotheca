@@ -5,6 +5,34 @@ then docs/SIM_REPLAY_PLAN.md (part b), docs/SCOUT_PLAN.md (with the
 owner's answers at its top), docs/SIM_LOAD_TIME.md, src/lib/simulate/,
 src/components/simulate/, src/app/robots/[slug]/try/.
 
+## Added 2026-11-11 (night): the third trial, and three changes (the owner's yes)
+
+The lead's third trial, read only, of 4d4059d on today's searches:
+docs/sim-ready/scout-third-trial-2026-11-11.md (60 read, 6 kept, 54
+left out; no real robot dropped by its name). **The owner: "Yes to all
+three changes. Track B builds them, then you run one more read-only
+trial before the scout goes on."** SCOUT stays off.
+1. **"Already known" survives a rename**: compare GitHub's repository
+   id, or follow the rename (roboninecom/SO-ARM102 came back as new: our
+   page stores roboninecom/SO-ARM-102; mini-pupper's
+   QuadrupedRobot → mini_pupper is the other known one). Not a rename,
+   but the same effect, for your note: enactic/openarm is OpenArm's main
+   repository (its website and docs, a different repository id), while
+   /robots/openarm is read from enactic/openarm_hardware; whether a
+   robot's other repositories (Robot.relatedRepos) count as known waits
+   for the owner (the lead asks).
+2. **The name rule softened**: a name or description that says
+   simulator or model drops a find only when it has no parts list and
+   no CAD source outside model folders; otherwise it stays, marked for
+   a person to read.
+3. **Print files alone count only when there are several**, never one
+   STL beside a URDF (Natty093/RetoRoBorregos-Boboticos,
+   Neel7780/ROBOFEST_simulink), and never inside a simulation's resources
+   (ihmcrobotics/ihmc-open-robotics-software:
+   example-simulations/src/main/resources/models/…). Each with a unit
+   test on these real cases; then "Ready for the check: <commit>", and
+   the lead runs the fourth trial, read only.
+
 ## Added 2026-11-11 (later)
 
 - **The descriptions and licence readings are in** the second trial's
