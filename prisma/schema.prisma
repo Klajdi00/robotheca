@@ -243,6 +243,10 @@ enum RobotOrigin {
 model Robot {
   id                    String               @id @default(cuid())
   slug                  String               @unique
+  /// Robotheca's number for a published robot, written RBT-000001 (track C,
+  /// brief 4; the owner's rule of 2026-11-11, src/lib/robots/rbt.ts): given
+  /// once, kept when hidden and shown again, never reused (robot_rbt_seq).
+  rbtNumber             Int?                 @unique
   status                RobotStatus          @default(DRAFT)
   /// The robot.yaml text: source of truth for every column below.
   robotYaml             String

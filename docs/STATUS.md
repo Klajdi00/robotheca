@@ -14,10 +14,16 @@ a beta step is done.
   v1.1 based on low_cost_robot (52f3433); Solo-8's credit line (e9a8372);
   GR00T N1.7's answer link (209a462); Otto's commercial-use words
   (5278c1c); the exact drift (6d013cc, PHYSICS_VERSION 5); qrcode;
-  track C's ID card and /whats-new once ready. **After it**: Asimov's 194
-  parts-list lines (backup first), Thor's and ROSMO's licence writes
+  track C's ID card and RBT numbers (merged at 757ec9f, migration
+  c_rbt_number) and /whats-new once ready; track A's origin words and
+  /privacy line once ready. **After it**: Asimov's 194 parts-list lines
+  (backup first), Thor's and ROSMO's licence writes
   (docs/cards/card-fix-2026-11-11-licences.json), `npm run
-  robots:simulate -- --all` before the next dry run.
+  robots:simulate -- --all` before the next dry run; `npm run
+  robots:rbt-numbers` as a dry run (a backup first), the first 10 shown to
+  the owner (RBT-000001 SO-101), `--write` only on the owner's OK; `npm
+  run robots:origin-people -- --write` after a backup, once the /privacy
+  line is live.
 - **Live: 9868dfc** (deployed 2026-11-11 at 08:15 UTC on the owner's
   "go"; backup pre-deploy-20261111-0809; GitHub's full check passed, run
   42792491890): track C's brief 3 (the About page, word for word, 21 of

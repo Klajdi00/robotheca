@@ -22,7 +22,8 @@ page shows those; the text no longer says the page shows his new
 figures. No promise about the update either: the page's cost is a hand
 correction (cost-corrections.ts) that the weekly look does not change, so
 the lead updates it by hand when bom/BOM.md changes (LATER.md, around
-10 December). Waiting for the owner's OK of this version.
+10 December). **The owner's OK of this version (2026-11-11, evening):
+"Post it after tonight's deploy, as planned."**
 
 ---
 

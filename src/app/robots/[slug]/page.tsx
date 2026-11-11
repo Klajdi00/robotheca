@@ -49,6 +49,9 @@ import {
 import { RateNote } from "@/components/robots/rate-note";
 import { licenseLine, RobotCard } from "@/components/robots/robot-card";
 import { BreadcrumbData } from "@/components/layout/breadcrumb-data";
+import { RobotIdCard } from "@/components/robots/id-card";
+import { getIdCard } from "@/lib/data/id-card";
+import { qrPath } from "@/lib/qr";
 import { Container } from "@/components/layout/section";
 import {
   getRobotPage,
@@ -566,7 +569,9 @@ export default async function RobotPage({
   // A robot hosted outside GitHub: a listing typed by hand, with none of
   // the sections read from a repository (docs/HOSTED_ELSEWHERE.md).
   if (data.robot.sourcePlatform !== "GITHUB") {
-    return <HostedElsewhere data={data} />;
+    return (
+      <HostedElsewhere data={data} idCard={await getIdCard(data.robot.slug)} />
+    );
   }
 
   const {
@@ -890,6 +895,8 @@ export default async function RobotPage({
   // cost, tools, level, time and licences at the top of the page, in one
   // card; the facts box keeps what the card does not show.
   // Both shop columns a parts list can have (its own, and an EU shop).
+  // The Robot ID card (brief 4): the same loader as the share image.
+  const idCardData = await getIdCard(robot.slug);
   const byb = await beforeYouBuildData(
     robot.id,
     robot.bomItems.flatMap((i) => [i.supplierUrl, i.euSupplierUrl]),
@@ -1340,6 +1347,21 @@ export default async function RobotPage({
                 <span className="rounded-full border border-border-strong px-2.5 py-0.5 text-[12px] font-bold">
                   Partner: Thingiverse
                 </span>
+              )}
+              {/* To the Robot ID card in "Licence and credits" (the owner,
+                  2026-11-11: so people find it). */}
+              {idCardData && (
+                <a
+                  href="#id-card"
+                  className="inline-flex min-h-11 items-center text-[13px] font-bold text-link underline underline-offset-4 hover:text-link-hover"
+                >
+                  Robot ID
+                  {idCardData.card.rbt && (
+                    <span className="ml-1.5 tabular-nums">
+                      {idCardData.card.rbt}
+                    </span>
+                  )}
+                </a>
               )}
             </div>
             <h1 className="mt-2.5 text-[clamp(32px,3.2vw,44px)] leading-[1.05] font-extrabold tracking-[-0.03em] [overflow-wrap:anywhere]">
@@ -2016,6 +2038,23 @@ export default async function RobotPage({
             </div>
 
             <RobotSection id="licence" title="Licence and credits">
+              {/* The Robot ID card's front (brief 4; its place, the owner's
+                  choice B of 2026-11-11): the robot's identity with its
+                  licences and credits; the header's "Robot ID" link leads
+                  here. */}
+              {idCardData && (
+                <div
+                  id="id-card"
+                  className="mt-4 mb-6 max-w-[760px] scroll-mt-16"
+                >
+                  <RobotIdCard
+                    card={idCardData.card}
+                    qr={qrPath(idCardData.url)}
+                    url={idCardData.url}
+                    withheldMessage={idCardData.noPhotoMessage}
+                  />
+                </div>
+              )}
               <dl className="mt-1">
                 {robot.hardwareLicense === robot.softwareLicense ? (
                   <Spec term="Licenses">

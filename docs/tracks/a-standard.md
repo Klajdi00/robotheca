@@ -4,6 +4,68 @@ Branch: `track/a-standard`. Read docs/tracks/README.md first (the rules),
 then docs/ROBOTHECA_YAML_PLAN.md (the plan and the owner's decisions),
 spec/robot-yaml-v0.1.md, src/lib/robot-yaml/, src/app/robot-yaml/.
 
+## Added 2026-11-11 (night): the owner's answers, for the deploy before the press week
+
+1. **Hong Kong, one rule (the owner)**: "any location that names Hong
+   Kong, with or without 'SAR' or 'China', counts as Hong Kong (HK)".
+   "Hong Kong", "Hong Kong SAR", "Hong Kong, China", "Hong Kong SAR,
+   China", "HongKong"… all HK; make the rule and its test match (the
+   dry run counted "Hong Kong SAR, China" as HK and "Hong Kong, China"
+   as two places).
+2. **Country names**: keep the standard data's names (Unicode CLDR, as
+   browsers give them: "Hong Kong SAR China", "Taiwan"); Robotheca
+   writes none of its own. **TheRobotStudio's "France"** (SO-101, HopeJr,
+   Robot Nano Hand): fine (the owner).
+3. **The stated location goes in the deploy before the press week**
+   (the lead's dry run was clean but for Hong Kong): after 1, in one
+   commit as your status says: `PERSON_ORIGINS_LIVE = true`, /privacy's
+   date, the switch's test. The lead checks /privacy#origin and a
+   "Robots from <country>" page live, then runs the script with
+   `--write` after a backup.
+4. **"I'd build this" (c7a804d): the owner says yes to its /privacy
+   lines**, word for word as in your status (the "When you sign in"
+   paragraph, the "How long we keep it" line, the "Why we may use it"
+   line gaining them, "Download my data" and "Delete my account" naming
+   them). In **one commit**: those lines and `BUILD_INTEREST_OPEN =
+   true`, its test changed. Checked by the lead (the route, the store,
+   the count from three, the migration): fine.
+5. Then "Ready for the check: <commits>"; the lead merges and runs the
+   full check for that deploy. **Your heading on /privacy** ("A robot's
+   country of origin") is shown to the owner with the deploy's
+   description. **The 1.1 answers**: the lead has not received them
+   either; the owner is told.
+
+## Added 2026-11-11 (evening): the stated location, after the lead's dry run
+
+The lead ran `npm run robots:origin-people` read-only on the live data
+(c2f0402, the owner's go; nothing written): 430 published GitHub robots
+without an origin; **102 would be set** (28 countries: CN 29, FR 10, DE
+8, US 7, ES 6, JP 6, HK 5, IN 4, GB 3, CH, DK, FI, IT, TW 2 each, 14
+countries 1 each); 37 a city or region only, 1 several places, 20 no
+place the rule knows, 193 no location, 77 organisations. The lists look
+clean, with **one fix for you**: "Hong Kong SAR, China" was counted as
+HK (wuhu-takeoff-quadcopter), while your rule's own example treats "Hong
+Kong, China" as two places (hand-exoskeleton, not counted). Make both
+the same, with a test, and say which in your status (the owner decides
+if it matters).
+
+**The owner (2026-11-11): "If they look clean, the origins, the new
+'Robots from <country>' wording and the /privacy line can go in the
+deploy before the press week."** So, for that deploy, build:
+1. The collection pages' words as you proposed: "Robots from makers,
+   labs and organisations based in <country>, from the location they
+   state themselves. Robotheca never guesses where a maker lives."
+   (China keeps its words about Gitee.)
+2. The /privacy line as you proposed, word for word: "For a robot whose
+   repository belongs to a person, we may show as its origin the country
+   that person's public GitHub profile names. We store the country only,
+   never the profile's own words. The creator can have it changed or
+   removed." (A legal page: exactly these words; the owner sees them
+   again in the deploy's description.)
+3. "Ready for the check: <commit>". The lead writes the origins (after
+   that deploy and a backup, `--write`), never before the /privacy line
+   is live. "Origin" in "Suggest a correction" stays unbuilt.
+
 ## Added 2026-11-11 (afternoon): one more option in the 1.1 proposal
 
 **Several robots in one repository** (the owner: "Track A adds it to the
