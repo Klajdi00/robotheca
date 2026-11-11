@@ -81,4 +81,17 @@ describe("a Thingiverse design", () => {
       notice: expect.stringContaining("New York University and Max Planck"),
     });
   });
+
+  // The owner, 2026-11-11: ODRI's original credited first, linked to its
+  // own folder at a pinned commit; the copy's links stay on Thingiverse.
+  it("credits ODRI's original first, linked to its folder", () => {
+    const original = thingiverseDesign(REPO)?.original;
+    expect(original).toMatchObject({
+      by: "Felix Grimminger and the Open Dynamic Robot Initiative",
+      license: "BSD-3-Clause",
+    });
+    expect(original?.url).toMatch(
+      /^https:\/\/github\.com\/open-dynamic-robot-initiative\/open_robot_actuator_hardware\/tree\/[0-9a-f]{40}\/mechanics\/quadruped_robot_8dof_v2$/,
+    );
+  });
 });

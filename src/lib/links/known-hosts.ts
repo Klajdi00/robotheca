@@ -69,7 +69,7 @@ export async function readKnownHosts(db: PrismaClient): Promise<KnownHosts> {
   // with the shops (the owner, 2026-11-10: Menlo Research's order page);
   // the makers' parts-list documents (bom-sources.ts) with the others.
   for (const k of MAKER_KITS) add(shops, k.url);
-  for (const s of BOM_SOURCES) add(others, s.url);
+  for (const s of BOM_SOURCES) if (s.url) add(others, s.url);
   for (const h of shops) others.delete(h);
   return { shops, others };
 }

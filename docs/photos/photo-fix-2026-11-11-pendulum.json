@@ -1,0 +1,11 @@
+{
+  "decided": "The owner's yes of 2026-11-11: publish the Rotary Inverted Pendulum without a photo.",
+  "rule": "A real photo of the assembled robot, otherwise a clean render of the whole robot, otherwise none.",
+  "changes": [
+    {
+      "slug": "rotary-inverted-pendulum",
+      "photo": null,
+      "why": "the importer picked assets/youtube-thumbnail-pendulum-build.jpg, a video thumbnail that also shows another company's commercial pendulum with a crossed-out £4,500 price and a £20 label (looked at by eye 2026-11-11); the repository's only other picture at bd91175, website/src/assets/system-without-batteries.jpg, is a wiring diagram, and hardware/*.png and *.jpg are Git LFS pointers"
+    }
+  ]
+}

@@ -122,6 +122,11 @@ day a mistake happens or the owner corrects something.
   its navigation (tested with Back) and never dims the page.
 - A fallback image is `loading="lazy"`; a before/after on one build waits 5
   minutes between runs.
+- Never check a new robot's address on the live site before publishing:
+  the visit caches "not found", and the published page then kept the title
+  "Page not found"; the batch's dry run says whether a page exists. Fixed
+  with the site's own signed refresh (peers.ts) sent from inside the web
+  container (2026-11-11).
 
 ## Data, readers and licences
 

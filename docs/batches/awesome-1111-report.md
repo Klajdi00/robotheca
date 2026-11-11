@@ -1,27 +1,27 @@
 # Batch awesome-1111: report (2026-11-11)
 
-Written by `npm run batch:import` on 2026-11-11 12:43 UTC (started 2026-11-11 12:42 UTC), from `docs/batches/awesome-1111.json`.
-Mode: **dry run**. Nothing was published: "Would be published" lists what `--publish` would publish.
+Written by `npm run batch:import` on 2026-11-11 13:11 UTC (started 2026-11-11 13:11 UTC), from `docs/batches/awesome-1111.json`.
+Mode: **publish**. Robots that passed every check were published by Robotheca (the terms of use, "Publishing"); the others wait for an admin on /admin/survey ("Waiting for you").
 
 ## Counts
 
 | | Number |
 |---|---|
 | Candidates (GitHub) | 4 |
-| Would be published | 3 |
+| Published | 3 (3 by Robotheca's checks, 0 by an admin) |
 | Sent to review | 1 |
 | Failed | 0 |
 | Already known | 0 |
 
 Sent to review or failed: 1 of 4 (25%). **More than 20%: the /import-batch skill says to stop and ask the owner before the next batch.**
 
-## Would be published
+## Published
 
-| Robot | Type | Level | Repository | Commercial use |
-|---|---|---|---|---|
-| BipedRobot \(Sir Servington\) | other | advanced | [AsterisCrack/BipedRobotHardware](https://github.com/AsterisCrack/BipedRobotHardware) | yes |
-| Low-Cost Robot Arm | arm | intermediate | [AlexanderKoch-Koch/low\_cost\_robot](https://github.com/AlexanderKoch-Koch/low_cost_robot) | yes |
-| Rotary Inverted Pendulum | other | intermediate | [ferrolho/rotary-inverted-pendulum](https://github.com/ferrolho/rotary-inverted-pendulum) | yes |
+| Robot | Repository | Licenses (hardware / software) | Commercial use | Score | Photo | By |
+|---|---|---|---|---|---|---|
+| [bipedrobot](https://robotheca.org/robots/bipedrobot) | [AsterisCrack/BipedRobotHardware](https://github.com/AsterisCrack/BipedRobotHardware) | CERN-OHL-P-2.0 / CERN-OHL-P-2.0 | yes | 77, Buildable with some effort | shown | Robotheca |
+| [low-cost-robot-arm](https://robotheca.org/robots/low-cost-robot-arm) | [AlexanderKoch-Koch/low\_cost\_robot](https://github.com/AlexanderKoch-Koch/low_cost_robot) | MIT / MIT | yes | 76, Buildable with some effort | shown | Robotheca |
+| [rotary-inverted-pendulum](https://robotheca.org/robots/rotary-inverted-pendulum) | [ferrolho/rotary-inverted-pendulum](https://github.com/ferrolho/rotary-inverted-pendulum) | MIT / MIT | yes | 84, Ready to build | shown | Robotheca |
 
 ## Sent to review
 
@@ -41,15 +41,15 @@ None.
 
 ## Cost
 
-- AI during this run (LlmSpend, batch scope, rows written between the start and the end): **$0.0021** in 4 call(s) (card fill-ins $0.0021).
-- All batch spend so far: $17.2905 of the $20.80 budget (`BATCH_BUDGET_USD`).
+- AI during this run (LlmSpend, batch scope, rows written between the start and the end): **$0.0013** in 1 call(s) (robot facts $0.0013).
+- All batch spend so far: $17.2918 of the $20.80 budget (`BATCH_BUDGET_USD`).
 - The worker goes on describing the published robots after this report: `npm run robots:describe -- --report` shows the rest.
-- GitHub: 12 API calls during the run (GitHub's counter for the token: the worker's calls and any other use of the same token).
+- GitHub: 3 API calls during the run (GitHub's counter for the token: the worker's calls and any other use of the same token).
 
 ## The owner's sample
 
-Seed **1183000931**: 3 of 3 robots that would be published (10%, at least 5), drawn at random. The same seed draws the same robots from the same list: `npm run batch:import -- docs/batches/awesome-1111.json --seed 1183000931`.
+Seed **1183000931**: 3 of 3 published robots (10%, at least 5), drawn at random. The same seed draws the same robots from the same list: `npm run batch:import -- docs/batches/awesome-1111.json --publish --seed 1183000931`.
 
-1. [Rotary Inverted Pendulum](https://github.com/ferrolho/rotary-inverted-pendulum) ([ferrolho/rotary-inverted-pendulum](https://github.com/ferrolho/rotary-inverted-pendulum))
-2. [Low-Cost Robot Arm](https://github.com/AlexanderKoch-Koch/low_cost_robot) ([AlexanderKoch-Koch/low\_cost\_robot](https://github.com/AlexanderKoch-Koch/low_cost_robot))
-3. [BipedRobot \(Sir Servington\)](https://github.com/AsterisCrack/BipedRobotHardware) ([AsterisCrack/BipedRobotHardware](https://github.com/AsterisCrack/BipedRobotHardware))
+1. [Rotary Inverted Pendulum](https://robotheca.org/robots/rotary-inverted-pendulum) ([ferrolho/rotary-inverted-pendulum](https://github.com/ferrolho/rotary-inverted-pendulum))
+2. [BipedRobot](https://robotheca.org/robots/bipedrobot) ([AsterisCrack/BipedRobotHardware](https://github.com/AsterisCrack/BipedRobotHardware))
+3. [Low-Cost Robot Arm](https://robotheca.org/robots/low-cost-robot-arm) ([AlexanderKoch-Koch/low\_cost\_robot](https://github.com/AlexanderKoch-Koch/low_cost_robot))
