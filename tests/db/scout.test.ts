@@ -2,7 +2,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { createPrismaClient } from "@/lib/prisma-client";
 import { searchGitHub } from "@/lib/scout/github";
 import { readEvidence } from "@/lib/scout/evidence";
-import { runScout } from "@/lib/scout/run";
+import { knownRepos, relatedUrls, runScout } from "@/lib/scout/run";
 import { fixtureReader } from "@/lib/github/fixtures";
 import { fixtureSearch } from "@/lib/scout/search";
 import { TEST_DATABASE_URL } from "./setup";
@@ -141,6 +141,45 @@ describe("the scout's daily run", () => {
     });
     expect(arm.notes).toMatch(/Files: urdf\/new_arm\.urdf, bom\.csv\./);
     expect(arm.license).toBe("MIT");
+  });
+
+  it("knows a robot's other repositories (the third trial's OpenArm: enactic/openarm beside enactic/openarm_hardware)", async () => {
+    const openarm = await db.robot.create({
+      data: {
+        slug: "scout-test-openarm",
+        robotYaml: "test",
+        name: "OpenArm (test)",
+        summary: "Test",
+        category: "arm",
+        difficulty: "advanced",
+        hardwareLicense: "Apache-2.0",
+        softwareLicense: "Apache-2.0",
+        commercialUse: "YES",
+        sourceRepo: "https://github.com/scout-org/openarm_hardware",
+        sourceRef: "a".repeat(40),
+        status: "PUBLISHED",
+        relatedRepos: [
+          {
+            url: "https://github.com/scout-org/OpenArm",
+            note: "The main repository (website and docs)",
+          },
+        ],
+      },
+    });
+    const known = await knownRepos(db, [
+      "https://github.com/scout-org/openarm",
+      "https://github.com/scout-org/openarm_hardware",
+      "https://github.com/scout-org/openarm_other",
+    ]);
+    expect([...known].sort()).toEqual([
+      ["https://github.com/scout-org/openarm", "on_robotheca"],
+      ["https://github.com/scout-org/openarm_hardware", "on_robotheca"],
+    ]);
+    expect(relatedUrls(openarm.relatedRepos)).toEqual([
+      "https://github.com/scout-org/OpenArm",
+    ]);
+    expect(relatedUrls(null)).toEqual([]);
+    expect(relatedUrls([{ note: "no address" }, "junk"])).toEqual([]);
   });
 
   it("keeps to the daily cap, across runs of the same day", async () => {

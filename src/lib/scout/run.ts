@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@/generated/prisma/client";
+import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import { loadSurvey, type SurveyEntry } from "@/lib/import/survey";
 import { GitHubError } from "@/lib/github/types";
 import type { Evidence } from "./evidence";
@@ -26,7 +26,7 @@ export async function knownRepos(
   const key = (u: string) => u.replace(/\/+$/, "").toLowerCase();
   const variants = [...new Set(urls.flatMap((u) => [u, `${u}/`]))];
   const where = { in: variants, mode: "insensitive" as const };
-  const [robots, candidates, imports, moved] = await Promise.all([
+  const [robots, candidates, imports, moved, related] = await Promise.all([
     db.robot.findMany({
       where: { sourceRepo: where },
       select: { sourceRepo: true },
@@ -46,6 +46,13 @@ export async function knownRepos(
       where: { outcome: "moved", movedTo: where },
       select: { movedTo: true },
     }),
+    // A robot's other repositories (Robot.relatedRepos, set by an admin;
+    // the owner, 2026-11-11: OpenArm's main repository enactic/openarm
+    // beside the hardware one its page is read from).
+    db.robot.findMany({
+      where: { relatedRepos: { not: Prisma.DbNull } },
+      select: { relatedRepos: true },
+    }),
   ]);
   // The weakest reason first, so a stronger one wins.
   for (const i of imports)
@@ -58,7 +65,20 @@ export async function knownRepos(
   for (const r of robots) known.set(key(r.sourceRepo), "on_robotheca");
   for (const m of moved)
     if (m.movedTo) known.set(key(m.movedTo), "on_robotheca");
+  const asked = new Set(urls.map(key));
+  for (const r of related)
+    for (const url of relatedUrls(r.relatedRepos))
+      if (asked.has(key(url))) known.set(key(url), "on_robotheca");
   return known;
+}
+
+/** The addresses in a stored Robot.relatedRepos ([{ url, note }]). */
+export function relatedUrls(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((entry) => {
+    const url = (entry as { url?: unknown } | null)?.url;
+    return typeof url === "string" ? [url] : [];
+  });
 }
 
 /** The candidate's notes: where and when the scout found it. */
