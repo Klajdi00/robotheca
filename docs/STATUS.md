@@ -5,9 +5,20 @@ so CLAUDE.md keeps only the rules. The phases themselves, with their
 acceptance criteria, are in docs/PLAN.md. Update this file when a phase or
 a beta step is done.
 
-## Now (2026-11-09)
+## Now (2026-11-11)
 
-- **Live: 8a64b80** (deployed 2026-11-09 at 21:13 UTC; backup
+- **Live: 9868dfc** (deployed 2026-11-11 at 08:15 UTC on the owner's
+  "go"; backup pre-deploy-20261111-0809; GitHub's full check passed, run
+  42792491890): track C's brief 3 (the About page, word for word, 21 of
+  21 lines; the Moonshots row and /collections/moonshots in the sitemap;
+  the parts-list search, /explore?part=; breadcrumbs and /guides; the
+  facts box once; unused software pages noindex and out of the sitemap)
+  and the parts-search test fix. **The weekly look is on**
+  (WEEKLY_UPDATES=on in .env since 08:08 UTC, backup .env.bak-20261111-0808;
+  the worker reads it). SIM_READY_LABEL and SCOUT stay off. No migration.
+  The 22:07 deploy of 10 November did not run (the job reached the
+  session the next morning).
+- **Before: 8a64b80** (deployed 2026-11-09 at 21:13 UTC; backup
   pre-deploy-20261109-2107; GitHub's full check passed, run 42603863399):
   track A's "Before you build" card and "Suggest a correction" (with the
   /privacy lines) and the assistant's 80% alert (€7 and 10 a day as the
