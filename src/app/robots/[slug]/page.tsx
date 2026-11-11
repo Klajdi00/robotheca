@@ -1525,9 +1525,13 @@ export default async function RobotPage({
                     {bomFrom ? (
                       <>
                         , from{" "}
-                        <External href={bomFrom.url} className={sectionLink}>
-                          {bomFrom.text}
-                        </External>
+                        {bomFrom.url ? (
+                          <External href={bomFrom.url} className={sectionLink}>
+                            {bomFrom.text}
+                          </External>
+                        ) : (
+                          bomFrom.text
+                        )}
                         , read on{" "}
                         {kitDay.format(new Date(`${bomFrom.readOn}T00:00:00Z`))}
                       </>

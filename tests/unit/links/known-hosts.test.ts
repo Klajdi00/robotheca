@@ -21,8 +21,10 @@ describe("readKnownHosts", () => {
     expect(hosts.others.has("menlo.ai")).toBe(false);
   });
 
-  it("counts the makers' parts-list documents with the other sites", async () => {
+  // A parts-list document is counted only when linked (bom-sources.ts):
+  // Asimov 1's has no public address (the owner, 2026-11-11).
+  it("leaves out a parts-list document the page does not link", async () => {
     const hosts = await readKnownHosts(db);
-    expect(hosts.others.has("docs.google.com")).toBe(true);
+    expect(hosts.others.has("docs.google.com")).toBe(false);
   });
 });
