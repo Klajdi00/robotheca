@@ -890,3 +890,118 @@ backup. No live robot's file is rewritten by 1.1.
     _Recommended: as listed; step 5 (the form) can move before step 3
     if creators' adoption matters more to you than the page's new
     sections._
+
+## 13. Two options you asked for (added 2026-11-11; not decisions)
+
+Neither is part of the field list above or of its days. Each can be
+taken or left on its own.
+
+### Option A: one repository holding several robots, each in its own folder
+
+**Why:** the robots you named (Bolt, Solo-12, TriFingerEdu) share the
+Open Dynamic Robot Initiative's repository, where docs/batches/LATER.md
+counts 19 designs under `mechanics/`; and Seeed's reBot repository holds
+two arms (`hardware/reBot_B601_DM` and `hardware/reBot_B601_RS`). Today
+Robotheca knows one robot per repository: the import refuses a second
+one, and the file is read at the repository's root only.
+
+**In the standard (small):**
+
+- One new optional field, **`source.path`**: the robot's own folder
+  inside the repository, written as a path that ends with `/`.
+  ```yaml
+  source:
+    repository: https://github.com/example/two-arms
+    path: hardware/arm_b/
+  ```
+- Where the file sits: at the root, as today; or, in a repository that
+  holds several robots, **one robotheca.yaml in each robot's folder**.
+  Tools look for files named robotheca.yaml at most three folders deep,
+  and read at most 20 in one repository.
+- Each file is a whole robotheca.yaml of its own, with its own name,
+  summary, type, level and licences. The file's shape does not change,
+  so every 1.0 and 1.1 file stays valid.
+- Every path in `files.*` stays written from the repository's root, in
+  every file (one way to read a path, the one 1.0 has).
+- A robot is then named by its repository **and** its folder.
+- Checker: "source.path must be a path inside the repository, like
+  docs/build.md (no "..", no leading "/")." New: "source.path must be a
+  folder: end it with /." And a note when a file sits in a folder and
+  has no `source.path`.
+- Form: when the repository reading finds several robot folders, the
+  first question is "This repository holds several robots: which folder
+  is this one?"
+- The GitHub Action already takes a `path`; its page gets the three
+  lines that check several files.
+- Considered and left out: one root file listing several robots. Its top
+  level would no longer be one robot, which breaks every tool written
+  for 1.0.
+
+**On Robotheca (the larger part):** the site names a robot by its
+repository in many places. Each must learn "repository and folder":
+
+| Part | Days |
+|---|---|
+| The robot's folder stored (one new empty column and its migration; a robot's identity becomes repository plus folder); the import lets a second robot in from the same repository when a folder is given | 1 |
+| The repository reading for one folder: its files, parts list, guide, photos and models from that folder, with what the whole repository shares (the README, the root licence) | 1.5–2 |
+| The lists kept by hand that match a robot by its repository (17 files in src/lib today: cost corrections, photo choices and their licences, kits, "based on", team credits, held 3D views and others), and the jobs that go repository by repository (the weekly look, the re-read, the scout's "already on Robotheca", the generator): each one checked and, where two robots would share an entry, keyed by folder too | 1–1.5 |
+| The robot page: the folder in "Made by … at commit …", the file browser opening on the robot's folder, a row "Also in this repository" | 0.5 |
+| Tests: two robots from one test repository through the real import and save; the hand lists; the weekly look; the page | 1 |
+| **In all** | **5–6** |
+
+With the standard's part (½ day, inside step 1 of section 10).
+
+- **It does not need 1.1 to start.** A page Robotheca writes itself
+  (reBot B601-RS, the ODRI robots) needs only the site's part: the
+  folder comes from the batch file. The standard's field matters when a
+  creator adds their own files. So this can be built before 1.1's other
+  steps if the B601-RS page should not wait.
+- **One decision comes with it, and it is a licence rule (yours):**
+  today a robot with no licence file at the repository's root has no
+  licence, and a folder's licence file is shown as a note only. With a
+  robot living in a folder, which file is the robot's licence: its
+  folder's own licence file when there is one, else the root's? That
+  would be my proposal, but nothing reads licences differently before
+  your yes. For the two cases you named it changes nothing: reBot's
+  only licence file and ODRI's are at the root (LATER.md, read at the
+  commits written there).
+- The lead's dry run on each new page stays as for every import (each
+  pick read, the model's folder checked to be the robot itself).
+
+### Option B: a type for a wheeled biped such as Upkie
+
+**Today:** nine types (arm, rover shown as "Wheeled", humanoid,
+quadruped, hexapod, drone, self-driving 1:10, home, other). Upkie's
+batch card says "other". A biped on feet with no upper body (ODRI's
+Bolt, the Dagor remix) has the same problem: it is not a humanoid.
+
+Three ways, with what each means:
+
+1. **`biped`, shown as "Biped"**: two legs, on feet or on wheels, no
+   upper body. One word that takes Upkie, Bolt and Dagor. Upkie's own
+   words ("wheeled biped") fit it. The widest of the three.
+2. **`wheeled_biped`, shown as "Wheeled biped"**: exactly Upkie's kind.
+   Precise, but a type for very few robots, and Bolt stays in "Other".
+3. **No new type; a second, optional field** saying how the robot moves
+   (wheels, legs, wheels on legs, tracks, propellers, fixed). More
+   exact for every robot, but a larger change: a new field, a new
+   filter, and every robot's value chosen by a person.
+
+For the standard, 1 and 2 are the same kind of change as "hexapod" (4
+November) and "end_of_life" (1.0): one more allowed value, usable only
+in files that say "1.1"; a 1.0 file that writes it is told which version
+it came in.
+
+**Effort for 1 or 2: about 1 to 1.5 days.** "Hexapod" touched 33 files
+(the two schemas' lists, the labels and plurals, the catalogue's filter
+and its collection page, the type's small picture, the import card's
+choices, the search words, the assistant's catalogue, tests) and one
+migration that adds the value. Then each robot that moves to the new
+type is a person's choice, robot by robot (a type is a judgement, never
+set by a script), written on the live data by the lead after a backup.
+Whether a biped "walks on legs" for the site's note about needing the
+creator's own controller: yes for a biped on feet; for Upkie, a
+question for whoever chooses its type.
+
+**Effort for 3: about 3 to 4 days**, plus a value chosen for every
+published robot.

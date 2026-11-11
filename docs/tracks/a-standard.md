@@ -339,6 +339,20 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
     the lead, before the release day); how many live robots would fill
     each field (a read-only count by the lead, step 0); the owner's
     mock-ups of the card's back.
+- 2026-11-11, afternoon (the owner: answers to the ten questions after
+  a careful read; nothing changes yet): **two options added to the
+  proposal as its section 13, not decisions.** (A) One repository
+  holding several robots, each in its own folder: one optional field
+  (`source.path`) and one file per robot folder in the standard (½ day),
+  and 5 to 6 days on the site (a robot named by repository and folder:
+  the import, the reading of one folder, the 17 hand lists and the jobs
+  that match by repository, the page, tests); it can be built before
+  1.1 for pages Robotheca writes itself (reBot B601-RS, ODRI); it
+  brings one licence-rule question for the owner (a folder's own licence
+  file). (B) A type for a wheeled biped: `biped`, `wheeled_biped`, or a
+  separate "how it moves" field; 1 to 1.5 days for a new type (as
+  "hexapod", 33 files and a migration), each robot's move a person's
+  choice. Main (52f3433) merged.
 - **For the owner: the classroom licence question** (from B13,
   question 6). Should robots under a non-commercial licence be in the
   "For the classroom" collection (track C builds it)?
