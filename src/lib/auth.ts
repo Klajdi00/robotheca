@@ -17,6 +17,7 @@ import {
   signInEmail,
 } from "./mail/sign-in-link";
 import { prisma } from "./prisma-client";
+import { forgetInterestsOf } from "./build-interest/store";
 import { forgetSuggestionsOf } from "./suggestions/store";
 import { testMode } from "./test-mode";
 import { clientIp, signInLimits } from "./mail/sign-in-limits";
@@ -147,6 +148,8 @@ export const auth = betterAuth({
         // Suggested corrections (track A, B12): the accepted ones stay on
         // their page, credited to "a Robotheca member".
         await forgetSuggestionsOf(prisma, user.id);
+        // "I'd build this" marks (track A, B13) go with the account.
+        await forgetInterestsOf(prisma, user.id);
         await prisma.importJob.updateMany({
           where: { reviewedById: user.id },
           data: { reviewedById: null },

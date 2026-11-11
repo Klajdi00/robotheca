@@ -478,6 +478,49 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
   - Not in /privacy's "Why we may use it" or "How long we keep it": the
     owner approved the one paragraph only. Whether those two lists need a
     line for it is a question for the lawyer's list.
+- **2026-11-11, evening: B13 step 1, "I'd build this", built and
+  switched off** (`BUILD_INTEREST_OPEN = false` in
+  src/lib/build-interest/rules.ts) until the owner's yes to the /privacy
+  lines below. A button on every robot page, beside the heart and apart
+  from it (the heart stays private): a signed-in person presses "I'd
+  build this", presses again to take it back; signed out, it leads to
+  sign-in and back to the page. The page shows "12 people would build
+  this" **from three people**, never below and never who. One table,
+  BuildInterest (the person, the robot, when; no relation), migration
+  20261111144550_a_build_interest, checked with `prisma migrate diff
+--from-config-datasource` on the test database: empty. The marks are in
+  "Download my data" (robotsYouWouldBuild) and go with the account
+  (src/lib/auth.ts). The route /api/build-interest answers 404 while the
+  switch is off. Tests: unit (the count's rule, what the button sends,
+  the switch), db (one mark per person, the count from three, a draft
+  never marked, Download and deletion), browser
+  (tests/e2e/build-interest.spec.ts: passed here on the desktop project
+  against the stand-in LeKiwi of the preview test database;
+  playwright.config.ts sets BUILD_INTEREST_PREVIEW=1 so GitHub's full
+  check runs it on LeKiwi and SO-101, both in the seed). Looked at at
+  390 px and 1280 px, signed out and marked with the count: no sideways
+  scroll, no accessibility error. Checks: lint, type check, format, unit
+  (2103), db (258).
+- **For the owner: the exact /privacy lines for "I'd build this"**
+  (from the B13 proposal, unchanged; /privacy is not touched). On the
+  owner's yes they go in and the switch goes on, in one commit:
+  > In "When you sign in", with the other things an account holds:
+  > **"I'd build this":** the robots you mark with "I'd build this", and
+  > when. Robotheca shows how many people marked each robot, never who.
+  > Pressing the button again takes your mark back.
+  >
+  > In "How long we keep it": Your "I'd build this" marks: until you
+  > take them back or delete your account.
+  >
+  > In "Why we may use it", the first line gains them: "Your profile,
+  > sign-in accounts, imports, robotheca.yaml requests, parts list,
+  > favourites and "I'd build this" marks: to provide the service you
+  > ask for".
+  >
+  > "Download my data" and "Delete my account" name them.
+- Next in B13: /rankings ("Most wanted to build" once 10 robots have 3
+  marks each, "New this month", "Most built" as one line), then Related
+  robots with the reason shown.
 - **The owner's answers to the 1.1 proposal's ten questions: not
   received by this session.** The owner's message of late afternoon says
   they are "in my previous message"; the last message this session has

@@ -1565,3 +1565,19 @@ model RobotUpdate {
   @@index([robotId, createdAt])
   @@index([outcome])
 }
+
+/// "I'd build this" (track A, B13, the owner's yes of 2026-11-08): one mark
+/// per person and robot, taken back by pressing again. Robotheca shows how
+/// many people marked a robot, never who (src/lib/build-interest/). No
+/// relation: track A adds only its own tables; rows are removed with the
+/// account (src/lib/auth.ts) and listed in "Download my data".
+model BuildInterest {
+  id        String   @id @default(cuid())
+  robotId   String
+  userId    String
+  createdAt DateTime @default(now())
+
+  @@unique([robotId, userId])
+  @@index([userId])
+  @@index([createdAt])
+}

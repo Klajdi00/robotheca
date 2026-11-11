@@ -1,4 +1,5 @@
 import type { PrismaClient } from "@/generated/prisma/client";
+import { interestsOf } from "@/lib/build-interest/store";
 
 // "Download my data" (GDPR access and portability): everything Robotheca
 // stores about a person, as JSON. OAuth tokens are left out: Robotheca never
@@ -188,5 +189,7 @@ export async function accountData(db: PrismaClient, userId: string) {
     })),
     robothecaYamlRequests: proposals,
     correctionsYouSuggested: suggestions,
+    // "I'd build this" (track A, B13): kept until taken back.
+    robotsYouWouldBuild: await interestsOf(db, userId),
   };
 }
