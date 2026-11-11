@@ -49,6 +49,30 @@ describe("the creator's own total, with its source and the gap", () => {
     });
   });
 
+  // The owner, 2026-11-11: AgiPIX's prices are estimates ("~891.22") the
+  // reader leaves, so the creator's own total from bom/BOM.md is shown.
+  it("shows AgiPIX's €4,430 as the creator totals it in bom/BOM.md", () => {
+    const cost = robotCost(
+      {
+        sourceRepo: "https://github.com/SasaKuruppuarachchi/agipix",
+        estimatedCost: null,
+        estimatedCostCurrency: null,
+        statedCost: null,
+      },
+      [],
+    );
+    expect(cost).toMatchObject({
+      amount: 4430,
+      currency: "EUR",
+      source: "stated",
+      path: "bom/BOM.md",
+      label:
+        "About this, as the creator totals it in bom/BOM.md, battery included (prices checked on 7 November 2026).",
+      leavesOut:
+        "without the carbon-fibre cutting service, tools, chargers, spares and shipping",
+    });
+  });
+
   it("takes Microban's range from its README: the list's sum falls within it", () => {
     const cost = robotCost(
       {

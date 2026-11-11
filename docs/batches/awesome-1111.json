@@ -1,0 +1,51 @@
+[
+  {
+    "name": "Low-Cost Robot Arm",
+    "card_name": "Low-Cost Robot Arm (low_cost_robot)",
+    "url": "https://github.com/AlexanderKoch-Koch/low_cost_robot",
+    "platform": "github",
+    "category": "arm",
+    "license": "MIT (LICENSE), hardware and software, read by npm run licenses:check at commit 0602b0c, 2026-11-11.",
+    "stars": 3419,
+    "status": "finished",
+    "summary": "A low-cost 3D-printed robot arm on Dynamixel XL430 and XL330 servos, about $250, with a second leader arm to teleoperate it.",
+    "notes": "The owner's yes of 2026-11-11 (the Awesome Open Source Robots list, CC0). Alexander Koch's original design: Koch v1.1 (jess-moss/koch-v1-1, on Robotheca) says in its README \"It's an improved version of the original Alexander Koch's robot\", so Koch v1.1's page gets \"Based on\" this robot once it is published (src/lib/robots/based-on.ts, the owner: link low_cost_robot to Koch v1.1 as the design it is based on). The README links a parts-kit waitlist (tau-robotics.com); MIT allows commercial use."
+  },
+  {
+    "name": "BipedRobot (Sir Servington)",
+    "card_name": "BipedRobot",
+    "url": "https://github.com/AsterisCrack/BipedRobotHardware",
+    "platform": "github",
+    "category": "other",
+    "license": "CERN-OHL-P-2.0 (LICENSE); robot_description/ is MIT (LICENSE-fusion2urdf, the exporter's template files, a folder note). Read by npm run licenses:check at commit 90902ec, 2026-11-11.",
+    "stars": 2,
+    "status": "finished",
+    "summary": "A small 12-servo biped, about 38 cm tall, that learns to walk in simulation: CAD, print files, a parts list, a power board, a URDF and a build guide.",
+    "notes": "The owner's yes of 2026-11-11 (the Awesome Open Source Robots list). A biped without a human body: other (the batch rule). Its software is in two other repositories of the same creator: AsterisCrack/BipedRobot (training, MIT per the Awesome list) and AsterisCrack/BipedRobotJetson (the on-robot runtime): if the import shows the hardware licence for the software, the lead proposes the software's own licence file to the owner, as for YUBI (software-elsewhere.ts)."
+  },
+  {
+    "name": "Rotary Inverted Pendulum",
+    "card_name": "Rotary Inverted Pendulum",
+    "url": "https://github.com/ferrolho/rotary-inverted-pendulum",
+    "platform": "github",
+    "category": "other",
+    "license": "MIT (LICENSE), hardware and software, read by npm run licenses:check at commit bd91175, 2026-11-11.",
+    "stars": 109,
+    "status": "finished",
+    "summary": "A £20 rotary inverted pendulum that balances itself with a small neural network running on an Arduino Nano, with its meshes and build instructions.",
+    "notes": "The owner's yes of 2026-11-11 (the Awesome Open Source Robots list). By Henrique Ferrolho. Code in Arduino, Julia and Python folders of the same repository."
+  },
+  {
+    "name": "Hoverbot",
+    "card_name": "Hoverbot",
+    "url": "https://github.com/mjbots/hoverbot",
+    "platform": "github",
+    "category": "rover",
+    "license": "LICENSE at commit 83acee4 is Apache's short notice (\"Licensed under the Apache License, Version 2.0 ...\", Copyright 2015 Josh Pieper and Mikhail Afanasyev), which the reader does not recognise (NONE, unrecognised); the README says \"Most files are free hardware and software: Apache 2.0 License\" without naming the others.",
+    "stars": 63,
+    "status": "finished",
+    "summary": "A simple two-wheeled balancing robot built from a hoverboard, by mjbots, with a parts list and a Fusion 360 assembly.",
+    "notes": "The owner's yes of 2026-11-11 (the Awesome Open Source Robots list). Expected to wait for a person: the licence file is not recognised and the README's \"most files\" leaves which ones open. Not published without the owner's decision.",
+    "review": "LICENSE is Apache's short notice, not recognised by the reader; the README says only \"most files\" are Apache 2.0: the owner decides (read it by hand, or ask mjbots which files are not)."
+  }
+]

@@ -18,6 +18,20 @@ describe("softwareElsewhere", () => {
     );
   });
 
+  // The owner, 2026-11-11: Thor's and ROSMO's firmware repositories.
+  it("names Thor's and ROSMO's firmware repositories", () => {
+    const thor = softwareElsewhere("https://github.com/angellm/thor");
+    expect(repoName(thor!)).toBe("AngelLM/grbl");
+    expect(licenseFileUrl(thor!)).toBe(
+      "https://github.com/AngelLM/grbl/blob/1f6437a77e3abcb652d3f8ce718faf7e041ae6ff/COPYING",
+    );
+    const rosmo = softwareElsewhere("https://github.com/rosmo-robot/Rosmo_3D");
+    expect(repoName(rosmo!)).toBe("rosmo-robot/rosmo-firmware");
+    expect(licenseFileUrl(rosmo!)).toBe(
+      "https://github.com/rosmo-robot/rosmo-firmware/blob/c460b0a013ec389b9da98feffd75d22b357534a7/LICENSE",
+    );
+  });
+
   it("is null for any other robot", () => {
     expect(
       softwareElsewhere("https://github.com/TheRobotStudio/SO-ARM100"),

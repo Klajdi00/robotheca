@@ -21,8 +21,9 @@ function fileOf(markdown: string): string {
 }
 
 describe("the adoption drafts", () => {
-  it("are 20, each listed in the README", () => {
-    expect(drafts).toHaveLength(20);
+  // 20 from track A (2026-11-08) and Upkie (the owner, 2026-11-11).
+  it("are 21, each listed in the README", () => {
+    expect(drafts).toHaveLength(21);
     const readme = readFileSync(path.join(dir, "README.md"), "utf8");
     for (const f of drafts) expect(readme).toContain(`](${f})`);
   });

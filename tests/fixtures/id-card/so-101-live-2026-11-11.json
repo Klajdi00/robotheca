@@ -1,0 +1,133 @@
+{
+  "about": "SO-101's public fields as its live page shows them, for track C's Robot ID card (the owner's go of 11 November 2026 for a read-only export). Exported by the lead from the live database on 11 November 2026, the robot found by its repository; nothing was written. The cost and the photo are what the page's own functions give (robotCost, photoOf); the score is kept only when it was measured at the pinned commit (currentScore's rule). reading is null: no RobotReading row, so the page prints only the commit (\"commit 5f6d2b8\"), without a read date. Live code at the export: 9868dfc.",
+  "exportedOn": "2026-11-11",
+  "robot": {
+    "page": "https://robotheca.org/robots/so-101",
+    "slug": "so-101",
+    "name": "SO-101",
+    "summary": "A low-cost 3D-printed robot arm built as a leader and follower pair, for teleoperation and for teaching tasks by demonstration with LeRobot.",
+    "category": "arm",
+    "difficulty": "beginner",
+    "estimatedCost": 226.3,
+    "estimatedCostCurrency": "EUR",
+    "statedCost": null,
+    "handsOnHours": null,
+    "printHours": null,
+    "tools": [
+      "3D printer"
+    ],
+    "hardwareLicense": "Apache-2.0",
+    "softwareLicense": "Apache-2.0",
+    "documentationLicense": null,
+    "projectStatus": null,
+    "commercialUse": "YES",
+    "commercialUseNote": null,
+    "sourceRepo": "https://github.com/TheRobotStudio/SO-ARM100",
+    "sourceOwner": "TheRobotStudio",
+    "sourceRef": "5f6d2b876a53a4872e405b991dd925556c9e38a4",
+    "sourcePlatform": "GITHUB",
+    "origin": null,
+    "files": {
+      "bom": "README.md",
+      "cad": "STEP/SO101/",
+      "docs": "3DPRINT.md",
+      "urdf": "Simulation/SO101/so101_new_calib.urdf",
+      "images": [
+        "media/SO101_Follower.webp"
+      ],
+      "parts_3d": "STL/SO101/",
+      "simulation": "Simulation/SO101/"
+    },
+    "specs": null,
+    "testedOnHardware": false,
+    "labels": [],
+    "sensorTags": [],
+    "buildability": {
+      "outOf": 100,
+      "total": 98,
+      "version": 2,
+      "commitSha": "5f6d2b876a53a4872e405b991dd925556c9e38a4",
+      "components": [
+        {
+          "key": "cad",
+          "max": 20,
+          "hint": null,
+          "label": "3D and CAD files",
+          "points": 20,
+          "reason": "104 printable parts (STL, 3MF), 36 CAD source files."
+        },
+        {
+          "key": "description",
+          "max": 15,
+          "hint": null,
+          "label": "Robot description",
+          "points": 15,
+          "reason": "A URDF with all its mesh files."
+        },
+        {
+          "key": "parts",
+          "max": 20,
+          "hint": null,
+          "label": "Parts list",
+          "points": 20,
+          "reason": "8 lines: 8 with a price, 8 with a shop link."
+        },
+        {
+          "key": "software",
+          "max": 15,
+          "hint": null,
+          "label": "Software",
+          "points": 13,
+          "reason": "Code linked in another repository (not checked by Robotheca), instructions to install or run it, built on LeRobot."
+        },
+        {
+          "key": "docs",
+          "max": 15,
+          "hint": null,
+          "label": "Documentation",
+          "points": 15,
+          "reason": "README of 12,508 characters with 17 pictures; 6 build steps."
+        },
+        {
+          "key": "simulation",
+          "max": 5,
+          "hint": null,
+          "label": "Simulation",
+          "points": 5,
+          "reason": "1 simulation file (MuJoCo, Gazebo, Webots or Isaac)."
+        },
+        {
+          "key": "licenses",
+          "max": 10,
+          "hint": null,
+          "label": "Licenses",
+          "points": 10,
+          "reason": "Hardware: Apache-2.0; software: Apache-2.0."
+        }
+      ],
+      "measuredAt": "2026-11-08T14:15:36.055Z",
+      "closedParts": {
+        "hint": null,
+        "names": [],
+        "points": 0
+      }
+    },
+    "reading": null,
+    "partsListLines": 8,
+    "cost": {
+      "amount": 226.3,
+      "currency": "EUR",
+      "source": "parts"
+    },
+    "photo": {
+      "src": "https://raw.githubusercontent.com/TheRobotStudio/SO-ARM100/5f6d2b876a53a4872e405b991dd925556c9e38a4/media/SO101_Follower.webp",
+      "alt": "SO-101, photo from its repository",
+      "render": false,
+      "credit": {
+        "owner": "TheRobotStudio",
+        "license": "Apache-2.0",
+        "fileUrl": "https://github.com/TheRobotStudio/SO-ARM100/blob/5f6d2b876a53a4872e405b991dd925556c9e38a4/media/SO101_Follower.webp"
+      }
+    }
+  }
+}
