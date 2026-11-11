@@ -4,7 +4,63 @@ Branch: `track/a-standard`. Read docs/tracks/README.md first (the rules),
 then docs/ROBOTHECA_YAML_PLAN.md (the plan and the owner's decisions),
 spec/robot-yaml-v0.1.md, src/lib/robot-yaml/, src/app/robot-yaml/.
 
-## The next brief (the owner's OK of 2026-11-08): start here
+## Brief (the owner, 2026-11-10): robotheca.yaml 1.1, B13 on, the stated location: start here
+
+Nothing has reached origin from this track since 8 November (23:29):
+first push your work in progress and a status line, then merge main
+(9868dfc is live since 11 November). The owner approved tracks A and
+C's proposal (robotheca.yaml 1.1 and the Robot ID card) **with a split**:
+track C builds only the card's front before the press week (about 19
+November); **1.1 is built after the press week; its written proposal is
+due this week**.
+
+1. **robotheca.yaml 1.1: the proposal, by Friday 13 November**
+   (docs/proposals/robotheca-yaml-1.1.md; no change to spec/ before the
+   owner's OK).
+   - **Every new field optional; 1.0 files stay valid**, and the short
+     file stays possible. The fields the owner listed: a long
+     description (Markdown); technical specs (degrees of freedom, size,
+     weight, payload, reach, speed, power, actuators, compute, sensors);
+     what it can do; the build (hands-on time, printing hours and
+     filament, minimum bed size, materials, skills needed); the official
+     kit; the software stack and install command; simulation files;
+     safety notes; media (hero image, demo video); authors and
+     maintainers; based_on (variants); versions and changelog;
+     translations of the summary.
+   - **B13's fuller spec sheet is folded into 1.1** (the owner, yes): its
+     rows (B13 proposal §4) become 1.1's `specs` keys, defined once; the
+     robot page's spec table and the card's back read them.
+   - For each field: its name, type, an example, the card part it fills
+     (front, back or passport), what Robotheca reads today for it, the
+     checker's message when it is wrong, and how the generator's form
+     fills it from the repository.
+   - **The editor line is a YAML comment**, never a `$schema:` key:
+     `# yaml-language-server: $schema=<address>` (propose the stable
+     address of the 1.1 schema). **SchemaStore**: yes, once 1.1 is
+     released (a public listing: the owner's yes already given for then).
+   - **The generator becomes a simple form** (not code), prefilled from
+     what the repository says; the checker updated for 1.1.
+   - Effort and order for after the press week, with the tests.
+2. **B13 goes on as approved, without its spec sheet**: "I'd build
+   this", /rankings, Related robots; the classroom licence question for
+   the owner (with your recommendation) still to send. The /privacy lines
+   go to the owner before they are live.
+3. **A person's stated location** (the owner, yes): a person's GitHub
+   location counts as the robot's origin **only when it clearly names one
+   country**; never guessed from a name or a language; creators can
+   correct it. In src/lib/robots/ (origin): a pure rule with unit tests
+   on real location strings ("Nara, Japan" → JP, "Seoul, Korea" → KR,
+   "Japan / USA" → none, "Earth" → none; a bare city such as "Tokyo" is
+   **not** counted in this first version: list such cases in the dry run
+   for the owner), how a creator corrects it (their robotheca.yaml, or
+   "Suggest a correction"), and a read-only dry-run script for the lead
+   (each robot whose origin would change, counts per country). The lead
+   runs it on the live data, then writes it after a backup.
+
+Not in this brief: anything that changes spec/ before the owner's OK of
+the 1.1 proposal.
+
+## The next brief (the owner's OK of 2026-11-08): B12 and B10 done; B13 continues above
 
 The first brief below is finished and live (spec 1.0, the checker, the
 generator, what creators get, the adoption drafts). This one comes from

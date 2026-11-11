@@ -6,7 +6,76 @@ then docs/DESIGN.md, docs/REDESIGN_PLAN.md, the owner's design taste
 chip clouds or stat boxes), docs/load-tests/2026-10-28.md and
 docs/ACCOUNTS_PLAN.md (b).
 
-## Brief 3 (the owner, 2026-11-09, evening): start here
+## Brief 4 (the owner, 2026-11-10): the Robot ID card's front, before the press week: start here
+
+Brief 3 is merged and live with 9868dfc (11 November). Merge main first.
+The owner approved tracks A and C's proposal (the Robot ID card and
+robotheca.yaml 1.1) **with a split**: only the card's **front** before the
+press week (about 19 November); the back with its flip, the README image
+(/id/<slug>.svg), the extended badge and the passport (the robot page's
+print version) come after it, with track A's robotheca.yaml 1.1. The
+owner's mockups (a fictional "Desk Arm 01", front and back) are the
+**idea**, not the look.
+
+1. **First, a finished card for SO-101, shown to the owner before you
+   build the rest** (an image the lead sends: the share size 1200×630,
+   and the card as it sits on the robot page, at 390 px and at desktop
+   width). Real SO-101 data from the test database or the live page's
+   facts; nothing invented.
+   - **Robotheca's own look** (docs/DESIGN.md: Archivo, the site's
+     colours and borders, today's share card in
+     src/app/robots/[slug]/opengraph-image.tsx). **Not the mockup's
+     look**: no spaced capitals in a code font, no boxed chips or stat
+     tiles, no glow rings or gradients (the owner's taste of 29 October,
+     lessons.md).
+   - **Keep the idea of an ID card**: the robot's photo, its name and
+     summary, the **RBT number**, the key facts (type, level, joints when
+     stated, cost as the page gives it, hands-on and print time when
+     stated, the brain when stated), the licences and commercial use, the
+     buildability score (only when measured at the pinned commit), a
+     **QR code** to the robot's page, the seal "Licences read from the
+     files, checked by Robotheca on <date>" (the date of the reading at
+     the pinned commit, as the page already words it), and the
+     passport-style line at the bottom **only if it works in our look**,
+     hidden from screen readers (`aria-hidden`), built only from facts
+     the card shows.
+2. **Then, once the owner says yes to the SO-101 card**: the card on
+   every robot page (under the name, or where you propose) and as the
+   page's share image (replacing today's share card), before the press
+   week. Same data on both.
+3. **The RBT number** (the owner's yes): a new stored number per robot,
+   given **in order of first publication**, never reused, **only for
+   published robots**, written **RBT-000001** (six digits). A robot
+   hidden and shown again keeps its number; a draft has none. One
+   migration on your branch (named per track, docs/tracks/README.md);
+   the lead runs it on the live data after a backup. Say how you find
+   "first publication" for the robots already live (the field you use,
+   and what happens on a tie) before you write it.
+4. **The page's rules hold on the card** (the owner's yes):
+   - the photo only when its licence allows (the page's own rule; the
+     neutral no-photo drawing otherwise);
+   - Robotheca's logo in a corner, **never on or over the photo**
+     (lessons: "no image carries our logo" where the robot would be);
+   - **no "MuJoCo ✓"** and no Sim-ready mark until the owner decides on
+     the Sim-ready label;
+   - **a field we don't hold is left out**, never guessed or shown as a
+     placeholder;
+   - (for the back, later: the official kit only when commercial use is
+     allowed; only the creator's own safety notes).
+5. **Accessible and fast**: real text on the page card (not an image),
+   WCAG AA contrast in both themes, works at 360 px, the QR code with a
+   text link beside it; the share image made on first request and kept
+   a day, as today's.
+6. **Tests**: the RBT number's format and order (unit), the card on the
+   seed robots (e2e, values checked against the seed files first,
+   lessons.md), a robot with no photo allowed, a robot with no cost.
+
+Not in this brief: the back and the flip, the README image, the extended
+badge, the passport; they wait for robotheca.yaml 1.1 (track A) after
+the press week. Effort to propose in your first status: about 2 days for
+items 2 to 6, after the SO-101 card.
+
+## Brief 3 (the owner, 2026-11-09, evening): done, live with 9868dfc
 
 Your second brief (below) is done; it goes into one check on 10 November.
 Merge main first. The whole list is approved (the owner, 2026-11-09), in

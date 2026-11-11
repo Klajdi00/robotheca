@@ -5,9 +5,44 @@ then docs/SIM_REPLAY_PLAN.md (part b), docs/SCOUT_PLAN.md (with the
 owner's answers at its top), docs/SIM_LOAD_TIME.md, src/lib/simulate/,
 src/components/simulate/, src/app/robots/[slug]/try/.
 
+## Brief (the owner, 2026-11-10): the scout's tighter rule: start here
+
+Nothing has reached origin from this track since 9 November (09:10):
+push a status line first, then merge main (9868dfc is live since 11
+November). The owner's answers on the third dry run, the scout's second
+trial and the weekly look (docs/sim-ready/dry-run-2026-11-09-third.md):
+
+- **The two drifting arms keep failing** (the 1 cm rule stays).
+- **No Sim-ready label yet.** Before it: the lead's "own model" check by
+  eye on the five new passes (armsync, micro-dog, open-mabel, openzero,
+  popi) and open-quadruped's doubt; then the owner's go. Nothing for you
+  to build for the label now.
+- **MuJoCo stays at 3.15.0** (docs/sim-ready/mujoco-4-2026-11-10.md):
+  4.0 can move results near the 1 cm limit (openzero passes at 10 mm,
+  micro-dog at 9 mm) and changes the URDF import of "continuous" joints.
+  No upgrade before the owner's go; the comparison plan is in that note.
+- **WEEKLY_UPDATES is on** since 2026-11-11 08:08 UTC (the lead, with
+  the deploy of 9868dfc). The lead watches the first ticks and the batch
+  budget's first week.
+- **SCOUT stays off until its hardware rule is tighter. Your item now:**
+  1. Count as hardware only a parts list, CAD source files or print files
+     **outside** a model's folder (description/, meshes/, assets/, MJCF
+     scenes); a robot's meshes inside its model folder are not hardware.
+  2. Leave out simulators and collections of models.
+  3. Show the licence beside each find (from the licence file, as
+     GitHub's check reports it); a find without one is noted, never
+     listed as possibly buildable.
+  4. Unit tests on the second trial's real finds: the 17 of 20 that were
+     not buildable robots must fall out, the 3 possibly buildable stay
+     (OperationSmallKat/Marcos, wzli/SlabRobot,
+     kevinmcaleer/modulino_smars).
+  5. "Ready for the check: <commit>" in your status; the lead then runs a
+     third trial (read-only) for the owner before any go on SCOUT.
+
 ## Items, in this order
 
-1. **Sim-ready** (BUILD_PLAN 2b; target **15 November**).
+1. **Sim-ready** (BUILD_PLAN 2b; target **15 November**; the label waits
+   for the owner's go, brief above).
    - The badge: a robot is "Sim-ready" when the worker's check shows its
      model loads, holds together and passes the physics checks
      (src/lib/simulate/, RobotModel.simulation); the rule written once, in
