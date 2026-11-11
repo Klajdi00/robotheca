@@ -6,6 +6,40 @@ then docs/DESIGN.md, docs/REDESIGN_PLAN.md, the owner's design taste
 chip clouds or stat boxes), docs/load-tests/2026-10-28.md and
 docs/ACCOUNTS_PLAN.md (b).
 
+## Added 2026-11-11 (afternoon)
+
+- **Your two asks are on main**: SO-101's public fields as its live page
+  shows them, tests/fixtures/id-card/so-101-live-2026-11-11.json (read
+  only, from the live database; the cost and photo from robotCost and
+  photoOf). SO-101 has **no RobotReading row**, so its page prints only
+  "commit 5f6d2b8": the card's "checked by Robotheca on <date>" must not
+  invent a date (use what the page shows, or leave the date out and say
+  so). **qrcode 1.5.4** and **@types/qrcode 1.5.6** (dev) are in
+  package.json, pinned; qrcode brings 25 small packages (its command-line
+  tool's yargs among them), all MIT or ISC, none in npm audit.
+- **The RBT order, read only** (the owner's go): 484 live robots, no two
+  with the same creation time (to the millisecond), so createdAt then id
+  gives one order. The 10 earliest: the 7 seed robots of 4 October,
+  created in one run in alphabetical order (Koch v1.1, Koriobots, LeKiwi,
+  Open Duck Mini v2, PAROL6, reBot DevArm B601-DM, SO-101), then
+  dummy-robotic-arm, micro-wheeled-leg-robot and electronbot (6 October).
+  By this rule RBT-000001 is Koch v1.1, not SO-101: the owner decides.
+  **The owner's decision (2026-11-11)**: the 7 starting robots were all
+  published together on 4 October, so their order is the owner's:
+  RBT-000001 SO-101, 000002 LeKiwi, 000003 Koch v1.1, 000004 Open Duck
+  Mini v2, 000005 PAROL6, 000006 reBot DevArm B601-DM, 000007 Koriobots;
+  **everything after them in strict creation order** (createdAt, then
+  id). Match the seven by repository, never by slug. **Nothing is
+  written yet**: the SO-101 card first, shown to the owner.
+- **Order of work (the owner): the ID card first, then /whats-new.**
+- **/whats-new** (the owner: "Yes to /whats-new showing the last 4 weeks
+  with an 'Earlier weeks' button, in the deploy before the press week"):
+  the page draws every week at once today (10,796 elements, about 2 s of
+  blocking scripts on a phone, Lighthouse 56 to 71). Show the last 4
+  weeks; "Earlier weeks" (a real link or button, 44 px) shows the rest on
+  its own page or the next 4. Lighthouse on it before and after, in your
+  status.
+
 ## Brief 4 (the owner, 2026-11-10): the Robot ID card's front, before the press week: start here
 
 Brief 3 is merged and live with 9868dfc (11 November). Merge main first.

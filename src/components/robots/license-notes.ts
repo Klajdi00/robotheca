@@ -24,3 +24,28 @@ export const USE_LABEL = {
   NO: "Not allowed",
   UNKNOWN: "Unknown",
 } as const;
+
+/**
+ * A creator's own words for "Not allowed", when they told Robotheca how
+ * commercial use is granted (the owner, 2026-11-11: Otto, txp666's
+ * CC BY-NC-SA hardware). Matched by repository, never by slug.
+ */
+const NOT_ALLOWED_WORDS: Record<string, string> = {
+  "https://github.com/txp666/ottodiy-docs":
+    "Requires separate permission from the author",
+};
+
+/** The commercial-use words a robot page shows. */
+export function commercialUseWords(robot: {
+  sourceRepo: string;
+  commercialUse: keyof typeof USE_LABEL;
+}): string {
+  const repo = robot.sourceRepo.trim().replace(/\/+$/, "").toLowerCase();
+  const own =
+    robot.commercialUse === "NO"
+      ? Object.entries(NOT_ALLOWED_WORDS).find(
+          ([r]) => r.toLowerCase() === repo,
+        )?.[1]
+      : undefined;
+  return own ?? USE_LABEL[robot.commercialUse];
+}

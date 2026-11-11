@@ -6,6 +6,7 @@ import {
 } from "@/components/software/catalogue/license-panel";
 import { cx } from "@/lib/cx";
 import { commercialUseShown } from "@/lib/software/facts";
+import { licenseAnswer } from "@/lib/software/license-answers";
 import { shortUrl, type SoftwarePageData } from "@/lib/software/public";
 import { SideSection, StackedRow } from "./page-side";
 
@@ -29,6 +30,8 @@ export function SoftwareLicenses({ data }: { data: SoftwarePageData }) {
     weightsSource,
   } = data;
   const showWeights = entry.kind === "AI_MODEL" || entry.weightsLicense;
+  // The makers' own answer, when their files still disagree (2026-11-11).
+  const answer = entry.weightsLicense ? licenseAnswer(weightsSource) : null;
   const conflicts = codeSource.conflicts;
   const use = commercialUseShown({ ...entry, commercialUse });
   // "Yes, with conditions": the conditions in a line under it, the
@@ -80,6 +83,15 @@ export function SoftwareLicenses({ data }: { data: SoftwarePageData }) {
                 Read on{" "}
                 <External href={weightsSource} className={inlineLink}>
                   {shortUrl(weightsSource)}
+                </External>
+                .
+              </p>
+            )}
+            {answer && (
+              <p className="mt-1 text-[13px] leading-snug text-muted">
+                Confirmed by {answer.by} on GitHub on {answer.on}:{" "}
+                <External href={answer.url} className={inlineLink}>
+                  their answer
                 </External>
                 .
               </p>

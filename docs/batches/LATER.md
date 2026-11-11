@@ -283,3 +283,14 @@ YUBI (Toyota/yubi-hw) was published that day: docs/batches/scout-1108-report.md.
   its hardware is on a Notion wiki, whose licence is unknown.
 - **Sowbot** (Agroecology-Lab/Sowbot): a ROS 2 software stack; its README
   says the reference hardware is "under development" on sowbot.co.uk.
+
+## AgiPIX's new cost (the creator, issue #21, edited 2026-11-09)
+
+- The creator gives about €4,620 with the battery, €4,520 without, and
+  about €5,340 with the optional cameras (prices checked 2026-11-07), and
+  says the repository update comes "before 10/12/2026". bom/BOM.md at
+  de75b5e (11 November) still says ~€4,430, ~€4,330 and ~€5,150. The
+  page's figure is a hand correction (src/lib/robots/cost-corrections.ts,
+  read at 8ad9c03) that wins over the file at every commit: **check
+  bom/BOM.md around 10 December and update the hand correction** to what
+  the file then says, its line quoted.

@@ -16,6 +16,33 @@ approval.
 
 ## Now (2026-11-04)
 
+**2026-11-11 (late afternoon), the owner's answers:**
+- **MEVITA, MEVIUS, Hoverbot issues**: sent (5 of 5 that day with Upkie
+  and the AgiPIX comment).
+- **RBT numbers**: the 7 starting robots in the owner's order (SO-101,
+  LeKiwi, Koch v1.1, Open Duck Mini v2, PAROL6, reBot DevArm B601-DM,
+  Koriobots), then strict creation order; nothing written before the
+  SO-101 card is shown (track C's brief).
+- **GR00T N1.7**: written live (backup pre-groot-licence-20261111-1329):
+  weights NVIDIA Open Model License, commercial use yes, the note citing
+  NVIDIA's answer on #803 and the old LICENSE file on Hugging Face; the
+  answer's link under the weights in the next deploy. **Tomorrow**: a
+  short thank-you on #803 asking them to update that LICENSE file, for
+  the owner's OK.
+- **AgiPIX**: bom/BOM.md at the newest commit still says ~€4,430; the
+  thank-you no longer says the page shows his new figures; shown to the
+  owner again before posting. The page's cost is a hand correction: the
+  lead updates it when the file changes (LATER.md, around 10 December).
+- **Otto** (otto-diy-humanoid-robot): written live (backup
+  pre-otto-licence-20261111-1334): hardware CC-BY-NC-SA-4.0, software MIT,
+  commercial use not allowed with the creator's note, the firmware
+  repository listed; the words "Requires separate permission from the
+  author" in the commercial-use field with the next deploy.
+- **Track C**: the ID card first, then /whats-new.
+- **Track B**: the 20 finds' descriptions and licence readings on main;
+  the exact drift in the deploy before the press week, then every robot
+  checked again before the next dry run; the label stays off.
+
 **2026-11-11 (afternoon), the owner's answers:**
 - **Maknae**: later list, check again in 2 to 3 weeks; no draft (LATER.md).
 - **reBot DevArm**: yes, as drafts for the owner's OK: (a) a separate

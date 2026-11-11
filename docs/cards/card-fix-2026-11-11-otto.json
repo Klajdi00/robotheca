@@ -1,0 +1,15 @@
+{
+  "decided": "The owner, 2026-11-11, after the creator (txp666) wrote to the owner about the licences: the hardware (the 3D-printable files and PCB designs, his own, published on OSHWHub) is CC BY-NC-SA 4.0, with commercial use shown as \"Requires separate permission from the author\"; the software listed separately: the firmware in txp666/xiaozhi-esp32 (MIT at the project level; third-party parts keep their own licences) and the docs and website code in txp666/ottodiy-docs (MIT). Never MIT or commercial use allowed for the whole robot; no kit or affiliate link. The firmware repository is added as an other repository of the robot (scripts: the admin edit, editRobothecaRobot). Backup first.",
+  "changes": [
+    {
+      "slug": "otto-diy-humanoid-robot",
+      "repo": "https://github.com/txp666/ottodiy-docs",
+      "hardware_license": "CC-BY-NC-SA-4.0",
+      "commercial_use": {
+        "value": "NO",
+        "note": "Requires separate permission from the author. The hardware (the 3D-printable files and PCB designs, published on OSHWHub) is CC BY-NC-SA 4.0, as its creator told Robotheca on 11 November 2026. The software is separate: the firmware in txp666/xiaozhi-esp32 is MIT at the project level (third-party parts keep their own licences), and the docs and website code in txp666/ottodiy-docs are MIT."
+      },
+      "why": "The creator's message to the owner (11 November 2026); txp666/ottodiy-docs LICENSE is MIT (the docs and website code); txp666/xiaozhi-esp32 LICENSE at fb7f815 is MIT (a fork of 78/xiaozhi-esp32, \"Copyright (c) 2025 Shenzhen Xinzhi Future Technology Co., Ltd.\"); the OSHWHub page oshwhub.com/txp666/ottorobot, already linked on the page, is where the hardware is published (not read by a script)."
+    }
+  ]
+}

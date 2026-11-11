@@ -7,6 +7,17 @@ a beta step is done.
 
 ## Now (2026-11-11)
 
+- **Tonight (22:07, the owner's go): 120a861** exactly. **The deploy
+  before the press week** (on main after it, for the owner's go after
+  GitHub's full check): Asimov's credit without the emailed sheet link
+  (5772c7f); Thor's and ROSMO's firmware repositories (0cc890f); Koch
+  v1.1 based on low_cost_robot (52f3433); Solo-8's credit line (e9a8372);
+  GR00T N1.7's answer link (209a462); Otto's commercial-use words
+  (5278c1c); the exact drift (6d013cc, PHYSICS_VERSION 5); qrcode;
+  track C's ID card and /whats-new once ready. **After it**: Asimov's 194
+  parts-list lines (backup first), Thor's and ROSMO's licence writes
+  (docs/cards/card-fix-2026-11-11-licences.json), `npm run
+  robots:simulate -- --all` before the next dry run.
 - **Live: 9868dfc** (deployed 2026-11-11 at 08:15 UTC on the owner's
   "go"; backup pre-deploy-20261111-0809; GitHub's full check passed, run
   42792491890): track C's brief 3 (the About page, word for word, 21 of

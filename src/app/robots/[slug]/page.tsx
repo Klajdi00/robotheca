@@ -72,7 +72,10 @@ import {
 import { teamCredit } from "@/lib/robots/team-credits";
 import { thingiverseDesign, thingUrl } from "@/lib/robots/thingiverse";
 import { classifyLicense, classifyRobotLicenses } from "@/lib/licenses";
-import { REASON_NOTE, USE_LABEL } from "@/components/robots/license-notes";
+import {
+  commercialUseWords,
+  REASON_NOTE,
+} from "@/components/robots/license-notes";
 import {
   BeforeYouBuildCard,
   cardDay,
@@ -1026,7 +1029,7 @@ export default async function RobotPage({
           robot.commercialUse === "YES" ? "text-success" : "text-warning"
         }`}
       >
-        Commercial use: {USE_LABEL[robot.commercialUse]}
+        Commercial use: {commercialUseWords(robot)}
       </span>
     </>
   );
@@ -1367,7 +1370,21 @@ export default async function RobotPage({
           <div className="min-w-0 lg:col-start-2 lg:row-start-3">
             {thing ? (
               <p className="mt-3 text-[13px] leading-[1.6] text-muted">
-                Source:{" "}
+                {thing.original ? (
+                  <>
+                    Original design:{" "}
+                    <External
+                      href={thing.original.url}
+                      className={`font-semibold text-text ${inlineLink}`}
+                    >
+                      {thing.original.name}
+                    </External>
+                    , by {thing.original.by} ({thing.original.license}). This
+                    page: the copy on{" "}
+                  </>
+                ) : (
+                  <>Source: </>
+                )}
                 <External
                   href={thingUrl(thing)}
                   className={`font-semibold text-text ${inlineLink}`}
@@ -1525,9 +1542,13 @@ export default async function RobotPage({
                     {bomFrom ? (
                       <>
                         , from{" "}
-                        <External href={bomFrom.url} className={sectionLink}>
-                          {bomFrom.text}
-                        </External>
+                        {bomFrom.url ? (
+                          <External href={bomFrom.url} className={sectionLink}>
+                            {bomFrom.text}
+                          </External>
+                        ) : (
+                          bomFrom.text
+                        )}
                         , read on{" "}
                         {kitDay.format(new Date(`${bomFrom.readOn}T00:00:00Z`))}
                       </>
@@ -2017,9 +2038,7 @@ export default async function RobotPage({
                     {licenseValue(robot.documentationLicense, custom)}
                   </Spec>
                 )}
-                <Spec term="Commercial use">
-                  {USE_LABEL[robot.commercialUse]}
-                </Spec>
+                <Spec term="Commercial use">{commercialUseWords(robot)}</Spec>
                 {byb.credits.length > 0 && (
                   <Spec term="Corrections">
                     <ul>

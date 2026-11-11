@@ -4,6 +4,23 @@ Branch: `track/a-standard`. Read docs/tracks/README.md first (the rules),
 then docs/ROBOTHECA_YAML_PLAN.md (the plan and the owner's decisions),
 spec/robot-yaml-v0.1.md, src/lib/robot-yaml/, src/app/robot-yaml/.
 
+## Added 2026-11-11 (afternoon): one more option in the 1.1 proposal
+
+**Several robots in one repository** (the owner: "Track A adds it to the
+1.1 proposal as an option, and I'll decide in the review"). Today every
+Robotheca page is one whole repository, matched by repository
+everywhere. Three cases wait on this, nothing built before the press
+week: ODRI's open_robot_actuator_hardware (Bolt, Solo-12 and TriFingerEdu,
+each in its own folder under mechanics/; Solo-8 too, today only the
+Thingiverse copy's page), and Seeed's reBot-DevArm (hardware/reBot_B601_DM
+and hardware/reBot_B601_RS: the RS page and the DM update go together).
+In the proposal, as an option: a field for the robot's folder inside the
+repository (for example `source.path`), what the import, the checker and
+the generator do with it, how Robotheca's matching by repository becomes
+repository plus folder (cost corrections, based-on, software elsewhere,
+maker kits, the weekly look), and what a licence file in the folder
+means against the root's. Your estimate of the work, for the owner.
+
 ## Brief (the owner, 2026-11-10): robotheca.yaml 1.1, B13 on, the stated location: start here
 
 Nothing has reached origin from this track since 8 November (23:29):
