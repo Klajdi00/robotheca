@@ -40,6 +40,7 @@ const ALIASES: Array<[string, string]> = [
   ["prc", "CN"],
   ["peoples republic of china", "CN"],
   ["hong kong", "HK"],
+  ["hksar", "HK"],
   ["macau", "MO"],
   ["macao", "MO"],
   ["russian federation", "RU"],
@@ -278,6 +279,12 @@ export function originFromPersonLocation(
   ) {
     countries.add("US");
   }
+
+  // Hong Kong (the owner, 2026-11-11): a location that names Hong Kong is
+  // Hong Kong, with or without "SAR" or "China" beside it ("Hong Kong,
+  // China", "中国香港"). Another place named with it (a mainland city)
+  // still makes two.
+  if (countries.has("HK")) countries.delete("CN");
 
   // What the city list says (src/lib/robots/origin.ts), to catch a place
   // of another country beside the one named: "Paris, Texas, USA". Read in

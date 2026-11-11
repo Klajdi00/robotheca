@@ -74,10 +74,20 @@ export function originsNamed(location: string): string[] {
 /** The country an organisation's stated location names; null if unclear. */
 export function originFromLocation(location: string | null): string | null {
   if (!location?.trim()) return null;
-  const found = originsNamed(location);
+  // Hong Kong (the owner, 2026-11-11): a location that names Hong Kong is
+  // Hong Kong, with or without "SAR" or "China" beside it. The word for
+  // China is left out before reading; a mainland city named with it still
+  // makes two places.
+  const text = HONG_KONG.test(location)
+    ? location.replace(CHINA_WORDS, " ")
+    : location;
+  const found = originsNamed(text);
   // Two different countries named: unclear, left empty.
   return found.length === 1 ? found[0] : null;
 }
+
+const HONG_KONG = /\bhong kong\b|香港/i;
+const CHINA_WORDS = /\b(people'?s republic of china|china|prc)\b|中国|中國/gi;
 
 /**
  * Platforms whose projects are published from one region: MakerWorld's

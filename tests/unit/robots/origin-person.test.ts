@@ -71,13 +71,35 @@ describe("a person's stated location", () => {
     expect(country("Come join us")).toBeNull();
   });
 
+  it("reads Hong Kong as Hong Kong, with or without SAR or China (the owner, 2026-11-11)", () => {
+    for (const location of [
+      "Hong Kong",
+      "Hong Kong, China",
+      "Hong Kong SAR",
+      "Hong Kong SAR, China",
+      "Hong Kong S.A.R.",
+      "Hong Kong SAR China",
+      "HKSAR",
+      "China, Hong Kong",
+      "Kowloon, Hong Kong",
+      "香港",
+      "中国香港",
+      "香港, 中国",
+    ]) {
+      expect([location, country(location)]).toEqual([location, "HK"]);
+    }
+    // China alone is China.
+    expect(country("Shenzhen, China")).toBe("CN");
+  });
+
   it("does not count two places", () => {
     for (const location of [
       "Japan / USA",
       "Shanghai and San Francisco",
       "From Brazil, living in Japan",
       "Taiwan, China",
-      "Hong Kong, China",
+      // Hong Kong with a mainland city is two places.
+      "Shenzhen and Hong Kong",
       "Paris, Texas, USA",
       "London, Ontario, Canada",
       "Lebanon, Ohio",
