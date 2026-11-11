@@ -61,6 +61,10 @@ day a mistake happens or the owner corrects something.
   streams them. A retention promise is checked against every place the
   data lands.
 
+- After pushing main, read main's commit on GitHub (`gh api
+  repos/Klajdi00/robotheca/git/ref/heads/main`) before dispatching the
+  full check, and check the run's commit (a check dispatched right after
+  a push ran on the old main, 2026-11-11).
 - After a scripted loop of merges or commits, read `git log` before
   going on: a wrong flag fails silently behind `| tail` (a merge loop left
   every merge uncommitted, 2026-11-08).
@@ -90,6 +94,9 @@ day a mistake happens or the owner corrects something.
   (LeKiwi has no STS3215 line in the test database, 2026-11-10).
 - A test doing real work gets its own timeout; a test failing only in full
   runs on `next dev` is checked on a build.
+- Code a test runs with its own clock (`now`) writes that clock, never the
+  database's `now()` (the weekly look's test, written for 9 November,
+  failed from 11 November).
 - After a merge moves a route folder, the type check fails on stale route
   types: refresh them with `next typegen` and a short `next dev` for each
   build folder (.next, `NEXT_DIST_DIR=.next-e2e`); deleting .next/dev is

@@ -85,17 +85,18 @@ export async function runWeeklyTick(
     finished,
     stopped: false,
   };
+  const ctx = { ...deps, now };
   for (const robot of await dueRobots(deps.db, now)) {
     let outcome: UpdateOutcome;
     try {
-      outcome = await lookAt(deps, robot);
+      outcome = await lookAt(ctx, robot);
     } catch (e) {
       if (e instanceof GitHubError && e.code === "rate_limited") {
         report.stopped = true;
         break;
       }
       const reason = e instanceof Error ? e.message : String(e);
-      await record(deps.db, robot, null, "failed", reason.slice(0, 300));
+      await record(ctx, robot, null, "failed", reason.slice(0, 300));
       outcome = "failed";
     }
     report.looked++;
@@ -159,14 +160,14 @@ export async function dueRobots(
 }
 
 const record = (
-  db: PrismaClient,
+  deps: { db: PrismaClient; now?: Date },
   robot: DueRobot,
   toCommit: string | null,
   outcome: UpdateOutcome,
   reason: string | null = null,
   importJobId: string | null = null,
 ) =>
-  db.robotUpdate.create({
+  deps.db.robotUpdate.create({
     data: {
       robotId: robot.id,
       fromCommit: robot.sourceRef,
@@ -174,23 +175,21 @@ const record = (
       outcome,
       reason,
       importJobId,
+      // The tick's own time, which dueRobots compares with: the same moment
+      // live, the tests' clock in tests (a test written for 9 November
+      // failed from 11 November when this was the database's own clock).
+      ...(deps.now ? { createdAt: deps.now } : {}),
     },
   });
 
 /** Reads one robot's newest commit, and starts its re-read if files changed. */
 async function lookAt(
-  deps: WeeklyDeps,
+  deps: WeeklyDeps & { now?: Date },
   robot: DueRobot,
 ): Promise<UpdateOutcome> {
   const ref = parseRepoInput(robot.sourceRepo);
   if (!ref) {
-    await record(
-      deps.db,
-      robot,
-      null,
-      "failed",
-      "Not a GitHub repository link.",
-    );
+    await record(deps, robot, null, "failed", "Not a GitHub repository link.");
     return "failed";
   }
   let repo;
@@ -201,7 +200,7 @@ async function lookAt(
       e instanceof GitHubError &&
       (e.code === "not_found" || e.code === "private")
     ) {
-      await record(deps.db, robot, null, "gone", GONE_REASON);
+      await record(deps, robot, null, "gone", GONE_REASON);
       return "gone";
     }
     throw e;
@@ -210,7 +209,7 @@ async function lookAt(
   const at = (url: string) => url.replace(/\/+$/, "").toLowerCase();
   if (at(repo.url) !== at(robot.sourceRepo)) {
     await record(
-      deps.db,
+      deps,
       robot,
       null,
       "moved",
@@ -224,12 +223,12 @@ async function lookAt(
     repo.defaultBranch,
   );
   if (newest === robot.sourceRef) {
-    await record(deps.db, robot, newest, "unchanged");
+    await record(deps, robot, newest, "unchanged");
     return "unchanged";
   }
   if (robot.ownerId !== null) {
     await record(
-      deps.db,
+      deps,
       robot,
       newest,
       "creator",
@@ -241,7 +240,7 @@ async function lookAt(
   const changes = compareFiles(fileList(robot.repoTree), tree);
   if (changedCount(changes) === 0) {
     await record(
-      deps.db,
+      deps,
       robot,
       newest,
       "unchanged",
@@ -253,7 +252,7 @@ async function lookAt(
   const started = await startReread({ db: deps.db }, robot.slug, newest);
   if (!started.ok) {
     await record(
-      deps.db,
+      deps,
       robot,
       newest,
       "failed",
@@ -262,7 +261,7 @@ async function lookAt(
     return "failed";
   }
   await record(
-    deps.db,
+    deps,
     robot,
     newest,
     "reading",
