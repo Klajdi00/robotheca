@@ -1343,6 +1343,21 @@ export default async function RobotPage({
                   Partner: Thingiverse
                 </span>
               )}
+              {/* To the Robot ID card in "Licence and credits" (the owner,
+                  2026-11-11: so people find it). */}
+              {idCardData && (
+                <a
+                  href="#id-card"
+                  className="inline-flex min-h-11 items-center text-[13px] font-bold text-link underline underline-offset-4 hover:text-link-hover"
+                >
+                  Robot ID
+                  {idCardData.card.rbt && (
+                    <span className="ml-1.5 tabular-nums">
+                      {idCardData.card.rbt}
+                    </span>
+                  )}
+                </a>
+              )}
             </div>
             <h1 className="mt-2.5 text-[clamp(32px,3.2vw,44px)] leading-[1.05] font-extrabold tracking-[-0.03em] [overflow-wrap:anywhere]">
               {robot.name}
@@ -1521,21 +1536,6 @@ export default async function RobotPage({
             )}
           </div>
         </header>
-
-        {/* The Robot ID card's front (brief 4): the owner sees SO-101's
-            before it is placed for good. */}
-        <div className="mt-[clamp(24px,3vw,36px)] max-w-[760px]">
-          {idCardData && (
-            <RobotIdCard
-              card={idCardData.card}
-              qr={qrPath(idCardData.url)}
-              url={idCardData.url}
-              withheldMessage={
-                idCardData.photoWithheld ? "Photo on GitHub" : undefined
-              }
-            />
-          )}
-        </div>
       </Container>
 
       {/* The section bar stays in view; on desktop the sections sit
@@ -2033,6 +2033,25 @@ export default async function RobotPage({
             </div>
 
             <RobotSection id="licence" title="Licence and credits">
+              {/* The Robot ID card's front (brief 4; its place, the owner's
+                  choice B of 2026-11-11): the robot's identity with its
+                  licences and credits; the header's "Robot ID" link leads
+                  here. */}
+              {idCardData && (
+                <div
+                  id="id-card"
+                  className="mt-4 mb-6 max-w-[760px] scroll-mt-16"
+                >
+                  <RobotIdCard
+                    card={idCardData.card}
+                    qr={qrPath(idCardData.url)}
+                    url={idCardData.url}
+                    withheldMessage={
+                      idCardData.photoWithheld ? "Photo on GitHub" : undefined
+                    }
+                  />
+                </div>
+              )}
               <dl className="mt-1">
                 {robot.hardwareLicense === robot.softwareLicense ? (
                   <Spec term="Licenses">

@@ -34,7 +34,7 @@ export async function getIdCard(slug: string): Promise<LoadedIdCard | null> {
     summary: robot.summary,
     category: robot.category,
     difficulty: robot.difficulty,
-    rbtNumber: null,
+    rbtNumber: robot.rbtNumber,
     specs: robot.specs as Record<string, unknown> | null,
     sensorTags: robot.sensorTags,
     handsOnHours: robot.handsOnHours,
