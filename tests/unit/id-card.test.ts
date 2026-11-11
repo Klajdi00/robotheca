@@ -173,3 +173,22 @@ describe("SO-101's card, from its live facts (exported 2026-11-11)", () => {
     expect(card.commercialUse).toBe("Allowed");
   });
 });
+
+describe("barWidths (the share image's score bar)", () => {
+  it("shares the width by each part's points, fills by points earned", async () => {
+    const { barWidths } = await import("@/lib/share/id-card-image");
+    const widths = barWidths(
+      [
+        { max: 20, points: 20 },
+        { max: 15, points: 13 },
+        { max: 5, points: 0 },
+      ],
+      250,
+    );
+    expect(widths.map((w) => w.part)).toEqual([120, 90, 30]);
+    expect(widths.map((w) => w.fill)).toEqual([120, 78, 0]);
+    const total = widths.reduce((s, w) => s + w.part, 0) + 3 * widths.length;
+    expect(total).toBeLessThanOrEqual(250);
+    expect(barWidths([], 250)).toEqual([]);
+  });
+});

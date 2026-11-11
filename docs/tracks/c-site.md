@@ -426,6 +426,33 @@ keep it when you merge main.
 
 ## Status
 
+### 2026-11-11 (afternoon): SO-101's card, for the owner
+
+Main merged in (the lead's export, tests/fixtures/id-card/so-101-live-
+2026-11-11.json; qrcode in package.json). **SO-101's card shown to the
+owner**: the share image and the page card at 390 px and desktop, light
+and dark, from the export's facts only (Type, Level, Cost €226.30;
+Apache-2.0 for both; commercial use allowed; 98/100 "Ready to build";
+"Licences read from the files at commit 5f6d2b8": no date is stored, so
+none is shown), its photo from its repository at the pinned commit
+(Apache-2.0). The RBT number's place shown as "RBT-······" in the sample
+only (a local switch, never committed): the number waits for the lead's
+read-only check and the owner's yes to the rule. No passport line (the
+owner, 2026-11-11). axe WCAG A/AA clean on the page, light and dark.
+
+- **The share image**: the photo taller; buildability with the site's
+  segmented bar (pixel widths: the renderer shares flex space unreliably,
+  barWidths, tested) and the licence side by side, level with the
+  photo's foot; the seal, the address and the QR code along the bottom.
+  One image per page, so one theme: light proposed (the site's first
+  look, and most feeds are light); dark is ready if the owner prefers.
+- **The card's place on the page, for the owner**: (A) under the header
+  as now (most seen; it repeats the photo, name, summary, cost and
+  licences just above it), or (B) at the top of "Licence and credits"
+  (the robot's identity with its licences and credits, nothing repeated
+  near the top). Recommended: **B**, which keeps each fact once in the
+  page's first screen; the share image carries the card everywhere else.
+
 ### 2026-11-11: the ID card's front, built on a test robot (not for the check yet)
 
 The owner's go (2026-11-11): the qrcode library yes (the lead adds it,

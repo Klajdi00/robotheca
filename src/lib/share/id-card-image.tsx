@@ -66,6 +66,27 @@ function qrImage(qr: QrPath): string {
   )}`;
 }
 
+/** The score bar's width in the image. */
+const BAR_WIDTH = 250;
+
+/**
+ * Pixel widths for the score bar (the renderer shares flex space
+ * unreliably): each part as wide as its points' share, 3 px between parts,
+ * each fill as wide as the points earned. Tested.
+ */
+export function barWidths(
+  segments: Array<{ max: number; points: number }>,
+  width: number,
+): Array<{ part: number; fill: number }> {
+  const total = segments.reduce((sum, s) => sum + s.max, 0);
+  const room = width - 3 * segments.length;
+  if (total <= 0 || room <= 0) return [];
+  return segments.map((s) => {
+    const part = Math.floor((room * s.max) / total);
+    return { part, fill: Math.round((part * s.points) / s.max) };
+  });
+}
+
 let fonts: Promise<
   Array<{ name: string; data: Buffer; weight: 400 | 700 | 800 }>
 > | null = null;
@@ -259,7 +280,7 @@ export function IdCardImage({
             </div>
 
             {/* Buildability and licence, side by side. */}
-            <div style={{ display: "flex", marginTop: 16 }}>
+            <div style={{ display: "flex", marginTop: "auto", paddingTop: 16 }}>
               {card.score && (
                 <div
                   style={{
@@ -280,12 +301,12 @@ export function IdCardImage({
                   </div>
                   {card.score.segments.length > 0 && (
                     <div style={{ display: "flex", marginTop: 4 }}>
-                      {card.score.segments.map((s, i) => (
+                      {barWidths(card.score.segments, BAR_WIDTH).map((w, i) => (
                         <div
                           key={i}
                           style={{
                             display: "flex",
-                            flexGrow: s.max,
+                            width: w.part,
                             height: 8,
                             marginRight: 3,
                             background: C.border,
@@ -294,8 +315,8 @@ export function IdCardImage({
                           <div
                             style={{
                               display: "flex",
-                              width: `${(100 * s.points) / s.max}%`,
-                              height: "100%",
+                              width: w.fill,
+                              height: 8,
                               background: C.accent,
                             }}
                           />
