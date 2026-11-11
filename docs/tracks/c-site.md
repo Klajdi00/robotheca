@@ -426,6 +426,47 @@ keep it when you merge main.
 
 ## Status
 
+### 2026-11-11: the RBT number, the rule for the owner (nothing written)
+
+Robot has no "published at" field. Where a robot becomes public, read in
+the code: **(a)** a robot on GitHub is created already published by
+src/lib/ingest/save.ts (the seed, an import, a batch: one upsert; a
+re-read updates the row and never creates it again); **(b)** a robot
+listed off GitHub (OSHWHub and the like, src/lib/robots/listing-store.ts)
+is created as a draft and published later, when a person checks it (the
+day is stored in its listing: `checked.at`); **(c)** hiding and showing
+again (/admin, moderation decisions) only switches the status.
+
+**The proposed rule:**
+
+1. **First publication** = for (a), the robot's `createdAt` (the moment
+   its row was made, published); for (b), the day in `listing.checked.at`
+   (a day only: robots checked the same day are ordered by `createdAt`).
+2. **Ties** (the same moment, e.g. robots saved in one seed run): ordered
+   by the robot's id (its creation order, never changing).
+3. **Who gets one at the migration**: every robot published now, except
+   local test robots (`localOnly`), which are never public. A robot hidden
+   at that moment (a draft after a moderation decision) gets none yet;
+   when shown again, it gets the next free number. From then on a robot
+   keeps its number for good, hidden or shown.
+4. **After the migration**: a robot gets the next number the first time
+   it becomes public (save.ts, a listing's publication, a restore without
+   a number). The numbers come from a database counter that only goes
+   up, so a number is **never reused**, even if a robot is deleted (a
+   robot added again later is a new publication, with a new number).
+5. **Written** RBT-000001 (six digits); one migration on track C's branch
+   (`c_rbt_number`); the lead runs it on the live data after a backup.
+
+**One check for the lead first** (read-only, with the owner's go): if the
+live robots were seeded in one run at launch, many share their
+`createdAt` and the first numbers follow the id order instead. A count of
+robots sharing a timestamp, and the 10 earliest, show whether the order
+reads right before anything is written.
+
+**The owner decides**: this rule, or another (for example, numbers in
+alphabetical order for the robots already live, then publication order
+from now on).
+
 ### 2026-11-11 (morning): brief 4, the Robot ID card's front: the plan
 
 Main merged in (5ee7624). **First**: the SO-101 card, front only, in
