@@ -7,6 +7,7 @@ import {
   list,
   strong,
 } from "@/components/legal/legal-page";
+import { PERSON_ORIGINS_LIVE } from "@/lib/robots/origin-person";
 import { contactEmail } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -261,6 +262,24 @@ export default function PrivacyPage() {
         person&apos;s public name and a link, and a person&apos;s quote only
         with their consent. To have a mention removed, write to {contactEmail}.
       </p>
+
+      {/* The owner's yes to these words, 2026-11-11: live with the first
+          origins taken from people's profiles, never after them (one
+          switch, src/lib/robots/origin-person.ts). For the lawyer's later
+          review. */}
+      {PERSON_ORIGINS_LIVE && (
+        <>
+          <h2 id="origin" className={h2}>
+            A robot&apos;s country of origin
+          </h2>
+          <p>
+            For a robot whose repository belongs to a person, we may show as its
+            origin the country that person&apos;s public GitHub profile names.
+            We store the country only, never the profile&apos;s own words. The
+            creator can have it changed or removed.
+          </p>
+        </>
+      )}
 
       <h2 className={h2}>Why we may use it</h2>
       <ul className={list}>

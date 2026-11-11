@@ -16,6 +16,7 @@ import {
   type RobotSummary,
 } from "./explore";
 import { LANGUAGE_NAMES, type SourceLanguage } from "./guide";
+import { PERSON_ORIGINS_LIVE } from "./origin-person";
 
 // Category pages (/explore/<type>) and collections (/collections/<name>):
 // saved filters with their own address, title and introduction, indexable
@@ -114,6 +115,23 @@ function countrySlug(name: string): string {
 }
 
 /**
+ * What a "Robots from <country>" page says of where its origins come
+ * from. `people`: a person's stated location counts too (origin-person.ts;
+ * the owner's words of 2026-11-11, live with the first such origins).
+ */
+export function originCollectionDescription(
+  code: string,
+  name: string,
+  people: boolean = PERSON_ORIGINS_LIVE,
+): string {
+  const platform =
+    code === "CN" ? ", or on a platform based there, such as Gitee" : "";
+  return people
+    ? `Robots from makers, labs and organisations based in ${name}, from the location they state themselves${platform}. Robotheca never guesses where a maker lives.`
+    : `Robots published by organisations and labs based in ${name}, from the location they state${platform}. Robotheca never guesses where an individual maker lives.`;
+}
+
+/**
  * Collections by origin (the owner, 2026-10-15): an origin is known for
  * organisations and labs, from the location they state, and for platforms
  * based in one country (Gitee: China); never guessed for an individual
@@ -123,10 +141,7 @@ const ORIGIN_COLLECTIONS: Entry[] = COUNTRIES.map(([code, name]) => ({
   name: countrySlug(name),
   short: `From ${name}`,
   title: `Robots from ${name}`,
-  description:
-    code === "CN"
-      ? "Robots published by organisations and labs based in China, from the location they state, or on a platform based there, such as Gitee. Robotheca never guesses where an individual maker lives."
-      : `Robots published by organisations and labs based in ${name}, from the location they state. Robotheca never guesses where an individual maker lives.`,
+  description: originCollectionDescription(code, name),
   filters: { origins: [code] },
   min: MIN_ROBOTS,
 }));

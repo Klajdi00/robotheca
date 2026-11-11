@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   originFromPersonLocation,
   PERSON_ORIGIN_CODES,
+  PERSON_ORIGINS_LIVE,
   planPersonOrigins,
 } from "@/lib/robots/origin-person";
 
@@ -218,5 +219,15 @@ describe("the plan for robots without an origin", () => {
     // An organisation is the other rule's (npm run robots:origin).
     expect(plan.organisations).toBe(1);
     expect(plan.missing).toEqual(["arm-gone (@gone)", "arm-unknown (@nobody)"]);
+  });
+});
+
+describe("the switch", () => {
+  // One switch for the collection pages' sentence, /privacy's paragraph
+  // and the script's --write: on only in the deploy that writes the first
+  // origins from people's profiles (the owner, 2026-11-11), with
+  // /privacy's date set to that day.
+  it("is off until the owner chooses that deploy", () => {
+    expect(PERSON_ORIGINS_LIVE).toBe(false);
   });
 });

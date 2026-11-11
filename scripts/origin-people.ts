@@ -32,8 +32,16 @@ async function main() {
   if (at > -1 && !file) throw new Error("--profiles needs a file");
   const { prisma } = await import("../src/lib/prisma-client");
   const { originName } = await import("../src/lib/robots/origin");
-  const { planPersonOrigins, PERSON_ORIGIN_SOURCE } =
+  const { planPersonOrigins, PERSON_ORIGIN_SOURCE, PERSON_ORIGINS_LIVE } =
     await import("../src/lib/robots/origin-person");
+  // The origins never go in before the words that explain them (the
+  // owner, 2026-11-11): the collection pages' sentence and /privacy's
+  // paragraph are in this build only when the switch is on.
+  if (write && !PERSON_ORIGINS_LIVE) {
+    throw new Error(
+      "--write is refused: PERSON_ORIGINS_LIVE is false in src/lib/robots/origin-person.ts. Turn it on in the deploy that carries the new words, then write.",
+    );
+  }
 
   const profiles = new Map<string, OwnerProfile>();
   if (file) {

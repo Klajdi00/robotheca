@@ -306,6 +306,17 @@ export function originFromPersonLocation(
   return { country: null, why: "unclear" };
 }
 
+/**
+ * Off until the first origins from people's profiles are written on the
+ * live data (the owner, 2026-11-11). One switch for the three things that
+ * go live together, never one without the others: the "Robots from
+ * <country>" pages' new sentence (collections.ts), /privacy's paragraph on
+ * a robot's origin (#origin), and `--write` in scripts/origin-people.ts,
+ * which refuses while this is false. Turned on by the lead in the deploy
+ * the owner chooses, with /privacy's date set to that day.
+ */
+export const PERSON_ORIGINS_LIVE = false;
+
 /** What is stored as the origin's source: never the person's own words. */
 export const PERSON_ORIGIN_SOURCE =
   "A person's GitHub profile location names this country";

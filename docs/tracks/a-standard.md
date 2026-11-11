@@ -447,6 +447,43 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
     Gitee.) Collection pages exist for the countries the old list knows;
     a country outside it shows in the catalogue's filter only, until
     track C adds its page.
+- **2026-11-11, late afternoon: the owner's answers on the stated
+  location.** (1) The "Robots from <country>" sentence: yes, as proposed,
+  live in the same deploy as the first origins from people's profiles.
+  (2) The /privacy paragraph: yes, as written, live with the first
+  origins, never after them. (3) "Origin" in "Suggest a correction": not
+  now ("Report outdated info" and 1.1's `country` are enough); nothing
+  built. (4) The lead runs the dry run on the live data; the owner
+  decides from its lists whether the origins go in before or after the
+  press week.
+  - **Built, switched off: one switch for the three things**,
+    `PERSON_ORIGINS_LIVE = false` in src/lib/robots/origin-person.ts.
+    While it is off: the collection pages keep today's sentence, /privacy
+    is unchanged, and `npm run robots:origin-people -- --write`
+    **refuses to write** (tried on the preview test database: refused,
+    exit 1, nothing written; the dry run still works). Turned on: the
+    collection pages say the owner's sentence (China keeps "or on a
+    platform based there, such as Gitee"), and /privacy shows the
+    paragraph under a heading of mine, "A robot's country of origin"
+    (#origin), before "Why we may use it". Tests: both sentences word
+    for word (tests/unit/robots/catalogue.test.ts) and the switch
+    (tests/unit/robots/origin-person.test.ts).
+  - **For the lead, the order on the day the owner chooses**: (a) in one
+    commit: `PERSON_ORIGINS_LIVE = true`, /privacy's date set to that
+    day, the switch's test changed to `true`; (b) the full check, the
+    backup, the deploy; (c) look at /privacy#origin and one "Robots from
+    <country>" page live; (d) only then the script again with `--write`, and
+    the catalogue's "From …" filter checked. The words are
+    live before the first origin, never after.
+  - Not in /privacy's "Why we may use it" or "How long we keep it": the
+    owner approved the one paragraph only. Whether those two lists need a
+    line for it is a question for the lawyer's list.
+- **The owner's answers to the 1.1 proposal's ten questions: not
+  received by this session.** The owner's message of late afternoon says
+  they are "in my previous message"; the last message this session has
+  on 1.1 says "I'll answer the ten questions after a careful read", and
+  main (3c28794) records none. Nothing in the proposal is treated as
+  decided; 1.1 is built after the press week in any case.
 - **For the owner: the classroom licence question** (from B13,
   question 6). Should robots under a non-commercial licence be in the
   "For the classroom" collection (track C builds it)?
