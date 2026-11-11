@@ -59,7 +59,7 @@ robot's live page.
 | 18 | [Andino](andino.md) | [Ekumen-OS/andino](https://github.com/Ekumen-OS/andino) | valid | A low-cost educational robot fully integrated with ROS 2, from a company (Ekumen). |
 | 19 | [NVIDIA JetRacer](jetracer.md) | [NVIDIA-AI-IOT/jetracer](https://github.com/NVIDIA-AI-IOT/jetracer) | valid | NVIDIA's Jetson racecar: built on a commercial RC chassis, which closed_parts can say plainly. |
 | 20 | [Giraffe](giraffe.md) | [carpit680/giraffe](https://github.com/carpit680/giraffe) | valid | A low-cost ROS 2 leader-follower arm (score 75 at publishing), with its circuit board in the repository. |
-| 21 | [Upkie](upkie.md) | [upkie/upkie](https://github.com/upkie/upkie) | valid | Added by the lead on the owner's request of 2026-11-11: Stéphane Caron's wheeled biped; he keeps the Awesome Open Source Robots list. Sent only on the owner's OK, counted in that day's five. |
+| 21 | [Upkie](upkie.md) | [upkie/upkie](https://github.com/upkie/upkie) | valid | Added by the lead on the owner's request of 2026-11-11: Stéphane Caron's wheeled biped; he keeps the Awesome Open Source Robots list. Sent on 2026-11-11 with the owner's two changes (summary, `rover`): https://github.com/upkie/upkie/pull/583 |
 
 ## How they were made
 

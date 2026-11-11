@@ -17,6 +17,13 @@ Source Robots list).
   Apache-2.0 for hardware and software, the summary), and the repository
   at its newest commit 68bf2c6 (the parts list and the assembly guide's
   folder). Nothing else was read.
+- The owner's two changes (2026-11-11): the summary in the owner's words,
+  and the closest real category instead of `other`. robotheca.yaml 1.0
+  has no biped category (arm, rover, humanoid, quadruped, hexapod, drone,
+  self_driving_scale, home, other); `rover` is the one for robots that move
+  on wheels, which Robotheca shows as "Wheeled" (/explore/wheeled), as for
+  batch 2's hybrid wheeled-legged robot. When Robotheca next reads the
+  repository with the file, Upkie's page moves from "Other" to "Wheeled".
 
 ## The proposed file
 
@@ -29,8 +36,8 @@ Valid robotheca.yaml 1.0 (checked with Robotheca's checker on
 
 format_version: "1.0"
 name: Upkie
-summary: Open-source wheeled biped robot with wheels for balance and legs for uneven terrain, controllable in simulation and on hardware.
-category: other
+summary: Open-source wheeled biped that balances on its wheels and uses its legs on uneven terrain. Runs in simulation and on the real robot.
+category: rover
 difficulty: advanced
 license:
   hardware: Apache-2.0
