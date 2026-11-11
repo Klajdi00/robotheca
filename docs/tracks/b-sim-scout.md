@@ -21,6 +21,11 @@ trial before the scout goes on."** SCOUT stays off.
    /robots/openarm is read from enactic/openarm_hardware; whether a
    robot's other repositories (Robot.relatedRepos) count as known waits
    for the owner (the lead asks).
+   **The owner's yes (2026-11-11, later): a robot's other repositories
+   count as known too** (Robot.relatedRepos, the GitHub ones; on Robotheca
+   since 11 November: OpenArm lists enactic/openarm as its main
+   repository, so the third trial's #2 must come back "on Robotheca").
+   Same unit test style: the trial's real case.
 2. **The name rule softened**: a name or description that says
    simulator or model drops a find only when it has no parts list and
    no CAD source outside model folders; otherwise it stays, marked for

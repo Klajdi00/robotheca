@@ -23,7 +23,10 @@ a beta step is done.
   robots:rbt-numbers` as a dry run (a backup first), the first 10 shown to
   the owner (RBT-000001 SO-101), `--write` only on the owner's OK; `npm
   run robots:origin-people -- --write` after a backup, once the /privacy
-  line is live.
+  line is live; OpenArm's electronics parts list (enactic/openarm,
+  website/static/file/hardware/bill-of-materials/electrical/
+  bom-for-hub.csv): a proposal of how the page shows it, marked
+  "electronics only", for the owner's OK (the owner, 2026-11-11).
 - **Live: 9868dfc** (deployed 2026-11-11 at 08:15 UTC on the owner's
   "go"; backup pre-deploy-20261111-0809; GitHub's full check passed, run
   42792491890): track C's brief 3 (the About page, word for word, 21 of

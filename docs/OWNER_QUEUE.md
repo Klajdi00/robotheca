@@ -24,10 +24,12 @@ approval.
 - **OpenArm**: enactic/openarm is not a rename of our page's
   enactic/openarm_hardware (another repository id): it is OpenArm's main
   repository (website, docs, the table of its nine repositories);
-  /robots/openarm rightly reads the hardware repository. Waiting for the
-  owner: list enactic/openarm on the page as "Also on GitHub" (its main
-  repository), and count a robot's other repositories as known in the
-  scout.
+  /robots/openarm rightly reads the hardware repository. **The owner's
+  yes**: enactic/openarm listed on the page as its main repository
+  (written 15:35 UTC, backup pre-openarm-related-20261111-1535, live), and
+  a robot's other repositories count as known in the scout (track B's
+  brief). After the press-week deploy: a proposal for OpenArm's
+  electronics parts list, marked "electronics only", for the owner's OK.
 - **robotheca.yaml 1.1, the owner's answers of 11 November** (track A,
   docs/proposals/robotheca-yaml-1.1.md section 14, at 85c01bc): (1) the
   field list yes, the three simulation file fields after the lead's
