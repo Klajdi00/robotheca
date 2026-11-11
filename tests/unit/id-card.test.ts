@@ -192,3 +192,20 @@ describe("barWidths (the share image's score bar)", () => {
     expect(barWidths([], 250)).toEqual([]);
   });
 });
+
+// The card says what the page says (the owner, 2026-11-11: Otto's
+// commercial use in its creator's words, license-notes.ts).
+describe("the card's commercial use", () => {
+  it("takes the page's own words when it has them", () => {
+    expect(
+      idCard({
+        ...base,
+        commercialUse: "NO",
+        commercialUseWords: "Requires separate permission from the author",
+      }).commercialUse,
+    ).toBe("Requires separate permission from the author");
+    expect(idCard({ ...base, commercialUse: "NO" }).commercialUse).toBe(
+      "Not allowed",
+    );
+  });
+});

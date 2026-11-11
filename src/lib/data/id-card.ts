@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { commercialUseWords } from "@/components/robots/license-notes";
 import { getRobotPage } from "@/lib/data/robots";
 import { idCard, type IdCard } from "@/lib/robots/id-card";
 import { labelFacts, scoreLabel } from "@/lib/score/buildability";
@@ -43,6 +44,8 @@ export async function getIdCard(slug: string): Promise<LoadedIdCard | null> {
     hardwareLicense: robot.hardwareLicense,
     softwareLicense: robot.softwareLicense,
     commercialUse: robot.commercialUse,
+    // The same words as the page's facts (the owner, 2026-11-11: Otto).
+    commercialUseWords: commercialUseWords(robot),
     sourceRef: robot.sourceRef,
     buildability: data.buildability,
     scoreLabel: data.buildability

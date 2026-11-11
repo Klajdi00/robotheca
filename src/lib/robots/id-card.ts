@@ -28,6 +28,12 @@ export interface IdCardInput {
   hardwareLicense: string;
   softwareLicense: string;
   commercialUse: "YES" | "NO" | "UNKNOWN";
+  /**
+   * The page's own commercial-use words, when they differ from the usual
+   * ones (license-notes.ts commercialUseWords: Otto's "Requires separate
+   * permission from the author", the owner, 2026-11-11).
+   */
+  commercialUseWords?: string;
   /** The pinned commit the page reads. */
   sourceRef: string;
   buildability: {
@@ -154,7 +160,7 @@ export function idCard(r: IdCardInput): IdCard {
       software: r.softwareLicense,
       same: r.hardwareLicense === r.softwareLicense,
     },
-    commercialUse: USE[r.commercialUse],
+    commercialUse: r.commercialUseWords ?? USE[r.commercialUse],
     score:
       measuredHere && r.buildability && r.scoreLabel
         ? {
