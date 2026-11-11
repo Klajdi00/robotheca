@@ -452,6 +452,28 @@ keep it when you merge main.
 
 ## Status
 
+### 2026-11-11 (evening): every robot has its card (the owner's yes)
+
+**Ready for the check: see the commit "Robot ID card on robots listed
+from other sites"** (with the card's commits above). The owner's yes of
+2026-11-11: the card on robots listed off GitHub too, before /whats-new.
+
+- The listing page (src/components/robots/hosted-elsewhere.tsx) has the
+  card between "Files" and "Community" (#id-card) and the "Robot ID" link
+  in its header, as on every robot page; its share image is the card too.
+- Off GitHub there is no commit and no licence file: the card uses the
+  listing page's own words. The licence **as the site states it** (the
+  page's `licenseAsStated`, "CC BY-NC-SA 3.0"), one licence for the
+  project, never "hardware and software"; the seal "Licence as OSHWHub
+  states it; facts read on 24 Oct 2026" (the page's "As OSHWHub states it"
+  and "Facts read on", its day, never an invented one); "Photo on
+  OSHWHub" when no photo is shown.
+- Checked locally on the listing spec's OSHWHub test robot: its new
+  browser test's checks pass (tests/e2e/listing.spec.ts), 390 px and
+  desktop, light and dark, axe WCAG A/AA clean; unit tests 2,099.
+
+Next: /whats-new.
+
 ### 2026-11-11 (afternoon, later): the Robot ID card's front, ready for the check
 
 The owner's decisions (2026-11-11): the share image light; the card at the

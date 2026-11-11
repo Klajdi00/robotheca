@@ -84,7 +84,9 @@ export function RobotIdCard({
       <div className="grid gap-x-5 gap-y-2 border-t border-border px-4 py-3 text-[14px] sm:grid-cols-2 sm:px-5">
         <p>
           <span className="text-muted">Licence: </span>
-          {card.licence.same ? (
+          {card.licence.stated ? (
+            <span className="font-semibold">{card.licence.stated}</span>
+          ) : card.licence.same ? (
             <span className="font-semibold">
               {card.licence.hardware}, hardware and software
             </span>
