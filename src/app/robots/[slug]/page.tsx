@@ -50,9 +50,8 @@ import { RateNote } from "@/components/robots/rate-note";
 import { licenseLine, RobotCard } from "@/components/robots/robot-card";
 import { BreadcrumbData } from "@/components/layout/breadcrumb-data";
 import { RobotIdCard } from "@/components/robots/id-card";
-import { idCard } from "@/lib/robots/id-card";
+import { getIdCard } from "@/lib/data/id-card";
 import { qrPath } from "@/lib/qr";
-import { siteUrl } from "@/lib/site";
 import { Container } from "@/components/layout/section";
 import {
   getRobotPage,
@@ -891,6 +890,8 @@ export default async function RobotPage({
   // cost, tools, level, time and licences at the top of the page, in one
   // card; the facts box keeps what the card does not show.
   // Both shop columns a parts list can have (its own, and an EU shop).
+  // The Robot ID card (brief 4): the same loader as the share image.
+  const idCardData = await getIdCard(robot.slug);
   const byb = await beforeYouBuildData(
     robot.id,
     robot.bomItems.flatMap((i) => [i.supplierUrl, i.euSupplierUrl]),
@@ -1510,34 +1511,16 @@ export default async function RobotPage({
         {/* The Robot ID card's front (brief 4): the owner sees SO-101's
             before it is placed for good. */}
         <div className="mt-[clamp(24px,3vw,36px)] max-w-[760px]">
-          <RobotIdCard
-            card={idCard({
-              slug: robot.slug,
-              name: robot.name,
-              summary: robot.summary,
-              category: robot.category,
-              difficulty: robot.difficulty,
-              rbtNumber: null,
-              specs: robot.specs as Record<string, unknown> | null,
-              sensorTags: robot.sensorTags,
-              handsOnHours: robot.handsOnHours,
-              printHours: robot.printHours,
-              cost,
-              hardwareLicense: robot.hardwareLicense,
-              softwareLicense: robot.softwareLicense,
-              commercialUse: robot.commercialUse,
-              sourceRef: robot.sourceRef,
-              buildability: data.buildability,
-              scoreLabel: data.buildability
-                ? scoreLabel(data.buildability.total, facts)
-                : null,
-              readAt: byb.reading?.readAt ?? null,
-              photo: photo ? { src: photo.src, render: photo.render } : null,
-            })}
-            qr={qrPath(`${siteUrl}/robots/${robot.slug}`)}
-            url={`${siteUrl}/robots/${robot.slug}`}
-            withheldMessage={data.photoWithheld ? "Photo on GitHub" : undefined}
-          />
+          {idCardData && (
+            <RobotIdCard
+              card={idCardData.card}
+              qr={qrPath(idCardData.url)}
+              url={idCardData.url}
+              withheldMessage={
+                idCardData.photoWithheld ? "Photo on GitHub" : undefined
+              }
+            />
+          )}
         </div>
       </Container>
 

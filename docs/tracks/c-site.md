@@ -447,8 +447,13 @@ read-only export, the RBT rule before any number (above, aaf9f07).
   (MIT) and @types/qrcode 1.5.6**, the versions this branch is tested
   with. Until package.json has them, this branch's type check fails on a
   clean checkout: not for the check before then.
-- **Next**: the share image (1200×630) from the same facts, in Archivo;
-  then SO-101's card once its facts arrive.
+- **The share image** (1200×630) from the same facts, in Archivo (its
+  three static weights and their licence, SIL OFL 1.1, in
+  src/assets/fonts), on the site's paper; the page and the image read one
+  loader (src/lib/data/id-card.ts), so they always say the same. The
+  seal's date only when the reading is at the pinned commit. Replaces
+  today's share card on this branch, as a preview until the owner's yes.
+- **Next**: SO-101's card, as soon as its facts arrive from the lead.
 
 ### 2026-11-11: the RBT number, the rule for the owner (nothing written)
 
