@@ -1,3 +1,4 @@
+import { giveRbtNumber } from "@/lib/robots/rbt-store";
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import {
   checkListing,
@@ -140,6 +141,8 @@ export async function publishListings(
         } as unknown as Prisma.InputJsonValue,
       },
     });
+    // Its RBT number, now that it is public (src/lib/robots/rbt.ts).
+    await giveRbtNumber(db, draft.id);
     out.push({ id: entry.id, slug: draft.slug, outcome: "published" });
   }
   return out;

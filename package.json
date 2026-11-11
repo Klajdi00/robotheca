@@ -48,6 +48,7 @@
     "guides:write": "tsx scripts/guides-write.ts",
     "mail:throwaway": "tsx scripts/throwaway-domains.ts",
     "robots:describe": "tsx scripts/describe.ts",
+    "robots:rbt-numbers": "tsx scripts/rbt-numbers.ts",
     "robots:retranslate": "tsx scripts/retranslate.ts",
     "robots:origin": "tsx scripts/origin.ts",
     "robots:order-links": "tsx scripts/order-links.ts",
