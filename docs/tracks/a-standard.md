@@ -552,12 +552,67 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
 - Next in B13: /rankings ("Most wanted to build" once 10 robots have 3
   marks each, "New this month", "Most built" as one line), then Related
   robots with the reason shown.
-- **The owner's answers to the 1.1 proposal's ten questions: not
-  received by this session.** The owner's message of late afternoon says
-  they are "in my previous message"; the last message this session has
-  on 1.1 says "I'll answer the ten questions after a careful read", and
-  main (3c28794) records none. Nothing in the proposal is treated as
-  decided; 1.1 is built after the press week in any case.
+- **2026-11-11, evening: the owner's answers to the 1.1 proposal
+  (received in full), and two new points.**
+  - **Recorded in the proposal** (docs/proposals/robotheca-yaml-1.1.md):
+    section 14 lists the thirteen answers; the field list is updated
+    (`countries` is a list of at most 5 two-letter codes, XK accepted;
+    kits carry the two conditions: each order link checked by a person
+    before it shows and again when it changes, no Robotheca code on it);
+    section 13 marks option A decided, with the licence rule for a robot
+    in a folder (its folder's licence file when there is one, else the
+    root's; both and different: a person decides), and option B not
+    decided.
+  - **Section 15 answers the five questions**: the values YAML readers
+    change (measured with both readers: `no`, `NO`, a `no` key, an
+    unquoted `format_version`, `version: 2.10`, an unquoted date; the
+    quoting checks and their tests); forks (the repository actually
+    read is trusted, never the file, as the import does today; reserved
+    names so the RBT number, the seal and the score can never come from
+    a file); unknown fields (checkers refuse, tools that only read
+    ignore, with the words for the spec); the Action (creators keep
+    `@v1`, the release is the next `v1.x.0`, never called "1.1"; a
+    `v1.1.0` already exists and is not spec 1.1: the lead confirms the
+    tags); lengths (size in cm, reach in mm, kept; the new keys are
+    `width_cm` and `length_cm`).
+  - **Section 16 is the calendar**: from Monday 23 November, 17 working
+    days to 15 December. To the release: 14 to 16.5 days (option A's
+    site part first, then the standard, reading, the page, the guide,
+    release day), with the card's back facts handed to track C about 4
+    December. Not by mid-December: the generator's form (3 to 4 days),
+    the SchemaStore listing, a type for Upkie. Outside this track: the
+    lawyer's three texts, the lead's count, track C's days for the back.
+  - **Still open for the owner**: option B (after the lead's count);
+    the three texts at the lawyer (the safety line, the creator's-texts
+    sentence, the classroom line).
+  - **For track C (the owner's answer 11): the classroom collection
+    keeps robots under a non-commercial licence**, each with its licence
+    and commercial-use line as on its page, and the line "Some of these
+    robots are under a non-commercial licence: read it before using one
+    in a paid course.", which goes to the lawyer before it is live.
+  - **Hong Kong (the owner): any location that names Hong Kong is HK**,
+    with or without "SAR" or "China" ("Hong Kong, China", "Hong Kong
+    SAR", "HKSAR", "中国香港"); a mainland city named with it is still
+    two places. Both rules (organisations in origin.ts, people in
+    origin-person.ts) and their tests (43d7273).
+  - **"I'd build this": on** (061cb2c), the owner's yes to the /privacy
+    lines as written: the line under "When you sign in"
+    (/privacy#build-interest), how long, why, Download my data and
+    Delete my account. The heading "A robot's country of origin": yes
+    (it stays behind PERSON_ORIGINS_LIVE with its paragraph). **For the
+    lead, for the deploy before the press week**: /privacy's date set to
+    the day of the deploy; the migration 20261111144550_a_build_interest
+    (one new table) after a backup; GitHub's full check (every robot
+    page now has the button: a signed-out page has one more link to
+    sign-in). Locally: lint, type check, format, unit (2121) and db (263)
+    pass; build-interest.spec.ts and privacy.spec.ts pass on the desktop
+    project against the preview test database, except the two steps
+    that need the real seed (LeKiwi's level in suggestions.spec.ts, the
+    seed robots of the account-deletion test).
+  - After the merge of main (3f2315a) the checks needed `npm ci` (a new
+    package for the ID card's QR code).
+- Next: B13's /rankings and Related robots; then the 1.1 spec's draft as
+  a document, with the words for the lawyer.
 - **For the owner: the classroom licence question** (from B13,
   question 6). Should robots under a non-commercial licence be in the
   "For the classroom" collection (track C builds it)?

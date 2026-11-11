@@ -1,12 +1,17 @@
 # robotheca.yaml 1.1: the proposal
 
-For the owner, 2026-11-11 (track A). **A proposal only: nothing in
-spec/, the checker, the generator or any page changes before your OK,
-and nothing is built before the press week** (about 19 November).
+For the owner, 2026-11-11 (track A). **Nothing in spec/, the checker,
+the generator or any page changes before the press week** (about 19
+November); 1.1 is built after it.
 
-Read first: the summary and the questions at the end (two pages). The
-field-by-field part in the middle is the reference: you do not need to
-read every line to decide.
+**Your answers of 11 November are in: section 14 lists each one, section
+15 answers your five questions, section 16 is the calendar to
+mid-December and January.** The field list below is updated to them
+(`countries` is a list; kits carry your two conditions). What is still
+open is marked "open" in section 14.
+
+The summary and sections 14 to 16 are the pages to read. The
+field-by-field part in the middle is the reference.
 
 ## 1. In short
 
@@ -38,11 +43,14 @@ read every line to decide.
   rule.
 - Three things in this proposal are **my additions**, not on your list,
   each small and marked: `language` (which language the file's texts are
-  in), `country` (how a creator corrects the origin, for the
-  stated-location rule you approved) and `media.hero_alt` (the photo's
+  in), `countries` (how a creator corrects the origin, for the
+  stated-location rule you approved; a list, as you decided) and `media.hero_alt` (the photo's
   description for blind readers). Say no to any of them and it comes out.
-- Effort after the press week: **about 11 to 13 days**, in six steps,
-  each "Ready for the check" on its own (section 10).
+- Effort after the press week: **14 to 16.5 days to the release**, with
+  several robots in one repository and without the generator's form (3
+  to 4 days more), each step "Ready for the check" on its own. Section
+  16 has the calendar; section 10 is the first count, kept for the
+  tests it lists.
 
 ## 2. The rules 1.1 keeps
 
@@ -320,6 +328,15 @@ characters), `url` (required, the order page), `name` (at most 80),
   is the creator's statement and is shown as "as the creator lists it",
   with the date of the commit the file was read at (no price without
   its date), never converted in the file (question 4).
+- **Your two conditions (11 November), part of the build:** (1) a kit
+  shows only after a person at Robotheca has opened its order link and
+  checked it is the creator's or the named seller's own page; a link
+  that changes at a later reading hides the kit again until a person
+  has checked the new one (the same list as "Order this board":
+  checked, by whom, when). (2) **No Robotheca code ever goes on a kit's
+  link**: it is shown exactly as the creator wrote it, and the code that
+  adds Robotheca's own affiliate codes leaves kit links out, with a test
+  that says so.
 - `external_links` of type `shop` stays for other shop pages (a parts
   store); `kits` is for the whole robot as a kit.
 
@@ -497,22 +514,27 @@ the robot. Each: `name` (required, at most 80), `github` (a login),
 - Nothing new is collected about anyone: the names come from the
   creator's public file, as `maintainers` do today.
 
-**`country`** (my addition, for the stated-location rule): where the
-project is made, as a two-letter ISO 3166-1 code.
+**`countries`** (my addition, for the stated-location rule; **a list,
+the owner, 2026-11-11**): where the project is made, as two-letter ISO
+3166-1 codes, at most 5. Kosovo's code in common use, `XK`, is accepted.
 
-- Example: `country: JP`
-- Card: back ("Made in"), and the country collections.
-- Today: the platform's or the organisation's region; with the rule you
-  approved, a person's GitHub location when it clearly names one
-  country. This field is how a creator **corrects or states it
-  themselves**, and it wins over every reading.
-- Checker: new, "country must be a two-letter ISO 3166-1 code in
-  capitals, like JP or FR (you wrote "Japan")."
-- Form: a list of countries; prefilled only when the owner's stated
-  location clearly names one country, marked "from your GitHub profile:
-  check it". Never guessed from a name or a language.
-- For you (question 7): one country only. A project made across several
-  leaves it out.
+- Example: `countries: ["US", "CA"]` (a project of a lab in New York and
+  one in Toronto); most files have one: `countries: ["JP"]`.
+- Card: back ("Made in"), and the country collections: a robot shows in
+  each of its countries.
+- Today: one origin per robot: the platform's or the organisation's
+  region; with the rule you approved, a person's GitHub location when
+  it clearly names one country. This field is how a creator **corrects
+  or states it themselves**, and it wins over every reading.
+- Checker: new, "countries[0] must be a two-letter ISO 3166-1 code in
+  capitals, like JP or FR (you wrote "Japan")." "countries can have at
+  most 5 codes (it has 7)." And the quoting rule of section 15 ("NO"
+  for Norway is written in quotes).
+- Form: a list of countries to tick; one prefilled only when the owner's
+  stated location clearly names one country, marked "from your GitHub
+  profile: check it". Never guessed from a name or a language.
+- On Robotheca: a robot's origin becomes a list (one more empty column;
+  today's single origin stays its first entry), in step 2's days.
 
 ### Group 10: what it is based on
 
@@ -614,7 +636,7 @@ source: { repository: "https://github.com/example/desk-arm-01" }
 authors:
   - name: Ada Example
     github: ada-example
-country: FR
+countries: ["FR"]
 based_on:
   - name: Desk Arm 00
     repository: https://github.com/example/desk-arm-00
@@ -722,7 +744,7 @@ in the example file, as today's example is.
   tools, and Robotheca's own rule):
   - The creator's file wins for what only the creator can state: the
     description, capabilities, specs, build facts, the hero photo
-    choice, authors, country, based_on, version.
+    choice, authors, countries, based_on, version.
   - Robotheca's reading wins, whatever the file says, for: the licences
     (the licence files), commercial use, whether a kit, a photo or an
     install command is shown, the score, Sim-ready, and a cost corrected
@@ -788,7 +810,7 @@ no AI).
   keys, no per-language description yet: left for a later 1.x if
   creators ask.
 
-## 10. Effort and order, after the press week
+## 10. Effort and order, after the press week (the first count; section 16 replaces its order and dates)
 
 Nothing below starts before your OK and the press week. Each step ends
 "Ready for the check". **Until the release day, one switch keeps 1.1 out
@@ -849,7 +871,7 @@ backup. No live robot's file is rewritten by 1.1.
   words. Track C and I agree the back's contents once you OK the
   fields.
 
-## 12. Questions for you
+## 12. Questions for you (answered on 11 November: section 14)
 
 1. **The field list (section 4): yes as proposed, or which to change or
    drop?** _Recommended: yes_ (the three simulation file fields decided
@@ -891,10 +913,11 @@ backup. No live robot's file is rewritten by 1.1.
     if creators' adoption matters more to you than the page's new
     sections._
 
-## 13. Two options you asked for (added 2026-11-11; not decisions)
+## 13. Two options you asked for (added 2026-11-11)
 
-Neither is part of the field list above or of its days. Each can be
-taken or left on its own.
+**Option A: decided, yes (11 November), with its licence rule. Option B:
+not decided; the lead counts first.** Option A's days are in the
+calendar of section 16.
 
 ### Option A: one repository holding several robots, each in its own folder
 
@@ -956,15 +979,17 @@ With the standard's part (½ day, inside step 1 of section 10).
   folder comes from the batch file. The standard's field matters when a
   creator adds their own files. So this can be built before 1.1's other
   steps if the B601-RS page should not wait.
-- **One decision comes with it, and it is a licence rule (yours):**
-  today a robot with no licence file at the repository's root has no
-  licence, and a folder's licence file is shown as a note only. With a
-  robot living in a folder, which file is the robot's licence: its
-  folder's own licence file when there is one, else the root's? That
-  would be my proposal, but nothing reads licences differently before
-  your yes. For the two cases you named it changes nothing: reBot's
-  only licence file and ODRI's are at the root (LATER.md, read at the
-  commits written there).
+- **The licence rule that comes with it (your yes, 11 November):** a
+  robot that lives in a folder takes **its folder's own licence file
+  when there is one, else the root's; when both exist and say different
+  things, a person decides** (the robot waits for that person, as an
+  unclear licence does today; neither file is picked by a script).
+  A robot at the repository's root keeps today's rule (no root licence:
+  none; folder licences as notes). Built with the site's part, after
+  the press week; nothing reads licences differently before then. For
+  the two cases you named it changes nothing: reBot's only licence file
+  and ODRI's are at the root (LATER.md, read at the commits written
+  there).
 - The lead's dry run on each new page stays as for every import (each
   pick read, the model's folder checked to be the robot itself).
 
@@ -1005,3 +1030,252 @@ question for whoever chooses its type.
 
 **Effort for 3: about 3 to 4 days**, plus a value chosen for every
 published robot.
+
+## 14. Your answers of 11 November
+
+| # | Question | Your answer | State |
+|---|---|---|---|
+| 1 | The field list | Yes as proposed; the three simulation file fields wait for the lead's count | Decided; group 6 open until the count |
+| 2 | `language`, `countries`, `media.hero_alt` | Yes to all three; **countries is a list** of two-letter codes; the checker accepts XK | Decided; the field list is updated |
+| 3 | The thirteen spec keys, numbers checked in 1.1 files | Yes | Decided |
+| 4 | Kits | Yes: a list, shown only when commercial use is allowed, the creator's own price "as the creator lists it" with its date. **Each order link checked by a person before it shows and again when it changes; no Robotheca code on it** | Decided; both conditions written into group 4 |
+| 5 | Safety notes | Yes in principle to the line, and nothing shown when a file has none; **the line goes to the lawyer before release** | Decided; the line open until the lawyer |
+| 6 | The demo video as a link, never a player | Yes | Decided |
+| 7 | Countries | A list (as 2) | Decided |
+| 8 | The editor line's address | Yes: one address for every version, the per-version one beside it | Decided |
+| 9 | The creator's-texts sentence | Yes in principle; **the exact words shown with the spec draft, for the lawyer** | Open until the draft and the lawyer |
+| 10 | Order and days | As listed; **1.1 released, with the card's back, before the 1.0 launch in January**; what fits by mid-December | Section 16 |
+| 11 | Classroom | (a): non-commercial robots stay in, with the neutral line, which goes to the lawyer | Decided; track C builds it; the line open until the lawyer |
+| 12 | Option A, several robots in one repository | Yes, with `source.path` and one file per robot folder; **the licence rule: the folder's licence file when there is one, else the root's; both and different: a person decides** | Decided; section 16 says where |
+| 13 | Option B, a type for Upkie | Not decided; the lead counts first | Open |
+
+Three texts wait for the lawyer before the release: the safety line
+(5), the creator's-texts sentence (9), the classroom line (11).
+
+## 15. Your five questions
+
+### 15.1 Values that YAML readers change
+
+Measured today, with the reader Robotheca uses (YAML 1.2) and the same
+library set to the older YAML 1.1 rules that many other tools still
+follow:
+
+| Written in the file | Robotheca reads | A YAML 1.1 reader reads |
+|---|---|---|
+| `language: no` | the text "no" (Norwegian) | **false** |
+| `countries: [NO, SE]` | "NO", "SE" | **false**, "SE" |
+| `translations: { no: … }` | the key "no" | the key **"false"** |
+| `format_version: 1.1` | the number 1.1 | the number 1.1 |
+| `format_version: 1.0` | the number **1** | the number 1 |
+| `version: 2.10` | the number **2.1** | the number 2.1 |
+| `version: "2.10"` | the text "2.10" | the text "2.10" |
+| `version_date: 2026-10-30` | the text "2026-10-30" | **a date and time** |
+| `yes`, `on`, `y`, `Off` | the texts as written | **true, true, true, false** |
+
+So the same file can mean two things, depending on who reads it. What I
+would write in 1.1, as checks the checker makes on a "1.1" file:
+
+1. **`format_version` and `version` are always in quotes.** Today's
+   checker already says so for the first ("format_version must be "0.1"
+   or "1.0" (in quotes). This file says the number 1."). For `version`:
+   "version must be in quotes: write "2.10". Without quotes, 2.10 is
+   read as the number 2.1."
+2. **A word that YAML 1.1 reads as yes or no is written in quotes
+   wherever text is expected**: `no`, `yes`, `on`, `off`, `y`, `n`,
+   `true`, `false`, in any capitals. It covers `language`, `countries`
+   and the keys of `translations`, and every other text field. Message:
+   "language: write "no" in quotes. Without quotes, other YAML readers
+   read no as false." Where the standard expects true or false
+   (`tested.on_hardware`), only `true` and `false` are accepted, as
+   today.
+3. **Dates are accepted with or without quotes**, as `tested.date` is in
+   1.0 (a 1.0 file is never checked more strictly than today). The spec
+   tells a tool that uses a YAML 1.1 reader to turn the date back into
+   YYYY-MM-DD text. Robotheca's own writer and the form always write
+   dates in quotes.
+4. **The files Robotheca writes are the same for both readers**: the
+   writer quotes every value of the table above.
+
+Tests, each with the exact message:
+
+- `language: no` refused, `language: "no"` valid (Norwegian);
+  `countries: [NO]` refused, `countries: ["NO"]` valid (Norway);
+  `translations: { no: … }` refused, `"no":` valid; the same for `yes`,
+  `on`, `off`, `y`, `n` in small and capital letters.
+- `format_version: 1.1` and `1.0` without quotes refused (the message
+  that exists); `version: 2.10` refused; `version: "2.10"` valid and
+  kept as "2.10", never 2.1; `version: 1.2.3` valid.
+- `version_date: 2026-10-30` and `"2026-10-30"` both valid and equal;
+  `2026-13-40` refused.
+- Numbers written `012`, `1_000`, `1:30` in a number field: each
+  refused or read as the plain number, the same way by both readers.
+- **The guard**: every example file, every test fixture and every file
+  Robotheca writes is read twice, as YAML 1.1 and as YAML 1.2, and must
+  give the same data. This catches the next such word before a creator
+  meets it.
+
+### 15.2 Forks: which repository is trusted
+
+**The repository Robotheca actually read, never the file.** That is
+what the import does today: it drops the file's `source` and writes its
+own from the repository it read (src/lib/import/draft.ts and
+robot-yaml.ts). 1.1 keeps it and says it in the spec:
+
+- `source.repository` is the creator's statement of the project's home.
+  A tool that reads the file from a repository treats **that**
+  repository as where the file's facts come from.
+- When the two differ (a fork that copied the file), Robotheca does not
+  list the fork as the robot. The import says: "This file says the
+  robot's home is <address>. Robotheca lists a robot from its home. If
+  yours is a different robot, write your own repository in
+  source.repository and name the original in based_on." A repository
+  that was renamed or moved is the same repository (GitHub redirects
+  it), not a fork.
+- The checker sees only the text and cannot know. The GitHub Action
+  can: it adds a note when the file names another repository than the
+  one it runs in.
+
+**The RBT number, the seal and the score can never come from a file.**
+They are not fields, and today's checker already refuses them ("rbt is
+not a field of robotheca.yaml 1.0.", measured). 1.1 adds:
+
+- A list of **reserved names** in the spec that will never become
+  fields: `rbt`, `rbt_number`, `id`, `score`, `buildability`, `seal`,
+  `verified`, `checked`, `ready_to_build`, `commercial_use`,
+  `sim_ready`, `featured`, `rank`. Their own message: "rbt is given by
+  Robotheca and cannot be set in a file."
+- The rule for readers (15.3): a tool that ignores unknown fields must
+  never take one of these from a file.
+- Tests: each reserved name refused in every version; a file that
+  carries them changes nothing on the page; the card's number, seal and
+  score read only from Robotheca's own records.
+
+### 15.3 Unknown fields: checking and reading
+
+Today a file with an unknown field is refused (measured). I would keep
+that for checkers, and write the difference between checking and
+reading into the spec:
+
+> **Checking.** A checker (Robotheca's checker and form, the GitHub
+> Action, and Robotheca's import when it makes a page) refuses a file
+> that has a field its stated version does not have. A misspelt field
+> is caught, and no field sits in a file doing nothing.
+>
+> **Reading.** A tool that only shows or indexes files reads the fields
+> it knows and ignores the others without failing, when the file says a
+> newer 1.x than the tool knows. It says so ("written for 1.2; this tool
+> reads 1.1"). It never guesses what an unknown field means, never shows
+> it as checked, and never takes a reserved name from a file. A file of
+> another main version (2.0) is not read as 1.x.
+
+Robotheca itself stays a checker: it publishes pages, and it defines
+each version, so it always knows the newest one.
+
+### 15.4 The GitHub Action's version name
+
+**Creators keep `@v1`; the Action's release that checks 1.1 is the next
+`v1.x.0`, and it is never called "1.1".**
+
+- The Action's version says how creators call it (its inputs), not which
+  spec it checks. A new 1.x of the spec only adds optional fields, so no
+  creator should have to edit their workflow for it: `@v1` moves to the
+  new release, as it did on 4 November.
+- The trap you name already exists: the tags recorded here are `v1` and
+  **`v1.1.0`** (4 November, the "hexapod" release), which is not spec
+  1.1. The lead confirms the repository's current tags; the 1.1 release
+  takes the next free number (`v1.2.0`, or `v1.3.0` if the release that
+  checks 1.0 took `v1.2.0`).
+- To keep the two apart: the site and the README show only `@v1`, never
+  the small numbers; the README gets a two-column table (Action release:
+  robotheca.yaml versions it checks); each run's first line says what
+  it checked ("robotheca.yaml 1.1; this Action checks 0.1, 1.0 and
+  1.1"); release titles name the spec version in words ("Checks
+  robotheca.yaml 1.1").
+- `@v2` is kept for the day the Action itself changes in a way that
+  breaks workflows, never for a spec version.
+
+### 15.5 Lengths: centimetres and millimetres
+
+**Keep them: size in centimetres, reach in millimetres.**
+
+- `height_cm` and `reach_mm` are in 1.0's text and in files today (the
+  seed's own: `height_cm: 42`, `reach_mm: 767`). Within 1.x a field is
+  never renamed, so both stay whatever 1.1 chooses.
+- One unit for all would mean a second key for the same fact
+  (`height_mm` beside `height_cm`, or `reach_cm` beside `reach_mm`):
+  two ways to say one thing, which is worse than two units.
+- So the two new size keys follow height: **`width_cm`, `length_cm`**.
+  The rule to write: "A robot's outer size (height, width, length) is in
+  centimetres; a reach is in millimetres, as arm makers state it. The
+  unit is always in the key's name."
+- The page shows each as written with its unit and converts only to
+  sort or compare. The checker's message names the unit ("specs.reach_mm
+  must be a number, in millimetres: write 380, not "38 cm"").
+
+## 16. The calendar: mid-December, and January
+
+Counted in my working days. Not counted: the lead's check, merge and
+deploy of each step (usually within a day), the lawyer's time, and
+track C's days for the card's back.
+
+**Assumed start: Monday 23 November**, the first Monday after the press
+week (about 19 November). From there to Tuesday 15 December: **17
+working days.** If the press week runs later, every date below moves by
+the same number of days.
+
+**Before the press week (this week and next), nothing of 1.1 built:**
+B13's last two parts (the rankings page and related robots, 1.5 to 2
+days); then **the 1.1 spec's draft as a document** in docs/proposals/
+(1 day, spec/ untouched), with the exact words of the creator's-texts
+sentence and the safety line, so they can go to the lawyer in November
+and not in December.
+
+**After it, in this order:**
+
+| Order | What | Days | Done about |
+|---|---|---|---|
+| 1 | Several robots in one repository, the site's part (option A), with the licence rule for folders. First, because the reBot B601-RS page and the ODRI robots wait on it, and because it changes how a robot is named, which the next steps build on | 5–6 | 30 November |
+| 2 | The standard: spec 1.1, the schemas and the address that picks by version, the checker's new messages, notes and quoting checks, `source.path`, reserved names, the examples; 0.1 and 1.0 proved unchanged (shorter than first counted: the draft is written before) | 2.5–3 | 3 December |
+| 3 | A first version of the facts for the card's back, handed to track C (one function, from what the site holds today plus the new fields as they arrive), so the back is not waiting on me | ½ | 4 December |
+| 4 | Reading 1.1 into the site: the new columns, origin as a list, the kit link's check by a person, the fork rule | 2–2.5 | 8 December |
+| 5 | The robot page's spec table and new sections | 2–2.5 | 10 December |
+| 6 | The guide, the spec page and the checker page for 1.1 | 1 | 11 December |
+| 7 | Release day: the Action's `v1.x.0`, the switch on, the adoption drafts updated (nothing sent) | 1 | 14–15 December |
+| | **To the release** | **14–16.5** | |
+| 8 | The generator's form | 3–4 | after the release |
+| 9 | The SchemaStore entry (drafted for you on release day; their own review time after) | ½ | after the release |
+
+**What fits by mid-December:** 1.1 released (the spec, the checker, the
+Action, the pages that read it), several robots in one repository, and
+everything track C needs from me for the card's back. It fits in the 17
+days at the low and middle of my estimates, with one or two days to
+spare; at the top of them (16.5 days) there is no spare day. I will say
+at each step whether the date still holds.
+
+**What does not fit by mid-December:**
+
+- **The generator's form** (3 to 4 days). Until it exists, the
+  generator of today keeps proposing valid "1.0" files, and a creator
+  adds the 1.1 fields by hand with the guide and the checker. It can be
+  done before the January launch (the week of 16 December or the first
+  week of January).
+- **The SchemaStore listing**: the entry is ready on release day; when
+  it appears depends on their review.
+- **A type for Upkie** (option B, 1 to 1.5 days), if you choose one: not
+  in the 17 days.
+
+**What does not depend on me, and can move the release:**
+
+- **The lawyer's answers** on the safety line and the creator's-texts
+  sentence. If they are late: 1.1 is released with the `safety_notes`
+  field accepted but its section on the page switched off, and the
+  spec's sentence added when it comes back. Your choice on the day.
+- **The lead's count** (step 0) for the three simulation file fields:
+  needed before order 2 starts (about 30 November).
+- **The card's back**: track C's days after the hand-over of 4
+  December. Track C says whether the back is finished by 15 December.
+
+**If the form matters more to you than several robots in one
+repository:** swap them. Then the form is in by mid-December and option
+A's site part follows it (done about 22 December, or in the first week
+of January), and the B601-RS and ODRI pages wait until then.
