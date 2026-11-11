@@ -25,7 +25,7 @@ export async function knownRepos(
   const key = (u: string) => u.replace(/\/+$/, "").toLowerCase();
   const variants = [...new Set(urls.flatMap((u) => [u, `${u}/`]))];
   const where = { in: variants, mode: "insensitive" as const };
-  const [robots, candidates, imports] = await Promise.all([
+  const [robots, candidates, imports, moved] = await Promise.all([
     db.robot.findMany({
       where: { sourceRepo: where },
       select: { sourceRepo: true },
@@ -38,6 +38,13 @@ export async function knownRepos(
       where: { repoUrl: where },
       select: { repoUrl: true, status: true },
     }),
+    // A robot whose repository was renamed or moved (the third trial,
+    // 2026-11-11: SO-ARM102 came back as new): the weekly look recorded
+    // where it answers now.
+    db.robotUpdate.findMany({
+      where: { outcome: "moved", movedTo: where },
+      select: { movedTo: true },
+    }),
   ]);
   // The weakest reason first, so a stronger one wins.
   for (const i of imports)
@@ -48,6 +55,8 @@ export async function knownRepos(
   for (const c of candidates)
     known.set(key(c.url), c.status === "SKIPPED" ? "turned_down" : "in_queue");
   for (const r of robots) known.set(key(r.sourceRepo), "on_robotheca");
+  for (const m of moved)
+    if (m.movedTo) known.set(key(m.movedTo), "on_robotheca");
   return known;
 }
 

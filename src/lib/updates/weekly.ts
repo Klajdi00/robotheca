@@ -166,6 +166,7 @@ const record = (
   outcome: UpdateOutcome,
   reason: string | null = null,
   importJobId: string | null = null,
+  movedTo: string | null = null,
 ) =>
   deps.db.robotUpdate.create({
     data: {
@@ -175,6 +176,7 @@ const record = (
       outcome,
       reason,
       importJobId,
+      movedTo,
       // The tick's own time, which dueRobots compares with: the same moment
       // live, the tests' clock in tests (a test written for 9 November
       // failed from 11 November when this was the database's own clock).
@@ -214,6 +216,8 @@ async function lookAt(
       null,
       "moved",
       `The repository now answers as ${repo.url}. The page is unchanged: a person decides whether to point it there.`,
+      null,
+      repo.url.replace(/\/+$/, ""),
     );
     return "moved";
   }
