@@ -72,7 +72,10 @@ import {
 import { teamCredit } from "@/lib/robots/team-credits";
 import { thingiverseDesign, thingUrl } from "@/lib/robots/thingiverse";
 import { classifyLicense, classifyRobotLicenses } from "@/lib/licenses";
-import { REASON_NOTE, USE_LABEL } from "@/components/robots/license-notes";
+import {
+  commercialUseWords,
+  REASON_NOTE,
+} from "@/components/robots/license-notes";
 import {
   BeforeYouBuildCard,
   cardDay,
@@ -1026,7 +1029,7 @@ export default async function RobotPage({
           robot.commercialUse === "YES" ? "text-success" : "text-warning"
         }`}
       >
-        Commercial use: {USE_LABEL[robot.commercialUse]}
+        Commercial use: {commercialUseWords(robot)}
       </span>
     </>
   );
@@ -2035,9 +2038,7 @@ export default async function RobotPage({
                     {licenseValue(robot.documentationLicense, custom)}
                   </Spec>
                 )}
-                <Spec term="Commercial use">
-                  {USE_LABEL[robot.commercialUse]}
-                </Spec>
+                <Spec term="Commercial use">{commercialUseWords(robot)}</Spec>
                 {byb.credits.length > 0 && (
                   <Spec term="Corrections">
                     <ul>
