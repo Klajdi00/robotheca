@@ -16,6 +16,41 @@ approval.
 
 ## Now (2026-11-04)
 
+**2026-11-11 (late night), the owner's answers and what was done:**
+- **Praxis-1 and Cartwheel Control published** (backup
+  pre-ai-models-2-publish-20261111-1804), with their 18 links; **RP1 is
+  on Robotheca since 16 October** (/robots/roboparty-rp1, Roboparty/
+  RP1_hardware, root LICENSE CERN-OHL-W-2.0, accepted by the checks): no
+  second page; Cartwheel Control linked to it (backup
+  pre-rp1-link-20261111-1809).
+- **The Japan batch** (docs/batches/japan-1111.json), dry run: Sense-chan
+  and ROBO-ONE Beginners auto would be published (ROBO-ONE is wheeled
+  with a padded arm: type rover, not humanoid); the RTOS-book quadruped
+  held (its README says Apache-2.0 for the robot, CC BY-SA 4.0 only for a
+  few Arduino figures, the book cover the publisher's). **Waiting for the
+  owner's OK**; before publishing: the two AI summaries corrected by hand
+  (Sense-chan's "self-balancing", ROBO-ONE's "sumo-style" are not in the
+  files), ROBO-ONE's photo pics_git/Rasy.png (the built robot), the
+  quadruped's docs/en/source/_static/quadruped_walk.gif (never the book
+  cover).
+- **OpenArm's software**: Apache-2.0 named beside it (enactic/openarm;
+  software-elsewhere.ts, 33f1f05), written after the next deploy
+  (docs/cards/card-fix-2026-11-11-openarm.json, backup first).
+- **Track B**: checked (the column RobotUpdate.movedTo, its migration
+  fills it from the moves recorded); the fourth trial read only:
+  docs/sim-ready/scout-fourth-trial-2026-11-11.md. Merged (e5dfc36).
+- **Track A**: "I'd build this" and Hong Kong's rule checked and merged
+  (18ccae6). For the deploy before the press week: /privacy's date set
+  to the deploy day; the migrations run by update.sh after its backup.
+  **The GitHub Action's tags** (robotheca/validate-robot-yaml): v1.1.0 →
+  720555a (4 November, "hexapod"), v1.2.0 and v1 → 744d9b4 (8 November,
+  robotheca.yaml 1.0); no v1.0.0, no release pages: spec 1.1's Action is
+  v1.3.0.
+- **The lawyer**: docs/LAWYER_REVIEW.md rewritten as the one page to
+  send (facts of 11 November, the two /privacy additions word for word,
+  the three 1.1 texts to come); the working notes moved unchanged to
+  docs/LAWYER_NOTES.md.
+
 **2026-11-11 (night), two new AI models as drafts (the owner's request):**
 - docs/batches/ai-models-2.json, loaded as drafts 15:48 UTC (backup
   pre-ai-models-2-20261111-1548), checked (software:check) and described
