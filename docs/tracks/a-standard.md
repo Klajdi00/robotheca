@@ -651,8 +651,32 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
     seed robots of the account-deletion test).
   - After the merge of main (3f2315a) the checks needed `npm ci` (a new
     package for the ID card's QR code).
-- Next: B13's /rankings and Related robots; then the 1.1 spec's draft as
-  a document, with the words for the lawyer.
+- **2026-11-11, evening: the owner keeps the calendar** (several robots
+  in one repository first, then the standard, the card's back, the page
+  and the guide; 1.1 released on 14–15 December; the generator's form
+  right after, before the January launch; the type for Upkie waits for
+  the lead's count).
+- **The 1.1 spec's draft is ready for the owner and the lawyer**:
+  docs/proposals/robotheca-yaml-v1.1-draft.md (spec/ untouched). Part A,
+  for the lawyer: five texts with their exact words, where each appears
+  and my questions: the creator's-texts sentence (two versions: an
+  agreement, or a statement of purpose, which I recommend unless the
+  lawyer says the first holds), the safety line with its rule (nothing
+  shown when a file has none) beside what /terms already says, the
+  classroom line (track C's page), and two found while writing (install
+  commands are never run; a kit's price "as the creator lists it" with
+  its date). Part B: the standard's full text for 1.1, with every 1.0
+  passage word for word (checked by a script: Principles, Status, Cost,
+  Reading, Licenses, the specification's licence) and the new parts
+  marked 1.1 (one file per robot folder and `source.path`, the editor
+  comment, the fields, the thirteen spec keys, kits, safety notes,
+  software, based on, languages, values to write in quotes, checking
+  against reading, where a file's facts come from, reserved names).
+  The three simulation file fields are left out until the lead's count.
+  **For the lead**: add Part A's questions to docs/LAWYER_REVIEW.md
+  (your file); 1.0's changelog line still says "the date it goes live":
+  its real date goes in when 1.1's text is published.
+- Next: B13's /rankings, then Related robots.
 - **For the owner: the classroom licence question** (from B13,
   question 6). Should robots under a non-commercial licence be in the
   "For the classroom" collection (track C builds it)?
