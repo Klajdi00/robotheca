@@ -51,7 +51,20 @@ organisation, but not one of rule 4's five: the pull request as drafted.
 The five of 2026-11-09, read the same day: all open, no comments yet.
 No fork can be deleted yet.
 
-## 2026-11-11 (the owner's OK of the same day): 1 so far
+## 2026-11-11: 5 of 5 (Upkie; the AgiPIX comment after tonight's deploy, counted to be safe; three licence questions)
+
+The licence questions (the owner's OK of the same day, the texts in
+docs/outreach/requests/2026-11-11-mevita-mevius.md and
+2026-11-11-hoverbot.md, each paragraph on one line), opened at 13:25 UTC
+from Klajdi00 after the same-day checks (no new commit, no earlier issue):
+
+| Robot | Issue |
+|---|---|
+| MEVITA | https://github.com/haraduka/mevita/issues/2 |
+| MEVIUS | https://github.com/haraduka/mevius/issues/4 |
+| Hoverbot | https://github.com/mjbots/hoverbot/issues/2 |
+
+The pull request:
 
 | Robot | Pull request | At the creator's newest commit |
 |---|---|---|
