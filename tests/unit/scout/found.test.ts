@@ -50,7 +50,7 @@ describe("scoutFound", () => {
     expect(licenseLine(found)).toBe("CC-BY-NC-SA-4.0 / MIT · Non-commercial");
   });
 
-  it("writes one licence once, and ? for a missing one", () => {
+  it("writes one licence once, and says so when there is none", () => {
     expect(
       licenseLine(
         scoutFound(
@@ -61,7 +61,7 @@ describe("scoutFound", () => {
     const none = scoutFound(
       analysis({ problems: [{ code: "no_license_file" }] }),
     );
-    expect(licenseLine(none)).toBe("?");
+    expect(licenseLine(none)).toBe("No licence found: ask the creator");
     expect(none.nonCommercial).toBe(false);
     expect(foundText(none)).toContain("Licence unclear: no licence file.");
   });
