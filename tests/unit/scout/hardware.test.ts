@@ -58,6 +58,26 @@ describe("hardwareIn", () => {
   });
 });
 
+describe("no separate model folder (the owner, 2026-11-11)", () => {
+  it("counts a top-level meshes/ as print files when the model file is at the top", () => {
+    expect(
+      hardwareIn(["robot.urdf", "meshes/Chassis.stl", "main.py"]).kinds,
+    ).toEqual(["print"]);
+  });
+
+  it("keeps the rule when the repository has a model folder of its own", () => {
+    // The URDF in its own folder, or a description folder beside meshes/.
+    expect(hardwareIn(["urdf/robot.urdf", "meshes/base.stl"]).kinds).toEqual(
+      [],
+    );
+    expect(
+      hardwareIn(["robot.urdf", "meshes/a.stl", "arm_description/b.stl"]).kinds,
+    ).toEqual([]);
+    // Meshes with no model file at all (a model-only repository).
+    expect(hardwareIn(["meshes/base.stl", "scene/x.py"]).kinds).toEqual([]);
+  });
+});
+
 describe("notABuild", () => {
   const few = { urdfFolders: 1 };
   it("leaves out simulators, models for them and datasets, by name or description", () => {

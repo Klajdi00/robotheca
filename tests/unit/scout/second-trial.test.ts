@@ -39,8 +39,8 @@ function verdict(r: TrialRepo): Verdict {
 
 const verdicts = new Map(trial.repos.map((r) => [r.repo, verdict(r)]));
 
-/** The two finds the rule does not yet judge as the owner expects. */
-const OPEN = ["kevinmcaleer/modulino_smars", "MirkoFerrati/aviz"];
+/** The find the rule does not yet judge as the owner expects. */
+const OPEN = ["MirkoFerrati/aviz"];
 
 describe("the second trial's 20 finds", () => {
   it("holds all 20 file lists", () => {
@@ -74,12 +74,15 @@ describe("the second trial's 20 finds", () => {
   // Open, for the owner and the lead (docs/tracks/b-sim-scout.md,
   // 2026-11-11). Each `fails` turns red the day the rule judges it as
   // expected, so it cannot be forgotten.
-  it.fails(
-    "modulino_smars stays, under 'ask the creator' (its print files are in meshes/, which rule 1 excludes)",
-    () => {
-      expect(verdicts.get("kevinmcaleer/modulino_smars")).toBe("ask_creator");
-    },
-  );
+  it("puts modulino_smars under 'ask the creator': its print files are in meshes/ and it has no separate model folder (the owner, 2026-11-11)", () => {
+    expect(verdicts.get("kevinmcaleer/modulino_smars")).toBe("ask_creator");
+    const smars = hardwareIn(
+      trial.repos.find((r) => r.repo === "kevinmcaleer/modulino_smars")!.paths,
+    );
+    expect(smars.kinds).toEqual(["print"]);
+    expect(smars.licenceFiles).toEqual([]);
+  });
+
   it.fails(
     "aviz drops (a visualisation program: nothing in its name or files says so; its description may)",
     () => {

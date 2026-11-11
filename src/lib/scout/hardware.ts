@@ -49,8 +49,9 @@ const dirname = (path: string) => path.split("/").slice(0, -1).join("/");
 
 /** The folders (and everything below them) that are a model's. */
 export function modelFolders(paths: Iterable<string>): Set<string> {
+  const all = [...paths];
   const folders = new Set<string>();
-  for (const path of paths) {
+  for (const path of all) {
     const parts = path.split("/");
     for (let i = 0; i < parts.length - 1; i++)
       if (MODEL_FOLDER.test(parts[i])) {
@@ -61,6 +62,18 @@ export function modelFolders(paths: Iterable<string>): Set<string> {
     // not a model for that.
     if (MODEL_FILE.test(path) && dirname(path)) folders.add(dirname(path));
   }
+  // No separate model folder (the owner, 2026-11-11, modulino_smars): the
+  // model files sit at the top of the repository and the only "model
+  // folder" is a top-level meshes/. Its files are then the robot's print
+  // files, not a model's.
+  const models = all.filter((p) => MODEL_FILE.test(p));
+  if (
+    models.length > 0 &&
+    models.every((p) => !p.includes("/")) &&
+    folders.size > 0 &&
+    [...folders].every((f) => /^(meshes|mesh)$/i.test(f))
+  )
+    return new Set();
   return folders;
 }
 
