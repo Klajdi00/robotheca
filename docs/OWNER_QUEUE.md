@@ -16,6 +16,41 @@ approval.
 
 ## Now (2026-11-04)
 
+**2026-11-11 (night), the owner's answers:**
+- **The scout**: yes to the three changes (a rename is still known; the
+  name rule drops a find only with no parts list and no CAD; print files
+  count only when several, never inside a simulation's resources); track
+  B builds them, then a fourth read-only trial before SCOUT goes on.
+- **OpenArm**: enactic/openarm is not a rename of our page's
+  enactic/openarm_hardware (another repository id): it is OpenArm's main
+  repository (website, docs, the table of its nine repositories);
+  /robots/openarm rightly reads the hardware repository. **The owner's
+  yes**: enactic/openarm listed on the page as its main repository
+  (written 15:35 UTC, backup pre-openarm-related-20261111-1535, live), and
+  a robot's other repositories count as known in the scout (track B's
+  brief). After the press-week deploy: a proposal for OpenArm's
+  electronics parts list, marked "electronics only", for the owner's OK.
+- **robotheca.yaml 1.1, the owner's answers of 11 November** (track A,
+  docs/proposals/robotheca-yaml-1.1.md section 14, at 85c01bc): (1) the
+  field list yes, the three simulation file fields after the lead's
+  count; (2) `language`, `countries` (a list of two-letter codes, XK
+  accepted), `media.hero_alt` yes; (3) the thirteen spec keys yes; (4)
+  kits: a list, only when commercial use is allowed, the creator's own
+  price with its date, **each order link checked by a person before it
+  shows and again when it changes, no Robotheca code on it**; (5) safety
+  notes yes in principle, the line to the lawyer before release; (6) a
+  demo video as a link, never a player; (7) countries a list; (8) the
+  editor line's address: one for every version, the per-version one
+  beside it; (9) the creator's-texts sentence yes in principle, its words
+  with the spec draft, for the lawyer; (10) **1.1 released, with the
+  card's back, before the 1.0 launch in January**; (11) classroom: (a),
+  non-commercial robots stay in with a neutral line, for the lawyer;
+  (12) option A, several robots in one repository: yes, `source.path`
+  and one file per robot folder, the folder's licence file when there is
+  one, else the root's, both and different: a person decides; (13)
+  option B, a type for Upkie: open, the lead counts first. Nothing of
+  1.1 is built before the press week.
+
 **2026-11-11 (evening), the owner's answers:**
 - **AgiPIX's thank-you**: OK, posted after tonight's deploy once the page
   shows it.

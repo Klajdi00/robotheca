@@ -4,6 +4,15 @@ Branch: `track/a-standard`. Read docs/tracks/README.md first (the rules),
 then docs/ROBOTHECA_YAML_PLAN.md (the plan and the owner's decisions),
 spec/robot-yaml-v0.1.md, src/lib/robot-yaml/, src/app/robot-yaml/.
 
+## Added 2026-11-11 (late night): the lead's look at 43d7273 and 061cb2c
+
+Both fine (Hong Kong's one rule; "I'd build this" on, its /privacy words
+as the owner approved them). **One gap: /privacy's "last updated" date
+did not change in 061cb2c.** A legal page that changes says so: set the
+date in the same deploy (with the PERSON_ORIGINS_LIVE commit, or on its
+own), then "Ready for the check" for the three commits. The 1.1 answers
+(85c01bc) are recorded in OWNER_QUEUE.md.
+
 ## Added 2026-11-11 (night): the owner's answers, for the deploy before the press week
 
 1. **Hong Kong, one rule (the owner)**: "any location that names Hong
