@@ -259,6 +259,49 @@ the header; say so in your status when you add it).
 
 ## Status
 
+### 2026-11-11 (night): the scout's tighter rule, ready for the check
+
+**Ready for the check: 4d4059d** (the scout's tighter rule; main merged
+at 39ea54c's successor, 031b9fe). The scout stays off.
+
+On the second trial's 20 real finds, with their names, descriptions,
+GitHub licence readings and file lists
+(tests/unit/scout/second-trial.test.ts): **17 dropped, 1 possibly
+buildable (OperationSmallKat/Marcos, GPL-3.0 beside it), 2 under "No
+licence found: ask the creator" (wzli/SlabRobot,
+kevinmcaleer/modulino_smars)**, as the owner expects. No expected
+failure is left.
+
+What the rule is now (src/lib/scout/hardware.ts):
+1. Hardware: a parts list anywhere; CAD source, a board (the owner: a
+   board counts) or print files outside a model's folder. A top-level
+   `meshes/` counts as print files when the repository has no separate
+   model folder (the owner's (b), modulino_smars).
+2. Left out: simulators, models for them and datasets (by name or
+   description), collections (more than 8 folders with a URDF), and
+   software that describes itself as a library, toolkit, framework,
+   plugin or package for visualisation, simulation, kinematics, dynamics,
+   control or planning (aviz). A robotheca.yaml still counts.
+3. The licence beside each find, as GitHub reads the licence file; no
+   licence file: "No licence found: ask the creator", below the buildable
+   finds; a licence file GitHub does not recognise (NOASSERTION): with
+   the buildable finds, marked "read it".
+- Checks: lint, type check, unit tests (2,105), database tests (237
+  passed; the 17 assistant tests still need pgvector 0.7+ here).
+
+**For the lead's third trial (read-only):** the rule was fitted on these
+20 finds, so the trial is its first test on finds it has not seen. Worth
+reading in it: what was left out as "notBuilds" and "noHardware" (a
+buildable robot dropped by its name, such as one named "…-model" or
+"…_description", would be a miss), and whether "possibly buildable" now
+holds mostly robots.
+
+**Also ready, from this afternoon: the exact drift** (edf5d36): after
+its deploy every robot needs a new check before a dry run
+(PHYSICS_VERSION 5). The label stays off.
+
+**Next**: nothing in my brief moves before the third trial.
+
 ### 2026-11-11 (evening): 19 of 20; waiting for the descriptions
 
 Main merged (4a818f8). **The owner's answer (b) on modulino_smars is
