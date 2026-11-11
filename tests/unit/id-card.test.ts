@@ -62,6 +62,7 @@ describe("idCard", () => {
       hardware: "Apache-2.0",
       software: "Apache-2.0",
       same: true,
+      stated: null,
     });
     expect(card.commercialUse).toBe("Allowed");
     expect(card.score).toEqual({
@@ -207,5 +208,35 @@ describe("the card's commercial use", () => {
     expect(idCard({ ...base, commercialUse: "NO" }).commercialUse).toBe(
       "Not allowed",
     );
+  });
+});
+
+describe("a robot listed from another site", () => {
+  it("says its licence is as the site states it, with the day its facts were read", () => {
+    const card = idCard({
+      ...base,
+      sourceRef: "",
+      listedOn: "OSHWHub",
+      readAt: new Date("2026-10-24T00:00:00Z"),
+      photo: null,
+    });
+    expect(card.seal).toBe(
+      "Licence as OSHWHub states it; facts read on 24 Oct 2026",
+    );
+    // One licence, in the site's own words (the listing page's).
+    expect(
+      idCard({
+        ...base,
+        sourceRef: "",
+        listedOn: "OSHWHub",
+        licenceAsStated: "CC BY-NC-SA 3.0",
+        readAt: null,
+      }).licence.stated,
+    ).toBe("CC BY-NC-SA 3.0");
+    expect(idCard(base).licence.stated).toBeNull();
+    expect(
+      idCard({ ...base, sourceRef: "", listedOn: "OSHWHub", readAt: null })
+        .seal,
+    ).toBe("Licence as OSHWHub states it");
   });
 });

@@ -334,15 +334,19 @@ export function IdCardImage({
               >
                 <span style={{ fontSize: 16, color: C.muted }}>Licence</span>
                 <span style={{ fontSize: 22, fontWeight: 700 }}>
-                  {card.licence.same
-                    ? card.licence.hardware
-                    : `${card.licence.hardware} (hardware)`}
+                  {card.licence.stated ??
+                    (card.licence.same
+                      ? card.licence.hardware
+                      : `${card.licence.hardware} (hardware)`)}
                 </span>
-                <span style={{ fontSize: 19, color: C.text2 }}>
-                  {card.licence.same
-                    ? "hardware and software"
-                    : `${card.licence.software} (software)`}
-                </span>
+                {/* Off GitHub, one licence: the seal says whose words. */}
+                {!card.licence.stated && (
+                  <span style={{ fontSize: 19, color: C.text2 }}>
+                    {card.licence.same
+                      ? "hardware and software"
+                      : `${card.licence.software} (software)`}
+                  </span>
+                )}
                 <div style={{ display: "flex", marginTop: 6, fontSize: 19 }}>
                   <span style={{ color: C.muted }}>Commercial use:&nbsp;</span>
                   <span

@@ -9,7 +9,10 @@ import {
   RobotSection,
   Spec,
 } from "@/components/robots/robot-section";
+import { RobotIdCard } from "@/components/robots/id-card";
 import { NoPhoto } from "@/components/robots/robot-photo";
+import type { LoadedIdCard } from "@/lib/data/id-card";
+import { qrPath } from "@/lib/qr";
 import type { RobotPageData } from "@/lib/data/robots";
 import { classifyLicense } from "@/lib/licenses";
 import {
@@ -58,7 +61,14 @@ function siteOf(url: string): string {
   }
 }
 
-export function HostedElsewhere({ data }: { data: RobotPageData }) {
+export function HostedElsewhere({
+  data,
+  idCard,
+}: {
+  data: RobotPageData;
+  /** The Robot ID card (brief 4; every robot has one, the owner, 2026-11-11). */
+  idCard: LoadedIdCard | null;
+}) {
   const { robot, cost, costEur, rates } = data;
   const listing = readListing(robot.listing);
   const platform = listingSiteName(
@@ -168,6 +178,18 @@ export function HostedElsewhere({ data }: { data: RobotPageData }) {
                 </li>
               ))}
             </ul>
+            {/* To the Robot ID card, as on every robot page. */}
+            {idCard && (
+              <a
+                href="#id-card"
+                className="inline-flex min-h-11 items-center text-[13px] font-bold text-link underline underline-offset-4 hover:text-link-hover"
+              >
+                Robot ID
+                {idCard.card.rbt && (
+                  <span className="ml-1.5 tabular-nums">{idCard.card.rbt}</span>
+                )}
+              </a>
+            )}
             <h1 className="mt-2.5 text-[clamp(32px,3.2vw,44px)] leading-[1.05] font-extrabold tracking-[-0.03em] [overflow-wrap:anywhere]">
               {robot.name}
             </h1>
@@ -392,6 +414,18 @@ export function HostedElsewhere({ data }: { data: RobotPageData }) {
             </div>
           )}
         </RobotSection>
+
+        {/* The Robot ID card (brief 4): its facts as the page states them. */}
+        {idCard && (
+          <div id="id-card" className="max-w-[760px] scroll-mt-16">
+            <RobotIdCard
+              card={idCard.card}
+              qr={qrPath(idCard.url)}
+              url={idCard.url}
+              withheldMessage={idCard.noPhotoMessage}
+            />
+          </div>
+        )}
 
         <RobotSection id="community" letter="B" title="Community">
           <ul className="flex flex-col">

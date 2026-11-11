@@ -45,6 +45,14 @@ export interface IdCardInput {
   scoreLabel: string | null;
   /** When the files were read at the pinned commit (the card's seal). */
   readAt: Date | null;
+  /**
+   * A robot listed from another site (OSHWHub…): that site's name. Its
+   * licence is as the site states it, not read from files at a commit, and
+   * `readAt` is the day its facts were read (the listing's page words).
+   */
+  listedOn?: string;
+  /** Off GitHub: the licence in the site's own words ("CC BY-NC-SA 3.0"). */
+  licenceAsStated?: string;
   /** The photo, only when its licence allows it (the page's own rule). */
   photo: { src: string; render?: boolean } | null;
 }
@@ -61,7 +69,13 @@ export interface IdCard {
   /** "RBT-000001", or null before the number is given. */
   rbt: string | null;
   facts: IdCardFact[];
-  licence: { hardware: string; software: string; same: boolean };
+  licence: {
+    hardware: string;
+    software: string;
+    same: boolean;
+    /** Off GitHub: one licence for the project, as its site states it. */
+    stated: string | null;
+  };
   commercialUse: string;
   /** Only when measured at the pinned commit. */
   score: {
@@ -159,6 +173,7 @@ export function idCard(r: IdCardInput): IdCard {
       hardware: r.hardwareLicense,
       software: r.softwareLicense,
       same: r.hardwareLicense === r.softwareLicense,
+      stated: r.listedOn ? (r.licenceAsStated ?? r.hardwareLicense) : null,
     },
     commercialUse: r.commercialUseWords ?? USE[r.commercialUse],
     score:
@@ -173,9 +188,13 @@ export function idCard(r: IdCardInput): IdCard {
         : null,
     // A date only when one was stored for the pinned commit; otherwise
     // the commit itself, never an invented date (the owner, 2026-11-11).
-    seal: r.readAt
-      ? `Licences read from the files, checked by Robotheca on ${day.format(r.readAt)}`
-      : `Licences read from the files at commit ${r.sourceRef.slice(0, 7)}`,
+    // Off GitHub, the listing page's own words: "As OSHWHub states it",
+    // "Facts read on …" (no commit there).
+    seal: r.listedOn
+      ? `Licence as ${r.listedOn} states it${r.readAt ? `; facts read on ${day.format(r.readAt)}` : ""}`
+      : r.readAt
+        ? `Licences read from the files, checked by Robotheca on ${day.format(r.readAt)}`
+        : `Licences read from the files at commit ${r.sourceRef.slice(0, 7)}`,
     photo: r.photo ? { src: r.photo.src, render: !!r.photo.render } : null,
     path: `/robots/${r.slug}`,
   };

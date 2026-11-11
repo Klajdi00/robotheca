@@ -205,3 +205,26 @@ test.describe("at phone width", () => {
     });
   });
 });
+
+test("a listing has its Robot ID card, its licence as OSHWHub states it", async ({
+  page,
+}) => {
+  await page.goto(`/robots/${SLUG}`);
+  await page
+    .getByRole("link", { name: /^Robot ID/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/#id-card$/);
+  const card = page.getByRole("region", { name: /^Robot ID/ });
+  await expect(card).toContainText("Test wheel-legged robot");
+  // No commit off GitHub: the listing page's own words and day.
+  await expect(card).toContainText(
+    "Licence as OSHWHub states it; facts read on 24 Oct 2026",
+  );
+  await expect(card).toContainText("Photo on OSHWHub");
+  // The licence in OSHWHub's own words, as the page shows it.
+  await expect(card).toContainText("Licence: CC BY-NC-SA 3.0");
+  await expect(card).not.toContainText("hardware and software");
+  await expect(card).toContainText("Commercial use: Not allowed");
+  await expect(card.locator("img")).toHaveCount(0);
+});

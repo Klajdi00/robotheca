@@ -569,7 +569,9 @@ export default async function RobotPage({
   // A robot hosted outside GitHub: a listing typed by hand, with none of
   // the sections read from a repository (docs/HOSTED_ELSEWHERE.md).
   if (data.robot.sourcePlatform !== "GITHUB") {
-    return <HostedElsewhere data={data} />;
+    return (
+      <HostedElsewhere data={data} idCard={await getIdCard(data.robot.slug)} />
+    );
   }
 
   const {
@@ -2049,9 +2051,7 @@ export default async function RobotPage({
                     card={idCardData.card}
                     qr={qrPath(idCardData.url)}
                     url={idCardData.url}
-                    withheldMessage={
-                      idCardData.photoWithheld ? "Photo on GitHub" : undefined
-                    }
+                    withheldMessage={idCardData.noPhotoMessage}
                   />
                 </div>
               )}
