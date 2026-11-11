@@ -292,6 +292,55 @@ the header; say so in your status when you add it).
 
 ## Status
 
+### 2026-11-11 (late): the third trial's changes, ready for one more trial
+
+**Ready for the check: 676ad42** (main merged at da521c8). The scout
+stays off; one more read-only trial before the owner's go.
+
+1. **A renamed or moved repository is known** (e4e8f50). Robotheca
+   stores no GitHub repository id for its robots (the Robot table is not
+   mine), so the weekly look, which already notices a move, now stores
+   where the repository answers (RobotUpdate.movedTo), and the scout
+   counts a find at that address as "on Robotheca". **New migration:**
+   20261111152856_b_robot_update_moved_to (one column, one index; it
+   also fills the column for the moves already recorded, from their
+   reason: tried on a sample row; `prisma migrate diff`: no difference).
+   It works once the weekly look has seen the move (each robot once a
+   week): SO-ARM-102 and mini-pupper were both recorded on 9 November's
+   read, **if those two rows were written to the live table** (the lead's
+   read of every repository that day was read-only: if they were not,
+   they are recognised after their next weekly look).
+2. **A robot's other repositories are known** (676ad42, the owner's yes):
+   Robot.relatedRepos is read too, so enactic/openarm comes back "on
+   Robotheca" beside enactic/openarm_hardware.
+3. **The name rule softened** (3661d94): a name or description that says
+   simulator, model or software drops a find only when it has no parts
+   list and no CAD source (mechanical or a board) outside model folders;
+   with either it stays, its notes starting "Read it first: …". A
+   collection of models is dropped whatever it holds.
+4. **Print files tightened** (3661d94): nothing below a simulation's
+   folder counts (a folder named …sim…, …simulation(s)…, pybullet, webots,
+   isaac: IHMC's example-simulations/…/resources/models/…); print files
+   alone count only when there are several: one printable file beside a
+   robot model, with no CAD, board or parts list, is not hardware (the
+   two student projects). One print file with no model anywhere still
+   counts (Climbing-Robot stays, under "ask the creator").
+- **Tested on**: the second trial's 20 real finds (still 17 dropped, 1
+  buildable, 2 to ask); for the third trial's cases, **sample file lists
+  shaped as the lead's write-up describes them** (its finds came without
+  file lists), and the renamed and related repositories on test rows.
+  So the next trial is the first run of changes 3 and 4 on the real
+  files of IHMC, RetoRoBorregos-Boboticos and ROBOFEST_simulink.
+- Checks: lint, type check, unit tests (2,126), database tests (243
+  passed; the 17 assistant tests still need pgvector 0.7+ here).
+
+**What the next trial should show**: SO-ARM102 and enactic/openarm as
+"on Robotheca"; IHMC and the two student projects left out;
+Climbing-Robot still under "ask the creator"; any find kept with "Read
+it first".
+
+**Next**: nothing in my brief moves before that trial.
+
 ### 2026-11-11 (night): the scout's tighter rule, ready for the check
 
 **Ready for the check: 4d4059d** (the scout's tighter rule; main merged
