@@ -266,3 +266,20 @@ YUBI (Toyota/yubi-hw) was published that day: docs/batches/scout-1108-report.md.
   9-10寸/ with its own MIT LICENSE, and the old root LICENSE moved into
   8寸-电赛/KESTREL_Q8/参考模型/Jetson_AGX_Orin/. Each new drone would need
   a licence file that covers its own folder, read at a pinned commit.
+
+## From the Awesome Open Source Robots list and Grok's X finds (the owner, 2026-11-11)
+
+- **Maknae** (next-year-robotics/mobile-robot, Next Year Robotics): its
+  LICENSE.md splits hardware CERN-OHL-P-2.0, software and firmware
+  Apache-2.0, documentation CC BY 4.0, but there is no parts list or
+  assembly guide yet, and where its CAD comes from is unclear. No draft
+  for now; **check again around 25 November to 2 December** (the owner:
+  in 2 to 3 weeks). If it comes in, credit Next Year Robotics and link it
+  to SO-101.
+- **RobotX** (XRobots/RobotX, James Bruton): only 3 STEP files and code,
+  no parts list or guide (its LICENSE at 3f0bb95 is LGPL-3.0; the
+  Awesome list says GPL-3.0 for the hardware).
+- **Duke Humanoid** (generalroboticslab/DukeHumanoidv1, Duke University):
+  its hardware is on a Notion wiki, whose licence is unknown.
+- **Sowbot** (Agroecology-Lab/Sowbot): a ROS 2 software stack; its README
+  says the reference hardware is "under development" on sowbot.co.uk.
