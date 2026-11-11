@@ -1,9 +1,10 @@
 // Fill robots' origin (the owner, 2026-10-11): the region where the project
 // was published, from its platform or from the location an organisation
-// states on its GitHub profile. Personal accounts are never looked at: the
-// origin of a project by an individual is never guessed, it stays empty
-// (an admin can set it on /robots/<slug>/manage). Robots with an origin
-// already are left as they are.
+// states on its GitHub profile. Personal accounts are never looked at
+// here: a person's stated location has its own, stricter rule (npm run
+// robots:origin-people, the owner, 2026-11-10). An admin can set or empty
+// an origin on /robots/<slug>/manage. Robots with an origin already, or
+// one an admin emptied, are left as they are.
 // Usage: npm run robots:origin [-- --dry-run]
 
 import "dotenv/config";
@@ -41,7 +42,8 @@ async function main() {
   };
   try {
     const robots = await prisma.robot.findMany({
-      where: { status: "PUBLISHED", origin: null },
+      // Never one an admin emptied (a creator asked, or it was wrong).
+      where: { status: "PUBLISHED", origin: null, originSource: null },
       select: { id: true, slug: true, sourceRepo: true, sourceOwner: true },
       orderBy: { slug: "asc" },
     });

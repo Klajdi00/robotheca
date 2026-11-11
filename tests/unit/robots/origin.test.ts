@@ -16,6 +16,25 @@ describe("a robot's origin", () => {
     expect(originFromLocation("Lausanne, Switzerland")).toBe("CH");
   });
 
+  it("reads Hong Kong as Hong Kong, with or without SAR or China (the owner, 2026-11-11)", () => {
+    for (const location of [
+      "Hong Kong",
+      "Hong Kong, China",
+      "Hong Kong SAR, China",
+      "Hong Kong Science Park, Hong Kong SAR",
+      "香港",
+      "中国香港",
+    ]) {
+      expect([location, originFromLocation(location)]).toEqual([
+        location,
+        "HK",
+      ]);
+    }
+    // A mainland city named with it is two places; China alone is China.
+    expect(originFromLocation("Shenzhen and Hong Kong")).toBeNull();
+    expect(originFromLocation("Shenzhen, China")).toBe("CN");
+  });
+
   it("stays empty when the location is missing or unclear", () => {
     expect(originFromLocation(null)).toBeNull();
     expect(originFromLocation("Earth")).toBeNull();

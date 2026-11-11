@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fragment } from "react";
+import { BuildInterestButton } from "@/components/build-interest/button";
 import { FavouriteButton } from "@/components/favourites/favourites";
 import { type BarItem, SectionBar } from "@/components/robots/section-bar";
 import { type BomRow, BomTable } from "@/components/robots/bom-table";
@@ -85,6 +86,8 @@ import {
 } from "@/components/before-you-build/card";
 import { beforeYouBuildData } from "@/lib/before-you-build/data";
 import { fieldLabel, suggestionsShown } from "@/lib/suggestions/fields";
+import { buildInterestCount } from "@/lib/build-interest/data";
+import { buildInterestShown } from "@/lib/build-interest/rules";
 import { HostedElsewhere } from "@/components/robots/hosted-elsewhere";
 import {
   PLATFORM_COLUMN,
@@ -894,6 +897,7 @@ export default async function RobotPage({
   // "Before you build" (track A, B12, the owner's yes of 2026-11-08): the
   // cost, tools, level, time and licences at the top of the page, in one
   // card; the facts box keeps what the card does not show.
+  const interestCount = await buildInterestCount(robot.id);
   // Both shop columns a parts list can have (its own, and an EU shop).
   // The Robot ID card (brief 4): the same loader as the share image.
   const idCardData = await getIdCard(robot.slug);
@@ -1201,6 +1205,13 @@ export default async function RobotPage({
         kind="robot"
         slug={robot.slug}
         name={robot.name}
+      />
+      {/* "I'd build this" (track A, B13): its own count, apart from the
+          private heart. */}
+      <BuildInterestButton
+        slug={robot.slug}
+        open={buildInterestShown()}
+        count={interestCount}
       />
     </div>
   );

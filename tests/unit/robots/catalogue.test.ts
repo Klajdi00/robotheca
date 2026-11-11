@@ -20,6 +20,7 @@ import {
   catalogueMetadata,
   categoryScope,
   collectionByName,
+  originCollectionDescription,
   collectionLinks,
   COLLECTIONS,
   listedCollections,
@@ -30,6 +31,7 @@ import {
   typeLinks,
 } from "@/lib/robots/collections";
 import { KNOWN_ORIGINS } from "@/lib/robots/origin";
+import { PERSON_ORIGINS_LIVE } from "@/lib/robots/origin-person";
 import {
   cheapestRobot,
   collectionTiles,
@@ -952,6 +954,22 @@ describe("collections by origin", () => {
     // Only China has platforms of its own (origin.ts).
     expect(collectionByName("from-china")!.description).toMatch(/Gitee/);
     expect(collectionByName("from-japan")!.description).not.toMatch(/Gitee/);
+  });
+
+  it("says makers too once a person's stated country counts (the owner's words, 2026-11-11)", () => {
+    expect(originCollectionDescription("JP", "Japan", true)).toBe(
+      "Robots from makers, labs and organisations based in Japan, from the location they state themselves. Robotheca never guesses where a maker lives.",
+    );
+    expect(originCollectionDescription("CN", "China", true)).toBe(
+      "Robots from makers, labs and organisations based in China, from the location they state themselves, or on a platform based there, such as Gitee. Robotheca never guesses where a maker lives.",
+    );
+    // Until then, the pages say what is true today.
+    expect(originCollectionDescription("JP", "Japan", false)).toBe(
+      "Robots published by organisations and labs based in Japan, from the location they state. Robotheca never guesses where an individual maker lives.",
+    );
+    expect(collectionByName("from-japan")!.description).toBe(
+      originCollectionDescription("JP", "Japan", PERSON_ORIGINS_LIVE),
+    );
   });
 
   it("covers every country origin.ts can name, once, China, Japan and South Korea first", () => {

@@ -392,6 +392,305 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
 
 ## Status
 
+### The brief of 2026-11-10 (1.1, B13, the stated location): 2026-11-11
+
+- 2026-11-11, morning: main merged (5ee7624; this branch was fully in
+  main, a fast-forward). Nothing was in progress since f62f5ab (B10, 8
+  November, 23:29): no work was left unpushed. The brief is read.
+- Order: (1) docs/proposals/robotheca-yaml-1.1.md, a proposal only, no
+  change to spec/ or the checker: ready on Thursday 12 November, a day
+  before the brief's Friday; (2) the classroom licence question for the
+  owner, with a recommendation, sent with it; (3) the stated-location
+  rule with its unit tests and the lead's read-only dry run; (4) B13
+  without its spec sheet ("I'd build this", /rankings, Related robots),
+  its /privacy lines to the owner first.
+- **2026-11-11: the 1.1 proposal is ready for the owner**:
+  docs/proposals/robotheca-yaml-1.1.md. A proposal only: nothing in
+  spec/, src/lib/robot-yaml/, the generator or any page is changed. It
+  holds the rules 1.1 keeps, every field in eleven groups (name, type,
+  example, card part, what is read today, the checker's message, how the
+  form fills it), B13's spec sheet as thirteen defined `specs` keys, a
+  short and a full example file, the editor comment and the two schema
+  addresses, the checker's new messages and notes, who wins when two
+  sources disagree, the form, the effort (about 11 to 13 days in six
+  steps after the press week) with its tests, and ten questions with a
+  recommendation each. Three additions of mine are marked (`language`,
+  `country`, `media.hero_alt`).
+  - Checked: each "today" line against the code; the quoted messages
+    against src/lib/robot-yaml/errors.ts; every YAML example parses, and
+    the two whole files pass today's checker once their 1.1 fields are
+    taken out (so the fields shared with 1.0 are written correctly); the
+    spec keys the seed files and the import's card write today fit the
+    proposed types.
+  - Not checkable from here, listed in its section 11: the editor
+    extension's schema versions and SchemaStore's rules (outside sites:
+    the lead, before the release day); how many live robots would fill
+    each field (a read-only count by the lead, step 0); the owner's
+    mock-ups of the card's back.
+- 2026-11-11, afternoon (the owner: answers to the ten questions after
+  a careful read; nothing changes yet): **two options added to the
+  proposal as its section 13, not decisions.** (A) One repository
+  holding several robots, each in its own folder: one optional field
+  (`source.path`) and one file per robot folder in the standard (½ day),
+  and 5 to 6 days on the site (a robot named by repository and folder:
+  the import, the reading of one folder, the 17 hand lists and the jobs
+  that match by repository, the page, tests); it can be built before
+  1.1 for pages Robotheca writes itself (reBot B601-RS, ODRI); it
+  brings one licence-rule question for the owner (a folder's own licence
+  file). (B) A type for a wheeled biped: `biped`, `wheeled_biped`, or a
+  separate "how it moves" field; 1 to 1.5 days for a new type (as
+  "hexapod", 33 files and a migration), each robot's move a person's
+  choice. Main (52f3433) merged.
+- **2026-11-11: the stated location (item 3) is built; nothing is run
+  on the live data.**
+  - **The rule** (src/lib/robots/origin-person.ts, pure):
+    `originFromPersonLocation` counts a person's stated location only
+    when it clearly names **one country** and nothing in it points
+    elsewhere. It knows every ISO country by its English name, the usual
+    short and older names (USA, UK, Korea, Turkey, Czech Republic…) and
+    the country's own name for the common ones (日本, 中国, 한국,
+    Deutschland, España…). It never reads a short name inside a longer
+    one ("Mexico" in "New Mexico", "Ireland" in "Northern Ireland").
+    Not counted, each with its reason: a bare city or a region ("Tokyo",
+    "California", "Austin, TX": the country our city list gives is kept
+    as a suggestion for the owner's list); two places ("Japan / USA",
+    "Hong Kong, China", "Paris, Texas, USA"); anything else ("Earth",
+    "Remote", a flag alone, "Holland"); an ambiguous name ("Georgia",
+    "Congo", "Jersey"). Never a name, a language or a flag.
+  - **Tests**: tests/unit/robots/origin-person.test.ts, 9 tests on about
+    85 location strings (the brief's four included), every ISO country
+    by its name, and the plan for a set of robots.
+  - **The dry run for the lead**: `npm run robots:origin-people`
+    (scripts/origin-people.ts). **Read-only unless `--write`.** For
+    published GitHub robots with no origin whose repository belongs to a
+    person: each robot whose origin would be set, the counts per
+    country, and three lists for the owner (a city or region with the
+    suggested country; several places; no place the rule knows), then
+    the robots with no location, those of organisations (untouched: the
+    other script) and accounts that are gone. Tried on the preview test
+    database with a profiles file in place of GitHub (`--profiles`): the
+    dry run wrote nothing; `--write` set one origin and left the "Tokyo"
+    and "Japan / USA" robots empty; the database was reset afterwards.
+    **Not tried against GitHub** (this session may not call it): the
+    lead's first run is the first real one. It asks GitHub's API once
+    per repository owner, as scripts/origin.ts does.
+  - **What is stored**: the country, and the fixed words "A person's
+    GitHub profile location names this country". Never the person's own
+    location line. The script's output shows those lines: read it, do not
+    commit it.
+  - **An origin an admin empties now stays empty**: the manage page
+    writes "Left empty by an admin" as its source, and both origin
+    scripts skip such a robot (before, the next run would have set it
+    again). Tested (tests/db/admin-edit.test.ts).
+  - **How a creator corrects it.** Today, and working: "Report outdated
+    info" on the robot's page; an admin then sets or empties the origin
+    on the manage page, and no script changes it back. Proposed, for the
+    owner: (1) `country` in their own robotheca.yaml (the 1.1 proposal,
+    questions 2 and 7), which wins over every reading; (2) "Origin" as a
+    fifth detail of "Suggest a correction" (about ½ day). (2) is **not
+    built**: it widens what one click may change (you decided cost,
+    tools, level and time) and /privacy names those four, so it needs
+    your yes and these words changed there: "(its cost, tools, level,
+    time or country of origin)".
+  - **For the owner, a /privacy question** (nothing changed): the rule
+    shows a country taken from a person's public GitHub profile.
+    /privacy has no line on that today. Proposed, for the lawyer's list
+    too: "For a robot whose repository belongs to a person, we may show
+    as its origin the country that person's public GitHub profile names.
+    We store the country only, never the profile's own words. The
+    creator can have it changed or removed." _Recommended: add it before
+    the lead writes the origins on the live data._
+  - **For the lead**: (1) with the owner's go, run
+    `npm run robots:origin-people` on the live data (a read) and show
+    the owner the four lists; (2) after the owner's answers and a
+    backup, the same with `--write`, **in the same deploy as the new
+    sentence below**.
+  - **For the owner, public words that must change with it** (nothing
+    changed): a robot's origin shows in the catalogue's "From …" filter
+    and on the "Robots from <country>" collection pages
+    (src/lib/robots/collections.ts), which say today: "Robots published
+    by organisations and labs based in Japan, from the location they
+    state. Robotheca never guesses where an individual maker lives."
+    Once a person's stated country counts, the first sentence is no
+    longer true. Proposed: "Robots from makers, labs and organisations
+    based in Japan, from the location they state themselves. Robotheca
+    never guesses where a maker lives." (China keeps its words about
+    Gitee.) Collection pages exist for the countries the old list knows;
+    a country outside it shows in the catalogue's filter only, until
+    track C adds its page.
+- **2026-11-11, late afternoon: the owner's answers on the stated
+  location.** (1) The "Robots from <country>" sentence: yes, as proposed,
+  live in the same deploy as the first origins from people's profiles.
+  (2) The /privacy paragraph: yes, as written, live with the first
+  origins, never after them. (3) "Origin" in "Suggest a correction": not
+  now ("Report outdated info" and 1.1's `country` are enough); nothing
+  built. (4) The lead runs the dry run on the live data; the owner
+  decides from its lists whether the origins go in before or after the
+  press week.
+  - **Built, switched off: one switch for the three things**,
+    `PERSON_ORIGINS_LIVE = false` in src/lib/robots/origin-person.ts.
+    While it is off: the collection pages keep today's sentence, /privacy
+    is unchanged, and `npm run robots:origin-people -- --write`
+    **refuses to write** (tried on the preview test database: refused,
+    exit 1, nothing written; the dry run still works). Turned on: the
+    collection pages say the owner's sentence (China keeps "or on a
+    platform based there, such as Gitee"), and /privacy shows the
+    paragraph under a heading of mine, "A robot's country of origin"
+    (#origin), before "Why we may use it". Tests: both sentences word
+    for word (tests/unit/robots/catalogue.test.ts) and the switch
+    (tests/unit/robots/origin-person.test.ts).
+  - **For the lead, the order on the day the owner chooses**: (a) in one
+    commit: `PERSON_ORIGINS_LIVE = true`, /privacy's date set to that
+    day, the switch's test changed to `true`; (b) the full check, the
+    backup, the deploy; (c) look at /privacy#origin and one "Robots from
+    <country>" page live; (d) only then the script again with `--write`, and
+    the catalogue's "From …" filter checked. The words are
+    live before the first origin, never after.
+  - Not in /privacy's "Why we may use it" or "How long we keep it": the
+    owner approved the one paragraph only. Whether those two lists need a
+    line for it is a question for the lawyer's list.
+- **2026-11-11, evening: B13 step 1, "I'd build this", built and
+  switched off** (`BUILD_INTEREST_OPEN = false` in
+  src/lib/build-interest/rules.ts) until the owner's yes to the /privacy
+  lines below. A button on every robot page, beside the heart and apart
+  from it (the heart stays private): a signed-in person presses "I'd
+  build this", presses again to take it back; signed out, it leads to
+  sign-in and back to the page. The page shows "12 people would build
+  this" **from three people**, never below and never who. One table,
+  BuildInterest (the person, the robot, when; no relation), migration
+  20261111144550_a_build_interest, checked with `prisma migrate diff
+--from-config-datasource` on the test database: empty. The marks are in
+  "Download my data" (robotsYouWouldBuild) and go with the account
+  (src/lib/auth.ts). The route /api/build-interest answers 404 while the
+  switch is off. Tests: unit (the count's rule, what the button sends,
+  the switch), db (one mark per person, the count from three, a draft
+  never marked, Download and deletion), browser
+  (tests/e2e/build-interest.spec.ts: passed here on the desktop project
+  against the stand-in LeKiwi of the preview test database;
+  playwright.config.ts sets BUILD_INTEREST_PREVIEW=1 so GitHub's full
+  check runs it on LeKiwi and SO-101, both in the seed). Looked at at
+  390 px and 1280 px, signed out and marked with the count: no sideways
+  scroll, no accessibility error. Checks: lint, type check, format, unit
+  (2103), db (258).
+- **For the owner: the exact /privacy lines for "I'd build this"**
+  (from the B13 proposal, unchanged; /privacy is not touched). On the
+  owner's yes they go in and the switch goes on, in one commit:
+  > In "When you sign in", with the other things an account holds:
+  > **"I'd build this":** the robots you mark with "I'd build this", and
+  > when. Robotheca shows how many people marked each robot, never who.
+  > Pressing the button again takes your mark back.
+  >
+  > In "How long we keep it": Your "I'd build this" marks: until you
+  > take them back or delete your account.
+  >
+  > In "Why we may use it", the first line gains them: "Your profile,
+  > sign-in accounts, imports, robotheca.yaml requests, parts list,
+  > favourites and "I'd build this" marks: to provide the service you
+  > ask for".
+  >
+  > "Download my data" and "Delete my account" name them.
+- Next in B13: /rankings ("Most wanted to build" once 10 robots have 3
+  marks each, "New this month", "Most built" as one line), then Related
+  robots with the reason shown.
+- **2026-11-11, evening: the owner's answers to the 1.1 proposal
+  (received in full), and two new points.**
+  - **Recorded in the proposal** (docs/proposals/robotheca-yaml-1.1.md):
+    section 14 lists the thirteen answers; the field list is updated
+    (`countries` is a list of at most 5 two-letter codes, XK accepted;
+    kits carry the two conditions: each order link checked by a person
+    before it shows and again when it changes, no Robotheca code on it);
+    section 13 marks option A decided, with the licence rule for a robot
+    in a folder (its folder's licence file when there is one, else the
+    root's; both and different: a person decides), and option B not
+    decided.
+  - **Section 15 answers the five questions**: the values YAML readers
+    change (measured with both readers: `no`, `NO`, a `no` key, an
+    unquoted `format_version`, `version: 2.10`, an unquoted date; the
+    quoting checks and their tests); forks (the repository actually
+    read is trusted, never the file, as the import does today; reserved
+    names so the RBT number, the seal and the score can never come from
+    a file); unknown fields (checkers refuse, tools that only read
+    ignore, with the words for the spec); the Action (creators keep
+    `@v1`, the release is the next `v1.x.0`, never called "1.1"; a
+    `v1.1.0` already exists and is not spec 1.1: the lead confirms the
+    tags); lengths (size in cm, reach in mm, kept; the new keys are
+    `width_cm` and `length_cm`).
+  - **Section 16 is the calendar**: from Monday 23 November, 17 working
+    days to 15 December. To the release: 14 to 16.5 days (option A's
+    site part first, then the standard, reading, the page, the guide,
+    release day), with the card's back facts handed to track C about 4
+    December. Not by mid-December: the generator's form (3 to 4 days),
+    the SchemaStore listing, a type for Upkie. Outside this track: the
+    lawyer's three texts, the lead's count, track C's days for the back.
+  - **Still open for the owner**: option B (after the lead's count);
+    the three texts at the lawyer (the safety line, the creator's-texts
+    sentence, the classroom line).
+  - **For track C (the owner's answer 11): the classroom collection
+    keeps robots under a non-commercial licence**, each with its licence
+    and commercial-use line as on its page, and the line "Some of these
+    robots are under a non-commercial licence: read it before using one
+    in a paid course.", which goes to the lawyer before it is live.
+  - **Hong Kong (the owner): any location that names Hong Kong is HK**,
+    with or without "SAR" or "China" ("Hong Kong, China", "Hong Kong
+    SAR", "HKSAR", "中国香港"); a mainland city named with it is still
+    two places. Both rules (organisations in origin.ts, people in
+    origin-person.ts) and their tests (43d7273).
+  - **"I'd build this": on** (061cb2c), the owner's yes to the /privacy
+    lines as written: the line under "When you sign in"
+    (/privacy#build-interest), how long, why, Download my data and
+    Delete my account. The heading "A robot's country of origin": yes
+    (it stays behind PERSON_ORIGINS_LIVE with its paragraph). **For the
+    lead, for the deploy before the press week**: /privacy's date set to
+    the day of the deploy; the migration 20261111144550_a_build_interest
+    (one new table) after a backup; GitHub's full check (every robot
+    page now has the button: a signed-out page has one more link to
+    sign-in). Locally: lint, type check, format, unit (2121) and db (263)
+    pass; build-interest.spec.ts and privacy.spec.ts pass on the desktop
+    project against the preview test database, except the two steps
+    that need the real seed (LeKiwi's level in suggestions.spec.ts, the
+    seed robots of the account-deletion test).
+  - After the merge of main (3f2315a) the checks needed `npm ci` (a new
+    package for the ID card's QR code).
+- **2026-11-11, evening: the owner keeps the calendar** (several robots
+  in one repository first, then the standard, the card's back, the page
+  and the guide; 1.1 released on 14–15 December; the generator's form
+  right after, before the January launch; the type for Upkie waits for
+  the lead's count).
+- **The 1.1 spec's draft is ready for the owner and the lawyer**:
+  docs/proposals/robotheca-yaml-v1.1-draft.md (spec/ untouched). Part A,
+  for the lawyer: five texts with their exact words, where each appears
+  and my questions: the creator's-texts sentence (two versions: an
+  agreement, or a statement of purpose, which I recommend unless the
+  lawyer says the first holds), the safety line with its rule (nothing
+  shown when a file has none) beside what /terms already says, the
+  classroom line (track C's page), and two found while writing (install
+  commands are never run; a kit's price "as the creator lists it" with
+  its date). Part B: the standard's full text for 1.1, with every 1.0
+  passage word for word (checked by a script: Principles, Status, Cost,
+  Reading, Licenses, the specification's licence) and the new parts
+  marked 1.1 (one file per robot folder and `source.path`, the editor
+  comment, the fields, the thirteen spec keys, kits, safety notes,
+  software, based on, languages, values to write in quotes, checking
+  against reading, where a file's facts come from, reserved names).
+  The three simulation file fields are left out until the lead's count.
+  **For the lead**: add Part A's questions to docs/LAWYER_REVIEW.md
+  (your file); 1.0's changelog line still says "the date it goes live":
+  its real date goes in when 1.1's text is published.
+- Next: B13's /rankings, then Related robots.
+- **For the owner: the classroom licence question** (from B13,
+  question 6). Should robots under a non-commercial licence be in the
+  "For the classroom" collection (track C builds it)?
+  (a) _Recommended:_ yes, with the licence and "Commercial use" line
+  shown on each card exactly as on the robot's page, and one neutral line
+  on the collection: "Some of these robots are under a non-commercial
+  licence: read it before using one in a paid course." The collection
+  says what the files state and makes no promise about what a school may
+  do; the line's words go on the lawyer's list. Robots with no licence
+  or an unclear one are out already (the collection takes "Ready to
+  build" only).
+  (b) No: only robots whose licences allow commercial use. Simpler, but
+  it hides many teaching robots from the people they were made for.
+
 ### The next brief (B12, B14, B13, B15, the B10 plan): 2026-11-08, evening
 
 - main merged (240ca28 and after). This session now has pgvector 0.8.7

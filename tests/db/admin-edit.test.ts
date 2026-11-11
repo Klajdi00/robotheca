@@ -6,7 +6,11 @@ import {
 } from "@/lib/import/robotheca-user";
 import { createPrismaClient } from "@/lib/prisma-client";
 import { generateRobotYaml, parseRobotYaml } from "@/lib/robot-yaml";
-import { editRobothecaRobot, parseRelated } from "@/lib/robots/admin-edit";
+import {
+  editRobothecaRobot,
+  ORIGIN_LEFT_EMPTY,
+  parseRelated,
+} from "@/lib/robots/admin-edit";
 import { TEST_DATABASE_URL } from "./setup";
 
 // 2026-10-10: an admin corrects a robot Robotheca suggested (category,
@@ -87,6 +91,20 @@ describe("an admin correcting one of Robotheca's robots", () => {
     });
     const parsed = parseRobotYaml(saved.robotYaml);
     expect(parsed.ok && parsed.robot.category).toBe("drone");
+  });
+
+  it("sets an origin, and an origin it empties stays empty", async () => {
+    await robot();
+    await editRobothecaRobot(db, admin, SLUG, { ...card, origin: "jp" });
+    expect(
+      await db.robot.findUniqueOrThrow({ where: { slug: SLUG } }),
+    ).toMatchObject({ origin: "JP", originSource: "Set by an admin" });
+    // A creator asked for no country: the origin scripts read this source
+    // and never fill it again.
+    await editRobothecaRobot(db, admin, SLUG, { ...card, origin: "" });
+    expect(
+      await db.robot.findUniqueOrThrow({ where: { slug: SLUG } }),
+    ).toMatchObject({ origin: null, originSource: ORIGIN_LEFT_EMPTY });
   });
 
   it("is for admins, and only until the creator claims the robot", async () => {
