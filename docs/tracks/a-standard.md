@@ -676,7 +676,30 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
   **For the lead**: add Part A's questions to docs/LAWYER_REVIEW.md
   (your file); 1.0's changelog line still says "the date it goes live":
   its real date goes in when 1.1's text is published.
-- Next: B13's /rankings, then Related robots.
+- **2026-11-11, night: B13's Rankings page built**, /rankings (in the
+  sitemap; not linked from the catalogue yet: track C places the link).
+  "Most wanted to build": robots marked with "I'd build this" by three
+  people or more, the most first, ties by name, ten at most, "in the
+  last 30 days" then "since the start", each with its real count. It
+  starts only once 10 listed robots have 3 marks each; before that it
+  says "Not enough marks yet." with how it starts, and shows no list.
+  "New this month": the ten newest robots of the month with their day,
+  the month's total when there are more, and a link to /whats-new.
+  "Most built": one line, "Coming with "I built this".". Counts only:
+  who marked what never leaves the database. Made at each visit (no
+  ready copy; one entry in src/lib/ready-copies.ts would make it one, a
+  choice for track C or the lead). Tests: unit
+  (tests/unit/build-interest/ranking.test.ts: when it starts, the order,
+  never a count under three, the periods), browser
+  (tests/e2e/rankings.spec.ts: the "not enough marks yet" state, passed
+  here on phone and desktop with an accessibility scan). The state with
+  a real ranking was looked at on the preview test database (ten
+  stand-in robots with marks, removed afterwards) at 390 px and 1280 px:
+  the order and counts as expected, a robot with two marks never shown,
+  no sideways scroll, no accessibility error; rows are 44 px high.
+  Checks: lint, type check, format, unit (2128), db (263).
+- Next: B13's Related robots (the same framework, then shared main
+  parts, then the same type, each with its reason shown).
 - **For the owner: the classroom licence question** (from B13,
   question 6). Should robots under a non-commercial licence be in the
   "For the classroom" collection (track C builds it)?

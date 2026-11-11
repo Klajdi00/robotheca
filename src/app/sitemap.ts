@@ -45,6 +45,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/numbers`, changeFrequency: "weekly", priority: 0.4 },
     // Every addition by week, with its RSS feed (item 4a, 2026-11-06).
     { url: `${siteUrl}/whats-new`, changeFrequency: "daily", priority: 0.5 },
+    // Rankings (track A, B13): "Most wanted to build" and "New this month".
+    { url: `${siteUrl}/rankings`, changeFrequency: "daily", priority: 0.4 },
     // Mentions and the press kit (item 4b, 2026-11-06).
     { url: `${siteUrl}/press`, changeFrequency: "weekly", priority: 0.4 },
     // About, with "Mentioned in" (queue item 22.26.7, 2026-11-04).
