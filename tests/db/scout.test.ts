@@ -129,11 +129,18 @@ describe("the scout's daily run", () => {
     );
     // with-yaml and topic-only have no fixture repository: not readable.
     expect(report.added).toEqual([`${PREFIX}new-arm`]);
-    expect(report.leftOut).toEqual({ noHardware: 0, unread: 2 });
+    expect(report.leftOut).toEqual({
+      noHardware: 0,
+      notBuilds: 0,
+      unread: 2,
+    });
+    // The fixture's badge says MIT: the licence beside the find.
+    expect(report.askCreator).toBe(0);
     const arm = await db.candidate.findUniqueOrThrow({
       where: { url: `${PREFIX}new-arm` },
     });
     expect(arm.notes).toMatch(/Files: urdf\/new_arm\.urdf, bom\.csv\./);
+    expect(arm.license).toBe("MIT");
   });
 
   it("keeps to the daily cap, across runs of the same day", async () => {

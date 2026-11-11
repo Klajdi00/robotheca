@@ -72,6 +72,10 @@ export interface Find {
   via: string[];
   /** The arXiv papers that link it (their abstract pages). */
   papers?: string[];
+  /** Its licence line, once its repository was read (hardware.ts). */
+  licence?: string;
+  /** "ask_creator": no licence file, never listed as possibly buildable. */
+  group?: "buildable" | "ask_creator";
   fork: boolean;
   archived: boolean;
 }

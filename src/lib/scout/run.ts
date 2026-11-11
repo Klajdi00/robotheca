@@ -86,7 +86,9 @@ export interface ScoutReport {
    * MuJoCo scene alone, code only), or a repository that could not be read.
    * Absent when the files were not read.
    */
-  leftOut?: { noHardware: number; unread: number };
+  leftOut?: { noHardware: number; notBuilds: number; unread: number };
+  /** Of the added, those with no licence file ("ask the creator"). */
+  askCreator?: number;
   /** Searches that failed. */
   failed: string[];
 }
@@ -136,6 +138,7 @@ export async function runScout(
     platform: "github",
     stars: f.stars,
     summary: f.description ?? undefined,
+    license: f.licence,
     notes: scoutNotes(f, day),
   }));
   if (entries.length > 0)
@@ -147,7 +150,10 @@ export async function runScout(
     known: counts,
     added: chosen.map((f) => f.url),
     overCap: pool.length - chosen.length,
-    ...(leftOut && { leftOut }),
+    ...(leftOut && {
+      leftOut,
+      askCreator: chosen.filter((f) => f.group === "ask_creator").length,
+    }),
     failed,
   };
 }
@@ -168,10 +174,10 @@ export async function withEvidence(
   evidence: (fullName: string) => Promise<Evidence>,
 ): Promise<{
   kept: Find[];
-  leftOut: { noHardware: number; unread: number };
+  leftOut: { noHardware: number; notBuilds: number; unread: number };
   stopped: string | null;
 }> {
-  const leftOut = { noHardware: 0, unread: 0 };
+  const leftOut = { noHardware: 0, notBuilds: 0, unread: 0 };
   const kept: Array<{ find: Find; kinds: number; yaml: boolean }> = [];
   let stopped: string | null = null;
   for (const f of finds.slice(0, SCOUT_EVIDENCE_READS)) {
@@ -187,6 +193,12 @@ export async function withEvidence(
       continue;
     }
     const yaml = f.files.some((x) => x.kind === "robotheca_yaml");
+    // A simulator, a model for one or a collection of models is no build
+    // (a robotheca.yaml is the creator saying it is a robot).
+    if (!yaml && ev.notABuild) {
+      leftOut.notBuilds++;
+      continue;
+    }
     if (ev.fork || ev.archived || (!yaml && ev.kinds.length === 0)) {
       leftOut.noHardware++;
       continue;
@@ -200,6 +212,8 @@ export async function withEvidence(
         stars: ev.stars ?? f.stars,
         description: f.description ?? ev.description,
         files,
+        licence: ev.licence,
+        group: ev.group,
       },
       kinds: ev.kinds.length,
       yaml,
@@ -207,6 +221,9 @@ export async function withEvidence(
   }
   kept.sort(
     (a, b) =>
+      // Possibly buildable first; "No licence found: ask the creator" below.
+      Number(a.find.group === "ask_creator") -
+        Number(b.find.group === "ask_creator") ||
       Number(b.yaml) - Number(a.yaml) ||
       b.kinds - a.kinds ||
       (b.find.stars ?? -1) - (a.find.stars ?? -1) ||
