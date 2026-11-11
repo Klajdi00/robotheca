@@ -49,6 +49,10 @@ import {
 import { RateNote } from "@/components/robots/rate-note";
 import { licenseLine, RobotCard } from "@/components/robots/robot-card";
 import { BreadcrumbData } from "@/components/layout/breadcrumb-data";
+import { RobotIdCard } from "@/components/robots/id-card";
+import { idCard } from "@/lib/robots/id-card";
+import { qrPath } from "@/lib/qr";
+import { siteUrl } from "@/lib/site";
 import { Container } from "@/components/layout/section";
 import {
   getRobotPage,
@@ -1502,6 +1506,39 @@ export default async function RobotPage({
             )}
           </div>
         </header>
+
+        {/* The Robot ID card's front (brief 4): the owner sees SO-101's
+            before it is placed for good. */}
+        <div className="mt-[clamp(24px,3vw,36px)] max-w-[760px]">
+          <RobotIdCard
+            card={idCard({
+              slug: robot.slug,
+              name: robot.name,
+              summary: robot.summary,
+              category: robot.category,
+              difficulty: robot.difficulty,
+              rbtNumber: null,
+              specs: robot.specs as Record<string, unknown> | null,
+              sensorTags: robot.sensorTags,
+              handsOnHours: robot.handsOnHours,
+              printHours: robot.printHours,
+              cost,
+              hardwareLicense: robot.hardwareLicense,
+              softwareLicense: robot.softwareLicense,
+              commercialUse: robot.commercialUse,
+              sourceRef: robot.sourceRef,
+              buildability: data.buildability,
+              scoreLabel: data.buildability
+                ? scoreLabel(data.buildability.total, facts)
+                : null,
+              readAt: byb.reading?.readAt ?? null,
+              photo: photo ? { src: photo.src, render: photo.render } : null,
+            })}
+            qr={qrPath(`${siteUrl}/robots/${robot.slug}`)}
+            url={`${siteUrl}/robots/${robot.slug}`}
+            withheldMessage={data.photoWithheld ? "Photo on GitHub" : undefined}
+          />
+        </div>
       </Container>
 
       {/* The section bar stays in view; on desktop the sections sit

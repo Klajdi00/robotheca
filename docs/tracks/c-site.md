@@ -426,6 +426,30 @@ keep it when you merge main.
 
 ## Status
 
+### 2026-11-11: the ID card's front, built on a test robot (not for the check yet)
+
+The owner's go (2026-11-11): the qrcode library yes (the lead adds it,
+pinned, after checking its licence), SO-101's facts from the lead as a
+read-only export, the RBT rule before any number (above, aaf9f07).
+
+- **Built**: src/lib/robots/id-card.ts (what the card says, once, for the
+  page and the share image: a fact not held is left out; the score only
+  when measured at the pinned commit; joints from the creator's `dof`;
+  the brain from the "Runs on" tags), src/lib/qr.ts (the QR code's
+  squares, drawn by the card itself), src/components/robots/id-card.tsx
+  (the page card: real text, a panel with hairline rows, the logo in the
+  corner and never on the photo, the seal, the QR code with the address
+  beside it as a link). On the robot page under the header, as a preview
+  for the owner's look at SO-101; its place for good is proposed with
+  SO-101's card. Unit tests (8).
+- **For the lead**: the code imports `qrcode`. Installed here with
+  `--no-save` (package.json and the lock file untouched): **qrcode 1.5.4
+  (MIT) and @types/qrcode 1.5.6**, the versions this branch is tested
+  with. Until package.json has them, this branch's type check fails on a
+  clean checkout: not for the check before then.
+- **Next**: the share image (1200×630) from the same facts, in Archivo;
+  then SO-101's card once its facts arrive.
+
 ### 2026-11-11: the RBT number, the rule for the owner (nothing written)
 
 Robot has no "published at" field. Where a robot becomes public, read in
