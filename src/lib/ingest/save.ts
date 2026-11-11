@@ -1,3 +1,4 @@
+import { giveRbtNumber } from "@/lib/robots/rbt-store";
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import {
   mergeOrderLinks,
@@ -153,6 +154,8 @@ export async function saveRobot(
       create: data,
       update: data,
     });
+    // Its RBT number the first time it is public (src/lib/robots/rbt.ts).
+    await giveRbtNumber(tx, saved.id);
     // When its facts were read, and at which commit: the "Before you
     // build" card's last line (track A, B12).
     await tx.robotReading.upsert({

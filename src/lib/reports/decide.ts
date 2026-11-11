@@ -1,3 +1,4 @@
+import { giveRbtNumber } from "@/lib/robots/rbt-store";
 import type {
   ModerationAction,
   ModerationGround,
@@ -197,6 +198,8 @@ export async function restoreRobot(
       where: { id: robot.id },
       data: { status: "PUBLISHED" },
     });
+    // Shown again: its RBT number if it had none (it keeps one it had).
+    await giveRbtNumber(tx, robot.id);
     return tx.moderationDecision.create({
       data: {
         robotId: robot.id,

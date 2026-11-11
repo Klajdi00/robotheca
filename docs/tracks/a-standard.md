@@ -4,6 +4,37 @@ Branch: `track/a-standard`. Read docs/tracks/README.md first (the rules),
 then docs/ROBOTHECA_YAML_PLAN.md (the plan and the owner's decisions),
 spec/robot-yaml-v0.1.md, src/lib/robot-yaml/, src/app/robot-yaml/.
 
+## Added 2026-11-11 (evening): the stated location, after the lead's dry run
+
+The lead ran `npm run robots:origin-people` read-only on the live data
+(c2f0402, the owner's go; nothing written): 430 published GitHub robots
+without an origin; **102 would be set** (28 countries: CN 29, FR 10, DE
+8, US 7, ES 6, JP 6, HK 5, IN 4, GB 3, CH, DK, FI, IT, TW 2 each, 14
+countries 1 each); 37 a city or region only, 1 several places, 20 no
+place the rule knows, 193 no location, 77 organisations. The lists look
+clean, with **one fix for you**: "Hong Kong SAR, China" was counted as
+HK (wuhu-takeoff-quadcopter), while your rule's own example treats "Hong
+Kong, China" as two places (hand-exoskeleton, not counted). Make both
+the same, with a test, and say which in your status (the owner decides
+if it matters).
+
+**The owner (2026-11-11): "If they look clean, the origins, the new
+'Robots from <country>' wording and the /privacy line can go in the
+deploy before the press week."** So, for that deploy, build:
+1. The collection pages' words as you proposed: "Robots from makers,
+   labs and organisations based in <country>, from the location they
+   state themselves. Robotheca never guesses where a maker lives."
+   (China keeps its words about Gitee.)
+2. The /privacy line as you proposed, word for word: "For a robot whose
+   repository belongs to a person, we may show as its origin the country
+   that person's public GitHub profile names. We store the country only,
+   never the profile's own words. The creator can have it changed or
+   removed." (A legal page: exactly these words; the owner sees them
+   again in the deploy's description.)
+3. "Ready for the check: <commit>". The lead writes the origins (after
+   that deploy and a backup, `--write`), never before the /privacy line
+   is live. "Origin" in "Suggest a correction" stays unbuilt.
+
 ## Added 2026-11-11 (afternoon): one more option in the 1.1 proposal
 
 **Several robots in one repository** (the owner: "Track A adds it to the
