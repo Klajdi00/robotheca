@@ -426,6 +426,41 @@ keep it when you merge main.
 
 ## Status
 
+### 2026-11-11 (morning): brief 4, the Robot ID card's front: the plan
+
+Main merged in (5ee7624). **First**: the SO-101 card, front only, in
+Robotheca's look (docs/DESIGN.md, today's share card), shown to the
+owner before anything else is built: the share image (1200×630) and the
+card on the robot page at 390 px and desktop, light and dark.
+
+**Two things only the lead can give me** (this session cannot reach
+robotheca.org, and SO-101 is in none of my databases: the browser tests'
+seed reads GitHub):
+
+1. **SO-101's facts as the live page shows them**: its Robot row (and its
+   score, reading date and photo with its licence) exported read-only, or
+   the live page's HTML saved into the repository; whichever the owner
+   allows. Nothing on the card will come from anywhere else.
+2. **A QR code library** (a new dependency, the lead's call):
+   `qrcode` (MIT, no runtime dependency on the server side) to draw the
+   QR as SVG. The alternative is a small encoder of our own (no
+   dependency, about a day more, harder to trust without a decoder to
+   test it). Recommended: `qrcode`.
+
+**Meanwhile, today**: the card itself (one component for the page and
+the share image), built and checked on a test robot, so SO-101's version
+is a matter of hours once 1 and 2 arrive.
+
+**The RBT number** (item 3, before I write it): Robot has no "published
+at" field. I will look for the first publication in the records that
+exist (the import's publish time, the admin log) and write the rule here
+for the owner before the migration; ties broken by the robot's id.
+
+**When**: the SO-101 card shown to the owner **within half a day of
+receiving 1 and 2** (aim: 12 November). Then items 2 to 6 in about 2
+days after the owner's yes (aim: 15 November), in time for the deploy
+before the press week (about 19 November).
+
 ### 2026-11-09 (night, last): for tomorrow's one check
 
 Main merged in (d765d86). **Ready for the check**, all on track/c-site:
