@@ -5,11 +5,11 @@
 // robot, never who. Pure: the button, the route and the tests read it.
 
 /**
- * Off until the owner approves the /privacy lines (B13). False hides the
- * button and the counts; BUILD_INTEREST_PREVIEW=1 shows them on a local
- * preview and in the browser tests.
+ * Open since the owner's yes to the /privacy lines (B13, 2026-11-11;
+ * /privacy#build-interest). False hides the button and the counts again;
+ * BUILD_INTEREST_PREVIEW=1 then shows them on a local preview.
  */
-export const BUILD_INTEREST_OPEN = false;
+export const BUILD_INTEREST_OPEN = true;
 
 export function buildInterestShown(): boolean {
   return BUILD_INTEREST_OPEN || process.env.BUILD_INTEREST_PREVIEW === "1";

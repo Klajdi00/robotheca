@@ -3,8 +3,8 @@ import { type Person, pool, signInAs } from "./support/session";
 
 // "I'd build this" (track A, B13): a signed-in person marks a robot they
 // would build; the page shows how many people did, from three, never who.
-// Shown here with BUILD_INTEREST_PREVIEW=1 until the owner approves its
-// /privacy lines. One robot and one person per project (they run in
+// Open since the owner's yes to its /privacy lines (2026-11-11,
+// /privacy#build-interest). One robot and one person per project (they run in
 // parallel); the rows are removed afterwards.
 
 const SLOW = { timeout: 30_000 };

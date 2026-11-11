@@ -9,8 +9,8 @@ import {
 } from "@/lib/build-interest/rules";
 
 // "I'd build this" (track A, B13): a count shows from three people, so a
-// number never points at one person; the switch stays off until the
-// owner's yes to the /privacy lines.
+// number never points at one person; open since the owner's yes to the
+// /privacy lines (2026-11-11).
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -43,11 +43,9 @@ describe("what the button sends", () => {
 });
 
 describe("the switch", () => {
-  it("is off until the owner's yes to the /privacy lines", () => {
-    expect(BUILD_INTEREST_OPEN).toBe(false);
+  it("is open since the owner's yes to the /privacy lines", () => {
+    expect(BUILD_INTEREST_OPEN).toBe(true);
     vi.stubEnv("BUILD_INTEREST_PREVIEW", "");
-    expect(buildInterestShown()).toBe(false);
-    vi.stubEnv("BUILD_INTEREST_PREVIEW", "1");
     expect(buildInterestShown()).toBe(true);
   });
 });

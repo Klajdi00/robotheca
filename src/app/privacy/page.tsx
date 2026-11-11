@@ -157,6 +157,14 @@ export default function PrivacyPage() {
           software and AI models you mark with the heart, and when. Only you see
           them; tapping the heart again deletes it.
         </li>
+        {/* "I'd build this" (track A, B13): the owner's yes to these words,
+            2026-11-11. */}
+        <li id="build-interest">
+          <strong className={strong}>&ldquo;I&apos;d build this&rdquo;:</strong>{" "}
+          the robots you mark with &ldquo;I&apos;d build this&rdquo;, and when.
+          Robotheca shows how many people marked each robot, never who. Pressing
+          the button again takes your mark back.
+        </li>
       </ul>
       <p>
         The session cookie is the only cookie, and it is needed to sign in, so
@@ -285,8 +293,8 @@ export default function PrivacyPage() {
       <ul className={list}>
         <li>
           Your profile, sign-in accounts, imports, robotheca.yaml requests,
-          parts list and favourites: to provide the service you ask for (GDPR
-          Art. 6(1)(b)).
+          parts list, favourites and &ldquo;I&apos;d build this&rdquo; marks: to
+          provide the service you ask for (GDPR Art. 6(1)(b)).
         </li>
         <li>
           Server logs, session IP addresses and browser names: our legitimate
@@ -318,6 +326,10 @@ export default function PrivacyPage() {
         <li>
           Your profile, sign-in accounts, imports, parts list and favourites:
           until you delete them or your account.
+        </li>
+        <li>
+          Your &ldquo;I&apos;d build this&rdquo; marks: until you take them back
+          or delete your account.
         </li>
         <li>
           Your robotheca.yaml requests: 7 days, or until you delete your
@@ -417,17 +429,19 @@ export default function PrivacyPage() {
           everything above (profile, sign-ins, sessions, imports, the robots you
           manage or suggested, your favourites, your workshop, your questions to
           the build assistant, your reports of outdated information, your
-          suggested corrections). Sign-in tokens are left out.
+          suggested corrections, your &ldquo;I&apos;d build this&rdquo; marks).
+          Sign-in tokens are left out.
         </li>
         <li>
           <strong className={strong}>Delete my account:</strong> your profile,
           sign-ins, sessions, imports, favourites, your workshop, questions to
-          the build assistant and reports of outdated information are deleted,
-          and so are your suggested corrections, except accepted ones, whose
-          credit then reads &ldquo;a Robotheca member&rdquo;. Robots you
-          published stay on Robotheca, credited to the creator of their
-          repository, and robots you suggested no longer show your name. For
-          your safety, this needs a sign-in within the last day.
+          the build assistant, reports of outdated information and
+          &ldquo;I&apos;d build this&rdquo; marks are deleted, and so are your
+          suggested corrections, except accepted ones, whose credit then reads
+          &ldquo;a Robotheca member&rdquo;. Robots you published stay on
+          Robotheca, credited to the creator of their repository, and robots you
+          suggested no longer show your name. For your safety, this needs a
+          sign-in within the last day.
         </li>
       </ul>
       <p>

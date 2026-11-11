@@ -44,6 +44,10 @@ test("the privacy page is linked from every page and explains download and delet
   await expect(
     page.getByText(/A Robotheca administrator may read them/),
   ).toBeVisible();
+  // "I'd build this" (track A, B13; the owner's yes, 2026-11-11).
+  await expect(
+    page.getByText(/shows how many people marked each robot, never\s+who/),
+  ).toBeVisible();
   // "Suggest a correction" (track A, B12; the owner's yes, 2026-11-08).
   await expect(
     page.getByRole("heading", { name: "When you suggest a correction" }),
