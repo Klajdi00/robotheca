@@ -157,8 +157,15 @@ const NAME =
 /** Descriptions that say so (a robot "with a simulation" is not one). */
 const DESCRIPTION =
   /\b(simulator|physics engine|robot simulation software|simulation (environment|framework|platform|benchmark)s?|benchmark|dataset|collection of (robot |urdf |mjcf )?(models|urdfs|robots)|(urdf|mjcf|mujoco) models? (of|for))\b/i;
+/**
+ * Descriptions of software: a library, toolkit, framework or plugin for
+ * visualisation, simulation, control… (the second trial's aviz: "Agnostic
+ * visualization library based on Rviz").
+ */
+const SOFTWARE =
+  /\b(visuali[sz]ation|simulation|kinematics|dynamics|control|planning|motion planning) (library|toolkit|framework|plugin|package)\b/i;
 
-export type NotABuild = "simulator" | "collection";
+export type NotABuild = "simulator" | "collection" | "software";
 
 /**
  * Why a repository is not a robot one builds, from its name, description
@@ -171,8 +178,9 @@ export function notABuild(repo: {
   hardware: Pick<Hardware, "urdfFolders">;
 }): NotABuild | null {
   if (repo.hardware.urdfFolders > COLLECTION_URDF_FOLDERS) return "collection";
-  if (NAME.test(repo.name) || DESCRIPTION.test(repo.description ?? ""))
-    return "simulator";
+  const description = repo.description ?? "";
+  if (NAME.test(repo.name) || DESCRIPTION.test(description)) return "simulator";
+  if (SOFTWARE.test(description)) return "software";
   return null;
 }
 

@@ -15,6 +15,10 @@ import { hardwareIn, licenceOf, notABuild } from "@/lib/scout/hardware";
 interface TrialRepo {
   repo: string;
   paths: string[];
+  description: string | null;
+  /** GitHub's spdx_id, "NOASSERTION" included; null: no licence file. */
+  license: string | null;
+  licenseFile: string | null;
 }
 const trial = JSON.parse(
   readFileSync(
@@ -28,19 +32,20 @@ const trial = JSON.parse(
 
 type Verdict = "buildable" | "ask_creator" | "dropped";
 
+/** As the GitHub reader gives it: NOASSERTION is no reading. */
+const spdx = (r: TrialRepo) =>
+  r.license && r.license !== "NOASSERTION" ? r.license : null;
+
 function verdict(r: TrialRepo): Verdict {
   const hardware = hardwareIn(r.paths);
   const name = r.repo.split("/")[1];
-  if (notABuild({ name, description: null, hardware })) return "dropped";
+  if (notABuild({ name, description: r.description, hardware }))
+    return "dropped";
   if (hardware.kinds.length === 0) return "dropped";
-  // GitHub's reading is not in the file: a licence file there or not.
-  return licenceOf(null, hardware.licenceFiles).group;
+  return licenceOf(spdx(r), hardware.licenceFiles).group;
 }
 
 const verdicts = new Map(trial.repos.map((r) => [r.repo, verdict(r)]));
-
-/** The find the rule does not yet judge as the owner expects. */
-const OPEN = ["MirkoFerrati/aviz"];
 
 describe("the second trial's 20 finds", () => {
   it("holds all 20 file lists", () => {
@@ -61,32 +66,53 @@ describe("the second trial's 20 finds", () => {
     expect(verdicts.get("wzli/SlabRobot")).toBe("ask_creator");
   });
 
-  it("drops the 16 simulators, models, collections and code it can tell from names and files", () => {
-    const dropped = trial.repos
-      .slice(3)
-      .map((r) => r.repo)
-      .filter((repo) => !OPEN.includes(repo));
-    expect(dropped).toHaveLength(16);
-    for (const repo of dropped)
-      expect([repo, verdicts.get(repo)]).toEqual([repo, "dropped"]);
+  it("drops the 17 that are not builds: simulators, models, collections, code", () => {
+    const others = trial.repos.slice(3);
+    expect(others).toHaveLength(17);
+    for (const r of others)
+      expect([r.repo, verdicts.get(r.repo)]).toEqual([r.repo, "dropped"]);
   });
 
-  // Open, for the owner and the lead (docs/tracks/b-sim-scout.md,
-  // 2026-11-11). Each `fails` turns red the day the rule judges it as
-  // expected, so it cannot be forgotten.
-  it("puts modulino_smars under 'ask the creator': its print files are in meshes/ and it has no separate model folder (the owner, 2026-11-11)", () => {
-    expect(verdicts.get("kevinmcaleer/modulino_smars")).toBe("ask_creator");
-    const smars = hardwareIn(
-      trial.repos.find((r) => r.repo === "kevinmcaleer/modulino_smars")!.paths,
+  it("drops aviz by its description: a visualisation library, not a robot", () => {
+    const aviz = trial.repos.find((r) => r.repo === "MirkoFerrati/aviz")!;
+    expect(aviz.description).toBe(
+      "Agnostic visualization library based on Rviz",
     );
-    expect(smars.kinds).toEqual(["print"]);
-    expect(smars.licenceFiles).toEqual([]);
+    expect(
+      notABuild({
+        name: "aviz",
+        description: aviz.description,
+        hardware: hardwareIn(aviz.paths),
+      }),
+    ).toBe("software");
   });
 
-  it.fails(
-    "aviz drops (a visualisation program: nothing in its name or files says so; its description may)",
-    () => {
-      expect(verdicts.get("MirkoFerrati/aviz")).toBe("dropped");
-    },
-  );
+  it("gives the owner's count: 17 dropped, 1 possibly buildable, 2 to ask the creator", () => {
+    const count = (v: Verdict) =>
+      [...verdicts.values()].filter((x) => x === v).length;
+    expect([
+      count("dropped"),
+      count("buildable"),
+      count("ask_creator"),
+    ]).toEqual([17, 1, 2]);
+  });
+
+  it("shows GitHub's licence reading beside Marcos, and none for the two to ask", () => {
+    const of = (repo: string) => {
+      const r = trial.repos.find((x) => x.repo === repo)!;
+      return licenceOf(spdx(r), hardwareIn(r.paths).licenceFiles);
+    };
+    expect(of("OperationSmallKat/Marcos")).toEqual({
+      group: "buildable",
+      licence: "GPL-3.0",
+    });
+    for (const repo of ["wzli/SlabRobot", "kevinmcaleer/modulino_smars"])
+      expect(of(repo).group).toBe("ask_creator");
+    // The file's licenseFile agrees with the paths, for all 20.
+    for (const r of trial.repos)
+      expect([r.repo, hardwareIn(r.paths).licenceFiles[0] ?? null]).toEqual([
+        r.repo,
+        r.licenseFile,
+      ]);
+  });
 });
