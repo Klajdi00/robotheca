@@ -228,6 +228,57 @@ the header; say so in your status when you add it).
 
 ## Status
 
+### 2026-11-11: the scout's tighter rule built; waiting for the 20 file lists
+
+Main merged (120a861). **Built, not ready for the check yet** (5162590;
+the scout stays off):
+1. **Hardware** is a parts list, CAD source files (mechanical, or a
+   circuit board) or print files **outside** a model's folder:
+   description/, meshes/, assets/, urdf/, mjcf/, mujoco/, xacro/, sdf/,
+   gazebo/, collision/, visual/ (also with a prefix, my_robot_description),
+   and any folder that holds a URDF, xacro, SDF or MuJoCo scene file. A
+   parts list counts wherever it is.
+2. **Simulators and collections are left out**: by the repository's name
+   (sim, simulator, simulation, mujoco, mj, gazebo, isaac, webots, gym,
+   env, benchmark, dataset, urdf, description, model, learning, tutorial
+   as a word of the name) or its description (simulator, physics engine,
+   benchmark, dataset, "collection of models"…); a collection is more
+   than 8 folders holding a URDF. A robotheca.yaml still counts.
+3. **The licence beside each find**, as GitHub's check reads the licence
+   file. The owner's answer of 2026-11-11: a find with no licence file is
+   never "possibly buildable"; it goes to a separate group, **"No licence
+   found: ask the creator"**, below the buildable finds (the run's order
+   and /admin/scout; screenshot at 390 px looked at: no sideways scroll).
+   A licence file GitHub does not recognise stays with the buildable
+   finds, marked "Licence file not recognised (LICENSE): read it".
+- The rule is pure (src/lib/scout/hardware.ts), tested on sample file
+  lists. Checks: lint, type check, unit tests (2,084), database tests
+  (237 passed; the 17 assistant tests still need pgvector 0.7+ here).
+
+**For the lead: the 20 file lists of the second trial** (step 4 of the
+brief; I may not read GitHub). For each of the 20 repositories in
+docs/sim-ready/dry-run-2026-11-09-third.md, part 2: its name, its
+description, GitHub's licence reading (spdx_id, with NOASSERTION as it
+is) and its file paths at the default branch (paths only, from the
+tree API). A JSON file on main is enough, for example
+tests/fixtures/scout/second-trial.json:
+`[{ "fullName", "description", "license", "paths": [...] }]`. The test
+then expects 17 dropped, 1 possibly buildable (OperationSmallKat/Marcos)
+and 2 in "ask the creator" (wzli/SlabRobot, kevinmcaleer/modulino_smars).
+
+**What could go wrong on the real lists** (why I do not mark it ready):
+- A boards-only repository counts as hardware (a KiCad board is CAD
+  source): say if the owner wants boards left out.
+- SlabRobot or modulino_smars may hold a licence file GitHub does not
+  recognise: they would then show under "possibly buildable" with "read
+  it", not under "ask the creator". The real lists will tell.
+- The five finds named "…-control", diffarticulated, AMO and aviz fall
+  out only if their meshes sit inside model folders; if not, the rule
+  needs one more turn.
+
+**Next**: the test on the real lists when they arrive, any fix they
+show, then "Ready for the check".
+
 ### 2026-11-09 (later): waiting for the check, the third dry run and the scout's second trial
 
 **The owner's answers, as built:** "Try it in the browser" stays hidden
