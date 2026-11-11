@@ -1,0 +1,62 @@
+[
+  {
+    "slug": "praxis-1",
+    "name": "Praxis-1",
+    "kind": "AI_MODEL",
+    "sourceUrl": "https://github.com/runwayml/praxis-1-oss",
+    "platform": "GITHUB",
+    "relatedRepos": [
+      {
+        "url": "https://github.com/huggingface/lerobot",
+        "note": "LeRobot, where Praxis-1 is a policy (src/lerobot/policies/praxis, since 11 November 2026)"
+      },
+      {
+        "url": "https://huggingface.co/runwayml/praxis-1-droid",
+        "note": "Praxis-1 fine-tuned on DROID (Apache-2.0)"
+      },
+      {
+        "url": "https://huggingface.co/runwayml/praxis-1-droid-lerobot",
+        "note": "praxis-1-droid in LeRobot's policy layout (Apache-2.0)"
+      }
+    ],
+    "category": "HUMANOIDS_LEARNING",
+    "type": "AI_MODEL",
+    "difficulty": "ADVANCED",
+    "organisation": "Runway",
+    "country": "US",
+    "countrySource": "https://github.com/runwayml",
+    "aliases": [],
+    "weightsLicense": "Apache-2.0",
+    "weightsSource": "https://huggingface.co/runwayml/praxis-1-base",
+    "survey": {
+      "license": "code Apache-2.0 (runwayml/praxis-1-oss LICENSE at 94c5b3f, npm run licenses:check) / weights Apache-2.0: the LICENSE file (\"Apache License Version 2.0, January 2004\") and the model card (\"license: apache-2.0\"; \"Apache License 2.0. The frozen dependencies (Wan2.2 VAE, Qwen/Qwen3.5-2B) are distributed separately under their own licenses\") of runwayml/praxis-1-base at 2d61610 and runwayml/praxis-1-droid at 6bb7075, and runwayml/praxis-1-droid-lerobot's card at 970cb21; the frozen dependencies' own cards: Qwen/Qwen3.5-2B apache-2.0 (15852e8), Wan-AI/Wan2.2-TI2V-5B apache-2.0 (921dbaf)",
+      "licenseFrom": "read 2026-11-11: the GitHub API at the default branch (main), the Hugging Face API and each repository's LICENSE and README at the commits named; never from the announcement",
+      "status": "active: newest commit 94c5b3f on 2026-11-11; in LeRobot's main branch since 4864a7e (2026-11-11, \"feat(policies): add Praxis-1 (#5321)\"), not in a LeRobot release yet (v0.7.0 has none of it)",
+      "statusFrom": "GitHub API, 2026-11-11"
+    },
+    "note": "Runway's open-weight world action model: a 27.2B-parameter video-diffusion policy with a 0.3B action expert that outputs 24-step action chunks at 15 Hz (its model card). Two checkpoints, praxis-1-base and praxis-1-droid (fine-tuned on DROID), and a LeRobot policy since 11 November 2026. Its frozen Wan2.2 VAE and Qwen3.5-2B text encoder are downloaded separately, both Apache-2.0."
+  },
+  {
+    "slug": "cartwheel-control",
+    "name": "Cartwheel Control",
+    "kind": "AI_MODEL",
+    "sourceUrl": "https://github.com/Cartwhl/cartwheel-control",
+    "platform": "GITHUB",
+    "category": "HUMANOIDS_LEARNING",
+    "type": "AI_MODEL",
+    "difficulty": "ADVANCED",
+    "organisation": "Cartwheel",
+    "aliases": [],
+    "weightsLicense": "LicenseRef-Cartwheel-Open-Model-License",
+    "weightsSource": "https://huggingface.co/andrew-cartwheel/cartwheel-control",
+    "commercialUseOverride": "YES",
+    "commercialUseNote": "Under Cartwheel's own licence, which says \"Models are commercially usable\" and lets you share modified models, with its attribution notice; the licence ends for anyone who sues over the model, and Cartwheel may update its terms. The robot models packed with each policy keep their own licences: Asimov 1's CERN-OHL-S-2.0, the G1's BSD-3-Clause, and RP1's none (all rights remain with RoboParty).",
+    "survey": {
+      "license": "code Apache-2.0 (Cartwhl/cartwheel-control LICENSE at 735c07c, npm run licenses:check) / weights: the Cartwheel Open Model License (LICENSE of andrew-cartwheel/cartwheel-control at 24fc279: \"Models are commercially usable. You are free to create and distribute Derivative Models.\"; 2.1: the licence ends for anyone who sues over the model, and \"Cartwheel may update this Agreement ... at any time\"; 3.1: the notice \"Licensed by Cartwheel under the Cartwheel Open Model License\"); the card: \"license: other, license_name: cartwheel-open-model-license\"; NOTICE at 24fc279: the policies (rp1/, asimov-1/, g1/: policy.safetensors, config.json, motions/) under that licence; the robot models not: asimov-1/model/ CERN-OHL-S-2.0 (Menlo Research, menloresearch/asimov-1 at df6ffda), g1/model/ BSD-3-Clause (Unitree Robotics, via MuJoCo Menagerie and mjlab, modified), rp1/model/ \"The upstream repository does not include a license; all rights in these files remain with RoboParty\" (Roboparty/rp1_description at d8c6dd0)",
+      "licenseFrom": "read 2026-11-11: the GitHub API at the default branch (main), the Hugging Face API and the model repository's LICENSE, NOTICE, README and folder NOTICE and LICENSE files at 24fc279; never from the announcement (\"free to download\")",
+      "status": "new: created 2026-11-02 (code) and 2026-11-02 (weights); newest code commit 735c07c on 2026-11-06",
+      "statusFrom": "GitHub and Hugging Face APIs, 2026-11-11"
+    },
+    "note": "Whole-body motion-tracking policies for three humanoids, in simulation: Menlo Research's Asimov 1 (25 joints), RoboParty's RP1 (28) and Unitree's G1 (29). Given the robot's recent joint and IMU readings and the next 10 frames of a reference motion, a policy outputs joint position targets at 50 Hz. Simulation only: none has run on hardware yet (its model card)."
+  }
+]

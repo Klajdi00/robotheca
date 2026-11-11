@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { commercialUseWords } from "@/components/robots/license-notes";
 import { getRobotPage } from "@/lib/data/robots";
 import { idCard, type IdCard } from "@/lib/robots/id-card";
+import { listingSiteName, readListing } from "@/lib/robots/listing";
 import { labelFacts, scoreLabel } from "@/lib/score/buildability";
 import { siteUrl } from "@/lib/site";
 
@@ -17,14 +18,24 @@ export interface LoadedIdCard {
   url: string;
   /** The photo's address, only when its licence allows it. */
   photoSrc: string | null;
-  /** No photo shown because its licence keeps it on GitHub. */
-  photoWithheld: boolean;
+  /** With no photo shown, where its photos are ("Photo on OSHWHub"). */
+  noPhotoMessage?: string;
 }
 
 export async function getIdCard(slug: string): Promise<LoadedIdCard | null> {
   const data = await getRobotPage(slug);
   if (!data) return null;
   const { robot, cost, photo } = data;
+  // A robot listed from another site (docs/HOSTED_ELSEWHERE.md): its
+  // licence as that site states it, and the day its facts were read.
+  const listedOn =
+    robot.sourcePlatform !== "GITHUB"
+      ? listingSiteName(
+          robot.sourcePlatform as Parameters<typeof listingSiteName>[0],
+          robot.sourceRepo,
+        )
+      : undefined;
+  const listing = listedOn ? readListing(robot.listing) : null;
   const reading = await db.robotReading.findUnique({
     where: { robotId: robot.id },
     select: { commit: true, readAt: true },
@@ -55,15 +66,27 @@ export async function getIdCard(slug: string): Promise<LoadedIdCard | null> {
           noBuildPhoto: data.noBuildPhoto,
         })
       : null,
-    // The seal dates the reading at the pinned commit, never another one.
-    readAt:
-      reading && reading.commit === robot.sourceRef ? reading.readAt : null,
+    // The seal dates the reading at the pinned commit, never another one;
+    // off GitHub, the day the listing's facts were read.
+    readAt: listedOn
+      ? listing?.readAt
+        ? new Date(`${listing.readAt}T00:00:00Z`)
+        : null
+      : reading && reading.commit === robot.sourceRef
+        ? reading.readAt
+        : null,
+    listedOn,
+    licenceAsStated: listing?.licenseAsStated,
     photo: photo ? { src: photo.src, render: photo.render } : null,
   });
   return {
     card,
     url: `${siteUrl}/robots/${robot.slug}`,
     photoSrc: photo?.src ?? null,
-    photoWithheld: data.photoWithheld,
+    noPhotoMessage: listedOn
+      ? `Photo on ${listedOn}`
+      : data.photoWithheld
+        ? "Photo on GitHub"
+        : undefined,
   };
 }

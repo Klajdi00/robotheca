@@ -16,6 +16,81 @@ approval.
 
 ## Now (2026-11-04)
 
+**2026-11-11 (night), two new AI models as drafts (the owner's request):**
+- docs/batches/ai-models-2.json, loaded as drafts 15:48 UTC (backup
+  pre-ai-models-2-20261111-1548), checked (software:check) and described
+  ($0.002); nothing blocks publishing; **waiting for the owner's OK**.
+  Each licence read from the model's own card and LICENSE files, never
+  from the posts.
+  - **Praxis-1** (Runway): weights Apache-2.0 (praxis-1-base at 2d61610,
+    praxis-1-droid at 6bb7075), code Apache-2.0 (runwayml/praxis-1-oss
+    at 94c5b3f), its frozen Qwen3.5-2B and Wan2.2 parts Apache-2.0; in
+    LeRobot's main branch since 4864a7e (11 November), not yet in a
+    release. "Can run" links to the 17 robots that run LeRobot (shown
+    once published; backup pre-ai-models-2-links-20261111-1550).
+  - **Cartwheel Control** (Cartwheel): one Hugging Face repository with
+    the three policies (asimov-1/, rp1/, g1/); weights under the
+    Cartwheel Open Model License ("Models are commercially usable", with
+    its notice; it ends for anyone who sues over the model, and Cartwheel
+    may update it): commercial use "Yes, with conditions" and the note;
+    code Apache-2.0 (Cartwhl/cartwheel-control at 735c07c). The robot
+    models packed with each policy keep their own: Asimov 1 CERN-OHL-S-2.0,
+    G1 BSD-3-Clause, **RP1 none** (all rights with RoboParty). Linked to
+    Asimov 1; **RP1's link waits for RP1's page** (its import, approved as
+    a draft on 10 November, has not run); the G1 gets none.
+
+**2026-11-11 (night), the owner's answers:**
+- **The scout**: yes to the three changes (a rename is still known; the
+  name rule drops a find only with no parts list and no CAD; print files
+  count only when several, never inside a simulation's resources); track
+  B builds them, then a fourth read-only trial before SCOUT goes on.
+- **OpenArm**: enactic/openarm is not a rename of our page's
+  enactic/openarm_hardware (another repository id): it is OpenArm's main
+  repository (website, docs, the table of its nine repositories);
+  /robots/openarm rightly reads the hardware repository. **The owner's
+  yes**: enactic/openarm listed on the page as its main repository
+  (written 15:35 UTC, backup pre-openarm-related-20261111-1535, live), and
+  a robot's other repositories count as known in the scout (track B's
+  brief). After the press-week deploy: a proposal for OpenArm's
+  electronics parts list, marked "electronics only", for the owner's OK.
+- **robotheca.yaml 1.1, the owner's answers of 11 November** (track A,
+  docs/proposals/robotheca-yaml-1.1.md section 14, at 85c01bc): (1) the
+  field list yes, the three simulation file fields after the lead's
+  count; (2) `language`, `countries` (a list of two-letter codes, XK
+  accepted), `media.hero_alt` yes; (3) the thirteen spec keys yes; (4)
+  kits: a list, only when commercial use is allowed, the creator's own
+  price with its date, **each order link checked by a person before it
+  shows and again when it changes, no Robotheca code on it**; (5) safety
+  notes yes in principle, the line to the lawyer before release; (6) a
+  demo video as a link, never a player; (7) countries a list; (8) the
+  editor line's address: one for every version, the per-version one
+  beside it; (9) the creator's-texts sentence yes in principle, its words
+  with the spec draft, for the lawyer; (10) **1.1 released, with the
+  card's back, before the 1.0 launch in January**; (11) classroom: (a),
+  non-commercial robots stay in with a neutral line, for the lawyer;
+  (12) option A, several robots in one repository: yes, `source.path`
+  and one file per robot folder, the folder's licence file when there is
+  one, else the root's, both and different: a person decides; (13)
+  option B, a type for Upkie: open, the lead counts first. Nothing of
+  1.1 is built before the press week.
+
+**2026-11-11 (evening), the owner's answers:**
+- **AgiPIX's thank-you**: OK, posted after tonight's deploy once the page
+  shows it.
+- **Track C's ID card and RBT numbers**: checked and merged (757ec9f,
+  e6569de with the card on listed robots); after the deploy before the
+  press week and a backup, `robots:rbt-numbers` dry run shown to the owner
+  (RBT-000001 SO-101, the first 10), written only on the owner's OK.
+- **The stated location**: France fine for TheRobotStudio; country names
+  as Unicode CLDR gives them; one rule for Hong Kong (any location naming
+  it counts as HK); in the deploy before the press week with its
+  /privacy paragraph (track A's brief).
+- **"I'd build this"**: yes to its /privacy lines; switched on with them
+  in one commit, in the deploy before the press week, after the lead's
+  check (done: fine).
+- **Track B's scout rule**: the third trial, read only, its result with
+  what it leaves out (a real robot dropped by its name?).
+
 **2026-11-11 (late afternoon), the owner's answers:**
 - **MEVITA, MEVIUS, Hoverbot issues**: sent (5 of 5 that day with Upkie
   and the AgiPIX comment).
