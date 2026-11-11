@@ -134,7 +134,9 @@ day a mistake happens or the owner corrects something.
   NONE (folder licences as notes); a library's licence never covers the
   robot; a robot without a licence is never "Ready to build".
 - Origin is the platform's or the organisation's region, never guessed.
-- Match a robot by its repository (sourceRepo), never by a slug.
+- Match a robot by its repository (sourceRepo), never by a slug; before
+  calling a find "new", look its repository up on Robotheca (RP1, live
+  since 16 October, was proposed as new on 10 November).
 - Before a render, a 3D viewer or Sim-ready is trusted, check the model's
   folder is the robot itself, not a bundled other robot, an older
   generation or a test bench (Bambot, AlohaMini2, MiniLoong and CocoNuts,
