@@ -22,6 +22,24 @@ export const SOFTWARE_ELSEWHERE: SoftwareElsewhere[] = [
     commit: "1eccb041efc4d8966b03e4ccf4b402aa79d78be4",
     path: "LICENSE",
   },
+  // The owner, 2026-11-11 (the Awesome Open Source Robots list's software
+  // column): Thor's firmware is its creator's own fork of Grbl, whose
+  // COPYING says "either version 3 of the License, or (at your option) any
+  // later version"; AngelLM/Thor holds no code.
+  {
+    repo: "https://github.com/AngelLM/Thor",
+    softwareRepo: "https://github.com/AngelLM/grbl",
+    commit: "1f6437a77e3abcb652d3f8ce718faf7e041ae6ff",
+    path: "COPYING",
+  },
+  // ROSMO's firmware is in the same organisation, under Apache-2.0;
+  // rosmo-robot/Rosmo_3D holds no code.
+  {
+    repo: "https://github.com/rosmo-robot/Rosmo_3D",
+    softwareRepo: "https://github.com/rosmo-robot/rosmo-firmware",
+    commit: "c460b0a013ec389b9da98feffd75d22b357534a7",
+    path: "LICENSE",
+  },
 ];
 
 export function softwareElsewhere(

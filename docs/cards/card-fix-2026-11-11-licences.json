@@ -1,0 +1,37 @@
+{
+  "decided": "The owner, 2026-11-11 (the Awesome Open Source Robots list, checked against the licence files): Microban's software becomes GPL-3.0, from its own LICENSE; Thor's and ROSMO's firmware repositories are added with their own licences, as for YUBI on 2026-11-08 (src/lib/robots/software-elsewhere.ts names each repository beside the licence). Read through GitHub's API at the pinned commits. Backup first. Microban can be written now; Thor and ROSMO only once software-elsewhere.ts with their entries is live, so their pages never show the new licence without the repository it comes from.",
+  "changes": [
+    {
+      "slug": "microban",
+      "repo": "https://github.com/Rhoban/microban",
+      "software_license": "GPL-3.0-only",
+      "why": "Rhoban/microban LICENSE at d0a128d: \"This project is a multi-license repository\": \"I. HARDWARE FILES (Folder cad/): Licensed under: Creative Commons BY-NC-SA 4.0\"; \"II. CONTROL SOFTWARE (All other folders and files): Licensed under: GNU General Public License v3.0\" (no \"or later\"). The page showed CC-BY-NC-SA-4.0 for both; the hardware stays CC-BY-NC-SA-4.0, so commercial use stays no."
+    },
+    {
+      "slug": "thor",
+      "repo": "https://github.com/AngelLM/Thor",
+      "add_links": [
+        {
+          "type": "docs",
+          "url": "https://github.com/AngelLM/grbl/tree/1f6437a77e3abcb652d3f8ce718faf7e041ae6ff",
+          "label": "Thor's firmware: its creator's fork of Grbl (AngelLM/grbl, GPL-3.0-or-later)"
+        }
+      ],
+      "software_license": "GPL-3.0-or-later",
+      "why": "AngelLM/grbl COPYING at 1f6437a (2021-07-27): \"Grbl is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.\" The same owner as AngelLM/Thor, whose tree at 286b081 holds no code (LICENSE CC-BY-SA-4.0, hardware); Thor's README names GRBL as its firmware, and the Awesome list links AngelLM/grbl as Thor's software."
+    },
+    {
+      "slug": "rosmo",
+      "repo": "https://github.com/rosmo-robot/Rosmo_3D",
+      "add_links": [
+        {
+          "type": "docs",
+          "url": "https://github.com/rosmo-robot/rosmo-firmware/tree/c460b0a013ec389b9da98feffd75d22b357534a7",
+          "label": "ROSMO's firmware (rosmo-robot/rosmo-firmware, Apache-2.0)"
+        }
+      ],
+      "software_license": "Apache-2.0",
+      "why": "rosmo-robot/rosmo-firmware LICENSE at c460b0a (2025-09-22): \"Apache License Version 2.0, January 2004\". The same organisation as rosmo-robot/Rosmo_3D, whose tree at d01bc9a holds no code (LICENSE CERN-OHL-P-2.0, hardware); the Awesome list links rosmo-firmware as ROSMO's software."
+    }
+  ]
+}
