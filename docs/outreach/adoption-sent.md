@@ -51,6 +51,17 @@ organisation, but not one of rule 4's five: the pull request as drafted.
 The five of 2026-11-09, read the same day: all open, no comments yet.
 No fork can be deleted yet.
 
+## 2026-11-11 (the owner's OK of the same day): 1 so far
+
+| Robot | Pull request | At the creator's newest commit |
+|---|---|---|
+| Upkie | https://github.com/upkie/upkie/pull/583 | 68bf2c6 |
+
+With the owner's two changes first (docs/adoption/upkie.md): the summary
+in the owner's words, and `category: rover` (shown as "Wheeled"), the
+closest real category, as robotheca.yaml 1.0 has no biped one. Opened at
+12:27 UTC; the file and the message identical to the draft.
+
 ## Next, in the README's order
 
 YUBI needs its level from the live page first. The issues

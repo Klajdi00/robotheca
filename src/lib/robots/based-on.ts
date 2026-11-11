@@ -113,6 +113,31 @@ export const BASED_ON: BasedOn[] = [
     source:
       "README.md at e039d92, “Credits and license”: “Remix of Solo-8 (Quadruped Robot 8dof v2) by Felix Grimminger and the Open Dynamic Robot Initiative, BSD 3-Clause License. … The upstream license is kept at LICENSE and source/upstream/LICENSE.” (read 2026-11-05)",
   },
+  {
+    // The owner, 2026-11-11: "Link low_cost_robot to Koch v1.1 as the
+    // design it's based on" (the Awesome Open Source Robots list).
+    repo: "https://github.com/jess-moss/koch-v1-1",
+    relation: "remix",
+    parts: [
+      {
+        name: "Low-Cost Robot Arm (low_cost_robot)",
+        usedFor: "by Alexander Koch",
+        robotRepo: "https://github.com/AlexanderKoch-Koch/low_cost_robot",
+        licenses: [
+          {
+            covers: "hardware and software",
+            license: "MIT",
+            repo: "https://github.com/AlexanderKoch-Koch/low_cost_robot",
+            path: "LICENSE",
+            commit: "0602b0c1e6a67d8f6ab96f81d1378639018d98af",
+            notice: "Copyright (c) 2024 Alexander Koch",
+          },
+        ],
+      },
+    ],
+    source:
+      "README.md at 1a553e1: “This page contains the instructions to build a low-cost robot arm. It's an improved version of the original Alexander Koch's robot to ease assembly. Thus, we call it Koch v1.1” (read 2026-11-11)",
+  },
 ];
 
 /** The designs this robot is built from, if listed. */
