@@ -20,16 +20,27 @@ test.beforeAll(async ({}, info) => {
   await pool.query(
     `INSERT INTO "Robot" (id, slug, status, "robotYaml", name, summary, category, difficulty,
        "hardwareLicense", "softwareLicense", "commercialUse", "sourceRepo", "sourceRef",
-       "sourceOwner", files, "updatedAt")
+       "sourceOwner", files, buildability, "buildabilityScore", "updatedAt")
      VALUES ($1, $1, 'PUBLISHED', 'test', 'Test ID card robot',
        'A test robot for the ID card, under a non-commercial licence.', 'other',
        'intermediate', 'CC-BY-NC-SA-4.0', 'CC-BY-NC-SA-4.0', 'NO', $2, $3,
-       'e2e-idcard', $4, now())`,
+       'e2e-idcard', $4, $5, 40, now())`,
     [
       s,
       `https://github.com/e2e-idcard/${s}`,
       "c".repeat(40),
       JSON.stringify({ images: ["photo.jpg"] }),
+      // Measured at its pinned commit, as every published GitHub robot is:
+      // /explore's order test reads every card's score while this robot
+      // exists (the full check of e07134c, 2026-11-11).
+      JSON.stringify({
+        version: 2,
+        total: 40,
+        outOf: 100,
+        commitSha: "c".repeat(40),
+        components: [],
+        measuredAt: "2026-11-11T00:00:00.000Z",
+      }),
     ],
   );
   await refreshPages();

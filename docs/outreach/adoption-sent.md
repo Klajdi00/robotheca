@@ -64,6 +64,13 @@ from Klajdi00 after the same-day checks (no new commit, no earlier issue):
 | MEVIUS | https://github.com/haraduka/mevius/issues/4 |
 | Hoverbot | https://github.com/mjbots/hoverbot/issues/2 |
 
+The thank-you on AgiPIX's issue #21 (the 5th; the owner's OK of the
+rewritten text that evening), posted at 21:18 UTC from Klajdi00 after
+tonight's deploy, once the page showed GPL-3.0, the parts list (34
+lines at 8ad9c03, from bom.md, the site's mirror of bom/BOM.md) and
+about €4,430: https://github.com/SasaKuruppuarachchi/agipix/issues/21#issuecomment-6807262603
+(read back: identical).
+
 The pull request:
 
 | Robot | Pull request | At the creator's newest commit |

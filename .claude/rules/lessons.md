@@ -94,6 +94,11 @@ day a mistake happens or the owner corrects something.
   (LeKiwi has no STS3215 line in the test database, 2026-11-10).
 - A test doing real work gets its own timeout; a test failing only in full
   runs on `next dev` is checked on a build.
+- A browser test that inserts a published GitHub robot gives it a score
+  measured at its own commit (/explore's order test reads every card); a
+  change to a page with its own browser test (the Thingiverse pilot's
+  "only Thingiverse links") runs that test's rule before the commit (the
+  full check of e07134c, 2026-11-11).
 - Code a test runs with its own clock (`now`) writes that clock, never the
   database's `now()` (the weekly look's test, written for 9 November,
   failed from 11 November).
