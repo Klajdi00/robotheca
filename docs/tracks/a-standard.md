@@ -316,6 +316,42 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
   rule with its unit tests and the lead's read-only dry run; (4) B13
   without its spec sheet ("I'd build this", /rankings, Related robots),
   its /privacy lines to the owner first.
+- **2026-11-11: the 1.1 proposal is ready for the owner**:
+  docs/proposals/robotheca-yaml-1.1.md. A proposal only: nothing in
+  spec/, src/lib/robot-yaml/, the generator or any page is changed. It
+  holds the rules 1.1 keeps, every field in eleven groups (name, type,
+  example, card part, what is read today, the checker's message, how the
+  form fills it), B13's spec sheet as thirteen defined `specs` keys, a
+  short and a full example file, the editor comment and the two schema
+  addresses, the checker's new messages and notes, who wins when two
+  sources disagree, the form, the effort (about 11 to 13 days in six
+  steps after the press week) with its tests, and ten questions with a
+  recommendation each. Three additions of mine are marked (`language`,
+  `country`, `media.hero_alt`).
+  - Checked: each "today" line against the code; the quoted messages
+    against src/lib/robot-yaml/errors.ts; every YAML example parses, and
+    the two whole files pass today's checker once their 1.1 fields are
+    taken out (so the fields shared with 1.0 are written correctly); the
+    spec keys the seed files and the import's card write today fit the
+    proposed types.
+  - Not checkable from here, listed in its section 11: the editor
+    extension's schema versions and SchemaStore's rules (outside sites:
+    the lead, before the release day); how many live robots would fill
+    each field (a read-only count by the lead, step 0); the owner's
+    mock-ups of the card's back.
+- **For the owner: the classroom licence question** (from B13,
+  question 6). Should robots under a non-commercial licence be in the
+  "For the classroom" collection (track C builds it)?
+  (a) _Recommended:_ yes, with the licence and "Commercial use" line
+  shown on each card exactly as on the robot's page, and one neutral line
+  on the collection: "Some of these robots are under a non-commercial
+  licence: read it before using one in a paid course." The collection
+  says what the files state and makes no promise about what a school may
+  do; the line's words go on the lawyer's list. Robots with no licence
+  or an unclear one are out already (the collection takes "Ready to
+  build" only).
+  (b) No: only robots whose licences allow commercial use. Simpler, but
+  it hides many teaching robots from the people they were made for.
 
 ### The next brief (B12, B14, B13, B15, the B10 plan): 2026-11-08, evening
 
