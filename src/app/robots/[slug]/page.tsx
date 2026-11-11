@@ -1372,7 +1372,21 @@ export default async function RobotPage({
           <div className="min-w-0 lg:col-start-2 lg:row-start-3">
             {thing ? (
               <p className="mt-3 text-[13px] leading-[1.6] text-muted">
-                Source:{" "}
+                {thing.original ? (
+                  <>
+                    Original design:{" "}
+                    <External
+                      href={thing.original.url}
+                      className={`font-semibold text-text ${inlineLink}`}
+                    >
+                      {thing.original.name}
+                    </External>
+                    , by {thing.original.by} ({thing.original.license}). This
+                    page: the copy on{" "}
+                  </>
+                ) : (
+                  <>Source: </>
+                )}
                 <External
                   href={thingUrl(thing)}
                   className={`font-semibold text-text ${inlineLink}`}
@@ -1545,9 +1559,13 @@ export default async function RobotPage({
                     {bomFrom ? (
                       <>
                         , from{" "}
-                        <External href={bomFrom.url} className={sectionLink}>
-                          {bomFrom.text}
-                        </External>
+                        {bomFrom.url ? (
+                          <External href={bomFrom.url} className={sectionLink}>
+                            {bomFrom.text}
+                          </External>
+                        ) : (
+                          bomFrom.text
+                        )}
                         , read on{" "}
                         {kitDay.format(new Date(`${bomFrom.readOn}T00:00:00Z`))}
                       </>

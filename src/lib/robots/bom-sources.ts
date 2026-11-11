@@ -3,15 +3,21 @@
 // Asimov 1, from Menlo Research's bill of materials on Google Sheets; Emre
 // Can Kartal of Menlo sent the sheet himself for this page on 10 November,
 // and the owner's reply tells him exactly what the page shows; nothing
-// read by a script). The "What to buy" section credits it and links it, as
-// it names a repository's BOM file otherwise. Matched by repository, never
-// by slug (lessons.md).
+// read by a script). The "What to buy" section credits it, as it names a
+// repository's BOM file otherwise, and links it only to an address the
+// maker publishes itself (the owner, 2026-11-11: never the one sent by
+// email). Matched by repository, never by slug (lessons.md).
 
 export interface BomSource {
   repo: string;
-  /** The link's words, naming the maker. */
+  /** The credit's words, naming the maker. */
   text: string;
-  url: string;
+  /**
+   * The document's address, only when the maker publishes it itself.
+   * Menlo Research sends its bill of materials by email after a form
+   * (docs.menlo.ai/llms-full.txt, read 2026-11-11), so Asimov 1's has none.
+   */
+  url?: string;
   /** YYYY-MM-DD, the day the owner took the list. */
   readOn: string;
   /**
@@ -25,7 +31,6 @@ export const BOM_SOURCES: BomSource[] = [
   {
     repo: "https://github.com/menloresearch/asimov-1",
     text: "Menlo Research's bill of materials",
-    url: "https://docs.google.com/spreadsheets/d/1jjg_APakSDXTwAB9CK5qweG_mqn4gfzw/edit?gid=111726467#gid=111726467",
     readOn: "2026-11-10",
     noCost: "Not stated: Menlo Research's parts list gives no prices",
   },
