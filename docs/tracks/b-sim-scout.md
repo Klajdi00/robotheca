@@ -5,6 +5,24 @@ then docs/SIM_REPLAY_PLAN.md (part b), docs/SCOUT_PLAN.md (with the
 owner's answers at its top), docs/SIM_LOAD_TIME.md, src/lib/simulate/,
 src/components/simulate/, src/app/robots/[slug]/try/.
 
+## Added 2026-11-11 (afternoon)
+
+- **The second trial's file lists are on main**:
+  tests/fixtures/scout/second-trial-2026-11-09.json (the 20 finds, paths
+  only, files only, read through GitHub's API on the server on 11
+  November at each default branch; none truncated; the 3 possibly
+  buildable named in `possiblyBuildable`). Use it for item 4's unit
+  tests.
+- **Sim-ready: compare the exact drift** (the owner: "compare the exact
+  drift, not the rounded millimetres. Track B does it after the scout
+  rule. The label stays off."). physics.ts rounds endDrift to 1 mm
+  before comparing it with the 1 cm limit, so openzero's "10 mm" may be
+  9.5 to 10.5 mm. After the scout rule: compare the unrounded value
+  (keep the rounded one for display if you like), a unit test at the
+  boundary, and say in your status which robots change verdict on the
+  stored measures. The Sim-ready label stays off until after the press
+  week.
+
 ## Brief (the owner, 2026-11-10): the scout's tighter rule: start here
 
 Nothing has reached origin from this track since 9 November (09:10):

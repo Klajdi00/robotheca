@@ -8,10 +8,14 @@ November the root LICENSE changed from CC0-1.0 to GPL-3.0. Post only if
 the owner lets the re-read through (daily report of 10 November,
 decision 1); then the page shows both.
 
+**The owner's OK (2026-11-11):** "posted after the deploy once the page
+shows it. Start it with 'Thank you for pricing every part!'". Counted in
+that day's five (a comment, counted to be safe).
+
 ---
 
-Thank you, Sasa! A price for every part in bom/BOM.md is exactly what
-people need before they start a build.
+Thank you for pricing every part! A price for each line of bom/BOM.md is
+exactly what people need before they start a build.
 
 The Agipix page on Robotheca now shows the new parts list and its
 estimated cost, with the licence as your LICENSE file states it today
