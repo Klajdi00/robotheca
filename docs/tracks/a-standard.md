@@ -4,6 +4,37 @@ Branch: `track/a-standard`. Read docs/tracks/README.md first (the rules),
 then docs/ROBOTHECA_YAML_PLAN.md (the plan and the owner's decisions),
 spec/robot-yaml-v0.1.md, src/lib/robot-yaml/, src/app/robot-yaml/.
 
+## Added 2026-11-11 (night): the owner's answers, for the deploy before the press week
+
+1. **Hong Kong, one rule (the owner)**: "any location that names Hong
+   Kong, with or without 'SAR' or 'China', counts as Hong Kong (HK)".
+   "Hong Kong", "Hong Kong SAR", "Hong Kong, China", "Hong Kong SAR,
+   China", "HongKong"… all HK; make the rule and its test match (the
+   dry run counted "Hong Kong SAR, China" as HK and "Hong Kong, China"
+   as two places).
+2. **Country names**: keep the standard data's names (Unicode CLDR, as
+   browsers give them: "Hong Kong SAR China", "Taiwan"); Robotheca
+   writes none of its own. **TheRobotStudio's "France"** (SO-101, HopeJr,
+   Robot Nano Hand): fine (the owner).
+3. **The stated location goes in the deploy before the press week**
+   (the lead's dry run was clean but for Hong Kong): after 1, in one
+   commit as your status says: `PERSON_ORIGINS_LIVE = true`, /privacy's
+   date, the switch's test. The lead checks /privacy#origin and a
+   "Robots from <country>" page live, then runs the script with
+   `--write` after a backup.
+4. **"I'd build this" (c7a804d): the owner says yes to its /privacy
+   lines**, word for word as in your status (the "When you sign in"
+   paragraph, the "How long we keep it" line, the "Why we may use it"
+   line gaining them, "Download my data" and "Delete my account" naming
+   them). In **one commit**: those lines and `BUILD_INTEREST_OPEN =
+   true`, its test changed. Checked by the lead (the route, the store,
+   the count from three, the migration): fine.
+5. Then "Ready for the check: <commits>"; the lead merges and runs the
+   full check for that deploy. **Your heading on /privacy** ("A robot's
+   country of origin") is shown to the owner with the deploy's
+   description. **The 1.1 answers**: the lead has not received them
+   either; the owner is told.
+
 ## Added 2026-11-11 (evening): the stated location, after the lead's dry run
 
 The lead ran `npm run robots:origin-people` read-only on the live data

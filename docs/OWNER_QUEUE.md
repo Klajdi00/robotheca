@@ -16,6 +16,23 @@ approval.
 
 ## Now (2026-11-04)
 
+**2026-11-11 (evening), the owner's answers:**
+- **AgiPIX's thank-you**: OK, posted after tonight's deploy once the page
+  shows it.
+- **Track C's ID card and RBT numbers**: checked and merged (757ec9f,
+  e6569de with the card on listed robots); after the deploy before the
+  press week and a backup, `robots:rbt-numbers` dry run shown to the owner
+  (RBT-000001 SO-101, the first 10), written only on the owner's OK.
+- **The stated location**: France fine for TheRobotStudio; country names
+  as Unicode CLDR gives them; one rule for Hong Kong (any location naming
+  it counts as HK); in the deploy before the press week with its
+  /privacy paragraph (track A's brief).
+- **"I'd build this"**: yes to its /privacy lines; switched on with them
+  in one commit, in the deploy before the press week, after the lead's
+  check (done: fine).
+- **Track B's scout rule**: the third trial, read only, its result with
+  what it leaves out (a real robot dropped by its name?).
+
 **2026-11-11 (late afternoon), the owner's answers:**
 - **MEVITA, MEVIUS, Hoverbot issues**: sent (5 of 5 that day with Upkie
   and the AgiPIX comment).
