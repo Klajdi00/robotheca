@@ -22,7 +22,9 @@ import {
 // read the dry run's "still moving" failures.
 // 4 (2026-11-08): joints only torque or speed motors drive are held by
 // Robotheca's joint targets during the check (the owner's yes).
-export const PHYSICS_VERSION = 4;
+// 5 (2026-11-11): the drift is stored exact, not rounded to the
+// millimetre, so the 1 cm limit compares the real value.
+export const PHYSICS_VERSION = 5;
 
 /** Simulated time: long enough for a held robot to settle. */
 export const SETTLE_SECONDS = 3;
@@ -280,7 +282,9 @@ export function measurePhysics(
 
     return {
       tiltDegrees,
-      endDrift: Math.round(endDrift * 1000) / 1000,
+      // The exact drift (the owner, 2026-11-11): rounded to the millimetre,
+      // 10.4 mm read as 10 mm and passed the 1 cm limit.
+      endDrift,
       fastestPart: fastest >= 0 ? model.body(fastest).name || null : null,
       heldJoints: held.length,
       seconds: Math.round(steps * timestep * 1000) / 1000,
@@ -416,7 +420,7 @@ export function judgePhysics(measures: PhysicsMeasures): PhysicsCheck {
     );
   if (m.finite && m.endDrift > PHYSICS_LIMITS.endDrift)
     problems.push(
-      `It was still moving after ${m.seconds} seconds (a part moved ${(m.endDrift * 100).toFixed(1)} cm in the last half second).`,
+      `It was still moving after ${m.seconds} seconds (a part moved ${(m.endDrift * 1000).toFixed(1)} mm in the last half second).`,
     );
   if (m.invalidMasses > 0)
     problems.push(

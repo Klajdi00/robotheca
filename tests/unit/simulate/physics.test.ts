@@ -265,8 +265,18 @@ describe("judgePhysics", () => {
       endDrift: 0.028,
     };
     expect(judgePhysics(nanoloong).problems).toEqual([
-      "It was still moving after 3 seconds (a part moved 2.8 cm in the last half second).",
+      "It was still moving after 3 seconds (a part moved 28.0 mm in the last half second).",
     ]);
+  });
+
+  it("compares the exact drift with the 1 cm limit, never a rounded one (the owner, 2026-11-11)", () => {
+    // Rounded to the millimetre, 10.4 mm read as 10 mm and passed.
+    expect(judgePhysics({ ...good, endDrift: 0.0104 }).problems).toEqual([
+      "It was still moving after 3 seconds (a part moved 10.4 mm in the last half second).",
+    ]);
+    expect(judgePhysics({ ...good, endDrift: 0.01 }).passed).toBe(true);
+    expect(judgePhysics({ ...good, endDrift: 0.0099 }).passed).toBe(true);
+    expect(judgePhysics({ ...good, endDrift: 0.010001 }).passed).toBe(false);
   });
 
   it("fails a model with nothing that moves", () => {
@@ -283,4 +293,19 @@ describe("judgePhysics", () => {
     );
     expect(physicsCheck(null)).toBe(null);
   });
+});
+
+describe("the stored drift is the measured one", () => {
+  it("keeps more than millimetre precision from the check", async () => {
+    // A box still falling at the end: its drift is no whole number of
+    // millimetres.
+    const sag = await run(
+      `<mujoco><worldbody><body name="b" pos="0 0 1"><freejoint/><geom type="box" size="0.1 0.1 0.1" mass="1"/>
+        <body name="c" pos="0 0 0.2"><joint name="h" type="hinge" range="-1 1" actuatorfrcrange="-2 2"/><geom type="box" size="0.05 0.05 0.05" mass="0.2"/></body>
+      </body></worldbody></mujoco>`,
+      "scene.xml",
+    );
+    expect(sag.endDrift).toBeGreaterThan(0);
+    expect(Math.round(sag.endDrift * 1000) / 1000).not.toBe(sag.endDrift);
+  }, 60_000);
 });
