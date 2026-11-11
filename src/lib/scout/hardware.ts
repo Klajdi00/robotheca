@@ -16,7 +16,11 @@ import type { FileKind } from "./github";
 //    file; a find without a licence file is never "possibly buildable": it
 //    goes to "No licence found: ask the creator".
 
-/** The kinds that make a repository buildable. */
+/**
+ * The kinds that make a repository buildable. A circuit board counts (the
+ * owner, 2026-11-11: a micromouse or a PCB drone is a whole robot made of
+ * boards; the review sorts out boards that are only parts).
+ */
 export const BUILD_KINDS: ReadonlySet<FileKind> = new Set([
   "print",
   "cad",
