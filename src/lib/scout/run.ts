@@ -2,6 +2,7 @@ import type { PrismaClient } from "@/generated/prisma/client";
 import { loadSurvey, type SurveyEntry } from "@/lib/import/survey";
 import { GitHubError } from "@/lib/github/types";
 import type { Evidence } from "./evidence";
+import { READ_FIRST } from "./hardware";
 import type { Find, SearchReport } from "./github";
 
 // The scout's daily run (BUILD_PLAN 2c, docs/SCOUT_PLAN.md): what the
@@ -70,6 +71,7 @@ export function scoutNotes(find: Find, day: string): string {
     `Found by the scout on ${day} (${find.via.join(", ")}).`,
     files ? `Files: ${files}${find.files.length > 5 ? ", …" : ""}.` : "",
     find.papers?.length ? `Paper: ${find.papers.join(", ")}.` : "",
+    find.note ?? "",
   ]
     .filter(Boolean)
     .join(" ")
@@ -204,7 +206,8 @@ export async function withEvidence(
     const yaml = f.files.some((x) => x.kind === "robotheca_yaml");
     // A simulator, a model for one or a collection of models is no build
     // (a robotheca.yaml is the creator saying it is a robot).
-    if (!yaml && ev.notABuild) {
+    // …unless it has a parts list or CAD: then a person reads it first.
+    if (!yaml && ev.notABuild && !ev.readFirst) {
       leftOut.notBuilds++;
       continue;
     }
@@ -223,6 +226,7 @@ export async function withEvidence(
         files,
         licence: ev.licence,
         group: ev.group,
+        ...(!yaml && ev.readFirst && { note: READ_FIRST }),
       },
       kinds: ev.kinds.length,
       yaml,

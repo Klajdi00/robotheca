@@ -3,11 +3,13 @@ import type { Evidence } from "@/lib/scout/evidence";
 import type { Find } from "@/lib/scout/github";
 import {
   hardwareIn,
+  keptToRead,
   licenceOf,
   NO_LICENCE,
   notABuild,
+  READ_FIRST,
 } from "@/lib/scout/hardware";
-import { withEvidence } from "@/lib/scout/run";
+import { scoutNotes, withEvidence } from "@/lib/scout/run";
 
 // The scout's tighter rule (the owner's brief of 2026-11-10): hardware is
 // a parts list, CAD or print files OUTSIDE a model's folder; simulators and
@@ -54,14 +56,17 @@ describe("hardwareIn", () => {
     // A parts list inside a model folder still counts.
     expect(hardwareIn(["description/parts_list.md"]).kinds).toEqual(["parts"]);
     // A URDF at the root does not make the whole repository a model.
-    expect(hardwareIn(["robot.urdf", "stl/leg.stl"]).kinds).toEqual(["print"]);
+    expect(
+      hardwareIn(["robot.urdf", "stl/leg.stl", "stl/arm.stl"]).kinds,
+    ).toEqual(["print"]);
   });
 });
 
 describe("no separate model folder (the owner, 2026-11-11)", () => {
   it("counts a top-level meshes/ as print files when the model file is at the top", () => {
     expect(
-      hardwareIn(["robot.urdf", "meshes/Chassis.stl", "main.py"]).kinds,
+      hardwareIn(["robot.urdf", "meshes/Chassis.stl", "meshes/Holder.stl"])
+        .kinds,
     ).toEqual(["print"]);
   });
 
@@ -164,6 +169,7 @@ describe("withEvidence with the tighter rule", () => {
     files: [],
     kinds: ["print"],
     notABuild: null,
+    readFirst: false,
     licence: "MIT",
     group: "buildable",
     ...over,
@@ -191,5 +197,90 @@ describe("withEvidence with the tighter rule", () => {
       ["a/no-licence-popular", "ask_creator", NO_LICENCE],
     ]);
     expect(leftOut).toEqual({ noHardware: 1, notBuilds: 2, unread: 0 });
+  });
+});
+
+// The third trial (2026-11-11, docs/sim-ready/scout-third-trial-2026-11-11.md):
+// its finds came without file lists, so these are sample lists shaped as
+// the lead's write-up describes each one.
+describe("the third trial's three changes", () => {
+  it("does not count print files inside a simulation's resources (IHMC's examples)", () => {
+    const ihmc = hardwareIn([
+      "example-simulations/src/main/resources/models/valkyrie/pelvis.stl",
+      "example-simulations/src/main/resources/models/valkyrie/torso.stl",
+      "ihmc-robotics-toolkit/src/main/java/Robot.java",
+    ]);
+    expect(ihmc.kinds).toEqual([]);
+    expect(ihmc.modelFiles).toBe(2);
+  });
+
+  it("does not count one printable file beside a robot model (the student simulation projects)", () => {
+    expect(
+      hardwareIn(["robot.urdf", "base_link.STL", "sim.slx"]).kinds,
+    ).toEqual([]);
+    // Several print files beside a model count; one with no model too
+    // (Climbing-Robot: one STL in 3D_Printing/).
+    expect(
+      hardwareIn(["robot.urdf", "print/a.stl", "print/b.stl"]).kinds,
+    ).toEqual(["print"]);
+    expect(hardwareIn(["3D_Printing/holder.stl", "main.ino"]).kinds).toEqual([
+      "print",
+    ]);
+  });
+
+  it("keeps a find named like a model when it has a parts list or CAD, for a person to read", () => {
+    const sim = notABuild({
+      name: "legged_robot_model",
+      description: null,
+      hardware: { urdfFolders: 1 },
+    });
+    expect(sim).toBe("simulator");
+    expect(keptToRead(sim, ["parts", "print"])).toBe(true);
+    expect(keptToRead(sim, ["cad"])).toBe(true);
+    expect(keptToRead(sim, ["board"])).toBe(true);
+    // Print files alone do not save it; a collection is never kept.
+    expect(keptToRead(sim, ["print"])).toBe(false);
+    expect(keptToRead(sim, [])).toBe(false);
+    expect(keptToRead("collection", ["cad", "parts"])).toBe(false);
+    expect(keptToRead(null, ["parts"])).toBe(false);
+  });
+
+  it("marks such a find in the run, and still drops one without a parts list or CAD", async () => {
+    const find = (fullName: string): Find => ({
+      url: `https://github.com/${fullName}`,
+      fullName,
+      description: null,
+      stars: null,
+      topics: [],
+      files: [],
+      via: ["urdf"],
+      fork: false,
+      archived: false,
+    });
+    const base: Evidence = {
+      stars: 1,
+      description: null,
+      fork: false,
+      archived: false,
+      files: [],
+      kinds: ["parts"],
+      notABuild: "simulator",
+      readFirst: true,
+      licence: "MIT",
+      group: "buildable",
+    };
+    const evidence: Record<string, Evidence> = {
+      "a/arm_model": base,
+      "a/arm_sim": { ...base, kinds: ["print"], readFirst: false },
+    };
+    const { kept, leftOut } = await withEvidence(
+      Object.keys(evidence).map(find),
+      async (name) => evidence[name],
+    );
+    expect(kept.map((f) => [f.fullName, f.note])).toEqual([
+      ["a/arm_model", READ_FIRST],
+    ]);
+    expect(leftOut.notBuilds).toBe(1);
+    expect(scoutNotes(kept[0], "2026-11-11")).toContain("Read it first:");
   });
 });

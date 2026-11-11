@@ -30,6 +30,7 @@ const ev = (over: Partial<Evidence> = {}): Evidence => ({
   files: [],
   kinds: [],
   notABuild: null,
+  readFirst: false,
   licence: "MIT",
   group: "buildable",
   ...over,

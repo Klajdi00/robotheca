@@ -45,6 +45,14 @@ const MODEL_FOLDER =
 /** Files a simulator loads: their folder, and those below, is a model's. */
 const MODEL_FILE = /\.(urdf|xacro|sdf|mjcf)$|(^|\/)scene[^/]*\.xml$/i;
 
+/**
+ * Folders of a simulation (the third trial, 2026-11-11: IHMC's
+ * example-simulations/src/main/resources/models/…): what is below them is
+ * a simulation's resources, never parts to make.
+ */
+const SIMULATION_FOLDER =
+  /(^|[-_.])(sim|sims|simulator|simulators|simulation|simulations|pybullet|webots|isaac|isaacsim|isaaclab)([-_.]|$)/i;
+
 const dirname = (path: string) => path.split("/").slice(0, -1).join("/");
 
 /** The folders (and everything below them) that are a model's. */
@@ -54,7 +62,7 @@ export function modelFolders(paths: Iterable<string>): Set<string> {
   for (const path of all) {
     const parts = path.split("/");
     for (let i = 0; i < parts.length - 1; i++)
-      if (MODEL_FOLDER.test(parts[i])) {
+      if (MODEL_FOLDER.test(parts[i]) || SIMULATION_FOLDER.test(parts[i])) {
         folders.add(parts.slice(0, i + 1).join("/"));
         break;
       }
@@ -122,6 +130,17 @@ export function hardwareIn(paths: Iterable<string>): Hardware {
     }
     found.push({ path, kind });
   }
+  // Print files alone: one printable file beside a robot model is the
+  // model's mesh, not a part to print (the third trial: two student
+  // simulation projects, one STL beside a URDF). Several count, one with
+  // no model anywhere counts, and so does one beside CAD, a board or a
+  // parts list.
+  const prints = found.filter((f) => f.kind === "print");
+  const others = found.some((f) => f.kind !== "print" && f.kind !== "urdf");
+  if (prints.length === 1 && !others && all.some((p) => MODEL_FILE.test(p))) {
+    found.splice(found.indexOf(prints[0]), 1);
+    modelFiles++;
+  }
   found.sort(
     (a, b) =>
       ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) ||
@@ -182,6 +201,27 @@ export function notABuild(repo: {
   if (NAME.test(repo.name) || DESCRIPTION.test(description)) return "simulator";
   if (SOFTWARE.test(description)) return "software";
   return null;
+}
+
+/** What a person reads beside a find kept despite its name. */
+export const READ_FIRST =
+  "Read it first: its name or description says simulator, model or software, but it has a parts list or CAD files.";
+
+/**
+ * The softer name rule (the owner, 2026-11-11): a name or description
+ * that says simulator, model or software drops a find only when it has
+ * no parts list and no CAD source (mechanical or a board) outside model
+ * folders; with either it stays, marked for a person to read. A
+ * collection of models is dropped whatever it holds.
+ */
+export function keptToRead(
+  notBuild: NotABuild | null,
+  kinds: readonly FileKind[],
+): boolean {
+  return (
+    (notBuild === "simulator" || notBuild === "software") &&
+    kinds.some((k) => k === "parts" || k === "cad" || k === "board")
+  );
 }
 
 export type FindGroup = "buildable" | "ask_creator";

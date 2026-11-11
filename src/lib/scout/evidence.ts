@@ -3,6 +3,7 @@ import type { FileKind } from "./github";
 import {
   type FindGroup,
   hardwareIn,
+  keptToRead,
   licenceOf,
   type NotABuild,
   notABuild,
@@ -27,6 +28,8 @@ export interface Evidence {
   kinds: FileKind[];
   /** A simulator, a model for one, a dataset, or a collection of models. */
   notABuild: NotABuild | null;
+  /** Kept despite its name, for a person to read first (keptToRead). */
+  readFirst: boolean;
   /** The licence line shown beside the find. */
   licence: string;
   /** "ask_creator": no licence file, never listed as possibly buildable. */
@@ -47,6 +50,11 @@ export async function readEvidence(
   );
   const tree = await reader.tree(repo.owner.login, repo.name, sha);
   const hardware = hardwareIn(tree.keys());
+  const notBuild = notABuild({
+    name: repo.name,
+    description: repo.description,
+    hardware,
+  });
   return {
     stars: repo.stars,
     description: repo.description,
@@ -54,11 +62,8 @@ export async function readEvidence(
     archived: repo.archived,
     files: hardware.files,
     kinds: hardware.kinds,
-    notABuild: notABuild({
-      name: repo.name,
-      description: repo.description,
-      hardware,
-    }),
+    notABuild: notBuild,
+    readFirst: keptToRead(notBuild, hardware.kinds),
     ...licenceOf(repo.licenseSpdx, hardware.licenceFiles),
   };
 }

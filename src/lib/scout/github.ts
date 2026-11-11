@@ -76,6 +76,8 @@ export interface Find {
   licence?: string;
   /** "ask_creator": no licence file, never listed as possibly buildable. */
   group?: "buildable" | "ask_creator";
+  /** What a person reads first about it (kept despite its name). */
+  note?: string;
   fork: boolean;
   archived: boolean;
 }

@@ -1,7 +1,12 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { hardwareIn, licenceOf, notABuild } from "@/lib/scout/hardware";
+import {
+  hardwareIn,
+  keptToRead,
+  licenceOf,
+  notABuild,
+} from "@/lib/scout/hardware";
 
 // The tighter rule on the second trial's 20 real finds (the owner's brief
 // of 2026-11-10, step 4): the file lists the lead read through GitHub's
@@ -39,8 +44,8 @@ const spdx = (r: TrialRepo) =>
 function verdict(r: TrialRepo): Verdict {
   const hardware = hardwareIn(r.paths);
   const name = r.repo.split("/")[1];
-  if (notABuild({ name, description: r.description, hardware }))
-    return "dropped";
+  const notBuild = notABuild({ name, description: r.description, hardware });
+  if (notBuild && !keptToRead(notBuild, hardware.kinds)) return "dropped";
   if (hardware.kinds.length === 0) return "dropped";
   return licenceOf(spdx(r), hardware.licenceFiles).group;
 }
