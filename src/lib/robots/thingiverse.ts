@@ -21,6 +21,16 @@ export interface ThingiverseDesign {
   licenseId: string;
   /** Whether the GitHub and Thingiverse names were shown to be one person. */
   sameCreator: boolean;
+  /**
+   * The original design the copy comes from, credited first on the page
+   * (the owner, 2026-11-11), linked to its own folder at a pinned commit.
+   */
+  original?: {
+    name: string;
+    by: string;
+    license: string;
+    url: string;
+  };
   /** Files only on Thingiverse: shown as placeholders until the API key. */
   onlyOnThingiverse: string[];
   /**
@@ -42,6 +52,15 @@ export const THINGIVERSE_DESIGNS: ThingiverseDesign[] = [
     // GitHub: login ToolKnox, name "Tom", no link to Thingiverse in the
     // profile or the README (2026-11-05): not confirmed.
     sameCreator: false,
+    // The owner, 2026-11-11: ODRI's original first, linked to its folder;
+    // then TomKnox's copy on Thingiverse, then ToolKnox on GitHub. The
+    // file and download links stay as they are (the pilot page).
+    original: {
+      name: "Solo-8 (Quadruped Robot 8dof v2)",
+      by: "Felix Grimminger and the Open Dynamic Robot Initiative",
+      license: "BSD-3-Clause",
+      url: "https://github.com/open-dynamic-robot-initiative/open_robot_actuator_hardware/tree/66af1522b4fba0ec4a1d7790e66f5e4652208d30/mechanics/quadruped_robot_8dof_v2",
+    },
     onlyOnThingiverse: [
       "Build guide (PDF)",
       "Parts list, BOM (PDF)",
