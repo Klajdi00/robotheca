@@ -5,6 +5,19 @@ then docs/SIM_REPLAY_PLAN.md (part b), docs/SCOUT_PLAN.md (with the
 owner's answers at its top), docs/SIM_LOAD_TIME.md, src/lib/simulate/,
 src/components/simulate/, src/app/robots/[slug]/try/.
 
+## Added 2026-11-11 (later)
+
+- **The descriptions and licence readings are in** the second trial's
+  file (39ea54c on main): each find has `description` (GitHub's, or
+  null), `license` (the repository's spdx_id as GitHub gives it,
+  NOASSERTION included, or null) and `licenseFile` (the path GitHub read,
+  or null). Merge main, then aviz and the licence groups.
+- **The exact drift (edf5d36) is on main** (cherry-picked by the lead as
+  6d013cc; physics and Sim-ready unit tests pass). It goes in the deploy
+  before the press week (the owner); after that deploy the lead runs
+  `npm run robots:simulate -- --all` before the next dry run. The label
+  stays off.
+
 ## Added 2026-11-11 (afternoon)
 
 - **The second trial's file lists are on main**:

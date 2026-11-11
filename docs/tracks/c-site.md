@@ -24,6 +24,14 @@ docs/ACCOUNTS_PLAN.md (b).
   Open Duck Mini v2, PAROL6, reBot DevArm B601-DM, SO-101), then
   dummy-robotic-arm, micro-wheeled-leg-robot and electronbot (6 October).
   By this rule RBT-000001 is Koch v1.1, not SO-101: the owner decides.
+  **The owner's decision (2026-11-11)**: the 7 starting robots were all
+  published together on 4 October, so their order is the owner's:
+  RBT-000001 SO-101, 000002 LeKiwi, 000003 Koch v1.1, 000004 Open Duck
+  Mini v2, 000005 PAROL6, 000006 reBot DevArm B601-DM, 000007 Koriobots;
+  **everything after them in strict creation order** (createdAt, then
+  id). Match the seven by repository, never by slug. **Nothing is
+  written yet**: the SO-101 card first, shown to the owner.
+- **Order of work (the owner): the ID card first, then /whats-new.**
 - **/whats-new** (the owner: "Yes to /whats-new showing the last 4 weeks
   with an 'Earlier weeks' button, in the deploy before the press week"):
   the page draws every week at once today (10,796 elements, about 2 s of
