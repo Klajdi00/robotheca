@@ -304,6 +304,19 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
 
 ## Status
 
+### The brief of 2026-11-10 (1.1, B13, the stated location): 2026-11-11
+
+- 2026-11-11, morning: main merged (5ee7624; this branch was fully in
+  main, a fast-forward). Nothing was in progress since f62f5ab (B10, 8
+  November, 23:29): no work was left unpushed. The brief is read.
+- Order: (1) docs/proposals/robotheca-yaml-1.1.md, a proposal only, no
+  change to spec/ or the checker: ready on Thursday 12 November, a day
+  before the brief's Friday; (2) the classroom licence question for the
+  owner, with a recommendation, sent with it; (3) the stated-location
+  rule with its unit tests and the lead's read-only dry run; (4) B13
+  without its spec sheet ("I'd build this", /rankings, Related robots),
+  its /privacy lines to the owner first.
+
 ### The next brief (B12, B14, B13, B15, the B10 plan): 2026-11-08, evening
 
 - main merged (240ca28 and after). This session now has pgvector 0.8.7
