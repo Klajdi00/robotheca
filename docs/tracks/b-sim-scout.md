@@ -228,6 +228,61 @@ the header; say so in your status when you add it).
 
 ## Status
 
+### 2026-11-11 (afternoon): the real lists (18 of 20), the exact drift
+
+Main merged (52f3433).
+
+**The file lists** (tests/fixtures/scout/second-trial-2026-11-09.json):
+all 20 are there with every path, but **each find has only its name,
+commit and paths: no description and no licence reading** (I had asked
+for both). The test (tests/unit/scout/second-trial.test.ts, 0a4b5a1)
+therefore runs the rule on names and files alone.
+
+**Result: 18 of 20 as the owner expects.** Marcos possibly buildable (a
+parts list, print files, a LICENSE file); SlabRobot under "No licence
+found: ask the creator" (a parts list, no licence file); 16 of the 17
+others dropped. **Not ready for the check**: two are open, each an
+expected failure in the test (it turns red the day the rule is right):
+1. **modulino_smars is dropped; the owner expects it under "ask the
+   creator".** Its ten print files (SMARS Chassis.stl, Modulino
+   Holder.stl, battery-9v.stl…) are in `meshes/`, beside its `robot.urdf`,
+   and it has nothing else (no parts list, no CAD). Rule 1 of the brief
+   says meshes in a model's folder are not hardware; step 4 says this
+   find stays. Question 1 below.
+2. **aviz is kept (under "ask the creator"); it should drop.** It is a
+   visualisation program: 9 STL files in `image_src/`, outside any model
+   folder, and nothing in its name says what it is. Its description
+   probably does. **For the lead**: the 20 descriptions and GitHub's
+   licence readings (spdx_id, NOASSERTION as it is), added to the same
+   file as `description` and `license` per find; then I test the
+   description rule on real text, and the licence groups on GitHub's own
+   reading.
+- A board counts as hardware (the owner, 2026-11-11), noted in
+  hardware.ts.
+
+**Ready for the check: the exact drift** (edf5d36; the label stays off).
+The Sim-ready check stored the last half second's drift rounded to the
+millimetre, so 10.4 mm read as 10 mm and passed the 1 cm limit. It is now
+stored as measured and compared exact; the reason gives millimetres with
+one decimal. PHYSICS_VERSION 5: the stored, rounded measures are no
+longer judged, so after the deploy every robot is checked again
+(`npm run robots:simulate -- --all`) before a dry run; until then every
+robot reads "Checked with an older physics check" (nothing shows: the
+label is off). openzero ("exactly 10 mm") and micro-dog (9 mm) are the
+two that may change.
+- Checks: lint, type check, unit tests (2,094 passed, the 2 expected
+  failures above), the simulate and scout database tests.
+
+**Questions for the owner:**
+1. **modulino_smars**: its print files sit in a folder named `meshes/`.
+   Options: (a) keep rule 1 as written: it drops, and the scout misses
+   robots that keep their print files in `meshes/`; (b) count `meshes/`
+   as print files when the repository has no separate model folder (its
+   URDF at the top level, as here): modulino_smars then goes under "ask
+   the creator", but a model-only repository built the same way would
+   come back too (none of the other 19 is). **I recommend (b)**, tested
+   on the 20 before it is called ready.
+
 ### 2026-11-11: the scout's tighter rule built; waiting for the 20 file lists
 
 Main merged (120a861). **Built, not ready for the check yet** (5162590;
