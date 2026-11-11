@@ -460,6 +460,180 @@ keep it when you merge main.
 
 ## Status
 
+### 2026-11-11 (afternoon, later): the Robot ID card's front, ready for the check
+
+The owner's decisions (2026-11-11): the share image light; the card at the
+top of "Licence and credits" (B) with a "Robot ID" link in the header; the
+RBT rule approved, the seven robots of 4 October in the owner's order
+(SO-101, LeKiwi, Koch v1.1, Open Duck Mini v2, PAROL6, reBot DevArm
+B601-DM, Koriobots), then strict creation order; no passport line.
+
+**Ready for the check: 58c46c7, a355628, 2096c2d, bd251d9, 9af8ea6,
+cb3b4d3** (with main merged in, 10704e0):
+
+- **The card on every robot page** (src/components/robots/id-card.tsx,
+  src/lib/robots/id-card.ts, one loader src/lib/data/id-card.ts) at the
+  top of "Licence and credits" (#id-card); the header's top line has a
+  "Robot ID" link to it (with the number once given). A robot listed off
+  GitHub keeps its own page layout (HostedElsewhere) and has no card yet.
+- **The share image site-wide** (opengraph-image.tsx): the card, light,
+  1200×630, Archivo; made on first request and kept a day, as before.
+- **The RBT numbers**: migration `20261111132636_c_rbt_number`
+  (Robot.rbtNumber, unique, and the counter robot_rbt_seq); the rule in
+  src/lib/robots/rbt.ts (the seven by repository, then createdAt, then
+  id; published robots only, never a local test robot); a robot becoming
+  public gets the next number (save.ts, a listing's publication, a
+  restore), **only once the lead's run has numbered the robots live**.
+- **For the lead, after the deploy and a backup**: `npm run
+  robots:rbt-numbers` (a dry run: every number it would give; check
+  RBT-000001 is SO-101 and the seven come first), then `npm run
+  robots:rbt-numbers -- --write` (one transaction; the counter moves past
+  the highest number). The ready copies show the numbers within 5
+  minutes, the share images within a day.
+- **Checked here**: unit tests 2,098 (the card's facts, the number's
+  format and order, the QR code, the score bar), database tests 259 (the
+  numbering run and the hook on a real database); the browser test
+  (tests/e2e/id-card.spec.ts: SO-101 from the header link, values from
+  its seed file; a robot with no photo allowed and no cost; the share
+  image's size) is not run here, but its 17 checks were run against the
+  local site and pass; axe WCAG A/AA clean, light and dark, on both
+  robots; no sideways scroll at 390 px.
+
+Next: /whats-new (the last 4 weeks, "Earlier weeks"; Lighthouse before
+and after).
+
+### 2026-11-11 (afternoon): SO-101's card, for the owner
+
+Main merged in (the lead's export, tests/fixtures/id-card/so-101-live-
+2026-11-11.json; qrcode in package.json). **SO-101's card shown to the
+owner**: the share image and the page card at 390 px and desktop, light
+and dark, from the export's facts only (Type, Level, Cost €226.30;
+Apache-2.0 for both; commercial use allowed; 98/100 "Ready to build";
+"Licences read from the files at commit 5f6d2b8": no date is stored, so
+none is shown), its photo from its repository at the pinned commit
+(Apache-2.0). The RBT number's place shown as "RBT-······" in the sample
+only (a local switch, never committed): the number waits for the lead's
+read-only check and the owner's yes to the rule. No passport line (the
+owner, 2026-11-11). axe WCAG A/AA clean on the page, light and dark.
+
+- **The share image**: the photo taller; buildability with the site's
+  segmented bar (pixel widths: the renderer shares flex space unreliably,
+  barWidths, tested) and the licence side by side, level with the
+  photo's foot; the seal, the address and the QR code along the bottom.
+  One image per page, so one theme: light proposed (the site's first
+  look, and most feeds are light); dark is ready if the owner prefers.
+- **The card's place on the page, for the owner**: (A) under the header
+  as now (most seen; it repeats the photo, name, summary, cost and
+  licences just above it), or (B) at the top of "Licence and credits"
+  (the robot's identity with its licences and credits, nothing repeated
+  near the top). Recommended: **B**, which keeps each fact once in the
+  page's first screen; the share image carries the card everywhere else.
+
+### 2026-11-11: the ID card's front, built on a test robot (not for the check yet)
+
+The owner's go (2026-11-11): the qrcode library yes (the lead adds it,
+pinned, after checking its licence), SO-101's facts from the lead as a
+read-only export, the RBT rule before any number (above, aaf9f07).
+
+- **Built**: src/lib/robots/id-card.ts (what the card says, once, for the
+  page and the share image: a fact not held is left out; the score only
+  when measured at the pinned commit; joints from the creator's `dof`;
+  the brain from the "Runs on" tags), src/lib/qr.ts (the QR code's
+  squares, drawn by the card itself), src/components/robots/id-card.tsx
+  (the page card: real text, a panel with hairline rows, the logo in the
+  corner and never on the photo, the seal, the QR code with the address
+  beside it as a link). On the robot page under the header, as a preview
+  for the owner's look at SO-101; its place for good is proposed with
+  SO-101's card. Unit tests (8).
+- **For the lead**: the code imports `qrcode`. Installed here with
+  `--no-save` (package.json and the lock file untouched): **qrcode 1.5.4
+  (MIT) and @types/qrcode 1.5.6**, the versions this branch is tested
+  with. Until package.json has them, this branch's type check fails on a
+  clean checkout: not for the check before then.
+- **The share image** (1200×630) from the same facts, in Archivo (its
+  three static weights and their licence, SIL OFL 1.1, in
+  src/assets/fonts), on the site's paper; the page and the image read one
+  loader (src/lib/data/id-card.ts), so they always say the same. The
+  seal's date only when the reading is at the pinned commit. Replaces
+  today's share card on this branch, as a preview until the owner's yes.
+- **Next**: SO-101's card, as soon as its facts arrive from the lead.
+
+### 2026-11-11: the RBT number, the rule for the owner (nothing written)
+
+Robot has no "published at" field. Where a robot becomes public, read in
+the code: **(a)** a robot on GitHub is created already published by
+src/lib/ingest/save.ts (the seed, an import, a batch: one upsert; a
+re-read updates the row and never creates it again); **(b)** a robot
+listed off GitHub (OSHWHub and the like, src/lib/robots/listing-store.ts)
+is created as a draft and published later, when a person checks it (the
+day is stored in its listing: `checked.at`); **(c)** hiding and showing
+again (/admin, moderation decisions) only switches the status.
+
+**The proposed rule:**
+
+1. **First publication** = for (a), the robot's `createdAt` (the moment
+   its row was made, published); for (b), the day in `listing.checked.at`
+   (a day only: robots checked the same day are ordered by `createdAt`).
+2. **Ties** (the same moment, e.g. robots saved in one seed run): ordered
+   by the robot's id (its creation order, never changing).
+3. **Who gets one at the migration**: every robot published now, except
+   local test robots (`localOnly`), which are never public. A robot hidden
+   at that moment (a draft after a moderation decision) gets none yet;
+   when shown again, it gets the next free number. From then on a robot
+   keeps its number for good, hidden or shown.
+4. **After the migration**: a robot gets the next number the first time
+   it becomes public (save.ts, a listing's publication, a restore without
+   a number). The numbers come from a database counter that only goes
+   up, so a number is **never reused**, even if a robot is deleted (a
+   robot added again later is a new publication, with a new number).
+5. **Written** RBT-000001 (six digits); one migration on track C's branch
+   (`c_rbt_number`); the lead runs it on the live data after a backup.
+
+**One check for the lead first** (read-only, with the owner's go): if the
+live robots were seeded in one run at launch, many share their
+`createdAt` and the first numbers follow the id order instead. A count of
+robots sharing a timestamp, and the 10 earliest, show whether the order
+reads right before anything is written.
+
+**The owner decides**: this rule, or another (for example, numbers in
+alphabetical order for the robots already live, then publication order
+from now on).
+
+### 2026-11-11 (morning): brief 4, the Robot ID card's front: the plan
+
+Main merged in (5ee7624). **First**: the SO-101 card, front only, in
+Robotheca's look (docs/DESIGN.md, today's share card), shown to the
+owner before anything else is built: the share image (1200×630) and the
+card on the robot page at 390 px and desktop, light and dark.
+
+**Two things only the lead can give me** (this session cannot reach
+robotheca.org, and SO-101 is in none of my databases: the browser tests'
+seed reads GitHub):
+
+1. **SO-101's facts as the live page shows them**: its Robot row (and its
+   score, reading date and photo with its licence) exported read-only, or
+   the live page's HTML saved into the repository; whichever the owner
+   allows. Nothing on the card will come from anywhere else.
+2. **A QR code library** (a new dependency, the lead's call):
+   `qrcode` (MIT, no runtime dependency on the server side) to draw the
+   QR as SVG. The alternative is a small encoder of our own (no
+   dependency, about a day more, harder to trust without a decoder to
+   test it). Recommended: `qrcode`.
+
+**Meanwhile, today**: the card itself (one component for the page and
+the share image), built and checked on a test robot, so SO-101's version
+is a matter of hours once 1 and 2 arrive.
+
+**The RBT number** (item 3, before I write it): Robot has no "published
+at" field. I will look for the first publication in the records that
+exist (the import's publish time, the admin log) and write the rule here
+for the owner before the migration; ties broken by the robot's id.
+
+**When**: the SO-101 card shown to the owner **within half a day of
+receiving 1 and 2** (aim: 12 November). Then items 2 to 6 in about 2
+days after the owner's yes (aim: 15 November), in time for the deploy
+before the press week (about 19 November).
+
 ### 2026-11-09 (night, last): for tomorrow's one check
 
 Main merged in (d765d86). **Ready for the check**, all on track/c-site:
