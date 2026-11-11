@@ -50,6 +50,7 @@
     "robots:describe": "tsx scripts/describe.ts",
     "robots:retranslate": "tsx scripts/retranslate.ts",
     "robots:origin": "tsx scripts/origin.ts",
+    "robots:origin-people": "tsx scripts/origin-people.ts",
     "robots:order-links": "tsx scripts/order-links.ts",
     "robots:ai": "tsx scripts/ai-report.ts",
     "robots:photos": "tsx scripts/photo-report.ts",

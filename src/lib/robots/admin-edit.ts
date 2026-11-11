@@ -46,6 +46,9 @@ export type AdminEditResult =
   | { ok: false; error: "not_allowed" | "not_found" }
   | { ok: false; errors: Partial<Record<keyof AdminCard, string>> };
 
+/** The origin's source once an admin emptied it: no script fills it again. */
+export const ORIGIN_LEFT_EMPTY = "Left empty by an admin";
+
 export function adminEditable(robot: {
   suggestedById: string | null;
   ownerId: string | null;
@@ -141,11 +144,13 @@ export async function editRobothecaRobot(
         (related as RelatedRepo[]).length > 0
           ? (related as unknown as Prisma.InputJsonValue)
           : Prisma.DbNull,
-      // The origin changes only when the editor changes it.
+      // The origin changes only when the editor changes it. Emptied by
+      // an admin (a creator asked, or it was wrong), it stays empty: the
+      // origin scripts skip a robot whose source says so.
       ...(card.origin !== undefined &&
         (origin || null) !== robot.origin && {
           origin: origin || null,
-          originSource: origin ? "Set by an admin" : null,
+          originSource: origin ? "Set by an admin" : ORIGIN_LEFT_EMPTY,
         }),
     },
   });

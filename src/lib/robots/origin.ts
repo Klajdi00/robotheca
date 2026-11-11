@@ -2,6 +2,8 @@
 // was published, from its platform (Gitee, OSHWHub: China) or from the
 // location an organisation states on its profile. Never guessed for
 // individuals; empty when unknown. Stored as an ISO 3166-1 alpha-2 code.
+// A person's stated location has its own, stricter rule (origin-person.ts,
+// the owner, 2026-11-10): only when it clearly names one country.
 
 /** Country names and well-known cities, as organisations write them. */
 const PLACES: Array<[RegExp, string]> = [
@@ -60,14 +62,21 @@ export const KNOWN_ORIGINS: string[] = [
   ...new Set(PLACES.map(([, code]) => code)),
 ];
 
+/** Every country the places above name in a location, cities included. */
+export function originsNamed(location: string): string[] {
+  return [
+    ...new Set(
+      PLACES.filter(([re]) => re.test(location)).map(([, code]) => code),
+    ),
+  ];
+}
+
 /** The country an organisation's stated location names; null if unclear. */
 export function originFromLocation(location: string | null): string | null {
   if (!location?.trim()) return null;
-  const found = new Set(
-    PLACES.filter(([re]) => re.test(location)).map(([, code]) => code),
-  );
+  const found = originsNamed(location);
   // Two different countries named: unclear, left empty.
-  return found.size === 1 ? [...found][0] : null;
+  return found.length === 1 ? found[0] : null;
 }
 
 /**

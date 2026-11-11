@@ -353,6 +353,83 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
   separate "how it moves" field; 1 to 1.5 days for a new type (as
   "hexapod", 33 files and a migration), each robot's move a person's
   choice. Main (52f3433) merged.
+- **2026-11-11: the stated location (item 3) is built; nothing is run
+  on the live data.**
+  - **The rule** (src/lib/robots/origin-person.ts, pure):
+    `originFromPersonLocation` counts a person's stated location only
+    when it clearly names **one country** and nothing in it points
+    elsewhere. It knows every ISO country by its English name, the usual
+    short and older names (USA, UK, Korea, Turkey, Czech Republic…) and
+    the country's own name for the common ones (日本, 中国, 한국,
+    Deutschland, España…). It never reads a short name inside a longer
+    one ("Mexico" in "New Mexico", "Ireland" in "Northern Ireland").
+    Not counted, each with its reason: a bare city or a region ("Tokyo",
+    "California", "Austin, TX": the country our city list gives is kept
+    as a suggestion for the owner's list); two places ("Japan / USA",
+    "Hong Kong, China", "Paris, Texas, USA"); anything else ("Earth",
+    "Remote", a flag alone, "Holland"); an ambiguous name ("Georgia",
+    "Congo", "Jersey"). Never a name, a language or a flag.
+  - **Tests**: tests/unit/robots/origin-person.test.ts, 9 tests on about
+    85 location strings (the brief's four included), every ISO country
+    by its name, and the plan for a set of robots.
+  - **The dry run for the lead**: `npm run robots:origin-people`
+    (scripts/origin-people.ts). **Read-only unless `--write`.** For
+    published GitHub robots with no origin whose repository belongs to a
+    person: each robot whose origin would be set, the counts per
+    country, and three lists for the owner (a city or region with the
+    suggested country; several places; no place the rule knows), then
+    the robots with no location, those of organisations (untouched: the
+    other script) and accounts that are gone. Tried on the preview test
+    database with a profiles file in place of GitHub (`--profiles`): the
+    dry run wrote nothing; `--write` set one origin and left the "Tokyo"
+    and "Japan / USA" robots empty; the database was reset afterwards.
+    **Not tried against GitHub** (this session may not call it): the
+    lead's first run is the first real one. It asks GitHub's API once
+    per repository owner, as scripts/origin.ts does.
+  - **What is stored**: the country, and the fixed words "A person's
+    GitHub profile location names this country". Never the person's own
+    location line. The script's output shows those lines: read it, do not
+    commit it.
+  - **An origin an admin empties now stays empty**: the manage page
+    writes "Left empty by an admin" as its source, and both origin
+    scripts skip such a robot (before, the next run would have set it
+    again). Tested (tests/db/admin-edit.test.ts).
+  - **How a creator corrects it.** Today, and working: "Report outdated
+    info" on the robot's page; an admin then sets or empties the origin
+    on the manage page, and no script changes it back. Proposed, for the
+    owner: (1) `country` in their own robotheca.yaml (the 1.1 proposal,
+    questions 2 and 7), which wins over every reading; (2) "Origin" as a
+    fifth detail of "Suggest a correction" (about ½ day). (2) is **not
+    built**: it widens what one click may change (you decided cost,
+    tools, level and time) and /privacy names those four, so it needs
+    your yes and these words changed there: "(its cost, tools, level,
+    time or country of origin)".
+  - **For the owner, a /privacy question** (nothing changed): the rule
+    shows a country taken from a person's public GitHub profile.
+    /privacy has no line on that today. Proposed, for the lawyer's list
+    too: "For a robot whose repository belongs to a person, we may show
+    as its origin the country that person's public GitHub profile names.
+    We store the country only, never the profile's own words. The
+    creator can have it changed or removed." _Recommended: add it before
+    the lead writes the origins on the live data._
+  - **For the lead**: (1) with the owner's go, run
+    `npm run robots:origin-people` on the live data (a read) and show
+    the owner the four lists; (2) after the owner's answers and a
+    backup, the same with `--write`, **in the same deploy as the new
+    sentence below**.
+  - **For the owner, public words that must change with it** (nothing
+    changed): a robot's origin shows in the catalogue's "From …" filter
+    and on the "Robots from <country>" collection pages
+    (src/lib/robots/collections.ts), which say today: "Robots published
+    by organisations and labs based in Japan, from the location they
+    state. Robotheca never guesses where an individual maker lives."
+    Once a person's stated country counts, the first sentence is no
+    longer true. Proposed: "Robots from makers, labs and organisations
+    based in Japan, from the location they state themselves. Robotheca
+    never guesses where a maker lives." (China keeps its words about
+    Gitee.) Collection pages exist for the countries the old list knows;
+    a country outside it shows in the catalogue's filter only, until
+    track C adds its page.
 - **For the owner: the classroom licence question** (from B13,
   question 6). Should robots under a non-commercial licence be in the
   "For the classroom" collection (track C builds it)?
