@@ -1,0 +1,38 @@
+[
+  {
+    "name": "Sense-chan",
+    "card_name": "Sense-chan",
+    "url": "https://github.com/lipoyang/Sense-chan",
+    "platform": "github",
+    "category": "rover",
+    "license": "MIT (LICENSE at 77c7beb, docs/reports/japan-korea-2026-11-10.md); GitHub's reading MIT, 2026-11-11.",
+    "stars": 0,
+    "status": "finished",
+    "summary": "A small two-wheeled robot derived from Stack-chan, built around Sony's SPRESENSE board: its robot board, the mechanical parts (STEP and STL) and the firmware.",
+    "notes": "The owner's yes of 2026-11-10 (docs/reports/japan-korea-2026-11-10.md: \"import Sense-chan … as drafts\"), run on 2026-11-11. By Bizan Nishimura (lipoyang). The README: \"ｾﾝｽﾁｬﾝはｽﾀｯｸﾁｬﾝ派生のSPRESENSEマイコン搭載ロボットです\" and \"対向2輪型ロボット\" (a two-wheeled robot), files in mechanical/ (STEP, STL), board/ (schematic and layout) and firmware/; the write-up on elchika.com. Not on Robotheca (checked by repository on 2026-11-11)."
+  },
+  {
+    "name": "Arduino RTOS Book Quadruped",
+    "card_name": "Arduino RTOS Book Quadruped",
+    "url": "https://github.com/iory/build-your-own-arduino-rtos",
+    "platform": "github",
+    "category": "quadruped",
+    "license": "Apache-2.0 (LICENSE and code/LICENSE at 183de60, docs/reports/japan-korea-2026-11-10.md); GitHub's reading Apache-2.0, 2026-11-11.",
+    "stars": 5,
+    "status": "finished",
+    "summary": "The quadruped robot of a Japanese book on writing a real-time OS for the Arduino UNO R4 WiFi: its print files, parts list and assembly guide.",
+    "notes": "The owner's yes of 2026-11-10 (\"the RTOS-book quadruped\"), run on 2026-11-11. By Iori Yanokura, the support site of the book 『つくりながら学ぶ！リアルタイムOS自作入門』 (Mynavi, 18 September 2026): \"四脚ロボットの組み立て\"; 336 STL and 6 3MF files, BOM.md (about ¥35,100), assembly docs (Japanese and English site). Not on Robotheca (checked by repository on 2026-11-11)."
+  },
+  {
+    "name": "ROBO-ONE Beginners auto",
+    "card_name": "ROBO-ONE Beginners auto",
+    "url": "https://github.com/nishibra/ROBO-ONE_Beginners_auto",
+    "platform": "github",
+    "category": "rover",
+    "license": "MIT (LICENSE at bb97e9f, docs/reports/japan-korea-2026-11-10.md); GitHub's reading MIT, 2026-11-11.",
+    "stars": 2,
+    "status": "finished",
+    "summary": "A small autonomous wheeled robot with a padded arm for the ROBO-ONE Beginners contest: its mechanical design (print files, parts and screws), electronics and sample software.",
+    "notes": "The owner's yes of 2026-11-10 (\"ROBO-ONE Beginners auto\"; ROBO-ONE is a robot fighting sport with no weapon on the robot, the owner's call made then), run on 2026-11-11. By Terukazu Nishimura (nishibra): Mechanical_Design.md, Electronic_Circuit.md, Software.md; 13 STL, 2 f3d. Not on Robotheca (checked by repository on 2026-11-11). RP1, the fourth robot of the owner's yes, is already on Robotheca since 16 October (/robots/roboparty-rp1): not in this batch."
+  }
+]

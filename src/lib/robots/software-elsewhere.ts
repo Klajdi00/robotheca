@@ -34,6 +34,17 @@ export const SOFTWARE_ELSEWHERE: SoftwareElsewhere[] = [
   },
   // ROSMO's firmware is in the same organisation, under Apache-2.0;
   // rosmo-robot/Rosmo_3D holds no code.
+  // OpenArm (the owner, 2026-11-11): enactic/openarm_hardware holds the
+  // CAD (CERN-OHL-S-2.0); its code repositories (openarm_can, _ros2,
+  // _description, _mujoco, _isaac_lab, _dataset, _teleop) are all
+  // Apache-2.0, listed in the main repository, enactic/openarm, named here
+  // as MABEL's "based on" names it for OpenArm's software.
+  {
+    repo: "https://github.com/enactic/openarm_hardware",
+    softwareRepo: "https://github.com/enactic/openarm",
+    commit: "e15e09e056098348d6f437389bbf48179caa82b6",
+    path: "LICENSE",
+  },
   {
     repo: "https://github.com/rosmo-robot/Rosmo_3D",
     softwareRepo: "https://github.com/rosmo-robot/rosmo-firmware",

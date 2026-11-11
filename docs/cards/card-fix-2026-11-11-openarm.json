@@ -1,0 +1,11 @@
+{
+  "decided": "The owner, 2026-11-11: OpenArm's software licence fixed the way YUBI's, Thor's and ROSMO's were: Apache-2.0 for its code repositories, named beside the licence (src/lib/robots/software-elsewhere.ts). Written after the deploy that carries that entry, backup first.",
+  "changes": [
+    {
+      "slug": "openarm",
+      "repo": "https://github.com/enactic/openarm_hardware",
+      "software_license": "Apache-2.0",
+      "why": "enactic/openarm_hardware (the page's source, at eefc9fa) holds the CAD and print files under CERN-OHL-S-2.0 and no code; OpenArm's code is in its own repositories, each Apache-2.0 as GitHub reads its licence file on 2026-11-11: openarm_can, openarm_ros2, openarm_description, openarm_mujoco, openarm_isaac_lab, openarm_dataset, openarm_teleop; the main repository enactic/openarm's LICENSE at e15e09e: \"Apache License Version 2.0, January 2004\", and its README's table lists those repositories with Apache-2.0."
+    }
+  ]
+}
