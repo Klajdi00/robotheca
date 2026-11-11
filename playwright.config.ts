@@ -36,6 +36,9 @@ const testEnv = {
   ASSISTANT_DAILY_LIMIT: "1000",
   // One admin asks many questions in a few seconds across the tests.
   ASSISTANT_PER_MINUTE: "1000",
+  // "Related robots" (track A, B13), shown here until the lead has read
+  // its picks on the live data (src/lib/related/pick.ts).
+  RELATED_PREVIEW: "1",
   // Google sign-in is offered (tests sign in with test sessions: Google is
   // never contacted).
   GOOGLE_CLIENT_ID: "test-not-used",

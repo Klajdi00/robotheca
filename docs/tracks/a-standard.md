@@ -698,8 +698,51 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
   the order and counts as expected, a robot with two marks never shown,
   no sideways scroll, no accessibility error; rows are 44 px high.
   Checks: lint, type check, format, unit (2128), db (263).
-- Next: B13's Related robots (the same framework, then shared main
-  parts, then the same type, each with its reason shown).
+- **2026-11-11, night: B13's Related robots built and switched off**
+  (`RELATED_OPEN = false` in src/lib/related/pick.ts) **until the lead
+  has read its picks on the live data** (lessons.md: a rule that picks
+  is run read-only on the live data first, each pick read). A list of
+  its own above the page's "Other arms" row, which stays as it is and
+  remains the "same type" part: up to five robots that share the
+  robot's software framework (robotheca.yaml `software.framework`,
+  whatever its capitals) or one of its main parts (the media kit's brand
+  list: servo and motor brands first, then controller brands), the
+  strongest link first, ties by the buildability score then by name.
+  Each says why: "Also runs LeRobot", "Also uses Feetech servos", "Also
+  runs ROS 2 and uses Dynamixel servos". A robot that shares nothing
+  shows no list. Listed robots only, never the robot itself. Two queries
+  at most per page, none for a robot with no framework and no main part.
+  - **For the lead: the dry run**, read-only:
+    `npm run robots:related-dry-run` (every listed robot; `--slug` for
+    one, `--limit` for the first N). For each robot: its framework and
+    main parts, then each pick with the reason it would show; at the
+    end, how many robots get a list and how many picks rest on the
+    framework, a main part, or both. To read before switching on:
+    whether a controller-only link ("Also uses an Arduino", "a Raspberry
+    Pi") reads as related. If not, the six controller entries come out
+    of MAIN_PARTS (one list, with its test) and only frameworks and
+    servo or motor brands count.
+  - Tests: unit (tests/unit/related/pick.test.ts: the order, every
+    sentence the list can show, the keywords against the brand
+    patterns, the switch), db (tests/db/related.test.ts: real rows, a
+    draft never offered, "PicoBlade" not a Raspberry Pi), browser
+    (tests/e2e/related.spec.ts with RELATED_PREVIEW=1: SO-101's list
+    names LeKiwi and Koch v1.1, all three lerobot in the seed files; the
+    rest of each reason comes from parts lists read from repositories,
+    so only "Also runs LeRobot" is checked). Passed here on phone and
+    desktop against stand-ins in the preview test database; looked at
+    at 390 px and 1280 px: no sideways scroll, no accessibility error.
+  - A weakness seen in the brand list while testing, not changed (it
+    would move the media kit's counts): its STM32 pattern matches "STM32"
+    as a word, so a part named "STM32F405" is not counted. For the lead
+    to decide with the media kit.
+- **B13 is built**: "I'd build this" (on), /rankings, Related robots
+  (off until the dry run is read). Checks on the whole: lint, type
+  check, format, unit (2136), db (265); browser tests of the three
+  parts passed here, 8 of 8. Not built, by the owner's decisions: the
+  spec sheet (folded into 1.1) and the classroom collection (track C).
+- Next: nothing of 1.1 before the press week. After it, from 23
+  November, option A's site part (several robots in one repository).
 - **For the owner: the classroom licence question** (from B13,
   question 6). Should robots under a non-commercial licence be in the
   "For the classroom" collection (track C builds it)?

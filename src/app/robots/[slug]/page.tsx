@@ -88,6 +88,8 @@ import { beforeYouBuildData } from "@/lib/before-you-build/data";
 import { fieldLabel, suggestionsShown } from "@/lib/suggestions/fields";
 import { buildInterestCount } from "@/lib/build-interest/data";
 import { buildInterestShown } from "@/lib/build-interest/rules";
+import { RelatedRobots } from "@/components/related/related-robots";
+import { relatedRobotsFor } from "@/lib/related/data";
 import { HostedElsewhere } from "@/components/robots/hosted-elsewhere";
 import {
   PLATFORM_COLUMN,
@@ -898,6 +900,7 @@ export default async function RobotPage({
   // cost, tools, level, time and licences at the top of the page, in one
   // card; the facts box keeps what the card does not show.
   const interestCount = await buildInterestCount(robot.id);
+  const relatedRobots = await relatedRobotsFor(robot);
   // Both shop columns a parts list can have (its own, and an EU shop).
   // The Robot ID card (brief 4): the same loader as the share image.
   const idCardData = await getIdCard(robot.slug);
@@ -2155,6 +2158,10 @@ export default async function RobotPage({
             )}
           </div>
         </div>
+
+        {/* Related for a reason the page can say (track A, B13); the
+            same type is the row below. */}
+        <RelatedRobots robots={relatedRobots} />
 
         {similar.length > 0 && (
           <section aria-labelledby="similar-title">
