@@ -452,6 +452,48 @@ keep it when you merge main.
 
 ## Status
 
+### 2026-11-11 (afternoon, later): the Robot ID card's front, ready for the check
+
+The owner's decisions (2026-11-11): the share image light; the card at the
+top of "Licence and credits" (B) with a "Robot ID" link in the header; the
+RBT rule approved, the seven robots of 4 October in the owner's order
+(SO-101, LeKiwi, Koch v1.1, Open Duck Mini v2, PAROL6, reBot DevArm
+B601-DM, Koriobots), then strict creation order; no passport line.
+
+**Ready for the check: 58c46c7, a355628, 2096c2d, bd251d9, 9af8ea6,
+cb3b4d3** (with main merged in, 10704e0):
+
+- **The card on every robot page** (src/components/robots/id-card.tsx,
+  src/lib/robots/id-card.ts, one loader src/lib/data/id-card.ts) at the
+  top of "Licence and credits" (#id-card); the header's top line has a
+  "Robot ID" link to it (with the number once given). A robot listed off
+  GitHub keeps its own page layout (HostedElsewhere) and has no card yet.
+- **The share image site-wide** (opengraph-image.tsx): the card, light,
+  1200×630, Archivo; made on first request and kept a day, as before.
+- **The RBT numbers**: migration `20261111132636_c_rbt_number`
+  (Robot.rbtNumber, unique, and the counter robot_rbt_seq); the rule in
+  src/lib/robots/rbt.ts (the seven by repository, then createdAt, then
+  id; published robots only, never a local test robot); a robot becoming
+  public gets the next number (save.ts, a listing's publication, a
+  restore), **only once the lead's run has numbered the robots live**.
+- **For the lead, after the deploy and a backup**: `npm run
+  robots:rbt-numbers` (a dry run: every number it would give; check
+  RBT-000001 is SO-101 and the seven come first), then `npm run
+  robots:rbt-numbers -- --write` (one transaction; the counter moves past
+  the highest number). The ready copies show the numbers within 5
+  minutes, the share images within a day.
+- **Checked here**: unit tests 2,098 (the card's facts, the number's
+  format and order, the QR code, the score bar), database tests 259 (the
+  numbering run and the hook on a real database); the browser test
+  (tests/e2e/id-card.spec.ts: SO-101 from the header link, values from
+  its seed file; a robot with no photo allowed and no cost; the share
+  image's size) is not run here, but its 17 checks were run against the
+  local site and pass; axe WCAG A/AA clean, light and dark, on both
+  robots; no sideways scroll at 390 px.
+
+Next: /whats-new (the last 4 weeks, "Earlier weeks"; Lighthouse before
+and after).
+
 ### 2026-11-11 (afternoon): SO-101's card, for the owner
 
 Main merged in (the lead's export, tests/fixtures/id-card/so-101-live-
