@@ -1,9 +1,8 @@
 // A licence a project's makers stated in their own words, in answer to
-// Robotheca, when their files still disagree (the owner, 2026-11-11:
-// GR00T N1.7's weights, NVIDIA's answer on Isaac-GR00T issue #803; the
-// LICENSE file on Hugging Face still shows the older, non-commercial NVIDIA
-// License). The page cites the answer with its link under the weights'
-// licence. Matched by the weights' own page (several GR00T versions share
+// Robotheca (the owner, 2026-11-11: GR00T N1.7's weights, NVIDIA's answer
+// on Isaac-GR00T issue #803; NVIDIA changed the Hugging Face LICENSE file
+// to the NVIDIA Open Model License the same day, commit 373d34e). The page
+// cites the answer with its link under the weights' licence. Matched by the weights' own page (several GR00T versions share
 // one code repository), never by slug.
 
 export interface LicenseAnswer {

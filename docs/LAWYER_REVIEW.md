@@ -144,9 +144,10 @@ We send each text (and its link) before the review.
     the code as being made available under the MIT License"; another
     project's hardware licence is stated only on its official website; a
     creator told us their hardware licence in a private message; a company
-    confirmed a model's licence in a public GitHub comment while the
-    licence file still says otherwise. Are such statements, saved with
-    their date, enough for Robotheca to show that licence?
+    confirmed a model's licence in a public GitHub comment (and changed
+    its licence file the same day). Are such statements, saved with their
+    date, enough for Robotheca to show that licence, and what if the
+    licence file had stayed different?
 11. **Creators' names.** Robot pages show the creator's public GitHub name
     and login, read from public repositories. Which legal basis should
     the privacy page give (legitimate interest?), and what must it tell

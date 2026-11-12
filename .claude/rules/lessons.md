@@ -208,7 +208,10 @@ day a mistake happens or the owner corrects something.
   and is read when it answers, never from text stored before a rule or a
   correction changed it (LeKiwi's €537.65 against the page's €545.80,
   2026-11-10).
-- Check what a project's licence actually is before proposing it.
+- Check what a project's licence actually is before proposing it; a fact
+  about an outside file (even from the owner's message) is read again in
+  that file the day it is written (GR00T's Hugging Face LICENSE had
+  changed the day before the note said it had not, 2026-11-11).
 - Helpers get disjoint files; "no git commands" means none, not even to
   read; nobody starts Docker Desktop or an unrelated container.
 - A helper's brief says "never delete a file, your own temporary files
