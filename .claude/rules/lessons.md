@@ -212,6 +212,10 @@ day a mistake happens or the owner corrects something.
   about an outside file (even from the owner's message) is read again in
   that file the day it is written (GR00T's Hugging Face LICENSE had
   changed the day before the note said it had not, 2026-11-11).
+- Every issue or pull request sent to a creator has its comments read in
+  each daily report, bots included (Arrow Air's request to sign its
+  contributor agreement on Quiver's pull request sat unseen from 10 to 13
+  November).
 - Helpers get disjoint files; "no git commands" means none, not even to
   read; nobody starts Docker Desktop or an unrelated container.
 - A helper's brief says "never delete a file, your own temporary files
