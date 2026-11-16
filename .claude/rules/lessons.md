@@ -142,6 +142,10 @@ day a mistake happens or the owner corrects something.
 - Match a robot by its repository (sourceRepo), never by a slug; before
   calling a find "new", look its repository up on Robotheca (RP1, live
   since 16 October, was proposed as new on 10 November).
+- Before a robot's hardware licence is read from its repository, check
+  that the repository holds the hardware (CAD, print or board files): a
+  creator may keep it in another one (Upkie's is upkie/upkie_parts, its
+  creator said on 16 November; the page read upkie/upkie).
 - Before a render, a 3D viewer or Sim-ready is trusted, check the model's
   folder is the robot itself, not a bundled other robot, an older
   generation or a test bench (Bambot, AlohaMini2, MiniLoong and CocoNuts,

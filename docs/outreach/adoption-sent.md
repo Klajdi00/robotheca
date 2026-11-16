@@ -82,6 +82,16 @@ in the owner's words, and `category: rover` (shown as "Wheeled"), the
 closest real category, as robotheca.yaml 1.0 has no biped one. Opened at
 12:27 UTC; the file and the message identical to the draft.
 
+**Closed, not merged, on 16 November at 08:56 UTC** by stephane-caron:
+"Thank you for listing Upkie! We'd rather not carry catalogue-specific
+metadata in the repository, so I'll close this. Feel free to keep the
+description on Robotheca's side. Note that the hardware is released in a
+separate repository: https://github.com/upkie/upkie_parts." Read through
+GitHub's API the same day: upkie/upkie_parts ("3D printing and CAD files
+for Upkie wheeled bipeds") has an Apache-2.0 LICENSE at b5c50e9, so the
+page's hardware licence stays right; the page does not link that
+repository yet (a fix proposed in the daily report of 16 November).
+
 ## Next, in the README's order
 
 YUBI needs its level from the live page first. The issues
