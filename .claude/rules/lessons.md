@@ -33,6 +33,12 @@ day a mistake happens or the owner corrects something.
 - Before writing a file, check its name is free; a wrong file not used yet
   is rewritten, never deleted (deleting is refused even in the scratchpad).
 - Read the clock (`date`) before writing a date.
+- The lead's scripts and data files live in
+  C:\Users\klajd\projets\robotheca-lead (outside git), never only in the
+  Temp scratchpad or the server's /tmp: Windows' cleanup and the server's
+  restart of 15 November emptied both, and the approved Asimov parts file
+  was lost. Main moves with `git push origin page-fixes-1104:main`
+  (fast-forward only) when the main worktree is gone.
 - Windows: Python needs `cygpath -w` paths; cmd needs `set "NAME=value"`;
   the owner's `!` commands run in Git Bash (`cmd //c`, forward slashes).
 
