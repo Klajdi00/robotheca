@@ -105,6 +105,10 @@ day a mistake happens or the owner corrects something.
   change to a page with its own browser test (the Thingiverse pilot's
   "only Thingiverse links") runs that test's rule before the commit (the
   full check of e07134c, 2026-11-11).
+- A stand-in a test inserts (a score, a parts list) copies every field of
+  its type from the code, never only the ones the test reads (the ID card
+  test's score had no closedParts and the page broke: the full check of
+  f4ee882, 2026-11-19).
 - Code a test runs with its own clock (`now`) writes that clock, never the
   database's `now()` (the weekly look's test, written for 9 November,
   failed from 11 November).

@@ -39,6 +39,9 @@ test.beforeAll(async ({}, info) => {
         outOf: 100,
         commitSha: "c".repeat(40),
         components: [],
+        // Every stored score has it (src/lib/score/buildability.ts): the
+        // page's score section reads it (the full check of f4ee882).
+        closedParts: { names: [], points: 0, hint: null },
         measuredAt: "2026-11-11T00:00:00.000Z",
       }),
     ],
