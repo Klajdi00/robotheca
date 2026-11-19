@@ -16,6 +16,33 @@ approval.
 
 ## Now (2026-11-04)
 
+**2026-11-19, the owner's answers (credits back; the tracks finished on
+11 November and wait for the owner, nothing wrong; track A starts 1.1 on
+23 November; /whats-new after the press week; the press week moves to
+Monday 23 November):**
+1. **Deploy tonight, 19 November, 22:07 Paris time**, only what is on main
+   and checked. The countries switch waits for the next deploy, with
+   /whats-new. /privacy describes only what is live after tonight, dated
+   19 November (done: f4ee882; the country paragraph stays behind its
+   switch). Full check first, its result and the deploy's contents to the
+   owner, then the owner's go.
+2. **After the deploy, a backup before each database change**: Upkie (a),
+   upkie_parts as its hardware repository, then the one-line thank-you as
+   drafted; GR00T's note, then the thank-you on #803; the Japan batch
+   (corrected summaries, real photos), the RTOS-book quadruped
+   (Apache-2.0), the assistant's refresh (about €0.01); the RBT numbers as
+   a dry run (the first 10 shown), then the scout switched on.
+3. **Quiver: (a)**, the owner does not sign Arrow Air's agreement; the
+   comment's exact words shown before it is posted.
+4. **Related robots: yes to the read-only test** (done 19 November, read
+   only: docs/reports/related-dry-run-2026-11-19.md); 10 robots with
+   their picks shown, and whether "Also uses an Arduino" reads as related.
+5. **Asimov's parts file**: read Menlo's sheet again, compare with the 194
+   approved lines, show only what differs.
+6. Two questions: what "expires on 21 November" is; a fixed time for
+   automatic restarts, away from the backup and deploys (nothing changed).
+7. **Protecting the site waits until after the press week.**
+
 **2026-11-11 (late night), the owner's answers and what was done:**
 - **Praxis-1 and Cartwheel Control published** (backup
   pre-ai-models-2-publish-20261111-1804), with their 18 links; **RP1 is
