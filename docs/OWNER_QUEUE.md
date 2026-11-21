@@ -16,6 +16,35 @@ approval.
 
 ## Now (2026-11-04)
 
+**2026-11-21, the owner's answers (Thursday's deploy did not happen: the
+go came on Saturday):**
+1. **Deploy tonight, Saturday 21 November, 22:07 Paris time**, the package
+   of 226f136 exactly as checked, the backup first; anything other than
+   reports or docs changed on main since 226f136 is told to the owner
+   before deploying (nothing: only docs/reports/daily-2026-11-19.md).
+2. **After the deploy, yes to the whole list, in order**: Upkie and GR00T
+   with their thank-yous; Thor's, ROSMO's and OpenArm's licence data; the
+   Japan batch (and the RTOS-book quadruped); the Sim-ready re-run; the
+   assistant's refresh; the RBT dry run (the first 10 shown, nothing
+   written); then the scout switched on.
+3. **Quiver: OK**, the comment with the exact words shown (posted 21
+   November, 10:22 UTC: #issuecomment-7061189278).
+4. **Related robots: yes to the recommendation** (only LeRobot, ROS, ROS 2
+   and servo or motor brands count; the same kind first), **plus one
+   rule**: a link through ROS or ROS 2 alone counts only between robots of
+   the same kind (a dog with dogs, an arm with arms). No list is better
+   than a list that is not really related. Track A makes the change after
+   the press week; then the test again, with how many robots would still
+   share the same five.
+5. **The 3 robots whose repositories are gone or moved**: read their names
+   in the database after the deploy (read only), and say for each whether
+   it moved or disappeared. Their pages stay as they are.
+6. **Restarts stay at 00:45 UTC.**
+7. **The daily report job** renewed on 21 November (until 28 November; a
+   reminder on 27 November). The owner keeps the PC on.
+8. **Asimov's sheet**: the owner downloads it this weekend.
+9. **The press week still starts on Monday 23 November.**
+
 **2026-11-19, the owner's answers (credits back; the tracks finished on
 11 November and wait for the owner, nothing wrong; track A starts 1.1 on
 23 November; /whats-new after the press week; the press week moves to

@@ -1,6 +1,9 @@
-# Project Quiver: Arrow Air's contributor agreement (draft, for the owner's OK)
+# Project Quiver: Arrow Air's contributor agreement
 
-**Status: draft. Nothing is posted.** Where:
+**Status: posted on the owner's OK of 21 November (option a, not
+signed), 21 November 2026, 10:22 UTC, from Klajdi00:
+https://github.com/Arrow-air/project-quiver/pull/284#issuecomment-7061189278
+(the first of that day's five).** Where:
 https://github.com/Arrow-air/project-quiver/pull/284 (our robotheca.yaml
 pull request of 10 November), a comment from Klajdi00. Counts in that
 day's five.
