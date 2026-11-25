@@ -10,6 +10,7 @@ import { type PartLine, type Related, relatedShown } from "./pick";
 export async function relatedRobotsFor(robot: {
   id: string;
   slug: string;
+  category: string;
   software: unknown;
   bomItems: PartLine[];
 }): Promise<Related[]> {

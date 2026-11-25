@@ -2,7 +2,7 @@ import type { PrismaClient } from "@/generated/prisma/client";
 import { listedRobots } from "@/lib/robots/visibility";
 import {
   type Candidate,
-  frameworkKey,
+  linkFramework,
   MAIN_PARTS,
   mainPartsIn,
   type PartLine,
@@ -11,9 +11,9 @@ import {
 } from "./pick";
 
 // Reads what "Related robots" needs for one robot (track A, B13): the
-// listed robots that name the same framework, and those whose parts lists
-// name one of its main parts. Two queries at most, and none for a robot
-// with neither a framework nor a main part.
+// listed robots that name the same linking framework (LeRobot, ROS, ROS
+// 2), and those whose parts lists name one of its servo or motor brands.
+// Two queries at most, and none for a robot with neither.
 
 const frameworkOf = (software: unknown): string | null => {
   const value = (software as { framework?: unknown } | null)?.framework;
@@ -34,11 +34,18 @@ const MAX_LINES = 3_000;
 
 export async function relatedFor(
   db: PrismaClient,
-  robot: { id: string; slug: string; software: unknown; bomItems: PartLine[] },
+  robot: {
+    id: string;
+    slug: string;
+    category: string;
+    software: unknown;
+    bomItems: PartLine[];
+  },
 ): Promise<Related[]> {
   const framework = frameworkOf(robot.software);
+  const link = linkFramework(framework);
   const parts = mainPartsIn(robot.bomItems);
-  if (!frameworkKey(framework) && parts.length === 0) return [];
+  if (!link && parts.length === 0) return [];
 
   const candidates = new Map<string, Candidate>();
   const add = (r: {
@@ -64,15 +71,13 @@ export async function relatedFor(
     return candidate;
   };
 
-  if (frameworkKey(framework)) {
+  if (link) {
     const robots = await db.robot.findMany({
       where: listedRobots({ id: { not: robot.id } }),
       select: robotFields,
     });
     for (const r of robots) {
-      if (frameworkKey(frameworkOf(r.software)) === frameworkKey(framework)) {
-        add(r);
-      }
+      if (linkFramework(frameworkOf(r.software)) === link) add(r);
     }
   }
 
@@ -110,7 +115,8 @@ export async function relatedFor(
     }
   }
 
-  return pickRelated({ slug: robot.slug, framework, parts }, [
-    ...candidates.values(),
-  ]);
+  return pickRelated(
+    { slug: robot.slug, category: robot.category, framework, parts },
+    [...candidates.values()],
+  );
 }

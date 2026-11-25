@@ -5,8 +5,8 @@ import { generateRobotYaml } from "@/lib/robot-yaml";
 import { TEST_DATABASE_URL } from "./setup";
 
 // "Related robots" read from the database (track A, B13): the same
-// framework, then a shared main part found in the parts lists; only
-// robots anyone can see; never the robot itself.
+// linking framework, or a shared servo or motor brand found in the parts
+// lists; only robots anyone can see; never the robot itself.
 
 const db = createPrismaClient(TEST_DATABASE_URL);
 const PREFIX = "track-a-related-";
@@ -87,8 +87,9 @@ describe("the robots related to one", () => {
     });
     await robot("framework", { framework: "lerobot", score: 90 });
     await robot("servos", { parts: ["Feetech STS3250"], score: 20 });
+    // A controller links nothing (the owner's rule of 2026-11-21), nor
+    // does another framework.
     await robot("pi", { parts: ["Raspberry Pi Zero 2 W"], score: 95 });
-    // Shares nothing: "pico" in another word, another framework.
     await robot("nothing", { framework: "ros2", parts: ["PicoBlade cable"] });
     // A draft is never offered.
     await robot("draft", { framework: "lerobot", status: "DRAFT" });
@@ -99,7 +100,6 @@ describe("the robots related to one", () => {
       ["both", "Also runs LeRobot and uses Feetech servos"],
       ["framework", "Also runs LeRobot"],
       ["servos", "Also uses Feetech servos"],
-      ["pi", "Also uses a Raspberry Pi"],
     ]);
     expect(list.some((r) => r.slug === self.slug)).toBe(false);
   });

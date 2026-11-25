@@ -741,8 +741,66 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
   check, format, unit (2136), db (265); browser tests of the three
   parts passed here, 8 of 8. Not built, by the owner's decisions: the
   spec sheet (folded into 1.1) and the classroom collection (track C).
-- Next: nothing of 1.1 before the press week. After it, from 23
-  November, option A's site part (several robots in one repository).
+- **2026-11-25: 1.1 starts (the owner's go).** The order: several
+  robots in one repository, the standard, the card's back, the page and
+  the guide; the generator's form after; the Action `v1.3.0` at the
+  release of 14–15 December. Started on Wednesday 25 November, two
+  working days after the calendar's 23 November: 15 working days are
+  left to 15 December for 14 to 16.5 days of work, so the date holds
+  only at the low end of the estimates. Said to the owner; I report at
+  each step whether it still holds.
+- **Several robots in one repository, step 1 of 4: the foundation**
+  (nothing wired into the import yet, no page changed).
+  - src/lib/robots/folder.ts (pure): a robot's folder as stored
+    ("hardware/arm_b/", never outside the repository); a robot named by
+    its repository and its folder; when a robot may be added (without a
+    folder only if the repository has no robot; with one, when no robot
+    has that folder, one above it or one below it; a robot that is the
+    whole repository does not block a folder); the repository's files as
+    one folder sees them (its folder, the root README, the root licence
+    files, never another robot's folder).
+  - src/lib/import/folder-licenses.ts (pure): **the owner's licence rule
+    for a robot in a folder**: its folder's own licence file when there
+    is one, else the root's; both and different (or the folder's not
+    recognised): no licence is given and a person decides. The files
+    chosen are then read by assignLicenses unchanged; licence files
+    deeper in the folder are read as the folder sees them, so a folder
+    named "hardware/" above the robot gives a library's licence no role.
+    A robot at the repository's root is not touched by any of this.
+  - Two tables of track A's own (the tracks' rule: never change another
+    model): RobotFolder (one folder of one repository is one robot,
+    enforced by the database) and ImportJobFolder; migration
+    20261125150102_a_robot_folder, checked with `prisma migrate diff
+    --from-config-datasource` on the test database: empty.
+    src/lib/robots/folder-store.ts reads and writes them.
+  - Tests: unit (tests/unit/robots/folder.test.ts, 11), db
+    (tests/db/robot-folder.test.ts, 3).
+  - Next steps of this item: (2) the import takes a folder: the start,
+    the worker's reading scoped to it with this licence rule, the
+    publish; (3) the 17 hand lists and the jobs that match by
+    repository, each checked; (4) the page ("Made by … in <folder>", the
+    file browser, "Also in this repository") and the tests through the
+    real import.
+- **Related robots, changed to the owner's rule of 21 November** (still
+  off, `RELATED_OPEN = false`): only LeRobot, ROS and ROS 2 and a shared
+  servo or motor brand link two robots (controllers and other frameworks
+  link nothing: the six controller entries are out); robots of the same
+  kind come first, then the strongest link; a link through ROS or ROS 2
+  alone counts only between robots of the same kind; ROS and ROS 2 are
+  two frameworks. The dry run now also says how many robots would show
+  the same five as another robot, with the largest groups named. Tests
+  rewritten to the rule (unit 11, db 2); the browser test passes here.
+  **For the lead**: `npm run robots:related-dry-run` again on the live
+  data (read-only) before anything is switched on.
+- The 1.1 spec's draft: both versions of the creator's-texts sentence
+  stay; the owner chooses after the lawyer, leaning towards version 2
+  (noted in its Part A).
+- **For the lead, seen while running the browser tests**: `next dev`
+  stopped once with its own notice that the installed Next.js (16.4.3)
+  "is affected by a known security vulnerability" and recommends an
+  upgrade; the second start ran normally. The upgrade changes
+  package-lock.json, so it is yours. Nothing was upgraded here.
+- Checks: lint, type check, format, unit (2171), db (269).
 - **For the owner: the classroom licence question** (from B13,
   question 6). Should robots under a non-commercial licence be in the
   "For the classroom" collection (track C builds it)?

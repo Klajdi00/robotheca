@@ -83,6 +83,9 @@ BY-NC-ND).
 **My recommendation, for the owner:** version 2 unless the lawyer says
 version 1 holds. It promises less and cannot be wrong.
 
+**The owner (25 November):** both versions stay in the draft; the owner
+chooses after the lawyer, leaning towards version 2.
+
 ### A2. The safety line
 
 **Where:** on Robotheca's robot pages and on the back of the Robot ID

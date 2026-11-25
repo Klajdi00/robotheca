@@ -9,7 +9,8 @@
 //
 // For each robot: its framework and main parts, then its related robots
 // with the reason each would show. At the end: how many robots get a
-// list, and how many picks rest on each kind of link.
+// list, how many picks rest on each kind of link, and how many robots
+// would show the same five as another robot (the largest groups named).
 
 import "dotenv/config";
 
@@ -31,6 +32,7 @@ async function main() {
         id: true,
         slug: true,
         name: true,
+        category: true,
         software: true,
         bomItems: { select: { name: true, supplier: true } },
       },
@@ -39,6 +41,8 @@ async function main() {
     });
     let withList = 0;
     const kinds = { framework: 0, part: 0, both: 0 };
+    // Robots whose list is the same five robots (in any order).
+    const sameFive = new Map<string, string[]>();
     for (const robot of robots) {
       const related = await relatedFor(prisma, robot);
       const framework =
@@ -52,6 +56,13 @@ async function main() {
         continue;
       }
       withList++;
+      if (related.length === 5) {
+        const key = related
+          .map((r) => r.slug)
+          .sort()
+          .join(" ");
+        sameFive.set(key, [...(sameFive.get(key) ?? []), robot.slug]);
+      }
       for (const r of related) {
         const runs = r.reason.includes("runs ");
         const uses = r.reason.includes("uses ");
@@ -62,6 +73,17 @@ async function main() {
     console.log(
       `\n${robots.length} robot(s) read; ${withList} would show a list. Picks by link: the framework ${kinds.framework}, a main part ${kinds.part}, both ${kinds.both}.`,
     );
+    const shared = [...sameFive.entries()]
+      .filter(([, robots]) => robots.length > 1)
+      .sort((a, b) => b[1].length - a[1].length);
+    const sharing = shared.reduce((n, [, robots]) => n + robots.length, 0);
+    console.log(
+      `Robots that share the same five with another robot: ${sharing} (in ${shared.length} group(s)).`,
+    );
+    for (const [five, robots] of shared.slice(0, 5)) {
+      console.log(`  ${robots.length} robots show: ${five}`);
+      console.log(`    on: ${robots.join(", ")}`);
+    }
     console.log("Read-only: nothing was written.");
     return 0;
   } finally {
