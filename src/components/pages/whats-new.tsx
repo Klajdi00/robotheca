@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Container } from "@/components/layout/section";
 import { getRobotSummaries, getRobotSummariesForCopy } from "@/lib/data/robots";
 import { CATEGORY_NAMES } from "@/lib/software/names";
@@ -7,7 +8,14 @@ import {
   getPublishedSoftware,
   getPublishedSoftwareForCopy,
 } from "@/lib/software/public";
-import { ADDITION_NAMES, additions, byWeek, isNew } from "@/lib/whats-new";
+import {
+  ADDITION_NAMES,
+  additions,
+  byWeek,
+  isNew,
+  weeksHref,
+  weeksPage,
+} from "@/lib/whats-new";
 
 // "What's new" (the owner, 2026-11-06, item 4a): every robot, software
 // entry and AI model added to Robotheca, by week, newest first, with an
@@ -37,27 +45,50 @@ const DAY = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Europe/Paris",
 });
 
+/** An earlier page's metadata: its own address, its place in the list. */
+export function earlierWeeksMetadata(page: number): Metadata {
+  return {
+    ...WHATS_NEW_METADATA,
+    title: `What's new: earlier weeks, page ${page}`,
+    alternates: {
+      ...WHATS_NEW_METADATA.alternates,
+      canonical: weeksHref(page),
+    },
+  };
+}
+
+const pageLink =
+  "inline-flex min-h-11 items-center rounded-button border-2 border-text px-[18px] text-[15px] font-bold hover:bg-panel-2";
+
 export async function WhatsNewPage({
   copy = false,
+  page: pageNumber = 1,
 }: {
   /** A ready copy (src/lib/ready-copies.ts): never connection(). */
   copy?: boolean;
+  /** 1: the last 4 weeks (/whats-new); n: /whats-new/earlier/n. */
+  page?: number;
 }) {
   const [{ robots }, software] = await Promise.all([
     copy ? getRobotSummariesForCopy() : getRobotSummaries(),
     copy ? getPublishedSoftwareForCopy() : getPublishedSoftware(),
   ]);
   const now = new Date();
-  const weeks = byWeek(
-    additions(robots, software, (s) => CATEGORY_NAMES[s.category]),
+  // The last 4 weeks on /whats-new, the earlier ones 4 by 4 (the owner,
+  // 2026-11-11): one page of every week drew 10,796 elements live.
+  const shown = weeksPage(
+    byWeek(additions(robots, software, (s) => CATEGORY_NAMES[s.category])),
+    pageNumber,
   );
+  if (!shown) notFound();
+  const { weeks, page, pages } = shown;
 
   return (
     <div className="flex-1 bg-bg text-text">
       <Container className="flex flex-col gap-8 py-10 sm:py-14">
         <header className="max-w-[70ch]">
           <h1 className="text-[clamp(30px,3.4vw,42px)] leading-tight font-extrabold">
-            What&apos;s new
+            {page === 1 ? "What's new" : "What's new: earlier weeks"}
           </h1>
           <p className="mt-2 text-[17px] leading-relaxed text-text-2">
             Every robot, software project and AI model added to Robotheca, week
@@ -130,6 +161,28 @@ export async function WhatsNewPage({
             </ul>
           </section>
         ))}
+
+        {/* Between the pages of weeks: real links, 44 px. */}
+        {pages > 1 && (
+          <nav
+            aria-label="More weeks"
+            className="flex flex-wrap items-center gap-3"
+          >
+            {page > 1 && (
+              <Link href={weeksHref(page - 1)} className={pageLink}>
+                Newer weeks
+              </Link>
+            )}
+            {page < pages && (
+              <Link href={weeksHref(page + 1)} className={pageLink}>
+                Earlier weeks
+              </Link>
+            )}
+            <span className="text-[14px] text-muted">
+              Page {page} of {pages}
+            </span>
+          </nav>
+        )}
       </Container>
     </div>
   );

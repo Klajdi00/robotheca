@@ -460,6 +460,33 @@ keep it when you merge main.
 
 ## Status
 
+### 2026-11-25: /whats-new, the last 4 weeks and "Earlier weeks"
+
+**Ready for the check: see the commit "What's new: the last 4 weeks, then
+Earlier weeks"**. For the deploy after the ID card's.
+
+- /whats-new shows the last 4 weeks; "Earlier weeks" (44 px) leads to
+  /whats-new/earlier/2, 3… (4 weeks each), "Newer weeks" back, "Page n of
+  m" beside them. Each earlier page has its own canonical; a page past the
+  last one, page 1 or "02" is not found. The RSS feed is unchanged.
+- The earlier pages are made like ready copies (ForCopy loaders, 5 minutes,
+  never at build time). Paging is pure and unit-tested (weeksPage).
+- Speed, local build, a throwaway test database of 945 robots over 31
+  weeks (the live list's size), Lighthouse's phone conditions reproduced
+  with Playwright (Lighthouse itself could not run here):
+
+  | /whats-new           | Elements | First paint (phone) | Blocking (phone) | Transfer |
+  | -------------------- | -------- | ------------------- | ---------------- | -------- |
+  | Before (every week)  | 6,965    | 2.7 s               | 371 ms           | 440 KB   |
+  | After (4 weeks)      | 1,060    | 1.1 s               | 306 ms           | 388 KB   |
+  | /whats-new/earlier/2 | 1,132    | 1.0 s               | 252 ms           | 389 KB   |
+
+  Real Lighthouse scores before and after: for the lead, on the deploy.
+- Browser test: tests/e2e/whats-new.spec.ts, "earlier weeks" (five robots
+  of its own in five weeks of 2020; it walks to the last page and back,
+  and checks the not-found pages). Its steps were run against the local
+  build; axe: no errors, light and dark; no sideways scroll at 390 px.
+
 ### 2026-11-11 (evening): every robot has its card (the owner's yes)
 
 **Ready for the check: see the commit "Robot ID card on robots listed

@@ -131,3 +131,32 @@ describe("xDraft", () => {
     expect(text).toContain("Free files under a non-commercial license.");
   });
 });
+
+describe("weeksPage (the last 4 weeks, then Earlier weeks)", () => {
+  const weeks = Array.from({ length: 10 }, (_, i) => `w${i + 1}`);
+
+  it("cuts the weeks into pages of 4, newest first", async () => {
+    const { weeksPage } = await import("@/lib/whats-new");
+    expect(weeksPage(weeks, 1)).toEqual({
+      weeks: ["w1", "w2", "w3", "w4"],
+      page: 1,
+      pages: 3,
+    });
+    expect(weeksPage(weeks, 3)?.weeks).toEqual(["w9", "w10"]);
+  });
+
+  it("answers nothing past the last page or for a page that is not a number", async () => {
+    const { weeksPage } = await import("@/lib/whats-new");
+    for (const page of [0, 4, 2.5, Number.NaN, -1]) {
+      expect(weeksPage(weeks, page)).toBeNull();
+    }
+    // An empty list still has its first page (an empty one).
+    expect(weeksPage([], 1)).toEqual({ weeks: [], page: 1, pages: 1 });
+  });
+
+  it("gives each page its address", async () => {
+    const { weeksHref } = await import("@/lib/whats-new");
+    expect(weeksHref(1)).toBe("/whats-new");
+    expect(weeksHref(2)).toBe("/whats-new/earlier/2");
+  });
+});

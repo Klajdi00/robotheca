@@ -131,6 +131,32 @@ export function byWeek(
   return [...weeks].map(([week, items]) => ({ week, items }));
 }
 
+/**
+ * Weeks a /whats-new page shows (the owner, 2026-11-11: the last 4 weeks,
+ * then "Earlier weeks"). Every week of the list once drew on one page:
+ * 10,796 elements live, about 2 s of blocking scripts on a phone.
+ */
+export const WEEKS_PER_PAGE = 4;
+
+/**
+ * One page of weeks, newest first: page 1 is /whats-new, page n
+ * /whats-new/earlier/n. Null for a page past the last one (or not a whole
+ * number from 2), which answers "not found".
+ */
+export function weeksPage<T>(
+  weeks: T[],
+  page: number,
+): { weeks: T[]; page: number; pages: number } | null {
+  const pages = Math.max(1, Math.ceil(weeks.length / WEEKS_PER_PAGE));
+  if (!Number.isInteger(page) || page < 1 || page > pages) return null;
+  const start = (page - 1) * WEEKS_PER_PAGE;
+  return { weeks: weeks.slice(start, start + WEEKS_PER_PAGE), page, pages };
+}
+
+/** The address of a page of weeks. */
+export const weeksHref = (page: number) =>
+  page <= 1 ? "/whats-new" : `/whats-new/earlier/${page}`;
+
 /** X counts every link as 23 characters. */
 const X_LINK = 23;
 const X_LIMIT = 280;

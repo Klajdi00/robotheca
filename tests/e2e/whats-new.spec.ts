@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
-import { signInAs } from "./support/session";
+import { refreshPages } from "./support/refresh";
+import { pool, signInAs } from "./support/session";
 
 // What is new on Robotheca (the owner, 2026-11-06, item 4a): the home
 // page's "New on Robotheca" row under its top section, the "What's new"
@@ -72,6 +73,122 @@ test("What's new lists every addition by week, with its RSS feed", async ({
   expect(xml).toContain('<rss version="2.0"');
   expect((xml.match(/<item>/g) ?? []).length).toBeGreaterThan(0);
   expect(xml).toMatch(/<pubDate>[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4}/);
+});
+
+// The last 4 weeks, then "Earlier weeks" 4 by 4 (the owner, 2026-11-11).
+// Five robots of this test's own, each added in its own week of 2020, so
+// the list has more than 4 weeks whatever the seed holds; the oldest is on
+// the last page. Each is measured at its pinned commit, as every published
+// GitHub robot is (/explore's order test reads every card).
+test.describe("earlier weeks", () => {
+  test.describe.configure({ mode: "default" });
+
+  const slugs = (project: string) =>
+    [1, 2, 3, 4, 5].map((n) => `e2e-weeks-${project}-${n}`);
+
+  test.beforeAll(async ({}, info) => {
+    const all = slugs(info.project.name);
+    await pool.query(`DELETE FROM "Robot" WHERE slug = ANY($1)`, [all]);
+    for (const [i, s] of all.entries()) {
+      await pool.query(
+        `INSERT INTO "Robot" (id, slug, status, "robotYaml", name, summary, category,
+           difficulty, "hardwareLicense", "softwareLicense", "commercialUse",
+           "sourceRepo", "sourceRef", "sourceOwner", buildability,
+           "buildabilityScore", "createdAt", "updatedAt")
+         VALUES ($1, $1, 'PUBLISHED', 'test', $2,
+           'A test robot for the earlier weeks of What''s new.', 'other',
+           'intermediate', 'MIT', 'MIT', 'YES', $3, $4, 'e2e-weeks', $5, 40,
+           $6, now())`,
+        [
+          s,
+          `Test week robot ${info.project.name} ${i + 1}`,
+          `https://github.com/e2e-weeks/${s}`,
+          "d".repeat(40),
+          JSON.stringify({
+            version: 2,
+            total: 40,
+            outOf: 100,
+            commitSha: "d".repeat(40),
+            components: [],
+            closedParts: { names: [], points: 0, hint: null },
+            measuredAt: "2026-11-25T00:00:00.000Z",
+          }),
+          // Wednesdays of five weeks in a row, the oldest last.
+          new Date(Date.UTC(2020, 0, 29 - 7 * i, 12)),
+        ],
+      );
+    }
+    await refreshPages();
+  });
+
+  test.afterAll(async ({}, info) => {
+    await pool.query(`DELETE FROM "Robot" WHERE slug = ANY($1)`, [
+      slugs(info.project.name),
+    ]);
+  });
+
+  test("4 weeks a page, Earlier weeks to the oldest, Newer weeks back", async ({
+    page,
+  }, info) => {
+    const weeks = page.getByRole("heading", { level: 2, name: /^Week of / });
+    const more = page.getByRole("navigation", { name: "More weeks" });
+
+    await page.goto("/whats-new");
+    expect(await weeks.count()).toBe(4);
+    await expect(more.getByRole("link", { name: "Newer weeks" })).toHaveCount(
+      0,
+    );
+
+    // Earlier weeks, page by page, to the last one.
+    let n = 1;
+    while (
+      (await more.getByRole("link", { name: "Earlier weeks" }).count()) > 0
+    ) {
+      await more.getByRole("link", { name: "Earlier weeks" }).click();
+      n += 1;
+      await expect(page).toHaveURL(new RegExp(`/whats-new/earlier/${n}$`));
+      await expect(
+        page.getByRole("heading", {
+          level: 1,
+          name: "What's new: earlier weeks",
+        }),
+      ).toBeVisible();
+      const count = await weeks.count();
+      expect(count).toBeGreaterThan(0);
+      expect(count).toBeLessThanOrEqual(4);
+      await expect(more).toContainText(`Page ${n} of `);
+      expect(n).toBeLessThan(100);
+    }
+    // The oldest week is the last one shown; its robot is there.
+    await expect(weeks.last()).toHaveText(/^Week of 30 December 2019/);
+    await expect(
+      page.getByRole("link", {
+        name: `Test week robot ${info.project.name} 5`,
+      }),
+    ).toBeVisible();
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      new RegExp(`/whats-new/earlier/${n}$`),
+    );
+    await expectNoAxeErrors(page);
+
+    // Newer weeks goes back one page; page 2's leads to /whats-new.
+    await more.getByRole("link", { name: "Newer weeks" }).click();
+    await expect(page).toHaveURL(
+      n - 1 === 1 ? /\/whats-new$/ : new RegExp(`/whats-new/earlier/${n - 1}$`),
+    );
+  });
+
+  test("a page that does not exist is not found", async ({ page }) => {
+    for (const path of [
+      "/whats-new/earlier/1",
+      "/whats-new/earlier/02",
+      "/whats-new/earlier/two",
+      "/whats-new/earlier/9999",
+    ]) {
+      expect((await page.goto(path))?.status(), path).toBe(404);
+    }
+  });
 });
 
 test("the admin's draft X posts are only drafts", async ({ page, context }) => {
