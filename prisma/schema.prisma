@@ -1589,3 +1589,30 @@ model BuildInterest {
   @@index([userId])
   @@index([createdAt])
 }
+
+/// Several robots in one repository (track A, robotheca.yaml 1.1, the
+/// owner's yes of 2026-11-11): the robot's own folder inside its
+/// repository (`source.path`), written from the repository's root with one
+/// "/" at its end ("hardware/arm_b/"). No row: the robot is the whole
+/// repository, as every robot before 1.1. `repo` is the repository as
+/// robots are matched by it (repoKey in src/lib/robots/folder.ts), so one
+/// folder of one repository is one robot. No relation: track A adds only
+/// its own tables; the row goes when the robot is removed
+/// (src/lib/robots/folder-store.ts).
+model RobotFolder {
+  robotId   String   @id
+  repo      String
+  path      String
+  createdAt DateTime @default(now())
+
+  @@unique([repo, path])
+  @@index([repo])
+}
+
+/// The folder an import was started for (ImportJob has no column for it):
+/// the worker reads only that folder of the repository.
+model ImportJobFolder {
+  importJobId String   @id
+  path        String
+  createdAt   DateTime @default(now())
+}
