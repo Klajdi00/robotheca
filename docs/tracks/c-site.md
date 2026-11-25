@@ -462,8 +462,8 @@ keep it when you merge main.
 
 ### 2026-11-25: /whats-new, the last 4 weeks and "Earlier weeks"
 
-**Ready for the check: see the commit "What's new: the last 4 weeks, then
-Earlier weeks"**. For the deploy after the ID card's.
+**Ready for the check: 9449689 (with 155ed6c, "What's new: the last 4 weeks, then
+Earlier weeks")**. For the deploy after the ID card's.
 
 - /whats-new shows the last 4 weeks; "Earlier weeks" (44 px) leads to
   /whats-new/earlier/2, 3… (4 weeks each), "Newer weeks" back, "Page n of
