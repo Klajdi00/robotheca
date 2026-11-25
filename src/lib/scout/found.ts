@@ -1,5 +1,6 @@
 import { type Analysis, fileSummary } from "@/lib/import/analyse";
 import { classifyLicense } from "@/lib/licenses/classify";
+import { NO_LICENCE } from "./hardware";
 
 // What the scout found in a candidate's repository (docs/SCOUT_PLAN.md):
 // the import's own reader (analyseRepo, no AI) at the default branch's
@@ -65,6 +66,9 @@ export function scoutFound(analysis: Analysis): ScoutFound {
  * "Non-commercial" when it applies, "?" for a part without a licence.
  */
 export function licenseLine(found: ScoutFound): string {
+  // No licence file at all: the scout's own words (hardware.ts NO_LICENCE),
+  // so the find stays in "ask the creator" after its files are read.
+  if (!found.hardware && !found.software) return NO_LICENCE;
   const hw = found.hardware ?? "?";
   const sw = found.software ?? "?";
   const both = hw === sw ? hw : `${hw} / ${sw}`;

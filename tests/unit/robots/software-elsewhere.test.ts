@@ -32,6 +32,17 @@ describe("softwareElsewhere", () => {
     );
   });
 
+  // The owner, 2026-11-11: OpenArm's code repositories, Apache-2.0.
+  it("names OpenArm's main repository for its software", () => {
+    const openarm = softwareElsewhere(
+      "https://github.com/enactic/openarm_hardware",
+    );
+    expect(repoName(openarm!)).toBe("enactic/openarm");
+    expect(licenseFileUrl(openarm!)).toBe(
+      "https://github.com/enactic/openarm/blob/e15e09e056098348d6f437389bbf48179caa82b6/LICENSE",
+    );
+  });
+
   it("is null for any other robot", () => {
     expect(
       softwareElsewhere("https://github.com/TheRobotStudio/SO-ARM100"),

@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { fixtureReader } from "@/lib/github/fixtures";
 import { createPrismaClient } from "@/lib/prisma-client";
+import { knownRepos } from "@/lib/scout/run";
 import {
   GONE_REASON,
   repositoryProblems,
@@ -196,6 +197,16 @@ describe("the weekly look", () => {
     expect(g).toMatchObject({ outcome: "gone", reason: GONE_REASON });
     const [m] = await updatesOf(moved.id);
     expect(m.outcome).toBe("moved");
+    expect(m.movedTo).toBe("https://github.com/new-owner/urdf-package");
+    // The scout then knows a find at the new address (the third trial,
+    // 2026-11-11: SO-ARM102, renamed, came back as new).
+    const known = await knownRepos(db, [
+      "https://github.com/New-Owner/urdf-package",
+      "https://github.com/someone/else",
+    ]);
+    expect([...known]).toEqual([
+      ["https://github.com/new-owner/urdf-package", "on_robotheca"],
+    ]);
     expect(m.reason).toMatch(
       /now answers as https:\/\/github\.com\/new-owner\/urdf-package/,
     );

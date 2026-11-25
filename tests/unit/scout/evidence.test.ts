@@ -29,6 +29,10 @@ const ev = (over: Partial<Evidence> = {}): Evidence => ({
   archived: false,
   files: [],
   kinds: [],
+  notABuild: null,
+  readFirst: false,
+  licence: "MIT",
+  group: "buildable",
   ...over,
 });
 
@@ -83,7 +87,7 @@ describe("withEvidence", () => {
       "a/bbb-printed",
     ]);
     expect(kept[2].stars).toBe(300);
-    expect(leftOut).toEqual({ noHardware: 2, unread: 1 });
+    expect(leftOut).toEqual({ noHardware: 2, notBuilds: 0, unread: 1 });
     expect(stopped).toBe(null);
   });
 

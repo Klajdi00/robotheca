@@ -292,6 +292,226 @@ the header; say so in your status when you add it).
 
 ## Status
 
+### 2026-11-11 (late): the third trial's changes, ready for one more trial
+
+**Ready for the check: 676ad42** (main merged at da521c8). The scout
+stays off; one more read-only trial before the owner's go.
+
+1. **A renamed or moved repository is known** (e4e8f50). Robotheca
+   stores no GitHub repository id for its robots (the Robot table is not
+   mine), so the weekly look, which already notices a move, now stores
+   where the repository answers (RobotUpdate.movedTo), and the scout
+   counts a find at that address as "on Robotheca". **New migration:**
+   20261111152856_b_robot_update_moved_to (one column, one index; it
+   also fills the column for the moves already recorded, from their
+   reason: tried on a sample row; `prisma migrate diff`: no difference).
+   It works once the weekly look has seen the move (each robot once a
+   week): SO-ARM-102 and mini-pupper were both recorded on 9 November's
+   read, **if those two rows were written to the live table** (the lead's
+   read of every repository that day was read-only: if they were not,
+   they are recognised after their next weekly look).
+2. **A robot's other repositories are known** (676ad42, the owner's yes):
+   Robot.relatedRepos is read too, so enactic/openarm comes back "on
+   Robotheca" beside enactic/openarm_hardware.
+3. **The name rule softened** (3661d94): a name or description that says
+   simulator, model or software drops a find only when it has no parts
+   list and no CAD source (mechanical or a board) outside model folders;
+   with either it stays, its notes starting "Read it first: …". A
+   collection of models is dropped whatever it holds.
+4. **Print files tightened** (3661d94): nothing below a simulation's
+   folder counts (a folder named …sim…, …simulation(s)…, pybullet, webots,
+   isaac: IHMC's example-simulations/…/resources/models/…); print files
+   alone count only when there are several: one printable file beside a
+   robot model, with no CAD, board or parts list, is not hardware (the
+   two student projects). One print file with no model anywhere still
+   counts (Climbing-Robot stays, under "ask the creator").
+- **Tested on**: the second trial's 20 real finds (still 17 dropped, 1
+  buildable, 2 to ask); for the third trial's cases, **sample file lists
+  shaped as the lead's write-up describes them** (its finds came without
+  file lists), and the renamed and related repositories on test rows.
+  So the next trial is the first run of changes 3 and 4 on the real
+  files of IHMC, RetoRoBorregos-Boboticos and ROBOFEST_simulink.
+- Checks: lint, type check, unit tests (2,126), database tests (243
+  passed; the 17 assistant tests still need pgvector 0.7+ here).
+
+**What the next trial should show**: SO-ARM102 and enactic/openarm as
+"on Robotheca"; IHMC and the two student projects left out;
+Climbing-Robot still under "ask the creator"; any find kept with "Read
+it first".
+
+**Next**: nothing in my brief moves before that trial.
+
+### 2026-11-11 (night): the scout's tighter rule, ready for the check
+
+**Ready for the check: 4d4059d** (the scout's tighter rule; main merged
+at 39ea54c's successor, 031b9fe). The scout stays off.
+
+On the second trial's 20 real finds, with their names, descriptions,
+GitHub licence readings and file lists
+(tests/unit/scout/second-trial.test.ts): **17 dropped, 1 possibly
+buildable (OperationSmallKat/Marcos, GPL-3.0 beside it), 2 under "No
+licence found: ask the creator" (wzli/SlabRobot,
+kevinmcaleer/modulino_smars)**, as the owner expects. No expected
+failure is left.
+
+What the rule is now (src/lib/scout/hardware.ts):
+1. Hardware: a parts list anywhere; CAD source, a board (the owner: a
+   board counts) or print files outside a model's folder. A top-level
+   `meshes/` counts as print files when the repository has no separate
+   model folder (the owner's (b), modulino_smars).
+2. Left out: simulators, models for them and datasets (by name or
+   description), collections (more than 8 folders with a URDF), and
+   software that describes itself as a library, toolkit, framework,
+   plugin or package for visualisation, simulation, kinematics, dynamics,
+   control or planning (aviz). A robotheca.yaml still counts.
+3. The licence beside each find, as GitHub reads the licence file; no
+   licence file: "No licence found: ask the creator", below the buildable
+   finds; a licence file GitHub does not recognise (NOASSERTION): with
+   the buildable finds, marked "read it".
+- Checks: lint, type check, unit tests (2,105), database tests (237
+  passed; the 17 assistant tests still need pgvector 0.7+ here).
+
+**For the lead's third trial (read-only):** the rule was fitted on these
+20 finds, so the trial is its first test on finds it has not seen. Worth
+reading in it: what was left out as "notBuilds" and "noHardware" (a
+buildable robot dropped by its name, such as one named "…-model" or
+"…_description", would be a miss), and whether "possibly buildable" now
+holds mostly robots.
+
+**Also ready, from this afternoon: the exact drift** (edf5d36): after
+its deploy every robot needs a new check before a dry run
+(PHYSICS_VERSION 5). The label stays off.
+
+**Next**: nothing in my brief moves before the third trial.
+
+### 2026-11-11 (evening): 19 of 20; waiting for the descriptions
+
+Main merged (4a818f8). **The owner's answer (b) on modulino_smars is
+built** (6b977d8): when a repository's model files sit at its top level
+and its only "model folder" is a top-level `meshes/`, those files count
+as print files. A URDF in its own folder, a description folder beside
+`meshes/`, or meshes with no model file at all keep the rule.
+
+**On the 20 real file lists: 19 as the owner expects.** Marcos possibly
+buildable; SlabRobot and modulino_smars under "No licence found: ask the
+creator"; 16 dropped. **aviz stays open** (kept, should drop; an expected
+failure in tests/unit/scout/second-trial.test.ts).
+
+**Not ready for the check yet. Waiting for the lead**: each find's
+GitHub description and licence reading (spdx_id, NOASSERTION as it is)
+added to tests/fixtures/scout/second-trial-2026-11-09.json as
+`description` and `license`. Then: the description rule tested on the
+real text (aviz), the licence groups on GitHub's own reading, and
+"Ready for the check".
+- Checks: lint, type check, unit tests (2,099 passed, 1 expected
+  failure: aviz).
+
+### 2026-11-11 (afternoon): the real lists (18 of 20), the exact drift
+
+Main merged (52f3433).
+
+**The file lists** (tests/fixtures/scout/second-trial-2026-11-09.json):
+all 20 are there with every path, but **each find has only its name,
+commit and paths: no description and no licence reading** (I had asked
+for both). The test (tests/unit/scout/second-trial.test.ts, 0a4b5a1)
+therefore runs the rule on names and files alone.
+
+**Result: 18 of 20 as the owner expects.** Marcos possibly buildable (a
+parts list, print files, a LICENSE file); SlabRobot under "No licence
+found: ask the creator" (a parts list, no licence file); 16 of the 17
+others dropped. **Not ready for the check**: two are open, each an
+expected failure in the test (it turns red the day the rule is right):
+1. **modulino_smars is dropped; the owner expects it under "ask the
+   creator".** Its ten print files (SMARS Chassis.stl, Modulino
+   Holder.stl, battery-9v.stl…) are in `meshes/`, beside its `robot.urdf`,
+   and it has nothing else (no parts list, no CAD). Rule 1 of the brief
+   says meshes in a model's folder are not hardware; step 4 says this
+   find stays. Question 1 below.
+2. **aviz is kept (under "ask the creator"); it should drop.** It is a
+   visualisation program: 9 STL files in `image_src/`, outside any model
+   folder, and nothing in its name says what it is. Its description
+   probably does. **For the lead**: the 20 descriptions and GitHub's
+   licence readings (spdx_id, NOASSERTION as it is), added to the same
+   file as `description` and `license` per find; then I test the
+   description rule on real text, and the licence groups on GitHub's own
+   reading.
+- A board counts as hardware (the owner, 2026-11-11), noted in
+  hardware.ts.
+
+**Ready for the check: the exact drift** (edf5d36; the label stays off).
+The Sim-ready check stored the last half second's drift rounded to the
+millimetre, so 10.4 mm read as 10 mm and passed the 1 cm limit. It is now
+stored as measured and compared exact; the reason gives millimetres with
+one decimal. PHYSICS_VERSION 5: the stored, rounded measures are no
+longer judged, so after the deploy every robot is checked again
+(`npm run robots:simulate -- --all`) before a dry run; until then every
+robot reads "Checked with an older physics check" (nothing shows: the
+label is off). openzero ("exactly 10 mm") and micro-dog (9 mm) are the
+two that may change.
+- Checks: lint, type check, unit tests (2,094 passed, the 2 expected
+  failures above), the simulate and scout database tests.
+
+**Questions for the owner:**
+1. **modulino_smars**: its print files sit in a folder named `meshes/`.
+   Options: (a) keep rule 1 as written: it drops, and the scout misses
+   robots that keep their print files in `meshes/`; (b) count `meshes/`
+   as print files when the repository has no separate model folder (its
+   URDF at the top level, as here): modulino_smars then goes under "ask
+   the creator", but a model-only repository built the same way would
+   come back too (none of the other 19 is). **I recommend (b)**, tested
+   on the 20 before it is called ready.
+
+### 2026-11-11: the scout's tighter rule built; waiting for the 20 file lists
+
+Main merged (120a861). **Built, not ready for the check yet** (5162590;
+the scout stays off):
+1. **Hardware** is a parts list, CAD source files (mechanical, or a
+   circuit board) or print files **outside** a model's folder:
+   description/, meshes/, assets/, urdf/, mjcf/, mujoco/, xacro/, sdf/,
+   gazebo/, collision/, visual/ (also with a prefix, my_robot_description),
+   and any folder that holds a URDF, xacro, SDF or MuJoCo scene file. A
+   parts list counts wherever it is.
+2. **Simulators and collections are left out**: by the repository's name
+   (sim, simulator, simulation, mujoco, mj, gazebo, isaac, webots, gym,
+   env, benchmark, dataset, urdf, description, model, learning, tutorial
+   as a word of the name) or its description (simulator, physics engine,
+   benchmark, dataset, "collection of models"…); a collection is more
+   than 8 folders holding a URDF. A robotheca.yaml still counts.
+3. **The licence beside each find**, as GitHub's check reads the licence
+   file. The owner's answer of 2026-11-11: a find with no licence file is
+   never "possibly buildable"; it goes to a separate group, **"No licence
+   found: ask the creator"**, below the buildable finds (the run's order
+   and /admin/scout; screenshot at 390 px looked at: no sideways scroll).
+   A licence file GitHub does not recognise stays with the buildable
+   finds, marked "Licence file not recognised (LICENSE): read it".
+- The rule is pure (src/lib/scout/hardware.ts), tested on sample file
+  lists. Checks: lint, type check, unit tests (2,084), database tests
+  (237 passed; the 17 assistant tests still need pgvector 0.7+ here).
+
+**For the lead: the 20 file lists of the second trial** (step 4 of the
+brief; I may not read GitHub). For each of the 20 repositories in
+docs/sim-ready/dry-run-2026-11-09-third.md, part 2: its name, its
+description, GitHub's licence reading (spdx_id, with NOASSERTION as it
+is) and its file paths at the default branch (paths only, from the
+tree API). A JSON file on main is enough, for example
+tests/fixtures/scout/second-trial.json:
+`[{ "fullName", "description", "license", "paths": [...] }]`. The test
+then expects 17 dropped, 1 possibly buildable (OperationSmallKat/Marcos)
+and 2 in "ask the creator" (wzli/SlabRobot, kevinmcaleer/modulino_smars).
+
+**What could go wrong on the real lists** (why I do not mark it ready):
+- A boards-only repository counts as hardware (a KiCad board is CAD
+  source): say if the owner wants boards left out.
+- SlabRobot or modulino_smars may hold a licence file GitHub does not
+  recognise: they would then show under "possibly buildable" with "read
+  it", not under "ask the creator". The real lists will tell.
+- The five finds named "…-control", diffarticulated, AMO and aviz fall
+  out only if their meshes sit inside model folders; if not, the rule
+  needs one more turn.
+
+**Next**: the test on the real lists when they arrive, any fix they
+show, then "Ready for the check".
+
 ### 2026-11-09 (later): waiting for the check, the third dry run and the scout's second trial
 
 **The owner's answers, as built:** "Try it in the browser" stays hidden

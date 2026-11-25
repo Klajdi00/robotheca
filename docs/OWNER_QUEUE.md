@@ -16,6 +16,97 @@ approval.
 
 ## Now (2026-11-04)
 
+**2026-11-21, the owner's answers (Thursday's deploy did not happen: the
+go came on Saturday):**
+1. **Deploy tonight, Saturday 21 November, 22:07 Paris time**, the package
+   of 226f136 exactly as checked, the backup first; anything other than
+   reports or docs changed on main since 226f136 is told to the owner
+   before deploying (nothing: only docs/reports/daily-2026-11-19.md).
+2. **After the deploy, yes to the whole list, in order**: Upkie and GR00T
+   with their thank-yous; Thor's, ROSMO's and OpenArm's licence data; the
+   Japan batch (and the RTOS-book quadruped); the Sim-ready re-run; the
+   assistant's refresh; the RBT dry run (the first 10 shown, nothing
+   written); then the scout switched on.
+3. **Quiver: OK**, the comment with the exact words shown (posted 21
+   November, 10:22 UTC: #issuecomment-7061189278).
+4. **Related robots: yes to the recommendation** (only LeRobot, ROS, ROS 2
+   and servo or motor brands count; the same kind first), **plus one
+   rule**: a link through ROS or ROS 2 alone counts only between robots of
+   the same kind (a dog with dogs, an arm with arms). No list is better
+   than a list that is not really related. Track A makes the change after
+   the press week; then the test again, with how many robots would still
+   share the same five.
+5. **The 3 robots whose repositories are gone or moved**: read their names
+   in the database after the deploy (read only), and say for each whether
+   it moved or disappeared. Their pages stay as they are.
+6. **Restarts stay at 00:45 UTC.**
+7. **The daily report job** renewed on 21 November (until 28 November; a
+   reminder on 27 November). The owner keeps the PC on.
+8. **Asimov's sheet**: the owner downloads it this weekend.
+9. **The press week still starts on Monday 23 November.**
+
+**2026-11-19, the owner's answers (credits back; the tracks finished on
+11 November and wait for the owner, nothing wrong; track A starts 1.1 on
+23 November; /whats-new after the press week; the press week moves to
+Monday 23 November):**
+1. **Deploy tonight, 19 November, 22:07 Paris time**, only what is on main
+   and checked. The countries switch waits for the next deploy, with
+   /whats-new. /privacy describes only what is live after tonight, dated
+   19 November (done: f4ee882; the country paragraph stays behind its
+   switch). Full check first, its result and the deploy's contents to the
+   owner, then the owner's go.
+2. **After the deploy, a backup before each database change**: Upkie (a),
+   upkie_parts as its hardware repository, then the one-line thank-you as
+   drafted; GR00T's note, then the thank-you on #803; the Japan batch
+   (corrected summaries, real photos), the RTOS-book quadruped
+   (Apache-2.0), the assistant's refresh (about €0.01); the RBT numbers as
+   a dry run (the first 10 shown), then the scout switched on.
+3. **Quiver: (a)**, the owner does not sign Arrow Air's agreement; the
+   comment's exact words shown before it is posted.
+4. **Related robots: yes to the read-only test** (done 19 November, read
+   only: docs/reports/related-dry-run-2026-11-19.md); 10 robots with
+   their picks shown, and whether "Also uses an Arduino" reads as related.
+5. **Asimov's parts file**: read Menlo's sheet again, compare with the 194
+   approved lines, show only what differs.
+6. Two questions: what "expires on 21 November" is; a fixed time for
+   automatic restarts, away from the backup and deploys (nothing changed).
+7. **Protecting the site waits until after the press week.**
+
+**2026-11-11 (late night), the owner's answers and what was done:**
+- **Praxis-1 and Cartwheel Control published** (backup
+  pre-ai-models-2-publish-20261111-1804), with their 18 links; **RP1 is
+  on Robotheca since 16 October** (/robots/roboparty-rp1, Roboparty/
+  RP1_hardware, root LICENSE CERN-OHL-W-2.0, accepted by the checks): no
+  second page; Cartwheel Control linked to it (backup
+  pre-rp1-link-20261111-1809).
+- **The Japan batch** (docs/batches/japan-1111.json), dry run: Sense-chan
+  and ROBO-ONE Beginners auto would be published (ROBO-ONE is wheeled
+  with a padded arm: type rover, not humanoid); the RTOS-book quadruped
+  held (its README says Apache-2.0 for the robot, CC BY-SA 4.0 only for a
+  few Arduino figures, the book cover the publisher's). **Waiting for the
+  owner's OK**; before publishing: the two AI summaries corrected by hand
+  (Sense-chan's "self-balancing", ROBO-ONE's "sumo-style" are not in the
+  files), ROBO-ONE's photo pics_git/Rasy.png (the built robot), the
+  quadruped's docs/en/source/_static/quadruped_walk.gif (never the book
+  cover).
+- **OpenArm's software**: Apache-2.0 named beside it (enactic/openarm;
+  software-elsewhere.ts, 33f1f05), written after the next deploy
+  (docs/cards/card-fix-2026-11-11-openarm.json, backup first).
+- **Track B**: checked (the column RobotUpdate.movedTo, its migration
+  fills it from the moves recorded); the fourth trial read only:
+  docs/sim-ready/scout-fourth-trial-2026-11-11.md. Merged (e5dfc36).
+- **Track A**: "I'd build this" and Hong Kong's rule checked and merged
+  (18ccae6). For the deploy before the press week: /privacy's date set
+  to the deploy day; the migrations run by update.sh after its backup.
+  **The GitHub Action's tags** (robotheca/validate-robot-yaml): v1.1.0 →
+  720555a (4 November, "hexapod"), v1.2.0 and v1 → 744d9b4 (8 November,
+  robotheca.yaml 1.0); no v1.0.0, no release pages: spec 1.1's Action is
+  v1.3.0.
+- **The lawyer**: docs/LAWYER_REVIEW.md rewritten as the one page to
+  send (facts of 11 November, the two /privacy additions word for word,
+  the three 1.1 texts to come); the working notes moved unchanged to
+  docs/LAWYER_NOTES.md.
+
 **2026-11-11 (night), two new AI models as drafts (the owner's request):**
 - docs/batches/ai-models-2.json, loaded as drafts 15:48 UTC (backup
   pre-ai-models-2-20261111-1548), checked (software:check) and described

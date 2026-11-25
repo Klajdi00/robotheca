@@ -16,6 +16,8 @@ import { pool } from "./support/session";
 const SLOW = { timeout: 30_000 };
 const design = THINGIVERSE_DESIGNS[0];
 const THING = thingUrl(design);
+/** The original design's folder, credited first (thingiverse.ts). */
+const ORIGINAL = design.original?.url ?? "";
 let original = "";
 
 test.describe.configure({ mode: "serial" });
@@ -59,19 +61,28 @@ test("a Thingiverse design's page links only to Thingiverse, and has no 3D viewe
   const hrefs = await main
     .locator("a[href]")
     .evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href));
-  // Not one link to GitHub, anywhere on the page's content.
-  expect(hrefs.filter((h) => /github(usercontent)?\.com/.test(h))).toEqual([]);
-  // Every link that leaves Robotheca goes to the design's Thingiverse page,
-  // or a licence's standard text.
+  // Not one link to GitHub, anywhere on the page's content, but the credit
+  // to ODRI's original design (the owner, 2026-11-11: "ODRI's original
+  // first, linked to their folder"; the file and download links stay on
+  // Thingiverse).
+  expect(
+    hrefs.filter((h) => /github(usercontent)?\.com/.test(h) && h !== ORIGINAL),
+  ).toEqual([]);
+  expect(hrefs).toContain(ORIGINAL);
+  // Every other link that leaves Robotheca goes to the design's Thingiverse
+  // page, or a licence's standard text.
   const outside = hrefs.filter(
     (h) =>
       !h.startsWith(new URL(page.url()).origin) && !h.startsWith("mailto:"),
   );
   expect(outside.length).toBeGreaterThan(0);
   for (const h of outside) {
-    expect(h === THING || h.startsWith("https://spdx.org/licenses/"), h).toBe(
-      true,
-    );
+    expect(
+      h === THING ||
+        h === ORIGINAL ||
+        h.startsWith("https://spdx.org/licenses/"),
+      h,
+    ).toBe(true);
   }
   // No 3D viewer on Robotheca: its button opens the design's page.
   await expect(

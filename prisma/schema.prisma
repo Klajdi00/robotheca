@@ -1563,11 +1563,15 @@ model RobotUpdate {
   /// Why it waits or failed, in plain words.
   reason      String?
   importJobId String?
+  /// "moved": the address the repository now answers under (the scout
+  /// reads it, so a renamed robot is not found again as new).
+  movedTo     String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   @@index([robotId, createdAt])
   @@index([outcome])
+  @@index([movedTo])
 }
 
 /// "I'd build this" (track A, B13, the owner's yes of 2026-11-08): one mark

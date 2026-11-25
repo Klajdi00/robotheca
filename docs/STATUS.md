@@ -7,7 +7,15 @@ a beta step is done.
 
 ## Now (2026-11-11)
 
-- **Tonight (22:07, the owner's go): 120a861** exactly. **The deploy
+- **Live: 120a861** (deployed 2026-11-11 at 21:14 UTC on the owner's
+  go; backup pre-deploy-20261111-2108; GitHub's full check passed, run
+  42989733731; no migration): the assistant's cost fix, Asimov's kit
+  line and button, AgiPIX's cost correction, the refresh script, the
+  weekly look's clock. After it: AgiPIX's re-read published (8ad9c03,
+  GPL-3.0; backup pre-weekly-decide-20261111-2116), the 400 mm
+  quadcopter's turned down (page at c3170d5); AgiPIX's thank-you posted;
+  the assistant's refresh dry run (230 robots, 403 pieces, about €0.01).
+- **Was planned tonight: 120a861** exactly. **The deploy
   before the press week** (on main after it, for the owner's go after
   GitHub's full check): Asimov's credit without the emailed sheet link
   (5772c7f); Thor's and ROSMO's firmware repositories (0cc890f); Koch

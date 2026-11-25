@@ -26,7 +26,7 @@ const mail = (
 // for the public beta (2026-10-11). Change the date with every change.
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy" updated="9 November 2026">
+    <LegalPage title="Privacy" updated="19 November 2026">
       <p>
         Robotheca keeps as little about you as it can. You can browse every
         robot without an account. There are no ads, no tracking cookies and no

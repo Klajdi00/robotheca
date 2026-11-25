@@ -64,6 +64,13 @@ from Klajdi00 after the same-day checks (no new commit, no earlier issue):
 | MEVIUS | https://github.com/haraduka/mevius/issues/4 |
 | Hoverbot | https://github.com/mjbots/hoverbot/issues/2 |
 
+The thank-you on AgiPIX's issue #21 (the 5th; the owner's OK of the
+rewritten text that evening), posted at 21:18 UTC from Klajdi00 after
+tonight's deploy, once the page showed GPL-3.0, the parts list (34
+lines at 8ad9c03, from bom.md, the site's mirror of bom/BOM.md) and
+about €4,430: https://github.com/SasaKuruppuarachchi/agipix/issues/21#issuecomment-6807262603
+(read back: identical).
+
 The pull request:
 
 | Robot | Pull request | At the creator's newest commit |
@@ -74,6 +81,16 @@ With the owner's two changes first (docs/adoption/upkie.md): the summary
 in the owner's words, and `category: rover` (shown as "Wheeled"), the
 closest real category, as robotheca.yaml 1.0 has no biped one. Opened at
 12:27 UTC; the file and the message identical to the draft.
+
+**Closed, not merged, on 16 November at 08:56 UTC** by stephane-caron:
+"Thank you for listing Upkie! We'd rather not carry catalogue-specific
+metadata in the repository, so I'll close this. Feel free to keep the
+description on Robotheca's side. Note that the hardware is released in a
+separate repository: https://github.com/upkie/upkie_parts." Read through
+GitHub's API the same day: upkie/upkie_parts ("3D printing and CAD files
+for Upkie wheeled bipeds") has an Apache-2.0 LICENSE at b5c50e9, so the
+page's hardware licence stays right; the page does not link that
+repository yet (a fix proposed in the daily report of 16 November).
 
 ## Next, in the README's order
 

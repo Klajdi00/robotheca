@@ -1,7 +1,8 @@
-import type { PrismaClient } from "@/generated/prisma/client";
+import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import { loadSurvey, type SurveyEntry } from "@/lib/import/survey";
 import { GitHubError } from "@/lib/github/types";
 import type { Evidence } from "./evidence";
+import { READ_FIRST } from "./hardware";
 import type { Find, SearchReport } from "./github";
 
 // The scout's daily run (BUILD_PLAN 2c, docs/SCOUT_PLAN.md): what the
@@ -25,7 +26,7 @@ export async function knownRepos(
   const key = (u: string) => u.replace(/\/+$/, "").toLowerCase();
   const variants = [...new Set(urls.flatMap((u) => [u, `${u}/`]))];
   const where = { in: variants, mode: "insensitive" as const };
-  const [robots, candidates, imports] = await Promise.all([
+  const [robots, candidates, imports, moved, related] = await Promise.all([
     db.robot.findMany({
       where: { sourceRepo: where },
       select: { sourceRepo: true },
@@ -38,6 +39,20 @@ export async function knownRepos(
       where: { repoUrl: where },
       select: { repoUrl: true, status: true },
     }),
+    // A robot whose repository was renamed or moved (the third trial,
+    // 2026-11-11: SO-ARM102 came back as new): the weekly look recorded
+    // where it answers now.
+    db.robotUpdate.findMany({
+      where: { outcome: "moved", movedTo: where },
+      select: { movedTo: true },
+    }),
+    // A robot's other repositories (Robot.relatedRepos, set by an admin;
+    // the owner, 2026-11-11: OpenArm's main repository enactic/openarm
+    // beside the hardware one its page is read from).
+    db.robot.findMany({
+      where: { relatedRepos: { not: Prisma.DbNull } },
+      select: { relatedRepos: true },
+    }),
   ]);
   // The weakest reason first, so a stronger one wins.
   for (const i of imports)
@@ -48,7 +63,22 @@ export async function knownRepos(
   for (const c of candidates)
     known.set(key(c.url), c.status === "SKIPPED" ? "turned_down" : "in_queue");
   for (const r of robots) known.set(key(r.sourceRepo), "on_robotheca");
+  for (const m of moved)
+    if (m.movedTo) known.set(key(m.movedTo), "on_robotheca");
+  const asked = new Set(urls.map(key));
+  for (const r of related)
+    for (const url of relatedUrls(r.relatedRepos))
+      if (asked.has(key(url))) known.set(key(url), "on_robotheca");
   return known;
+}
+
+/** The addresses in a stored Robot.relatedRepos ([{ url, note }]). */
+export function relatedUrls(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((entry) => {
+    const url = (entry as { url?: unknown } | null)?.url;
+    return typeof url === "string" ? [url] : [];
+  });
 }
 
 /** The candidate's notes: where and when the scout found it. */
@@ -61,6 +91,7 @@ export function scoutNotes(find: Find, day: string): string {
     `Found by the scout on ${day} (${find.via.join(", ")}).`,
     files ? `Files: ${files}${find.files.length > 5 ? ", …" : ""}.` : "",
     find.papers?.length ? `Paper: ${find.papers.join(", ")}.` : "",
+    find.note ?? "",
   ]
     .filter(Boolean)
     .join(" ")
@@ -86,7 +117,9 @@ export interface ScoutReport {
    * MuJoCo scene alone, code only), or a repository that could not be read.
    * Absent when the files were not read.
    */
-  leftOut?: { noHardware: number; unread: number };
+  leftOut?: { noHardware: number; notBuilds: number; unread: number };
+  /** Of the added, those with no licence file ("ask the creator"). */
+  askCreator?: number;
   /** Searches that failed. */
   failed: string[];
 }
@@ -136,6 +169,7 @@ export async function runScout(
     platform: "github",
     stars: f.stars,
     summary: f.description ?? undefined,
+    license: f.licence,
     notes: scoutNotes(f, day),
   }));
   if (entries.length > 0)
@@ -147,7 +181,10 @@ export async function runScout(
     known: counts,
     added: chosen.map((f) => f.url),
     overCap: pool.length - chosen.length,
-    ...(leftOut && { leftOut }),
+    ...(leftOut && {
+      leftOut,
+      askCreator: chosen.filter((f) => f.group === "ask_creator").length,
+    }),
     failed,
   };
 }
@@ -168,10 +205,10 @@ export async function withEvidence(
   evidence: (fullName: string) => Promise<Evidence>,
 ): Promise<{
   kept: Find[];
-  leftOut: { noHardware: number; unread: number };
+  leftOut: { noHardware: number; notBuilds: number; unread: number };
   stopped: string | null;
 }> {
-  const leftOut = { noHardware: 0, unread: 0 };
+  const leftOut = { noHardware: 0, notBuilds: 0, unread: 0 };
   const kept: Array<{ find: Find; kinds: number; yaml: boolean }> = [];
   let stopped: string | null = null;
   for (const f of finds.slice(0, SCOUT_EVIDENCE_READS)) {
@@ -187,6 +224,13 @@ export async function withEvidence(
       continue;
     }
     const yaml = f.files.some((x) => x.kind === "robotheca_yaml");
+    // A simulator, a model for one or a collection of models is no build
+    // (a robotheca.yaml is the creator saying it is a robot).
+    // …unless it has a parts list or CAD: then a person reads it first.
+    if (!yaml && ev.notABuild && !ev.readFirst) {
+      leftOut.notBuilds++;
+      continue;
+    }
     if (ev.fork || ev.archived || (!yaml && ev.kinds.length === 0)) {
       leftOut.noHardware++;
       continue;
@@ -200,6 +244,9 @@ export async function withEvidence(
         stars: ev.stars ?? f.stars,
         description: f.description ?? ev.description,
         files,
+        licence: ev.licence,
+        group: ev.group,
+        ...(!yaml && ev.readFirst && { note: READ_FIRST }),
       },
       kinds: ev.kinds.length,
       yaml,
@@ -207,6 +254,9 @@ export async function withEvidence(
   }
   kept.sort(
     (a, b) =>
+      // Possibly buildable first; "No licence found: ask the creator" below.
+      Number(a.find.group === "ask_creator") -
+        Number(b.find.group === "ask_creator") ||
       Number(b.yaml) - Number(a.yaml) ||
       b.kinds - a.kinds ||
       (b.find.stars ?? -1) - (a.find.stars ?? -1) ||

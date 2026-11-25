@@ -1,5 +1,10 @@
 # Robotheca: request for a fixed-price legal review
 
+**Replaced on 2026-11-11 by docs/LAWYER_REVIEW.md** (the version to send:
+the publisher's micro-entreprise, affiliate links built, the two /privacy
+additions and the three robotheca.yaml 1.1 texts). Kept as sent-ready on
+4 November.
+
 To: a lawyer in French and EU internet law (IP, data protection, platform
 law). From: Klajdi, Robotheca (contact@robotheca.org). November 2026.
 

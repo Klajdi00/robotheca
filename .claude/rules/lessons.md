@@ -33,6 +33,12 @@ day a mistake happens or the owner corrects something.
 - Before writing a file, check its name is free; a wrong file not used yet
   is rewritten, never deleted (deleting is refused even in the scratchpad).
 - Read the clock (`date`) before writing a date.
+- The lead's scripts and data files live in
+  C:\Users\klajd\projets\robotheca-lead (outside git), never only in the
+  Temp scratchpad or the server's /tmp: Windows' cleanup and the server's
+  restart of 15 November emptied both, and the approved Asimov parts file
+  was lost. Main moves with `git push origin page-fixes-1104:main`
+  (fast-forward only) when the main worktree is gone.
 - Windows: Python needs `cygpath -w` paths; cmd needs `set "NAME=value"`;
   the owner's `!` commands run in Git Bash (`cmd //c`, forward slashes).
 
@@ -94,6 +100,15 @@ day a mistake happens or the owner corrects something.
   (LeKiwi has no STS3215 line in the test database, 2026-11-10).
 - A test doing real work gets its own timeout; a test failing only in full
   runs on `next dev` is checked on a build.
+- A browser test that inserts a published GitHub robot gives it a score
+  measured at its own commit (/explore's order test reads every card); a
+  change to a page with its own browser test (the Thingiverse pilot's
+  "only Thingiverse links") runs that test's rule before the commit (the
+  full check of e07134c, 2026-11-11).
+- A stand-in a test inserts (a score, a parts list) copies every field of
+  its type from the code, never only the ones the test reads (the ID card
+  test's score had no closedParts and the page broke: the full check of
+  f4ee882, 2026-11-19).
 - Code a test runs with its own clock (`now`) writes that clock, never the
   database's `now()` (the weekly look's test, written for 9 November,
   failed from 11 November).
@@ -134,7 +149,13 @@ day a mistake happens or the owner corrects something.
   NONE (folder licences as notes); a library's licence never covers the
   robot; a robot without a licence is never "Ready to build".
 - Origin is the platform's or the organisation's region, never guessed.
-- Match a robot by its repository (sourceRepo), never by a slug.
+- Match a robot by its repository (sourceRepo), never by a slug; before
+  calling a find "new", look its repository up on Robotheca (RP1, live
+  since 16 October, was proposed as new on 10 November).
+- Before a robot's hardware licence is read from its repository, check
+  that the repository holds the hardware (CAD, print or board files): a
+  creator may keep it in another one (Upkie's is upkie/upkie_parts, its
+  creator said on 16 November; the page read upkie/upkie).
 - Before a render, a 3D viewer or Sim-ready is trusted, check the model's
   folder is the robot itself, not a bundled other robot, an older
   generation or a test bench (Bambot, AlohaMini2, MiniLoong and CocoNuts,
@@ -201,7 +222,14 @@ day a mistake happens or the owner corrects something.
   and is read when it answers, never from text stored before a rule or a
   correction changed it (LeKiwi's €537.65 against the page's €545.80,
   2026-11-10).
-- Check what a project's licence actually is before proposing it.
+- Check what a project's licence actually is before proposing it; a fact
+  about an outside file (even from the owner's message) is read again in
+  that file the day it is written (GR00T's Hugging Face LICENSE had
+  changed the day before the note said it had not, 2026-11-11).
+- Every issue or pull request sent to a creator has its comments read in
+  each daily report, bots included (Arrow Air's request to sign its
+  contributor agreement on Quiver's pull request sat unseen from 10 to 13
+  November).
 - Helpers get disjoint files; "no git commands" means none, not even to
   read; nobody starts Docker Desktop or an unrelated container.
 - A helper's brief says "never delete a file, your own temporary files
