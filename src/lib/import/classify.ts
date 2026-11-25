@@ -448,6 +448,13 @@ export function classifyTree(
   /** Folders holding the URDF's meshes: not printable parts. */
   meshFolders: string[] = [],
   chosen: ChosenFiles = {},
+  /**
+   * The robot's own folder ("hardware/arm_b/"), in a repository that holds
+   * several robots (src/lib/robots/folder.ts): its README, its
+   * robotheca.yaml and its docs folder are looked for there. "": the whole
+   * repository, as before.
+   */
+  base = "",
 ): Classified {
   const files = [...tree].filter(([path]) => !SKIP.test(path));
   const find = (re: RegExp) => files.filter(([p]) => re.test(p));
@@ -482,19 +489,30 @@ export function classifyTree(
       }
     : group(cadFiles);
 
-  const root = (re: RegExp) =>
-    files.find(([p]) => !p.includes("/") && re.test(p))?.[0] ?? null;
+  /** A file directly in a folder ("": the repository's root). */
+  const directlyIn = (folder: string, re: RegExp) =>
+    files.find(
+      ([p]) =>
+        p.startsWith(folder) &&
+        !p.slice(folder.length).includes("/") &&
+        re.test(p.slice(folder.length)),
+    )?.[0] ?? null;
+  const root = (re: RegExp) => directlyIn(base, re);
 
   // The README's pictures are not known here: once the README is read,
   // rankPhotos with `shown` ranks them in.
   const images = rankPhotos(files, { meshFolders });
 
-  const docs =
+  const docsName =
     ["docs", "doc", "documentation", "Docs", "Documentation"].find((d) =>
-      files.some(([p]) => p.startsWith(`${d}/`)),
+      files.some(([p]) => p.startsWith(`${base}${d}/`)),
     ) ?? null;
+  const docs = docsName && `${base}${docsName}`;
 
-  const readme = root(/^README(\.(md|markdown|rst|txt))?$/i);
+  // A robot in a folder: its folder's README, else the repository's.
+  const README_NAME = /^README(\.(md|markdown|rst|txt))?$/i;
+  const readme =
+    root(README_NAME) ?? (base ? directlyIn("", README_NAME) : null);
   const bomFiles = find(BOM_NAME).map(([p]) => p);
   // A README inside a parts folder: the JPL Open Source Rover keeps its
   // parts tables in parts_list/README.md (2026-10-21).
@@ -527,7 +545,11 @@ export function classifyTree(
     licenseFiles: [
       ...new Set(
         [...find(LICENSE), ...find(REUSE_LICENSE)]
-          .filter(([p]) => depth(p) <= 4)
+          // Counted from the robot's folder for the files inside it.
+          .filter(
+            ([p]) =>
+              depth(base && p.startsWith(base) ? p.slice(base.length) : p) <= 4,
+          )
           .map(([p]) => p),
       ),
     ].sort((a, b) => depth(a) - depth(b) || a.localeCompare(b)),

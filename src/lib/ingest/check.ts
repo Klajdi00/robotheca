@@ -36,6 +36,7 @@ import {
   recordFromRobotYaml,
   type RobotRecord,
 } from "@/lib/robots/from-yaml";
+import { scopeTree } from "@/lib/robots/folder";
 
 // Check a robot.yaml against its repository at the pinned commit (paths,
 // parts list, 3D model, part links); save.ts then saves it. Used by the seed
@@ -66,6 +67,12 @@ export interface EditorialOptions {
    * Database only (never in robot.yaml); only matches that are certain.
    */
   partLinks?: RobothecaPartLinks;
+  /**
+   * The robot's own folder, when its repository holds several robots
+   * (src/lib/robots/folder.ts): the files kept with the robot, its
+   * programs and its README are those of its folder, never a neighbour's.
+   */
+  folder?: string | null;
 }
 
 export type BomOutcome =
@@ -228,9 +235,16 @@ export async function checkRobot(
 
   // A 3D model that cannot be read never blocks a robot: no viewer instead.
   check.model = await planModel(robot, github, sha, tree, source);
-  check.executables = findExecutables(tree);
-  check.tree = capTree([...tree]);
-  const readme = await measureReadme(github, sha, tree, source);
+  // A robot in a folder keeps its folder's files, with the root README,
+  // the root licences and what its own file names outside the folder.
+  const own = scopeTree(
+    tree,
+    options.folder ?? null,
+    paths.map(([, path]) => path),
+  );
+  check.executables = findExecutables(own);
+  check.tree = capTree([...own]);
+  const readme = await measureReadme(github, sha, own, source);
   check.readme = readme?.facts ?? (readme === null ? null : undefined);
   // The creator's cost in prose: the README's range or total, else the
   // parts list's stated total.

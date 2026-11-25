@@ -12,6 +12,12 @@ import { publicRobots } from "@/lib/robots/visibility";
 import { importKindFor } from "./rights";
 import { isRobothecaJob } from "./robotheca-user";
 import { parseRepoInput, repoUrl } from "./url";
+import { readFolder } from "@/lib/robots/folder";
+import {
+  checkAddRobot,
+  folderOf,
+  setImportFolder,
+} from "@/lib/robots/folder-store";
 
 // Everything the import pages do, with the checks each step needs. Every
 // function checks who is asking: Server Actions can be called directly.
@@ -84,9 +90,16 @@ export async function startImport(
   deps: ImportDeps,
   actor: Actor,
   input: string,
+  /**
+   * The robot's own folder, in a repository that holds several robots
+   * (src/lib/robots/folder.ts). Absent: the whole repository.
+   */
+  options: { folder?: string | null } = {},
 ): Promise<StartResult> {
   const ref = parseRepoInput(input);
   if (!ref) return { ok: false, error: "invalid_link" };
+  const folder = readFolder(options.folder);
+  if (folder === "invalid") return { ok: false, error: "invalid_link" };
   const { db } = deps;
   const limits = importLimits();
 
@@ -99,8 +112,14 @@ export async function startImport(
   if (recent >= limits.analysesPerHour) return { ok: false, error: "too_many" };
 
   const url = repoUrl(ref);
-  const existing = await sameRepoRobot(db, url);
-  if (existing) {
+  // One repository is one robot, unless each has a folder of its own.
+  const free = await checkAddRobot(db, url, folder);
+  if (!free.ok) {
+    // The robot that holds the repository, or that folder.
+    const existing = await db.robot.findUniqueOrThrow({
+      where: { slug: free.robot.slug },
+      select: { id: true, slug: true, name: true, robotYaml: true },
+    });
     return { ok: false, error: "already_on_robotheca", robot: existing };
   }
 
@@ -117,6 +136,7 @@ export async function startImport(
         aiFields: [],
       },
     });
+    await setImportFolder(tx, job.id, folder);
     await enqueue(tx, "import.analyse", {
       importJobId: job.id,
     } satisfies AnalyseJobInput);
@@ -424,6 +444,8 @@ export async function startEdit(
         robotId: robot.id,
       },
     });
+    // A robot that lives in a folder is read in its folder again.
+    await setImportFolder(tx, job.id, await folderOf(tx, robot.id));
     await enqueue(tx, "import.analyse", {
       importJobId: job.id,
     } satisfies AnalyseJobInput);

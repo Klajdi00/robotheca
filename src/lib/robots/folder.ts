@@ -106,14 +106,23 @@ const REUSE_LICENSE = /^LICENSES\/[^/]+\.(txt|md)$/i;
 export function scopeTree(
   tree: Map<string, number>,
   folder: string | null,
+  /**
+   * Files and folders outside its folder that the robot's own file names
+   * (a guide the two robots share): kept too.
+   */
+  named: string[] = [],
 ): Map<string, number> {
   if (folder === null) return tree;
+  const extra = named.map((p) => p.replace(/^\.\//, ""));
   const scoped = new Map<string, number>();
   for (const [path, size] of tree) {
     if (
       inFolder(path, folder) ||
       (!path.includes("/") && SHARED_ROOT.test(path)) ||
-      REUSE_LICENSE.test(path)
+      REUSE_LICENSE.test(path) ||
+      extra.some(
+        (p) => path === p || path.startsWith(p.endsWith("/") ? p : `${p}/`),
+      )
     ) {
       scoped.set(path, size);
     }
@@ -124,3 +133,23 @@ export function scopeTree(
 /** "hardware/arm_b/stl/x.stl" seen from "hardware/arm_b/": "stl/x.stl". */
 export const fromFolder = (path: string, folder: string) =>
   inFolder(path, folder) ? path.slice(folder.length) : path;
+
+/**
+ * One robot's address, for lists that hold one line per robot (a batch's
+ * candidates): the repository, then "#" and the folder when it has one.
+ */
+export const robotAddress = (repository: string, folder: string | null) =>
+  folder ? `${repository}#${folder}` : repository;
+
+/** The repository and the folder of a robot's address. */
+export function splitAddress(address: string): {
+  repository: string;
+  folder: string | null | "invalid";
+} {
+  const at = address.indexOf("#");
+  if (at < 0) return { repository: address, folder: null };
+  return {
+    repository: address.slice(0, at),
+    folder: readFolder(address.slice(at + 1)),
+  };
+}

@@ -1,0 +1,11 @@
+{
+  "owner": {
+    "login": "folder-org",
+    "id": 3901,
+    "type": "Organization"
+  },
+  "defaultBranch": "main",
+  "sha": "2222222222222222222222222222222222222222",
+  "description": "Fixture: one repository holding several robots, each in its own folder",
+  "licenseSpdx": "CERN-OHL-W-2.0"
+}

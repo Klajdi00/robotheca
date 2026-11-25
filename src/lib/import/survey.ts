@@ -13,11 +13,12 @@ import {
   type FinishError,
   type ImportDeps,
   loadJob,
-  sameRepoRobot,
   saveCard,
   submitSuggestion,
 } from "./service";
 import { parseRepoInput, repoUrl } from "./url";
+import { readFolder, robotAddress, splitAddress } from "@/lib/robots/folder";
+import { checkAddRobot, setImportFolder } from "@/lib/robots/folder-store";
 
 // Importing a survey's candidates (Phase 7, /admin/survey): each becomes an
 // import suggested by Robotheca, read by the worker like any other, then
@@ -35,6 +36,12 @@ export interface SurveyEntry {
   summary?: string;
   notes?: string;
   /**
+   * The robot's own folder, when its repository holds several robots
+   * ("hardware/arm_b/", src/lib/robots/folder.ts): one entry per robot,
+   * each with the repository's `url` and its own `path`.
+   */
+  path?: string;
+  /**
    * Batches only: the name the robot is published under, when the AI's
    * reads like a file or repository name ("pib-stls"). Wins over the card's.
    */
@@ -48,6 +55,17 @@ export interface SurveyEntry {
 }
 
 const GITHUB_REPO = /^https:\/\/github\.com\/[^/]+\/[^/]+\/?$/;
+
+/**
+ * An entry's address as its candidate holds it: the repository, then "#"
+ * and the robot's folder when the entry has a `path` (robotAddress). Null
+ * when the path is not a folder inside the repository.
+ */
+export function entryAddress(entry: SurveyEntry): string | null {
+  const folder = readFolder(entry.path);
+  if (folder === "invalid") return null;
+  return robotAddress(entry.url.replace(/\/$/, ""), folder);
+}
 
 export interface SurveyLoadResult {
   /** The file's GitHub projects. */
@@ -93,7 +111,10 @@ export async function loadSurvey(
       summary: e.summary?.slice(0, 500) ?? null,
       notes: e.notes?.slice(0, 2000) ?? null,
     };
-    const url = e.url.replace(/\/$/, "");
+    // One candidate per robot: the repository, and its folder when it has
+    // one (entryAddress).
+    const url = entryAddress(e);
+    if (!url) continue;
     const existing = await db.candidate.findUnique({ where: { url } });
     if (existing && existing.survey !== survey && !options.takeOver) {
       result.elsewhere.push({
@@ -152,13 +173,15 @@ export async function importCandidates(
     },
   });
   for (const candidate of candidates) {
-    const ref = parseRepoInput(candidate.url);
-    if (!ref) {
+    const { repository, folder } = splitAddress(candidate.url);
+    const ref = parseRepoInput(repository);
+    if (!ref || folder === "invalid") {
       result.invalid++;
       continue;
     }
     const url = repoUrl(ref);
-    if (await sameRepoRobot(db, url)) {
+    // One repository is one robot, unless each has a folder of its own.
+    if (!(await checkAddRobot(db, url, folder)).ok) {
       await db.candidate.update({
         where: { id: candidate.id },
         data: { status: "IMPORTED" },
@@ -179,6 +202,7 @@ export async function importCandidates(
           labels: candidateLabels(candidate),
         },
       });
+      await setImportFolder(tx, job.id, folder);
       await enqueue(tx, "import.analyse", {
         importJobId: job.id,
       } satisfies AnalyseJobInput);

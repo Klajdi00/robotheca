@@ -781,6 +781,51 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
     repository, each checked; (4) the page ("Made by … in <folder>", the
     file browser, "Also in this repository") and the tests through the
     real import.
+- **2026-11-25, later: several robots in one repository, step 2 of 4:
+  the import takes a folder** (the owner: keep 14–15 December; if time
+  runs short, first the guide and spec page polish move after the
+  release, then the card's back; the standard and several robots per
+  repository never ship half-done: the date moves instead).
+  - **A batch entry has a `path`** (one entry per robot, each with the
+    repository's `url` and its own folder). Its candidate's address is
+    the repository, "#", the folder, so each robot has its own line and
+    nothing in the candidates table changes. `startImport` takes a
+    folder too (no page field yet: creators state theirs with
+    `source.path` once the standard has it).
+  - **The worker reads only that folder**: its README (else the
+    repository's), its robotheca.yaml, its parts list, printable parts,
+    photos and docs, with the root README and the root licence files;
+    never a neighbour's folder. The licence is read by the owner's rule
+    (folder-licenses.ts); a folder and a root that differ leave the
+    robot without a licence, so the batch holds it for a person.
+  - **The publish keeps the folder** beside the robot (RobotFolder), and
+    never gives a robot the address of another folder's robot of the
+    same repository. The files kept with the robot, its programs and its
+    README measure are its folder's (with the root README, the root
+    licences, and what its own file names outside its folder).
+  - **A second robot is refused** without a folder, in a folder that is
+    taken, or in a folder inside or around another robot's; a robot that
+    is the whole repository does not block a folder. The guard against
+    two suggestions for one repository now compares folders. An edit or a
+    re-read of a robot in a folder reads its folder again.
+  - Tests: a test repository of my own (tests/fixtures/github/folder-org/
+    two-arms: two arms and a hand under hardware/, a root README and
+    licence); unit (tests/unit/import/folder-analyse.test.ts, 5); db,
+    through the real import, worker and publish
+    (tests/db/folder-import.test.ts, 3: the two arms published each from
+    its folder with its own parts list, licence and files; the hand held
+    because its folder's licence differs from the root's; the refusals;
+    a re-read). Checks: lint, type check, format, unit (2176), db (272).
+  - **Not yet, by design (steps 3 and 4)**: the 17 hand lists and the
+    jobs that match by repository (the frozen licences and the named
+    parts-list files are skipped for a robot in a folder until then;
+    src/lib/scout/run.ts, track B's, still asks "is this repository on
+    Robotheca" by repository alone); the guide of a robot in a folder
+    (the page's guide reader looks for a README at the repository's
+    root); the page; a way for the lead to give a folder to a robot that
+    is the whole repository today (the reBot DM page).
+  - **The date: still holds.** Steps 1 and 2 took one day; the item's
+    estimate was 5 to 6. Steps 3 and 4 are the larger half.
 - **Related robots, changed to the owner's rule of 21 November** (still
   off, `RELATED_OPEN = false`): only LeRobot, ROS and ROS 2 and a shared
   servo or motor brand link two robots (controllers and other frameworks

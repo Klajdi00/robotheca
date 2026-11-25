@@ -150,8 +150,18 @@ const SKIPPED = new Map<string, SkippedStep["reason"]>([
 ]);
 
 export const tasks = {
-  async "import.analyse"(input: { ref: RepoRef; chosen?: ChosenFiles }) {
-    return analyseRepo(parentReader(), input.ref, input.chosen);
+  async "import.analyse"(input: {
+    ref: RepoRef;
+    chosen?: ChosenFiles;
+    /** The robot's own folder, when its repository holds several robots. */
+    folder?: string | null;
+  }) {
+    return analyseRepo(
+      parentReader(),
+      input.ref,
+      input.chosen,
+      input.folder ?? null,
+    );
   },
 
   async "robot.check"(input: CheckInput): Promise<CheckOutput> {

@@ -3,6 +3,7 @@ import { combinedUse } from "@/lib/licenses/custom";
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { GitHubReader } from "@/lib/github";
 import { type SaveMeta, saveRobot } from "@/lib/ingest/save";
+import { folderOf, setFolder } from "@/lib/robots/folder-store";
 import {
   generateRobotYaml,
   labelsFromFile,
@@ -31,6 +32,8 @@ async function freeSlug(
   prisma: PrismaClient,
   base: string,
   repository: string,
+  /** The robot's own folder: another folder of the repository is another robot. */
+  folder: string | null,
 ) {
   for (let n = 1; n <= 50; n++) {
     const candidate = n === 1 ? base : `${base}-${n}`;
@@ -39,9 +42,14 @@ async function freeSlug(
     const slug = moved ?? candidate;
     const taken = await prisma.robot.findUnique({
       where: { slug },
-      select: { sourceRepo: true },
+      select: { id: true, sourceRepo: true },
     });
-    if (!taken || taken.sourceRepo.toLowerCase() === repository.toLowerCase()) {
+    if (!taken) return slug;
+    // The same robot: the same repository and the same folder (or none).
+    if (
+      taken.sourceRepo.toLowerCase() === repository.toLowerCase() &&
+      (await folderOf(prisma, taken.id)) === folder
+    ) {
       return slug;
     }
   }
@@ -71,6 +79,8 @@ export async function publishDraft(options: {
   meta: Omit<SaveMeta, "licenseSources">;
   /** The robot an edit updates: it keeps its slug. */
   existingSlug?: string | null;
+  /** The robot's own folder, when its repository holds several robots. */
+  folder?: string | null;
 }): Promise<PublishResult> {
   const { prisma, reader, repoUrl, commitSha, draft, analysis } = options;
   let text: string;
@@ -92,7 +102,9 @@ export async function publishDraft(options: {
   // what the database says about that robot before converting the model.
   let slug: string | null = null;
   const finalSlug = async (base: string) =>
-    (slug ??= options.existingSlug ?? (await freeSlug(prisma, base, repoUrl)));
+    (slug ??=
+      options.existingSlug ??
+      (await freeSlug(prisma, base, repoUrl, options.folder ?? null)));
   const handle = sourceHandler(repoSourceFrom(reader), async (base) => {
     const existing = await prisma.robot.findUnique({
       where: { slug: await finalSlug(base) },
@@ -108,7 +120,12 @@ export async function publishDraft(options: {
   try {
     output = await options.run<CheckOutput>(
       "robot.check",
-      { file: "robot.yaml", yamlText: text, buildModel: true },
+      {
+        file: "robot.yaml",
+        yamlText: text,
+        buildModel: true,
+        ...(options.folder && { options: { folder: options.folder } }),
+      },
       handle,
     );
   } catch (e) {
@@ -185,5 +202,9 @@ export async function publishDraft(options: {
       }),
     },
   });
+  // Its folder, kept beside it: one folder of one repository is one robot.
+  if (options.folder) {
+    await setFolder(prisma, saved, options.folder);
+  }
   return { ok: true, slug: saved.slug, robotId: saved.id };
 }

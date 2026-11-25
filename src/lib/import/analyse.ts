@@ -24,6 +24,7 @@ import {
   type Folder,
   rankPhotos,
 } from "./classify";
+import { scopeTree } from "@/lib/robots/folder";
 import { type ReadmeClaims, readmeClaims } from "./readme-claims";
 import { readmeImages } from "./readme-images";
 import { bomFileFor, notBomFilesFor } from "./bom-files";
@@ -34,6 +35,7 @@ import {
   identifyLicenseText,
   type LicenseFile,
 } from "./licenses";
+import { folderLicenses } from "./folder-licenses";
 import type { RepoRef } from "./url";
 import {
   type ReadmeFacts,
@@ -124,6 +126,21 @@ export interface Analysis {
   options?: FileOptions;
   /** What the person chose, when this is a second reading with choices. */
   chosen?: ChosenFiles;
+  /**
+   * The robot's own folder, in a repository that holds several robots
+   * (src/lib/robots/folder.ts): only that folder was read, with the root
+   * README and the root licence files. Absent: the whole repository.
+   */
+  folder?: string;
+  /**
+   * For a robot in a folder, which licence files were read as its own
+   * (the owner's rule, folder-licenses.ts), and the two readings when the
+   * folder's and the root's differ: a person then decides.
+   */
+  folderLicense?: {
+    from: "folder" | "root" | "none";
+    conflict: { folder: string[]; root: string[] } | null;
+  };
 }
 
 /** RepoSource (used by the seed's checks) over the import's GitHub reader. */
@@ -142,13 +159,17 @@ export async function analyseRepo(
   input: RepoRef,
   /** The person's choices on the card (item 15): read first, kept first. */
   chosen?: ChosenFiles,
+  /** The robot's own folder: only it is read (src/lib/robots/folder.ts). */
+  folder: string | null = null,
 ): Promise<{ analysis: Analysis; readmeText: string }> {
   const repo = await reader.repo(input.owner, input.repo);
   const { login: owner } = repo.owner;
   const name = repo.name;
   const ref = input.ref ?? repo.defaultBranch;
   const sha = await reader.commit(owner, name, ref);
-  const tree = await reader.tree(owner, name, sha);
+  // A robot in a folder sees its folder, the root README and the root
+  // licence files; another robot's folder is never read.
+  const tree = scopeTree(await reader.tree(owner, name, sha), folder);
   const get = (path: string, max: number) =>
     reader.file(owner, name, sha, path, max);
 
@@ -217,7 +238,7 @@ export async function analyseRepo(
       b.meshes - a.meshes,
   );
 
-  const classified = classifyTree(tree, [...meshFolders], chosen);
+  const classified = classifyTree(tree, [...meshFolders], chosen, folder ?? "");
 
   const licenseFiles: LicenseFile[] = [];
   for (const path of classified.licenseFiles.slice(0, MAX_LICENSE_FILES)) {
@@ -241,12 +262,19 @@ export async function analyseRepo(
     }
   }
   // Six robots' licenses stay as their pages show them until the owner
-  // decides (frozen-licenses.ts).
-  const licenses = withFrozenLicenses(
-    owner,
-    name,
-    assignLicenses(licenseFiles, repo.licenseSpdx, readmeText),
-  );
+  // decides (frozen-licenses.ts). A robot in a folder takes its folder's
+  // licence file when there is one, else the root's; both and different:
+  // a person decides (the owner, 2026-11-11; folder-licenses.ts).
+  const inFolderRead = folder
+    ? folderLicenses(licenseFiles, folder, repo.licenseSpdx, readmeText)
+    : null;
+  const licenses = inFolderRead
+    ? inFolderRead.licenses
+    : withFrozenLicenses(
+        owner,
+        name,
+        assignLicenses(licenseFiles, repo.licenseSpdx, readmeText),
+      );
 
   let robotYaml: Analysis["robotYaml"] = null;
   if (classified.robotYaml) {
@@ -402,6 +430,14 @@ export async function analyseRepo(
       readmeClaims: readmeClaims(readmeText),
       options: fileOptions(tree),
       ...(chosen && { chosen }),
+      ...(folder &&
+        inFolderRead && {
+          folder,
+          folderLicense: {
+            from: inFolderRead.from,
+            conflict: inFolderRead.conflict,
+          },
+        }),
     },
     readmeText,
   };

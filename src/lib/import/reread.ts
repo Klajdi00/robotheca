@@ -8,6 +8,7 @@ import type { AnalyseJobInput } from "./jobs";
 import { ROBOTHECA_USER } from "./robotheca-user";
 import type { ImportDeps, JobNotes } from "./service";
 import { parseRepoInput } from "./url";
+import { folderOf, setImportFolder } from "@/lib/robots/folder-store";
 
 // A robot Robotheca published (from a batch, nobody's own) read again at a
 // newer commit (the owner, 2026-11-06: Asimov 1 at its 4 November commit).
@@ -87,6 +88,8 @@ export async function startReread(
         robotId: robot.id,
       },
     });
+    // A robot that lives in a folder is read in its folder again.
+    await setImportFolder(tx, job.id, await folderOf(tx, robot.id));
     await enqueue(tx, "import.analyse", {
       importJobId: job.id,
     } satisfies AnalyseJobInput);

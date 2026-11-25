@@ -28,6 +28,7 @@ import { readmeConflicts } from "./readme-claims";
 import { ROBOTHECA_USER } from "./robotheca-user";
 import type { Actor, ImportDeps, JobNotes } from "./service";
 import {
+  entryAddress,
   importCandidates,
   readCandidatesAgain,
   loadSurvey,
@@ -562,7 +563,10 @@ const byUrl = (entries: SurveyEntry[], field: "card_name" | "review") =>
   new Map(
     entries.flatMap((e) => {
       const value = e[field]?.trim();
-      return value ? [[e.url.replace(/\/$/, "").toLowerCase(), value]] : [];
+      // The entry's own address: its repository, and its folder when its
+      // repository holds several robots (as its candidate's).
+      const address = entryAddress(e);
+      return value && address ? [[address.toLowerCase(), value]] : [];
     }),
   );
 

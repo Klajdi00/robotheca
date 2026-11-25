@@ -25,9 +25,9 @@ import {
   type ImportDeps,
   importLimits,
   type JobNotes,
-  sameRepoRobot,
   type StartError,
 } from "./service";
+import { checkAddRobot, importFolder } from "@/lib/robots/folder-store";
 import type { RepoRef } from "./url";
 
 // The import's work in the worker process: reading a repository (step 2) and
@@ -138,6 +138,8 @@ export async function runAnalyseJob(
   });
   if (!job || job.status !== "PENDING") return;
   const chosen = input.chosen;
+  // The robot's own folder, when its repository holds several robots.
+  const folder = await importFolder(db, job.id);
   const ref: RepoRef = {
     owner: job.repoOwner,
     repo: job.repoName,
@@ -149,7 +151,7 @@ export async function runAnalyseJob(
   try {
     result = await deps.run(
       "import.analyse",
-      { ref, ...(chosen && { chosen }) },
+      { ref, ...(chosen && { chosen }), ...(folder && { folder }) },
       readerHandler(deps.reader),
     );
   } catch (e) {
@@ -199,11 +201,11 @@ export async function runAnalyseJob(
   const canonicalUrl = `https://github.com/${analysis.repo.owner}/${analysis.repo.name}`;
   if (canonicalUrl.toLowerCase() !== job.repoUrl.toLowerCase()) {
     // The link was a redirect (renamed repository): check again.
-    const renamed = await sameRepoRobot(db, canonicalUrl);
-    if (renamed) {
+    const renamed = await checkAddRobot(db, canonicalUrl, folder);
+    if (!renamed.ok) {
       return failImport(deps, job.id, {
         error: "already_on_robotheca",
-        robot: { slug: renamed.slug, name: renamed.name },
+        robot: { slug: renamed.robot.slug, name: renamed.robot.name },
       });
     }
   }
@@ -218,15 +220,20 @@ export async function runAnalyseJob(
     job.user,
   );
   if (kind === "SUGGESTION") {
-    const waiting = await db.importJob.findFirst({
+    // The same robot already waits: the same repository and the same
+    // folder (or none). Another folder is another robot.
+    const waiting = await db.importJob.findMany({
       where: {
         status: "SUBMITTED",
         repoUrl: { equals: canonicalUrl, mode: "insensitive" },
       },
       select: { id: true },
     });
-    if (waiting)
-      return failImport(deps, job.id, { error: "already_suggested" });
+    for (const other of waiting) {
+      if ((await importFolder(db, other.id)) === folder) {
+        return failImport(deps, job.id, { error: "already_suggested" });
+      }
+    }
   }
 
   const limits = importLimits();
@@ -329,6 +336,7 @@ export async function runPublishJob(
       ...(job.labels.length > 0 && { labels: job.labels }),
     },
     existingSlug: job.robot?.slug ?? null,
+    folder: await importFolder(db, job.id),
   });
   if (!result.ok) {
     await db.importJob.update({
