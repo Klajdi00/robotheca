@@ -139,16 +139,28 @@ export function byWeek(
 export const WEEKS_PER_PAGE = 4;
 
 /**
+ * Pages past the last one answered as coming, empty, rather than "not
+ * found": a page made once as "not found" kept that title and lost its
+ * canonical when it came to exist (seen on a local build, 2026-11-25; the
+ * robot pages' trap of 2026-11-11). A new page comes every 4 weeks.
+ */
+export const PAGES_AHEAD = 2;
+
+/**
  * One page of weeks, newest first: page 1 is /whats-new, page n
- * /whats-new/earlier/n. Null for a page past the last one (or not a whole
- * number from 2), which answers "not found".
+ * /whats-new/earlier/n. The next PAGES_AHEAD pages past the last one are
+ * empty and `ahead`. Null beyond them (or for a page that is not a whole
+ * number from 1), which answers "not found".
  */
 export function weeksPage<T>(
   weeks: T[],
   page: number,
-): { weeks: T[]; page: number; pages: number } | null {
+): { weeks: T[]; page: number; pages: number; ahead?: true } | null {
   const pages = Math.max(1, Math.ceil(weeks.length / WEEKS_PER_PAGE));
-  if (!Number.isInteger(page) || page < 1 || page > pages) return null;
+  if (!Number.isInteger(page) || page < 1 || page > pages + PAGES_AHEAD) {
+    return null;
+  }
+  if (page > pages) return { weeks: [], page, pages, ahead: true };
   const start = (page - 1) * WEEKS_PER_PAGE;
   return { weeks: weeks.slice(start, start + WEEKS_PER_PAGE), page, pages };
 }

@@ -467,8 +467,12 @@ Earlier weeks"**. For the deploy after the ID card's.
 
 - /whats-new shows the last 4 weeks; "Earlier weeks" (44 px) leads to
   /whats-new/earlier/2, 3… (4 weeks each), "Newer weeks" back, "Page n of
-  m" beside them. Each earlier page has its own canonical; a page past the
-  last one, page 1 or "02" is not found. The RSS feed is unchanged.
+  m" beside them. Each earlier page has its own canonical. The next two
+  pages past the last one say "No earlier weeks here yet" (noindex, a link
+  to the oldest): a page first made as "not found" kept the title "Page
+  not found" and no canonical once it existed (seen here on a local build,
+  the robot pages' trap of 2026-11-11). Beyond them, page 1 or "02": not
+  found. The RSS feed is unchanged.
 - The earlier pages are made like ready copies (ForCopy loaders, 5 minutes,
   never at build time). Paging is pure and unit-tested (weeksPage).
 - Speed, local build, a throwaway test database of 945 robots over 31

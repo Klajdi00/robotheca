@@ -81,7 +81,30 @@ export async function WhatsNewPage({
     pageNumber,
   );
   if (!shown) notFound();
-  const { weeks, page, pages } = shown;
+  const { weeks, page, pages, ahead } = shown;
+
+  // A page that will exist in the coming weeks (PAGES_AHEAD): empty, kept
+  // out of search engines, never "not found" (src/lib/whats-new.ts).
+  if (ahead) {
+    return (
+      <div className="flex-1 bg-bg text-text">
+        <meta name="robots" content="noindex" />
+        <Container className="flex flex-col gap-6 py-10 sm:py-14">
+          <h1 className="text-[clamp(30px,3.4vw,42px)] leading-tight font-extrabold">
+            What&apos;s new: earlier weeks
+          </h1>
+          <p className="max-w-[70ch] text-[17px] leading-relaxed text-text-2">
+            No earlier weeks here yet. The oldest additions are on page {pages}.
+          </p>
+          <p>
+            <Link href={weeksHref(pages)} className={pageLink}>
+              The oldest weeks
+            </Link>
+          </p>
+        </Container>
+      </div>
+    );
+  }
 
   return (
     <div className="flex-1 bg-bg text-text">

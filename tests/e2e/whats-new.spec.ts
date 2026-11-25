@@ -177,6 +177,19 @@ test.describe("earlier weeks", () => {
     await expect(page).toHaveURL(
       n - 1 === 1 ? /\/whats-new$/ : new RegExp(`/whats-new/earlier/${n - 1}$`),
     );
+
+    // The next page is coming, not "not found" (src/lib/whats-new.ts
+    // PAGES_AHEAD): empty, out of search engines, a link to the oldest.
+    const next = await page.goto(`/whats-new/earlier/${n + 1}`);
+    expect(next?.status()).toBe(200);
+    await expect(page.getByText("No earlier weeks here yet.")).toBeVisible();
+    await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
+      "content",
+      /noindex/,
+    );
+    await expect(
+      page.getByRole("link", { name: "The oldest weeks" }),
+    ).toHaveAttribute("href", `/whats-new/earlier/${n}`);
   });
 
   test("a page that does not exist is not found", async ({ page }) => {

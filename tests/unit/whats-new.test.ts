@@ -145,11 +145,21 @@ describe("weeksPage (the last 4 weeks, then Earlier weeks)", () => {
     expect(weeksPage(weeks, 3)?.weeks).toEqual(["w9", "w10"]);
   });
 
-  it("answers nothing past the last page or for a page that is not a number", async () => {
+  it("answers nothing far past the last page or for a page that is not a number", async () => {
     const { weeksPage } = await import("@/lib/whats-new");
-    for (const page of [0, 4, 2.5, Number.NaN, -1]) {
+    for (const page of [0, 6, 2.5, Number.NaN, -1]) {
       expect(weeksPage(weeks, page)).toBeNull();
     }
+    // The next two pages are coming (a page every 4 weeks): empty, never
+    // "not found", which a ready copy would keep once they exist.
+    expect(weeksPage(weeks, 4)).toEqual({
+      weeks: [],
+      page: 4,
+      pages: 3,
+      ahead: true,
+    });
+    expect(weeksPage(weeks, 5)?.ahead).toBe(true);
+    expect(weeksPage(weeks, 3)?.ahead).toBeUndefined();
     // An empty list still has its first page (an empty one).
     expect(weeksPage([], 1)).toEqual({ weeks: [], page: 1, pages: 1 });
   });
