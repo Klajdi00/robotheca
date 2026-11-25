@@ -236,3 +236,13 @@ day a mistake happens or the owner corrects something.
   included" in those words ("no file edits" was read as allowing `rm -f`
   on a helper's own scratch file, 2026-11-10).
 - Certificates: one agreed retry, then another approach.
+- Session crons die with the Claude process: on any resume, check the
+  transcript's last activity and the live site before saying a scheduled
+  step ran (the 22:07 deploy of 21 November never fired, unseen until 25).
+- A lead script for the worker builds its import deps as
+  scripts/batch-import.ts does, never from src/lib/import/deps.ts
+  ("server-only": tsx refuses it); every new script gets its dry run the
+  day it is written, not on deploy night (jp-publish, 25 November).
+- After the server restarts, recopy every file a night's step reads
+  (scripts and their JSON inputs), and grep live pages with React's
+  `<!-- -->` markers removed.
