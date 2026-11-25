@@ -1,3 +1,5 @@
+import { listKey } from "@/lib/robots/folder";
+
 // Parts lists that detection cannot find by their file name, each read in
 // the creator's own words at the pinned commit. Matched by repository,
 // never by slug (lessons.md); the parts list's own path still has to be
@@ -32,18 +34,31 @@ export const NOT_BOM_FILES: BomFile[] = [
   },
 ];
 
-const repoUrlOf = (owner: string, name: string) =>
-  `https://github.com/${owner}/${name}`.toLowerCase();
+// A robot in a folder of its repository (several robots in one, track A)
+// only takes a line written for it: "https://github.com/a/b#hardware/arm".
+const repoUrlOf = (owner: string, name: string, folder: string | null) =>
+  listKey({
+    sourceRepo: `https://github.com/${owner}/${name}`,
+    folder,
+  }).toLowerCase();
 
-/** The parts list named for this repository, if any. */
-export function bomFileFor(owner: string, name: string): string | undefined {
-  const url = repoUrlOf(owner, name);
+/** The parts list named for this robot (its repository, its folder), if any. */
+export function bomFileFor(
+  owner: string,
+  name: string,
+  folder: string | null = null,
+): string | undefined {
+  const url = repoUrlOf(owner, name, folder);
   return BOM_FILES.find((b) => b.repo.toLowerCase() === url)?.path;
 }
 
-/** The files of this repository that are never its parts list. */
-export function notBomFilesFor(owner: string, name: string): Set<string> {
-  const url = repoUrlOf(owner, name);
+/** The files of this robot's repository that are never its parts list. */
+export function notBomFilesFor(
+  owner: string,
+  name: string,
+  folder: string | null = null,
+): Set<string> {
+  const url = repoUrlOf(owner, name, folder);
   return new Set(
     NOT_BOM_FILES.filter((b) => b.repo.toLowerCase() === url).map(
       (b) => b.path,

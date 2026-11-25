@@ -3,6 +3,8 @@ import type { StoredAbout } from "@/lib/describe/job";
 import type { ModelFile } from "@/lib/model/plan";
 import type { RobotYaml } from "@/lib/robot-yaml";
 import type { TreeEntry } from "@/lib/robots/repo-files";
+import { listKey } from "@/lib/robots/folder";
+import { folderOf } from "@/lib/robots/folder-store";
 import {
   type Buildability,
   buildabilityScore,
@@ -68,7 +70,11 @@ const ROBOT = {
 type RobotRow = Prisma.RobotGetPayload<{ select: typeof ROBOT }>;
 
 /** The facts of a published robot; null when its README is not measured yet. */
-export function factsFromRobot(robot: RobotRow): ScoreFacts | null {
+export function factsFromRobot(
+  robot: RobotRow,
+  /** Its folder, when its repository holds several robots (listKey). */
+  folder: string | null = null,
+): ScoreFacts | null {
   const readme = robot.readmeFacts as StoredReadmeFacts | null;
   if (!readme || readme.commitSha !== robot.sourceRef) return null;
   const tree = (robot.repoTree ?? []) as TreeEntry[];
@@ -81,7 +87,7 @@ export function factsFromRobot(robot: RobotRow): ScoreFacts | null {
       .filter((p) => p !== urdf?.urdfPath),
   );
   const found = correctedTreeFacts(
-    robot.sourceRepo,
+    listKey({ sourceRepo: robot.sourceRepo, folder }),
     treeFacts(tree, meshes, readme.readme?.namesMujoco ?? false),
   );
   const about = robot.about as StoredAbout | null;
@@ -94,7 +100,7 @@ export function factsFromRobot(robot: RobotRow): ScoreFacts | null {
   const lines = robot.bomItems;
   // Prices without a count are lots, unless with them the list adds up to
   // far less than the creator's own total (decision 5, 2026-10-30).
-  const lots = robotLotsCount(robot, lines);
+  const lots = robotLotsCount({ ...robot, folder }, lines);
   return {
     // A folder robot.yaml names counts even if its files have other types.
     printableParts: Math.max(found.printableParts, files.parts_3d ? 1 : 0),
@@ -148,7 +154,7 @@ export async function measureBuildability(
   });
   // A listing outside GitHub has no files Robotheca measured: no score.
   if (!robot || robot.sourcePlatform !== "GITHUB") return null;
-  const facts = factsFromRobot(robot);
+  const facts = factsFromRobot(robot, await folderOf(db, robotId));
   if (!facts) return null;
   return { robot, score: buildabilityScore(facts) };
 }

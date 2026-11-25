@@ -153,3 +153,23 @@ export function splitAddress(address: string): {
     folder: readFolder(address.slice(at + 1)),
   };
 }
+
+/**
+ * What a list kept by hand is matched with (cost corrections, photo
+ * choices, kits, "based on"…: each names robots by repository). A robot
+ * that is the whole repository is its repository's address, as always. A
+ * robot in a folder is its repository, "#" and its folder with no slash
+ * at its end ("https://github.com/a/b#hardware/arm_b"): several lists
+ * drop an end slash before they compare, so the key has none. Such a
+ * robot only ever takes an entry written for it, never one meant for the
+ * repository or for a neighbour.
+ */
+export const listKey = (robot: {
+  sourceRepo: string;
+  folder?: string | null;
+}) => {
+  const folder = robot.folder ?? null;
+  if (!folder) return robot.sourceRepo;
+  const noEndSlash = (text: string) => text.replace(/\/+$/, "");
+  return `${noEndSlash(robot.sourceRepo.trim())}#${noEndSlash(folder)}`;
+};

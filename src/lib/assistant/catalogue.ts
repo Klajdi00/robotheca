@@ -67,6 +67,8 @@ export interface CatalogueEntry {
 export interface CatalogueRobot {
   /** For the hand corrections of costs (cost-corrections.ts). */
   sourceRepo?: string | null;
+  /** Its folder, when its repository holds several robots (listKey). */
+  folder?: string | null;
   /** Its photo, for "Ready to build" (hasBuildPhoto); absent: not known. */
   files?: unknown;
   commercialUse?: "YES" | "NO" | "UNKNOWN";
@@ -181,6 +183,7 @@ export function catalogueEntry(robot: CatalogueRobot): CatalogueEntry {
                 noBuildPhoto: !hasBuildPhoto({
                   files: robot.files,
                   sourceRepo: robot.sourceRepo ?? "",
+                  folder: robot.folder ?? null,
                   commercialUse: robot.commercialUse,
                   previewOptOut: robot.previewOptOut ?? false,
                 }),

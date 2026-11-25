@@ -12,6 +12,7 @@ import {
 } from "@/lib/licenses";
 import { batchBudgetUsd, batchSpentUsd } from "@/lib/llm/spend";
 import { CATEGORIES } from "@/lib/robot-yaml";
+import { withFolders } from "@/lib/robots/folder-store";
 import { hasBuildPhoto, photoOf, photoWithheld } from "@/lib/robots/photos";
 import { labelFacts, scoreLabel } from "@/lib/score/buildability";
 import { siteUrl } from "@/lib/site";
@@ -874,9 +875,12 @@ export async function runBatch(
     }
   }
 
-  const robots = await db.robot.findMany({
-    where: { id: { in: publishedJobs.map((p) => p.robotId) } },
-  });
+  const robots = await withFolders(
+    db,
+    await db.robot.findMany({
+      where: { id: { in: publishedJobs.map((p) => p.robotId) } },
+    }),
+  );
   for (const robot of robots) {
     const automatic =
       publishedJobs.find((p) => p.robotId === robot.id)?.automatic ?? false;

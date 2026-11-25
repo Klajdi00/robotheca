@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fixtureReader } from "@/lib/github/fixtures";
+import { readSources } from "@/lib/guides/write";
 import { runBatch } from "@/lib/import/batch";
 import type { Analysis } from "@/lib/import/analyse";
 import type { WorkerDeps } from "@/lib/import/jobs";
@@ -9,7 +10,12 @@ import { startImport } from "@/lib/import/service";
 import type { SurveyEntry } from "@/lib/import/survey";
 import { fakeProvider } from "@/lib/llm/fake";
 import { createPrismaClient } from "@/lib/prisma-client";
-import { importFolder, robotsInRepo } from "@/lib/robots/folder-store";
+import { listKey } from "@/lib/robots/folder";
+import {
+  importFolder,
+  robotsInRepo,
+  withFolders,
+} from "@/lib/robots/folder-store";
 import { drainQueue } from "@/worker/loop";
 import { childRunner } from "@/worker/runner";
 import { TEST_DATABASE_URL } from "./setup";
@@ -150,6 +156,45 @@ describe(
         "Base plate",
       ]);
       expect(dm.id).not.toBe(rs.id);
+    });
+
+    it("gives each its own key for the lists kept by hand", async () => {
+      const robots = await withFolders(
+        db,
+        await db.robot.findMany({
+          where: { sourceRepo: REPO },
+          select: { id: true, slug: true, sourceRepo: true },
+          orderBy: { slug: "asc" },
+        }),
+      );
+      expect(robots.map((r) => listKey(r))).toEqual([
+        `${REPO}#hardware/arm_dm`,
+        `${REPO}#hardware/arm_rs`,
+      ]);
+    });
+
+    it("reads a guide's licence as the robot's folder has it", async () => {
+      const rs = await db.robot.findUniqueOrThrow({
+        where: { slug: "folder-arm-rs" },
+        select: { sourceRef: true },
+      });
+      const read = await readSources(db, deps.reader, {
+        robot: "folder-arm-rs",
+        sources: [
+          {
+            repo: "folder-org/two-arms",
+            ref: rs.sourceRef,
+            path: "hardware/arm_rs/README.md",
+            sections: [],
+          },
+        ],
+      });
+      // The root's licence, which its folder shares; and only its own
+      // files beside the shared ones, never a neighbour's.
+      expect(read.sources[0].info.licence).toBe("CERN-OHL-W-2.0");
+      const paths = [...read.sources[0].paths];
+      expect(paths).toContain("hardware/arm_rs/BOM.md");
+      expect(paths.some((p) => p.includes("hand_x"))).toBe(false);
     });
 
     it("reads a robot's own folder again at a re-read", async () => {

@@ -10,7 +10,7 @@ type Db = PrismaClient | Prisma.TransactionClient;
 
 /** A robot's folder, or null when it is the whole repository. */
 export async function folderOf(
-  db: Db,
+  db: Pick<Db, "robotFolder">,
   robotId: string,
 ): Promise<string | null> {
   const row = await db.robotFolder.findUnique({
@@ -111,4 +111,29 @@ export async function setImportFolder(
     create: { importJobId, path: folder },
     update: { path: folder },
   });
+}
+
+/** The folders of several robots at once: robot id to folder. */
+export async function foldersOf(
+  db: Pick<Db, "robotFolder">,
+  robotIds: string[],
+): Promise<Map<string, string>> {
+  if (robotIds.length === 0) return new Map();
+  const rows = await db.robotFolder.findMany({
+    where: { robotId: { in: robotIds } },
+    select: { robotId: true, path: true },
+  });
+  return new Map(rows.map((r) => [r.robotId, r.path]));
+}
+
+/** Each robot with its folder (null: the whole repository), for listKey. */
+export async function withFolders<T extends { id: string }>(
+  db: Pick<Db, "robotFolder">,
+  robots: T[],
+): Promise<Array<T & { folder: string | null }>> {
+  const folders = await foldersOf(
+    db,
+    robots.map((r) => r.id),
+  );
+  return robots.map((r) => ({ ...r, folder: folders.get(r.id) ?? null }));
 }

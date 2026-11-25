@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { freshCache } from "@/lib/data/fresh-cache";
 import { getPhotoVideos } from "@/lib/data/photo-videos";
 import { testMode } from "@/lib/test-mode";
+import { withFolders } from "@/lib/robots/folder-store";
 import { photoOf } from "@/lib/robots/photos";
 import { shopLink, shopName } from "@/lib/bom/shop";
 import { shownLink } from "@/lib/links/affiliate";
@@ -51,9 +52,10 @@ async function loadPartsIndex(): Promise<PartsIndex> {
   const videos = await getPhotoVideos();
   // Robotheca's shop codes, as on robot pages (src/lib/links/affiliate.ts).
   const codes = await loadShopCodes(db);
-  const rows = await db.robot.findMany({
+  const found = await db.robot.findMany({
     where: publicRobots({ bomItems: { some: {} } }),
     select: {
+      id: true,
       slug: true,
       name: true,
       files: true,
@@ -81,6 +83,8 @@ async function loadPartsIndex(): Promise<PartsIndex> {
     },
     orderBy: { name: "asc" },
   });
+  // A robot in a folder takes the photo choices written for it (listKey).
+  const rows = await withFolders(db, found);
   const robots: RobotParts[] = [];
   for (const r of rows) {
     const models = listModelNumbers(r.bomItems.map((b) => b.name));

@@ -1,11 +1,14 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { GitHubReader } from "@/lib/github/types";
 import { classifyTree } from "@/lib/import/classify";
+import { folderLicenses } from "@/lib/import/folder-licenses";
 import { withFrozenLicenses } from "@/lib/import/frozen-licenses";
 import { assignLicenses, identifyLicenseText } from "@/lib/import/licenses";
 import { costOf } from "@/lib/llm/prices";
 import { batchWithinBudget, recordSpend } from "@/lib/llm/spend";
 import type { LlmProvider, LlmUsage } from "@/lib/llm/types";
+import { scopeTree } from "@/lib/robots/folder";
+import { folderOf } from "@/lib/robots/folder-store";
 import { publicRobots } from "@/lib/robots/visibility";
 import { blockingCount, codeCheck, findings, realDifferences } from "./check";
 import { adaptationRefused, guideLicence, isShareAlike } from "./licence";
@@ -70,6 +73,8 @@ export async function readSources(
   });
   if (!robot)
     throw new GuideError("robot", `No published robot "${spec.robot}"`);
+  // Its folder, when its repository holds several robots (track A, 1.1).
+  const folder = await folderOf(db, robot.id);
   const sources: ReadSource[] = [];
   for (const source of spec.sources) {
     const [owner, name] = source.repo.split("/");
@@ -91,8 +96,11 @@ export async function readSources(
       );
     const repo = await reader.repo(owner, name);
     const sha = await reader.commit(owner, name, source.ref);
-    const tree = await reader.tree(owner, name, sha);
-    const found = classifyTree(tree);
+    // The robot's own repository, for a robot in a folder: its folder's
+    // files and licences, as the import reads them (folder-licenses.ts).
+    const inFolder = own ? folder : null;
+    const tree = scopeTree(await reader.tree(owner, name, sha), inFolder);
+    const found = classifyTree(tree, [], undefined, inFolder ?? "");
     const files = [];
     for (const path of found.licenseFiles.slice(0, MAX_LICENSE_FILES)) {
       const text = decode(
@@ -104,11 +112,21 @@ export async function readSources(
       await reader.file(owner, name, sha, source.path, MAX_FILE_BYTES),
     );
     const readme = found.readme === source.path ? text : "";
-    const licences = withFrozenLicenses(
-      owner,
-      name,
-      assignLicenses(files, repo.licenseSpdx, readme),
-    );
+    const folderRead = inFolder
+      ? folderLicenses(files, inFolder, repo.licenseSpdx, readme)
+      : null;
+    if (folderRead?.conflict)
+      throw new GuideError(
+        "licence",
+        `${source.repo}: the licence in ${inFolder} is not the repository's: a person decides first, no step-by-step guide`,
+      );
+    const licences = folderRead
+      ? folderRead.licenses
+      : withFrozenLicenses(
+          owner,
+          name,
+          assignLicenses(files, repo.licenseSpdx, readme),
+        );
     const expressions = [
       ...new Set([
         licences.hardware?.expression ?? "NONE",

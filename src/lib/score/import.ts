@@ -1,4 +1,5 @@
 import type { Analysis } from "@/lib/import/analyse";
+import { listKey } from "@/lib/robots/folder";
 import type { Draft } from "@/lib/import/draft";
 import type { ScoreFacts } from "./buildability";
 import { isCodeLink, partsListDocument } from "./facts";
@@ -16,7 +17,10 @@ export function factsFromImport(
   if (!analysis.score) return null;
   const measured = {
     ...analysis.score,
-    tree: correctedTreeFacts(analysis.repo.url, analysis.score.tree),
+    tree: correctedTreeFacts(
+      listKey({ sourceRepo: analysis.repo.url, folder: analysis.folder }),
+      analysis.score.tree,
+    ),
   };
   const files = draft.files ?? {};
   const links = draft.external_links ?? [];

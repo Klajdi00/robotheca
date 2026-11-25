@@ -1,4 +1,5 @@
 import type { PrismaClient } from "@/generated/prisma/client";
+import { folderOf } from "@/lib/robots/folder-store";
 import { catalogueEntry, costLine, partsListLine } from "./catalogue";
 
 // A robot page's cost and parts count as the page shows them today (the
@@ -17,7 +18,7 @@ export interface CurrentFacts {
 
 /** The robot's cost line and parts count, from the database now. */
 export async function currentFacts(
-  db: Pick<PrismaClient, "robot">,
+  db: Pick<PrismaClient, "robot" | "robotFolder">,
   robotId: string,
 ): Promise<CurrentFacts | null> {
   const robot = await db.robot.findUnique({
@@ -25,7 +26,10 @@ export async function currentFacts(
     include: { bomItems: { orderBy: { position: "asc" } } },
   });
   if (!robot) return null;
-  const entry = catalogueEntry(robot);
+  const entry = catalogueEntry({
+    ...robot,
+    folder: await folderOf(db, robotId),
+  });
   return { cost: costLine(entry), parts: partsListLine(entry.partsLines) };
 }
 

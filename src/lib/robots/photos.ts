@@ -1,4 +1,5 @@
 import { previewAllowed } from "@/lib/model/plan";
+import { listKey } from "./folder";
 import type { RobotYaml } from "@/lib/robot-yaml";
 import { fileUrl, rawUrl } from "./links";
 import { photoLicense } from "./photo-licenses";
@@ -463,12 +464,13 @@ const checkedEntry = (repo: string) => {
 export function checkedBuildPhoto(robot: {
   sourceRepo: string;
   sourceRef: string;
+  folder?: string | null;
 }): {
   url: string;
   where: "readme" | "repository" | "website";
   video?: boolean;
 } | null {
-  const found = checkedEntry(robot.sourceRepo);
+  const found = checkedEntry(listKey(robot));
   if (!found) return null;
   if (found.where === "repository") {
     return { url: fileUrl(robot, found.path), where: "repository" };
@@ -489,6 +491,7 @@ export function hasBuildPhoto(robot: {
   files: unknown;
   addedVia?: AddedVia;
   sourceRepo: string;
+  folder?: string | null;
   commercialUse: "YES" | "NO" | "UNKNOWN";
   previewOptOut: boolean;
 }): boolean {
@@ -496,8 +499,8 @@ export function hasBuildPhoto(robot: {
   return (
     (path !== null &&
       previewAllowed(robot) &&
-      !isRender(robot.sourceRepo, path)) ||
-    checkedEntry(robot.sourceRepo) !== undefined
+      !isRender(listKey(robot), path)) ||
+    checkedEntry(listKey(robot)) !== undefined
   );
 }
 
@@ -506,6 +509,7 @@ export function photoOf(robot: {
   files: unknown;
   addedVia?: AddedVia;
   sourceRepo: string;
+  folder?: string | null;
   sourceRef: string;
   sourceOwner: string | null;
   hardwareLicense: string;
@@ -516,7 +520,7 @@ export function photoOf(robot: {
   if (!path || !previewAllowed(robot)) return renderByRobotheca(robot);
   const src = rawUrl(robot, path);
   if (!src) return null;
-  const render = isRender(robot.sourceRepo, path);
+  const render = isRender(listKey(robot), path);
   return {
     src,
     alt: `${robot.name}, ${render ? "3D render" : "photo"} from its repository`,
@@ -534,11 +538,12 @@ export function photoOf(robot: {
  */
 function renderByRobotheca(robot: {
   sourceRepo: string;
+  folder?: string | null;
   hardwareLicense: string;
   commercialUse: "YES" | "NO" | "UNKNOWN";
   previewOptOut: boolean;
 }): Photo | null {
-  const made = robothecaRender(robot.sourceRepo);
+  const made = robothecaRender(listKey(robot));
   if (!made || !previewAllowed(robot) || noDerivatives(robot.hardwareLicense))
     return null;
   return {

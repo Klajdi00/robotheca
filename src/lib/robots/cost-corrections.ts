@@ -6,6 +6,7 @@ import {
   type Money,
   type StatedCost,
 } from "./cost";
+import { listKey } from "./folder";
 
 // Costs the readers got wrong, checked by hand in the creator's own words
 // (the owner's go, 2026-10-25): the live data was fixed that day (backup
@@ -355,6 +356,8 @@ export function costSetByHand(repo: string | null | undefined): boolean {
 /** The cost a robot's pages show, with the corrections above. */
 type CostRobot = {
   sourceRepo?: string | null;
+  /** Its folder, when its repository holds several robots (listKey). */
+  folder?: string | null;
   estimatedCost: number | null;
   estimatedCostCurrency: string | null;
   statedCost: unknown;
@@ -362,7 +365,11 @@ type CostRobot = {
 
 /** The creator's figures, with the corrections above. */
 function creatorInputs(robot: CostRobot) {
-  const fix = correctionOf(robot.sourceRepo);
+  const fix = correctionOf(
+    robot.sourceRepo
+      ? listKey({ sourceRepo: robot.sourceRepo, folder: robot.folder })
+      : null,
+  );
   const readme =
     fix && fix.readme !== undefined
       ? fix.readme

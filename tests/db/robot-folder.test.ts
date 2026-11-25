@@ -1,4 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { checkRobot, type RepoSource } from "@/lib/ingest/check";
+import { saveRobot } from "@/lib/ingest/save";
 import { createPrismaClient } from "@/lib/prisma-client";
 import { generateRobotYaml } from "@/lib/robot-yaml";
 import {
@@ -18,7 +20,31 @@ import { TEST_DATABASE_URL } from "./setup";
 
 const db = createPrismaClient(TEST_DATABASE_URL);
 const REPO = "https://github.com/Track-A/Two-Arms";
-const SLUGS = ["track-a-folder-dm", "track-a-folder-rs", "track-a-folder-x"];
+const SLUGS = [
+  "track-a-folder-dm",
+  "track-a-folder-rs",
+  "track-a-folder-x",
+  "track-a-folder-save",
+];
+
+// A robot as an import or a seed saves it (saveRobot), from a checked file.
+const savedYaml = `format_version: "1.0"
+name: Track A Folder Save
+summary: An arm saved from a folder of its repository.
+category: arm
+difficulty: beginner
+license: { hardware: MIT, software: MIT }
+source: { repository: "${REPO}", ref: "${"c".repeat(40)}" }
+`;
+const noFiles: RepoSource = {
+  async tree() {
+    return new Map();
+  },
+  async file() {
+    return new Uint8Array();
+  },
+};
+const checked = () => checkRobot("arm.robot.yaml", savedYaml, noFiles);
 
 async function robot(slug: string, sourceRepo = REPO) {
   return db.robot.create({
@@ -118,6 +144,36 @@ describe("two robots in one repository", () => {
     expect(await folderOf(db, dm.id)).toBe("hardware/dm2/");
     await setFolder(db, dm, null);
     expect(await folderOf(db, dm.id)).toBeNull();
+  });
+
+  it("is saved with its folder, and never written over by another reading", async () => {
+    const SLUG = "track-a-folder-save";
+    const first = await checked();
+    expect(first.problems).toEqual([]);
+    const saved = await saveRobot(db, first, null, { folder: "hardware/dm/" });
+    expect(saved.slug).toBe(SLUG);
+    // The folder is written in the same save, before the score is measured.
+    expect(await folderOf(db, saved.id)).toBe("hardware/dm/");
+
+    // Its own folder read again: fine.
+    await saveRobot(db, await checked(), null, { folder: "hardware/dm/" });
+    // Another folder's reading, or the whole repository's: refused.
+    await expect(
+      saveRobot(db, await checked(), null, { folder: "hardware/rs/" }),
+    ).rejects.toThrow(/already belongs/);
+    await expect(
+      saveRobot(db, await checked(), null, { folder: null }),
+    ).rejects.toThrow(/already belongs/);
+    // A seed says nothing about folders: the folder stays as it is.
+    await saveRobot(db, await checked());
+    expect(await folderOf(db, saved.id)).toBe("hardware/dm/");
+  });
+
+  it("gives a folder to a robot that was the whole repository", async () => {
+    const saved = await saveRobot(db, await checked(), null, { folder: null });
+    expect(await folderOf(db, saved.id)).toBeNull();
+    await saveRobot(db, await checked(), null, { folder: "hardware/dm/" });
+    expect(await folderOf(db, saved.id)).toBe("hardware/dm/");
   });
 
   it("keeps the folder an import was started for", async () => {

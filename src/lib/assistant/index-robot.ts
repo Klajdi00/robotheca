@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { recordSpend } from "@/lib/llm/spend";
 import type { EmbeddingProvider } from "@/lib/llm/types";
+import { folderOf } from "@/lib/robots/folder-store";
 import { guideFiles } from "@/lib/robots/guide";
 import { guideShown } from "@/lib/robots/guide-rights";
 import type { TreeEntry } from "@/lib/robots/repo-files";
@@ -119,7 +120,8 @@ function steps(robot: RobotForPieces): Piece | null {
  * files of a shown guide (guidePaths).
  */
 export function robotPieces(
-  robot: RobotForPieces,
+  // Its folder, when its repository holds several robots (listKey).
+  robot: RobotForPieces & { folder?: string | null },
   texts: GuideText[],
 ): Piece[] {
   // "What can I build?" recommends from one catalogue piece per robot.
@@ -203,7 +205,10 @@ export async function indexRobot(
   }
   const paths = guidePaths(robot);
   const texts = paths.length > 0 ? await deps.texts(robot, paths) : [];
-  const pieces = robotPieces(robot, texts);
+  const pieces = robotPieces(
+    { ...robot, folder: await folderOf(db, robotId) },
+    texts,
+  );
 
   const old = await db.$queryRaw<Array<{ textHash: string; vector: string }>>`
     SELECT "textHash", embedding::text AS vector FROM "AssistantPiece"

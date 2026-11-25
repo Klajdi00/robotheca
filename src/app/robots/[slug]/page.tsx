@@ -86,6 +86,7 @@ import {
 } from "@/components/before-you-build/card";
 import { beforeYouBuildData } from "@/lib/before-you-build/data";
 import { fieldLabel, suggestionsShown } from "@/lib/suggestions/fields";
+import { listKey } from "@/lib/robots/folder";
 import { buildInterestCount } from "@/lib/build-interest/data";
 import { buildInterestShown } from "@/lib/build-interest/rules";
 import { RelatedRobots } from "@/components/related/related-robots";
@@ -320,7 +321,7 @@ function LicenseNotes({
   );
   const wip = robot.labels.includes("work_in_progress");
   // A creator's own terms beside the licenses (licence-notes.ts).
-  const ownTerms = licenceNote(robot.sourceRepo);
+  const ownTerms = licenceNote(listKey(robot));
   // Published by the review agent although archived (batch.ts
   // ARCHIVED_REASON); the owner, 2026-10-30: "show that its repository is
   // archived and no longer updated".
@@ -623,13 +624,13 @@ export default async function RobotPage({
   // The Thingiverse pilot (thingiverse.ts): every download goes there.
   const thing = thingiverseDesign(robot.sourceRepo);
   // A kit its makers sell (maker-kits.ts): a link, no price.
-  const kit = makerKit(robot.sourceRepo, robot.commercialUse);
+  const kit = makerKit(listKey(robot), robot.commercialUse);
   // A parts list the maker sends on request (parts-on-request.ts).
-  const onRequest = partsOnRequest(robot.sourceRepo);
+  const onRequest = partsOnRequest(listKey(robot));
   // A parts list taken from the maker's own document (bom-sources.ts).
-  const bomFrom = bomSource(robot.sourceRepo);
+  const bomFrom = bomSource(listKey(robot));
   // Software in another repository, under its own licence file.
-  const elsewhere = softwareElsewhere(robot.sourceRepo);
+  const elsewhere = softwareElsewhere(listKey(robot));
   const suggester = data.suggestedBy;
   const custom = (robot.customLicenses ?? {}) as unknown as CustomLicenses;
   const profile = (login: string) => (

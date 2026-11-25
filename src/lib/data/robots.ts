@@ -54,6 +54,8 @@ import { simReady, simulationFiles } from "@/lib/simulate/sim-ready";
 import { hasPrintableParts, labelFacts } from "@/lib/score/buildability";
 import type { StoredBuildability } from "@/lib/score/store";
 import { codesForRobot, loadShopCodes } from "@/lib/links/affiliate-codes";
+import { listKey, splitAddress } from "@/lib/robots/folder";
+import { folderOf, withFolders } from "@/lib/robots/folder-store";
 
 /** The buildability score, when it was measured at the pinned commit. */
 function currentScore(robot: {
@@ -188,8 +190,11 @@ async function loadRobotSummaries(
   ]);
   const aiFilesById = await aiFilesOf(rows);
   const gains = starGains(snapshots, now);
+  // Each robot's folder, when its repository holds several robots: the
+  // lists kept by hand are matched with it (listKey, track A, 1.1).
+  const withFolder = await withFolders(db, rows);
 
-  const robots = rows.map((r): RobotSummary => {
+  const robots = withFolder.map((r): RobotSummary => {
     const cost = robotCost(r, r.bomItems);
     const photo = photoOf(r);
     const facts = labelFacts(r);
@@ -251,6 +256,15 @@ async function loadRobotSummaries(
  * reads in English, as written or translated for the pinned commit; null
  * until the worker has described the robot.
  */
+/** A part page's entry ("…/repo", "…/repo#folder") as robots are matched. */
+function partKey(entry: string): string {
+  const { repository, folder } = splitAddress(entry);
+  return listKey({
+    sourceRepo: repository,
+    folder: folder === "invalid" ? null : folder,
+  }).toLowerCase();
+}
+
 function englishGuide(
   robot: GuideRights & {
     about: unknown;
@@ -326,7 +340,10 @@ export const getRobotPage = cache(async (slug: string) => {
   ]);
   if (!found) return null;
   // The file list is read here, not shown: the project files browser has it.
-  const { repoTree, translations, softwareLinks, guides, ...robot } = found;
+  const { repoTree, translations, softwareLinks, guides, ...row } = found;
+  // Its folder, when its repository holds several robots: the lists kept
+  // by hand are matched with it (listKey, track A, 1.1).
+  const robot = { ...row, folder: await folderOf(db, found.id) };
   const tree = (repoTree as TreeEntry[] | null) ?? [];
   const shown = guideShown(robot);
   const guide = guideFiles(tree);
@@ -345,14 +362,23 @@ export const getRobotPage = cache(async (slug: string) => {
   const cost: DisplayedCost | null = robotCost(robot, robot.bomItems);
   // "Based on" (the owner, 2026-11-05): the open designs it is built from,
   // each with its Robotheca page when it has one.
-  const basedOn = basedOnFor(robot.sourceRepo);
+  const basedOn = basedOnFor(listKey(robot));
+  // A part's page: the robot of that repository, and of that folder when
+  // the entry names one ("…/repo#mechanics/solo8").
   const partPages = basedOn
-    ? await db.robot.findMany({
-        where: publicRobots({
-          sourceRepo: { in: basedOn.parts.map((p) => p.robotRepo) },
+    ? await withFolders(
+        db,
+        await db.robot.findMany({
+          where: publicRobots({
+            sourceRepo: {
+              in: basedOn.parts.map(
+                (p) => splitAddress(p.robotRepo).repository,
+              ),
+            },
+          }),
+          select: { id: true, slug: true, sourceRepo: true },
         }),
-        select: { slug: true, sourceRepo: true },
-      })
+      )
     : [];
   return {
     robot,
@@ -364,7 +390,7 @@ export const getRobotPage = cache(async (slug: string) => {
         ...part,
         slug:
           partPages.find(
-            (r) => r.sourceRepo.toLowerCase() === part.robotRepo.toLowerCase(),
+            (r) => listKey(r).toLowerCase() === partKey(part.robotRepo),
           )?.slug ?? null,
       })),
     },

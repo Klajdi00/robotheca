@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { BOT_USER_AGENT } from "@/lib/bot";
+import { withFolders } from "@/lib/robots/folder-store";
 import { MAX_GIF_PHOTO_BYTES, photoOf } from "@/lib/robots/photos";
 import { rawUrl } from "@/lib/robots/links";
 import { publicRobots } from "@/lib/robots/visibility";
@@ -314,10 +315,11 @@ export async function photoVideoCandidates(
   db: PrismaClient,
   limit: number,
 ): Promise<string[]> {
-  const [robots, featured, done, queued] = await Promise.all([
+  const [found, featured, done, queued] = await Promise.all([
     db.robot.findMany({
       where: publicRobots(),
       select: {
+        id: true,
         name: true,
         files: true,
         addedVia: true,
@@ -344,6 +346,8 @@ export async function photoVideoCandidates(
       select: { input: true },
     }),
   ]);
+  // A robot in a folder takes the photo choices written for it (listKey).
+  const robots = await withFolders(db, found);
   const skip = new Set([
     ...done.map((d) => d.src),
     ...queued.map((j) => (j.input as { src?: string }).src),

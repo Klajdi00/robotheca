@@ -3,13 +3,15 @@ import { combinedUse } from "@/lib/licenses/custom";
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { GitHubReader } from "@/lib/github";
 import { type SaveMeta, saveRobot } from "@/lib/ingest/save";
-import { folderOf, setFolder } from "@/lib/robots/folder-store";
+import { listKey, repoKey } from "@/lib/robots/folder";
+import { folderOf } from "@/lib/robots/folder-store";
 import {
   generateRobotYaml,
   labelsFromFile,
   RobotYamlInvalidError,
 } from "@/lib/robot-yaml";
 import { movedSlug } from "@/lib/robots/slug-moves";
+import { THINGIVERSE_DESIGNS } from "@/lib/robots/thingiverse";
 import type { CheckOutput } from "@/worker/child";
 import { sourceHandler } from "@/worker/handlers";
 import type { Runner } from "@/worker/runner";
@@ -37,7 +39,11 @@ async function freeSlug(
 ) {
   for (let n = 1; n <= 50; n++) {
     const candidate = n === 1 ? base : `${base}-${n}`;
-    const moved = movedSlug(candidate, repository);
+    // A moved address is one robot's: looked up with its folder.
+    const moved = movedSlug(
+      candidate,
+      listKey({ sourceRepo: repository, folder }),
+    );
     if (moved === "taken") continue;
     const slug = moved ?? candidate;
     const taken = await prisma.robot.findUnique({
@@ -68,6 +74,22 @@ const SANDBOX_PROBLEMS: Record<SandboxError["code"], string> = {
   failed: "Checking the files failed.",
 };
 
+/**
+ * The Thingiverse pilot's pages (thingiverse.ts) are matched by their
+ * repository alone, on every page that shows a file link: such a
+ * repository cannot hold a robot in a folder, which would take the
+ * pilot's links. Whatever the pilot's switch says.
+ */
+export function folderRefused(
+  repoUrl: string,
+  folder: string | null | undefined,
+): string | null {
+  if (!folder) return null;
+  return THINGIVERSE_DESIGNS.some((d) => repoKey(d.repo) === repoKey(repoUrl))
+    ? "This repository's page is built from a design on Thingiverse: Robotheca cannot add a robot from one of its folders yet."
+    : null;
+}
+
 export async function publishDraft(options: {
   prisma: PrismaClient;
   reader: GitHubReader;
@@ -83,6 +105,8 @@ export async function publishDraft(options: {
   folder?: string | null;
 }): Promise<PublishResult> {
   const { prisma, reader, repoUrl, commitSha, draft, analysis } = options;
+  const refused = folderRefused(repoUrl, options.folder);
+  if (refused) return { ok: false, problems: [refused] };
   let text: string;
   try {
     text = generateRobotYaml(robotYamlOf(draft, repoUrl, commitSha));
@@ -188,6 +212,9 @@ export async function publishDraft(options: {
       : null;
   const saved = await saveRobot(prisma, check, model ?? null, {
     ...options.meta,
+    // Which robot of the repository this reading is: its folder, or null
+    // for the whole repository (the save refuses another folder's robot).
+    folder: options.folder ?? null,
     ...(fileLabels && { labels: fileLabels }),
     ...customMeta,
     // "Order this board" (2026-10-14): only what the repository links to at
@@ -202,9 +229,5 @@ export async function publishDraft(options: {
       }),
     },
   });
-  // Its folder, kept beside it: one folder of one repository is one robot.
-  if (options.folder) {
-    await setFolder(prisma, saved, options.folder);
-  }
   return { ok: true, slug: saved.slug, robotId: saved.id };
 }

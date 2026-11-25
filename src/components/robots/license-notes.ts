@@ -1,4 +1,5 @@
 import type { LicenseReason } from "@/lib/licenses";
+import { listKey } from "@/lib/robots/folder";
 
 /** Why commercial use is not allowed or unknown, when no editor note says it. */
 export const REASON_NOTE: Partial<Record<LicenseReason, string>> = {
@@ -38,9 +39,11 @@ const NOT_ALLOWED_WORDS: Record<string, string> = {
 /** The commercial-use words a robot page shows. */
 export function commercialUseWords(robot: {
   sourceRepo: string;
+  /** Its folder, when its repository holds several robots (listKey). */
+  folder?: string | null;
   commercialUse: keyof typeof USE_LABEL;
 }): string {
-  const repo = robot.sourceRepo.trim().replace(/\/+$/, "").toLowerCase();
+  const repo = listKey(robot).trim().replace(/\/+$/, "").toLowerCase();
   const own =
     robot.commercialUse === "NO"
       ? Object.entries(NOT_ALLOWED_WORDS).find(

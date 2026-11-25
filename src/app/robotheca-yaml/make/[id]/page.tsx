@@ -11,6 +11,7 @@ import { db } from "@/lib/db";
 import type { AnalyseError } from "@/lib/import/jobs";
 import { CHECK_PATH, GUIDE_PATH } from "@/lib/robot-yaml";
 import { loadProposal, PROPOSAL_DAYS } from "@/lib/robot-yaml/proposals";
+import { withFolders } from "@/lib/robots/folder-store";
 import { publicRobots } from "@/lib/robots/visibility";
 import { simReady, simReadyShown } from "@/lib/simulate/sim-ready";
 import { getUser } from "@/lib/session";
@@ -28,6 +29,16 @@ const box =
   "relative max-w-full overflow-x-auto border border-border bg-panel-2 p-4 font-mono text-[13px] leading-relaxed whitespace-pre text-text-2";
 
 /** The required fields left to fill in, in plain words. */
+/** What the page reads of a robot already listed from this repository. */
+const listedFields = {
+  id: true,
+  slug: true,
+  name: true,
+  sourceRepo: true,
+  sourceRef: true,
+  model: { select: { simulation: true } },
+} as const;
+
 const FIELD_WORDS: Record<string, string> = {
   summary: "summary: one or two sentences about the robot",
   category: "category: the robot's type",
@@ -95,20 +106,21 @@ export default async function ProposalPage({
     );
   }
 
-  // Already listed: the badge for its README is offered too.
-  const listed = await db.robot.findFirst({
-    where: publicRobots({
-      sourcePlatform: "GITHUB",
-      sourceRepo: { equals: proposal.repoUrl, mode: "insensitive" },
+  // Already listed: the badge for its README is offered too. This file
+  // describes the whole repository, so only for the robot that is the
+  // whole repository: never one that lives in a folder of it (several
+  // robots in one repository, track A, 1.1).
+  const sameRepo = await withFolders(
+    db,
+    await db.robot.findMany({
+      where: publicRobots({
+        sourcePlatform: "GITHUB",
+        sourceRepo: { equals: proposal.repoUrl, mode: "insensitive" },
+      }),
+      select: listedFields,
     }),
-    select: {
-      slug: true,
-      name: true,
-      sourceRepo: true,
-      sourceRef: true,
-      model: { select: { simulation: true } },
-    },
-  });
+  );
+  const listed = sameRepo.find((r) => r.folder === null) ?? null;
   // Its Sim-ready result, as its page reads it; only while the label shows
   // (the owner's rule of 2026-11-08).
   const sim =

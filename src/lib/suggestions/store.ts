@@ -6,6 +6,8 @@ import {
 } from "@/lib/robot-yaml";
 import { adminEditable } from "@/lib/robots/admin-edit";
 import { costSetByHand } from "@/lib/robots/cost-corrections";
+import { listKey } from "@/lib/robots/folder";
+import { folderOf, withFolders } from "@/lib/robots/folder-store";
 import type { SuggestionField } from "./fields";
 import {
   applyToRobotYaml,
@@ -94,6 +96,8 @@ export function cannotApply(
     suggestedById: string | null;
     ownerId: string | null;
     sourceRepo: string;
+    /** Its folder, when its repository holds several robots. */
+    folder?: string | null;
   },
   field: string,
 ): string | null {
@@ -103,7 +107,7 @@ export function cannotApply(
   if (!adminEditable(robot)) {
     return "Robotheca did not publish this robot: change it by hand, or decline.";
   }
-  if (field === "cost" && costSetByHand(robot.sourceRepo)) {
+  if (field === "cost" && costSetByHand(listKey(robot))) {
     return "Its cost is set by hand (src/lib/robots/cost-corrections.ts): change it there, or decline.";
   }
   return null;
@@ -134,7 +138,7 @@ export async function robotsOfSuggestions(
       printHours: true,
     },
   });
-  return new Map(robots.map((r) => [r.id, r]));
+  return new Map((await withFolders(db, robots)).map((r) => [r.id, r]));
 }
 
 export type DecideResult =
@@ -167,7 +171,10 @@ export async function acceptSuggestion(
     },
   });
   if (!robot) return { ok: false, error: "not_found" };
-  const why = cannotApply(robot, row.field);
+  const why = cannotApply(
+    { ...robot, folder: await folderOf(db, robot.id) },
+    row.field,
+  );
   if (why) return { ok: false, error: "cannot_apply", why };
   const value = storedValue(row);
   const parsed = parseRobotYaml(robot.robotYaml);

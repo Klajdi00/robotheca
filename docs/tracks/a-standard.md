@@ -826,6 +826,75 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
     is the whole repository today (the reBot DM page).
   - **The date: still holds.** Steps 1 and 2 took one day; the item's
     estimate was 5 to 6. Steps 3 and 4 are the larger half.
+- **2026-11-25, evening: several robots in one repository, step 3 of 4:
+  the lists kept by hand and the jobs that match by repository** (the
+  owner: "Go on with step 3").
+  - **The rule**: a list kept by hand is matched with the robot's list
+    key (`listKey`, src/lib/robots/folder.ts). A robot that is the whole
+    repository: its repository's address, as always, so nothing changes
+    for any robot live today. A robot in a folder: the repository, "#",
+    the folder with no slash at its end
+    (`https://github.com/a/b#hardware/arm_b`). So a robot in a folder
+    never takes an entry written for its repository or for a neighbour,
+    and takes one written for it. No list's entries changed.
+  - **18 lists, each read and matched this way** (one more than counted:
+    a creator's own commercial-use words): cost corrections (with "cost
+    set by hand" in "Suggest a correction"), photos checked by eye, the
+    pictures known as renders, Robotheca's renders, parts on request, the
+    parts list's source, makers' kits, licence notes, the creator's
+    commercial-use words (Otto), software kept elsewhere, "based on" (a
+    part's page may name a folder too), corrected file counts for the
+    score (at import and at each re-measure), moved addresses, the parts
+    list named by hand and the files that are never one, the frozen
+    licences (a robot in a folder never takes them: its licence is read
+    by the folder rule).
+  - **Three stay matched by repository, on purpose**: the team credit
+    (the team is the repository's); the photo licence notes (each names a
+    file's path); the Thingiverse pilot (ten places show its links by
+    repository), so **a repository of the pilot's list cannot hold a
+    robot in a folder**: the publish refuses it with a plain sentence.
+  - **Where the folder is read**: the catalogue and the robot page's
+    loaders, the parts index, the photo-to-video job, the batch report,
+    the assistant's catalogue entry and its cost line at answer time, the
+    admins' list of suggestions. The folder is now written inside the
+    save itself, so the first score is measured with it.
+  - **Guards**: the save refuses to write a robot in a folder from
+    another folder's reading or from the whole repository's (a robot with
+    no folder yet may get one; a seed says nothing and leaves it). The
+    guide writer (src/lib/guides/write.ts) reads a robot in a folder's
+    own repository as the import does: its folder's files and the
+    owner's licence rule; a folder and a root that differ stop the guide
+    ("a person decides first"). The generator's result page offers the
+    badge only for the robot that is the whole repository.
+  - **For the lead, other tracks' files matched by repository alone (not
+    edited)**: `heldModel` (src/lib/model/held.ts) and `heldSimulation`
+    (track B): a hold covers every robot of the repository, the safe
+    side; src/lib/robots/rbt.ts (track C): a new robot in a folder of
+    one of the first seven repositories (reBot's RS arm) sorts first
+    among the robots numbered in the same run, and still gets a new
+    number; src/lib/scout/run.ts (track B): a repository already on
+    Robotheca is never proposed again, so a second robot of it comes by
+    hand; the home page's picks (src/lib/robots/home-week.ts,
+    src/app/home/[copy]/page.tsx, src/app/admin/home-photos/) keep one
+    robot per repository in a map: with two robots of one repository,
+    a pick by repository shows the last one read. That one needs a
+    change by its owner (track C) before a second robot of a picked
+    repository is published; none is today.
+  - Tests: tests/unit/robots/list-key.test.ts (13: each list tried with
+    one of its real entries, a robot in a folder takes none; an entry
+    written for a folder is taken by that robot only; the Thingiverse
+    refusal); tests/db/robot-folder.test.ts (5, with the save's guard);
+    tests/db/folder-import.test.ts (5, with the list keys and the guide
+    writer's licence, through the real import). Checks: lint, type
+    check, format, unit (2189), db (276).
+  - **Not checked here**: nothing was run on live data (no robot in a
+    folder exists there yet, and every key of a live robot is unchanged
+    by construction: the unit tests of each list still pass untouched).
+  - **Step 4 next**: the robot page (the guide of a robot in a folder,
+    "Made by … in <folder>", the file browser opening on the folder,
+    "Also in this repository"), and a small tool for the lead to give a
+    folder to a robot that is the whole repository today (reBot DM).
+  - **The date: still holds.** Three of four steps in one day.
 - **Related robots, changed to the owner's rule of 21 November** (still
   off, `RELATED_OPEN = false`): only LeRobot, ROS and ROS 2 and a shared
   servo or motor brand link two robots (controllers and other frameworks

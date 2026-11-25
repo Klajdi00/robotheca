@@ -1,4 +1,5 @@
 import { giveRbtNumber } from "@/lib/robots/rbt-store";
+import { folderOf, setFolder } from "@/lib/robots/folder-store";
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import {
   mergeOrderLinks,
@@ -14,6 +15,13 @@ import { type ModelRecord, modelData } from "./model";
 
 /** Who brought the robot in (imports); seeds leave it out. */
 export interface SaveMeta {
+  /**
+   * The robot's own folder, when its repository holds several robots
+   * (src/lib/robots/folder.ts); null: this reading is of the whole
+   * repository (an import always says which). Absent (a seed): its folder
+   * is left as it is, and not checked.
+   */
+  folder?: string | null;
   ownerId?: string | null;
   addedVia?: "SEED" | "OWNER" | "SUGGESTION";
   suggestedById?: string | null;
@@ -58,6 +66,7 @@ export async function saveRobot(
     const existing = await tx.robot.findUnique({
       where: { slug: robot.slug },
       select: {
+        id: true,
         sourceRepo: true,
         commercialUseOverride: true,
         commercialUseNote: true,
@@ -71,6 +80,20 @@ export async function saveRobot(
     ) {
       throw new Error(
         `The slug ${robot.slug} already belongs to ${existing.sourceRepo}`,
+      );
+    }
+    // Several robots in one repository: a robot in a folder is never
+    // written over by another folder's reading, or by the whole
+    // repository's (an import says null). A robot with no folder yet may
+    // get one; a seed says nothing and leaves the folder as it is.
+    const existingFolder = existing ? await folderOf(tx, existing.id) : null;
+    if (
+      meta.folder !== undefined &&
+      existingFolder !== null &&
+      existingFolder !== meta.folder
+    ) {
+      throw new Error(
+        `The slug ${robot.slug} already belongs to ${existing!.sourceRepo}, in ${existingFolder}`,
       );
     }
     const override =
@@ -156,6 +179,9 @@ export async function saveRobot(
     });
     // Its RBT number the first time it is public (src/lib/robots/rbt.ts).
     await giveRbtNumber(tx, saved.id);
+    // Its own folder, when its repository holds several robots (track A,
+    // 1.1): written with the robot, before its score is measured.
+    if (meta.folder) await setFolder(tx, saved, meta.folder);
     // When its facts were read, and at which commit: the "Before you
     // build" card's last line (track A, B12).
     await tx.robotReading.upsert({
