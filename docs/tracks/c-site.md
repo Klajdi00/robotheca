@@ -6,6 +6,27 @@ then docs/DESIGN.md, docs/REDESIGN_PLAN.md, the owner's design taste
 chip clouds or stat boxes), docs/load-tests/2026-10-28.md and
 docs/ACCOUNTS_PLAN.md (b).
 
+## Added 2026-11-26 (the lead): your next small task, after the lead's word
+
+- **The home page's picks and two robots of one repository.** Track A's
+  "several robots in one repository" is built (track/a-standard, not on
+  main yet). Your picks key each robot by its repository:
+  src/lib/robots/home-week.ts (`byRepo`, `blocked`, `previous`, the
+  week's hash, the list it returns), src/app/home/[copy]/page.tsx and
+  src/app/admin/home-photos/. With two robots of one repository, a pick
+  by repository shows whichever was read last.
+- **Start when the lead says track A's work is on main.** Then key the
+  picks by the robot's list key (`listKey`, src/lib/robots/folder.ts):
+  the repository for a robot that is the whole repository, and
+  `<repository>#<folder>` for a robot in a folder.
+  - Every pin and keep written today must stay valid, and this week's
+    picks must not move: a robot that is the whole repository keeps its
+    key and its hash.
+  - Tests: two robots of one repository picked each on its own, never
+    shown as one; a pin naming only the repository still finds the robot
+    that is the whole repository.
+- Nothing breaks until then: no live repository has two robots yet.
+
 ## Added 2026-11-11 (afternoon)
 
 - **Your two asks are on main**: SO-101's public fields as its live page
