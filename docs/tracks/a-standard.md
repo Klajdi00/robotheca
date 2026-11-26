@@ -895,6 +895,83 @@ Not yours: src/lib/simulate/, src/lib/scout/, the worker's schedule
     "Also in this repository"), and a small tool for the lead to give a
     folder to a robot that is the whole repository today (reBot DM).
   - **The date: still holds.** Three of four steps in one day.
+- **2026-11-26: several robots in one repository, step 4 of 4: the page,
+  the guide and the lead's tool. The item is done** (the owner: "Go on
+  with step 4"). Main merged first (docs only).
+  - **The guide** of a robot in a folder is its folder's: its own README
+    first (an English one beside it too), the repository's README when
+    its folder has none; its documents are its folder's, then the ones
+    its own file names outside it. `guideFiles(tree, folder)` now asks
+    for the folder at every call, so the compiler found each reader: the
+    page, the import's README measure, the score job, the describe job,
+    the software links, the assistant's pieces, the "Guides in …" rows
+    and two scripts (bom-reread, assistant-test-export).
+  - **The page** (my component file,
+    src/components/robots/in-repository.tsx; its import and four
+    places in the shared page): ", folder hardware/arm_rs/" after the repository's
+    link, in the credit line under the title and in "Made by", linked to
+    the folder at the pinned commit; "Browse all files" opens on the
+    folder; a row **"Also in this repository"** names the repository's
+    other public robots, each with its page and its folder. A robot
+    alone in its repository shows nothing new.
+  - **The lead's tool**: `npm run robots:folder -- <slug> <folder>`
+    (scripts/robot-folder.ts), read-only unless `--write`. It says
+    whether the folder can be given (a plain path, files of the robot in
+    it, free among the repository's robots, not a creator's page, not a
+    Thingiverse pilot's repository), how many of the robot's files are in
+    it, and **every line of src/ and seed/ that names the repository**:
+    an entry of a hand-kept list meant for this robot must be rewritten
+    as `<repository>#<folder>` in the same deploy, or it stops applying
+    (step 3's rule). Then `npm run robots:reread -- <slug> --publish`
+    makes its files, parts list, licence and guide its folder's. Tried
+    here on a test database the day it was written (its refusals; the
+    whole path is the test below).
+  - **A seed can state its folder**: `"folder"` in its entry of
+    seed/seed-options.json is read and saved with the robot
+    (scripts/seed.ts, small edits). reBot DevArm is a seed robot:
+    when the lead gives it its folder, its seed entry gets the same
+    folder in the same deploy. With the 1.1 standard the seed file's own
+    `source.path` will say it.
+  - **For the lead, the reBot DM page, in order**: (1) `npm run
+    robots:folder -- <its slug> <its folder>` on the live data, read
+    only, with the owner's go; (2) rewrite the listed hand-list entries
+    meant for it and add `"folder"` to its seed entry; (3) after a
+    backup, the same command with `--write`, then the re-read with
+    `--publish`; (4) the RS arm as a batch entry with its `path`. The
+    home page's picks still need track C's change first if reBot is a
+    pick (step 3's note).
+  - Tests: unit, the guide of a robot in a folder and its main document
+    (guide.test.ts, 3 more), the tool's plan (folder.test.ts, 4 more);
+    db, **tests/db/folder-give.test.ts** (3, through the real import,
+    worker and publish: a robot that is its whole repository is given
+    its folder, read again, keeps its address and has only its folder's
+    files and parts list; the repository's second robot then comes in;
+    each names the other); browser,
+    **tests/e2e/several-robots.spec.ts** (3, two robots of its own in
+    one test repository per project: the folder links, the file browser,
+    the row, no sideways scroll; SO-101 shows nothing new). It passes
+    here on desktop and phone; its two seed values (SO-101's name and
+    its files link) were checked against seed/so-101.robot.yaml and
+    files.spec.ts. Checks: lint, type check, format, unit (2196), db
+    (279).
+  - **Looked at with a real import**: the two arms of the test
+    repository imported into a local test database, the RS arm's page
+    opened at 1280 and 390 px: "From github.com/folder-org/two-arms,
+    folder hardware/arm_rs/", its own parts list (3 lines, read from
+    hardware/arm_rs/BOM.md), the guide named as
+    hardware/arm_rs/README.md, the row with Folder Arm DM, no sideways
+    scroll.
+  - **Not checked here**: the guide's text itself on the page (the
+    browser reads it from GitHub, and the test repository does not exist
+    there); the browser tests that need the real seed (guide.spec,
+    files.spec) run on GitHub's full check only.
+  - For the lead: `next dev` stopped twice more on its Next.js notice
+    (16.4.3); each retry ran. A robot page's outside links carry
+    "(opens in a new tab)" in their name: a browser test that looks for
+    one by its exact name must include it (my first run missed it).
+  - **The date: still holds.** The item took two days against 5 to 6
+    estimated. Next: the 1.1 standard itself (spec/, the schemas, the
+    checker, `source.path`), 2.5 to 3 days.
 - **Related robots, changed to the owner's rule of 21 November** (still
   off, `RELATED_OPEN = false`): only LeRobot, ROS and ROS 2 and a shared
   servo or motor brand link two robots (controllers and other frameworks

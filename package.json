@@ -84,7 +84,8 @@
     "load-test": "tsx scripts/load-test.ts",
     "models:rebuild": "tsx scripts/model-rebuild.ts",
     "vision:numbers": "tsx scripts/vision-numbers.ts",
-    "media:numbers": "tsx scripts/media-numbers.ts"
+    "media:numbers": "tsx scripts/media-numbers.ts",
+    "robots:folder": "tsx scripts/robot-folder.ts"
   },
   "dependencies": {
     "@gltf-transform/core": "4.5.1",

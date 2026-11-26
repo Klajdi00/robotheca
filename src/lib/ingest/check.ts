@@ -244,7 +244,13 @@ export async function checkRobot(
   );
   check.executables = findExecutables(own);
   check.tree = capTree([...own]);
-  const readme = await measureReadme(github, sha, own, source);
+  const readme = await measureReadme(
+    github,
+    sha,
+    own,
+    source,
+    options.folder ?? null,
+  );
   check.readme = readme?.facts ?? (readme === null ? null : undefined);
   // The creator's cost in prose: the README's range or total, else the
   // parts list's stated total.
@@ -298,11 +304,13 @@ async function measureReadme(
   sha: string,
   tree: Map<string, number>,
   source: RepoSource,
+  /** The robot's own folder: its README is measured, else the root's. */
+  folder: string | null,
 ): Promise<
   { facts: ReadmeFacts; stated: StatedCost | null } | null | undefined
 > {
   const entries = [...tree] as TreeEntry[];
-  const path = guideFiles(entries).readme;
+  const path = guideFiles(entries, folder).readme;
   if (!path) return null;
   try {
     const text = decodeRepoText(

@@ -1,5 +1,6 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { GitHubReader } from "@/lib/github/types";
+import { folderOf } from "@/lib/robots/folder-store";
 import { guideFiles } from "@/lib/robots/guide";
 import type { TreeEntry } from "@/lib/robots/repo-files";
 import {
@@ -76,7 +77,8 @@ export async function findRobotLinks(
       )?.[0]
     : undefined;
   const readmePath = frameworkId
-    ? guideFiles(tree as TreeEntry[]).readme
+    ? // Its own folder's README, when its repository holds several robots.
+      guideFiles(tree as TreeEntry[], await folderOf(db, robotId)).readme
     : null;
   if (paths.length === 0 && !readmePath) return { outcome: "no_files" };
 

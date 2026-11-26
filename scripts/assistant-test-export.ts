@@ -38,6 +38,7 @@ async function main() {
   const { guideShown } = await import("../src/lib/robots/guide-rights");
   const { guidePaths, ROBOT_FOR_PIECES, robotPieces } =
     await import("../src/lib/assistant/index-robot");
+  const { folderOf } = await import("../src/lib/robots/folder-store");
   const reader = octokitReader();
 
   type Row = NonNullable<Awaited<ReturnType<typeof load>>>;
@@ -52,7 +53,9 @@ async function main() {
   async function pieces(robot: Row): Promise<Piece[]> {
     const github = parseGitHubRepo(robot.sourceRepo);
     const texts = [];
-    for (const path of github ? guidePaths(robot) : []) {
+    // Its folder, when its repository holds several robots (index-robot.ts).
+    const folder = await folderOf(db, robot.id);
+    for (const path of github ? guidePaths(robot, folder) : []) {
       try {
         const bytes = await reader.file(
           github!.owner,
@@ -67,7 +70,7 @@ async function main() {
         console.error(`${robot.slug}: ${path} not read (${String(e)})`);
       }
     }
-    return robotPieces(robot, texts);
+    return robotPieces({ ...robot, folder }, texts);
   }
 
   const robots: Record<string, unknown> = {};
@@ -105,7 +108,10 @@ async function main() {
       lines.filter((l) => l.robotId === robotId).map((l) => l.position),
     );
     // Facts and parts only: no guide file is read for these.
-    const [facts, ...rest] = robotPieces(robot, []);
+    const [facts, ...rest] = robotPieces(
+      { ...robot, folder: await folderOf(db, robot.id) },
+      [],
+    );
     const kept = rest.filter(
       (p) =>
         p.kind === "parts" &&

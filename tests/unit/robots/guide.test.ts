@@ -5,6 +5,7 @@ import {
   guideFiles,
   guideLanguage,
   linkTargets,
+  mainGuide,
   protectMarkdown,
   restoreMarkdown,
   splitMarkdown,
@@ -16,10 +17,13 @@ import {
   guideTranslatedFrom,
 } from "@/lib/robots/guide-rights";
 
+/** A robot that is the whole repository, as every robot before 1.1. */
+const wholeRepo = (tree: Array<[string, number]>) => guideFiles(tree, null);
+
 describe("the guide's files", () => {
   it("takes the README GitHub shows, an English one beside it, and guide documents", () => {
     expect(
-      guideFiles([
+      wholeRepo([
         ["README.md", 900],
         ["README_EN.md", 800],
         ["docs/组装教程.md", 400],
@@ -44,7 +48,7 @@ describe("the guide's files", () => {
   it("leaves out other projects kept in the repository", () => {
     // Seen in the Phase 7 trial: a bundled build system and a library.
     expect(
-      guideFiles([
+      wholeRepo([
         ["README.md", 900],
         ["modules/firmware/orangepi-build/LICENSE", 100],
         ["modules/firmware/orangepi-build/README_CN.md", 900],
@@ -66,7 +70,7 @@ describe("the guide's files", () => {
 
   it("adds the READMEs of the robot's parts, in English when there is one", () => {
     expect(
-      guideFiles([
+      wholeRepo([
         ["README.md", 900],
         ["docs/wiring.md", 900],
         ["firmware/README.md", 900],
@@ -81,7 +85,7 @@ describe("the guide's files", () => {
   it("finds an English README by its prefix and guides at the root", () => {
     // ElectronBot ships enREADME.md; LeKiwi keeps Assembly.md at the root.
     expect(
-      guideFiles([
+      wholeRepo([
         ["README.md", 900],
         ["enREADME.md", 800],
         ["Assembly.md", 700],
@@ -97,14 +101,77 @@ describe("the guide's files", () => {
   });
 
   it("works without a README", () => {
-    expect(guideFiles([["src/main.c", 10]])).toEqual({
+    expect(wholeRepo([["src/main.c", 10]])).toEqual({
       readme: null,
       englishReadme: null,
       docs: [],
     });
-    expect(guideFiles([["readme.zh-CN.md", 10]]).readme).toBe(
-      "readme.zh-CN.md",
+    expect(wholeRepo([["readme.zh-CN.md", 10]]).readme).toBe("readme.zh-CN.md");
+  });
+});
+
+// Several robots in one repository (track A, 1.1): a robot in a folder
+// has its folder's guide. Its stored files are its folder's, the root
+// README and what its own file names outside its folder (scopeTree).
+describe("the guide's files for a robot in a folder", () => {
+  const FOLDER = "hardware/arm_rs/";
+
+  it("takes its folder's README before the repository's, and its folder's documents", () => {
+    expect(
+      guideFiles(
+        [
+          ["README.md", 900],
+          ["hardware/arm_rs/README.md", 700],
+          ["hardware/arm_rs/README_EN.md", 600],
+          ["hardware/arm_rs/docs/assembly.md", 400],
+          ["hardware/arm_rs/firmware/README.md", 300],
+          ["hardware/arm_rs/notes.md", 300],
+          // Named by the robot's own file, outside its folder.
+          ["docs/wiring.md", 300],
+        ],
+        FOLDER,
+      ),
+    ).toEqual({
+      readme: "hardware/arm_rs/README.md",
+      englishReadme: "hardware/arm_rs/README_EN.md",
+      docs: [
+        "hardware/arm_rs/docs/assembly.md",
+        "hardware/arm_rs/firmware/README.md",
+        "docs/wiring.md",
+      ],
+    });
+  });
+
+  it("takes the repository's README when its folder has none", () => {
+    expect(
+      guideFiles(
+        [
+          ["README.md", 900],
+          ["README_EN.md", 800],
+          ["hardware/arm_rs/BOM.md", 300],
+          ["hardware/arm_rs/assembly.md", 300],
+        ],
+        FOLDER,
+      ),
+    ).toEqual({
+      readme: "README.md",
+      englishReadme: "README_EN.md",
+      docs: ["hardware/arm_rs/assembly.md"],
+    });
+  });
+
+  it("names its main document: its folder's, else the root's", () => {
+    const documents = [
+      { path: "README.md" },
+      { path: "hardware/arm_rs/README.md" },
+      { path: "hardware/arm_rs/docs/assembly.md" },
+    ];
+    expect(mainGuide(documents, FOLDER)?.path).toBe(
+      "hardware/arm_rs/README.md",
     );
+    expect(mainGuide(documents, null)?.path).toBe("README.md");
+    expect(mainGuide(documents.slice(0, 1), FOLDER)?.path).toBe("README.md");
+    expect(mainGuide([{ path: "docs/a.md" }], null)).toBeUndefined();
   });
 });
 
@@ -408,6 +475,7 @@ describe("the language a shown guide was translated from", () => {
     hardwareLicense: "MIT",
     softwareLicense: "MIT",
     sourceRef: "abc123",
+    folder: null as string | null,
     about: {
       documents: [
         { path: "README.md", language: "ja" },

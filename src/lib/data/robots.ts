@@ -27,7 +27,7 @@ import { recentSnapshots, starGains } from "@/lib/robots/repo-stats";
 import { publicSoftware, toRobotLink } from "@/lib/software/public";
 import type { StoredAbout } from "@/lib/describe/job";
 import type { TranslatedSection } from "@/lib/describe/translate";
-import { guideFiles } from "@/lib/robots/guide";
+import { guideFiles, mainGuide } from "@/lib/robots/guide";
 import { PUBLISHED_GUIDE, toPublishedGuide } from "@/lib/guides/review";
 import { translationCredit } from "@/lib/robots/translation-credit";
 import {
@@ -55,7 +55,11 @@ import { hasPrintableParts, labelFacts } from "@/lib/score/buildability";
 import type { StoredBuildability } from "@/lib/score/store";
 import { codesForRobot, loadShopCodes } from "@/lib/links/affiliate-codes";
 import { listKey, splitAddress } from "@/lib/robots/folder";
-import { folderOf, withFolders } from "@/lib/robots/folder-store";
+import {
+  folderOf,
+  publicSiblingsOf,
+  withFolders,
+} from "@/lib/robots/folder-store";
 
 /** The buildability score, when it was measured at the pinned commit. */
 function currentScore(robot: {
@@ -267,6 +271,8 @@ function partKey(entry: string): string {
 
 function englishGuide(
   robot: GuideRights & {
+    /** Its folder, when its repository holds several robots. */
+    folder: string | null;
     about: unknown;
     sourceRef: string;
     translations: Array<{ path: string; commitSha: string }>;
@@ -274,7 +280,7 @@ function englishGuide(
 ): boolean | null {
   const about = robot.about as StoredAbout | null;
   if (!about?.documents) return null;
-  const main = about.documents.find((d) => !d.path.includes("/"));
+  const main = mainGuide(about.documents, robot.folder);
   if (!main) return false;
   if (main.language === null) return true;
   return (
@@ -346,7 +352,7 @@ export const getRobotPage = cache(async (slug: string) => {
   const robot = { ...row, folder: await folderOf(db, found.id) };
   const tree = (repoTree as TreeEntry[] | null) ?? [];
   const shown = guideShown(robot);
-  const guide = guideFiles(tree);
+  const guide = guideFiles(tree, robot.folder);
   const guidePaths = new Set(
     [guide.readme, guide.englishReadme, ...guide.docs].filter(Boolean),
   );
@@ -446,6 +452,11 @@ export const getRobotPage = cache(async (slug: string) => {
     stlFiles: stlPartsCount(tree, meshes),
     /** Robotheca's facts (src/lib/describe), null until described. */
     about: (robot.about as StoredAbout | null) ?? null,
+    /** The other public robots of its repository (several robots in one). */
+    alsoInRepository:
+      robot.sourcePlatform === "GITHUB"
+        ? await publicSiblingsOf(db, robot)
+        : [],
     guide,
     /** Whether the full guide is shown, in English (unless the creator opted out). */
     guideShown: shown,

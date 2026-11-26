@@ -50,9 +50,13 @@ export interface GuideText {
 const EMBED_BATCH = 16;
 
 /** The guide files the robot page shows; none when it shows no guide. */
-export function guidePaths(robot: RobotForPieces): string[] {
+export function guidePaths(
+  robot: RobotForPieces,
+  /** Its folder, when its repository holds several robots; else null. */
+  folder: string | null,
+): string[] {
   if (!guideShown(robot)) return [];
-  const files = guideFiles((robot.repoTree ?? []) as TreeEntry[]);
+  const files = guideFiles((robot.repoTree ?? []) as TreeEntry[], folder);
   return [files.englishReadme, files.readme, ...files.docs].filter(
     (p): p is string => p !== null,
   );
@@ -203,12 +207,12 @@ export async function indexRobot(
     await db.assistantPiece.deleteMany({ where: { robotId } });
     return { status: "not_published" };
   }
-  const paths = guidePaths(robot);
+  // Its folder, when its repository holds several robots: its own guide,
+  // and its own entries in the lists kept by hand.
+  const folder = await folderOf(db, robotId);
+  const paths = guidePaths(robot, folder);
   const texts = paths.length > 0 ? await deps.texts(robot, paths) : [];
-  const pieces = robotPieces(
-    { ...robot, folder: await folderOf(db, robotId) },
-    texts,
-  );
+  const pieces = robotPieces({ ...robot, folder }, texts);
 
   const old = await db.$queryRaw<Array<{ textHash: string; vector: string }>>`
     SELECT "textHash", embedding::text AS vector FROM "AssistantPiece"

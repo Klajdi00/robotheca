@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { type AddCheck, canAddRobot, type RepoRobot, repoKey } from "./folder";
+import { publicRobots } from "./visibility";
 
 // Where a robot's folder is kept (track A, robotheca.yaml 1.1; RobotFolder,
 // a table of track A's own): one row for a robot that lives in a folder of
@@ -136,4 +137,34 @@ export async function withFolders<T extends { id: string }>(
     robots.map((r) => r.id),
   );
   return robots.map((r) => ({ ...r, folder: folders.get(r.id) ?? null }));
+}
+
+export interface RepoSibling {
+  slug: string;
+  name: string;
+  category: string;
+  /** Its folder, or null when it is the whole repository. */
+  folder: string | null;
+}
+
+/**
+ * The other robots of a robot's repository that everyone can see, for the
+ * page's "Also in this repository": published ones only, by name. None for
+ * a robot alone in its repository, as every robot before 1.1.
+ */
+export async function publicSiblingsOf(
+  db: Pick<Db, "robot" | "robotFolder">,
+  robot: { id: string; sourceRepo: string },
+): Promise<RepoSibling[]> {
+  const rows = await db.robot.findMany({
+    where: publicRobots({
+      id: { not: robot.id },
+      sourceRepo: { equals: repoKey(robot.sourceRepo), mode: "insensitive" },
+    }),
+    select: { id: true, slug: true, name: true, category: true },
+    orderBy: { name: "asc" },
+  });
+  return (await withFolders(db, rows)).map(
+    ({ id: _id, ...sibling }) => sibling,
+  );
 }

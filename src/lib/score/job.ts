@@ -1,6 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import type { WorkerDeps } from "@/lib/import/jobs";
 import { parseGitHubRepo } from "@/lib/robots/from-yaml";
+import { folderOf } from "@/lib/robots/folder-store";
 import { guideFiles } from "@/lib/robots/guide";
 import type { TreeEntry } from "@/lib/robots/repo-files";
 import type { RepoText } from "@/worker/child";
@@ -49,7 +50,8 @@ export async function runScoreJob(
 
   if (needsReadme(robot)) {
     const tree = (robot.repoTree ?? []) as TreeEntry[];
-    const path = guideFiles(tree).readme;
+    // Its own folder's README, when its repository holds several robots.
+    const path = guideFiles(tree, await folderOf(db, input.robotId)).readme;
     let readme: ReadmeFacts | null = null;
     if (path) {
       const github = parseGitHubRepo(robot.sourceRepo);

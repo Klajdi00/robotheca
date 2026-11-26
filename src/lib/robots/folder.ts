@@ -173,3 +173,63 @@ export const listKey = (robot: {
   const noEndSlash = (text: string) => text.replace(/\/+$/, "");
   return `${noEndSlash(robot.sourceRepo.trim())}#${noEndSlash(folder)}`;
 };
+
+/** What giving a folder to a robot would do, before anything is written. */
+export interface FolderPlan {
+  /** The folder as it would be stored ("hardware/arm_b/"). */
+  folder: string | null;
+  /** Why it cannot be done; empty: it can. */
+  problems: string[];
+  /** Of the files kept with the robot today, how many are in the folder. */
+  filesInFolder: number;
+  files: number;
+}
+
+/**
+ * Giving a folder to a robot that is the whole repository today (the lead's
+ * `npm run robots:folder`), or moving it to another one: the folder must be
+ * a plain path, hold files the robot has today, and be free among the
+ * repository's other robots. Pure: the script reads, this decides.
+ */
+export function planFolder(input: {
+  /** The folder asked for, as typed. */
+  asked: string;
+  /** The robot's folder today, or null. */
+  current: string | null;
+  /** The repository's other robots. */
+  others: RepoRobot[];
+  /** The paths of the files kept with the robot (Robot.repoTree). */
+  paths: string[];
+}): FolderPlan {
+  const folder = readFolder(input.asked);
+  const files = input.paths.length;
+  if (folder === "invalid" || folder === null) {
+    return {
+      folder: null,
+      problems: [
+        folder === null
+          ? "Give a folder (the whole repository is what a robot has without one)."
+          : `"${input.asked}" is not a plain folder of the repository.`,
+      ],
+      filesInFolder: 0,
+      files,
+    };
+  }
+  const filesInFolder = input.paths.filter((p) => inFolder(p, folder)).length;
+  const problems: string[] = [];
+  if (folder === input.current) problems.push("It already has this folder.");
+  if (filesInFolder === 0) {
+    problems.push(
+      `None of the ${files} files kept with the robot is in ${folder} (folders tell capitals apart).`,
+    );
+  }
+  const free = canAddRobot(input.others, folder);
+  if (!free.ok) {
+    problems.push(
+      free.why === "folder_taken"
+        ? `${free.robot.name} (${free.robot.slug}) already has this folder.`
+        : `${free.robot.name} (${free.robot.slug}) is in ${free.robot.folder}, inside or around this folder.`,
+    );
+  }
+  return { folder, problems, filesInFolder, files };
+}

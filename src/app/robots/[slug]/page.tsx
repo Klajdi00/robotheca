@@ -86,6 +86,10 @@ import {
 } from "@/components/before-you-build/card";
 import { beforeYouBuildData } from "@/lib/before-you-build/data";
 import { fieldLabel, suggestionsShown } from "@/lib/suggestions/fields";
+import {
+  AlsoInRepository,
+  RobotFolder,
+} from "@/components/robots/in-repository";
 import { listKey } from "@/lib/robots/folder";
 import { buildInterestCount } from "@/lib/build-interest/data";
 import { buildInterestShown } from "@/lib/build-interest/rules";
@@ -1486,7 +1490,7 @@ export default async function RobotPage({
                     {creator && <>, created by {creator}</>}
                   </>
                 )}
-                , pinned to commit{" "}
+                <RobotFolder robot={robot} />, pinned to commit{" "}
                 <External
                   href={treeUrl(robot)}
                   className={`font-mono text-[12px] text-text ${inlineLink}`}
@@ -1894,7 +1898,7 @@ export default async function RobotPage({
                 aside={
                   thing ? undefined : (
                     <Link
-                      href={filesHref(robot.slug)}
+                      href={filesHref(robot.slug, robot.folder ?? "")}
                       rel="nofollow"
                       className={sectionLink}
                     >
@@ -2135,8 +2139,8 @@ export default async function RobotPage({
                             className={`break-all text-text ${inlineLink}`}
                           >
                             {repoLabel}
-                          </External>{" "}
-                          at commit{" "}
+                          </External>
+                          <RobotFolder robot={robot} /> at commit{" "}
                           <span className="font-mono text-[13px]">
                             {robot.sourceRef.slice(0, 7)}
                           </span>
@@ -2163,6 +2167,9 @@ export default async function RobotPage({
         {/* Related for a reason the page can say (track A, B13); the
             same type is the row below. */}
         <RelatedRobots robots={relatedRobots} />
+
+        {/* Several robots in one repository (track A, 1.1). */}
+        <AlsoInRepository robots={data.alsoInRepository} />
 
         {similar.length > 0 && (
           <section aria-labelledby="similar-title">

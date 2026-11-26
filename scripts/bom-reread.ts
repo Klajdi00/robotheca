@@ -33,6 +33,7 @@ import {
   displayedCost,
   type StatedCost,
 } from "../src/lib/robots/cost";
+import { folderOf } from "../src/lib/robots/folder-store";
 import { guideFiles } from "../src/lib/robots/guide";
 import type { TreeEntry } from "../src/lib/robots/repo-files";
 import { formatMoney } from "../src/lib/money/format";
@@ -285,7 +286,11 @@ async function main() {
       // undefined: the README could not be read, so it stays as it is.
       let stated: StatedCost | null | undefined;
       if (changed) {
-        const readmePath = guideFiles([...tree] as TreeEntry[]).readme;
+        // Its own folder's README, when its repository holds several robots.
+        const readmePath = guideFiles(
+          [...tree] as TreeEntry[],
+          await folderOf(prisma, robot.id),
+        ).readme;
         let fromReadme: StatedCost | null | undefined = null;
         if (readmePath) {
           try {

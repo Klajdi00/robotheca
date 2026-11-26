@@ -3,6 +3,7 @@ import { folderLicenses } from "@/lib/import/folder-licenses";
 import {
   canAddRobot,
   fromFolder,
+  planFolder,
   readFolder,
   type RepoRobot,
   repoKey,
@@ -219,5 +220,88 @@ describe("the licence of a robot in a folder", () => {
     expect(read.from).toBe("none");
     expect(read.licenses.hardware).toBeNull();
     expect(read.licenses.problems).toEqual([{ code: "no_license_file" }]);
+  });
+});
+
+// The lead's `npm run robots:folder`: giving a folder to a robot that is
+// the whole repository today (the reBot B601-DM page before the RS arm).
+describe("giving a folder to a robot", () => {
+  const paths = [
+    "README.md",
+    "LICENSE",
+    "hardware/arm_dm/BOM.md",
+    "hardware/arm_dm/stl/base.stl",
+    "hardware/arm_rs/BOM.md",
+  ];
+  const rs: RepoRobot = {
+    slug: "arm-rs",
+    name: "Arm RS",
+    folder: "hardware/arm_rs/",
+  };
+
+  it("says how many of its files are in the folder", () => {
+    expect(
+      planFolder({
+        asked: "hardware/arm_dm",
+        current: null,
+        others: [],
+        paths,
+      }),
+    ).toEqual({
+      folder: "hardware/arm_dm/",
+      problems: [],
+      filesInFolder: 2,
+      files: 5,
+    });
+  });
+
+  it("refuses a folder with none of its files, capitals included", () => {
+    for (const asked of ["hardware/arm_x", "Hardware/Arm_DM"]) {
+      const plan = planFolder({ asked, current: null, others: [], paths });
+      expect(plan.problems).toHaveLength(1);
+      expect(plan.problems[0]).toMatch(/None of the 5 files/);
+    }
+  });
+
+  it("refuses no folder, a path that leaves the repository, and its own folder", () => {
+    expect(
+      planFolder({ asked: "/", current: null, others: [], paths }).problems[0],
+    ).toMatch(/Give a folder/);
+    expect(
+      planFolder({ asked: "../x", current: null, others: [], paths })
+        .problems[0],
+    ).toMatch(/not a plain folder/);
+    expect(
+      planFolder({
+        asked: "hardware/arm_dm/",
+        current: "hardware/arm_dm/",
+        others: [],
+        paths,
+      }).problems,
+    ).toEqual(["It already has this folder."]);
+  });
+
+  it("refuses another robot's folder, and one inside or around it", () => {
+    expect(
+      planFolder({
+        asked: "hardware/arm_rs",
+        current: null,
+        others: [rs],
+        paths,
+      }).problems[0],
+    ).toMatch(/Arm RS \(arm-rs\) already has this folder/);
+    expect(
+      planFolder({ asked: "hardware", current: null, others: [rs], paths })
+        .problems[0],
+    ).toMatch(/inside or around this folder/);
+    // A neighbour in its own folder is no obstacle.
+    expect(
+      planFolder({
+        asked: "hardware/arm_dm",
+        current: null,
+        others: [rs],
+        paths,
+      }).problems,
+    ).toEqual([]);
   });
 });

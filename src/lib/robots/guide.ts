@@ -1,3 +1,4 @@
+import { fromFolder, inFolder } from "./folder";
 import type { TreeEntry } from "./repo-files";
 
 // The build guide in English (Phase 7): which Markdown files of a repository
@@ -95,8 +96,55 @@ export interface GuideFiles {
   docs: string[];
 }
 
-/** The Markdown files that make the build guide. */
-export function guideFiles(tree: TreeEntry[]): GuideFiles {
+/**
+ * The Markdown files that make the build guide. For a robot in a folder
+ * of its repository (several robots in one, folder.ts): its folder is
+ * read as its root, so its own README comes first, the repository's when
+ * it has none; its documents are its folder's, then the ones its own file
+ * names outside it. Null: the whole repository.
+ */
+export function guideFiles(
+  tree: TreeEntry[],
+  folder: string | null,
+): GuideFiles {
+  if (!folder) return pickGuide(tree);
+  const inside = pickGuide(
+    tree
+      .filter(([path]) => inFolder(path, folder))
+      .map(([path, size]): TreeEntry => [fromFolder(path, folder), size]),
+  );
+  const back = (path: string | null) => (path === null ? null : folder + path);
+  const outside = pickGuide(tree.filter(([path]) => !inFolder(path, folder)));
+  const own = inside.readme !== null || inside.englishReadme !== null;
+  return {
+    readme: own ? back(inside.readme) : outside.readme,
+    englishReadme: own ? back(inside.englishReadme) : outside.englishReadme,
+    docs: [...inside.docs.map((p) => folder + p), ...outside.docs].slice(
+      0,
+      MAX_GUIDE_DOCS,
+    ),
+  };
+}
+
+/**
+ * Whether a guide document is the robot's main one (its README): at the
+ * top of its folder when it has one there, else at the repository's root.
+ */
+export function mainGuide<T extends { path: string }>(
+  documents: T[],
+  folder: string | null,
+): T | undefined {
+  const top = (path: string) => !path.includes("/");
+  return (
+    (folder
+      ? documents.find(
+          (d) => inFolder(d.path, folder) && top(fromFolder(d.path, folder)),
+        )
+      : undefined) ?? documents.find((d) => top(d.path))
+  );
+}
+
+function pickGuide(tree: TreeEntry[]): GuideFiles {
   const markdown = tree.filter(
     ([path, size]) =>
       MARKDOWN.test(path) && size > 0 && size <= MAX_GUIDE_FILE_BYTES,

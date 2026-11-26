@@ -9,6 +9,7 @@ import "dotenv/config";
 import type { PrismaClient } from "../src/generated/prisma/client";
 import type { EditorialOptions, RobotCheck } from "../src/lib/ingest/check";
 import { saveRobot } from "../src/lib/ingest/save";
+import { readFolder } from "../src/lib/robots/folder";
 import type { CheckOutput } from "../src/worker/child";
 import { type PreviewPolicy, sourceHandler } from "../src/worker/handlers";
 import { childRunner } from "../src/worker/runner";
@@ -102,6 +103,18 @@ async function checkSeed(
   }
 }
 
+/** A seed's options, its folder written as robots store it. */
+function seedOptions(
+  options: EditorialOptions | undefined,
+): EditorialOptions | undefined {
+  if (!options?.folder) return options;
+  const folder = readFolder(options.folder);
+  if (folder === "invalid") {
+    throw new Error(`seed-options.json: "${options.folder}" is not a folder`);
+  }
+  return { ...options, folder };
+}
+
 async function main() {
   const dryRun = process.argv.includes("--dry-run");
   const options = await loadOptions();
@@ -120,7 +133,9 @@ async function main() {
     const results: CheckOutput[] = [];
     for (const file of files) {
       const text = await readFile(path.join(SEED_DIR, file), "utf8");
-      results.push(await checkSeed(file, text, options[file], prisma));
+      results.push(
+        await checkSeed(file, text, seedOptions(options[file]), prisma),
+      );
     }
     printTable(results.map((r) => r.check));
 
@@ -132,7 +147,15 @@ ${ready.length} of ${results.length} seeds ready.`);
       return ready.length === results.length ? 0 : 1;
     }
     for (const { check, model } of ready) {
-      const saved = await saveRobot(prisma, check, model ?? null);
+      // A seed in a folder of its repository (seed-options.json "folder";
+      // several robots in one repository, track A) is saved with it.
+      const folder = seedOptions(options[check.file])?.folder;
+      const saved = await saveRobot(
+        prisma,
+        check,
+        model ?? null,
+        folder ? { folder } : {},
+      );
       const preview = model?.preview
         ? `3D preview ${(model.preview.glb.byteLength / 1e6).toFixed(2)} MB`
         : model

@@ -1,6 +1,6 @@
 import type { StoredAbout } from "@/lib/describe/job";
 import { classifyLicense, classifyRobotLicenses } from "@/lib/licenses";
-import { LANGUAGE_NAMES, type SourceLanguage } from "./guide";
+import { LANGUAGE_NAMES, mainGuide, type SourceLanguage } from "./guide";
 
 // A robot's full build guide, in English (docs/PLAN.md Phase 7, rules of the
 // owner of 2026-10-10 and 2026-10-11): guides are shown and translated, so
@@ -56,6 +56,8 @@ export function guideShown(robot: GuideRights): boolean {
  */
 export function guideTranslatedFrom(
   robot: GuideRights & {
+    /** Its folder, when its repository holds several robots. */
+    folder: string | null;
     about: unknown;
     sourceRef: string;
     translations: Array<{
@@ -67,7 +69,7 @@ export function guideTranslatedFrom(
 ): SourceLanguage | null {
   if (!guideShown(robot)) return null;
   const about = robot.about as StoredAbout | null;
-  const main = about?.documents?.find((d) => !d.path.includes("/"));
+  const main = mainGuide(about?.documents ?? [], robot.folder);
   if (!main?.language) return null;
   const found = robot.translations.find(
     (t) => t.path === main.path && t.commitSha === robot.sourceRef,

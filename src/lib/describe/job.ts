@@ -7,6 +7,7 @@ import {
   MAX_TRANSLATED_CHARS,
   type SourceLanguage,
 } from "@/lib/robots/guide";
+import { folderOf } from "@/lib/robots/folder-store";
 import { guideHidden } from "@/lib/robots/guide-rights";
 import type { TreeEntry } from "@/lib/robots/repo-files";
 import {
@@ -150,7 +151,8 @@ export async function runDescribeJob(
 
   const tree = (robot.repoTree ?? []) as TreeEntry[];
   const github = parseGitHubRepo(robot.sourceRepo);
-  const files = guideFiles(tree);
+  // Its own folder's guide, when its repository holds several robots.
+  const files = guideFiles(tree, await folderOf(db, robot.id));
   const paths = [files.englishReadme, files.readme, ...files.docs].filter(
     (p): p is string => p !== null,
   );
