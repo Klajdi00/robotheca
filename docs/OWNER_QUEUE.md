@@ -16,6 +16,22 @@ approval.
 
 ## Now (2026-11-04)
 
+**2026-11-26, the owner's answers (226f136 live since 25 November,
+21:12 UTC; the whole list of 21 November done that night):**
+1. **Friday 27 November, 22:07 Paris time: go for (a)**, Next.js 16.4.6
+   only, a549764 exactly as checked (GitHub's full check passed, run
+   45707211614), the backup first. /whats-new and the countries switch go
+   in the deploy after.
+2. **SO-101 without its Robot ID and "I'd build this"** (the owner, 26
+   November around 16:00 Paris; LeKiwi had both): every robot page checked
+   on both web processes at 15:06 UTC (487 pages, 974 answers): all carry
+   the card. The server cannot hold a copy from before the deploy (each
+   deploy starts the web processes afresh); SO-101 refreshed anyway. The
+   likely cause is a copy kept by the browser. Two pages lack "I'd build
+   this" by code, not by cache: listings from other sites (Dolphin Arm,
+   MakerWorld; EDA Robot Dog, OSHWHub) use their own layout, which has no
+   button; a code change for track A, after Friday.
+
 **2026-11-21, the owner's answers (Thursday's deploy did not happen: the
 go came on Saturday):**
 1. **Deploy tonight, Saturday 21 November, 22:07 Paris time**, the package
