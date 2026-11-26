@@ -5,7 +5,7 @@ law). From: Klajdi Haka, Robotheca (contact@robotheca.org). November 2026.
 
 This page says what Robotheca is, the questions we need answered, and the
 texts we would like reviewed. We ask for a fixed-price quote. Nothing in
-it is legal advice. Facts as of 11 November 2026.
+it is legal advice. Facts as of 25 November 2026.
 
 ## 1. What Robotheca is
 
@@ -32,7 +32,7 @@ it is legal advice. Facts as of 11 November 2026.
   of guides exist for some projects from China.
 - **Accounts**: sign-in with GitHub, Google or an email link. People can
   import or suggest a robot from GitHub, suggest a correction, keep
-  private favourites and, soon, mark "I'd build this" (section 3, D);
+  private favourites and mark "I'd build this" (live since 25 November; section 3, D);
   creators can manage or remove their robots; anyone can report a page,
   and a person decides every report. A build assistant (an AI that
   answers questions about a robot from its own page) is being tested and
@@ -173,7 +173,7 @@ they are shown. Nothing is built before your answers.
     uploaders give Robotheca to store, convert and show their files; the
     upload logs)?
 
-### D. Two additions to /privacy (written, live with our next update)
+### D. Two additions to /privacy (18 live since 25 November 2026, in the text dated 19 November; 17 written, live with a later update)
 
 17. **A robot's country of origin.** Robot pages and the "Robots from
     <country>" collections show where a project comes from. Until now

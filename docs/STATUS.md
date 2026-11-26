@@ -5,8 +5,24 @@ so CLAUDE.md keeps only the rules. The phases themselves, with their
 acceptance criteria, are in docs/PLAN.md. Update this file when a phase or
 a beta step is done.
 
-## Now (2026-11-11)
+## Now (2026-11-25)
 
+- **Live: 226f136** (deployed 2026-11-25 at 21:12 UTC on the owner's go
+  of that day; Saturday's 22:07 deploy of 21 November never ran, the
+  session had stopped; backup pre-deploy-20261125-2107, 46 tables;
+  GitHub's full check passed, run 44550753116; migrations applied): the
+  Robot ID card and RBT numbers' column, "I'd build this", /privacy dated
+  19 November, track A's and B's work up to 11 November. After it, each
+  with a backup first (pre-<label>-20261125-*): Upkie's upkie_parts
+  link and the thank-you on upkie/upkie#583; GR00T's note and the
+  thank-you on NVIDIA/Isaac-GR00T#803; the licences of Thor (GPL-3.0-or-
+  later), ROSMO and OpenArm (Apache-2.0, software); Sense-chan published
+  (the Japan batch; ROBO-ONE Beginners auto and the RTOS-book quadruped
+  held: their chosen photos are not among the import's); the Sim-ready
+  re-run (66 robots queued); the assistant's refresh (219 robots, 380
+  pieces, €0.011); the RBT numbers as a dry run (488, nothing written);
+  the moved robots read (4, none gone); Related robots tested read only
+  (docs/reports/related-dry-run-2026-11-25.md); the scout switched on.
 - **Live: 120a861** (deployed 2026-11-11 at 21:14 UTC on the owner's
   go; backup pre-deploy-20261111-2108; GitHub's full check passed, run
   42989733731; no migration): the assistant's cost fix, Asimov's kit
