@@ -246,3 +246,7 @@ day a mistake happens or the owner corrects something.
 - After the server restarts, recopy every file a night's step reads
   (scripts and their JSON inputs), and grep live pages with React's
   `<!-- -->` markers removed.
+- Deploy archives: `git archive --prefix=app/`, and before the scp
+  `tar -tf <archive> | head -1` must print `app/`; the commit id and the
+  size don't show a missing prefix (the 27 November try unpacked into
+  /srv/robotheca and stopped at the build).
